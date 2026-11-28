@@ -8,6 +8,7 @@ extends Node
 signal finished
 
 const FRAMES := 8
+const LINGER := 4.0
 const CHARACTER := "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb"
 const SKELETON := "res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb"
 const PROPS := [
@@ -124,6 +125,11 @@ func _multimesh_copy(source: Node3D, at: Vector3) -> void:
 
 func _process(_delta: float) -> void:
     _frames += 1
-    if _frames >= FRAMES:
+    if _frames == FRAMES:
+        # Shader đã biên dịch: báo xong, ngừng vẽ, nhưng giữ node thêm vài giây để tween/hiệu ứng
+        # mẫu tự kết thúc (xoá sớm làm tween gọi lambda của node đã giải phóng → spam lỗi).
         finished.emit()
-        queue_free()
+        _viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+        _world.visible = false
+        set_process(false)
+        get_tree().create_timer(LINGER, true, false, true).timeout.connect(queue_free)

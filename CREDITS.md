@@ -74,3 +74,5 @@ QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá
 - `assets/kaykit/adventurers_extra/` — Adventurers 2.0 EXTRA: Druid, Engineer, Barbarian_Large + texture thay thế.
 - `assets/kaykit/skeletons_extra/` — Skeletons 1.1 EXTRA: Necromancer, Skeleton_Golem, vũ khí xương (lưỡi hái, chuỳ, chuỳ lớn).
 - `assets/kaykit/hexagon_extra/` — Medieval Hexagon Pack 1.0 EXTRA (Kay Lousberg, CC0): nhà, đồ vật, xe hàng, ngựa, thuyền.
+- `world/shared/water_toon.gdshader` — **Godot Water** của **Binbun** (https://binbun3d.itch.io/godot-water-shader), CC0.
+- `assets/kaykit/weapons/models/` (+17 model) và `assets/kaykit/weapons/_source/` — KayKit Fantasy Weapons Bits 1.0 SOURCE (Kay Lousberg, CC0).

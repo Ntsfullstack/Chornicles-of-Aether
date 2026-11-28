@@ -6,6 +6,7 @@ const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Scatter := preload("res://prototype/world/regions/r1_scatter.gd")
 const GROUNDS := preload("res://world/shared/ground.gdshader")
 const VEGETATION := preload("res://world/shared/vegetation.gdshader")
+const WATER_TOON := preload("res://world/shared/water_toon.gdshader")
 const LOG_A := "res://assets/kaykit/resources/models/Wood_Log_A.gltf"
 const LOG_B := "res://assets/kaykit/resources/models/Wood_Log_B.gltf"
 const DECK_TILE := "res://assets/kaykit/dungeon/models/floor_wood_large.gltf"
@@ -44,6 +45,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     water.name = "Suối Lam"
     water.mesh = load(Layout.DIR + "stream.res") as Mesh
     water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    water.material_override = toon_water_material()
     add_child(water)
     _bridge(capture)
     _meteor(capture)
@@ -440,3 +442,38 @@ func _local_to(node: Node3D, root_node: Node3D) -> Transform3D:
         xf = parent.transform * xf
         parent = parent.get_parent() as Node3D
     return xf
+
+
+## Nước toon (GodotWater): bọt mép theo độ sâu, khúc xạ, sóng nhấp nhô, ánh sáng theo dải.
+## Texture sóng/bọt là NoiseTexture2D liền mạch sinh tại chỗ (không cần file ảnh).
+static func toon_water_material(surface := Color("#4FC3D9"), deep := Color("#1F5E86")) -> ShaderMaterial:
+    var material := ShaderMaterial.new()
+    material.shader = WATER_TOON
+    material.set_shader_parameter("surface_color", surface)
+    material.set_shader_parameter("depth_color", deep)
+    material.set_shader_parameter("foam_color", Color("#F4FBFF"))
+    material.set_shader_parameter("depth_size", 2.2)
+    material.set_shader_parameter("wave_texture", _noise_texture(0.012, false, 7))
+    material.set_shader_parameter("wave_normal_texture", _noise_texture(0.012, true, 7))
+    material.set_shader_parameter("foam_texture", _noise_texture(0.035, false, 21))
+    material.set_shader_parameter("wave_scale", Vector2(0.18, 0.18))
+    material.set_shader_parameter("wave_velocity", Vector2(0.035, 0.012))
+    material.set_shader_parameter("edge_foam_depth_size", 0.55)
+    material.set_shader_parameter("displacement_amount", 0.08)
+    material.set_shader_parameter("refraction_amount", 0.25)
+    return material
+
+static func _noise_texture(frequency: float, normal: bool, seed_value: int) -> NoiseTexture2D:
+    var noise := FastNoiseLite.new()
+    noise.seed = seed_value
+    noise.frequency = frequency
+    noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+    var texture := NoiseTexture2D.new()
+    texture.width = 256
+    texture.height = 256
+    texture.seamless = true
+    texture.noise = noise
+    texture.as_normal_map = normal
+    if normal:
+        texture.bump_strength = 6.0
+    return texture

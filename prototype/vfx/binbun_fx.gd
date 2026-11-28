@@ -114,8 +114,7 @@ static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], s
             life = anim.get_animation("main").length / maxf(speed, 0.01) + 0.4
     if fx.has_method("play"):
         fx.play()
-    fx.get_tree().create_timer(life).timeout.connect(func():
-        if is_instance_valid(fx):
-            fx.queue_free()
-    )
+    # Kết nối thẳng vào method của fx: nếu fx bị xoá trước (cha bị giải phóng) thì Godot tự gỡ
+    # kết nối, không gọi lambda có biến bắt đã bị giải phóng (lỗi "Lambda capture ... was freed").
+    fx.get_tree().create_timer(life).timeout.connect(fx.queue_free)
     return fx
