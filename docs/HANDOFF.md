@@ -161,3 +161,9 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - **Sương quá dày** (exponential 0.023 phủ cả vật cạnh nhân vật): chuyển `FOG_MODE_DEPTH`, hằng `FOG_VILLAGE/FOG_FOREST/FOG_DUNGEON` = (độ đậm, bắt đầu m, kín m) trong `prototype_main.gd`.
 - **Tán cây che nhân vật**: `world/shared/vegetation.gdshader` đục dither các pixel nằm trong ống camera→ngực người chơi (bán kính 2.2 m); global shader uniform `occlusion_target` (khai báo `[shader_globals]` trong project.godot, cập nhật mỗi khung trong `prototype_main._process`).
 - Còn mở: draw call cổng bắc 199 / trại sơn tặc 183 (> ngân sách 150); `_review_world` góc 02/06 camera chui vào tán cây (lỗi tool); shader mặt đất `ground.gdshader` tô theo nhiễu chứ chưa đọc splat (R1 dùng shader khác có splat — kiểm tra lại).
+
+### Sửa Claude — cầu gỗ R1 + chặn lòng suối (2026-11-29)
+- Cầu ván BoxMesh dựng tay → cầu dựng từ asset KayKit (`r1_forest_builder._bridge`): mặt cầu 3 tấm `dungeon/floor_wood_large`, dầm `Wood_Log_A`, cọc + lan can `Wood_Log_B`, 2 cột `halloween/post_lantern`. Mỗi loại mảnh 1 MultiMesh (`_piece_multimesh`).
+- Đã thử `hexagon/building_bridge_A` (cầu đá vòm): không hợp — cao độ mặt cầu cố định theo đường nên vòm chìm dưới nước, trông như phiến đá mỏng.
+- Lỗi "nhân vật lún vào cầu": thực ra lội xuống lòng suối rồi đi vào gầm cầu. Thêm `_stream_banks`: tường vô hình dọc hai bờ (stream_z ± STREAM_HALF+0.35, chừa cầu) + tường hông cầu kéo xuống lòng suối.
+- Tool kiểm: `tools/_review_bridge.gd` (ảnh + thử lội suối / chui gầm cầu).
