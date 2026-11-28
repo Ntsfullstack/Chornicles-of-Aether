@@ -22,6 +22,9 @@ var _scatter: Dictionary
 var _scattered_meshes: Dictionary[String, Mesh] = {}
 var _ground_material := ShaderMaterial.new()
 var _wood: Material
+var _batched_props: Dictionary = {}
+var _vegetation_batches: Dictionary[Vector2i, Node3D] = {}
+var _dirty_vegetation: Dictionary[Vector2i, bool] = {}
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -35,6 +38,8 @@ func build(host: Node3D, capture: bool = false) -> void:
     streamer.name = "WorldStreamer"
     streamer.configure(_bounds, _chunk_size, Layout.chunk_path, _make_chunk)
     add_child(streamer)
+    streamer.chunk_loaded.connect(_queue_vegetation)
+    streamer.chunk_unloaded.connect(_queue_vegetation)
     var water := MeshInstance3D.new()
     water.name = "Suối Lam"
     water.mesh = load(Layout.DIR + "stream.res") as Mesh
@@ -46,6 +51,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _camp(capture)
     _viewpoint()
     _gate(capture)
+    _flush_props()
     for x in [-78.5, 78.5]:
         _box_collision(Vector3(x, 10, -115), Vector3(1.5, 38, 160))
     _box_collision(Vector3(0, 10, -193.5), Vector3(160, 38, 2))
@@ -66,7 +72,7 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
     chunk.add_child(ground)
     var body := StaticBody3D.new()
     body.name = "Terrain"
-    body.collision_layer = 1 | 8
+    body.collision_layer = 1 | Layout.TERRAIN_LAYER
     var shape := CollisionShape3D.new()
     shape.shape = data.ground
     shape.position = Vector3(_chunk_size * 0.5, 0, _chunk_size * 0.5)
@@ -75,14 +81,65 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
     var nav := NavigationRegion3D.new()
     nav.navigation_mesh = data.navigation
     chunk.add_child(nav)
+    var trunks := StaticBody3D.new()
+    trunks.name = "Trunks"
+    chunk.add_child(trunks)
     var plants: Dictionary = _scatter.get(Scatter.key(coord), {})
     for species: Dictionary in Scatter.SPECIES:
-        var points: Array = plants.get(species.id, [])
-        if not points.is_empty():
-            _add_vegetation(chunk, body, species, points)
+        var trunk_radius := float(species.get("trunk", 0.0))
+        if trunk_radius <= 0.0:
+            continue
+        for point: Array in plants.get(species.id, []):
+            var size := float(point[4])
+            var cylinder := CylinderShape3D.new()
+            cylinder.radius = trunk_radius * size
+            cylinder.height = size * 2.2
+            var trunk := CollisionShape3D.new()
+            trunk.shape = cylinder
+            trunk.position = Vector3(point[0], float(point[1]) + cylinder.height * 0.5, point[2])
+            trunks.add_child(trunk)
     return chunk
 
-func _add_vegetation(chunk: Node3D, body: StaticBody3D, species: Dictionary, points: Array) -> void:
+func _queue_vegetation(coord: Vector2i) -> void:
+    if _dirty_vegetation.is_empty():
+        _rebuild_vegetation.call_deferred()
+    _dirty_vegetation[Vector2i(coord.x >> 1, coord.y >> 1)] = true
+
+# Ground, navigation and collision still stream independently in 32 m chunks.
+func _rebuild_vegetation() -> void:
+    for tile: Vector2i in _dirty_vegetation:
+        if _vegetation_batches.has(tile):
+            var previous := _vegetation_batches[tile]
+            remove_child(previous)
+            previous.queue_free()
+            _vegetation_batches.erase(tile)
+        var first := tile * 2
+        var batch := Node3D.new()
+        batch.name = "Vegetation_%d_%d" % [tile.x, tile.y]
+        var origin := _bounds.position + Vector2(first * _chunk_size)
+        batch.position = Vector3(origin.x, 0.0, origin.y)
+        for species: Dictionary in Scatter.SPECIES:
+            var points: Array[Transform3D] = []
+            for z in 2:
+                for x in 2:
+                    var chunk := first + Vector2i(x, z)
+                    if not streamer.active_chunks.has(chunk):
+                        continue
+                    var plants: Dictionary = _scatter.get(Scatter.key(chunk), {})
+                    for point: Array in plants.get(species.id, []):
+                        var at := Vector3(float(point[0]) + x * _chunk_size, point[1], float(point[2]) + z * _chunk_size)
+                        var basis := Basis(Vector3.UP, float(point[3])).scaled(Vector3.ONE * float(point[4]))
+                        points.append(Transform3D(basis, at))
+            if not points.is_empty():
+                _add_vegetation(batch, species, points)
+        if batch.get_child_count() > 0:
+            add_child(batch)
+            _vegetation_batches[tile] = batch
+        else:
+            batch.free()
+    _dirty_vegetation.clear()
+
+func _add_vegetation(batch: Node3D, species: Dictionary, points: Array[Transform3D]) -> void:
     var mesh := _vegetation_mesh(species)
     if mesh == null:
         return
@@ -91,23 +148,11 @@ func _add_vegetation(chunk: Node3D, body: StaticBody3D, species: Dictionary, poi
     instances.mesh = mesh
     instances.instance_count = points.size()
     var aabb := AABB()
-    var trunk_radius := float(species.get("trunk", 0.0))
     for i in points.size():
-        var point: Array = points[i]
-        var at := Vector3(point[0], point[1], point[2])
-        var size := float(point[4])
-        var transform := Transform3D(Basis(Vector3.UP, float(point[3])).scaled(Vector3.ONE * size), at)
+        var transform := points[i]
         instances.set_instance_transform(i, transform)
         var footprint := transform * mesh.get_aabb()
         aabb = footprint if i == 0 else aabb.merge(footprint)
-        if trunk_radius > 0.0:
-            var cylinder := CylinderShape3D.new()
-            cylinder.radius = trunk_radius * size
-            cylinder.height = size * 2.2
-            var shape := CollisionShape3D.new()
-            shape.shape = cylinder
-            shape.position = at + Vector3.UP * cylinder.height * 0.5
-            body.add_child(shape)
     instances.custom_aabb = aabb.grow(0.35)
     var node := MultiMeshInstance3D.new()
     node.name = species.id
@@ -119,7 +164,7 @@ func _add_vegetation(chunk: Node3D, body: StaticBody3D, species: Dictionary, poi
         node.visibility_range_end_margin = 3.0
         node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
     node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    chunk.add_child(node)
+    batch.add_child(node)
 
 func _vegetation_mesh(species: Dictionary) -> Mesh:
     var id: String = species.id
@@ -158,8 +203,8 @@ func _bridge(capture: bool) -> void:
     var at := _world.poi_position("forest_bridge")
     # Cầu gỗ dựng từ mảnh asset KayKit (ván Resources, khúc gỗ, hàng rào Hexagon, cột đèn
     # Halloween). Mỗi loại mảnh vẽ chung một MultiMesh để không tăng draw call.
-    var length := Layout.BRIDGE_HALF_LENGTH * 2.0 + 0.6
-    var width := 3.6
+    var length := Layout.BRIDGE_END * 2.0
+    var width := Layout.BRIDGE_HALF_WIDTH * 2.0
     var rng := RandomNumberGenerator.new()
     rng.seed = 1105
     # Mặt cầu: 3 tấm sàn gỗ Dungeon 4×4 m (mặt trên ở y = +0.05 trong model).
@@ -205,7 +250,8 @@ func _bridge(capture: bool) -> void:
     _box_collision(at - Vector3.UP * 0.08, Vector3(width, 0.16, length))
     for x: float in [-1.0, 1.0]:
         _box_collision(at + Vector3(x * (width * 0.5 + 0.1), -0.25, 0), Vector3(0.2, 4.5, length))
-    _stream_banks(at.x, width * 0.5 + 0.35)
+    # A solid underside closes both approaches. Its top stays below the deck.
+    _box_collision(at - Vector3.UP * 1.65, Vector3(width, 3.0, length))
     if not capture:
         var link := NavigationLink3D.new()
         link.start_position = at + Vector3(0, 0.03, -Layout.BRIDGE_HALF_LENGTH)
@@ -293,15 +339,59 @@ func _gate(capture: bool) -> void:
         SkillVFX.portal(self, at + Vector3(0, 0, -3.05), [Color("#DDB9FF"), Color("#4C2679")], 1.5)
 
 func _prop(path: String, at: Vector3, size: float, yaw: float) -> void:
-    var scene := load(path) as PackedScene
-    if scene == null:
-        return
-    var instance := scene.instantiate() as Node3D
-    instance.position = at
-    instance.rotation.y = yaw
-    instance.scale = Vector3.ONE * size
-    add_child(instance)
-    KayKitCharacter.apply_toon(instance)
+    var transforms: Array = _batched_props.get(path, [])
+    transforms.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), at))
+    _batched_props[path] = transforms
+
+
+func _flush_props() -> void:
+    # The four camp models share the same KayKit atlas and toon material.
+    var camp_surface := SurfaceTool.new()
+    camp_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var camp_material: Material
+    for path: String in _batched_props:
+        var scene := load(path) as PackedScene
+        if scene == null:
+            continue
+        var source := scene.instantiate() as Node3D
+        KayKitCharacter.apply_toon(source, null, false)
+        var meshes: Array[Node] = source.find_children("*", "MeshInstance3D", true, false)
+        for node in meshes:
+            var mesh_node := node as MeshInstance3D
+            if mesh_node.mesh == null:
+                continue
+            if path.begins_with(P) and mesh_node.mesh.get_surface_count() == 1:
+                camp_material = mesh_node.material_override
+                for transform: Transform3D in _batched_props[path]:
+                    camp_surface.append_from(mesh_node.mesh, 0, transform * _local_to(mesh_node, source))
+                continue
+            var multi := MultiMesh.new()
+            multi.transform_format = MultiMesh.TRANSFORM_3D
+            multi.mesh = mesh_node.mesh
+            var transforms: Array = _batched_props[path]
+            multi.instance_count = transforms.size()
+            var bounds := AABB()
+            for index in transforms.size():
+                var transform := (transforms[index] as Transform3D) * _local_to(mesh_node, source)
+                multi.set_instance_transform(index, transform)
+                var item_bounds := transform * mesh_node.get_aabb()
+                bounds = item_bounds if index == 0 else bounds.merge(item_bounds)
+            multi.custom_aabb = bounds.grow(0.35)
+            var batch := MultiMeshInstance3D.new()
+            batch.name = "R1PropBatch_%s" % path.get_file().get_basename()
+            batch.multimesh = multi
+            batch.material_override = mesh_node.material_override
+            batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            add_child(batch)
+        source.free()
+    if camp_material != null:
+        camp_surface.set_material(camp_material)
+        var camp := MeshInstance3D.new()
+        camp.name = "R1CampProps"
+        camp.mesh = camp_surface.commit()
+        camp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(camp)
+    _batched_props.clear()
 
 func _box(at: Vector3, size: Vector3, material: Material) -> void:
     var node := MeshInstance3D.new()
@@ -321,47 +411,6 @@ func _box_collision(at: Vector3, size: Vector3) -> void:
     shape.shape = box
     body.add_child(shape)
     add_child(body)
-
-## Hai bức tường vô hình dọc hai bờ suối, chừa khoảng cầu: không lội xuống lòng suối
-## (trước đây đi được vào gầm cầu, chỉ còn mũ ló lên mặt cầu).
-func _stream_banks(bridge_x: float, bridge_half: float) -> void:
-    var step := 4.0
-    var x := -80.0
-    while x < 80.0:
-        var x0 := x
-        var x1 := minf(x + step, 80.0)
-        x = x1
-        if x1 > bridge_x - bridge_half and x0 < bridge_x + bridge_half:
-            # Cắt đoạn trùng cầu thành phần trái/phải.
-            if x0 < bridge_x - bridge_half:
-                _bank_segment(x0, bridge_x - bridge_half)
-            if x1 > bridge_x + bridge_half:
-                _bank_segment(bridge_x + bridge_half, x1)
-            continue
-        _bank_segment(x0, x1)
-
-func _bank_segment(x0: float, x1: float) -> void:
-    if x1 - x0 < 0.05:
-        return
-    var a := Vector3(x0, 0.0, Layout.stream_z(x0))
-    var b := Vector3(x1, 0.0, Layout.stream_z(x1))
-    var dir := (b - a)
-    var seg_len := dir.length()
-    dir = dir / seg_len
-    var normal := Vector3(-dir.z, 0.0, dir.x)
-    var yaw := atan2(dir.x, dir.z)
-    for side: float in [-1.0, 1.0]:
-        var mid: Vector3 = (a + b) * 0.5 + normal * side * (Layout.STREAM_HALF + 0.35)
-        var body := StaticBody3D.new()
-        body.name = "BờSuối"
-        add_child(body)
-        body.position = Vector3(mid.x, 1.0, mid.z)
-        body.rotation.y = yaw
-        var shape := CollisionShape3D.new()
-        var box := BoxShape3D.new()
-        box.size = Vector3(0.3, 4.0, seg_len + 0.1)
-        shape.shape = box
-        body.add_child(shape)
 
 ## Một loại mảnh asset → một MultiMeshInstance3D (vật liệu toon như các prop khác).
 func _piece_multimesh(path: String, transforms: Array, label: String) -> void:

@@ -81,9 +81,7 @@ func _build() -> void:
     close.text = "Đóng"
     close.theme_type_variation = &"GhostButton"
     close.custom_minimum_size = Vector2(150, 64)
-    close.pressed.connect(func():
-        closed.emit()
-        queue_free())
+    close.pressed.connect(_close_menu)
     head.add_child(close)
     root.add_child(HSeparator.new())
 
@@ -92,6 +90,20 @@ func _build() -> void:
     root.add_child(_content)
     stats.changed.connect(_refresh)
     _refresh()
+
+
+func _close_menu() -> void:
+    if is_queued_for_deletion():
+        return
+    closed.emit()
+    queue_free()
+
+
+## ESC / nút quay lại Android cũng đóng menu (không phụ thuộc focus).
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed(&"ui_cancel") and is_visible_in_tree():
+        get_viewport().set_input_as_handled()
+        _close_menu()
 
 
 ## Chấm đỏ góc tab khi còn điểm chưa cộng.
@@ -671,25 +683,32 @@ func _build_skills() -> void:
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     col.add_child(scroll)
-    var tree := HBoxContainer.new()
+    # Các nhánh xếp DỌC, mỗi nhánh một lưới 2 thẻ/hàng vừa bề ngang màn hình; vuốt dọc để xem.
+    # (Trước: 3 cột ngang ~900 px/cột → khung menu bị kéo ra ngoài màn hình, mất nút Đóng.)
+    var tree := VBoxContainer.new()
     tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    tree.add_theme_constant_override("separation", 14)
+    tree.add_theme_constant_override("separation", 12)
     scroll.add_child(tree)
     var ids := stats.skill_ids()
     var branch_names := ["MỞ ĐẦU", "LỐI CHƠI", "TỐI THƯỢNG"]
     for branch in 3:
-        var branch_box := VBoxContainer.new()
-        branch_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        branch_box.add_theme_constant_override("separation", 10)
-        var branch_label := CozyTheme.label_style(Label.new(), 22, CozyTheme.AMBER, true, 0)
-        branch_label.text = branch_names[branch]
-        branch_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        branch_box.add_child(branch_label)
-        tree.add_child(branch_box)
         var from := 0 if branch == 0 else (2 if branch == 1 else 4)
         var to := 2 if branch == 0 else (4 if branch == 1 else ids.size())
+        if from >= ids.size():
+            continue
+        var branch_label := CozyTheme.label_style(Label.new(), 22, CozyTheme.AMBER, true, 0)
+        branch_label.text = branch_names[branch]
+        tree.add_child(branch_label)
+        var grid := GridContainer.new()
+        grid.columns = 2
+        grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        grid.add_theme_constant_override("h_separation", 14)
+        grid.add_theme_constant_override("v_separation", 12)
+        tree.add_child(grid)
         for index in range(from, mini(to, ids.size())):
-            branch_box.add_child(_skill_row(str(ids[index])))
+            var card := _skill_row(str(ids[index]))
+            card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            grid.add_child(card)
 
 
 func _skill_row(id: String) -> Control:
@@ -748,12 +767,14 @@ func _skill_row(id: String) -> Control:
     info.add_child(desc)
     var now := Label.new()
     now.text = "Hiện tại: " + SkillDB.effect_text_for(id, lv, stats.character_id)
-    now.add_theme_font_size_override("font_size", 22)
+    now.add_theme_font_size_override("font_size", 21)
+    now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     info.add_child(now)
     if lv < SkillDB.MAX_LEVEL:
         var nxt := Label.new()
         nxt.text = "Cấp %d: %s" % [lv + 1, SkillDB.effect_text_for(id, lv + 1, stats.character_id)]
-        nxt.add_theme_font_size_override("font_size", 22)
+        nxt.add_theme_font_size_override("font_size", 21)
+        nxt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         nxt.add_theme_color_override("font_color", CozyTheme.GOOD)
         info.add_child(nxt)
     var b := Button.new()

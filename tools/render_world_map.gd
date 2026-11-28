@@ -34,7 +34,8 @@ func _render() -> void:
 func _capture(region_id: String) -> Error:
     var world := WorldData.new()
     var dungeon: bool = region_id == "dungeon_lighthouse"
-    var bounds := MapArea.BOUNDS_DUNGEON if dungeon else world.region_bounds(region_id)
+    var origin := world.region_origin(region_id)
+    var bounds := MapArea.new(dungeon, origin, world, region_id).bounds
     var viewport := SubViewport.new()
     viewport.own_world_3d = true
     var density := 10.0 if region_id == "r1_forest" else PIXELS_PER_METER
@@ -54,7 +55,6 @@ func _capture(region_id: String) -> Error:
     scene.sun_light.rotation_degrees = Vector3(-70, -28, 0)
 
     var center := bounds.get_center()
-    var origin: Vector3 = scene.DUNGEON_ORIGIN if dungeon else Vector3.ZERO
     var camera: Camera3D = scene.camera_rig
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.keep_aspect = Camera3D.KEEP_HEIGHT

@@ -66,6 +66,11 @@ var dungeon_cleared: bool:
 var resume_dungeon_room := 0
 var graveyard_trace: Node3D
 var dungeon_room := 0
+var _dungeon_encounter := ""
+var _dungeon_presence := ""
+const DUNGEON_LAYOUT_VERSION := 2
+var dungeon_puzzle_solved := false
+var dungeon_reward_claimed := false
 var world_data := WorldData.new()
 var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
 var village_root: VillageBuilder
@@ -108,6 +113,7 @@ func _ready() -> void:
     var capture_region := str(get_meta("capture_region", ""))
     if capture_region == "dungeon_lighthouse":
         _build_dungeon_arena()
+        _set_dungeon_mood(true)
         return
     if capture_region != FOREST:
         village_root = VillageBuilder.new()
@@ -122,6 +128,8 @@ func _ready() -> void:
         return
     _build_player(saved)
     _load_forest_floor()
+    if saved.has("world_position"):
+        player.validate_loaded_position()
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     _register_forest_gate()
     _build_ui()
@@ -166,6 +174,8 @@ func _process(_delta: float) -> void:
             camera_rig.global_position += Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 0.5), randf_range(-1.0, 1.0)) * _camera_shake_strength * (_camera_shake_time / 0.25)
     village_root.update_occluder_fade(_delta, camera_rig, player)
     RenderingServer.global_shader_parameter_set(&"occlusion_target", player.global_position + Vector3.UP * 1.0)
+    if in_dungeon:
+        _update_dungeon_room()
     _update_loot_pickup()
     _update_npcs(_delta)
     _record_quest_location()
@@ -304,8 +314,10 @@ func _build_player(saved: Dictionary) -> void:
     player.move_bounds = world_data.region_bounds("r0_village")
     player.open_world = true
     player.floor_snap_length = 0.42
+    player.forest_bounds = r1_map.bounds
     add_child(player)
-    player.add_child(_collision_shape(CapsuleShape3D.new(), 0.55, 1.8))
+    player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
+    player.add_child(player.body_collision)
     var visual = KayKitCharacterScript.new()
     visual.name = "Rogue_Hooded"
     player.add_child(visual)
@@ -333,6 +345,7 @@ func _build_player(saved: Dictionary) -> void:
     player.action_fired.connect(_on_player_action)
     player.element_hit_number.connect(_on_damage_number.bind(false))
     player.dodge_success.connect(_on_dodge_success)
+    player.element_strike.connect(_on_dungeon_strike)
     player.setup(_nearest_enemy, func(): return enemies)
 
 func _register_forest_gate() -> void:
@@ -345,7 +358,10 @@ func _register_forest_gate() -> void:
 
 func _load_forest_floor() -> void:
     if r1_map.bounds.has_point(r1_map.local(player.global_position)):
-        world_streamer.load_immediate(world_streamer.chunk_coord(player.global_position))
+        var center := world_streamer.chunk_coord(player.global_position)
+        for z in range(-1, 2):
+            for x in range(-1, 2):
+                world_streamer.load_immediate(center + Vector2i(x, z))
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
@@ -1249,12 +1265,15 @@ func _load_game(data: Dictionary) -> void:
     if exploration is Dictionary:
         village_map.restore(str(exploration.get("village", "")))
         r1_map.restore(str(exploration.get("r1_forest", "")))
-        dungeon_map.restore(str(exploration.get("dungeon", "")))
+        if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
+            dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
         return
     char_stats.from_dict(data.get("stats", {}))
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
     resume_dungeon_room = int(data.get("dungeon_room", 0))
+    dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
+    dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     var coords: Variant = data.get("world_position", [])
     if coords is Array and coords.size() == 3:
         var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
@@ -1262,6 +1281,9 @@ func _load_game(data: Dictionary) -> void:
         if at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at
+        elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
+                or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
+            resume_dungeon_room = maxi(1, resume_dungeon_room)
     _last_saved_position = player.position
 
 func _save_game() -> void:
@@ -1274,6 +1296,9 @@ func _save_game() -> void:
         "world_position": [at.x, at.y, at.z],
         "stats": char_stats.to_dict(), "quest_manager": quest_manager.to_dict(),
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
+        "dungeon_layout": DUNGEON_LAYOUT_VERSION,
+        "dungeon_puzzle_solved": dungeon_puzzle_solved,
+        "dungeon_reward_claimed": dungeon_reward_claimed,
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
@@ -1349,6 +1374,8 @@ func _quest_target() -> Vector3:
                 return dungeon_gate_position
             if str(objective.get("item_id", "")) == "aether_trace" and is_instance_valid(graveyard_trace):
                 return graveyard_trace.global_position
+            if id == "ch1_room_2" and in_dungeon and not dungeon_puzzle_solved:
+                return world_data.poi_position("puzzle")
             var at := quest_manager.objective_position(objective)
             if at.is_finite():
                 return at
@@ -1504,35 +1531,71 @@ func _enter_dungeon() -> void:
     if camera_rig != null:
         camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     player.invulnerable_time = 0.6
-    dungeon_room = 1
-    if quest_manager.get_status("ch1_room_2") == QuestManager.REWARDED:
-        dungeon_room = 3
-    elif quest_manager.get_status("ch1_room_1") == QuestManager.REWARDED:
-        dungeon_room = 2
+    _grant_quest_reward("ch1_room_1")
+    _grant_quest_reward("ch1_room_2")
+    var small_clear := quest_manager.get_status("ch1_room_1") == QuestManager.REWARDED
+    var large_clear := quest_manager.get_status("ch1_room_2") == QuestManager.REWARDED
+    # Saves from the wave-based arena already past the second fight keep that progress.
+    dungeon_puzzle_solved = dungeon_puzzle_solved or large_clear
+    dungeon_room = 3 if large_clear else (2 if small_clear else 1)
     resume_dungeon_room = 0
-    _start_dungeon_room()
+    _dungeon_encounter = ""
+    _dungeon_presence = ""
+    dungeon_root.show_puzzle_hint(player.combat_element())
+    dungeon_root.restore_puzzle(dungeon_puzzle_solved)
+    dungeon_root.mark_chest(dungeon_reward_claimed)
+    dungeon_root.set_gate_open("combat_small", small_clear)
+    dungeon_root.set_gate_open("corridor", true)
+    dungeon_root.set_gate_open("puzzle", dungeon_puzzle_solved)
+    dungeon_root.set_gate_open("combat_large", large_clear)
+    dungeon_root.set_gate_open("reward", large_clear)
+    if not small_clear:
+        _start_dungeon_combat("combat_small")
     _save_game()
 
-func _start_dungeon_room() -> void:
-    if quest_label != null:
-        quest_label.text = _quest_text()
-    if dungeon_room < 3:
-        _show_combat_text("HẦM HẢI ĐĂNG · PHÒNG %d/2" % dungeon_room)
-        var index := 0
-        for point in world_data.pois_of_type("dungeon_lighthouse", "spawn_zone"):
-            if int(point["room"]) == dungeon_room:
-                _create_enemy(str(point["enemy_table"][0]), world_data.poi_position(str(point["id"])),
-                    maxi(int(point["level"]), char_stats.level), "Dungeon_%d_%d" % [dungeon_room, index], "dungeon_enemy")
-                index += 1
-    else:
+func _update_dungeon_room() -> void:
+    var room := dungeon_root.room_at(player.global_position, 0.85)
+    if room.is_empty() or room == _dungeon_presence:
+        return
+    _dungeon_presence = room
+    # Reopen the approach when the player respawns at the dungeon entrance.
+    if _dungeon_encounter == "combat_large":
+        dungeon_root.set_gate_open("puzzle", room != "combat_large")
+    elif _dungeon_encounter == "boss":
+        dungeon_root.set_gate_open("reward", room != "boss")
+    if room == "combat_large" and dungeon_room == 2 and dungeon_puzzle_solved and _dungeon_encounter.is_empty():
+        dungeon_root.set_gate_open("puzzle", false, true)
+        _start_dungeon_combat(room)
+    elif room == "boss" and dungeon_room == 3 and _dungeon_encounter.is_empty() and not dungeon_cleared:
+        _dungeon_encounter = room
+        dungeon_root.set_gate_open("reward", false, true)
         _show_combat_text("VỆ BINH AETHER · PHÒNG BOSS")
         _spawn_dungeon_boss()
+
+func _start_dungeon_combat(room_id: String) -> void:
+    _dungeon_encounter = room_id
+    var room_origin: Vector3 = dungeon_root.rooms[room_id].global_position
+    var spec := dungeon_root.spec_for(room_id)
+    var roster: Array = spec["enemies"]
+    for index in roster.size():
+        var spawn: Dictionary = roster[index]
+        var at := room_origin + DungeonBuilder.as_position(spawn["at"]) + Vector3.UP * 0.5
+        _create_enemy(str(spawn["id"]), at, maxi(2, char_stats.level), "%s_%d" % [room_id, index], "dungeon_enemy")
+    _show_combat_text("PHÒNG CHIẾN ĐẤU NHỎ" if room_id == "combat_small" else "PHÒNG CHIẾN ĐẤU LỚN")
 
 func _build_dungeon_arena() -> void:
     if is_instance_valid(dungeon_root):
         return
+    var capture := has_meta("capture_region")
     dungeon_root = DungeonBuilder.new()
-    dungeon_root.build(self)
+    dungeon_root.build(self, capture)
+    if capture:
+        return
+    var exit_marker := Node3D.new()
+    exit_marker.position = world_data.poi_position("dungeon_entry") - DUNGEON_ORIGIN + Vector3(3.7, 0, 0.6)
+    dungeon_root.add_child(exit_marker)
+    npcs.append({"node": exit_marker, "home_yaw": 0.0, "prompt": "Ra cổng hầm", "action": _leave_dungeon})
+    npcs.append({"node": dungeon_root.chest, "home_yaw": 0.0, "prompt": "Mở rương Hải Đăng", "action": _claim_dungeon_reward})
 
 
 ## Ánh sáng trong hầm: tắt bớt nắng, ambient ấm tối, sương nâu.
@@ -1541,6 +1604,8 @@ func _set_dungeon_mood(inside: bool) -> void:
         sun_light.light_energy = 0.22 if inside else 1.0
         sun_light.light_color = Color("#FFF0D6")
     if world_environment != null:
+        world_environment.background_mode = Environment.BG_COLOR if inside else Environment.BG_SKY
+        world_environment.background_color = Color("#1B1418")
         world_environment.ambient_light_color = Color("#A07A68") if inside else Color("#8C91B8")
         world_environment.ambient_light_energy = 0.42 if inside else 0.32
         world_environment.fog_light_color = Color("#2A1E22") if inside else Color("#6E5C86")
@@ -1562,7 +1627,14 @@ func _update_forest_mood(delta: float, in_forest: bool) -> void:
     world_environment.fog_depth_end = fog.z
 
 func _leave_dungeon() -> void:
+    if not in_dungeon:
+        return
     in_dungeon = false
+    _dungeon_encounter = ""
+    for enemy: PrototypeEnemy in enemies.duplicate():
+        _remove_enemy(enemy)
+    if is_instance_valid(boss_frame):
+        boss_frame.queue_free()
     _set_dungeon_mood(false)
     player.move_bounds = world_data.region_bounds("r0_village")
     player.open_world = true
@@ -1591,7 +1663,8 @@ func _spawn_dungeon_boss() -> void:
     boss.attack_damage = 28.0
     boss.exp_reward = 180
     boss.spawn_index = -1
-    boss.position = world_data.poi_position("aether_guardian") + Vector3.UP * 0.5
+    var guardian := str(dungeon_root.spec_for("boss")["boss"])
+    boss.position = world_data.poi_position(guardian) + Vector3.UP * 0.5
     add_child(boss)
     boss.build_body()
     boss.setup(player)
@@ -1636,17 +1709,44 @@ func _spawn_dungeon_boss() -> void:
     boss.health_bar = hp
     EnemyElementOverlay.new().attach(hp, boss)
 
+func _on_dungeon_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String) -> void:
+    if not in_dungeon or dungeon_room != 2 or dungeon_puzzle_solved:
+        return
+    if dungeon_root.strike_torch(origin, direction, reach, area, element, player.combat_element()):
+        dungeon_puzzle_solved = true
+        dungeon_root.set_gate_open("puzzle", true, true)
+        _show_combat_text("Ba ngọn đuốc đã sáng · cửa mở")
+        _save_game()
+
+func _claim_dungeon_reward() -> void:
+    if not in_dungeon or dungeon_room != 3 or dungeon_reward_claimed:
+        return
+    if dungeon_root.room_at(player.global_position) != "reward" or player.global_position.distance_to(dungeon_root.chest.global_position) > 4.2:
+        return
+    var reward: Dictionary = dungeon_root.spec_for("reward")["reward"]
+    var item := ItemDB.get_item(str(reward["item"]))
+    dungeon_reward_claimed = true
+    dungeon_root.mark_chest(true)
+    char_stats.add_item(item)
+    _show_combat_text("Rương thưởng · " + item.item_name)
+    _save_game()
+
 func _on_dungeon_enemy_defeated(enemy: PrototypeEnemy) -> void:
     enemies.erase(enemy)
-    var remaining := enemies.any(func(other): return is_instance_valid(other) and not other.dead and bool(other.get_meta("dungeon_enemy", false)))
-    if not remaining:
-        quest_manager.record_dungeon_clear("room_%d" % dungeon_room)
-        _grant_quest_reward("ch1_room_%d" % dungeon_room)
-        get_tree().create_timer(0.65).timeout.connect(func():
-            if in_dungeon:
-                dungeon_room += 1
-                _start_dungeon_room()
-        )
+    if _dungeon_encounter.is_empty() or enemies.any(func(other: PrototypeEnemy) -> bool:
+        return is_instance_valid(other) and not other.dead and other.has_meta("dungeon_enemy")
+    ):
+        return
+    var room_id := _dungeon_encounter
+    _dungeon_encounter = ""
+    dungeon_room += 1
+    quest_manager.record_dungeon_clear(room_id)
+    _grant_quest_reward(str(dungeon_root.spec_for(room_id)["quest"]))
+    dungeon_root.set_gate_open(room_id, true, true)
+    if room_id == "combat_large":
+        dungeon_root.set_gate_open("puzzle", true)
+        dungeon_root.set_gate_open("reward", true)
+    _save_game()
 
 func _summon_boss_guards(boss: PrototypeEnemy) -> void:
     var shielded_index := randi_range(0, 1)
@@ -1682,6 +1782,8 @@ func _on_boss_phase(phase: int) -> void:
         boss_name_label.text = "VỆ BINH AETHER  ·  PHA %d" % phase
 
 func _finish_dungeon(enemy: PrototypeEnemy) -> void:
+    _dungeon_encounter = ""
+    dungeon_root.set_gate_open("reward", true, true)
     if is_instance_valid(boss_frame):
         boss_frame.queue_free()
     enemies.erase(enemy)
@@ -1725,7 +1827,7 @@ func _update_npcs(delta: float) -> void:
             var id := _npc_quest(str(n["npc_name"]))
             marker.visible = not id.is_empty()
             marker.text = "?" if quest_manager.get_status(id) == QuestManager.COMPLETED else "!"
-        if d < best:
+        if d < best and (not in_dungeon or node != dungeon_root.chest or not dungeon_reward_claimed):
             best = d
             nearest = n
     _current_npc = nearest

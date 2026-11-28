@@ -7,12 +7,22 @@ const PIXEL := 0.5
 const HEIGHT_MIN := -3.0
 const HEIGHT_MAX := 21.0
 const WATER_Y := 0.24
-const STREAM_HALF := 2.1
+const STREAM_BANK_LIMIT := 7.0
+const BRIDGE_CENTER := Vector3(0.0, 1.0, -105.0)
 const BRIDGE_HALF_LENGTH := 5.5
-const BRIDGE_HALF_WIDTH := 1.9
+const BRIDGE_HALF_WIDTH := 1.8
+const BRIDGE_END := BRIDGE_HALF_LENGTH + 0.3
+const TERRAIN_LAYER := 8
 
 static func stream_z(x: float) -> float:
     return -105.0 + 0.26 * x + sin(x * 0.093) * 2.0
+
+static func is_wading(at: Vector3) -> bool:
+    return at.y < WATER_Y - 0.04 and absf(at.z - stream_z(at.x)) < STREAM_BANK_LIMIT
+
+static func under_bridge(at: Vector3) -> bool:
+    var local := at - BRIDGE_CENTER
+    return absf(local.x) < BRIDGE_HALF_WIDTH and absf(local.z) < BRIDGE_END and local.y < -0.25
 
 static func encode_height(height: float) -> Color:
     var value := roundi(inverse_lerp(HEIGHT_MIN, HEIGHT_MAX, height) * 65535.0)

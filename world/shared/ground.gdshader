@@ -1,23 +1,81 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_disabled;
+// Mặt đất Rừng Lam Vụ — dùng CHUNG bảng màu, vân loang và cách chiếu sáng với đất làng
+// (prototype/shaders/ground.gdshader) để không có vệt cắt màu ở cổng bắc. Splat quyết định
+// vùng: R = cỏ, G = đất/đường mòn, B = đá, A = cát bờ suối.
 
 uniform sampler2D splat : filter_linear_mipmap, repeat_disable;
-uniform vec4 grass : source_color = vec4(0.35, 0.53, 0.29, 1.0);
-uniform vec4 dirt : source_color = vec4(0.51, 0.33, 0.24, 1.0);
-uniform vec4 rock : source_color = vec4(0.41, 0.44, 0.45, 1.0);
-uniform vec4 sand : source_color = vec4(0.66, 0.59, 0.43, 1.0);
+uniform vec4 grass_a : source_color = vec4(0.369, 0.549, 0.290, 1.0);
+uniform vec4 grass_b : source_color = vec4(0.290, 0.471, 0.247, 1.0);
+uniform vec4 grass_c : source_color = vec4(0.494, 0.627, 0.333, 1.0);
+uniform vec4 dirt_a : source_color = vec4(0.560, 0.360, 0.260, 1.0);
+uniform vec4 dirt_b : source_color = vec4(0.440, 0.290, 0.220, 1.0);
+uniform vec4 rock : source_color = vec4(0.47, 0.48, 0.49, 1.0);
+uniform vec4 sand : source_color = vec4(0.70, 0.62, 0.45, 1.0);
+
+varying vec3 world_pos;
+
+float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+        v += a * noise(p);
+        p *= 2.1;
+        a *= 0.5;
+    }
+    return v;
+}
+
+void vertex() {
+    world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
-    vec4 weights = texture(splat, UV);
-    vec3 color = (grass.rgb * weights.r + dirt.rgb * weights.g
-        + rock.rgb * weights.b + sand.rgb * weights.a) / max(dot(weights, vec4(1.0)), 0.01);
-    float variation = sin(UV.x * 270.0) * sin(UV.y * 223.0 + UV.x * 177.0);
-    ALBEDO = color * (0.96 + 0.08 * variation);
-    ROUGHNESS = 1.0;
+    vec2 p = world_pos.xz;
+    float n = fbm(p * 0.18);
+    float n2 = fbm(p * 0.9 + 17.0);
+    vec4 w = texture(splat, UV);
+    float total = max(dot(w, vec4(1.0)), 0.001);
+    w /= total;
+
+    // Cỏ: 3 tông xanh loang (giống làng).
+    vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.3, 0.6, n));
+    grass = mix(grass, grass_c.rgb, smoothstep(0.62, 0.8, n2) * 0.5);
+    // Đất đường mòn: 2 tông + sỏi lấm tấm (giống làng).
+    vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
+    dirt *= 0.92 + 0.16 * noise(p * 4.0);
+    vec3 stone = rock.rgb * (0.88 + 0.24 * noise(p * 2.5));
+    vec3 beach = sand.rgb * (0.94 + 0.12 * noise(p * 3.0));
+
+    // Viền đường răng cưa mềm theo noise thay vì mép trơn của splat.
+    float edge = (n2 - 0.5) * 0.5;
+    float path = smoothstep(0.30, 0.62, w.g + edge);
+    float rocky = smoothstep(0.30, 0.62, w.b + edge * 0.6);
+    float sandy = smoothstep(0.25, 0.60, w.a + edge * 0.6);
+    vec3 col = grass;
+    col = mix(col, beach, sandy);
+    col = mix(col, stone, rocky);
+    col = mix(col, dirt, path);
+    ALBEDO = col;
+    ROUGHNESS = 0.95;
 }
 
 void light() {
-    float lambert = dot(NORMAL, LIGHT);
-    float light_band = mix(0.43, 1.0, smoothstep(0.10, 0.35, lambert));
-    DIFFUSE_LIGHT += light_band * ATTENUATION * LIGHT_COLOR.rgb / PI;
+    // Cùng công thức với đất làng (không chia PI) để độ sáng khớp nhau.
+    float ndl = dot(NORMAL, LIGHT);
+    float intensity = mix(0.45, 1.0, smoothstep(0.1, 0.3, ndl));
+    DIFFUSE_LIGHT += min(vec3(intensity) * ATTENUATION * LIGHT_COLOR.rgb, vec3(1.0));
 }

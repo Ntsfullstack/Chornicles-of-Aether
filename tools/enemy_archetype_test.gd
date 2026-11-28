@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Route := preload("res://tools/dungeon_test_route.gd")
+
 var _failed := false
 
 func _initialize() -> void:
@@ -169,10 +171,8 @@ func _test_encounters() -> void:
     scene._enter_dungeon()
     var room_one := _room_ids(scene)
     _expect(room_one == ["bone_grunt", "bone_crossbow"], "Incorrect first room roster")
-    for enemy: PrototypeEnemy in scene.enemies.duplicate():
-        if enemy.has_meta("dungeon_enemy"):
-            enemy.take_damage(99999.0, scene.player.global_position)
-    await create_timer(0.78).timeout
+    Route.clear_guards(scene)
+    Route.enter_large_room(scene)
     var room_two := _room_ids(scene)
     _expect(room_two.size() == 4 and room_two.has("bone_bomber") and room_two.has("bone_necromancer"),
         "Incorrect second room roster")

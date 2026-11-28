@@ -44,7 +44,16 @@ func _initialize() -> void:
             var path_half := lerpf(6.0, 1.9, smoothstep(0.0, 15.0, south))
             height = lerpf(height, trail_info.y, 1.0 - smoothstep(path_half, path_half + 5.5, trail_info.x))
             var stream := absf(p.y - Layout.stream_z(p.x))
-            height = lerpf(-1.7 + blend * 0.25, height, smoothstep(1.2, 4.4, stream))
+            var bed := -1.7 + blend * 0.25
+            var bank := smoothstep(1.2, 8.8, stream)
+            var bank_height := minf(height, 1.55)
+            height = lerpf(bed, bank_height, bank) + (height - bank_height) * smoothstep(9.0, 16.0, stream)
+            # Two ramps meet the deck. The combined along/across grade is below 45°.
+            var deck_distance := absf(p.y - Layout.BRIDGE_CENTER.z)
+            var end_distance := maxf(0.0, absf(deck_distance - Layout.BRIDGE_END) - 0.4)
+            var side_distance := maxf(0.0, absf(p.x - Layout.BRIDGE_CENTER.x) - Layout.BRIDGE_HALF_WIDTH)
+            var apron := Layout.BRIDGE_CENTER.y - 0.70 * end_distance - 0.30 * side_distance
+            height = maxf(height, apron)
             height *= smoothstep(0.0, 7.0, south)
             var road := 1.0 - smoothstep(path_half - 0.4, path_half + 0.6, trail_info.x + blend * 0.55)
             var sand := (1.0 - smoothstep(2.4, 5.4, stream)) * (1.0 - road * 0.65)
@@ -60,7 +69,7 @@ func _initialize() -> void:
             map_color = map_color.lerp(Color("#7C8174"), rock).lerp(Color("#AC9065"), road)
             map_color = map_color.lerp(Color("#B1A17B"), sand)
             map_color = map_color.lightened(clampf(height * 0.014 + blend * 0.13, 0.0, 0.25))
-            if height < Layout.WATER_Y and stream < 6.0:
+            if height < Layout.WATER_Y and stream < Layout.STREAM_BANK_LIMIT:
                 map_color = Color("#4F8C9D")
             if absf(p.x) < Layout.BRIDGE_HALF_WIDTH and absf(p.y + 105.0) < Layout.BRIDGE_HALF_LENGTH:
                 map_color = Color("#AD8053")

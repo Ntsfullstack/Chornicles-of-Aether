@@ -1,7 +1,6 @@
 extends RefCounted
 ## Map space uses +X east and +Z south, matching the top-down camera.
 const LEGACY_VILLAGE_FRAME := Rect2(-32, -30, 64, 60)
-const BOUNDS_DUNGEON := Rect2(-12, -14, 24, 28)
 const DIR := "res://assets/ui/map/"
 const IMAGE_VILLAGE := DIR + "village_map_base.png"
 const IMAGE_DUNGEON := DIR + "dungeon_map_base.png"
@@ -46,7 +45,9 @@ func _init(is_dungeon: bool, area_origin: Vector3 = Vector3.ZERO, world_data: Wo
     var data := world_data if world_data != null else WorldData.new()
     region_id = selected_region if not selected_region.is_empty() else ("dungeon_lighthouse" if dungeon else "r0_village")
     region_name = data.region_name(region_id)
-    bounds = BOUNDS_DUNGEON if dungeon else data.region_bounds(region_id)
+    bounds = data.region_bounds(region_id)
+    if dungeon:
+        bounds.position -= Vector2(origin.x, origin.z)
     landmarks = data.map_markers(region_id)
     restore("")
 

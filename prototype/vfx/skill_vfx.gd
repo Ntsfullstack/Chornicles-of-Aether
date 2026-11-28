@@ -140,9 +140,15 @@ static func _shield_ring(player: Node3D) -> void:
 ## Điểm mặt đất thật dưới `pos` (dò tia xuống, bỏ qua nhân vật/quái). Rừng Lam Vụ có đồi nên
 ## không thể giả định y = 0 như làng — hiệu ứng mặt đất sẽ bị chôn dưới địa hình.
 static func _ground_at(pos: Vector3) -> Vector3:
+    return _ground_hit(pos)["position"] as Vector3
+
+## Mặt đất thật dưới `pos`: {position, normal}. Dò tia từ trên cao xuống, bỏ qua nhân vật/quái.
+## Rừng Lam Vụ có đồi nên không thể giả định y = 0 (hiệu ứng sẽ bị chôn dưới đất).
+static func _ground_hit(pos: Vector3) -> Dictionary:
+    var fallback := {"position": Vector3(pos.x, 0.0, pos.z), "normal": Vector3.UP}
     var tree := Engine.get_main_loop() as SceneTree
     if tree == null or tree.root == null or tree.root.get_world_3d() == null:
-        return Vector3(pos.x, 0.0, pos.z)
+        return fallback
     var space := tree.root.get_world_3d().direct_space_state
     var query := PhysicsRayQueryParameters3D.create(Vector3(pos.x, 60.0, pos.z), Vector3(pos.x, -30.0, pos.z))
     query.collide_with_areas = false
@@ -156,8 +162,14 @@ static func _ground_at(pos: Vector3) -> Vector3:
         if collider is CharacterBody3D or collider is RigidBody3D:
             exclude.append(hit["rid"] as RID)
             continue
-        return hit["position"] as Vector3
-    return Vector3(pos.x, 0.0, pos.z)
+        return {"position": hit["position"] as Vector3, "normal": (hit["normal"] as Vector3).normalized()}
+    return fallback
+
+## Basis nghiêng theo pháp tuyến mặt đất (giữ hướng yaw quanh pháp tuyến).
+static func _ground_basis(normal: Vector3, yaw: float = 0.0) -> Basis:
+    var up := normal if normal.y > 0.35 else Vector3.UP
+    var tilt := Basis(Quaternion(Vector3.UP, up))
+    return tilt * Basis(Vector3.UP, yaw)
 
 static func _weapon_start(player: Node3D, visual: Node) -> Vector3:
     if visual is KayKitCharacter:
@@ -251,7 +263,11 @@ static func _ground(parent: Node, pos: Vector3, color: Color, radius: float, mod
     quad.material_override = m
     quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     parent.add_child(quad)
-    quad.global_position = _ground_at(pos) + Vector3.UP * 0.06
+    var hit := _ground_hit(pos)
+    var normal: Vector3 = hit["normal"]
+    quad.global_position = (hit["position"] as Vector3) + normal * 0.08
+    quad.basis = _ground_basis(normal)
+    quad.set_meta("ground_normal", normal)
     return quad
 
 static func shockwave(parent: Node, pos: Vector3, color: Color, radius := 3.0, duration := 0.65) -> void:
@@ -301,7 +317,7 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 18, lifeti
 static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: String, yaw: float = 0.0) -> MeshInstance3D:
     var radius := maxf(dimensions.x, dimensions.y) * 0.5
     var quad := _ground(parent, pos, Color("#F35254"), radius, 2)
-    quad.rotation.y = yaw
+    quad.basis = _ground_basis(quad.get_meta("ground_normal", Vector3.UP), yaw)
     (quad.mesh as PlaneMesh).size = dimensions
     var material := quad.material_override as ShaderMaterial
     material.set_shader_parameter("warning_shape", 1 if shape == "fan" else (2 if shape == "line" else 0))
@@ -311,6 +327,7 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
     return quad
 
 static func dark_rain(warning: Node, target: Vector3, radius: float, duration: float) -> void:
+    target = _ground_at(target)
     for i in 5:
         var angle := float(i) * 2.399
         var offset := Vector3(cos(angle), 0.0, sin(angle)) * radius * (0.20 + i * 0.15)
@@ -325,6 +342,8 @@ static func dark_rain(warning: Node, target: Vector3, radius: float, duration: f
         ).set_delay(maxf(0.0, duration - travel - 0.07))
 
 static func bone_throw(warning: Node, origin: Vector3, target: Vector3, duration: float, projectile_kind: String = "") -> void:
+    origin = _ground_at(origin)
+    target = _ground_at(target)
     var projectile := SKELETON_ARROW
     if projectile_kind == "crossbow":
         projectile = CROSSBOW_BOLT
@@ -340,6 +359,8 @@ static func bone_throw(warning: Node, origin: Vector3, target: Vector3, duration
     ).set_delay(maxf(0.0, duration - travel - 0.04))
 
 static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: float, yaw: float, origin: Vector3) -> void:
+    pos = _ground_at(pos)
+    origin = _ground_at(origin)
     var red := Color("#E64A4A")
     var colors := [Color("#FFD1A1"), red, Color("#5B1325")]
     match skill_id:
@@ -448,9 +469,8 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
     var holy := [Color("#FFF6D8"), GOLD, Color("#7A5A1C")]
     var green := [Color("#E8FFF0"), Color("#7CF2A8"), Color("#1E6B3A")]
     var ember := [Color("#FFE0A0"), Color("#FF8A5B"), Color("#6A2A10")]
-    var at := player.global_position
-    at.y = 0.0
-    target.y = 0.0
+    var at := _ground_at(player.global_position)
+    target = _ground_at(target)
     var arc_center := at + fwd * 1.6
     var violet := [Color("#F0D9FF"), PURPLE, PURPLE_DEEP]
     var cyan := [Color("#DBFFF9"), Color("#51E4D2"), Color("#227C8A")]

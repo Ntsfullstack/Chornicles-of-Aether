@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Route := preload("res://tools/dungeon_test_route.gd")
 ## godot --path . --resolution 1920x1080 --script res://tools/skill_vfx_test.gd -- <out_dir>
 
 const GAME: PackedScene = preload("res://prototype/prototype_main.tscn")
@@ -145,11 +147,10 @@ func _capture_enemies() -> void:
 
 	scene.quest_manager.from_dict({"rewarded": true})
 	scene._enter_dungeon()
-	for room in 2:
-		for guard: PrototypeEnemy in scene.enemies.duplicate():
-			if guard.has_meta("dungeon_enemy"):
-				guard.take_damage(99999.0, player.global_position)
-		await _wait(0.8)
+	Route.clear_guards(scene)
+	Route.enter_large_room(scene)
+	Route.clear_guards(scene)
+	Route.enter_boss_room(scene)
 	var bosses: Array[PrototypeEnemy] = scene.enemies.filter(func(enemy: PrototypeEnemy): return enemy.rank == "boss")
 	_expect(bosses.size() == 1, "Boss missing from the dungeon")
 	if bosses.size() != 1:

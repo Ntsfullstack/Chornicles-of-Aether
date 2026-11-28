@@ -12,6 +12,7 @@ signal minions_requested(caster: PrototypeEnemy, archetype: String, count: int)
 
 const EnemyLook = preload("res://prototype/vfx/enemy_look.gd")
 const MAX_ACTIVE := 12
+const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 
 @export var enemy_name: String = "Bộ xương"
 @export var maximum_health: float = 55.0
@@ -46,6 +47,7 @@ var _spawn_position: Vector3
 var awakened: bool = false
 var terrain_agent: NavigationAgent3D
 var _navigation_goal := Vector3.INF
+var _dry_position := Vector3.INF
 
 const SEPARATION_RADIUS := 2.0
 const STOP_DISTANCE := 2.2
@@ -112,6 +114,8 @@ func setup(player: PrototypePlayer) -> void:
     slot_angle = randf() * TAU
 
 func use_terrain_navigation() -> void:
+    if not R1Layout.is_wading(global_position):
+        _dry_position = global_position
     terrain_agent = NavigationAgent3D.new()
     terrain_agent.path_desired_distance = 0.5
     terrain_agent.target_desired_distance = 0.55
@@ -125,7 +129,7 @@ func _navigation_direction(goal: Vector3, fallback: Vector3) -> Vector3:
         terrain_agent.target_position = goal
     var offset := terrain_agent.get_next_path_position() - global_position
     offset.y = 0.0
-    return offset.normalized() if offset.length_squared() > 0.04 else fallback
+    return offset.normalized() if offset.length_squared() > 0.04 else Vector3.ZERO
 
 func experience_for(player_level: int) -> int:
     return EnemyDB.exp_for(player_level, enemy_level, exp_reward, rank)
@@ -158,6 +162,15 @@ func _physics_process(delta: float) -> void:
         Elements.tick(self, delta)
     if dead or not is_instance_valid(target):
         return
+    if terrain_agent != null:
+        if R1Layout.is_wading(global_position) or R1Layout.under_bridge(global_position):
+            _cancel_skill()
+            global_position = _dry_position + Vector3.UP * 0.15 if _dry_position.is_finite() else _spawn_position
+            velocity = Vector3.ZERO
+            _returning = true
+            return
+        if is_on_floor() and global_position.y > R1Layout.WATER_Y + 0.12:
+            _dry_position = global_position
     attack_timer -= delta
     support_buff_time = maxf(support_buff_time - delta, 0.0)
     for key in skill_cooldowns:
@@ -271,7 +284,8 @@ func _return_to_spawn(delta: float) -> void:
         velocity = Vector3.ZERO
         return
     var direction := _navigation_direction(_spawn_position, offset.normalized())
-    look_at(global_position + direction, Vector3.UP)
+    if direction.length_squared() > 0.0:
+        look_at(global_position + direction, Vector3.UP)
     velocity = direction * move_speed
     if not is_on_floor():
         velocity.y = -20.0 * delta
@@ -357,7 +371,7 @@ func _begin_skill(skill: Dictionary) -> bool:
         "summon_guards":
             if skill["id"] == "summon_guards":
                 for i in 2:
-                    SkillVFX.portal(skill_telegraph, summon_portal_position(i), SkillVFX.RAIN_COLORS, 0.95, skill_duration + 0.5)
+                    SkillVFX.portal(skill_telegraph, SkillVFX._ground_at(summon_portal_position(i)), SkillVFX.RAIN_COLORS, 0.95, skill_duration + 0.5)
     skill_telegraph_started.emit(skill["id"], skill_duration, radius)
     return true
 

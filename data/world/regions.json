@@ -416,163 +416,91 @@
         600
       ],
       "bounds": [
-        591.4,
-        589.6,
-        17.2,
-        21.4
+        588,
+        524,
+        24,
+        84
       ],
       "pois": [
         {
           "id": "lighthouse_boss",
           "type": "landmark",
           "pos": [
-            600.0,
-            0.0,
-            595.0
+            600,
+            0,
+            538
           ],
-          "name": "Phòng canh"
+          "name": "Phòng boss"
         },
         {
           "id": "dungeon_entry",
           "type": "dungeon_gate",
           "pos": [
-            600.0,
-            0.0,
-            608.0
+            600,
+            0,
+            604.5
           ],
           "name": "Lối vào"
         },
         {
-          "id": "room_1",
-          "type": "dungeon_room",
-          "pos": [
-            600.0,
-            0.0,
-            597.0
-          ],
-          "name": "Phòng canh thứ nhất"
-        },
-        {
-          "id": "room_2",
+          "id": "combat_small",
           "type": "dungeon_room",
           "pos": [
             600,
             0,
-            595
+            600
           ],
-          "name": "Phòng canh thứ hai"
+          "name": "Phòng chiến đấu nhỏ"
+        },
+        {
+          "id": "corridor",
+          "type": "dungeon_room",
+          "pos": [
+            600,
+            0,
+            590
+          ],
+          "name": "Hành lang"
+        },
+        {
+          "id": "puzzle",
+          "type": "landmark",
+          "pos": [
+            600,
+            0,
+            580
+          ],
+          "name": "Ba ngọn đuốc"
+        },
+        {
+          "id": "combat_large",
+          "type": "dungeon_room",
+          "pos": [
+            600,
+            0,
+            566
+          ],
+          "name": "Phòng chiến đấu lớn"
+        },
+        {
+          "id": "reward",
+          "type": "landmark",
+          "pos": [
+            603.5,
+            0,
+            553.5
+          ],
+          "name": "Rương Hải Đăng"
         },
         {
           "id": "aether_guardian",
           "type": "boss",
           "pos": [
-            600.0,
-            0.0,
-            595.0
+            600,
+            0,
+            533
           ],
           "name": "Vệ Binh Aether"
-        },
-        {
-          "id": "room_1_guard_1",
-          "type": "spawn_zone",
-          "pos": [
-            597,
-            0.5,
-            597
-          ],
-          "name": "Canh phòng 1",
-          "enemy_table": [
-            "bone_grunt"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 1
-        },
-        {
-          "id": "room_1_guard_2",
-          "type": "spawn_zone",
-          "pos": [
-            603,
-            0.5,
-            597
-          ],
-          "name": "Canh phòng 1",
-          "enemy_table": [
-            "bone_crossbow"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 1
-        },
-        {
-          "id": "room_2_guard_1",
-          "type": "spawn_zone",
-          "pos": [
-            597,
-            0.5,
-            595
-          ],
-          "name": "Canh phòng 2",
-          "enemy_table": [
-            "bone_grunt"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 2
-        },
-        {
-          "id": "room_2_guard_2",
-          "type": "spawn_zone",
-          "pos": [
-            600,
-            0.5,
-            595
-          ],
-          "name": "Canh phòng 2",
-          "enemy_table": [
-            "bone_bomber"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 2
-        },
-        {
-          "id": "room_2_guard_3",
-          "type": "spawn_zone",
-          "pos": [
-            603,
-            0.5,
-            595
-          ],
-          "name": "Canh phòng 2",
-          "enemy_table": [
-            "bone_necromancer"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 2
-        },
-        {
-          "id": "room_2_crossbow",
-          "type": "spawn_zone",
-          "name": "Xương Nỏ phòng 2",
-          "pos": [
-            595.3,
-            0.5,
-            592.5
-          ],
-          "enemy_table": [
-            "bone_crossbow"
-          ],
-          "radius": 0,
-          "level": 2,
-          "max_alive": 1,
-          "room": 2
         }
       ]
     }

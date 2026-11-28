@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Route := preload("res://tools/dungeon_test_route.gd")
+
 func _initialize() -> void:
 	SaveSystem.enabled = false
 	var scene: Node = load("res://prototype/prototype_main.tscn").instantiate()
@@ -8,11 +10,10 @@ func _initialize() -> void:
 	scene.quest_manager.from_dict({"rewarded": true})
 	scene._enter_dungeon()
 	await process_frame
-	# Dungeon có 2 phòng quái trước phòng boss: dọn sạch để mở phòng boss.
-	for room in 2:
-		for guard in scene.enemies.filter(func(e): return is_instance_valid(e) and bool(e.get_meta("dungeon_enemy", false))):
-			guard.take_damage(99999.0, scene.player.global_position)
-		await create_timer(1.0).timeout
+	Route.clear_guards(scene)
+	Route.enter_large_room(scene)
+	Route.clear_guards(scene)
+	Route.enter_boss_room(scene)
 	var bosses: Array = scene.enemies.filter(func(e): return is_instance_valid(e) and e.rank == "boss")
 	if bosses.is_empty():
 		push_error("boss room did not open")

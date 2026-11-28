@@ -1,0 +1,154 @@
+{
+  "lighthouse": {
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "bone_grunt",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "bone_crossbow",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          }
+        ],
+        "quest": "ch1_room_1"
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "N": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          0,
+          -34
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "bone_grunt",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "bone_bomber",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "bone_necromancer",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "bone_crossbow",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          }
+        ],
+        "quest": "ch1_room_2"
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          0,
+          -46
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "sword_ancient",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          0,
+          -62
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "aether_guardian"
+      }
+    ]
+  }
+}

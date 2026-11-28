@@ -114,7 +114,7 @@ func _bake_stream() -> ArrayMesh:
         var bank := Vector2(center, center)
         for side in [-1, 1]:
             var z := center
-            for sample in 24:
+            for sample in range(ceili(Layout.STREAM_BANK_LIMIT / 0.25) + 1):
                 z = center + float(sample) * 0.25 * side
                 var local := Vector2(x, z) - bounds.position
                 if Layout.baked_height(heights, local) >= Layout.WATER_Y:

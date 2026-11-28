@@ -141,7 +141,7 @@
     {
       "id": "ch1_room_1",
       "chapter": 1,
-      "title": "Phòng canh thứ nhất",
+      "title": "Phòng chiến đấu nhỏ",
       "type": "main",
       "giver_npc": "",
       "prerequisites": [
@@ -150,9 +150,9 @@
       "objectives": [
         {
           "type": "clear_dungeon",
-          "id": "room_1",
+          "id": "combat_small",
           "count": 1,
-          "target": "room_1"
+          "target": "combat_small"
         }
       ],
       "rewards": {
@@ -169,7 +169,7 @@
     {
       "id": "ch1_room_2",
       "chapter": 1,
-      "title": "Phòng canh thứ hai",
+      "title": "Phòng chiến đấu lớn",
       "type": "main",
       "giver_npc": "",
       "prerequisites": [
@@ -178,9 +178,9 @@
       "objectives": [
         {
           "type": "clear_dungeon",
-          "id": "room_2",
+          "id": "combat_large",
           "count": 1,
-          "target": "room_2"
+          "target": "combat_large"
         }
       ],
       "rewards": {

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Route := preload("res://tools/dungeon_test_route.gd")
+
 func _initialize() -> void:
     _run.call_deferred()
 
@@ -57,11 +59,10 @@ func _run() -> void:
         _fail("The relocated gate cannot be interacted with")
         return
     scene._enter_dungeon()
-    for room in 2:
-        for enemy in scene.enemies.duplicate():
-            if enemy.has_meta("dungeon_enemy"):
-                enemy.take_damage(99999, scene.player.global_position)
-        await create_timer(0.9).timeout
+    Route.clear_guards(scene)
+    Route.enter_large_room(scene)
+    Route.clear_guards(scene)
+    Route.enter_boss_room(scene)
     var bosses: Array = scene.enemies.filter(func(enemy: PrototypeEnemy): return enemy.rank == "boss")
     if bosses.size() != 1:
         _fail("Dungeon did not spawn the boss after both rooms")

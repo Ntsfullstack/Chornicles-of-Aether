@@ -167,3 +167,19 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - Đã thử `hexagon/building_bridge_A` (cầu đá vòm): không hợp — cao độ mặt cầu cố định theo đường nên vòm chìm dưới nước, trông như phiến đá mỏng.
 - Lỗi "nhân vật lún vào cầu": thực ra lội xuống lòng suối rồi đi vào gầm cầu. Thêm `_stream_banks`: tường vô hình dọc hai bờ (stream_z ± STREAM_HALF+0.35, chừa cầu) + tường hông cầu kéo xuống lòng suối.
 - Tool kiểm: `tools/_review_bridge.gd` (ảnh + thử lội suối / chui gầm cầu).
+
+
+## Codex đợt 4
+
+- R1 đã bỏ tường dọc bờ, bake lại dốc suối và dốc nối mặt cầu. Cầu giữ lan can KayKit và có va chạm kín dưới sàn. Người chơi lội chậm, có gợn nước Kenney và hồi vị trí về đất khô gần nhất nếu kẹt. Quái giữ vị trí đất khô để quay lại.
+- Thực vật R1 dùng MultiMesh theo loài và cụm 2×2 chunk. Chunk giữ collision và navmesh riêng. Đạo cụ trại sơn tặc dùng chung atlas được gộp thành một mesh. Ước lượng surface trong góc nhìn giảm 112 xuống 53 ở cổng bắc và 55 xuống 33 ở trại. Số draw call thực tế và ảnh R1 còn chờ đo bằng `tools/_review_world.gd`.
+- `data/world/dungeons.json` lắp 6 phòng từ `world/rooms/room_library.gd`. Lối vào chung phòng chiến đấu nhỏ. Câu đố cần dùng hành gốc của lớp lên 3 đuốc theo thứ tự. Người chơi mở rương Kiếm Cổ Ngữ ở phòng thưởng. Đấu trường và các pha của Vệ Binh Aether giữ nguyên. Save hầm cũ nạp lại ở lối vào và giữ tiến độ nhiệm vụ.
+- Đã cập nhật bounds và PNG sơ đồ hầm. Có thể thay bằng ảnh render thật qua `tools/render_world_map.gd`. Tool `tools/_review_dungeon.gd -- <thư_mục_ảnh>` chụp 6 phòng, cửa đóng/mở và câu đố trước/sau, đồng thời in các chỉ số Performance.
+- 18 test headless exit 0, không có `SCRIPT ERROR` hoặc `Parse Error`. Xem `.plans/codex-result-wave4.md` để đối chiếu từng mã thoát.
+
+### Review + sửa Claude — Codex đợt 4 (2026-11-29)
+- 18 test headless exit 0. Draw call R1 (`_review_world`, 1920×1080): cổng bắc 199→145, trại 183→135, các góc khác 55–90 → đạt ngân sách 150.
+- **Hiệu ứng bị đất đè gần Hầm Hải Đăng**: `SkillVFX.class_skill` còn `at.y = 0 / target.y = 0`. Sửa: bám `_ground_at`; `enemy_skill/dark_rain/bone_throw` bám đất ở đầu vào (logic trúng/trượt trong `prototype_enemy` vẫn tính trên mặt phẳng); portal triệu hồi của quái bám đất tại chỗ gọi (không snap trong `portal()` vì cổng hầm R1 đặt portal trong vòm — tia từ trên có thể chạm nóc vòm). `_ground()` nghiêng quad theo pháp tuyến dốc (`_ground_hit`, `_ground_basis`). Tool: `tools/_review_gate_skills.gd`.
+- **Vệt cắt đường làng ↔ rừng ở cổng bắc**: `world/shared/ground.gdshader` viết lại dùng chung bảng màu/fbm/sỏi/viền răng cưa và hàm light (không chia PI) với `prototype/shaders/ground.gdshader`.
+- **Tab Kỹ năng tràn màn hình**: `character_menu._build_skills` xếp nhánh dọc, mỗi nhánh GridContainer 2 cột; nhãn hiệu ứng tự xuống dòng; ESC/back đóng menu (`_close_menu`, `_unhandled_input`). Tool: `tools/_review_skilltab.gd`.
+- Còn mở (đợt sau): draw call trong Hầm Hải Đăng 208–366 (mỗi mảnh dungeon là node riêng → cần gộp MultiMesh); gợi ý câu đố bị nhãn số "3" đè; tường hầm có thể che nhân vật.

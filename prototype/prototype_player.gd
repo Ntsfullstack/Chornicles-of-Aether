@@ -6,12 +6,16 @@ extends CharacterBody3D
 signal health_changed(current: float, maximum: float)
 signal energy_changed(current: float, maximum: float)  # = Mana
 signal action_fired(action_name: String)
+signal element_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String)
 signal dodge_success
 signal skill_failed(reason: String)
 signal element_hit_number(amount: int, at: Vector3, crit: bool, hit: Dictionary)
 
 const COMBO_MULT := [1.0, 1.1, 1.4]
 const BUTTON_NAMES := ["skill_one", "skill_two", "ultimate"]
+const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
+const VFX: GDScript = preload("res://prototype/vfx.gd")
+
 
 var element_state: Dictionary = {}
 var stats: CharacterStats
@@ -42,6 +46,14 @@ var dash_direction := Vector3.ZERO
 var skill_lock_time: float = 0.0
 var spinning_skill := false
 var active_skill_ids: Array[String] = ["jump_slash", "whirlwind", "sky_dance"]
+var in_stream := false
+var _water_stall_time: float = 0.0
+var _water_last_position := Vector3.ZERO
+var _water_ripple_time: float = 0.0
+var _recovery_check_time: float = 0.0
+var _check_loaded_position := false
+var forest_bounds: Rect2
+var body_collision: CollisionShape3D
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
 var skill_cooldowns: Array:
@@ -110,7 +122,8 @@ func _physics_process(delta: float) -> void:
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
-    var movement := Elements.movement_scale(self)
+    in_stream = open_world and R1Layout.is_wading(_feet_at(global_position))
+    var movement := Elements.movement_scale(self) * (0.6 if in_stream else 1.0)
     if movement <= 0.0:
         velocity.x = 0.0
         velocity.z = 0.0
@@ -148,9 +161,7 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= 20.0 * delta
     move_and_slide()
-    if open_world and global_position.y < -8.0:
-        global_position = respawn_point
-        velocity = Vector3.ZERO
+    _update_position_recovery(delta, input_dir)
     if not open_world:
         global_position.x = clampf(global_position.x, move_bounds.position.x, move_bounds.end.x)
         global_position.z = clampf(global_position.z, move_bounds.position.y, move_bounds.end.y)
@@ -172,6 +183,99 @@ func _physics_process(delta: float) -> void:
             energy_changed.emit(energy, max_energy)
         if since_hit > 4.0 and health < max_health:
             heal(delta * max_health * 0.02)
+
+
+func validate_loaded_position() -> void:
+    _check_loaded_position = true
+
+
+func _feet_at(at: Vector3) -> Vector3:
+    if not is_instance_valid(body_collision):
+        return at
+    var capsule := body_collision.shape as CapsuleShape3D
+    return at + Vector3.UP * (body_collision.position.y - capsule.height * 0.5)
+
+
+func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
+    if not open_world:
+        _water_stall_time = 0.0
+        return
+    var at := global_position
+    var planar := Vector2(at.x, at.z)
+    var in_forest := forest_bounds.has_point(planar)
+    if in_stream and input_dir.length_squared() > 0.0025:
+        if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
+            _water_stall_time += delta
+        else:
+            _water_stall_time = 0.0
+            _water_last_position = at
+            _water_ripple_time -= delta
+            if _water_ripple_time <= 0.0 and is_on_floor():
+                VFX.water_ripple(get_parent(), Vector3(at.x, R1Layout.WATER_Y, at.z))
+                _water_ripple_time = 0.22
+    else:
+        _water_stall_time = 0.0
+        _water_last_position = at
+    _recovery_check_time -= delta
+    var below_ground := false
+    var invalid_save := false
+    if _check_loaded_position or (in_forest and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest)
+        below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
+        invalid_save = _check_loaded_position and (R1Layout.is_wading(_feet_at(at)) or not _fits_at(at + Vector3.UP * 0.08))
+        _check_loaded_position = false
+        _recovery_check_time = 0.22
+    if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or R1Layout.under_bridge(at):
+        _recover_to_walkable_ground(in_forest)
+
+
+func _ground_hit(at: Vector3, in_forest: bool) -> Dictionary:
+    var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 27.0, at.z),
+        Vector3(at.x, -8.0, at.z), R1Layout.TERRAIN_LAYER if in_forest else 1)
+    ray.exclude = [get_rid()]
+    return get_world_3d().direct_space_state.intersect_ray(ray)
+
+
+func _fits_at(at: Vector3) -> bool:
+    if not is_instance_valid(body_collision):
+        return true
+    var query := PhysicsShapeQueryParameters3D.new()
+    query.shape = body_collision.shape
+    query.transform = Transform3D(Basis.IDENTITY, at + body_collision.position)
+    query.collision_mask = collision_mask
+    query.exclude = [get_rid()]
+    return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _recover_to_walkable_ground(in_forest: bool) -> void:
+    var at := global_position
+    var best := Vector3.INF
+    for radius: float in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 9.0, 12.0]:
+        var best_distance := INF
+        for direction in (1 if radius == 0.0 else 16):
+            var offset := Vector2.from_angle(TAU * direction / 16.0) * radius
+            var sample := at + Vector3(offset.x, 0.0, offset.y)
+            if in_forest and not forest_bounds.grow(-0.6).has_point(Vector2(sample.x, sample.z)):
+                continue
+            var hit := _ground_hit(sample, in_forest)
+            if hit.is_empty() or hit.normal.y < cos(floor_max_angle):
+                continue
+            var point: Vector3 = hit.position
+            var candidate := point + (at - _feet_at(at)) + Vector3.UP * 0.22
+            if R1Layout.is_wading(point) or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
+                continue
+            var distance := absf(at.y - point.y)
+            if distance < best_distance:
+                best = candidate
+                best_distance = distance
+        if best.is_finite():
+            break
+    global_position = best if best.is_finite() else respawn_point
+    velocity = Vector3.ZERO
+    dash_time = 0.0
+    dash_windup = 0.0
+    _water_stall_time = 0.0
+    _water_last_position = global_position
 
 
 func set_move_input(value: Vector2) -> void:
@@ -206,6 +310,7 @@ func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach:
     await get_tree().create_timer(delay).timeout
     if serial != attack_serial or stats == null or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
         return
+    element_strike.emit(global_position, -global_basis.z, reach, aoe, element)
     var targets: Array = []
     if aoe and enemies_provider.is_valid():
         for e in enemies_provider.call():

@@ -66,6 +66,11 @@ static func hit_sparks(parent: Node, pos: Vector3, crit: bool) -> void:
 		_burst(parent, pos, Color("#F3D58A"), 12, Vector2(3.0, 6.0), 0.22, 0.35)
 
 
+static func water_ripple(parent: Node, pos: Vector3) -> void:
+	KenneyFX.sprite(parent, "circle_02", pos, Color(0.64, 0.9, 0.98, 0.55),
+		0.8, 0.38, true, 1.6, 0.0, false, 0.05)
+
+
 ## Bụi khi lướt né / tiếp đất.
 static func dust(parent: Node, pos: Vector3) -> void:
 	_burst(parent, pos + Vector3.UP * 0.15, Color(0.75, 0.66, 0.55, 0.7), 14, Vector2(1.0, 2.5), 0.55, 0.6, 1.5, 70.0)

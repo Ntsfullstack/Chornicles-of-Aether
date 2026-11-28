@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Route := preload("res://tools/dungeon_test_route.gd")
+
 func _initialize() -> void:
     SaveSystem.enabled = false
     var scene: Node = load("res://prototype/prototype_main.tscn").instantiate()
@@ -18,13 +20,10 @@ func _initialize() -> void:
         push_error("Dungeon did not use the relocated arena and its movement bounds")
         quit(1)
         return
-    for guard in guards:
-        guard.take_damage(99999.0, scene.player.global_position)
-    await create_timer(1.0).timeout
-    guards = scene.enemies.filter(func(e): return is_instance_valid(e) and bool(e.get_meta("dungeon_enemy", false)))
-    for guard in guards:
-        guard.take_damage(99999.0, scene.player.global_position)
-    await create_timer(1.0).timeout
+    Route.clear_guards(scene)
+    Route.enter_large_room(scene)
+    Route.clear_guards(scene)
+    Route.enter_boss_room(scene)
     var bosses: Array = scene.enemies.filter(func(e): return is_instance_valid(e) and e.rank == "boss")
     print("[dungeon] room=", scene.dungeon_room, " bosses=", bosses.size())
     if bosses.size() != 1:
