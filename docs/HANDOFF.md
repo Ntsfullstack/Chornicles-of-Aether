@@ -183,3 +183,15 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - **Vệt cắt đường làng ↔ rừng ở cổng bắc**: `world/shared/ground.gdshader` viết lại dùng chung bảng màu/fbm/sỏi/viền răng cưa và hàm light (không chia PI) với `prototype/shaders/ground.gdshader`.
 - **Tab Kỹ năng tràn màn hình**: `character_menu._build_skills` xếp nhánh dọc, mỗi nhánh GridContainer 2 cột; nhãn hiệu ứng tự xuống dòng; ESC/back đóng menu (`_close_menu`, `_unhandled_input`). Tool: `tools/_review_skilltab.gd`.
 - Còn mở (đợt sau): draw call trong Hầm Hải Đăng 208–366 (mỗi mảnh dungeon là node riêng → cần gộp MultiMesh); gợi ý câu đố bị nhãn số "3" đè; tường hầm có thể che nhân vật.
+
+## Codex đợt 5
+
+- MultiMesh gom mảnh tĩnh theo asset/surface trong từng phòng và gom chín thanh của mỗi cửa. Cửa, đuốc và rương giữ node riêng. Chỉ phòng hiện tại cùng phòng kề hiện và bật đèn. Có 18 OmniLight, tối đa 12 cùng bật, đèn đuốc tắt bóng đổ.
+- HUD câu đố dùng bảng giấy da CozyTheme, viên hành màu và thứ tự đuốc `1 → 2 → 3`. Nhãn số ngay trên đuốc. Lửa sáng theo màu hành. Sai thứ tự reset và hiện “Sai thứ tự”.
+- Toon dither tường/cột theo ống camera → `occlusion_target`. Các đoạn tường nam quanh cửa thấp còn 45% chiều cao. Tool `tools/_review_dungeon.gd` chọn phòng và cập nhật điểm che khi chụp.
+- Ước lượng 17–48 surface mesh dungeon được bật mỗi cảnh. Cần đo draw call và kiểm tra hình ảnh bằng renderer. Import và 18 test headless exit 0, gồm kiểm tra câu đố, hiện/ẩn phòng và save cũ. Chi tiết trong `.plans/codex-progress-wave5.md`, tóm tắt trong `.plans/codex-result-wave5.md`.
+
+### Review Claude — Codex đợt 5 (2026-11-29)
+- 18 test headless exit 0. Draw call hầm (`_review_dungeon`): trước 208–366 → sau 88–117 ở đa số cảnh; còn vượt: chiến đấu lớn 165, câu đố sau giải 187, phòng thưởng 152 — phần vượt do nhân vật (~20 calls/nhân vật: 9–10 mảnh × toon+outline). Giao đợt 6: gộp mesh nhân vật.
+- Gợi ý câu đố lên HUD (CozyTheme + viên thuốc hành), số đuốc không còn đè; tường phía camera hạ thấp + dither theo `occlusion_target`.
+- Khung đầu tiên của hầm fps=1 (biên dịch shader lần đầu) — cần làm ấm shader/màn loading trước khi vào hầm (đợt sau).

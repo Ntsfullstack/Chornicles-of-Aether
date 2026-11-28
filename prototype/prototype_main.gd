@@ -83,6 +83,9 @@ var village_map := MapAreaScript.new(false, Vector3.ZERO, world_data)
 var r1_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r1_forest")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
 var dungeon_root: DungeonBuilder
+var dungeon_puzzle_hint: PanelContainer
+var _dungeon_puzzle_feedback: Label
+var _dungeon_puzzle_feedback_tween: Tween
 var boss_frame: PanelContainer
 var boss_name_label: Label
 var sun_light: DirectionalLight3D
@@ -1541,8 +1544,10 @@ func _enter_dungeon() -> void:
     resume_dungeon_room = 0
     _dungeon_encounter = ""
     _dungeon_presence = ""
-    dungeon_root.show_puzzle_hint(player.combat_element())
-    dungeon_root.restore_puzzle(dungeon_puzzle_solved)
+    dungeon_root.set_room_visibility("combat_small")
+    var puzzle_element := dungeon_root.puzzle_required_element(player.combat_element())
+    dungeon_root.restore_puzzle(dungeon_puzzle_solved, puzzle_element)
+    _build_dungeon_puzzle_hint(puzzle_element)
     dungeon_root.mark_chest(dungeon_reward_claimed)
     dungeon_root.set_gate_open("combat_small", small_clear)
     dungeon_root.set_gate_open("corridor", true)
@@ -1558,6 +1563,8 @@ func _update_dungeon_room() -> void:
     if room.is_empty() or room == _dungeon_presence:
         return
     _dungeon_presence = room
+    dungeon_root.set_room_visibility(room)
+    dungeon_puzzle_hint.visible = room == "puzzle" and not dungeon_puzzle_solved
     # Reopen the approach when the player respawns at the dungeon entrance.
     if _dungeon_encounter == "combat_large":
         dungeon_root.set_gate_open("puzzle", room != "combat_large")
@@ -1631,6 +1638,8 @@ func _leave_dungeon() -> void:
         return
     in_dungeon = false
     _dungeon_encounter = ""
+    dungeon_puzzle_hint.hide()
+    dungeon_root.set_room_visibility("")
     for enemy: PrototypeEnemy in enemies.duplicate():
         _remove_enemy(enemy)
     if is_instance_valid(boss_frame):
@@ -1712,11 +1721,58 @@ func _spawn_dungeon_boss() -> void:
 func _on_dungeon_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String) -> void:
     if not in_dungeon or dungeon_room != 2 or dungeon_puzzle_solved:
         return
-    if dungeon_root.strike_torch(origin, direction, reach, area, element, player.combat_element()):
-        dungeon_puzzle_solved = true
-        dungeon_root.set_gate_open("puzzle", true, true)
-        _show_combat_text("Ba ngọn đuốc đã sáng · cửa mở")
-        _save_game()
+    var torch_result := dungeon_root.strike_torch(origin, direction, reach, area, element,
+        dungeon_root.puzzle_required_element(player.combat_element()))
+    match torch_result:
+        DungeonBuilder.TorchStrike.WRONG_ELEMENT:
+            _show_dungeon_puzzle_feedback("Sai hành")
+        DungeonBuilder.TorchStrike.WRONG_ORDER:
+            _show_dungeon_puzzle_feedback("Sai thứ tự")
+        DungeonBuilder.TorchStrike.LIT:
+            _dungeon_puzzle_feedback.hide()
+        DungeonBuilder.TorchStrike.SOLVED:
+            dungeon_puzzle_solved = true
+            dungeon_puzzle_hint.hide()
+            dungeon_root.set_gate_open("puzzle", true, true)
+            _show_combat_text("Ba ngọn đuốc đã sáng · cửa mở")
+            _save_game()
+
+func _build_dungeon_puzzle_hint(element: String) -> void:
+    if is_instance_valid(dungeon_puzzle_hint):
+        dungeon_puzzle_hint.queue_free()
+    dungeon_puzzle_hint = PanelContainer.new()
+    dungeon_puzzle_hint.name = "DungeonPuzzleHint"
+    dungeon_puzzle_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    dungeon_puzzle_hint.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(16))
+    dungeon_puzzle_hint.hide()
+    _set_hud_rect(dungeon_puzzle_hint, 0.5, 1.0, 0.5, 1.0, -255.0, -160.0, 255.0, -64.0)
+    hud_root.add_child(dungeon_puzzle_hint)
+    var column := VBoxContainer.new()
+    column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    dungeon_puzzle_hint.add_child(column)
+    var row := HBoxContainer.new()
+    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.add_theme_constant_override("separation", 10)
+    column.add_child(row)
+    row.add_child(CozyTheme.label_style(_label_text("Dùng đòn"), 26, CozyTheme.INK))
+    var pill := CozyTheme.element_pill(element, 24)
+    pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.add_child(pill)
+    row.add_child(CozyTheme.label_style(_label_text("lên đuốc " + dungeon_root.puzzle_order_text()), 26, CozyTheme.INK))
+    _dungeon_puzzle_feedback = CozyTheme.label_style(Label.new(), 22, Color("#8D3025"))
+    _dungeon_puzzle_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _dungeon_puzzle_feedback.hide()
+    column.add_child(_dungeon_puzzle_feedback)
+
+func _show_dungeon_puzzle_feedback(message: String) -> void:
+    if _dungeon_puzzle_feedback_tween != null:
+        _dungeon_puzzle_feedback_tween.kill()
+    _dungeon_puzzle_feedback.text = message
+    _dungeon_puzzle_feedback.show()
+    _dungeon_puzzle_feedback_tween = _dungeon_puzzle_feedback.create_tween()
+    _dungeon_puzzle_feedback_tween.tween_interval(1.65)
+    _dungeon_puzzle_feedback_tween.tween_callback(_dungeon_puzzle_feedback.hide)
 
 func _claim_dungeon_reward() -> void:
     if not in_dungeon or dungeon_room != 3 or dungeon_reward_claimed:

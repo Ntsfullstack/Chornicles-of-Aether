@@ -73,6 +73,8 @@ func _wall(template: String, side: String, has_door: bool) -> void:
                 var segment := span / count
                 var wall := piece("wall", at + tangent * sign_value * (half_gap + (i + 0.5) * segment), yaw[side])
                 wall.scale.x = segment / TILE
+                if side == "S":
+                    wall.scale.y = 0.45
         if side in ["N", "E"]:
             piece("wall_doorway_sides", at, yaw[side])
     else:
@@ -111,11 +113,13 @@ func collision_box(at: Vector3, extent: Vector3) -> CollisionShape3D:
     add_child(body)
     return collision
 
-func piece(model: String, at: Vector3, yaw: float = 0.0) -> Node3D:
+func piece(model: String, at: Vector3, yaw: float = 0.0, dynamic: bool = false) -> Node3D:
     var packed := load(DUNGEON_DIR + model + ".gltf") as PackedScene
     var node := packed.instantiate() as Node3D
     node.position = at
     node.rotation_degrees.y = yaw
+    if not dynamic:
+        node.set_meta("dungeon_asset", model)
     add_child(node)
     KayKitCharacter.apply_toon(node)
     var tint := Color("#A29280") if model.begins_with("floor") else Color("#7C6C5D")
@@ -123,12 +127,13 @@ func piece(model: String, at: Vector3, yaw: float = 0.0) -> Node3D:
     return node
 
 func torch(at: Vector3, mounted: bool, yaw: float = 0) -> void:
-    piece("torch_mounted" if mounted else "torch_lit", at, yaw)
+    piece("torch_mounted" if mounted else "torch_lit", at, yaw, true)
     var lamp := OmniLight3D.new()
     lamp.light_color = Color("#FFB866")
     lamp.light_energy = 1.9
     lamp.omni_range = 8.0
     lamp.position = at + Vector3.UP * (0.7 if mounted else 1.8)
+    lamp.shadow_enabled = false
     add_child(lamp)
 
 func _boss_arena() -> void:
@@ -162,7 +167,7 @@ func _boss_arena() -> void:
         torch(Vector3(-9.9, 2.4, z), true, 90.0)
         torch(Vector3(9.9, 2.4, z), true, -90.0)
     # Đồ trang trí ở góc.
-    piece("chest_gold", Vector3(0.0, 0.0, -10.6), 0.0)
+    piece("chest_gold", Vector3(0.0, 0.0, -10.6), 0.0, true)
     piece("barrel_large", Vector3(-8.6, 0.0, -10.4), 0.0)
     piece("barrel_small_stack", Vector3(-7.2, 0.0, -10.8), 30.0)
     piece("crates_stacked", Vector3(8.4, 0.0, -10.4), -20.0)

@@ -23,6 +23,9 @@ func _run() -> void:
     if not _check_layout(dungeon):
         _fail("Expected six rooms with aligned doors, non-overlapping floors and map bounds")
         return
+    if not _check_visibility(["combat_small", "corridor"]) or _game.dungeon_puzzle_hint.visible:
+        _fail("Dungeon entry should show only the first room and corridor, without the puzzle hint")
+        return
     _freeze_guards()
     if not await _verify_blocked("combat_small", 0.0):
         return
@@ -31,23 +34,39 @@ func _run() -> void:
     if not await _walk_to(Vector3(600, 0.9, 590), 240):
         _fail("Could not walk through the cleared first encounter into the corridor")
         return
+    if not _check_visibility(["combat_small", "corridor", "puzzle"]):
+        _fail("Visibility did not update when entering the corridor")
+        return
     if not await _walk_to(Vector3(600, 0.9, 580), 180):
         _fail("Could not walk from the corridor into the puzzle room")
+        return
+    if not _check_visibility(["corridor", "puzzle", "combat_large"]) or not _game.dungeon_puzzle_hint.visible:
+        _fail("Visibility or HUD hint did not update when entering the puzzle")
         return
     if not await _verify_blocked("puzzle", 0.0):
         return
     if not await _strike(0, "fire") or dungeon.puzzle_progress != 0 or dungeon.gate_open("puzzle"):
         _fail("Wrong element opened or advanced the puzzle")
         return
-    if not await _strike(1, "") or dungeon.puzzle_progress != 0:
-        _fail("Wrong torch order advanced the puzzle")
+    if not await _strike(0, "") or dungeon.puzzle_progress != 1 or not dungeon.puzzle_flames[0].visible:
+        _fail("The first correct attack did not leave a torch lit")
+        return
+    if not await _strike(2, "") or dungeon.puzzle_progress != 0 or dungeon.gate_open("puzzle"):
+        _fail("Wrong torch order did not reset progress and keep the gate locked")
+        return
+    for flame: Sprite3D in dungeon.puzzle_flames:
+        if flame.visible:
+            _fail("Wrong torch order left a torch lit")
+            return
+    if not _game._dungeon_puzzle_feedback.visible or _game._dungeon_puzzle_feedback.text != "Sai thứ tự":
+        _fail("Wrong torch order did not show feedback")
         return
     for i in 3:
         if not await _strike(i, "") or dungeon.puzzle_progress != i + 1:
             _fail("An actual player attack did not light torch %d" % (i + 1))
             return
-    if not dungeon.gate_open("puzzle"):
-        _fail("Finishing the sequence did not open the puzzle gate")
+    if not dungeon.gate_open("puzzle") or _game.dungeon_puzzle_hint.visible:
+        _fail("Finishing the sequence did not open the gate and hide the hint")
         return
     if not await _walk_to(Vector3(600, 0.9, 577), 230)             or not await _walk_to(Vector3(600, 0.9, 570), 180):
         _fail("Could not walk from the puzzle into the large encounter")
@@ -79,7 +98,7 @@ func _run() -> void:
         return
     if not await _check_save():
         return
-    print("[dungeon_rooms] six rooms, real movement, locked gates, native element attacks, rare chest and legacy entry passed")
+    print("[dungeon_rooms] six rooms, adjacent visibility, locked gates, puzzle reset and solve, rare chest and legacy entry passed")
     quit(0)
 
 func _check_layout(dungeon: Node) -> bool:
@@ -107,6 +126,17 @@ func _freeze_guards() -> void:
     for enemy: PrototypeEnemy in _game.enemies:
         enemy.set_physics_process(false)
         enemy.collision_layer = 0
+
+func _check_visibility(shown: Array[String]) -> bool:
+    for id: String in _game.dungeon_root.rooms:
+        var room: Node3D = _game.dungeon_root.rooms[id]
+        if room.is_visible_in_tree() != (id in shown):
+            return false
+        for node in room.find_children("*", "OmniLight3D", true, false):
+            var lamp := node as OmniLight3D
+            if lamp.shadow_enabled or lamp.is_visible_in_tree() != (id in shown):
+                return false
+    return true
 
 func _verify_blocked(id: String, x: float) -> bool:
     var gate: Dictionary = _game.dungeon_root.gates[id]

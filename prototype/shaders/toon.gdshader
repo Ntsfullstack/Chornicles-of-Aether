@@ -11,6 +11,9 @@ uniform bool use_texture = false;
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 // 1 = hiện đầy đủ, nhỏ hơn = mờ dần bằng dither (cây che camera).
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
+uniform bool occlusion_enabled = false;
+global uniform vec3 occlusion_target;
+varying vec3 world_position;
 
 // Gió: >0 làm cây/cỏ đung đưa. Biên độ tăng theo độ cao đỉnh (gốc đứng yên).
 uniform float wind = 0.0;
@@ -22,6 +25,9 @@ void vertex() {
 		float sway = sin(TIME * 1.7 + wp.x * 0.35 + wp.z * 0.23) + 0.4 * sin(TIME * 3.1 + wp.z * 0.6);
 		VERTEX.x += sway * wind * h * h;
 		VERTEX.z += sway * wind * h * h * 0.6;
+	}
+	if (occlusion_enabled) {
+		world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	}
 }
 
@@ -36,6 +42,19 @@ float bayer4(vec2 p) {
 void fragment() {
 	if (fade < 0.999 && bayer4(FRAGCOORD.xy) > fade) {
 		discard;
+	}
+	if (occlusion_enabled) {
+		vec3 cam = CAMERA_POSITION_WORLD;
+		vec3 segment = occlusion_target - cam;
+		float segment_length = max(dot(segment, segment), 0.0001);
+		float along = clamp(dot(world_position - cam, segment) / segment_length, 0.0, 1.0);
+		if (along > 0.04 && along < 0.94) {
+			float distance_to_segment = distance(world_position, cam + segment * along);
+			float hide = (1.0 - smoothstep(0.65, 1.8, distance_to_segment)) * 0.72;
+			if (bayer4(FRAGCOORD.xy) < hide) {
+				discard;
+			}
+		}
 	}
 	vec3 albedo = use_texture ? texture(albedo_texture, UV).rgb : base_color.rgb;
 	ALBEDO = mix(albedo, vec3(1.0), hit_flash * 0.82);

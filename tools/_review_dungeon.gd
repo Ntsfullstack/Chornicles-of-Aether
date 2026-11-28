@@ -29,6 +29,12 @@ func _run() -> void:
     _game._enter_dungeon()
     _game.set_process(false)
     _game._set_hud_visible(false)
+    var hud: Control = _game.hud_root
+    for child in hud.get_children():
+        var control := child as Control
+        if control != null:
+            control.hide()
+    hud.show()
     _game.player.set_physics_process(false)
     _camera = _game.camera_rig
     _freeze_enemies()
@@ -58,6 +64,12 @@ func _freeze_enemies() -> void:
 func _shot(filename: String, room_id: String, focal_offset := Vector3.ZERO) -> void:
     var room: Node3D = _game.dungeon_root.rooms[room_id]
     var at := room.global_position + focal_offset
+    _game.dungeon_root.set_room_visibility(room_id)
+    if is_instance_valid(_game.dungeon_puzzle_hint):
+        _game.dungeon_puzzle_hint.visible = room_id == "puzzle" and not _game.dungeon_puzzle_solved
+    if room_id != "boss":
+        _game.player.global_position = at + Vector3.UP * 0.9
+    RenderingServer.global_shader_parameter_set(&"occlusion_target", _game.player.global_position + Vector3.UP)
     _camera.global_position = at + Vector3(3.0, 12.0, 9.0)
     _camera.look_at(at + Vector3.UP * 0.6)
     await create_timer(0.7).timeout

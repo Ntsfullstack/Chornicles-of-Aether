@@ -3,6 +3,9 @@ extends "res://prototype/world/regions/region_builder.gd"
 const Library := preload("res://world/rooms/room_library.gd")
 const DATA_PATH := "res://data/world/dungeons.json"
 const OPEN_COLOR := Color("#FCE3A0")
+const TORCH_FLAME := preload("res://assets/vfx/kenney_particles/flame_01.png")
+
+enum TorchStrike { MISSED, WRONG_ELEMENT, WRONG_ORDER, LIT, SOLVED }
 
 var dungeon_map: MapAreaScript
 var room_specs: Array[Dictionary] = []
@@ -10,10 +13,10 @@ var rooms: Dictionary[String, Library] = {}
 var gates: Dictionary[String, Dictionary] = {}
 var torches: Array[Node3D] = []
 var puzzle_labels: Array[Label3D] = []
+var puzzle_flames: Array[Sprite3D] = []
 var puzzle_order: Array[int] = []
 var puzzle_element := ""
 var puzzle_progress := 0
-var puzzle_hint: Label3D
 var chest: Node3D
 var _chest_label: Label3D
 
@@ -36,8 +39,9 @@ func build(host: Node3D, capture: bool = false) -> void:
         if spec.has("puzzle"):
             _build_puzzle(room, spec["puzzle"])
         if spec.has("reward"):
-            chest = room.piece("chest_gold", as_position(spec["reward"]["at"]))
+            chest = room.piece("chest_gold", as_position(spec["reward"]["at"]), 0.0, true)
             _chest_label = _label(room, "Rương Hải Đăng", chest.position + Vector3.UP * 1.5)
+    _batch_static_geometry()
     for spec: Dictionary in room_specs:
         var room: Library = rooms[str(spec["id"])]
         for side: String in spec["doors"]:
@@ -45,6 +49,57 @@ func build(host: Node3D, capture: bool = false) -> void:
             if room_specs.find(spec) < _room_index(next):
                 _build_gate(room, side, str(spec["id"]), capture)
     _label(rooms["combat_small"], "HẦM HẢI ĐĂNG", Vector3(-3.7, 2.55, 3.3))
+
+func _batch_static_geometry() -> void:
+    for id: String in rooms:
+        var room: Library = rooms[id]
+        var to_room := room.global_transform.affine_inverse()
+        var groups: Dictionary = {}
+        for child in room.get_children():
+            var asset := str(child.get_meta("dungeon_asset", ""))
+            if asset.is_empty():
+                continue
+            var root := child as Node3D
+            if root == null:
+                continue
+            var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+            for mesh_index in meshes.size():
+                var mesh_node := meshes[mesh_index] as MeshInstance3D
+                if mesh_node == null or mesh_node.mesh == null:
+                    continue
+                var key := "%s|%d" % [asset, mesh_index]
+                if not groups.has(key):
+                    groups[key] = {"mesh": mesh_node.mesh, "material": mesh_node.material_override,
+                        "asset": asset, "transforms": []}
+                var group: Dictionary = groups[key]
+                (group["transforms"] as Array).append(to_room * mesh_node.global_transform)
+            room.remove_child(root)
+            root.free()
+        for key: String in groups:
+            var group: Dictionary = groups[key]
+            var transforms: Array = group["transforms"]
+            var multi := MultiMesh.new()
+            multi.transform_format = MultiMesh.TRANSFORM_3D
+            multi.mesh = group["mesh"]
+            multi.instance_count = transforms.size()
+            for index in transforms.size():
+                multi.set_instance_transform(index, transforms[index])
+            var instance := MultiMeshInstance3D.new()
+            instance.name = "Static_%s" % key.replace("|", "_")
+            instance.multimesh = multi
+            instance.material_override = group["material"]
+            var asset: String = group["asset"]
+            var batched_material := instance.material_override as ShaderMaterial
+            if batched_material != null:
+                batched_material.set_shader_parameter("occlusion_enabled", asset.begins_with("wall") or asset == "column")
+            room.add_child(instance)
+
+func set_room_visibility(current: String) -> void:
+    var spec := spec_for(current)
+    var doors: Dictionary = spec.get("doors", {})
+    var neighbors := doors.values()
+    for id: String in rooms:
+        rooms[id].visible = id == current or id in neighbors
 
 static func as_position(coords: Array) -> Vector3:
     return Vector3(float(coords[0]), 0.0, float(coords[1]))
@@ -76,23 +131,23 @@ func _build_gate(room: Library, side: String, id: String, capture: bool) -> void
     bars.position = at
     bars.rotation_degrees.y = 0.0 if ns else 90.0
     room.add_child(bars)
-    var bar_material := _material(Color("#504752"))
+    var bar_mesh := BoxMesh.new()
+    bar_mesh.material = _material(Color("#504752"))
+    var multi := MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = bar_mesh
+    multi.instance_count = 9
     for i in 7:
-        _gate_bar(bars, bar_material, Vector3(-1.5 + 0.5 * i, 1.35, 0), Vector3(0.12, 2.7, 0.16))
-    for height: float in [0.45, 2.15]:
-        _gate_bar(bars, bar_material, Vector3(0, height, 0), Vector3(3.25, 0.15, 0.21))
+        multi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.12, 2.7, 0.16)),
+            Vector3(-1.5 + 0.5 * i, 1.35, 0)))
+    multi.set_instance_transform(7, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 0.45, 0)))
+    multi.set_instance_transform(8, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 2.15, 0)))
+    var bar_instances := MultiMeshInstance3D.new()
+    bar_instances.multimesh = multi
+    bars.add_child(bar_instances)
     gates[id] = {"collision": collision, "bars": bars, "open": false}
     if capture:
         set_gate_open(id, true)
-
-func _gate_bar(parent: Node3D, material: Material, at: Vector3, extent: Vector3) -> void:
-    var mesh := BoxMesh.new()
-    mesh.size = extent
-    mesh.material = material
-    var bar := MeshInstance3D.new()
-    bar.position = at
-    bar.mesh = mesh
-    parent.add_child(bar)
 
 func gate_open(id: String) -> bool:
     return bool(gates.get(id, {}).get("open", false))
@@ -137,24 +192,36 @@ func _build_puzzle(room: Library, spec: Dictionary) -> void:
     puzzle_element = str(spec["element"])
     for index: Variant in spec["order"]:
         puzzle_order.append(int(index))
-    puzzle_hint = _label(room, "", Vector3(0, 2.95, -4.4))
     for coords: Array in spec["torches"]:
         var at := as_position(coords)
-        torches.append(room.piece("torch", at))
-        puzzle_labels.append(_label(room, str(torches.size()), at + Vector3.UP * 1.95))
+        var torch_node := room.piece("torch", at, 0.0, true)
+        torches.append(torch_node)
+        var label := _label(room, str(torches.size()), at + Vector3.UP * 1.65)
+        label.font = CozyTheme.font(true, 800)
+        puzzle_labels.append(label)
+        var flame := Sprite3D.new()
+        flame.name = "PuzzleFlame"
+        flame.texture = TORCH_FLAME
+        flame.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        flame.pixel_size = 0.72 / float(TORCH_FLAME.get_height())
+        flame.position = Vector3.UP * 0.97
+        flame.visible = false
+        torch_node.add_child(flame)
+        puzzle_flames.append(flame)
 
-func show_puzzle_hint(native: String) -> void:
-    var required := native if puzzle_element == "native" else puzzle_element
+func puzzle_required_element(native: String) -> String:
+    return native if puzzle_element == "native" else puzzle_element
+
+func puzzle_order_text() -> String:
     var numbers := PackedStringArray()
     for index: int in puzzle_order:
         numbers.append(str(index + 1))
-    puzzle_hint.text = "Dùng đòn %s vào đuốc %s" % [Elements.display_name(required), " → ".join(numbers)]
-    puzzle_hint.modulate = Elements.color(required)
+    return " → ".join(numbers)
 
 func strike_torch(origin: Vector3, direction: Vector3, reach: float, area: bool,
-        element: String, native: String) -> bool:
+        element: String, required: String) -> TorchStrike:
     if puzzle_progress >= puzzle_order.size() or room_at(origin) != "puzzle":
-        return false
+        return TorchStrike.MISSED
     var nearest := -1
     var best_distance := reach
     var forward := Vector2(direction.x, direction.z).normalized()
@@ -165,34 +232,27 @@ func strike_torch(origin: Vector3, direction: Vector3, reach: float, area: bool,
             nearest = i
             best_distance = flat.length()
     if nearest < 0:
-        return false
+        return TorchStrike.MISSED
     var at := torches[nearest].global_position + Vector3.UP * 1.42
-    var required := native if puzzle_element == "native" else puzzle_element
     if element != required or nearest != puzzle_order[puzzle_progress]:
-        restore_puzzle(false)
+        restore_puzzle(false, required)
         KenneyFX.sprite(self, "spark_04", at, Color("#FF7666"), 1.2, 0.38)
-        return false
+        return TorchStrike.WRONG_ELEMENT if element != required else TorchStrike.WRONG_ORDER
     puzzle_progress += 1
-    _set_torch(nearest, true)
+    _set_torch(nearest, true, Elements.color(required))
     KenneyFX.sprite(self, "flare_01", at, Elements.color(element), 1.5, 0.5)
-    return puzzle_progress == puzzle_order.size()
+    return TorchStrike.SOLVED if puzzle_progress == puzzle_order.size() else TorchStrike.LIT
 
-func restore_puzzle(solved: bool) -> void:
+func restore_puzzle(solved: bool, required: String) -> void:
     puzzle_progress = puzzle_order.size() if solved else 0
+    var color := Elements.color(required)
     for i in torches.size():
-        _set_torch(i, solved)
+        _set_torch(i, solved, color)
 
-func _set_torch(index: int, lit: bool) -> void:
-    var torch := torches[index]
-    var flame := torch.get_node_or_null("PuzzleFlame") as Node3D
-    if lit and flame == null:
-        var room: Library = rooms["puzzle"]
-        flame = room.piece("torch_lit", torch.position)
-        flame.name = "PuzzleFlame"
-        flame.reparent(torch)
-    if flame != null:
-        flame.visible = lit
-    puzzle_labels[index].modulate = OPEN_COLOR if lit else Color.WHITE
+func _set_torch(index: int, lit: bool, color: Color) -> void:
+    puzzle_flames[index].modulate = color
+    puzzle_flames[index].visible = lit
+    puzzle_labels[index].modulate = color.lightened(0.24) if lit else Color.WHITE
 
 func mark_chest(claimed: bool) -> void:
     _chest_label.text = "Rương đã mở" if claimed else "Rương Hải Đăng"
