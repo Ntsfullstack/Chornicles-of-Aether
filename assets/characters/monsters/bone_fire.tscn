@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Axe.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons_extra/Skeleton_Mace_Large.gltf" id="4"]
 
 [node name="bone_fire" type="Node3D"]
 script = ExtResource("1")

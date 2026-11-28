@@ -23,6 +23,8 @@ func _ready() -> void:
     if source == null:
         push_error("Missing monster source for " + scene_file_path)
         return
+    # Skeleton_Golem / *_Large dùng bộ animation Rig_Large của KayKit.
+    animation_rig = "Large" if (source.resource_path.contains("Golem") or source.resource_path.contains("_Large")) else "Medium"
     setup_model(source.instantiate() as Node3D, rig == "kaykit")
     var skeleton := _find_skeleton(model)
     if skeleton == null:
@@ -73,6 +75,14 @@ func _ready() -> void:
         for clip: StringName in animation_player.get_animation_library(&"motion").get_animation_list():
             aliases[clip] = "motion/" + String(clip)
         set_meta("monster_animation_aliases", aliases)
+    elif animation_rig == "Large":
+        # Rig_Large của KayKit đặt tên clip khác Rig_Medium → ánh xạ các tên quái đang gọi.
+        set_meta("monster_animation_aliases", {
+            "Hit_B": "general/Hit_A", "Melee_1H_Attack_Chop": "melee/Melee_2H_Slam",
+            "Skeletons_Taunt": "melee/Melee_2H_Idle", "Skeletons_Walking": "move/Walking_A",
+            "Skeletons_Awaken_Floor": "general/Idle_B", "Skeletons_Death": "general/Death_A",
+            "Melee_2H_Attack_Spin": "melee/Melee_Unarmed_Smash", "Skeletons_Idle": "general/Idle_A",
+        })
     play("Idle_A", 0.0)
 
 func _select(candidates: Array[Dictionary], parts: Array[Dictionary], heads: Array[String],

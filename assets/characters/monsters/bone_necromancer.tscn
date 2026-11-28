@@ -1,16 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb" id="2"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons_extra/Necromancer.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/staff.gltf" id="4"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/halloween/models/skull_candle.gltf" id="5"]
 
 [node name="bone_necromancer" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
-grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_Cape"]}])
 props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("5"), "bone": "", "scale": 0.55, "position": Vector3(0.97, 1.07, 0), "rotation": Vector3(0, 0, 0), "orbit": true}])
-tint = Color(0.7765, 0.6275, 0.9333, 1)
+tint = Color(1, 1, 1, 1)
 glow = Color(0.7569, 0.5216, 1.0000, 1)
-torn = PackedStringArray("Knight_Cape")

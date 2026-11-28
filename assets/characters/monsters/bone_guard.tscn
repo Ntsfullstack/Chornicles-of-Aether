@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons_extra/Skeleton_Mace.gltf" id="4"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Shield_Large_B.gltf" id="5"]
 
 [node name="bone_guard" type="Node3D"]

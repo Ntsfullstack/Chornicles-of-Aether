@@ -9,6 +9,8 @@ const ANIMATION_SOURCES := {
 	"special": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_Special.glb",
 }
 static var _library_cache: Dictionary = {}
+## "Medium" (nhân vật thường) hoặc "Large" (Barbarian_Large, Skeleton_Golem…): bộ animation khác nhau.
+var animation_rig := "Medium"
 
 var model: Node3D
 var animation_player: AnimationPlayer
@@ -25,6 +27,7 @@ func configure(model_path: String, texture_path: String = "") -> bool:
 	var scene := packed.instantiate() as Node3D
 	if scene == null:
 		return false
+	animation_rig = "Large" if (model_path.contains("_Large") or model_path.contains("Golem")) else "Medium"
 	setup_model(scene, true)
 	var skeleton := _find_skeleton(model)
 	if skeleton != null:
@@ -236,16 +239,20 @@ func _toon_materials() -> Array[ShaderMaterial]:
 	return result
 
 func _load_library(key: String) -> AnimationLibrary:
-	if _library_cache.has(key):
-		return _library_cache[key]
-	var packed := load(ANIMATION_SOURCES[key]) as PackedScene
+	var cache_key := animation_rig + "/" + key
+	if _library_cache.has(cache_key):
+		return _library_cache[cache_key]
+	var source := str(ANIMATION_SOURCES[key]).replace("Rig_Medium", "Rig_" + animation_rig)
+	if not ResourceLoader.exists(source):
+		return null
+	var packed := load(source) as PackedScene
 	if packed == null:
 		return null
 	var instance := packed.instantiate()
 	var player := _find_animation_player(instance)
 	var library: AnimationLibrary = player.get_animation_library(&"") if player != null else null
 	if library != null:
-		_library_cache[key] = library
+		_library_cache[cache_key] = library
 	instance.free()
 	return library
 

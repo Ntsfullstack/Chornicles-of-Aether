@@ -273,13 +273,20 @@ func _boundary_collision(at: Vector3, size: Vector3) -> void:
     add_child(body)
 
 func _add_npcs(host: Node3D) -> void:
-    _spawn_npc("Mage", "npc_eira", 0.0, "Người giữ cổng", "Nói chuyện", Callable(host, "_open_dialogue"))
-    _spawn_npc("Barbarian", "npc_bram", -90.0, "Thương nhân", "Mua bán",
+    _spawn_npc(NPC_EIRA, "npc_eira", 0.0, "Người giữ cổng", "Nói chuyện", Callable(host, "_open_dialogue"))
+    _spawn_npc(NPC_BRAM, "npc_bram", -90.0, "Thương nhân", "Mua bán",
         func(): host._talk_to_quest_npc("Bram", func(): host._open_shop("shop")))
-    _spawn_npc("Knight", "npc_hagan", 90.0, "Thợ rèn", "Rèn đồ",
+    _spawn_npc(NPC_HAGAN, "npc_hagan", 90.0, "Thợ rèn", "Rèn đồ",
         func(): host._talk_to_quest_npc("Hagan", func(): host._open_shop("forge")))
 
-func _spawn_npc(model: String, poi_id: String, yaw_deg: float, title: String, prompt: String, action: Callable) -> void:
+## NPC dùng model riêng (gói KayKit EXTRA), không trùng 5 class người chơi:
+## [model, texture thay thế]. Eira = Druid (người giữ cổng rừng), Bram = Engineer (thương nhân lưu động),
+## Hagan = Barbarian_Large (thợ rèn to xác, rig Large).
+const NPC_EIRA := ["res://assets/kaykit/adventurers_extra/Druid.glb", ""]
+const NPC_BRAM := ["res://assets/kaykit/adventurers_extra/Engineer.glb", "res://assets/kaykit/adventurers_extra/engineer_texture_alt_A.png"]
+const NPC_HAGAN := ["res://assets/kaykit/adventurers_extra/Barbarian_Large.glb", ""]
+
+func _spawn_npc(model: Array, poi_id: String, yaw_deg: float, title: String, prompt: String, action: Callable) -> void:
     var position := _world_data.poi_position(poi_id)
     var npc_name := str(_world_data.poi(poi_id)["name"])
     var npc: KayKitCharacter = KayKitCharacter.new()
@@ -287,7 +294,7 @@ func _spawn_npc(model: String, poi_id: String, yaw_deg: float, title: String, pr
     npc.position = position
     npc.rotation_degrees.y = yaw_deg
     add_child(npc)
-    npc.configure("res://assets/kaykit/adventurers/characters/%s.glb" % model)
+    npc.configure(str(model[0]), str(model[1]))
     npc.play("Idle_B")
     var label := Label3D.new()
     label.text = "%s\n%s" % [npc_name, title]

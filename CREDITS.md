@@ -69,3 +69,7 @@ QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá
 ## Âm thanh
 - Nhạc nền (CC0, OpenGameArt) — **cynicmusic / The Cynic Project (pixelsphere.org, cynicmusic.com)**: Town Theme RPG, Sirens in Darkness, Mysterious Ambience (song21), Crystal Cave (song18), Battle Theme A, Dramatic Boss Encounter, Victory Theme for RPG. Thư mục `assets/audio/music/`.
 - Hiệu ứng (CC0) — **Kenney** (kenney.nl): RPG Audio, Impact Sounds, Interface Sounds, Music Jingles. Thư mục `assets/audio/sfx/`.
+
+## KayKit EXTRA (Kay Lousberg, CC0)
+- `assets/kaykit/adventurers_extra/` — Adventurers 2.0 EXTRA: Druid, Engineer, Barbarian_Large + texture thay thế.
+- `assets/kaykit/skeletons_extra/` — Skeletons 1.1 EXTRA: Necromancer, Skeleton_Golem, vũ khí xương (lưỡi hái, chuỳ, chuỳ lớn).

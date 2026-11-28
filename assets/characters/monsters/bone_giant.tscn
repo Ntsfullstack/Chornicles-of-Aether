@@ -1,15 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb" id="2"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/axe_2handed.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons_extra/Skeleton_Golem.glb" id="2"]
 
 [node name="bone_giant" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
-omit = PackedStringArray("Skeleton_Warrior_Helmet")
-grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Barbarian_BearHat"]}])
-props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 1.05, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
-proportions = {"head": [Vector3(1.05, 1.05, 1.05), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.28, 1, 1.28), Vector3(-13, 0, 0), Vector3(0, 0, 0)], "upperarm.l": [Vector3(1, 1.22, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)], "upperarm.r": [Vector3(1, 1.22, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
-tint = Color(0.8078, 0.6941, 0.5882, 1)
+tint = Color(1, 1, 1, 1)
+model_scale = 0.6
