@@ -172,6 +172,76 @@
             -34
           ],
           "name": "Cổng Bắc"
+        },
+        {
+          "id": "townhall",
+          "type": "townhall",
+          "pos": [
+            -11.6,
+            0,
+            -2.2
+          ],
+          "name": "Tòa thị chính"
+        },
+        {
+          "id": "shrine",
+          "type": "shrine",
+          "pos": [
+            -10.6,
+            0,
+            -9.8
+          ],
+          "name": "Đền Lam Vụ"
+        },
+        {
+          "id": "stables",
+          "type": "stables",
+          "pos": [
+            22,
+            0,
+            16.2
+          ],
+          "name": "Chuồng ngựa"
+        },
+        {
+          "id": "workshop",
+          "type": "workshop",
+          "pos": [
+            -23,
+            0,
+            -2.5
+          ],
+          "name": "Xưởng Hagan"
+        },
+        {
+          "id": "tavern",
+          "type": "tavern",
+          "pos": [
+            13.5,
+            0,
+            6
+          ],
+          "name": "Quán Sương Mờ"
+        },
+        {
+          "id": "well",
+          "type": "well",
+          "pos": [
+            -10.5,
+            0,
+            9
+          ],
+          "name": "Giếng làng"
+        },
+        {
+          "id": "windmill",
+          "type": "landmark",
+          "pos": [
+            -22,
+            0,
+            -13
+          ],
+          "name": "Cối xay gió"
         }
       ]
     },

@@ -36,3 +36,7 @@ Repo git `main`, KHÔNG commit. Đọc mục cuối `docs/HANDOFF.md`. Tái dùn
 ## Quy tắc (như các đợt trước)
 typed, không `:=` Variant, không trộn tab/space, `--import`, không chạy Godot cửa sổ, test có timeout, sao lưu `.plans/backup-before-codex-wave8/`, tiến độ `.plans/codex-progress-wave8.md`, không hỏi lại, thay đổi ngoài phạm vi = Claude → giữ nguyên, KHÔNG ghi đè asset gốc.
 Kiểm tra cuối: `prototype_smoke`, `world/coast_stream_test`, `world/world_stream_test`, `world/stream_escape_test`, `world/region_report`, `quest_chain_test`, `world_map_test`, `monster_asset_test`, `audio_test`, `dungeon_flow_test`, `prototype_entry_test`. Cập nhật `docs/HANDOFF.md` mục "Codex đợt 8". Kết quả cuối ghi file -o.
+
+## Thêm (Claude review đợt 7)
+- Tối ưu làng: góc quảng trường `_review_village` 189 draw call / 413k tam giác / fps 23 → ≤ 150 calls, ≤ 250k tam giác (gộp MultiMesh nhà/prop lặp, LOD/visibility_range cho NPC/prop xa, tắt bóng đổ prop nhỏ). Sửa góc "04_chuong_ngua" của `_review_village` (camera trong tán cây).
+- Nước biển R2: dùng `R1ForestBuilder.toon_water_material(surface, deep)` (shader `world/shared/water_toon.gdshader`, Godot Water của Binbun, CC0) — chỉnh `depth_size`, `edge_foam_depth_size`, sóng lớn hơn cho biển; xem cách chỉnh cho suối nông trong `r1_forest_builder.gd`.

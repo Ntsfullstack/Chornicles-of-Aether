@@ -1341,6 +1341,7 @@ func _on_stats_changed() -> void:
 
 # ---------- Lưu game ----------
 var _save_pending := false
+var _shrine_activated: bool
 
 func _load_game(data: Dictionary) -> void:
     var exploration: Variant = data.get("map_exploration", {})
@@ -1356,6 +1357,9 @@ func _load_game(data: Dictionary) -> void:
     resume_dungeon_room = int(data.get("dungeon_room", 0))
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
+    _shrine_activated = bool(data.get("village_shrine", false))
+    if _shrine_activated:
+        player.respawn_point = village_root.shrine_respawn_point()
     var coords: Variant = data.get("world_position", [])
     if coords is Array and coords.size() == 3:
         var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
@@ -1379,6 +1383,7 @@ func _save_game() -> void:
         "stats": char_stats.to_dict(), "quest_manager": quest_manager.to_dict(),
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
+        "village_shrine": _shrine_activated,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "dungeon": dungeon_map.save_mask()},
@@ -1731,6 +1736,8 @@ func _leave_dungeon() -> void:
     player.move_bounds = world_data.region_bounds("r0_village")
     player.open_world = true
     player.respawn_point = world_data.poi_position("village_spawn")
+    if _shrine_activated:
+        player.respawn_point = village_root.shrine_respawn_point()
     player.velocity = Vector3.ZERO
     player.global_position = dungeon_gate_position + Vector3(0.0, 1.05, 4.0)
     _load_forest_floor()
@@ -1953,17 +1960,23 @@ var _current_npc: Dictionary = {}
 
 ## NPC quay mặt về người chơi; nút tương tác theo NPC gần nhất (bán kính 4m).
 func _update_npcs(delta: float) -> void:
+    if village_root != null:
+        var boss_status := quest_manager.get_status("ch1_boss")
+        village_root.update_life(delta, player.global_position,
+            boss_status in [QuestManager.COMPLETED, QuestManager.REWARDED],
+            dialogue_overlay == null and character_menu == null)
     var nearest: Dictionary = {}
     var best := 4.0
-    for n in npcs:
+    for n: Dictionary in npcs:
         var node: Node3D = n.node
         var to_player := player.global_position - node.global_position
         to_player.y = 0.0
         var d := to_player.length()
-        var target_y: float = n.home_yaw
-        if d <= 6.0:
-            target_y = atan2(to_player.x, to_player.z)
-        node.rotation.y = lerp_angle(node.rotation.y, target_y, minf(delta * 5.0, 1.0))
+        if n.has("home_yaw"):
+            var target_y: float = n.home_yaw
+            if d <= 6.0:
+                target_y = atan2(to_player.x, to_player.z)
+            node.rotation.y = lerp_angle(node.rotation.y, target_y, minf(delta * 5.0, 1.0))
         var marker: Label3D = n.get("quest_marker")
         if marker != null:
             var id := _npc_quest(str(n["npc_name"]))
@@ -1980,7 +1993,18 @@ func _update_npcs(delta: float) -> void:
 
 func _interact() -> void:
     if not _current_npc.is_empty() and character_menu == null and dialogue_overlay == null:
-        _current_npc.action.call()
+        var action: Callable = _current_npc.action
+        if action.is_valid():
+            action.call()
+
+func _use_village_shrine(at: Vector3) -> void:
+    _shrine_activated = true
+    player.respawn_point = at
+    player.health = player.max_health
+    player.health_changed.emit(player.health, player.max_health)
+    _save_game()
+    Sfx.ui(&"quest_complete")
+    _show_combat_text("Đền Lam Vụ · Đã hồi máu và lưu")
 
 var shop_menu: ShopMenu
 

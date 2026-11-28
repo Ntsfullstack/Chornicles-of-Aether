@@ -280,8 +280,8 @@ func _draw_map_ink() -> void:
         if kind != &"place":
             MapArea.draw_icon(_ink, point, kind, 13.0)
         var nearby := area.local(at).distance_to(area.local(player_position)) < 6.0
-        if kind in [&"place", &"gate"] or nearby or point.distance_to(_pointer) < 21.0 or point.distance_to(_touch_marker) < 24.0:
-            if kind == &"place":
+        if kind in [&"place", &"gate", &"shrine", &"stables", &"tavern", &"townhall", &"well"] or nearby or point.distance_to(_pointer) < 21.0 or point.distance_to(_touch_marker) < 24.0:
+            if kind in [&"place", &"shrine", &"stables", &"tavern", &"townhall", &"well"]:
                 _draw_place_label(point, landmark.label)
             else:
                 var offset: Vector2 = landmark.get("offset", Vector2(14, -9))

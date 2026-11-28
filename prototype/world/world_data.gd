@@ -83,7 +83,9 @@ func chunk_size(id: String) -> int:
 
 func map_markers(region: String) -> Array[Dictionary]:
     const KINDS := {"npc": &"npc", "shop": &"shop", "forge": &"forge",
-        "dungeon_gate": &"gate", "landmark": &"place", "camp": &"place", "viewpoint": &"place"}
+        "dungeon_gate": &"gate", "landmark": &"place", "camp": &"place", "viewpoint": &"place",
+        "shrine": &"shrine", "stables": &"stables", "tavern": &"tavern", "townhall": &"townhall",
+        "workshop": &"forge", "well": &"well"}
     var markers: Array[Dictionary] = []
     var data: Dictionary = _regions.get(region, {})
     for item: Dictionary in data.get("pois", []):

@@ -1,6 +1,10 @@
 extends "res://prototype/world/regions/region_builder.gd"
 
+const VillageResident := preload("res://prototype/world/village_resident.gd")
+const VillageAmbientAudio := preload("res://prototype/world/village_ambient_audio.gd")
+
 const HEX := "res://assets/kaykit/hexagon/"
+const HEX_EXTRA := "res://assets/kaykit/hexagon_extra/"
 const K := "res://assets/kaykit/"
 const HEX_SCALE := 4.5
 const VILLAGE_PLAZA := Rect2(-13.0, -2.5, 18.0, 15.0)
@@ -9,6 +13,11 @@ const VILLAGE_ROAD_HALF := 6.0
 var village_map: MapAreaScript
 var fade_occluders: Array[Node3D] = []
 var npcs: Array[Dictionary] = []
+var residents: Array[VillageResident] = []
+var _horses: Array[Node3D] = []
+var _windmill_fan: Node3D
+var _ambient: Array[VillageAmbientAudio] = []
+var _scenery_time: float
 var _world_data: WorldData
 
 func build(host: Node3D) -> void:
@@ -17,16 +26,21 @@ func build(host: Node3D) -> void:
     _world_data = host.world_data
     _add_ground()
     # Viền rừng (cây lớn) quanh bản đồ.
-    for pos in [Vector3(-20.0, 0.0, -16.0), Vector3(24.0, 0.0, -17.0), Vector3(21.0, 0.0, 12.0), Vector3(-20.0, 0.0, 20.0), Vector3(10.0, 0.0, 24.0), Vector3(-25.0, 0.0, 2.0), Vector3(25.0, 0.0, -2.0), Vector3(-26.0, 0.0, -25.0), Vector3(-13.0, 0.0, -27.0), Vector3(26.0, 0.0, -25.0), Vector3(-26.0, 0.0, 25.0), Vector3(-13.0, 0.0, 27.0), Vector3(0.0, 0.0, 28.0), Vector3(13.0, 0.0, 28.0), Vector3(26.0, 0.0, 25.0), Vector3(-27.0, 0.0, -10.0), Vector3(27.0, 0.0, 10.0)]:
+    for pos in [Vector3(-20.0, 0.0, -16.0), Vector3(24.0, 0.0, -17.0), Vector3(27.0, 0.0, 15.0), Vector3(-20.0, 0.0, 20.0), Vector3(10.0, 0.0, 24.0), Vector3(-25.0, 0.0, 2.0), Vector3(25.0, 0.0, -2.0), Vector3(-26.0, 0.0, -25.0), Vector3(-13.0, 0.0, -27.0), Vector3(26.0, 0.0, -25.0), Vector3(-26.0, 0.0, 25.0), Vector3(-13.0, 0.0, 27.0), Vector3(0.0, 0.0, 28.0), Vector3(13.0, 0.0, 28.0), Vector3(26.0, 0.0, 25.0), Vector3(-27.0, 0.0, -10.0), Vector3(27.0, 0.0, 10.0)]:
         _add_tree(pos)
     for pos in [Vector3(12.0, 0.0, 22.0), Vector3(18.0, 0.0, -7.0), Vector3(-17.0, 0.0, -7.0), Vector3(8.0, 0.0, -9.0), Vector3(-5.0, 0.0, -18.0), Vector3(-22.0, 0.0, 9.0)]:
         _add_rock(pos)
     _build_village()
     _build_graveyard()
     _decorate_village_extras()
+    _build_village_extra_landmarks()
+    if not host.has_meta("capture_region"):
+        _add_village_ambient_audio()
     _build_north_gate()
     _build_boundary()
+    _batch_static_scenery()
     _add_npcs(host)
+    _add_shrine_interaction(host)
     _add_grass_bushes()
     if not host.has_meta("capture_region"):
         VFX.fireflies(self, Vector3(0.0, 1.8, 0.0), Vector3(26.0, 1.4, 26.0))
@@ -78,19 +92,13 @@ func _build_village() -> void:
     # Cửa nhà hướng ra đường/quảng trường. Model gốc quay cửa về +Z; xoay 90° là cửa về +X.
     _add_building(R + "building_blacksmith_red.gltf", Vector3(-19.5, 0.0, 4.0), 90.0)
     _add_building(R + "building_home_A_red.gltf", Vector3(-18.5, 0.0, 14.5), 90.0)
-    _add_building(R + "building_tavern_red.gltf", Vector3(13.5, 0.0, 6.0), -90.0)
     _add_building(R + "building_home_B_red.gltf", Vector3(12.5, 0.0, 16.5), -90.0)
     _add_building(R + "building_market_red.gltf", Vector3(12.8, 0.0, -1.2), -90.0)
-    _add_building(R + "building_well_red.gltf", Vector3(-10.5, 0.0, 10.0), 0.0)
-    _add_building(R + "building_windmill_red.gltf", Vector3(-19.0, 0.0, -13.0), 30.0)
     # Đạo cụ quanh nhà.
     var P := HEX + "decoration/props/"
     for item in [
-        ["barrel.gltf", Vector3(-16.2, 0.0, 1.2), 0.0], ["barrel.gltf", Vector3(-16.0, 0.0, 2.3), 40.0],
-        ["weaponrack.gltf", Vector3(-15.8, 0.0, 6.6), 90.0], ["crate_A_big.gltf", Vector3(16.8, 0.0, 2.0), 15.0],
-        ["crate_B_small.gltf", Vector3(17.4, 0.0, 3.0), 0.0], ["sack.gltf", Vector3(9.8, 0.0, 9.6), 30.0],
         ["wheelbarrow.gltf", Vector3(9.4, 0.0, -9.5), -20.0], ["resource_lumber.gltf", Vector3(-15.5, 0.0, 17.5), 90.0],
-        ["bucket_water.gltf", Vector3(-8.4, 0.0, 11.4), 0.0], ["tent.gltf", Vector3(-11.0, 0.0, -9.5), 30.0],
+        ["bucket_water.gltf", Vector3(-8.4, 0.0, 11.4), 0.0],
         ["crate_long_A.gltf", Vector3(8.4, 0.0, -6.5), 90.0],
     ]:
         _add_env(P + item[0], item[1], item[2], HEX_SCALE, false)
@@ -168,6 +176,154 @@ func _decorate_village_extras() -> void:
     for pos in [Vector3(-6.9, 0.0, 13.0), Vector3(6.9, 0.0, 13.0), Vector3(-6.9, 0.0, -3.4), Vector3(6.9, 0.0, -3.4)]:
         _add_env(K + "halloween/models/post_lantern.gltf", pos, 0.0, 1.0, false)
 
+func _build_village_extra_landmarks() -> void:
+    # Imported heights at 4.5×: town hall 8.5 m, tavern 6.3 m, shrine 3.8 m.
+    _add_building(HEX_EXTRA + "building_townhall_blue.gltf", _world_data.poi_position("townhall"), 15.0)
+    _add_building(HEX_EXTRA + "building_shrine_blue.gltf", _world_data.poi_position("shrine"), 25.0)
+    _add_building(HEX_EXTRA + "building_stables_blue.gltf", _world_data.poi_position("stables"), 180.0)
+    _add_building(HEX_EXTRA + "building_workshop_blue.gltf", _world_data.poi_position("workshop"), 90.0)
+    _add_building(HEX_EXTRA + "building_tavern_blue.gltf", _world_data.poi_position("tavern"), -90.0)
+    _add_building(HEX_EXTRA + "building_well_blue.gltf", _world_data.poi_position("well"), 0.0)
+    var windmill := _add_building(HEX_EXTRA + "building_windmill_blue.gltf",
+        _world_data.poi_position("windmill"), 30.0)
+    if windmill != null:
+        _windmill_fan = _first_of(windmill, "*fan*", "Node3D") as Node3D
+    var north := _world_data.poi_position("village_north")
+    for side: float in [-1.0, 1.0]:
+        _add_building(HEX_EXTRA + "building_watchtower_blue.gltf", north + Vector3(side * 9.5, 0.0, 2.7), 180.0)
+    # The static horse models get a small idle sway in the paddock.
+    for item: Array in [
+        ["horse_A.gltf", Vector3(18.7, 0.0, 10.8), 85.0],
+        ["horse_C.gltf", Vector3(22.5, 0.0, 9.2), 220.0],
+        ["horse_E.gltf", Vector3(24.6, 0.0, 11.3), 320.0],
+    ]:
+        var horse := _add_env(HEX_EXTRA + str(item[0]), item[1], float(item[2]), 3.5, false)
+        if horse != null:
+            _horses.append(horse)
+    _add_env(HEX_EXTRA + "cart_merchant_blue_accent.gltf", Vector3(9.6, 0.0, -5.6), 0.0, 3.1, true)
+    _add_env(HEX_EXTRA + "weaponrack.gltf", Vector3(-16.5, 0.0, 7.2), 90.0, 3.9, false)
+    _add_env(HEX_EXTRA + "target.gltf", Vector3(-19.0, 0.0, 0.0), 167.0, 4.5, false)
+    _add_env(HEX_EXTRA + "trough_long.gltf", Vector3(22.1, 0.0, 12.0), 0.0, 5.0, false)
+    _add_env(HEX_EXTRA + "wheelbarrow.gltf", Vector3(-23.7, 0.0, -9.1), -20.0, 4.3, false)
+    _add_fence_line(Vector3(17.5, 0.0, 12.7), Vector3(17.5, 0.0, 7.8))
+    _add_fence_line(Vector3(26.8, 0.0, 14.0), Vector3(26.8, 0.0, 8.2))
+    for x: float in [-29.0, -27.5, -26.0]:
+        var soil := BoxMesh.new()
+        soil.size = Vector3(1.1, 0.06, 6.0)
+        var row := MeshInstance3D.new()
+        row.mesh = soil
+        row.material_override = _material(Color("#856444"))
+        row.position = Vector3(x, 0.025, -11.7)
+        row.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(row)
+    _add_prop_multimesh(HEX_EXTRA + "haybale.gltf",
+        [Vector3(-25, 0, -9), Vector3(-26.5, 0, -8), Vector3(24.4, 0, 14.0)], 4.1, "VillageHay")
+    _add_prop_multimesh(HEX_EXTRA + "barrel.gltf",
+        [Vector3(-17.0, 0, 1.0), Vector3(-16.2, 0, 1.6), Vector3(9.4, 0, 5.1)], 3.5, "VillageBarrels")
+    _add_prop_multimesh(HEX_EXTRA + "crate_A_big.gltf",
+        [Vector3(15.8, 0, 2), Vector3(16.6, 0, 2.4), Vector3(17.5, 0, 2)], 3.8, "VillageCrates")
+    _add_prop_multimesh(HEX_EXTRA + "sack.gltf",
+        [Vector3(10.0, 0, 9.2), Vector3(11.0, 0, -5.8), Vector3(-24.6, 0, -9.8)], 5.4, "VillageSacks")
+
+func _add_village_ambient_audio() -> void:
+    for spec: Array in [
+        [&"forge_hammer", Vector3(-15.7, 1.0, 4.2), 2.0, 5.0],
+        [&"well_water", _world_data.poi_position("well") + Vector3.UP, 7.0, 13.0],
+        [&"well_water", Vector3(22.1, 0.5, 12.0), 9.0, 15.0],
+    ]:
+        var emitter := VillageAmbientAudio.new()
+        emitter.event = spec[0]
+        emitter.position = spec[1]
+        emitter.min_interval = spec[2]
+        emitter.max_interval = spec[3]
+        add_child(emitter)
+        _ambient.append(emitter)
+
+func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech: bool) -> void:
+    var speaker: VillageResident
+    var nearest: float = VillageResident.SPEECH_RADIUS * VillageResident.SPEECH_RADIUS
+    for resident: VillageResident in residents:
+        resident.update_activity(delta, viewer)
+        var distance := resident.global_position.distance_squared_to(viewer)
+        if show_speech and distance <= nearest:
+            speaker = resident
+            nearest = distance
+    for resident: VillageResident in residents:
+        resident.update_speech(delta, resident == speaker, boss_defeated)
+    for emitter: VillageAmbientAudio in _ambient:
+        emitter.update_sound(delta, viewer)
+    _scenery_time += delta
+    if is_instance_valid(_windmill_fan):
+        _windmill_fan.rotate_object_local(Vector3.BACK, 0.48 * delta)
+    for i in _horses.size():
+        _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
+
+func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String) -> void:
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return
+    var source := packed.instantiate() as Node3D
+    var mesh_node := _first_of(source, "*", "MeshInstance3D") as MeshInstance3D
+    if mesh_node == null or mesh_node.mesh == null:
+        source.free()
+        return
+    var multi := MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = mesh_node.mesh
+    multi.instance_count = positions.size()
+    for index in positions.size():
+        var basis := Basis(Vector3.UP, index * 0.83).scaled(Vector3.ONE * scale_value)
+        multi.set_instance_transform(index, Transform3D(basis, positions[index]) * mesh_node.transform)
+    var batch := MultiMeshInstance3D.new()
+    batch.name = label
+    batch.multimesh = multi
+    KayKitCharacter.apply_toon(source)
+    batch.material_override = mesh_node.material_override
+    batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(batch)
+    source.free()
+
+func _batch_static_scenery() -> void:
+    # Group scenery by atlas, map quadrant and shadow pass so the camera can cull whole batches.
+    var groups: Dictionary = {}
+    var merged: Array[MeshInstance3D] = []
+    var local_from_world := global_transform.affine_inverse()
+    for node: Node in get_children():
+        var scenery := node as Node3D
+        if scenery == null or scenery.scene_file_path.is_empty() or scenery in fade_occluders \
+                or scenery in _horses or (is_instance_valid(_windmill_fan) and scenery.is_ancestor_of(_windmill_fan)):
+            continue
+        var cell := Vector2i(int(scenery.position.x >= 0.0), int(scenery.position.z >= 0.0))
+        var shadows := _local_aabb(scenery).size.y * scenery.scale.y > 2.2
+        for mesh_node: MeshInstance3D in scenery.find_children("*", "MeshInstance3D", true, false):
+            var material := mesh_node.material_override as ShaderMaterial
+            if material == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() != 1:
+                continue
+            var texture := material.get_shader_parameter("albedo_texture") as Texture2D
+            if texture == null:
+                if not shadows:
+                    mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                continue
+            var key: Array = [cell, texture.get_instance_id(), shadows]
+            if not groups.has(key):
+                var surface := SurfaceTool.new()
+                surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+                surface.set_material(material)
+                groups[key] = surface
+            var surface: SurfaceTool = groups[key]
+            surface.append_from(mesh_node.mesh, 0, local_from_world * mesh_node.global_transform)
+            merged.append(mesh_node)
+    for key: Array in groups:
+        var surface: SurfaceTool = groups[key]
+        var batch := MeshInstance3D.new()
+        batch.name = "VillageScenery"
+        batch.mesh = surface.commit()
+        if not key[2]:
+            batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(batch)
+    for mesh_node: MeshInstance3D in merged:
+        mesh_node.mesh = null
+
 func _add_piece_line(path: String, from: Vector3, to: Vector3, piece_len: float, scale_value: float) -> void:
     var dir := to - from
     var count := maxi(1, int(round(dir.length() / (piece_len * scale_value))))
@@ -199,18 +355,26 @@ func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value:
     elif filename.begins_with("grave"):
         _add_map_footprint(village_map, instance, Color("#817464"))
     if collide:
-        var box := _local_aabb(instance)
-        var body := StaticBody3D.new()
-        body.position = position
-        body.rotation_degrees.y = rotation_deg
-        add_child(body)
-        var shape := BoxShape3D.new()
-        shape.size = box.size * scale_value * Vector3(0.9, 1.0, 0.9)
-        var cs := CollisionShape3D.new()
-        cs.shape = shape
-        cs.position = (box.position + box.size * 0.5) * scale_value
-        body.add_child(cs)
+        _add_env_collision(instance)
     return instance
+
+func _add_env_collision(instance: Node3D, moving: bool = false) -> void:
+    var box := _local_aabb(instance)
+    var body: StaticBody3D
+    if moving:
+        var animated := AnimatableBody3D.new()
+        animated.sync_to_physics = false
+        body = animated
+    else:
+        body = StaticBody3D.new()
+    body.name = "Collision"
+    instance.add_child(body)
+    var shape := BoxShape3D.new()
+    shape.size = box.size * Vector3(0.9, 1.0, 0.9)
+    var cs := CollisionShape3D.new()
+    cs.shape = shape
+    cs.position = box.get_center()
+    body.add_child(cs)
 
 func _add_building(path: String, position: Vector3, rotation_deg: float) -> Node3D:
     return _add_env(path, position, rotation_deg, HEX_SCALE, true)
@@ -250,17 +414,22 @@ func _build_north_gate() -> void:
 
 func _build_boundary() -> void:
     var rock := K + "forest/models/Rock_1_D_Color1.gltf"
-    for side in [-1.0, 1.0]:
+    for side: float in [-1.0, 1.0]:
         _boundary_collision(Vector3(side * 35, 1.7, 0), Vector3(2, 6, 70))
         _boundary_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
+        var bank: Array[Vector3] = []
         for i in 9:
-            var along := (i - 4) * 7.7
-            _add_env(rock, Vector3(side * 34, -0.36, along), i * 32.0, 3.5, false)
+            bank.append(Vector3(side * 34, -0.36, (i - 4) * 7.7))
+        _add_prop_multimesh(rock, bank, 3.5, "BoundaryRocks")
+        var north: Array[Vector3] = []
         for i in 4:
-            _add_env(rock, Vector3(side * (11 + i * 7.0), -0.36, -35), i * 38.0, 3.8, false)
+            north.append(Vector3(side * (11 + i * 7.0), -0.36, -35))
+        _add_prop_multimesh(rock, north, 3.8, "NorthRocks")
     _boundary_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
+    var south: Array[Vector3] = []
     for i in 10:
-        _add_env(rock, Vector3((i - 4.5) * 7, -0.36, 34), i * 37.0, 3.5, false)
+        south.append(Vector3((i - 4.5) * 7, -0.36, 34))
+    _add_prop_multimesh(rock, south, 3.5, "SouthRocks")
 
 func _boundary_collision(at: Vector3, size: Vector3) -> void:
     var body := StaticBody3D.new()
@@ -272,49 +441,150 @@ func _boundary_collision(at: Vector3, size: Vector3) -> void:
     body.add_child(shape)
     add_child(body)
 
+## [model, texture thay thế] giữ nguyên ngoại hình của ba NPC nhiệm vụ.
+const NPC_EIRA := [K + "adventurers_extra/Druid.glb", ""]
+const NPC_BRAM := [K + "adventurers_extra/Engineer.glb", K + "adventurers_extra/engineer_texture_alt_A.png"]
+const NPC_HAGAN := [K + "adventurers_extra/Barbarian_Large.glb", ""]
+
 func _add_npcs(host: Node3D) -> void:
-    _spawn_npc(NPC_EIRA, "npc_eira", 0.0, "Người giữ cổng", "Nói chuyện", Callable(host, "_open_dialogue"))
-    _spawn_npc(NPC_BRAM, "npc_bram", -90.0, "Thương nhân", "Mua bán",
+    var eira := _spawn_npc("Eira", NPC_EIRA, _world_data.poi_position("npc_eira") + Vector3.LEFT * 0.85,
+        45.0, ["Sương rừng hôm nay dày quá.", "Nhớ mang đèn khi vào rừng."],
+        ["Đèn hải đăng sáng rồi.", "Đêm nay ta có thể ngủ yên."])
+    _register_resident(eira, "Người giữ cổng", "Nói chuyện", Callable(host, "_open_dialogue"))
+    var bram := _spawn_npc("Bram", NPC_BRAM, _world_data.poi_position("npc_bram"), -90.0,
+        ["Thuốc mới đây, ghé xem nào!", "Ta về trước khi sương xuống."],
+        ["Đường thông rồi, hàng sắp về.", "Ta sẽ mở thêm một chuyến xe."])
+    _register_resident(bram, "Thương nhân", "Mua bán",
         func(): host._talk_to_quest_npc("Bram", func(): host._open_shop("shop")))
-    _spawn_npc(NPC_HAGAN, "npc_hagan", 90.0, "Thợ rèn", "Rèn đồ",
+    var hagan := _spawn_npc("Hagan", NPC_HAGAN, _world_data.poi_position("npc_hagan"), 213.0,
+        ["Sắt nguội thì phải nung lại.", "Cần sửa đồ thì ghé ta."],
+        ["Kiếm giữ được làng một phen.", "Mai ta rèn thêm móng ngựa."], "Melee_2H_Slam")
+    hagan.attach_weapon("r", K + "tools/models/hammer.gltf", 0.8)
+    _register_resident(hagan, "Thợ rèn", "Rèn đồ",
         func(): host._talk_to_quest_npc("Hagan", func(): host._open_shop("forge")))
 
-## NPC dùng model riêng (gói KayKit EXTRA), không trùng 5 class người chơi:
-## [model, texture thay thế]. Eira = Druid (người giữ cổng rừng), Bram = Engineer (thương nhân lưu động),
-## Hagan = Barbarian_Large (thợ rèn to xác, rig Large).
-const NPC_EIRA := ["res://assets/kaykit/adventurers_extra/Druid.glb", ""]
-const NPC_BRAM := ["res://assets/kaykit/adventurers_extra/Engineer.glb", "res://assets/kaykit/adventurers_extra/engineer_texture_alt_A.png"]
-const NPC_HAGAN := ["res://assets/kaykit/adventurers_extra/Barbarian_Large.glb", ""]
+    var aldric := _spawn_npc("Aldric", _variant("Knight", "A"), Vector3(-8.4, 0, -25.6), 180.0,
+        ["Đêm qua rừng động lạ.", "Bám đường mòn nhé."],
+        ["Cổng Bắc đã mở cả đêm.", "Tối nay đổi gác sớm thôi."])
+    aldric.attach_weapon("l", K + "weapons/models/shield_A.gltf", 0.65)
+    _set_route(aldric, [aldric.position, Vector3(-8.4, 0, -29), Vector3(-12.6, 0, -27)], 1.3, 1.6)
 
-func _spawn_npc(model: Array, poi_id: String, yaw_deg: float, title: String, prompt: String, action: Callable) -> void:
-    var position := _world_data.poi_position(poi_id)
-    var npc_name := str(_world_data.poi(poi_id)["name"])
-    var npc: KayKitCharacter = KayKitCharacter.new()
-    npc.name = "NPC_" + npc_name
-    npc.position = position
-    npc.rotation_degrees.y = yaw_deg
+    var ruun := _spawn_npc("Ruun", _variant("Ranger", "B"), Vector3(-18, 0, -4.5), -13.0,
+        ["Bia gỗ lại sắp thủng rồi.", "Đứng phía sau ta nhé."],
+        ["Hôm nay chỉ bắn bia thôi.", "Mai ta sẽ dạy lũ trẻ."], "Ranged_Bow_Release", "ranged")
+    ruun.attach_weapon("l", K + "weapons/models/bow_A_withString.gltf", 0.75)
+
+    _spawn_npc("Linh", _variant("Mage", "A"), Vector3(8.4, 0, 5.9), 0.0,
+        ["Ngồi đây nghe chuyện xưa nhé.", "Có người từng nhặt được sao."],
+        ["Ta có chuyện mới để kể.", "Chuyện bắt đầu ở ngọn hải đăng."], "Sit_Chair_Idle", "simulation")
+    _spawn_npc("Nevan", _variant("Rogue", "B"), Vector3(8.4, 0, 8.5), 180.0,
+        ["Bếp còn nồi súp nóng.", "Mưa thì vào hiên mà ngồi."],
+        ["Tối nay quán mời một chén.", "Từ rừng về thì ghé ăn nhé."], "Sit_Chair_Idle", "simulation")
+
+    var mila := _spawn_npc("Mila", _variant("Ranger", "C"), Vector3(-25, 0, -7.0), 140.0,
+        ["Rơm vụn bám hết vào sân.", "Quét xong mới xay lúa được."],
+        ["Mai ta mở cối xay sớm.", "Có gió bắc là xay được rồi."], "Working_A", "tools")
+    var broom := mila.attach_weapon("r", K + "tools/models/shovel.gltf", 0.85)
+    if broom != null:
+        broom.rotation_degrees.z = 180.0
+
+    var odo := _spawn_npc("Odo", _variant("Engineer", "B"), Vector3(22.0, 0, 10.7), 5.0,
+        ["Phải đổ đầy máng trước tối.", "Con nâu mới quen chuồng."],
+        ["Mai dắt ngựa ra bìa rừng.", "Đàn ngựa bớt giật mình rồi."], "Working_B", "tools")
+    odo.attach_weapon("r", K + "tools/models/bucket_metal.gltf", 0.7)
+
+    var kien := _spawn_npc("Kiên", _variant("Barbarian", "A"), Vector3(15.3, 0, -3.5), 90.0,
+        ["Để ta kéo nốt xe này.", "Lối chợ đủ cho một xe thôi."],
+        ["Mai ta chở hàng lên cổng Bắc.", "Có khách đặt ba bao bột."], "Idle_A")
+    _set_route(kien, [kien.position, Vector3(20.7, 0, -3.5)], 1.35, 2.2)
+    var cart := _add_env(HEX_EXTRA + "cart_blue_accent.gltf", kien.position, 0.0, 3.4, false)
+    if cart != null:
+        _add_env_collision(cart, true)
+        kien.tow_cart(cart, Vector3(0, 0, -2.35), PI)
+
+    var loop: Array[Vector3] = [Vector3(-8.0, 0, 6.5), Vector3(-8.0, 0, 11.4),
+        Vector3(-12.7, 0, 11.4), Vector3(-12.7, 0, 6.5)]
+    var toma := _spawn_npc("Toma", _variant("Mage", "B"), loop.front(), 0.0,
+        ["Đuổi kịp tớ đi!", "Tớ chạy thêm một vòng nữa!"],
+        ["Tối nay đèn sáng tới giếng!", "Mai ta thi chạy tiếp nhé."], "Idle_A", "", 0.75)
+    _set_route(toma, loop, 2.65, 0.0, "Running_A")
+    var second_loop: Array[Vector3] = [loop[2], loop[3], loop[0], loop[1]]
+    var suri := _spawn_npc("Suri", _variant("Rogue", "C"), second_loop.front(), 180.0,
+        ["Qua giếng thì rẽ trái!", "Đừng giẫm vào xô nhé."],
+        ["Thấy ánh đèn ngoài đồi chưa?", "Lần này tớ dẫn đầu nhé."], "Idle_A", "", 0.75)
+    _set_route(suri, second_loop, 2.65, 0.0, "Running_B")
+
+    var pia := _spawn_npc("Pia", _variant("Druid", "A"), Vector3(24.7, 0, 13.5), 185.0,
+        ["Ngựa xám chỉ ăn cỏ non.", "Ta đem thêm một bó rơm."],
+        ["Giờ có thể mở cửa chuồng.", "Sáng mai ta sẽ chải bờm."], "Holding_A", "tools")
+    pia.attach_weapon("r", HEX_EXTRA + "sack.gltf", 3.5)
+    var ves := _spawn_npc("Ves", _variant("Barbarian", "B"), Vector3(-27.4, 0, -13.5), 90.0,
+        ["Đất này còn nhiều sỏi lắm.", "Phải xới đất trước khi gieo."],
+        ["Vụ tới ta trồng thêm lúa.", "Đêm nay ruộng không cần canh."], "Digging", "tools")
+    ves.attach_weapon("r", K + "tools/models/shovel.gltf")
+
+func _variant(model: String, letter: String) -> Array[String]:
+    var folder := "adventurers_extra/" if model in ["Druid", "Engineer"] else "adventurers/characters/"
+    return [K + folder + model + ".glb", K + "adventurers_extra/%s_texture_alt_%s.png" % [model.to_lower(), letter]]
+
+func _spawn_npc(npc_name: String, appearance: Array, at: Vector3, yaw: float,
+        before_boss: Array[String], after_boss: Array[String], activity: String = "Idle_B",
+        library: String = "", size: float = 1.0) -> VillageResident:
+    var npc := VillageResident.new()
+    npc.name = npc_name
+    npc.position = at
+    npc.rotation_degrees.y = yaw
+    npc.home_yaw = npc.rotation.y
+    npc.scale = Vector3.ONE * size
+    npc.before_boss = before_boss
+    npc.after_boss = after_boss
+    npc.activity = activity
     add_child(npc)
-    npc.configure(str(model[0]), str(model[1]))
-    npc.play("Idle_B")
+    npc.configure(appearance[0], appearance[1], library)
+    npc.setup_speech()
+    residents.append(npc)
+    return npc
+
+func _set_route(npc: VillageResident, points: Array[Vector3], speed: float,
+        wait: float, clip: String = "Walking_A") -> void:
+    npc.waypoints = points
+    npc.motion_speed = speed
+    npc.stop_seconds = wait
+    npc.motion_clip = clip
+
+func _register_resident(npc: VillageResident, title: String, prompt: String, action: Callable) -> void:
     var label := Label3D.new()
-    label.text = "%s\n%s" % [npc_name, title]
-    label.position = position + Vector3.UP * 2.8
-    label.modulate = Color("#F2E6C9")
-    label.outline_modulate = Color(0.05, 0.05, 0.1)
+    label.text = "%s\n%s" % [npc.name, title]
+    label.position.y = 2.75
+    label.modulate = CozyTheme.CREAM
+    label.outline_modulate = CozyTheme.OUTLINE
     label.outline_size = 8
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    add_child(label)
+    npc.add_child(label)
+    npc.speech_offset = 3.55
     var marker := Label3D.new()
     marker.name = "QuestMarker"
     marker.text = "!"
     marker.modulate = CozyTheme.AMBER
     marker.font_size = 44
     marker.outline_size = 8
-    marker.position = position + Vector3.UP * 3.9
+    marker.position.y = 4.28
     marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    add_child(marker)
-    npcs.append({"node": npc, "home_yaw": npc.rotation.y, "prompt": prompt, "action": action, "quest_marker": marker, "npc_name": npc_name})
+    npc.add_child(marker)
+    npcs.append({"node": npc, "home_yaw": npc.home_yaw, "prompt": prompt,
+        "action": action, "quest_marker": marker, "npc_name": String(npc.name)})
+
+func shrine_respawn_point() -> Vector3:
+    return _world_data.poi_position("shrine") + Vector3(0.45, 0.4, 2.1)
+
+func _add_shrine_interaction(host: Node3D) -> void:
+    var shrine := Node3D.new()
+    shrine.name = "ShrineInteraction"
+    shrine.position = shrine_respawn_point() - Vector3.UP * 0.4
+    add_child(shrine)
+    npcs.append({"node": shrine, "prompt": "Lưu và hồi máu",
+        "action": Callable(host, "_use_village_shrine").bind(shrine_respawn_point())})
 
 func _add_grass_bushes() -> void:
     var multimesh_instance := MultiMeshInstance3D.new()
@@ -379,3 +649,9 @@ func _mesh_from_scene(path: String) -> Mesh:
             break
     root.free()
     return found
+
+
+## find_child() không lọc theo kiểu — lấy node đầu tiên đúng kiểu (thay lời gọi find_child 4 tham số sai).
+func _first_of(root_node: Node, pattern: String, type_name: String) -> Node:
+    var found: Array[Node] = root_node.find_children(pattern, type_name, true, false)
+    return found[0] if not found.is_empty() else null

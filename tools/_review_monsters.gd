@@ -39,7 +39,8 @@ func _run() -> void:
     root.add_child(village)
     var npcs: Array[Dictionary] = []
     for npc: Dictionary in village.npcs:
-        npcs.append({"name": npc["npc_name"], "model": npc["node"].model.scene_file_path})
+        if npc.has("quest_marker"):
+            npcs.append({"name": npc["npc_name"], "model": npc["node"].model.scene_file_path})
     village.free()
     var stage := Node3D.new()
     root.add_child(stage)

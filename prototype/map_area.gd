@@ -11,6 +11,8 @@ const COLORS := {
     &"player": Color("#277F82"), &"quest": Color("#F8C45C"),
     &"npc": Color("#664830"), &"shop": Color("#894D26"), &"forge": Color("#894D26"),
     &"gate": Color("#604563"), &"place": Color("#664830"), &"enemy": Color("#AC3B31"),
+    &"shrine": Color("#604563"), &"stables": Color("#71503A"), &"tavern": Color("#894D26"),
+    &"townhall": Color("#43546B"), &"well": Color("#277F82"),
 }
 const SHAPES := {
     &"player": [Vector2(0, -1), Vector2(0.65, 0.75), Vector2(0, 0.4), Vector2(-0.65, 0.75)],
@@ -24,6 +26,18 @@ const SHAPES := {
         Vector2(0, -0.96), Vector2(0.43, -0.78), Vector2(0.74, -0.34),
         Vector2(0.74, 0.82), Vector2(0.29, 0.82), Vector2(0.29, -0.23),
         Vector2(0, -0.49), Vector2(-0.29, -0.23), Vector2(-0.29, 0.82)],
+    &"shrine": [Vector2(-0.24, -0.86), Vector2(0.24, -0.86), Vector2(0.24, -0.24),
+        Vector2(0.82, -0.24), Vector2(0.82, 0.24), Vector2(0.24, 0.24), Vector2(0.24, 0.86),
+        Vector2(-0.24, 0.86), Vector2(-0.24, 0.24), Vector2(-0.82, 0.24), Vector2(-0.82, -0.24), Vector2(-0.24, -0.24)],
+    &"stables": [Vector2(-0.78, -0.72), Vector2(-0.34, -0.72), Vector2(-0.34, 0.19),
+        Vector2(0, 0.42), Vector2(0.34, 0.19), Vector2(0.34, -0.72), Vector2(0.78, -0.72),
+        Vector2(0.78, 0.34), Vector2(0.44, 0.76), Vector2(-0.44, 0.76), Vector2(-0.78, 0.34)],
+    &"tavern": [Vector2(-0.7, -0.72), Vector2(0.47, -0.72), Vector2(0.47, -0.5),
+        Vector2(0.91, -0.5), Vector2(0.91, 0.28), Vector2(0.47, 0.47), Vector2(0.36, 0.75), Vector2(-0.6, 0.75)],
+    &"townhall": [Vector2(-0.94, -0.18), Vector2(0, -0.86), Vector2(0.94, -0.18),
+        Vector2(0.65, -0.18), Vector2(0.65, 0.72), Vector2(-0.65, 0.72), Vector2(-0.65, -0.18)],
+    &"well": [Vector2(0, -0.91), Vector2(0.66, 0.18), Vector2(0.56, 0.59),
+        Vector2(0.22, 0.84), Vector2(-0.22, 0.84), Vector2(-0.56, 0.59), Vector2(-0.66, 0.18)],
 }
 
 var origin: Vector3

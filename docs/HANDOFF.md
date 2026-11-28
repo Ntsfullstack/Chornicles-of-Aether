@@ -205,3 +205,15 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - Kit Quaternius thêm sói/cáo/bò, Imp, Puglin, Orc. Động vật dùng clip GLTF, Imp/Puglin/Orc có alias/retarget/procedural animation. Slime 5 hành, Bóng Ma Sương và Vệ binh đá dựng bằng mesh code. Hươu/nai trung lập tự flee.
 - R1 spawn được tách theo bầy và chunk, Hầm Hải Đăng thêm Imp/Puglin nhưng vẫn giới hạn `PrototypeEnemy.MAX_ACTIVE = 12`. Texture kit runtime import BaseColor ≤1024, VRAM compressed và bỏ Normal/ORM khỏi render toon.
 - Test headless Wave 6: `prototype_smoke`, `monster_asset_test`, `enemy_archetype_test`, `enemy_skill_test`, `boss_phase_test`, `dungeon_rooms_test`, `dungeon_flow_test`, `quest_chain_test`, `combat_balance_test`, `element_test`, `world_stream_test`, `skill_vfx_test`, `profile_runtime_test` đều exit 0. Review `_review_monsters.gd` cần chạy bằng cửa sổ.
+
+## Codex đợt 7 — Làng Lam Vụ sống động
+
+- Cổng Bắc có hai tháp canh. Quảng trường có tòa thị chính và giếng. Đền Lam Vụ hồi đầy máu, lưu tiến trình và đặt điểm hồi sinh. Xưởng, hiên quán trọ, chuồng ba ngựa và cối xay hoàn thiện các cụm sinh hoạt. Nhà và xe có va chạm hộp. MultiMesh gộp đá biên, thùng, sọt, bao và kiện rơm. Cảnh tĩnh dùng chung atlas được gộp theo khu vực.
+- Làng có 14 NPC. Eira, Bram và Hagan giữ ngoại hình và tương tác nhiệm vụ. NPC phụ dùng texture alt, có người tuần tra, tập bắn bia, làm việc, ngồi hiên, kéo xe và hai trẻ chạy quanh giếng. Cư dân gần nhất trong 4 m hiện thoại luân phiên theo trạng thái `ch1_boss`. AnimationPlayer tạm dừng ngoài 25 m.
+- Bản đồ lớn và minimap có biểu tượng cho đền, chuồng ngựa, quán trọ, tòa thị chính và giếng. Âm thanh 3D dùng va kim loại nhẹ ở lò rèn và tiếng gõ thủy tinh nhẹ mô phỏng giọt nước ở giếng và máng.
+- 10 test Godot headless đạt. `godot --headless --path . --script res://tools/render_world_map.gd -- --validate r0_village` kiểm tra cảnh chụp. Dùng `godot --path . --script res://tools/render_world_map.gd -- r0_village` để chụp lại PNG của làng. `tools/_review_village.gd` chụp sáu góc và báo thất bại nếu một góc vượt 150 draw call. Ảnh PNG và số đo renderer còn chờ lượt review có cửa sổ.
+
+### Review Claude — Codex đợt 7 (2026-11-29)
+- 13 test headless exit 0, không lỗi "Lambda capture". Làng có công trình Hexagon EXTRA + 14 NPC.
+- Claude sửa: 2 lời gọi `find_child(pattern, type, ...)` sai (Codex) → `_first_of()` dùng `find_children`; BinbunFX timer nối `fx.queue_free`; ShaderWarmup giữ 4 s; nước suối `water_toon` chỉnh bọt cho suối nông (edge_foam 0.12, foam 0.6–0.8).
+- Còn mở: quảng trường làng 189 draw call, ~413k tam giác, fps 23 (vượt ngân sách) → tối ưu ở đợt 8; góc "chuồng ngựa" của `_review_village` đặt camera trong tán cây (lỗi tool).

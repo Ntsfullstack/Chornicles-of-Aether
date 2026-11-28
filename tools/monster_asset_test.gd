@@ -8,6 +8,8 @@ var _failed := false
 var _asset_paths: Dictionary = {}
 var _human_signatures: Dictionary = {}
 var _human_sources: Dictionary = {}
+var _player_appearances: Dictionary = {}
+var _npc_appearances: Dictionary = {}
 var _max_surfaces := 0
 var _clip_checks := 0
 
@@ -25,13 +27,33 @@ func _expect(ok: bool, message: String) -> void:
 func _run() -> void:
     SaveSystem.enabled = false
     for id: String in CharacterDB.ORDER:
-        _record_human(str(CharacterDB.get_def(id)["model"]), id)
+        var definition := CharacterDB.get_def(id)
+        var source: String = definition["model"]
+        var texture: String = definition["texture"]
+        _record_human(source, id)
+        _player_appearances[_appearance_key(source, [texture])] = id
     var village := Game.instantiate()
     village.set_meta("capture_region", "r0_village")
     root.add_child(village)
-    for npc: Dictionary in village.npcs:
-        var character: KayKitCharacter = npc["node"]
-        _record_human(character.model.scene_file_path, str(npc["npc_name"]))
+    var npc_count: int = village.village_root.residents.size()
+    _expect(npc_count >= 12, "village roster must have at least 12 NPCs")
+    for character: KayKitCharacter in village.village_root.residents:
+        var source := character.model.scene_file_path
+        var label := String(character.name)
+        _record_human(source, label)
+        var body_nodes: Array[Node] = character.model.find_children("MergedBody", "MeshInstance3D", true, false)
+        var body := body_nodes[0] as MeshInstance3D if not body_nodes.is_empty() else null
+        _expect(body != null, label + " missing merged body")
+        if body == null:
+            continue
+        var textures := _body_textures(body)
+        if label not in ["Eira", "Bram", "Hagan"]:
+            _expect(textures.size() == 1 and textures[0].contains("_texture_alt_"),
+                label + " must render with an alternate texture")
+        var key := _appearance_key(source, textures)
+        _expect(not _player_appearances.has(key), label + " reuses a class model and texture")
+        _expect(not _npc_appearances.has(key), label + " duplicates another resident")
+        _npc_appearances[key] = label
     village.free()
 
     for id: String in EnemyDB.ids():
@@ -44,8 +66,8 @@ func _run() -> void:
         if packed != null:
             _inspect(id, packed, float(definition["scale"]), str(definition["family"]))
     _inspect("forest_stag", Stag, 1.0, "wildlife")
-    print("[monster_asset] archetypes=%d wildlife=1 classes=%d npc=3 clips=%d max_body_surfaces=%d" % [
-        _asset_paths.size(), CharacterDB.ORDER.size(), _clip_checks, _max_surfaces])
+    print("[monster_asset] archetypes=%d wildlife=1 classes=%d npc=%d clips=%d max_body_surfaces=%d" % [
+        _asset_paths.size(), CharacterDB.ORDER.size(), npc_count, _clip_checks, _max_surfaces])
     quit(1 if _failed else 0)
 
 
@@ -68,6 +90,8 @@ func _inspect(id: String, packed: PackedScene, scale: float, family: String) -> 
         id + " duplicates head/body/headwear from " + str(_human_signatures.get(signature, "")))
     if character.rig in ["animal", "retarget", "puglin"]:
         _expect(not _human_sources.has(character.source.resource_path), id + " reuses a class/NPC source")
+    var appearance := _appearance_key(character.source.resource_path, _body_textures(body))
+    _expect(not _npc_appearances.has(appearance), id + " duplicates an NPC model and texture")
     var surfaces := body.mesh.get_surface_count()
     _expect(surfaces in [1, 2, 3], id + " has %d body surfaces" % surfaces)
     _max_surfaces = maxi(_max_surfaces, surfaces)
@@ -152,3 +176,19 @@ func _signature_key(slots: Array[String]) -> String:
         pieces.sort()
         normalized.append("+".join(pieces))
     return "|".join(normalized)
+
+
+func _body_textures(body: MeshInstance3D) -> Array[String]:
+    var textures: Array[String] = []
+    for surface in body.mesh.get_surface_count():
+        var material := body.get_surface_override_material(surface) as ShaderMaterial
+        if material == null:
+            continue
+        var texture := material.get_shader_parameter("albedo_texture") as Texture2D
+        if texture != null and texture.resource_path not in textures:
+            textures.append(texture.resource_path)
+    return textures
+
+func _appearance_key(source: String, textures: Array[String]) -> String:
+    textures.sort()
+    return source + "|" + "|".join(textures)

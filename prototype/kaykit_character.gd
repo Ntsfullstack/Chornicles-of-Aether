@@ -8,6 +8,11 @@ const ANIMATION_SOURCES := {
 	"melee": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_CombatMelee.glb",
 	"special": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_Special.glb",
 }
+const ACTIVITY_SOURCES := {
+	"ranged": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_CombatRanged.glb",
+	"simulation": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_Simulation.glb",
+	"tools": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_Tools.glb",
+}
 static var _library_cache: Dictionary = {}
 ## "Medium" (nhân vật thường) hoặc "Large" (Barbarian_Large, Skeleton_Golem…): bộ animation khác nhau.
 var animation_rig := "Medium"
@@ -19,7 +24,7 @@ var right_weapon: Node3D
 var _outline_delay := 0.0
 var _blade_local: Array = []  # [gốc lưỡi, mũi] trong hệ toạ độ của right_weapon
 
-func configure(model_path: String, texture_path: String = "") -> bool:
+func configure(model_path: String, texture_path: String = "", activity_library: String = "") -> bool:
 	var packed := load(model_path) as PackedScene
 	if packed == null:
 		push_warning("KayKit model missing: %s" % model_path)
@@ -29,6 +34,8 @@ func configure(model_path: String, texture_path: String = "") -> bool:
 		return false
 	animation_rig = "Large" if (model_path.contains("_Large") or model_path.contains("Golem")) else "Medium"
 	setup_model(scene, true)
+	if ACTIVITY_SOURCES.has(activity_library):
+		_install_library(activity_library, ACTIVITY_SOURCES[activity_library])
 	var skeleton := _find_skeleton(model)
 	if skeleton != null:
 		var parts := CharacterMesh.pieces(skeleton)
@@ -51,9 +58,12 @@ func setup_model(scene: Node3D, kaykit_animations: bool) -> void:
 		animation_player.add_animation_library(&"", AnimationLibrary.new())
 	if kaykit_animations:
 		for key: String in ANIMATION_SOURCES:
-			var library := _load_library(key)
-			if library != null and not animation_player.has_animation_library(key):
-				animation_player.add_animation_library(key, library)
+			_install_library(key, ANIMATION_SOURCES[key])
+
+func _install_library(key: String, path: String) -> void:
+	var library := _load_library(key, path)
+	if library != null and not animation_player.has_animation_library(key):
+		animation_player.add_animation_library(key, library)
 
 func play(anim: String, blend: float = 0.15) -> void:
 	if animation_player == null:
@@ -164,6 +174,14 @@ const OUTLINE_SHADER: Shader = preload("res://prototype/shaders/outline.gdshader
 ## outline = true: thêm viền đen (next_pass) — chỉ dùng cho nhân vật/quái.
 static func apply_toon(node: Node, texture: Texture2D = null, outline: bool = false, outline_width: float = 0.018) -> void:
 	for child in node.get_children():
+		if child is MeshInstance3D and child.has_meta("merged_toon") and texture != null:
+			var merged := child as MeshInstance3D
+			for surface in merged.mesh.get_surface_count():
+				var merged_material := merged.get_surface_override_material(surface) as ShaderMaterial
+				if merged_material != null:
+					merged_material.set_shader_parameter("use_texture", true)
+					merged_material.set_shader_parameter("albedo_texture", texture)
+			continue
 		if child is MeshInstance3D and not child.has_meta("merged_toon"):
 			var mesh_instance := child as MeshInstance3D
 			var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
@@ -238,11 +256,11 @@ func _toon_materials() -> Array[ShaderMaterial]:
 				result.append(mesh.get_surface_override_material(index) as ShaderMaterial)
 	return result
 
-func _load_library(key: String) -> AnimationLibrary:
+func _load_library(key: String, path: String) -> AnimationLibrary:
 	var cache_key := animation_rig + "/" + key
 	if _library_cache.has(cache_key):
 		return _library_cache[cache_key]
-	var source := str(ANIMATION_SOURCES[key]).replace("Rig_Medium", "Rig_" + animation_rig)
+	var source := path.replace("Rig_Medium", "Rig_" + animation_rig)
 	if not ResourceLoader.exists(source):
 		return null
 	var packed := load(source) as PackedScene
@@ -263,7 +281,7 @@ func _resolve_animation(anim: String) -> String:
 	var alias := str(aliases.get(anim, ""))
 	if not alias.is_empty() and animation_player.has_animation(alias):
 		return alias
-	for key: String in ANIMATION_SOURCES:
+	for key: StringName in animation_player.get_animation_library_list():
 		var candidate := "%s/%s" % [key, anim]
 		if animation_player.has_animation(candidate):
 			return candidate
