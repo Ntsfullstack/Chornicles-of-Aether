@@ -1,0 +1,1752 @@
+extends Node3D
+
+const EnemyElementOverlay = preload("res://prototype/ui/enemy_element_overlay.gd")
+const VillageBuilder = preload("res://prototype/world/regions/r0_village_builder.gd")
+const DungeonBuilder = preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
+const R1Builder = preload("res://prototype/world/regions/r1_forest_builder.gd")
+const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
+const FOREST := "r1_forest"
+# Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
+const FOG_VILLAGE := Vector3(0.55, 45.0, 150.0)
+const FOG_FOREST := Vector3(0.8, 26.0, 88.0)
+const FOG_DUNGEON := Vector3(0.85, 10.0, 42.0)
+const PaletteScript: GDScript = preload("res://ui/theme/palette.gd")
+const ActionButtonScript: GDScript = preload("res://prototype/action_button.gd")
+const DialogueOverlayScript: GDScript = preload("res://prototype/dialogue_overlay.gd")
+const KayKitCharacterScript: GDScript = preload("res://prototype/kaykit_character.gd")
+const SkillVFXScript: GDScript = preload("res://prototype/vfx/skill_vfx.gd")
+const CharacterSelectScript: GDScript = preload("res://prototype/ui/character_select.gd")
+const WorldMapScript: GDScript = preload("res://prototype/world_map.gd")
+const MapAreaScript := preload("res://prototype/map_area.gd")
+const QuestManagerScript: GDScript = preload("res://prototype/rpg/quest_manager.gd")
+
+var player: PrototypePlayer
+var enemies: Array[PrototypeEnemy] = []
+var joystick: PrototypeVirtualJoystick
+var minimap: PrototypeMinimap
+var hud_layer: CanvasLayer
+var popup_layer: CanvasLayer
+var hud_root: Control
+var safe_area: SafeArea
+var health_bar: ProgressBar
+var energy_bar: ProgressBar
+var health_value_label: Label
+var level_label: Label
+var energy_value_label: Label
+var quest_progress: ProgressBar
+var quest_label: Label
+var npc_prompt: Button
+var combat_label: Label
+var action_buttons: Dictionary = {}
+var enemy_health_bars: Dictionary = {}
+var dialogue_overlay: Control
+var overworld_kills := 0
+var quest_manager: QuestManager
+var paused_overlay: Control
+var char_stats: CharacterStats
+var player_visual: KayKitCharacter
+var name_label: Label
+var exp_bar: ProgressBar
+var bag_badge: Control
+var character_menu: CharacterMenu
+var spawn_zones: Array[Dictionary] = []
+var _spawn_alive: Dictionary[int, PrototypeEnemy] = {}
+var _spawn_cooldowns: Dictionary[int, bool] = {}
+var quest_panel: PanelContainer
+var quest_expanded := true
+var world_map: PrototypeWorldMap
+var hud_debug_frames: int = 0
+var selected_character_id := "rogue"
+var start_fresh := false
+var vibration_enabled := true
+var previous_health := -1.0
+var in_dungeon := false
+var dungeon_cleared: bool:
+    get: return quest_manager != null and quest_manager.get_status("ch1_boss") == QuestManager.REWARDED
+var resume_dungeon_room := 0
+var graveyard_trace: Node3D
+var dungeon_room := 0
+var world_data := WorldData.new()
+var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
+var village_root: VillageBuilder
+var r1_root: R1Builder
+var world_streamer: WorldStreamer
+## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
+var DUNGEON_ORIGIN: Vector3:
+    get: return world_data.region_origin("dungeon_lighthouse")
+var village_map := MapAreaScript.new(false, Vector3.ZERO, world_data)
+var r1_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r1_forest")
+var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
+var dungeon_root: DungeonBuilder
+var boss_frame: PanelContainer
+var boss_name_label: Label
+var sun_light: DirectionalLight3D
+var world_environment: Environment
+var _hit_stop_active := false
+var _camera_shake_time := 0.0
+var _camera_shake_strength := 0.0
+var _camera_rest_position := Vector3.ZERO
+var _camera_lift := 0.0
+var _forest_light := 0.0
+var _last_saved_position := Vector3.INF
+
+func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
+    return village_root != null and village_root._is_path_or_square(position, margin)
+
+func _ready() -> void:
+    quest_manager = QuestManagerScript.new(world_data)
+    vibration_enabled = bool(MainMenu.read_settings()["vibration"])
+    var saved := {} if start_fresh else SaveSystem.load_data()
+    if not saved.is_empty():
+        selected_character_id = str(saved.get("stats", {}).get("character_id", "rogue"))
+    var router := get_node_or_null("/root/Router")
+    if router != null and router.params.has("character_id"):
+        selected_character_id = str(router.params.character_id)
+    if not CharacterDB.exists(selected_character_id):
+        selected_character_id = "rogue"
+    _setup_environment()
+    var capture_region := str(get_meta("capture_region", ""))
+    if capture_region == "dungeon_lighthouse":
+        _build_dungeon_arena()
+        return
+    if capture_region != FOREST:
+        village_root = VillageBuilder.new()
+        village_root.name = "Village"
+        village_root.build(self)
+        npcs = village_root.npcs
+    if capture_region != "r0_village":
+        r1_root = R1Scene.instantiate() as R1Builder
+        r1_root.build(self, not capture_region.is_empty())
+        world_streamer = r1_root.streamer
+    if not capture_region.is_empty():
+        return
+    _build_player(saved)
+    _load_forest_floor()
+    camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    _register_forest_gate()
+    _build_ui()
+    var router_for_select := get_node_or_null("/root/Router")
+    var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
+    if SaveSystem.enabled and saved.is_empty() and not selected_from_entry:
+        call_deferred("_open_character_select_start")
+    call_deferred("_fit_hud_to_viewport")
+    world_streamer.chunk_loaded.connect(_on_forest_chunk_changed)
+    world_streamer.chunk_unloaded.connect(_on_forest_chunk_changed)
+    _build_enemies()
+    player.refresh_stats(true)
+    _update_progress_hud()
+    quest_manager.quest_updated.connect(_on_quest_updated)
+    quest_manager.quest_started.connect(_on_quest_started)
+    quest_manager.chapter_started.connect(_on_chapter_started)
+    _sync_graveyard_trace()
+    if resume_dungeon_room in [1, 2, 3] and not dungeon_cleared:
+        _enter_dungeon()
+    else:
+        _queue_save()
+
+func _process(_delta: float) -> void:
+    if player == null:
+        return
+    if hud_debug_frames < 2:
+        hud_debug_frames += 1
+        if hud_debug_frames == 2:
+            debug_hud_rects()
+    world_streamer.update_position(player.global_position)
+    var map_area := _current_map_area()
+    if not in_dungeon:
+        _update_forest_mood(_delta, map_area == r1_map)
+    if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
+        _queue_save()
+    if camera_rig != null:
+        var desired_camera: Vector3 = player.global_position + Vector3(0.0, 13.8 + _camera_lift, 16.4)
+        camera_rig.global_position = camera_rig.global_position.lerp(desired_camera, 0.08)
+        camera_rig.look_at(player.global_position + Vector3.UP * 0.9, Vector3.UP)
+        if _camera_shake_time > 0.0:
+            _camera_shake_time = maxf(0.0, _camera_shake_time - _delta)
+            camera_rig.global_position += Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 0.5), randf_range(-1.0, 1.0)) * _camera_shake_strength * (_camera_shake_time / 0.25)
+    village_root.update_occluder_fade(_delta, camera_rig, player)
+    RenderingServer.global_shader_parameter_set(&"occlusion_target", player.global_position + Vector3.UP * 1.0)
+    _update_loot_pickup()
+    _update_npcs(_delta)
+    _record_quest_location()
+    var enemy_positions: Array[Vector3] = []
+    for enemy in enemies:
+        if is_instance_valid(enemy) and not enemy.dead:
+            enemy_positions.append(enemy.global_position)
+    _reveal_map_position()
+    var quest_target := _quest_target()
+    if minimap != null:
+        var minimap_target := quest_target
+        if quest_target.is_finite() and not in_dungeon:
+            if map_area == village_map and r1_map.bounds.has_point(r1_map.local(quest_target)):
+                minimap_target = world_data.poi_position("village_north")
+            elif map_area == r1_map and village_map.bounds.has_point(village_map.local(quest_target)):
+                minimap_target = world_data.poi_position("forest_entrance")
+        minimap.set_world_state(map_area, player.global_position, player.rotation.y, minimap_target, enemy_positions)
+    if is_instance_valid(world_map):
+        world_map.update_world_state(player.global_position, player.rotation.y, quest_target, enemy_positions)
+
+    for button_name in PrototypePlayer.BUTTON_NAMES:
+        if not action_buttons.has(button_name):
+            continue
+        var sid: String = player.skill_id_for_button(button_name)
+        var lv := char_stats.skill_level(sid)
+        var btn = action_buttons[button_name]
+        btn.tooltip_text = str(char_stats.skill_definition(sid).get("name", ""))
+        btn.set_locked(lv <= 0)
+        btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), SkillDB.cooldown_for(sid, maxi(lv, 1), char_stats.character_id))
+        btn.set_ready(player.can_cast(sid))
+    if action_buttons.has("dodge"):
+        action_buttons["dodge"].set_cooldown(player.dodge_cooldown, 1.2)
+    for enemy in enemies:
+        if not is_instance_valid(enemy) or enemy.dead or not enemy_health_bars.has(enemy):
+            continue
+        var bar: ProgressBar = enemy_health_bars[enemy]
+        if is_instance_valid(bar) and bar.has_meta("fixed_hud"):
+            continue
+        if is_instance_valid(bar):
+            var screen_pos := camera_rig.unproject_position(enemy.global_position + Vector3.UP * 1.9 * enemy.body_scale)
+            bar.position = screen_pos - bar.size * 0.5
+            bar.visible = (enemy.health < enemy.maximum_health or not enemy.element_shield.is_empty()) and screen_pos.x > -60.0 and screen_pos.x < 2000.0 and screen_pos.y > -40.0 and screen_pos.y < 1120.0
+
+func _physics_process(delta: float) -> void:
+    if player == null:
+        return
+    var lift := 0.0
+    if not in_dungeon and player.global_position.z < -35.0:
+        var from := player.global_position + Vector3.UP * 1.2
+        var desired := player.global_position + Vector3(0, 13.8, 16.4)
+        var space := get_world_3d().direct_space_state
+        for attempt in 3:
+            var ray := PhysicsRayQueryParameters3D.create(from, desired + Vector3.UP * lift, 8)
+            if space.intersect_ray(ray).is_empty():
+                break
+            lift += 3.5
+    _camera_lift = maxf(lift, move_toward(_camera_lift, lift, delta * 12.0))
+
+func _unhandled_input(event: InputEvent) -> void:
+    if is_instance_valid(world_map):
+        return
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+        _interact()
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+        _open_inventory()
+
+func _setup_environment() -> void:
+    var world := WorldEnvironment.new()
+    var environment := Environment.new()
+    environment.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color("#26335C")
+    sky_material.sky_horizon_color = Color("#C9A0A0")
+    sky_material.ground_bottom_color = Color("#2F294E")
+    sky_material.ground_horizon_color = Color("#9C7B7D")
+    sky_material.sun_angle_max = 18.0
+    sky_material.sun_curve = 0.08
+    sky.sky_material = sky_material
+    sky.radiance_size = Sky.RADIANCE_SIZE_256
+    environment.sky = sky
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    environment.ambient_light_color = Color("#8C91B8")
+    environment.ambient_light_energy = 0.32
+    environment.fog_enabled = true
+    # Sương theo khoảng cách: quanh nhân vật trong trẻo, chỉ mờ dần ở xa (che mép chunk chưa nạp).
+    environment.fog_mode = Environment.FOG_MODE_DEPTH
+    environment.fog_light_color = Color("#6E5C86")
+    environment.fog_density = FOG_VILLAGE.x
+    environment.fog_depth_begin = FOG_VILLAGE.y
+    environment.fog_depth_end = FOG_VILLAGE.z
+    environment.fog_depth_curve = 1.6
+    environment.fog_sky_affect = 0.4
+    # Hậu kỳ nhẹ (đều chạy được trên renderer Mobile).
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    environment.tonemap_exposure = 0.95
+    # Glow tắt: làm nhoè chữ HUD và tốn GPU trên mobile.
+    environment.glow_enabled = false
+    environment.adjustment_enabled = true
+    environment.adjustment_contrast = 1.05
+    environment.adjustment_saturation = 0.95
+    world.environment = environment
+    world_environment = environment
+    add_child(world)
+    var light := DirectionalLight3D.new()
+    sun_light = light
+    light.rotation_degrees = Vector3(-52.0, -30.0, 0.0)
+    light.light_color = Color("#FFF0D6")
+    light.light_energy = 1.0
+    light.shadow_enabled = true
+    light.shadow_blur = 1.5
+    light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+    light.directional_shadow_max_distance = 48.0
+    light.shadow_bias = 0.04
+    light.shadow_normal_bias = 1.2
+    add_child(light)
+    var camera := Camera3D.new()
+    camera.position = Vector3(0.0, 13.8, 16.4)
+    camera.current = true
+    camera.fov = 50.0
+    add_child(camera)
+    camera.look_at(Vector3.ZERO, Vector3.UP)
+    camera_rig = camera
+
+var camera_rig: Camera3D
+
+
+var loot_nodes: Array[Node3D] = []
+
+
+func _build_player(saved: Dictionary) -> void:
+    player = PrototypePlayer.new()
+    player.name = "Người chơi"
+    player.respawn_point = world_data.poi_position("village_spawn")
+    player.position = player.respawn_point + Vector3.UP * 0.25
+    player.move_bounds = world_data.region_bounds("r0_village")
+    player.open_world = true
+    player.floor_snap_length = 0.42
+    add_child(player)
+    player.add_child(_collision_shape(CapsuleShape3D.new(), 0.55, 1.8))
+    var visual = KayKitCharacterScript.new()
+    visual.name = "Rogue_Hooded"
+    player.add_child(visual)
+    var profile := CharacterDB.get_def(selected_character_id)
+    visual.configure(profile.model, profile.texture)
+    visual.scale = Vector3.ONE * 1.15
+    # Model KayKit quay mặt về +Z, còn look_at() của thân hướng −Z về phía mục tiêu → xoay 180°.
+    visual.rotation_degrees.y = 180.0
+    player.set_visual(visual)
+    player_visual = visual
+    _setup_character_stats(saved)
+    var hitbox := Area3D.new()
+    hitbox.name = "Hitbox"
+    hitbox.collision_layer = 2
+    hitbox.collision_mask = 4
+    var hitbox_shape := CollisionShape3D.new()
+    var hitbox_sphere := SphereShape3D.new()
+    hitbox_sphere.radius = 3.5
+    hitbox_shape.shape = hitbox_sphere
+    hitbox.add_child(hitbox_shape)
+    hitbox.position = Vector3(0.0, 1.0, -1.2)
+    player.add_child(hitbox)
+    player.health_changed.connect(_on_player_health)
+    player.energy_changed.connect(_on_player_energy)
+    player.action_fired.connect(_on_player_action)
+    player.element_hit_number.connect(_on_damage_number.bind(false))
+    player.dodge_success.connect(_on_dodge_success)
+    player.setup(_nearest_enemy, func(): return enemies)
+
+func _register_forest_gate() -> void:
+    var gate := Node3D.new()
+    gate.name = "LighthouseGateInteraction"
+    gate.position = dungeon_gate_position
+    add_child(gate)
+    npcs.append({"node": gate, "home_yaw": 0.0, "prompt": "Vào Hầm Hải Đăng",
+        "action": Callable(self, "_confirm_dungeon")})
+
+func _load_forest_floor() -> void:
+    if r1_map.bounds.has_point(r1_map.local(player.global_position)):
+        world_streamer.load_immediate(world_streamer.chunk_coord(player.global_position))
+
+func _build_enemies() -> void:
+    spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
+    spawn_zones.append_array(world_data.pois_of_type(FOREST, "spawn_zone"))
+    _sync_overworld_spawns()
+
+func _on_forest_chunk_changed(_coord: Vector2i) -> void:
+    _sync_overworld_spawns()
+
+func _sync_overworld_spawns() -> void:
+    for index in spawn_zones.size():
+        var zone := spawn_zones[index]
+        var at := world_data.poi_position(str(zone.id))
+        var zone_region: String = str(zone.get("region", ""))
+        var eligible: bool = not in_dungeon and (zone_region != FOREST or world_streamer.is_spawn_zone_active(at))
+        if not eligible and _spawn_alive.has(index):
+            _remove_enemy(_spawn_alive[index])
+            _spawn_alive.erase(index)
+        elif eligible and not _spawn_alive.has(index) and not _spawn_cooldowns.has(index):
+            var enemy := _create_enemy(str(zone.enemy_table[0]), at,
+                int(zone.level), "Overworld_%d" % (index + 1), "overworld")
+            if enemy != null:
+                enemy.spawn_index = index
+                enemy.slot_angle = TAU * float(index % 3) / 3.0
+                _spawn_alive[index] = enemy
+                if zone_region == FOREST:
+                    enemy.use_terrain_navigation()
+    for enemy in enemies.duplicate():
+        if enemy.has_meta("forest_minion") and (in_dungeon or not world_streamer.is_spawn_zone_active(
+                world_data.poi_position(str(spawn_zones[enemy.spawn_index].id)))):
+            _remove_enemy(enemy)
+
+func _remove_enemy(enemy: PrototypeEnemy) -> void:
+    if not is_instance_valid(enemy):
+        return
+    var bar: ProgressBar = enemy_health_bars.get(enemy)
+    if is_instance_valid(bar):
+        bar.queue_free()
+    enemy_health_bars.erase(enemy)
+    enemies.erase(enemy)
+    enemy.set_physics_process(false)
+    enemy.queue_free()
+
+func _create_enemy(archetype: String, at: Vector3, level: int, node_name: String,
+        context: String, rank_override: String = "") -> PrototypeEnemy:
+    if enemies.size() >= PrototypeEnemy.MAX_ACTIVE:
+        return null
+    var enemy := PrototypeEnemy.new()
+    enemy.name = node_name
+    enemy.position = at
+    enemy.configure_archetype(archetype, level, rank_override)
+    enemy.set_meta(context, true)
+    add_child(enemy)
+    enemy.build_body()
+    enemy.setup(player)
+    enemy.awakened = context != "overworld"
+    enemy.defeated.connect(_on_enemy_defeated)
+    enemy.skill_damage_applied.connect(_on_enemy_skill_hit)
+    enemy.element_hit_number.connect(_on_damage_number)
+    enemy.minions_requested.connect(_summon_enemy_minions)
+    enemies.append(enemy)
+    _add_enemy_health_bar(enemy)
+    return enemy
+
+func _add_enemy_health_bar(enemy: PrototypeEnemy) -> void:
+    var hp := ProgressBar.new()
+    hp.name = str(enemy.name) + "Health"
+    hp.size = Vector2(96.0, 14.0) * clampf(sqrt(enemy.body_scale), 0.82, 1.5)
+    hp.max_value = enemy.maximum_health
+    hp.value = enemy.health
+    hp.show_percentage = false
+    hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hp.visible = false
+    hp.add_theme_stylebox_override("fill", CozyTheme.bar_box("red"))
+    hp.add_theme_stylebox_override("background", CozyTheme.bar_box("back"))
+    hud_layer.add_child(hp)
+    enemy_health_bars[enemy] = hp
+    enemy.health_bar = hp
+    EnemyElementOverlay.new().attach(hp, enemy)
+
+func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int) -> void:
+    var offset := caster.global_transform.basis.x * (1.35 * caster.body_scale)
+    var context := "dungeon_enemy" if caster.has_meta("dungeon_enemy") else "overworld"
+    for i in mini(count, PrototypeEnemy.MAX_ACTIVE - enemies.size()):
+        var at := caster.global_position + offset * (-1.0 if i % 2 == 0 else 1.0)
+        var minion := _create_enemy(archetype, at, caster.enemy_level, "SummonedMinion", context)
+        if minion == null:
+            continue
+        minion.set_meta("summoned_minion", true)
+        if caster.terrain_agent != null:
+            minion.set_meta("forest_minion", true)
+            minion.spawn_index = caster.spawn_index
+            minion.use_terrain_navigation()
+        minion.awakened = true
+        caster.summoned_minions.append(minion)
+
+func _cozy_bar(color: String, pos: Vector2, sz: Vector2) -> ProgressBar:
+    var bar := ProgressBar.new()
+    bar.show_percentage = false
+    bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    bar.add_theme_stylebox_override("fill", CozyTheme.bar_box(color))
+    bar.add_theme_stylebox_override("background", CozyTheme.bar_box("back"))
+    bar.position = pos
+    bar.size = sz
+    bar.max_value = 100.0
+    bar.value = 100.0
+    return bar
+
+func _hud_icon(icon_name: String, px: int, tint: Color) -> TextureRect:
+    var t := TextureRect.new()
+    t.texture = load("res://assets/icons/game-icons/%s.svg" % icon_name)
+    t.custom_minimum_size = Vector2(px, px)
+    t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    t.modulate = tint
+    t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return t
+
+func _label_text(text: String) -> Label:
+    var l := Label.new()
+    l.text = text
+    l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return l
+
+## Chân dung HUD: render model Rogue_Hooded thật trong SubViewport riêng (cập nhật 1 lần).
+func _make_portrait(pos: Vector2, sz: Vector2) -> Control:
+    var svc := SubViewportContainer.new()
+    svc.stretch = true
+    svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    svc.position = pos
+    svc.size = sz
+    var vp := SubViewport.new()
+    vp.own_world_3d = true
+    vp.transparent_bg = true
+    vp.msaa_3d = Viewport.MSAA_4X
+    vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    # Chân dung chỉ cần vẽ vài frame đầu (đợi animation vào tư thế), sau đó dừng để tiết kiệm GPU.
+    var freeze := vp.create_tween()
+    freeze.tween_interval(0.5)
+    freeze.tween_callback(vp.set.bind("render_target_update_mode", SubViewport.UPDATE_DISABLED))
+    svc.add_child(vp)
+    var lit := DirectionalLight3D.new()
+    lit.rotation_degrees = Vector3(-30.0, -20.0, 0.0)
+    vp.add_child(lit)
+    var env := WorldEnvironment.new()
+    var e := Environment.new()
+    e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    e.ambient_light_color = Color(0.8, 0.8, 0.85)
+    env.environment = e
+    vp.add_child(env)
+    # KayKitCharacter để có tư thế Idle (model glb gốc đứng T-pose) + toon shader như ngoài cảnh.
+    var model := KayKitCharacter.new()
+    vp.add_child(model)
+    model.configure("res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb")
+    model.play("Idle_A")
+    var cam := Camera3D.new()
+    cam.fov = 28.0
+    cam.position = Vector3(0.0, 1.75, 2.6)
+    cam.rotation_degrees.x = -4.0
+    vp.add_child(cam)
+    return svc
+
+func _apply_cozy_theme(node: Node) -> void:
+    if node is Control:
+        (node as Control).theme = CozyTheme.get_theme()
+
+func _build_ui() -> void:
+    hud_layer = CanvasLayer.new()
+    # Theme "gỗ + giấy da" (ui/theme/cozy_theme.gd). Theme không truyền qua Node3D/CanvasLayer,
+    # nên gắn trực tiếp cho mọi Control con của lớp HUD và lớp popup.
+    hud_layer.child_entered_tree.connect(_apply_cozy_theme)
+    hud_layer.layer = 10
+    add_child(hud_layer)
+    # Popup phải nằm trên HUD, nếu không lớp HUD phủ kín màn hình sẽ nuốt hết cú bấm.
+    popup_layer = CanvasLayer.new()
+    popup_layer.child_entered_tree.connect(_apply_cozy_theme)
+    popup_layer.layer = 20
+    popup_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+    add_child(popup_layer)
+    safe_area = SafeArea.new()
+    safe_area.base_margin = Vector4(28.0, 22.0, 28.0, 22.0)
+    safe_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud_layer.add_child(safe_area)
+    hud_root = Control.new()
+    hud_root.name = "HudRoot"
+    hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud_root.custom_minimum_size = Vector2(1864.0, 1036.0)
+    hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    safe_area.add_child(hud_root)
+    # ---------- Thẻ nhân vật: khung gỗ + lõi giấy da (phong cách khớp KayKit) ----------
+    var status_bg := Panel.new()
+    status_bg.name = "PlayerStatusBg"
+    status_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    status_bg.add_theme_stylebox_override("panel", CozyTheme.wood_panel(14))
+    _set_hud_rect(status_bg, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 172.0)
+    hud_root.add_child(status_bg)
+    var top := Control.new()
+    top.name = "PlayerStatus"
+    top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _set_hud_rect(top, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 172.0)
+    hud_root.add_child(top)
+    var inset := Panel.new()
+    inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    inset.add_theme_stylebox_override("panel", CozyTheme.inset_panel(true, 12))
+    inset.position = Vector2(150.0, 16.0)
+    inset.size = Vector2(430.0, 138.0)
+    top.add_child(inset)
+    # Chân dung: chính model Rogue_Hooded (SubViewport) trong khung tròn gỗ
+    var frame := TextureRect.new()
+    frame.texture = CozyTheme.tex("buttonRound_beige")
+    frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    frame.position = Vector2(12.0, 16.0)
+    frame.size = Vector2(132.0, 142.0)
+    top.add_child(frame)
+    top.add_child(_make_portrait(Vector2(24.0, 26.0), Vector2(108.0, 108.0)))
+    var badge := TextureRect.new()
+    badge.texture = CozyTheme.tex("buttonRound_brown")
+    badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    badge.position = Vector2(100.0, 110.0)
+    badge.size = Vector2(54.0, 58.0)
+    top.add_child(badge)
+    level_label = CozyTheme.label_style(Label.new(), 30, CozyTheme.CREAM, true, 7)
+    level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    level_label.position = Vector2(0.0, 2.0)
+    level_label.size = Vector2(54.0, 50.0)
+    badge.add_child(level_label)
+    name_label = CozyTheme.label_style(Label.new(), 32, CozyTheme.WOOD_DARK, true, 0)
+    name_label.text = "Lữ Khách"
+    name_label.position = Vector2(16.0, 0.0)
+    name_label.size = Vector2(400.0, 44.0)
+    inset.add_child(name_label)
+    health_bar = _cozy_bar("red", Vector2(16.0, 46.0), Vector2(398.0, 32.0))
+    inset.add_child(health_bar)
+    health_value_label = CozyTheme.label_style(Label.new(), 20, CozyTheme.CREAM, false, 6)
+    health_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    health_value_label.size = Vector2(398.0, 32.0)
+    health_bar.add_child(health_value_label)
+    energy_bar = _cozy_bar("blue", Vector2(16.0, 84.0), Vector2(398.0, 26.0))
+    inset.add_child(energy_bar)
+    energy_value_label = CozyTheme.label_style(Label.new(), 17, CozyTheme.CREAM, false, 5)
+    energy_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    energy_value_label.size = Vector2(398.0, 26.0)
+    energy_bar.add_child(energy_value_label)
+    exp_bar = _cozy_bar("yellow", Vector2(16.0, 114.0), Vector2(398.0, 14.0))
+    inset.add_child(exp_bar)
+
+    # ---------- Nhiệm vụ: tấm giấy da ----------
+    quest_panel = PanelContainer.new()
+    quest_panel.name = "QuestTracker"
+    quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    quest_panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(20))
+    _set_hud_rect(quest_panel, 0.0, 0.0, 0.0, 0.0, 28.0, 214.0, 418.0, 382.0)
+    hud_root.add_child(quest_panel)
+    var quest_stack := VBoxContainer.new()
+    quest_stack.add_theme_constant_override("separation", 4)
+    quest_panel.add_child(quest_stack)
+    var quest_head := HBoxContainer.new()
+    quest_head.add_theme_constant_override("separation", 10)
+    quest_stack.add_child(quest_head)
+    quest_head.add_child(_hud_icon("ui_quest", 34, CozyTheme.WOOD))
+    quest_head.add_child(CozyTheme.label_style(_label_text("NHIỆM VỤ"), 26, CozyTheme.WOOD, true, 0))
+    var quest_spacer := Control.new()
+    quest_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    quest_head.add_child(quest_spacer)
+    var quest_toggle := Button.new()
+    quest_toggle.text = "−"
+    quest_toggle.theme_type_variation = &"GhostButton"
+    quest_toggle.custom_minimum_size = Vector2(52, 44)
+    quest_toggle.pressed.connect(_toggle_quest_panel)
+    quest_head.add_child(quest_toggle)
+    quest_label = CozyTheme.label_style(Label.new(), 24, CozyTheme.INK, false, 0)
+    quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    quest_stack.add_child(quest_label)
+    quest_progress = ProgressBar.new()
+    quest_progress.max_value = 3.0
+    quest_progress.show_percentage = false
+    quest_progress.custom_minimum_size = Vector2(340.0, 16.0)
+    quest_progress.add_theme_stylebox_override("fill", CozyTheme.bar_box("green"))
+    quest_progress.add_theme_stylebox_override("background", CozyTheme.bar_box("back"))
+    quest_stack.add_child(quest_progress)
+
+    # ---------- Minimap la bàn gỗ ----------
+    minimap = PrototypeMinimap.new()
+    minimap.name = "Minimap"
+    _set_hud_rect(minimap, 1.0, 0.0, 1.0, 0.0, -262.0, 18.0, -30.0, 250.0)
+    hud_root.add_child(minimap)
+    var north := TextureRect.new()
+    north.texture = CozyTheme.tex("buttonRound_brown")
+    north.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    north.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    north.position = Vector2(96.0, -6.0)
+    north.size = Vector2(40.0, 44.0)
+    minimap.add_child(north)
+    var north_l := CozyTheme.label_style(_label_text("B"), 22, CozyTheme.CREAM, true, 5)
+    north_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    north_l.size = Vector2(40.0, 40.0)
+    north.add_child(north_l)
+
+    # ---------- Nút menu vuông gỗ ----------
+    var menu_data: Array = [["Bản đồ", "map", "ui_quest"], ["Túi đồ", "bag", "ui_bag"], ["Nhiệm vụ", "quest", "ui_quest"], ["Menu", "gear", "ui_gear"]]
+    for idx in menu_data.size():
+        var data: Array = menu_data[idx]
+        var b := Button.new()
+        b.name = str(data[1]).capitalize()
+        b.text = ""
+        b.theme_type_variation = &"IconButton"
+        var button_right: float = -30.0 - float(idx) * 82.0
+        var button_left: float = button_right - 74.0
+        _set_hud_rect(b, 1.0, 0.0, 1.0, 0.0, button_left, 260.0, button_right, 342.0)
+        var ic := _hud_icon(data[2], 38, CozyTheme.CREAM)
+        ic.position = Vector2(18.0, 8.0)
+        ic.size = Vector2(38.0, 38.0)
+        b.add_child(ic)
+        var icon_text := CozyTheme.label_style(_label_text(data[0]), 15, CozyTheme.CREAM, false, 5)
+        icon_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        icon_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        icon_text.position = Vector2(-6.0, 46.0)
+        icon_text.size = Vector2(86.0, 24.0)
+        b.add_child(icon_text)
+        hud_root.add_child(b)
+        if data[0] == "Bản đồ":
+            b.pressed.connect(_open_world_map)
+        elif data[0] == "Túi đồ":
+            b.pressed.connect(_open_inventory)
+            # Chấm đỏ khi còn điểm nội tại / điểm kỹ năng chưa cộng.
+            bag_badge = Panel.new()
+            var dot := StyleBoxFlat.new()
+            dot.bg_color = CozyTheme.BAD
+            dot.border_color = CozyTheme.CREAM
+            dot.set_border_width_all(3)
+            dot.set_corner_radius_all(12)
+            bag_badge.add_theme_stylebox_override("panel", dot)
+            bag_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+            bag_badge.position = Vector2(56.0, -8.0)
+            bag_badge.size = Vector2(24.0, 24.0)
+            bag_badge.visible = false
+            b.add_child(bag_badge)
+        elif data[0] == "Menu":
+            b.pressed.connect(_open_menu)
+    npc_prompt = Button.new()
+    npc_prompt.name = "NpcPrompt"
+    npc_prompt.text = "Nói chuyện"
+    npc_prompt.theme_type_variation = &"PrimaryButton"
+    _set_hud_rect(npc_prompt, 0.5, 1.0, 0.5, 1.0, -120.0, -132.0, 120.0, -56.0)
+    npc_prompt.pressed.connect(_interact)
+    hud_root.add_child(npc_prompt)
+    joystick = PrototypeVirtualJoystick.new()
+    joystick.name = "Joystick"
+    _set_hud_rect(joystick, 0.0, 1.0, 0.0, 1.0, 48.0, -268.0, 268.0, -48.0)
+    hud_root.add_child(joystick)
+    joystick.vector_changed.connect(player.set_move_input)
+    var actions := Control.new()
+    actions.name = "ActionCluster"
+    _set_hud_rect(actions, 1.0, 1.0, 1.0, 1.0, -560.0, -430.0, -30.0, -30.0)
+    hud_root.add_child(actions)
+    var attack := _add_action_button(actions, "ĐÁNH", "attack", _press_attack, true)
+    var attack_center := Vector2(450.0, 350.0)
+    attack.position = attack_center - attack.size * 0.5
+    var dodge := _add_action_button(actions, "NÉ", "dodge", _press_dodge, false)
+    dodge.position = _arc_button_position(attack_center, 180.0, 220.0, dodge.size)
+    var skill_one := _add_action_button(actions, "KN1", "skill_one", func(): player.skill(0), false)
+    skill_one.position = _arc_button_position(attack_center, 210.0, 220.0, skill_one.size)
+    var skill_two := _add_action_button(actions, "KN2", "skill_two", func(): player.skill(1), false)
+    skill_two.position = _arc_button_position(attack_center, 240.0, 220.0, skill_two.size)
+    var ultimate := _add_action_button(actions, "ULTI", "ultimate", player.ultimate, false)
+    ultimate.position = _arc_button_position(attack_center, 270.0, 220.0, ultimate.size)
+    combat_label = Label.new()
+    combat_label.name = "CombatLabel"
+    _set_hud_rect(combat_label, 0.5, 0.0, 0.5, 0.0, -260.0, 30.0, 260.0, 100.0)
+    combat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    CozyTheme.label_style(combat_label, 34, CozyTheme.CREAM, true, 9)
+    hud_root.add_child(combat_label)
+
+func _add_action_button(parent: Control, caption: String, action_name: String, callback: Callable, large: bool) -> Button:
+    var b: Button = PrototypeActionButton.new()
+    b.name = action_name  # phải gán trước setup(): setup() chọn icon theo name
+    b.setup(caption, callback, large)
+    b.size = Vector2(180, 180) if large else Vector2(110, 110)
+    parent.add_child(b)
+    action_buttons[action_name] = b
+    return b
+
+func _arc_button_position(center: Vector2, degrees: float, radius: float, button_size: Vector2) -> Vector2:
+    var radians := deg_to_rad(degrees)
+    return center + Vector2(cos(radians), sin(radians)) * radius - button_size * 0.5
+
+func _set_hud_rect(control: Control, anchor_left: float, anchor_top: float, anchor_right: float, anchor_bottom: float, offset_left: float, offset_top: float, offset_right: float, offset_bottom: float) -> void:
+    control.anchor_left = anchor_left
+    control.anchor_top = anchor_top
+    control.anchor_right = anchor_right
+    control.anchor_bottom = anchor_bottom
+    control.offset_left = offset_left
+    control.offset_top = offset_top
+    control.offset_right = offset_right
+    control.offset_bottom = offset_bottom
+    control.grow_horizontal = Control.GROW_DIRECTION_BEGIN if anchor_left == anchor_right and anchor_left > 0.5 else Control.GROW_DIRECTION_END
+    control.grow_vertical = Control.GROW_DIRECTION_BEGIN if anchor_top == anchor_bottom and anchor_top > 0.5 else Control.GROW_DIRECTION_END
+
+func _fit_hud_to_viewport() -> void:
+    if safe_area == null or hud_root == null:
+        return
+    var viewport_size := Vector2(1920.0, 1080.0)
+    safe_area.size = viewport_size
+    hud_root.position = Vector2(28.0, 22.0)
+    hud_root.size = viewport_size - Vector2(56.0, 44.0)
+
+func debug_hud_rects() -> Dictionary:
+    var result: Dictionary = {}
+    var viewport_rect := Rect2(Vector2.ZERO, Vector2(1920.0, 1080.0))
+    print("[hud_rect] viewport ", viewport_rect)
+    var controls: Array[Control] = [hud_root, health_bar, energy_bar, quest_label]
+    for child in hud_root.get_children():
+        if child is Control:
+            controls.append(child as Control)
+    for control in controls:
+        if is_instance_valid(control):
+            var rect := control.get_global_rect()
+            var inside: bool = viewport_rect.encloses(rect)
+            result[control.name] = inside
+            print("[hud_rect] %s %s inside=%s" % [control.name, rect, inside])
+    for action_name in action_buttons:
+        var action_control: Control = action_buttons[action_name]
+        var action_rect := action_control.get_global_rect()
+        var action_inside: bool = viewport_rect.encloses(action_rect)
+        result[action_name] = action_inside
+        print("[hud_rect] %s %s inside=%s" % [action_name, action_rect, action_inside])
+    var all_inside: bool = true
+    for value in result.values():
+        all_inside = all_inside and bool(value)
+    print("[hud_rect] all_inside=%s" % all_inside)
+    return result
+
+func _bar_style(color: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = color
+    style.corner_radius_top_left = 8
+    style.corner_radius_top_right = 8
+    style.corner_radius_bottom_left = 8
+    style.corner_radius_bottom_right = 8
+    return style
+
+func _press_attack() -> void:
+    player.attack()
+
+func _press_dodge() -> void:
+    player.dodge()
+
+func _toggle_quest_panel() -> void:
+    quest_expanded = not quest_expanded
+    if quest_progress != null:
+        quest_progress.visible = quest_expanded
+    if quest_panel != null:
+        quest_panel.custom_minimum_size.y = 168.0 if quest_expanded else 74.0
+
+func _open_world_map() -> void:
+    if world_map != null:
+        return
+    var positions: Array[Vector3] = []
+    for enemy in enemies:
+        if is_instance_valid(enemy) and not enemy.dead:
+            positions.append(enemy.global_position)
+    _set_hud_visible(false)
+    var map_area := _current_map_area()
+    _reveal_map_position()
+    world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
+        player.rotation.y, [village_map, r1_map, dungeon_map])
+    world_map.closed.connect(_close_world_map)
+
+func _current_map_area() -> MapAreaScript:
+    if in_dungeon:
+        return dungeon_map
+    var p := Vector2(player.global_position.x, player.global_position.z)
+    return r1_map if r1_map.bounds.has_point(p) else village_map
+
+func _close_world_map() -> void:
+    if is_instance_valid(world_map):
+        world_map.queue_free()
+    world_map = null
+    _set_hud_visible(true)
+
+func _reveal_map_position() -> void:
+    var map_area := _current_map_area()
+    if map_area.reveal(player.global_position):
+        _queue_save()
+
+
+func _open_character_select_start() -> void:
+    if not SaveSystem.enabled or popup_layer == null:
+        return
+    _set_hud_visible(false)
+    get_tree().paused = true
+    var select: CharacterSelect = CharacterSelect.open(popup_layer, selected_character_id)
+    select.confirmed.connect(func(id: String):
+        var router := get_node_or_null("/root/Router")
+        if router != null:
+            router.params = {"character_id": id}
+        get_tree().paused = false
+        get_tree().reload_current_scene()
+    )
+
+func _on_player_health(current: float, maximum: float) -> void:
+    if OS.has_feature("mobile") and vibration_enabled and previous_health >= 0.0 and current < previous_health:
+        Input.vibrate_handheld(45)
+    previous_health = current
+    if health_bar != null:
+        health_bar.max_value = maximum
+        health_bar.value = current
+    if health_value_label != null:
+        health_value_label.text = "%d / %d" % [int(current), int(maximum)]
+
+func _on_player_energy(current: float, maximum: float) -> void:
+    if energy_bar != null:
+        energy_bar.max_value = maximum
+        energy_bar.value = current
+    if energy_value_label != null:
+        energy_value_label.text = "%d / %d" % [int(current), int(maximum)]
+
+func _on_player_action(action_name: String) -> void:
+    match action_name:
+        "attack_1", "attack_2", "attack_3":
+            var enemy := _nearest_enemy() as Node3D
+            var ranged := char_stats.character_id in ["mage", "ranger"]
+            var reach := 8.0 if ranged else 4.0
+            var at := player.global_position - player.global_basis.z * reach
+            if enemy != null and player.global_position.distance_to(enemy.global_position) < reach:
+                at = enemy.global_position
+            SkillVFX.basic_attack(self, player, player_visual, char_stats.character_id, at, player.combo_step)
+        "dodge":
+            var tint: Color = char_stats.character_def()["accent"]
+            var yaw := atan2(-player.dash_direction.x, -player.dash_direction.z)
+            SkillVFX.dodge_flash(self, player.global_position, tint, yaw)
+            SkillVFX.afterimages(self, player, player_visual, tint)
+        "skill_1", "skill_2", "ultimate":
+            var button: String = {"skill_1": "skill_one", "skill_2": "skill_two", "ultimate": "ultimate"}[action_name]
+            var id := player.skill_id_for_button(button)
+            var definition := char_stats.skill_definition(id)
+            var reach := float(definition.get("range", 3.0))
+            var target := _nearest_enemy() as Node3D
+            var at := player.global_position - player.global_basis.z * reach
+            if target != null and player.global_position.distance_to(target.global_position) < reach:
+                at = target.global_position
+            SkillVFX.class_skill(self, player, id, at, player_visual)
+            if action_name == "ultimate":
+                _show_ultimate_banner(str(definition.get("name", "Tuyệt kỹ")))
+    if combat_label == null:
+        return
+    var labels: Dictionary = {
+        "attack_1": "Đòn đánh 1",
+        "attack_2": "Đòn đánh 2",
+        "attack_3": "Đòn đánh 3",
+        "dodge": "Lướt né",
+        "skill_1": "Kỹ năng 1",
+        "skill_2": "Kỹ năng 2",
+        "ultimate": "Tuyệt kỹ"
+    }
+    var text := str(labels.get(action_name, action_name))
+    if action_name in ["skill_1", "skill_2", "ultimate"]:
+        var btn: String = {"skill_1": "skill_one", "skill_2": "skill_two", "ultimate": "ultimate"}[action_name]
+        text = str(char_stats.skill_definition(player.skill_id_for_button(btn)).get("name", text))
+    _show_combat_text(text)
+
+func _show_combat_text(text: String) -> void:
+    combat_label.text = text
+    var tween: Tween = create_tween()
+    tween.tween_interval(0.7)
+    tween.tween_callback(func(): combat_label.text = "")
+
+func _show_ultimate_banner(caption: String) -> void:
+    if hud_root == null:
+        return
+    var shade := ColorRect.new()
+    shade.color = Color(0.08, 0.03, 0.18, 0.0)
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud_root.add_child(shade)
+    var title := Label.new()
+    title.text = caption.to_upper()
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    title.position = Vector2(-340.0, -50.0)
+    title.size = Vector2(680.0, 100.0)
+    CozyTheme.label_style(title, 48, Color("#E7D6FF"), true, 12)
+    title.modulate.a = 0.0
+    hud_root.add_child(title)
+    var tw := create_tween().set_parallel()
+    tw.tween_property(shade, "color:a", 0.32, 0.12)
+    tw.tween_property(title, "modulate:a", 1.0, 0.16)
+    tw.tween_property(title, "position:x", -20.0, 0.42).from(Vector2(-340.0, -50.0).x)
+    tw.chain().tween_interval(0.55)
+    tw.chain().tween_property(shade, "color:a", 0.0, 0.25)
+    tw.parallel().tween_property(title, "modulate:a", 0.0, 0.25)
+    tw.chain().tween_callback(func():
+        shade.queue_free()
+        title.queue_free()
+    )
+
+func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    SkillVFXScript.enemy_death(self, enemy.global_position, enemy.rank == "boss")
+    if enemy_health_bars.has(enemy):
+        var bar: ProgressBar = enemy_health_bars[enemy]
+        enemy_health_bars.erase(enemy)
+        if is_instance_valid(bar):
+            bar.queue_free()
+    if enemy.rank == "boss":
+        _finish_dungeon(enemy)
+        return
+    if enemy.has_meta("boss_guard"):
+        enemies.erase(enemy)
+        return
+    if bool(enemy.get_meta("dungeon_enemy", false)):
+        _on_dungeon_enemy_defeated(enemy)
+        return
+    if enemy.has_meta("summoned_minion"):
+        enemies.erase(enemy)
+        return
+    _spawn_loot(enemy.global_position)
+    if randf() < 0.18:
+        _spawn_item_drop(enemy.global_position + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
+    var earned_exp := enemy.experience_for(char_stats.level)
+    var gained := char_stats.add_exp(earned_exp)
+    _show_combat_text("+%d EXP" % earned_exp)
+    if gained == 0:
+        _update_progress_hud()
+    var idx := enemy.spawn_index
+    enemies.erase(enemy)
+    _spawn_alive.erase(idx)
+    _spawn_cooldowns[idx] = true
+    get_tree().create_timer(15.0).timeout.connect(func():
+        _spawn_cooldowns.erase(idx)
+        _sync_overworld_spawns())
+    overworld_kills += 1
+    var tags: Array[String] = []
+    tags.assign(spawn_zones[idx].get("quest_tags", []))
+    quest_manager.record_kill(enemy.archetype_id, tags)
+    _sync_graveyard_trace()
+
+func _sync_graveyard_trace() -> void:
+    if quest_manager.get_status("ch1_graveyard") == QuestManager.ACTIVE and quest_manager.objective_progress("ch1_graveyard", 1) >= 3 and quest_manager.objective_progress("ch1_graveyard", 2) == 0 and not is_instance_valid(graveyard_trace):
+        graveyard_trace = _spawn_item_drop(world_data.poi_position("graveyard_trace"), "aether_trace")
+
+## Tỉ lệ quặng: sắt 50%, đồng 30%, bạc 15%, vàng 5%.
+const ORE_WEIGHTS := [["ore_iron", 50], ["ore_copper", 30], ["ore_silver", 15], ["ore_gold", 5]]
+
+func _spawn_loot(at: Vector3) -> void:
+    var roll := randi() % 100
+    var pick := "ore_iron"
+    for w in ORE_WEIGHTS:
+        roll -= int(w[1])
+        if roll < 0:
+            pick = w[0]
+            break
+    _spawn_item_drop(at, pick)
+
+## Vật phẩm rơi trên đất: model thật xoay nhấp nhô, bước tới để nhặt vào túi.
+func _spawn_item_drop(at: Vector3, item_id: String) -> Node3D:
+    var item := ItemDB.get_item(item_id)
+    if item == null:
+        return null
+    var scale_value := 1.4 if item.category == "material" else 0.8
+    var packed := load(item.model_path) as PackedScene
+    if packed == null:
+        return null
+    var loot := packed.instantiate() as Node3D
+    loot.position = at + Vector3.UP * 0.6
+    loot.scale = Vector3.ONE * scale_value
+    add_child(loot)
+    KayKitCharacter.apply_toon(loot)
+    loot.set_meta("item_id", item_id)
+    loot.set_meta("label", item.item_name)
+    loot_nodes.append(loot)
+    var spin: Tween = loot.create_tween().set_loops()
+    spin.tween_property(loot, "rotation:y", TAU, 1.6).from(0.0)
+    var bob: Tween = loot.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+    bob.tween_property(loot, "position:y", at.y + 0.9, 0.7)
+    bob.tween_property(loot, "position:y", at.y + 0.6, 0.7)
+    return loot
+
+func _update_loot_pickup() -> void:
+    for loot in loot_nodes.duplicate():
+        if not is_instance_valid(loot):
+            loot_nodes.erase(loot)
+            continue
+        var d := Vector2(loot.global_position.x - player.global_position.x, loot.global_position.z - player.global_position.z).length()
+        if d < 1.4:
+            loot_nodes.erase(loot)
+            _show_combat_text("+1 %s" % loot.get_meta("label", "Vật phẩm"))
+            char_stats.add_item(ItemDB.get_item(str(loot.get_meta("item_id", ""))))
+            quest_manager.record_collect(str(loot.get_meta("item_id", "")))
+            loot.queue_free()
+
+func _on_damage_number(amount: int, world_position: Vector3, crit: bool, hit: Dictionary, pause_on_hit: bool = true) -> void:
+    if hud_layer == null or camera_rig == null:
+        return
+    var at := world_position + Vector3.DOWN * 2.1
+    var element := str(hit.get("element", "none"))
+    if element == "none":
+        SkillVFX.impact(self, at + Vector3.UP * 1.2, char_stats.character_def()["accent"], crit)
+    else:
+        SkillVFX.element_impact(self, at, element)
+    if crit:
+        SkillVFX.crit_marker(self, world_position)
+    if pause_on_hit:
+        _camera_shake_time = 0.34 if crit else 0.22
+        _camera_shake_strength = 0.12 if crit else 0.06
+        _start_hit_stop(0.06 if crit else 0.045)
+
+    var value := ("%d!" % amount) if crit else str(amount)
+    var size_px := 44 if crit else 34
+    var tint := Palette.EMBER if crit else CozyTheme.CREAM
+    var reaction := str(hit.get("reaction", ""))
+    if not reaction.is_empty():
+        var reaction_element := str(hit["reaction_element"])
+        SkillVFX.element_impact(self, at, reaction_element, str(hit["reaction_id"]))
+        _float_combat_text(reaction.to_upper(), world_position + Vector3.UP * 0.65,
+            Elements.color(reaction_element), 29)
+    if hit.has("shield_damage"):
+        var absorbed := roundi(float(hit["shield_damage"]))
+        value = "Vỡ khiên" if hit.get("shield_broken", false) else "Khiên %d" % absorbed
+    match str(hit.get("shield_relation", hit.get("relation", ""))):
+        "advantage":
+            value = "KHẮC CHẾ!\n" + value
+            size_px = 44
+            tint = CozyTheme.AMBER
+        "disadvantage":
+            if hit.has("shield_damage") and not hit.get("shield_broken", false):
+                value = "Khiên chặn −%d" % roundi(float(hit["shield_damage"]))
+            else:
+                value = "Kháng " + value
+            tint = Color("#B7B9C1")
+    _float_combat_text(value, world_position, tint, size_px)
+
+func _float_combat_text(text: String, world_position: Vector3, tint: Color, size_px: int) -> void:
+    var label := CozyTheme.label_style(Label.new(), size_px, tint, true, 8)
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    label.text = text
+    hud_layer.add_child(label)
+    var screen := camera_rig.unproject_position(world_position)
+    label.position = screen + Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 6.0))
+    var tw: Tween = label.create_tween()
+    tw.tween_property(label, "position:y", screen.y - 90.0, 0.55)
+    tw.parallel().tween_property(label, "modulate:a", 0.0, 0.55)
+    tw.tween_callback(label.queue_free)
+
+func _start_hit_stop(duration: float) -> void:
+    if _hit_stop_active:
+        return
+    _hit_stop_active = true
+    Engine.time_scale = 0.08
+    get_tree().create_timer(duration, true, false, true).timeout.connect(func():
+        Engine.time_scale = 1.0
+        _hit_stop_active = false
+    )
+
+func _on_dodge_success() -> void:
+    var tint: Color = char_stats.character_def()["accent"]
+    SkillVFX.dodge_flash(self, player.global_position, tint, player.global_rotation.y, true)
+    if char_stats.character_id == "rogue":
+        SkillVFX.dodge_model(self, player)
+    _show_combat_text("NÉ!")
+
+func _nearest_enemy() -> Node:
+    var nearest: PrototypeEnemy = null
+    var distance: float = 9999.0
+    for enemy in enemies:
+        if is_instance_valid(enemy) and not enemy.dead:
+            var d: float = player.global_position.distance_to(enemy.global_position)
+            if d < distance:
+                distance = d
+                nearest = enemy
+    return nearest
+
+func _open_inventory() -> void:
+    if dialogue_overlay != null:
+        return
+    if character_menu != null:
+        return
+    _set_hud_visible(false)
+    get_tree().paused = true
+    character_menu = CharacterMenu.open(popup_layer, char_stats, _use_item, 1 if char_stats.has_unspent_points() else 0)
+    character_menu.tree_exiting.connect(func():
+        character_menu = null
+        _set_hud_visible(true)
+        get_tree().paused = false)
+
+func _open_menu() -> void:
+    var popup := ModalPopup.open(popup_layer, "Menu tạm dừng", 720)
+    popup.body.add_child(_make_label("Tiến trình tự lưu khi có thay đổi.\nCấp %d · %d vàng · %d vật phẩm" % [char_stats.level, char_stats.gold, char_stats.inventory.size()]))
+    popup.add_action("Chơi lại từ đầu", func():
+        SaveSystem.wipe()
+        _save_pending = true  # chặn lần lưu đang chờ
+        get_tree().paused = false
+        get_tree().reload_current_scene(), false)
+    popup.add_action("Tiếp tục", Callable(), true)
+
+func _open_dialogue() -> void:
+    _talk_to_quest_npc("Eira")
+
+func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
+    if dialogue_overlay != null:
+        return
+    var quest_id := _npc_quest(npc)
+    if quest_id.is_empty():
+        if fallback.is_valid():
+            fallback.call()
+        return
+    var definition := quest_manager.get_quest(quest_id)
+    var status := quest_manager.get_status(quest_id)
+    var lines: Array = definition.get("dialogue_complete" if status == QuestManager.COMPLETED else "dialogue_start", [])
+    var text := "\n\n".join(PackedStringArray(lines))
+    var caption := "Nhận thưởng" if status == QuestManager.COMPLETED else ("Nhận nhiệm vụ" if status == QuestManager.AVAILABLE else "Tiếp tục")
+    _set_hud_visible(false)
+    dialogue_overlay = DialogueOverlayScript.new()
+    dialogue_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+    hud_layer.add_child(dialogue_overlay)
+    dialogue_overlay.start(npc, text, caption)
+    dialogue_overlay.accepted.connect(func():
+        if status == QuestManager.AVAILABLE:
+            quest_manager.start(quest_id)
+            if quest_id == "side_forge_ore":
+                quest_manager.record_collect("ore_iron", char_stats.count_of("ore_iron"))
+        elif status == QuestManager.COMPLETED:
+            _grant_quest_reward(quest_id)
+        else:
+            quest_manager.record_event("talk", npc)
+            _grant_quest_reward(quest_id))
+    dialogue_overlay.closed.connect(func():
+        _set_hud_visible(true)
+        dialogue_overlay = null)
+
+func _npc_quest(npc: String) -> String:
+    for id in quest_manager.definitions:
+        var definition := quest_manager.get_quest(id)
+        if definition.get("giver_npc") != npc:
+            continue
+        var status := quest_manager.get_status(id)
+        if status in [QuestManager.AVAILABLE, QuestManager.COMPLETED]:
+            return id
+        if status == QuestManager.ACTIVE:
+            var objectives: Array = definition.get("objectives", [])
+            for index in objectives.size():
+                var objective: Dictionary = objectives[index]
+                if objective.get("type") == "talk" and objective.get("npc") == npc and quest_manager.objective_progress(id, index) == 0:
+                    return id
+    return ""
+
+func _grant_quest_reward(id: String) -> void:
+    if quest_manager.get_status(id) != QuestManager.COMPLETED:
+        return
+    if id == "side_forge_ore":
+        var weapon: Variant = char_stats.equipped.get("weapon")
+        if weapon == null or int(weapon.get("plus", 0)) >= CharacterStats.MAX_PLUS or not char_stats.consume("ore_iron", 3):
+            _show_combat_text("Cần 3 quặng sắt và một vũ khí còn có thể rèn.")
+            return
+        weapon["plus"] = int(weapon.get("plus", 0)) + 1
+    var reward := quest_manager.reward(id)
+    char_stats.gold += int(reward.get("gold", 0))
+    for item_id in reward.get("items", []):
+        char_stats.add_item(ItemDB.get_item(item_id))
+    char_stats.add_exp(int(reward.get("exp", 0)))
+    _queue_save()
+
+func _set_hud_visible(value: bool) -> void:
+    if hud_root != null:
+        hud_root.visible = value
+    for bar in enemy_health_bars.values():
+        if is_instance_valid(bar):
+            bar.visible = value
+
+## Chỉ số + đồ khởi đầu của Lữ Khách.
+func _setup_character_stats(saved: Dictionary) -> void:
+    char_stats = CharacterStats.new()
+    char_stats.configure_character(selected_character_id)
+    var starter_weapon := str(CharacterDB.get_def(selected_character_id).get("starter_item", "dagger_traveler"))
+    char_stats.equip_new(ItemDB.get_item(starter_weapon))
+    char_stats.equip_new(ItemDB.get_item("cloak_moss"))
+    for id in ["axe_terracotta", "lantern_star", "compass_aether"]:
+        char_stats.add_item(ItemDB.get_item(id))
+    char_stats.add_item(ItemDB.get_item("stone_heal"), 3)
+    char_stats.add_item(ItemDB.get_item("jar_mana"), 2)
+    _load_game(saved)
+    char_stats.leveled_up.connect(_on_level_up)
+    char_stats.changed.connect(_on_stats_changed)
+    player.bind_stats(char_stats)
+    _sync_weapon_visual()
+
+var _shown_weapon: ItemData
+
+func _on_stats_changed() -> void:
+    _sync_weapon_visual()
+    _update_progress_hud()
+    _queue_save()
+
+# ---------- Lưu game ----------
+var _save_pending := false
+
+func _load_game(data: Dictionary) -> void:
+    var exploration: Variant = data.get("map_exploration", {})
+    if exploration is Dictionary:
+        village_map.restore(str(exploration.get("village", "")))
+        r1_map.restore(str(exploration.get("r1_forest", "")))
+        dungeon_map.restore(str(exploration.get("dungeon", "")))
+    if data.is_empty():
+        return
+    char_stats.from_dict(data.get("stats", {}))
+    quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
+    resume_dungeon_room = int(data.get("dungeon_room", 0))
+    var coords: Variant = data.get("world_position", [])
+    if coords is Array and coords.size() == 3:
+        var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
+        var ground := Vector2(at.x, at.z)
+        if at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
+                or world_data.region_bounds("r0_village").has_point(ground)):
+            player.position = at
+    _last_saved_position = player.position
+
+func _save_game() -> void:
+    _save_pending = false
+    if not SaveSystem.enabled:
+        return
+    var at := dungeon_gate_position + Vector3(0, 1.0, 4.0) if in_dungeon else player.global_position
+    _last_saved_position = at
+    SaveSystem.save({
+        "world_position": [at.x, at.y, at.z],
+        "stats": char_stats.to_dict(), "quest_manager": quest_manager.to_dict(),
+        "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+    })
+
+## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
+func _queue_save() -> void:
+    if _save_pending or not SaveSystem.enabled or not is_inside_tree():
+        return
+    _save_pending = true
+    get_tree().create_timer(1.0, true).timeout.connect(_save_game)
+
+func _notification(what: int) -> void:
+    # Mobile: lưu ngay khi app bị đẩy xuống nền hoặc đóng.
+    if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+        if char_stats != null:
+            _save_game()
+
+func _quest_text() -> String:
+    var tracked := quest_manager.tracked_quest()
+    if tracked.is_empty():
+        return "Chưa theo dõi nhiệm vụ"
+    var id := str(tracked["id"])
+    var objective_lines: Array[String] = [str(tracked["title"])]
+    if quest_manager.get_status(id) == QuestManager.COMPLETED:
+        return "%s\nTrở về gặp %s" % [tracked["title"], tracked["giver_npc"]]
+    var objectives: Array = tracked["objectives"]
+    for index in objectives.size():
+        var objective: Dictionary = objectives[index]
+        objective_lines.append("%s  %d/%d" % [_objective_label(objective), quest_manager.objective_progress(id, index), int(objective.get("count", 1))])
+    return "\n".join(objective_lines)
+
+func _objective_label(objective: Dictionary) -> String:
+    match str(objective.get("type", "")):
+        "talk": return "Nói chuyện với %s" % objective["npc"]
+        "reach": return "Đến %s" % {"graveyard": "nghĩa địa", "lighthouse_gate": "cổng hầm", "lighthouse_cliff": "mỏm đá"}.get(quest_manager.reach_target(objective), "điểm đánh dấu")
+        "kill": return "Hạ bộ xương"
+        "collect":
+            var item := ItemDB.get_item(objective["item_id"])
+            return "Nhặt %s" % (item.item_name if item != null else "manh mối")
+        "clear_dungeon": return "Dọn sạch phòng canh"
+        "defeat_boss": return "Hạ Vệ Binh Aether"
+    return "Mục tiêu"
+
+func _record_quest_location() -> void:
+    if in_dungeon:
+        return
+    for id in quest_manager.active_quests():
+        var objectives: Array = quest_manager.get_quest(id)["objectives"]
+        for index in objectives.size():
+            var objective: Dictionary = objectives[index]
+            if objective["type"] != "reach" or quest_manager.reach_target(objective) == "lighthouse_gate" or quest_manager.objective_progress(id, index) > 0:
+                continue
+            if _horizontal_distance(player.global_position, quest_manager.objective_position(objective)) <= float(objective["radius"]):
+                quest_manager.record_reach(quest_manager.reach_target(objective))
+                if id == "ch2_opening":
+                    _grant_quest_reward(id)
+
+func _horizontal_distance(from: Vector3, to: Vector3) -> float:
+    return Vector2(from.x - to.x, from.z - to.z).length()
+
+func _quest_target() -> Vector3:
+    var quest := quest_manager.tracked_quest()
+    if quest.is_empty():
+        return Vector3.INF
+    var id := str(quest["id"])
+    if quest_manager.get_status(id) == QuestManager.ACTIVE:
+        var objectives: Array = quest["objectives"]
+        for index in objectives.size():
+            var objective: Dictionary = objectives[index]
+            if quest_manager.objective_progress(id, index) >= int(objective.get("count", 1)):
+                continue
+            var kind := str(objective["type"])
+            if kind in ["clear_dungeon", "defeat_boss"] and not in_dungeon:
+                return dungeon_gate_position
+            if str(objective.get("item_id", "")) == "aether_trace" and is_instance_valid(graveyard_trace):
+                return graveyard_trace.global_position
+            var at := quest_manager.objective_position(objective)
+            if at.is_finite():
+                return at
+            if kind in ["clear_dungeon", "defeat_boss"]:
+                return world_data.poi_position("aether_guardian")
+            if kind in ["kill", "collect"]:
+                return world_data.poi_position("graveyard")
+            break
+    for npc in npcs:
+        if str(npc.get("npc_name", "")) == str(quest["giver_npc"]):
+            return npc.node.global_position
+    return Vector3.INF
+
+func _on_quest_updated(_id: String) -> void:
+    _update_progress_hud()
+    _queue_save()
+
+func _on_quest_started(id: String) -> void:
+    _show_combat_text("Nhiệm vụ mới · %s" % quest_manager.get_quest(id)["title"])
+
+func _on_chapter_started(chapter: int) -> void:
+    var banner := PanelContainer.new()
+    banner.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(28))
+    banner.set_anchors_preset(Control.PRESET_CENTER)
+    banner.offset_left = -480
+    banner.offset_right = 480
+    banner.offset_top = -72
+    banner.offset_bottom = 72
+    banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var title := CozyTheme.label_style(Label.new(), 58, CozyTheme.INK)
+    title.text = "Chương %d · Hải Đăng Tắt Lửa" % chapter
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    banner.add_child(title)
+    hud_layer.add_child(banner)
+    var fade := banner.create_tween()
+    fade.tween_interval(2.7)
+    fade.tween_property(banner, "modulate:a", 0.0, 0.3)
+    fade.tween_callback(banner.queue_free)
+
+## Đổi vũ khí trong túi đồ → đổi model trên tay nhân vật.
+func _sync_weapon_visual() -> void:
+    var w: ItemData = char_stats.equipped_item("weapon")
+    if w == _shown_weapon or player_visual == null:
+        return
+    _shown_weapon = w
+    player_visual.clear_weapons()
+    if w != null:
+        player_visual.attach_weapon("r", w.model_path, w.hold_scale)
+
+func _update_progress_hud() -> void:
+    if level_label != null:
+        level_label.text = str(char_stats.level)
+    if exp_bar != null:
+        exp_bar.max_value = CharacterStats.exp_to_next(char_stats.level)
+        exp_bar.value = char_stats.xp
+    if quest_progress != null:
+        var tracked := quest_manager.tracked_quest()
+        var objectives: Array = tracked.get("objectives", [])
+        var total := 0
+        var done := 0
+        for index in objectives.size():
+            total += int(objectives[index].get("count", 1))
+            done += quest_manager.objective_progress(str(tracked["id"]), index)
+        quest_progress.max_value = maxi(1, total)
+        quest_progress.value = done
+    if quest_label != null:
+        quest_label.text = _quest_text()
+        quest_label.add_theme_color_override("font_color", CozyTheme.GOOD if quest_manager.get_status(quest_manager.tracked_id) == QuestManager.COMPLETED else CozyTheme.INK)
+    if bag_badge != null:
+        bag_badge.visible = char_stats.has_unspent_points()
+
+func _on_level_up(new_level: int) -> void:
+    player.refresh_stats(true)  # lên cấp: hồi đầy HP/Mana
+    VFX.level_up(player)
+    _update_progress_hud()
+    var banner := Label.new()
+    banner.text = "LÊN CẤP %d!\n+5 điểm nội tại  ·  +1 điểm kỹ năng" % new_level
+    # Be Vietnam Pro (Cinzel không có dấu tiếng Việt).
+    banner.theme_type_variation = &"HeaderLabel"
+    banner.add_theme_font_size_override("font_size", 56)
+    banner.add_theme_color_override("font_color", Color("#FFD34D"))
+    banner.add_theme_constant_override("outline_size", 12)
+    banner.add_theme_color_override("font_outline_color", CozyTheme.OUTLINE)
+    banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+    banner.offset_left = -600.0
+    banner.offset_right = 600.0
+    banner.offset_top = 170.0
+    banner.offset_bottom = 340.0
+    banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud_root.add_child(banner)  # nằm trong HUD -> tự ẩn khi mở menu
+    banner.modulate.a = 0.0
+    var tw := banner.create_tween()
+    tw.tween_property(banner, "modulate:a", 1.0, 0.25)
+    tw.tween_interval(1.8)
+    tw.tween_property(banner, "modulate:a", 0.0, 0.5)
+    tw.tween_callback(banner.queue_free)
+
+## Dùng vật phẩm tiêu hao từ túi đồ.
+func _use_item(item: ItemData) -> void:
+    if item.effect.has("heal"):
+        player.heal(float(item.effect.heal))
+    if item.effect.has("mana"):
+        player.energy = minf(player.max_energy, player.energy + float(item.effect.mana))
+        player.energy_changed.emit(player.energy, player.max_energy)
+
+func _make_label(text: String) -> Label:
+    var label := Label.new()
+    label.text = text
+    label.theme_type_variation = &"MutedLabel"
+    return label
+
+
+func _collision_shape(shape: Shape3D, radius: float, height: float) -> CollisionShape3D:
+    var collision := CollisionShape3D.new()
+    collision.shape = shape
+    if shape is CapsuleShape3D:
+        var capsule := shape as CapsuleShape3D
+        capsule.radius = radius
+        capsule.height = height
+    return collision
+
+
+func _confirm_dungeon() -> void:
+    if quest_manager.get_status("ch1_return") != QuestManager.REWARDED or dungeon_cleared:
+        _enter_dungeon()
+        return
+    var popup := ModalPopup.confirm(popup_layer, "Vào Hầm Hải Đăng", "Tiến trình sẽ được lưu tại cổng.", _enter_dungeon, "Vào hầm")
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+
+func _enter_dungeon() -> void:
+    if dungeon_cleared:
+        _show_combat_text("Hầm Hải Đăng đã được chinh phục")
+        return
+    if quest_manager.get_status("ch1_return") != QuestManager.REWARDED:
+        _show_combat_text("Hãy báo lại với Eira trước khi vào hầm")
+        return
+    if in_dungeon:
+        return
+    quest_manager.record_reach("lighthouse_gate")
+    _grant_quest_reward("ch1_gate")
+    in_dungeon = true
+    _sync_overworld_spawns()
+    _build_dungeon_arena()
+    _set_dungeon_mood(true)
+    var start := world_data.poi_position("dungeon_entry") + Vector3.UP * 0.65
+    player.global_position = start
+    player.velocity = Vector3.ZERO
+    player.respawn_point = start
+    player.move_bounds = world_data.region_bounds("dungeon_lighthouse")
+    player.open_world = false
+    if camera_rig != null:
+        camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    player.invulnerable_time = 0.6
+    dungeon_room = 1
+    if quest_manager.get_status("ch1_room_2") == QuestManager.REWARDED:
+        dungeon_room = 3
+    elif quest_manager.get_status("ch1_room_1") == QuestManager.REWARDED:
+        dungeon_room = 2
+    resume_dungeon_room = 0
+    _start_dungeon_room()
+    _save_game()
+
+func _start_dungeon_room() -> void:
+    if quest_label != null:
+        quest_label.text = _quest_text()
+    if dungeon_room < 3:
+        _show_combat_text("HẦM HẢI ĐĂNG · PHÒNG %d/2" % dungeon_room)
+        var index := 0
+        for point in world_data.pois_of_type("dungeon_lighthouse", "spawn_zone"):
+            if int(point["room"]) == dungeon_room:
+                _create_enemy(str(point["enemy_table"][0]), world_data.poi_position(str(point["id"])),
+                    maxi(int(point["level"]), char_stats.level), "Dungeon_%d_%d" % [dungeon_room, index], "dungeon_enemy")
+                index += 1
+    else:
+        _show_combat_text("VỆ BINH AETHER · PHÒNG BOSS")
+        _spawn_dungeon_boss()
+
+func _build_dungeon_arena() -> void:
+    if is_instance_valid(dungeon_root):
+        return
+    dungeon_root = DungeonBuilder.new()
+    dungeon_root.build(self)
+
+
+## Ánh sáng trong hầm: tắt bớt nắng, ambient ấm tối, sương nâu.
+func _set_dungeon_mood(inside: bool) -> void:
+    if sun_light != null:
+        sun_light.light_energy = 0.22 if inside else 1.0
+        sun_light.light_color = Color("#FFF0D6")
+    if world_environment != null:
+        world_environment.ambient_light_color = Color("#A07A68") if inside else Color("#8C91B8")
+        world_environment.ambient_light_energy = 0.42 if inside else 0.32
+        world_environment.fog_light_color = Color("#2A1E22") if inside else Color("#6E5C86")
+        var fog: Vector3 = FOG_DUNGEON if inside else FOG_VILLAGE
+        world_environment.fog_density = fog.x
+        world_environment.fog_depth_begin = fog.y
+        world_environment.fog_depth_end = fog.z
+
+func _update_forest_mood(delta: float, in_forest: bool) -> void:
+    _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
+    sun_light.light_color = Color("#FFF0D6").lerp(Color("#C1DBF6"), _forest_light)
+    sun_light.light_energy = lerpf(1.0, 0.83, _forest_light)
+    world_environment.ambient_light_color = Color("#8C91B8").lerp(Color("#8DBBDB"), _forest_light)
+    world_environment.ambient_light_energy = lerpf(0.32, 0.44, _forest_light)
+    world_environment.fog_light_color = Color("#6E5C86").lerp(Color("#7999B4"), _forest_light)
+    var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light)
+    world_environment.fog_density = fog.x
+    world_environment.fog_depth_begin = fog.y
+    world_environment.fog_depth_end = fog.z
+
+func _leave_dungeon() -> void:
+    in_dungeon = false
+    _set_dungeon_mood(false)
+    player.move_bounds = world_data.region_bounds("r0_village")
+    player.open_world = true
+    player.respawn_point = world_data.poi_position("village_spawn")
+    player.velocity = Vector3.ZERO
+    player.global_position = dungeon_gate_position + Vector3(0.0, 1.05, 4.0)
+    _load_forest_floor()
+    _sync_overworld_spawns()
+    SkillVFX.portal(self, player.global_position + Vector3(0, -1.0, -0.6), [Color("#B6F6FF"), Color("#2D748C")], 1.05, 1.6)
+    if camera_rig != null:
+        camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    _show_combat_text("Trở về rừng Lam Vụ")
+    _queue_save()
+    if quest_label != null:
+        quest_label.text = _quest_text()
+
+func _spawn_dungeon_boss() -> void:
+    var boss := PrototypeEnemy.new()
+    boss.name = "Aether_Colossus"
+    boss.enemy_name = "Vệ Binh Aether"
+    boss.archetype_id = "stone_sentinel"
+    boss.rank = "boss"
+    boss.enemy_level = maxi(4, char_stats.level + 1)
+    boss.maximum_health = 1200.0
+    boss.health = boss.maximum_health
+    boss.attack_damage = 28.0
+    boss.exp_reward = 180
+    boss.spawn_index = -1
+    boss.position = world_data.poi_position("aether_guardian") + Vector3.UP * 0.5
+    add_child(boss)
+    boss.build_body()
+    boss.setup(player)
+    boss.awakened = true
+    boss.defeated.connect(_on_enemy_defeated)
+    boss.phase_changed.connect(_on_boss_phase)
+    boss.skill_damage_applied.connect(_on_enemy_skill_hit)
+    boss.guards_requested.connect(_summon_boss_guards)
+    boss.element_hit_number.connect(_on_damage_number)
+    enemies.append(boss)
+    # Thanh máu boss cố định giữa mép trên màn hình (khung gỗ + tên + pha).
+    boss_frame = PanelContainer.new()
+    boss_frame.name = "BossFrame"
+    boss_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    boss_frame.add_theme_stylebox_override("panel", CozyTheme.wood_panel(14))
+    boss_frame.anchor_left = 0.5
+    boss_frame.anchor_right = 0.5
+    boss_frame.offset_left = -360.0
+    boss_frame.offset_right = 360.0
+    boss_frame.offset_top = 92.0
+    hud_layer.add_child(boss_frame)
+    var col := VBoxContainer.new()
+    col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    col.add_theme_constant_override("separation", 4)
+    boss_frame.add_child(col)
+    boss_name_label = CozyTheme.label_style(Label.new(), 26, CozyTheme.CREAM, true, 6)
+    boss_name_label.text = "VỆ BINH AETHER  ·  PHA 1"
+    boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    col.add_child(boss_name_label)
+    var hp := ProgressBar.new()
+    hp.name = "BossHealth"
+    hp.custom_minimum_size = Vector2(680.0, 28.0)
+    hp.max_value = boss.maximum_health
+    hp.value = boss.health
+    hp.show_percentage = false
+    hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hp.set_meta("fixed_hud", true)
+    hp.add_theme_stylebox_override("fill", CozyTheme.bar_box("red"))
+    hp.add_theme_stylebox_override("background", CozyTheme.bar_box("back"))
+    col.add_child(hp)
+    enemy_health_bars[boss] = hp
+    boss.health_bar = hp
+    EnemyElementOverlay.new().attach(hp, boss)
+
+func _on_dungeon_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    enemies.erase(enemy)
+    var remaining := enemies.any(func(other): return is_instance_valid(other) and not other.dead and bool(other.get_meta("dungeon_enemy", false)))
+    if not remaining:
+        quest_manager.record_dungeon_clear("room_%d" % dungeon_room)
+        _grant_quest_reward("ch1_room_%d" % dungeon_room)
+        get_tree().create_timer(0.65).timeout.connect(func():
+            if in_dungeon:
+                dungeon_room += 1
+                _start_dungeon_room()
+        )
+
+func _summon_boss_guards(boss: PrototypeEnemy) -> void:
+    var shielded_index := randi_range(0, 1)
+    var shield := Elements.shield_profile("summon")
+    var elements: Array = shield["elements"]
+    for i in mini(2, PrototypeEnemy.MAX_ACTIVE - enemies.size()):
+        var at := boss.summon_portal_position(i) + Vector3.UP * 0.5
+        var guard := _create_enemy("bone_guard" if i == 0 else "bone_rogue", at, maxi(2, char_stats.level),
+            "BossGuard_%d" % i, "boss_guard")
+        guard.maximum_health = 260.0
+        guard.health = 260.0
+        guard.attack_damage = 14.0
+        guard.health_bar.max_value = 260.0
+        guard.health_bar.value = 260.0
+        if i == shielded_index:
+            guard.set_element_shield(str(elements.pick_random()), float(shield["hp"]))
+        guard.set_physics_process(false)
+        guard.visual.play("Skeletons_Walking")
+        var exit_portal := guard.create_tween()
+        exit_portal.tween_property(guard, "global_position:z", at.z + 0.85, 0.42)
+        exit_portal.tween_callback(func(): guard.set_physics_process(true))
+
+func _on_enemy_skill_hit(_id: String, _amount: float) -> void:
+    _camera_shake_time = 0.18
+    _camera_shake_strength = 0.14
+
+func _on_boss_phase(phase: int) -> void:
+    var color := Color("#B07CFF") if phase == 2 else Color("#FF8A5B")
+    SkillVFXScript.shockwave(self, player.global_position, color, 4.5, 0.7)
+    SkillVFXScript.burst(self, player.global_position + Vector3.UP * 0.4, color, 28, 0.75)
+    _show_combat_text("VỆ BINH AETHER · PHA %d" % phase)
+    if is_instance_valid(boss_name_label):
+        boss_name_label.text = "VỆ BINH AETHER  ·  PHA %d" % phase
+
+func _finish_dungeon(enemy: PrototypeEnemy) -> void:
+    if is_instance_valid(boss_frame):
+        boss_frame.queue_free()
+    enemies.erase(enemy)
+    for other in enemies.duplicate():
+        if is_instance_valid(other) and other.has_meta("boss_guard"):
+            enemies.erase(other)
+            var bar: ProgressBar = enemy_health_bars.get(other)
+            if is_instance_valid(bar):
+                bar.queue_free()
+            enemy_health_bars.erase(other)
+            other.queue_free()
+    quest_manager.record_boss_defeat("aether_guardian")
+    _grant_quest_reward("ch1_boss")
+    _show_combat_text("Hầm Hải Đăng đã được chinh phục")
+    var reward := ModalPopup.open(popup_layer, "Hầm Hải Đăng đã được chinh phục", 760)
+    reward.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    reward.body.add_child(_make_label("Hãy mang tin về Vệ Binh Aether cho Eira."))
+    reward.add_action("Ra cổng hầm", _leave_dungeon, true)
+    _save_game()
+
+## NPC tương tác được: {node, home_yaw, prompt, action}
+var npcs: Array[Dictionary] = []
+var _current_npc: Dictionary = {}
+
+
+## NPC quay mặt về người chơi; nút tương tác theo NPC gần nhất (bán kính 4m).
+func _update_npcs(delta: float) -> void:
+    var nearest: Dictionary = {}
+    var best := 4.0
+    for n in npcs:
+        var node: Node3D = n.node
+        var to_player := player.global_position - node.global_position
+        to_player.y = 0.0
+        var d := to_player.length()
+        var target_y: float = n.home_yaw
+        if d <= 6.0:
+            target_y = atan2(to_player.x, to_player.z)
+        node.rotation.y = lerp_angle(node.rotation.y, target_y, minf(delta * 5.0, 1.0))
+        var marker: Label3D = n.get("quest_marker")
+        if marker != null:
+            var id := _npc_quest(str(n["npc_name"]))
+            marker.visible = not id.is_empty()
+            marker.text = "?" if quest_manager.get_status(id) == QuestManager.COMPLETED else "!"
+        if d < best:
+            best = d
+            nearest = n
+    _current_npc = nearest
+    if npc_prompt != null:
+        npc_prompt.visible = not nearest.is_empty()
+        if not nearest.is_empty():
+            npc_prompt.text = nearest.prompt
+
+func _interact() -> void:
+    if not _current_npc.is_empty() and character_menu == null and dialogue_overlay == null:
+        _current_npc.action.call()
+
+var shop_menu: ShopMenu
+
+func _open_shop(mode: String) -> void:
+    if shop_menu != null:
+        return
+    _set_hud_visible(false)
+    get_tree().paused = true
+    shop_menu = ShopMenu.open(popup_layer, char_stats, mode)
+    shop_menu.tree_exiting.connect(func():
+        shop_menu = null
+        _set_hud_visible(true)
+        get_tree().paused = false)

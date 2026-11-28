@@ -1,0 +1,31 @@
+Nhiệm vụ: thay khối hình primitive trong prototype (res://prototype/) bằng asset KayKit thật đã import, và sửa 2 lỗi hiển thị còn lại. Bối cảnh: docs/PLAN_VERTICAL_SLICE.md, .plans/prototype-*.md (các lượt trước). Ảnh chụp hiện tại đính kèm. CHỈ sửa trong res://prototype/ (có thể thêm file mới ở đó) và tools/prototype_smoke.gd. KHÔNG sửa/di chuyển gì trong res://assets/.
+
+== DỮ KIỆN ĐÃ XÁC MINH (đừng tốn thời gian kiểm tra lại) ==
+- Mọi nhân vật KayKit dùng chung rig 23 xương, Skeleton3D ở đường dẫn `Rig_Medium/Skeleton3D` bên trong scene glb. Animation tham chiếu track dạng `Rig_Medium/Skeleton3D:<bone>`, nên thêm AnimationLibrary từ file animation vào AnimationPlayer của nhân vật là chạy (đã test thành công: xem tools/kaykit_anim_test.gd — cách làm: instantiate glb animation, lấy AnimationPlayer.get_animation_library(&""), add_animation_library("<tên>", lib) vào AnimationPlayer của nhân vật, play("<tên>/<anim>")).
+- Xương gắn vũ khí: `handslot.r`, `handslot.l` → dùng BoneAttachment3D.
+- Nhân vật: res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb (NGƯỜI CHƠI), Knight/Mage/Barbarian/Ranger/Rogue.glb (NPC). Quái: res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb, Skeleton_Minion.glb, Skeleton_Rogue.glb, Skeleton_Mage.glb.
+- Vũ khí: res://assets/kaykit/adventurers/props/dagger.gltf, sword_1handed.gltf, ... ; quái: res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf, Skeleton_Axe.gltf, Skeleton_Shield_Small_A.gltf, Skeleton_Staff.gltf.
+- Animation (res://assets/kaykit/animations/Rig_Medium/):
+  * Rig_Medium_General.glb: Idle_A, Idle_B, Hit_A, Hit_B, Death_A, Death_B, Interact, PickUp, Spawn_Ground, Use_Item
+  * Rig_Medium_MovementBasic.glb: Walking_A/B/C, Running_A/B, Jump_*
+  * Rig_Medium_MovementAdvanced.glb: Dodge_Forward/Backward/Left/Right, Running_Strafe_*, Sneaking
+  * Rig_Medium_CombatMelee.glb: Melee_1H_Attack_Slice_Diagonal, Melee_1H_Attack_Slice_Horizontal, Melee_1H_Attack_Chop, Melee_1H_Attack_Stab, Melee_1H_Attack_Jump_Chop, Melee_2H_Attack_Spin, Melee_2H_Attack_Spinning, Melee_Dualwield_Attack_*, Melee_Block*, Melee_2H_Idle
+  * Rig_Medium_Special.glb: Skeletons_Awaken_Floor, Skeletons_Spawn_Ground, Skeletons_Idle, Skeletons_Walking, Skeletons_Taunt, Skeletons_Death, Skeletons_Death_Resurrect
+- Môi trường: res://assets/kaykit/forest/models/*.gltf (Tree_*, Bush_*, Grass_*, Rock_* ... — tự `ls` để chọn), res://assets/kaykit/dungeon/models/*.gltf (wall, gate/door, pillar, torch, banner_* ...).
+- Mỗi gói dùng 1 texture gradient atlas (vd. rogue_texture.png, skeleton_texture.png, forest_texture.png).
+
+== VIỆC CẦN LÀM ==
+1. Tạo res://prototype/kaykit_character.gd (class_name KayKitCharacter, extends Node3D): nạp model glb + các AnimationLibrary dùng chung (cache static để không nạp lại), API: play(anim, blend=0.15), play_once(anim, then) , attach_weapon(slot "r"/"l", path). Dùng AnimationPlayer có sẵn trong glb; nếu cần blend mượt dùng play(name, custom_blend).
+2. NGƯỜI CHƠI = Rogue_Hooded cầm dagger tay phải (hoặc sword_1handed nếu dagger quá nhỏ ở góc camera). Map hành động: đứng=Idle_A; chạy=Running_A (tốc độ animation theo vận tốc); combo 3 đòn = Melee_1H_Attack_Slice_Diagonal → Slice_Horizontal → Stab (hitbox kích hoạt đúng khoảng giữa đòn, không phải ngay frame đầu); né = Dodge_Forward; kỹ năng 1 = Melee_1H_Attack_Jump_Chop; kỹ năng 2 = Melee_2H_Attack_Spin; ulti = Melee_2H_Attack_Spinning; trúng đòn = Hit_A; chết = Death_A. Thay toàn bộ mesh primitive của player.
+3. QUÁI = 3 skeleton (Warrior cầm Skeleton_Blade, Minion tay không, Rogue cầm Skeleton_Axe) thay slime: xuất hiện bằng Skeletons_Awaken_Floor khi người chơi tới gần lần đầu; đi = Skeletons_Walking; báo trước đòn = giữ vòng đỏ dưới đất + Skeletons_Taunt ngắn hoặc tư thế chuẩn bị; đánh = Melee_1H_Attack_Chop; trúng = Hit_B; chết = Skeletons_Death (giữ xác 2s rồi tan biến). Cập nhật text nhiệm vụ/hội thoại "slime" → "bộ xương".
+4. NPC Eira dùng Mage.glb, Idle_B lặp, quay mặt về người chơi khi lại gần.
+5. MÔI TRƯỜNG: thay cây/đá/bụi primitive bằng model Forest pack (rải ngẫu nhiên có seed cố định; cỏ/bụi nhỏ có thể MultiMesh nếu mesh đơn); cổng dungeon dựng bằng các mảnh Dungeon pack (tường + cổng + đuốc + banner). Nhà làng có thể giữ primitive (KayKit free không có nhà) nhưng tô màu theo palette.
+6. SHADER: model KayKit cần texture. Cập nhật prototype/shaders/toon.gdshader: thêm `uniform sampler2D albedo_texture : source_color, filter_nearest` + `uniform bool use_texture`; fragment ALBEDO = texture(albedo_texture, UV).rgb khi use_texture, ngược lại base_color. Viết hàm apply_toon(node, texture) duyệt mọi MeshInstance3D của model, lấy texture từ material gốc (StandardMaterial3D.albedo_texture) và gán ShaderMaterial toon. Ramp ánh sáng 3 bậc giữ như hiện tại.
+7. SỬA LỖI MÀU CHÓI (ảnh đính kèm: đường cam neon, quảng trường trắng xoá): giảm light_energy của DirectionalLight3D (~0.9), ambient thấp hơn, kiểm tra bậc sáng nhất trong light() không vượt 1.0; quảng trường dùng màu kem pha đất (#D8C8A8 hoặc tương tự), đường đất #A9573A. Mục tiêu: màu hiển thị gần hex palette, không cháy sáng.
+8. SỬA LỖI NÚT KỸ NĂNG ĐÈ NHAU (ảnh: "Kỹ năng 2" che "Đánh", "Kỹ năng 1" đè "Né"): ActionCluster bố trí kiểu vòng cung quanh nút Đánh tròn ~180px ở góc phải dưới; 4 nút tròn ~110px (Né, KN1, KN2, Ulti) đặt trên cung bán kính ~200px tính từ tâm nút Đánh, góc từ 180° đến 270° (phía trái và phía trên nút Đánh), KHÔNG chồng lên nhau. Nút tròn: StyleBoxFlat corner_radius = nửa kích thước, viền vàng; chữ ngắn (Né, KN1, KN2, ULTI) hoặc VectorIcon. Overlay hồi chiêu = vẽ arc tối + số giây ở giữa. Trong smoke test, in rect từng nút và kiểm tra không cặp nào giao nhau (Rect2.intersects) — in "[action_overlap] none" nếu ổn.
+9. Camera: giữ góc 3/4, nhân vật KayKit nhỏ hơn primitive nên chỉnh khoảng cách sao cho nhân vật cao ~12–15% chiều cao màn hình.
+
+== KIỂM TRA ==
+- `godot --headless --path . --script res://tools/prototype_smoke.gd` sạch SCRIPT ERROR; in rect HUD (đã có) + "[action_overlap] none" + xác nhận animation đang chạy của player và mỗi skeleton (in tên animation hiện tại sau ~60 frame, ví dụ "[anim] player Idle_A").
+- Không cần chụp màn hình (sandbox chặn cửa sổ) — Claude sẽ tự chụp sau.
+- Báo cáo cuối tiếng Việt, ngắn: file đã tạo/sửa, kết quả kiểm tra, việc chưa làm.

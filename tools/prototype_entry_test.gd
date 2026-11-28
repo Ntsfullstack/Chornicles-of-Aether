@@ -1,0 +1,80 @@
+extends SceneTree
+
+func _initialize() -> void:
+    _run.call_deferred()
+
+func _run() -> void:
+    SaveSystem.enabled = false
+    SaveSystem.path = "/tmp/fantasty-entry-%d.json" % OS.get_process_id()
+    var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()
+    root.add_child(entry)
+    if not entry.splash_active:
+        _fail("Splash did not start")
+        return
+    var touch := InputEventScreenTouch.new()
+    touch.pressed = true
+    entry.overlay.gui_input.emit(touch)
+    var menu := entry.layer.get_child(0) as MainMenu
+    if menu == null or not menu.continue_button.disabled:
+        _fail("Menu did not start with Continue disabled")
+        return
+    menu._new_game()
+    for page in range(3):
+        if entry.title_label == null or entry.story_index != page:
+            _fail("Onboarding page %d missing" % page)
+            return
+        entry.action_button.pressed.emit()
+    var select := entry.layer.get_child(0) as CharacterSelect
+    if select == null or select.confirm_button.text != "BẮT ĐẦU HÀNH TRÌNH":
+        _fail("Character selection missing")
+        return
+    select.confirm_button.pressed.emit()
+    var game: Node = entry.get_node("PrototypeMain")
+    if game.char_stats.character_id != "rogue":
+        _fail("New character did not enter gameplay")
+        return
+    entry.queue_free()
+    await process_frame
+
+    SaveSystem.enabled = true
+    var stats := CharacterStats.new()
+    stats.configure_character("mage")
+    stats.level = 4
+    var quest := QuestManager.new()
+    quest.from_dict({"accepted": true, "count": 2})
+    SaveSystem.save({"stats": stats.to_dict(), "quest_manager": quest.to_dict()})
+    if SaveSystem.load_data().is_empty():
+        _fail("Could not write fixture to isolated save path")
+        return
+    entry = load("res://prototype/prototype_entry.tscn").instantiate()
+    root.add_child(entry)
+    await create_timer(2.6).timeout
+    menu = entry.layer.get_child(0) as MainMenu
+    if menu == null or menu.continue_button.disabled or not menu.status_label.text.contains("Cấp 4") or not menu.status_label.text.contains("Dấu vết trong nghĩa địa"):
+        _fail("Timed splash or saved journey preview did not work")
+        return
+    menu._new_game()
+    var popup: ModalPopup = null
+    for child in menu.get_children():
+        if child is ModalPopup:
+            popup = child
+    if popup == null or SaveSystem.load_data().is_empty():
+        _fail("New game did not ask before replacing an existing save")
+        return
+    popup.actions.get_child(0).pressed.emit()
+    await create_timer(0.2).timeout
+    menu.continue_button.pressed.emit()
+    game = entry.get_node("PrototypeMain")
+    if game.char_stats.character_id != "mage" or game.char_stats.level != 4 or game.quest_manager.objective_progress("ch1_graveyard", 1) != 2:
+        _fail("Continue did not load straight into saved gameplay")
+        return
+    SaveSystem.enabled = false
+    SaveSystem.wipe()
+    print("[entry] splash tap/timer, new game, overwrite confirmation, continue=ok")
+    quit(0)
+
+func _fail(message: String) -> void:
+    SaveSystem.enabled = false
+    SaveSystem.wipe()
+    push_error(message)
+    quit(1)

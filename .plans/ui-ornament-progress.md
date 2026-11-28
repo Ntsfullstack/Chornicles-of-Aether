@@ -1,0 +1,5 @@
+- Bước 1 hoàn tất phần bộ component lõi trong `ui/ornate/` gồm OrnateFrame, RibbonHeader, OrnateDivider, Gem, MetalBar, OrnateSlot, OrnateTab và OrnateButton.
+- Các component dùng `_draw()` với nền gradient dọc, viền kim loại nhiều lớp, góc vát, đá quý và chi tiết filigree/rivet, không thêm ảnh ngoài.
+- HUD đã chuyển PlayerStatusBg, HP, Mana, EXP và QuestTracker sang OrnateFrame/MetalBar, giữ nguyên tên node và API.
+- Đã chạy `godot --headless --path . --import` và smoke. Kết quả `action_overlap none`, `action_arc ok`, `all_inside=true`.
+- Còn lại: áp bộ component vào cụm action/minimap/joystick và các menu nhân vật, cửa hàng, lò rèn.

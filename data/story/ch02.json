@@ -1,0 +1,27 @@
+[
+	{ "bg": "ruins" },
+	{ "say": "", "text": "Làng Đèn Treo nằm dưới chân ngọn hải đăng. Ánh sáng từ đỉnh tháp yếu đến mức không còn đổ bóng." },
+	{ "show": "elder", "slot": "center" },
+	{ "say": "elder", "text": "Một vì sao rơi... Ta đã đợi ngày này bốn mươi năm." },
+	{ "show": "lyra", "slot": "left" },
+	{ "say": "lyra", "text": "Trưởng lão, ngài biết cậu ấy là ai sao?" },
+	{ "say": "elder", "text": "Không phải là ai. Mà là [color=#6FE3FF]cái gì[/color]. Hải đăng không cháy bằng dầu, cháy bằng sao." },
+	{ "choice": [
+		{ "text": "\"Ý ông là... tôi là nhiên liệu?\"", "goto": "fuel" },
+		{ "text": "Im lặng, nhìn lên đỉnh tháp.", "goto": "look", "set": { "lighthouse_bond": 1 } }
+	] },
+	{ "label": "fuel" },
+	{ "say": "elder", "text": "Ta không nói thế. Nhưng có kẻ dưới Vực Thẳm sẽ nghĩ thế." },
+	{ "goto": "nyx" },
+	{ "label": "look" },
+	{ "say": "", "text": "Đỉnh tháp lóe sáng. Trong khoảnh khắc, bạn thấy một ký ức — bàn tay ai đó đẩy bạn khỏi bầu trời." },
+	{ "label": "nyx" },
+	{ "hide": "elder" },
+	{ "show": "nyx", "slot": "right" },
+	{ "say": "nyx", "text": "Tìm thấy rồi. Vì sao lạc của ta." },
+	{ "say": "lyra", "text": "Nyx...! Kẻ Gác Vực Thẳm sao lại lên được đây?" },
+	{ "say": "nyx", "text": "Đừng vội rút gậy, tiểu pháp sư. Ta chỉ đến để chào hỏi. Lần sau... ta sẽ đến để lấy lại." },
+	{ "hide": "nyx" },
+	{ "say": "", "text": "Bóng tối tan đi. Nhưng lời nói của nó còn ở lại, lạnh như sương." },
+	{ "end": true }
+]

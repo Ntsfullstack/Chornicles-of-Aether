@@ -1,0 +1,181 @@
+{
+  "elements": {
+    "none": {
+      "name": "Vô",
+      "color": "#B8C0C8",
+      "glyph": "-"
+    },
+    "metal": {
+      "name": "Kim",
+      "color": "#F3D58A",
+      "glyph": "K"
+    },
+    "wood": {
+      "name": "Mộc",
+      "color": "#7CF2A8",
+      "glyph": "M"
+    },
+    "water": {
+      "name": "Thủy",
+      "color": "#6FE3FF",
+      "glyph": "T"
+    },
+    "fire": {
+      "name": "Hỏa",
+      "color": "#FF8A5B",
+      "glyph": "H"
+    },
+    "earth": {
+      "name": "Thổ",
+      "color": "#C99468",
+      "glyph": "O"
+    },
+    "light": {
+      "name": "Quang",
+      "color": "#FFF0A8",
+      "glyph": "Q"
+    },
+    "dark": {
+      "name": "Ám",
+      "color": "#B07CFF",
+      "glyph": "A"
+    }
+  },
+  "cycle": [
+    "metal",
+    "wood",
+    "earth",
+    "water",
+    "fire"
+  ],
+  "relations": {
+    "advantage": 1.5,
+    "disadvantage": 0.6,
+    "same": 0.8,
+    "neutral": 1.0
+  },
+  "marks": {
+    "fire": {
+      "name": "Bỏng",
+      "duration": 6.0,
+      "dot_damage": 3.0,
+      "tick_interval": 1.0
+    },
+    "water": {
+      "name": "Ướt",
+      "duration": 6.0,
+      "slow": 0.15
+    },
+    "metal": {
+      "name": "Tích điện",
+      "duration": 6.0,
+      "stacks": 3,
+      "stun": 1.0
+    },
+    "wood": {
+      "name": "Rễ quấn",
+      "duration": 6.0,
+      "root": 1.5
+    },
+    "earth": {
+      "name": "Giáp đá",
+      "duration": 6.0,
+      "armor": 0.25,
+      "heavy_hit": 70.0,
+      "break_stun": 1.0
+    },
+    "light": {
+      "name": "Soi sáng",
+      "duration": 6.0,
+      "received_damage": 0.1
+    },
+    "dark": {
+      "name": "Ăn mòn",
+      "duration": 6.0,
+      "armor_reduction": 0.2,
+      "healing_reduction": 0.25
+    }
+  },
+  "reactions": {
+    "water+metal": {
+      "id": "chain_lightning",
+      "name": "Điện lan",
+      "element": "metal",
+      "radius": 4.0,
+      "damage": 0.65
+    },
+    "fire+wood": {
+      "id": "wildfire",
+      "name": "Cháy lan",
+      "element": "fire",
+      "radius": 4.0,
+      "damage": 0.5
+    },
+    "water+fire": {
+      "id": "steam",
+      "name": "Hơi nước",
+      "element": "water",
+      "duration": 2.0,
+      "miss": 1.0
+    },
+    "earth+water": {
+      "id": "mud",
+      "name": "Bùn lầy",
+      "element": "earth",
+      "duration": 3.0,
+      "radius": 3.0,
+      "slow": 0.4
+    },
+    "metal+earth": {
+      "id": "shatter",
+      "name": "Vỡ giáp",
+      "element": "metal",
+      "damage": 2.0
+    },
+    "wood+water": {
+      "id": "growth",
+      "name": "Sinh trưởng",
+      "element": "wood",
+      "heal": 8.0
+    },
+    "light+dark": {
+      "id": "purify",
+      "name": "Tịnh hoá",
+      "element": "light",
+      "damage": 1.5
+    }
+  },
+  "opposites": {
+    "light": "dark",
+    "dark": "light"
+  },
+  "shield": {
+    "advantage": 1.0,
+    "other": 0.2,
+    "break_stun": 3.0,
+    "break_bonus": 0.25,
+    "boss": {
+      "element": "metal",
+      "hp": 120.0
+    },
+    "summon": {
+      "hp": 45.0,
+      "elements": [
+        "metal",
+        "wood",
+        "earth",
+        "water",
+        "fire"
+      ]
+    }
+  },
+  "reaction_aliases": {
+    "metal+water": "water+metal",
+    "wood+fire": "fire+wood",
+    "fire+water": "water+fire",
+    "water+earth": "earth+water",
+    "water+wood": "wood+water",
+    "earth+metal": "metal+earth",
+    "dark+light": "light+dark"
+  }
+}

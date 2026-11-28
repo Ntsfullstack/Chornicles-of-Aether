@@ -1,0 +1,549 @@
+class_name PrototypeEnemy
+extends CharacterBody3D
+
+signal defeated(enemy: PrototypeEnemy)
+signal damage_number(amount: int, world_position: Vector3, crit: bool)
+signal element_hit_number(amount: int, world_position: Vector3, crit: bool, hit: Dictionary)
+signal phase_changed(phase: int)
+signal skill_telegraph_started(skill_id: String, windup: float, radius: float)
+signal skill_damage_applied(skill_id: String, amount: float)
+signal guards_requested(boss: PrototypeEnemy)
+signal minions_requested(caster: PrototypeEnemy, archetype: String, count: int)
+
+const EnemyLook = preload("res://prototype/vfx/enemy_look.gd")
+const MAX_ACTIVE := 12
+
+@export var enemy_name: String = "Bộ xương"
+@export var maximum_health: float = 55.0
+@export var attack_damage: float = 10.0
+@export var exp_reward: int = 40
+@export var enemy_level: int = 1
+@export var rank: String = "normal"
+@export var archetype_id: String = "bone_grunt"
+var element_state: Dictionary = {}
+var element_shield: Dictionary = {}
+var boss_phase: int = 1
+var spawn_index: int = 0
+var health: float = 55.0
+var target: PrototypePlayer
+var attack_timer: float = 1.6
+var dead: bool = false
+var body_mesh: MeshInstance3D
+var health_bar: ProgressBar
+var visual: KayKitCharacter
+var body_scale: float = 1.0
+var role: String = "melee"
+var ai: Dictionary = {}
+var move_speed: float = 2.0
+var summoned_minions: Array[PrototypeEnemy] = []
+var support_buff_time: float = 0.0
+var support_buff_scale: float = 1.0
+var _strikes_left: int = 0
+var _next_strike: float = 0.0
+var _retreating: bool = false
+var _returning: bool = false
+var _spawn_position: Vector3
+var awakened: bool = false
+var terrain_agent: NavigationAgent3D
+var _navigation_goal := Vector3.INF
+
+const SEPARATION_RADIUS := 2.0
+const STOP_DISTANCE := 2.2
+
+var slot_angle: float = 0.0  # góc đứng quanh người chơi, để quái bao vây thay vì dồn một chỗ
+var combat_state := "idle"
+var skill_cooldowns: Dictionary = {}
+var active_skill: Dictionary = {}
+var skill_windup := 0.0
+var skill_target_position := Vector3.ZERO
+var skill_telegraph: MeshInstance3D
+var skill_direction := Vector3.FORWARD
+var skill_origin := Vector3.ZERO
+var skill_recovery := 0.0
+var skill_duration := 0.0
+
+func configure_archetype(id: String, level: int, rank_override: String = "") -> void:
+    archetype_id = id
+    var definition := EnemyDB.get_def(id)
+    enemy_name = str(definition["name"])
+    maximum_health = float(definition["base_hp"])
+    health = maximum_health
+    attack_damage = float(definition["base_attack"])
+    exp_reward = int(definition["base_exp"])
+    enemy_level = level
+    rank = str(definition.get("rank", "normal")) if rank_override.is_empty() else rank_override
+
+func build_body() -> void:
+    var definition := EnemyDB.get_def(archetype_id)
+    body_scale = float(definition.get("scale", 1.0))
+    var capsule := CollisionShape3D.new()
+    capsule.name = "BodyCollision"
+    capsule.shape = _capsule(0.55, 1.8)
+    capsule.position.y = 0.9 * body_scale
+    add_child(capsule)
+    floor_snap_length = 0.42
+
+    var hurtbox := Area3D.new()
+    hurtbox.name = "Hurtbox"
+    hurtbox.collision_layer = 4
+    hurtbox.collision_mask = 2
+    hurtbox.position.y = 0.7 * body_scale
+    var hit_shape := CollisionShape3D.new()
+    hit_shape.shape = _capsule(0.85, 1.7)
+    hurtbox.add_child(hit_shape)
+    add_child(hurtbox)
+    set_visual(EnemyLook.build(self, definition))
+
+func _capsule(radius: float, height: float) -> CapsuleShape3D:
+    var shape := CapsuleShape3D.new()
+    shape.radius = radius * body_scale
+    shape.height = height * body_scale
+    return shape
+
+func setup(player: PrototypePlayer) -> void:
+    target = player
+    var definition := EnemyDB.get_def(archetype_id)
+    role = str(definition.get("role", "melee"))
+    ai = definition.get("ai", {})
+    move_speed = float(definition.get("move_speed", 2.0))
+    _spawn_position = global_position
+
+    add_to_group("prototype_enemies")
+    slot_angle = randf() * TAU
+
+func use_terrain_navigation() -> void:
+    terrain_agent = NavigationAgent3D.new()
+    terrain_agent.path_desired_distance = 0.5
+    terrain_agent.target_desired_distance = 0.55
+    add_child(terrain_agent)
+
+func _navigation_direction(goal: Vector3, fallback: Vector3) -> Vector3:
+    if terrain_agent == null or NavigationServer3D.map_get_iteration_id(terrain_agent.get_navigation_map()) == 0:
+        return fallback
+    if goal.distance_squared_to(_navigation_goal) > 1.0:
+        _navigation_goal = goal
+        terrain_agent.target_position = goal
+    var offset := terrain_agent.get_next_path_position() - global_position
+    offset.y = 0.0
+    return offset.normalized() if offset.length_squared() > 0.04 else fallback
+
+func experience_for(player_level: int) -> int:
+    return EnemyDB.exp_for(player_level, enemy_level, exp_reward, rank)
+
+func _separation() -> Vector3:
+    var push := Vector3.ZERO
+    for other in get_tree().get_nodes_in_group("prototype_enemies"):
+        if other == self or not is_instance_valid(other) or other.dead:
+            continue
+        var away: Vector3 = global_position - other.global_position
+        away.y = 0.0
+        var d := away.length()
+        if d > 0.001 and d < SEPARATION_RADIUS:
+            push += away / d * (SEPARATION_RADIUS - d) / SEPARATION_RADIUS
+    return push
+
+func set_visual(character: KayKitCharacter) -> void:
+    visual = character
+    if visual != null:
+        visual.play("Idle_A" if _is_human() else "Skeletons_Awaken_Floor")
+
+func combat_element() -> String:
+    return EnemySkills.element_for(rank, boss_phase, archetype_id)
+
+func set_element_shield(element: String, hp: float) -> void:
+    element_shield = {"element": element, "hp": hp, "maximum": hp}
+
+func _physics_process(delta: float) -> void:
+    if not dead:
+        Elements.tick(self, delta)
+    if dead or not is_instance_valid(target):
+        return
+    attack_timer -= delta
+    support_buff_time = maxf(support_buff_time - delta, 0.0)
+    for key in skill_cooldowns:
+        skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
+    if Elements.is_stunned(element_state):
+        _cancel_skill()
+        velocity.x = 0.0
+        velocity.z = 0.0
+        velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
+        move_and_slide()
+        return
+    if _returning or _should_leash():
+        _return_to_spawn(delta)
+        return
+    if _process_skill(delta):
+        if not is_on_floor():
+            velocity.y -= 20.0 * delta
+        else:
+            velocity.y = 0.0
+        move_and_slide()
+        return
+    var to_player: Vector3 = target.global_position - global_position
+    to_player.y = 0.0
+    var distance: float = to_player.length()
+    var just_awakened := not awakened and distance < 9.0
+    if just_awakened:
+        awakened = true
+        if visual != null:
+            if _is_human():
+                visual.play("Running_A")
+            else:
+                visual.play_once("Skeletons_Awaken_Floor", func(): visual.play("Skeletons_Walking"))
+    var desired := _chase_velocity(to_player, distance) if awakened else Vector3.ZERO
+    if awakened and distance > 0.01:
+        look_at(global_position + to_player.normalized(), Vector3.UP)
+    if visual != null and awakened and not just_awakened and visual.current_animation != "Skeletons_Awaken_Floor":
+        visual.play(("Running_A" if _is_human() else "Skeletons_Walking") if desired.length_squared() > 0.15 else "Idle_A")
+    velocity.x = move_toward(velocity.x, desired.x, delta * 14.0)
+    velocity.z = move_toward(velocity.z, desired.z, delta * 14.0)
+    if not is_on_floor():
+        velocity.y -= 20.0 * delta
+    else:
+        velocity.y = 0.0
+    var movement := Elements.movement_scale(self)
+    velocity.x *= movement
+    velocity.z *= movement
+    move_and_slide()
+
+func _is_human() -> bool:
+    return str(EnemyDB.get_def(archetype_id).get("family")) == "human"
+
+func _distances() -> Vector2:
+    var preferred := float(ai.get("preferred_distance", STOP_DISTANCE)) * body_scale
+    if role in ["ranged", "ranged_kite", "support", "summoner"]:
+        return Vector2(preferred, float(ai.get("retreat_distance", 0.0)) * body_scale)
+    return Vector2(preferred, 0.0)
+
+func _chase_velocity(to_player: Vector3, distance: float) -> Vector3:
+    var spacing := _distances()
+    var direction := to_player.normalized()
+    var separation := _separation()
+    if spacing.y > 0.0:
+        if distance < spacing.y:
+            _retreating = true
+        elif distance >= spacing.x - 0.3:
+            _retreating = false
+        if _retreating:
+            return (-direction + separation * 0.8).normalized() * move_speed
+        if distance > spacing.x + 0.35:
+            return (_navigation_direction(target.global_position, direction) + separation * 0.8).normalized() * move_speed
+        return separation * 1.4
+    if role == "exploder":
+        return (_navigation_direction(target.global_position, direction) + separation * 0.5).normalized() * move_speed if distance > spacing.x else Vector3.ZERO
+
+    var slot := Vector3(cos(slot_angle), 0.0, sin(slot_angle))
+    if bool(ai.get("flank", false)):
+        var behind := target.global_transform.basis.z
+        behind.y = 0.0
+        behind = behind.normalized()
+        var from_target := -direction
+        if from_target.dot(behind) < 0.7:
+            var flank_side := 1.0 if sin(slot_angle) >= 0.0 else -1.0
+            return (from_target.cross(Vector3.UP) * flank_side + direction * 0.25).normalized() * move_speed
+        slot = behind
+    var to_slot := to_player + slot * spacing.x
+    if distance > spacing.x + 0.2:
+        return (_navigation_direction(target.global_position + slot * spacing.x, to_slot.normalized()) + separation * 1.5).normalized() * move_speed
+    return separation * 2.5 + (to_slot.normalized() * move_speed * 0.7 if to_slot.length() > 0.4 else Vector3.ZERO)
+
+func _should_leash() -> bool:
+    if not has_meta("overworld") or not awakened:
+        return false
+    var at := Vector2(global_position.x, global_position.z)
+    var home := Vector2(_spawn_position.x, _spawn_position.z)
+    var player_at := Vector2(target.global_position.x, target.global_position.z)
+    return at.distance_to(home) > 13.0 or at.distance_to(player_at) > 17.0
+
+func _return_to_spawn(delta: float) -> void:
+    if not _returning:
+        _cancel_skill()
+    _returning = true
+    var offset := _spawn_position - global_position
+    offset.y = 0.0
+    if offset.length() < 0.4:
+        _returning = false
+        awakened = false
+        _retreating = false
+        element_state.clear()
+        heal(maximum_health)
+        attack_timer = 1.6
+        velocity = Vector3.ZERO
+        return
+    var direction := _navigation_direction(_spawn_position, offset.normalized())
+    look_at(global_position + direction, Vector3.UP)
+    velocity = direction * move_speed
+    if not is_on_floor():
+        velocity.y = -20.0 * delta
+    move_and_slide()
+
+func heal(amount: float) -> void:
+    if dead:
+        return
+    health = minf(maximum_health, health + amount * Elements.healing_scale(element_state))
+    if is_instance_valid(health_bar):
+        health_bar.value = health
+
+func _live_minion_count() -> int:
+    summoned_minions = summoned_minions.filter(func(minion: PrototypeEnemy): return is_instance_valid(minion) and not minion.dead)
+    return summoned_minions.size()
+
+func _heal_targets(radius: float) -> Array[PrototypeEnemy]:
+    var allies: Array[PrototypeEnemy] = []
+    for ally: PrototypeEnemy in get_tree().get_nodes_in_group("prototype_enemies"):
+        if ally != self and not ally.dead and ally.health < ally.maximum_health and ally.global_position.distance_to(global_position) <= radius:
+            allies.append(ally)
+    return allies
+
+func _can_start(skill: Dictionary, distance: float) -> bool:
+    var id := str(skill["id"])
+    if distance > float(skill["range"]) * body_scale or float(skill_cooldowns.get(id, 0.0)) > 0.0:
+        return false
+    if bool(ai.get("flank", false)):
+        var toward_enemy := target.global_position.direction_to(global_position)
+        if target.global_transform.basis.z.dot(toward_enemy) <= 0.65:
+            return false
+    match id:
+        "support_pulse":
+            return not _heal_targets(float(skill["radius"]) * body_scale).is_empty()
+        "summon_minions":
+            return _live_minion_count() < int(ai.get("summon_limit", 0))
+    return distance >= _distances().y
+
+func force_skill(skill_id: String) -> bool:
+    var skill := EnemySkills.by_id(rank, boss_phase, skill_id, archetype_id)
+    if skill.is_empty():
+        return false
+    _cancel_skill()
+    return _begin_skill(skill)
+
+func _begin_skill(skill: Dictionary) -> bool:
+    if dead or not is_instance_valid(target):
+        return false
+    active_skill = skill
+    var origin := global_position
+    origin.y = 0.0
+    var destination := target.global_position
+    destination.y = 0.0
+    skill_direction = origin.direction_to(destination)
+    if skill_direction.is_zero_approx():
+        skill_direction = -global_transform.basis.z
+    look_at(global_position + skill_direction, Vector3.UP)
+    skill_origin = origin
+    skill_target_position = destination
+    var shape := str(skill.get("telegraph", "target"))
+    if shape in ["circle", "fan"]:
+        skill_target_position = origin
+    skill_duration = float(skill["windup"])
+    skill_windup = skill_duration
+    skill_cooldowns[skill["id"]] = float(skill["cooldown"])
+    combat_state = "windup"
+    var radius := float(skill["radius"]) * body_scale
+    var at := skill_target_position
+    var dimensions := Vector2.ONE * (radius * 2.0)
+    if shape == "line":
+        var length := origin.distance_to(destination)
+        at = origin.lerp(destination, 0.5)
+        dimensions = Vector2(radius * 2.0, maxf(length, 0.2) + radius * 2.0)
+    var yaw := atan2(-skill_direction.x, -skill_direction.z)
+    skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw)
+    if visual != null:
+        visual.play_once("Idle_A" if _is_human() else "Skeletons_Taunt")
+    match str(skill.get("vfx", skill["id"])):
+        "dark_rain":
+            SkillVFX.dark_rain(skill_telegraph, skill_target_position, radius, skill_duration)
+        "bone_throw":
+            SkillVFX.bone_throw(skill_telegraph, skill_origin, skill_target_position, skill_duration, str(skill.get("projectile", "")))
+        "summon_guards":
+            if skill["id"] == "summon_guards":
+                for i in 2:
+                    SkillVFX.portal(skill_telegraph, summon_portal_position(i), SkillVFX.RAIN_COLORS, 0.95, skill_duration + 0.5)
+    skill_telegraph_started.emit(skill["id"], skill_duration, radius)
+    return true
+
+func summon_portal_position(index: int) -> Vector3:
+    return skill_origin + Vector3(-2.4 if index == 0 else 2.4, 0.0, 1.6)
+
+func _cancel_skill() -> void:
+    if is_instance_valid(skill_telegraph):
+        skill_telegraph.queue_free()
+    skill_telegraph = null
+    active_skill = {}
+    _strikes_left = 0
+    combat_state = "idle"
+
+func _process_skill(delta: float) -> bool:
+    match combat_state:
+        "idle", "chase":
+            if not awakened or attack_timer > 0.0:
+                return false
+            combat_state = "chase"
+            var offset := target.global_position - global_position
+            offset.y = 0.0
+            var distance := offset.length()
+            for skill: Dictionary in EnemySkills.for_enemy(rank, boss_phase, archetype_id):
+                if _can_start(skill, distance):
+                    return _begin_skill(skill)
+            return false
+        "windup":
+            skill_windup -= delta
+            velocity.x = 0.0
+            velocity.z = 0.0
+            if skill_windup > 0.0:
+                var material := skill_telegraph.material_override as ShaderMaterial
+                material.set_shader_parameter("progress", 1.0 - skill_windup / skill_duration)
+                return true
+            combat_state = "active"
+            _strikes_left = int(active_skill.get("strikes", 1))
+            _next_strike = 0.0
+            return true
+        "active":
+            _next_strike -= delta
+            if _next_strike > 0.0:
+                return true
+            if is_instance_valid(skill_telegraph):
+                if active_skill["id"] == "summon_guards":
+                    for portal_fx: Node in skill_telegraph.get_children():
+                        portal_fx.reparent(get_parent())
+                skill_telegraph.queue_free()
+                skill_telegraph = null
+            _strikes_left -= 1
+            _resolve_skill()
+            if dead:
+                return true
+            if _strikes_left > 0:
+                _next_strike = float(active_skill["strike_interval"])
+                return true
+            skill_recovery = 0.55
+            combat_state = "recover"
+            attack_timer = 0.9
+            return true
+        "recover":
+            skill_recovery -= delta
+            if skill_recovery > 0.0:
+                return true
+            _cancel_skill()
+    return false
+
+func _resolve_skill() -> void:
+    var id := str(active_skill["id"])
+    var radius := float(active_skill["radius"]) * body_scale
+    var shape := str(active_skill.get("telegraph", "target"))
+    var destination := target.global_position
+    destination.y = 0.0
+    var offset := destination - skill_target_position
+    var hits := offset.length() <= radius
+    if shape == "fan":
+        hits = hits and (offset.is_zero_approx() or skill_direction.dot(offset.normalized()) >= 0.5)
+    elif shape == "line":
+        var closest := Geometry3D.get_closest_point_to_segment(destination, skill_origin, skill_target_position)
+        hits = closest.distance_to(destination) <= radius
+        var motion := skill_target_position - global_position
+        motion.y = 0.0
+        move_and_collide(motion * Elements.movement_scale(self))
+    var effect := str(active_skill.get("vfx", id))
+    if visual != null:
+        var animation := "Melee_1H_Attack_Chop"
+        if effect == "bone_throw":
+            animation = "Ranged_Bow_Release"
+        elif id == "combo_slash":
+            animation = ["Melee_1H_Attack_Stab", "Melee_1H_Attack_Slice_Horizontal", "Melee_1H_Attack_Slice_Diagonal"][2 - _strikes_left]
+        visual.play_once(animation)
+    SkillVFX.enemy_skill(get_parent(), effect, skill_target_position, radius, global_rotation.y, skill_origin)
+    match id:
+        "summon_guards":
+            guards_requested.emit(self)
+            return
+        "summon_minions":
+            var count := int(ai.get("summon_limit", 0)) - _live_minion_count()
+            if count > 0:
+                minions_requested.emit(self, str(ai["summon_archetype"]), count)
+            return
+        "support_pulse":
+            for ally in _heal_targets(radius):
+                ally.heal(ally.maximum_health * float(ai.get("heal_ratio", 0.22)))
+                ally.support_buff_scale = float(ai.get("buff_scale", 1.0))
+                ally.support_buff_time = float(ai.get("buff_duration", 0.0))
+                KenneyFX.sparks(get_parent(), ally.global_position + Vector3.UP * ally.body_scale,
+                    Elements.color(combat_element()), "magic_01", 4, 0.45, 1.2, 0.22)
+            return
+    if hits and not Elements.attack_misses(element_state):
+        var buff := support_buff_scale if support_buff_time > 0.0 else 1.0
+        var amount := attack_damage * float(active_skill["damage_mult"]) * buff
+        var taken := target.take_damage(amount, global_position, combat_element(), self)
+        if taken > 0.0:
+            skill_damage_applied.emit(id, taken)
+    if id == "exploder_blast":
+        _apply_damage(health, false)
+
+func take_damage(amount: float, source: Vector3, crit: bool = false, element: String = "", attacker: Node3D = null) -> void:
+    if dead:
+        return
+    if role == "tank" and not Elements.is_stunned(element_state):
+        var from_enemy := source - global_position
+        from_enemy.y = 0.0
+        if -global_transform.basis.z.dot(from_enemy.normalized()) >= 0.5:
+            amount *= float(ai.get("front_damage_scale", 0.4))
+    var hit := {}
+    if element != "":
+        hit = Elements.apply_hit(self, element, amount, attacker)
+        amount = float(hit["damage"])
+    if amount > 0.0:
+        _apply_damage(amount, crit)
+        var knockback := global_position - source
+        knockback.y = 0.0
+        velocity += knockback.normalized() * 5.0
+    if amount > 0.0 or not hit.is_empty():
+        element_hit_number.emit(roundi(amount), global_position + Vector3.UP * 2.1, crit, hit)
+
+func receive_element_damage(amount: float) -> bool:
+    if not dead and element_shield.is_empty():
+        _apply_damage(amount, false)
+    return dead
+
+func _apply_damage(amount: float, crit: bool) -> void:
+    health = maxf(0.0, health - amount)
+    if rank == "boss" and health > 0.0:
+        var ratio := health / maximum_health if maximum_health > 0.0 else 0.0
+        var next_phase := 1
+        if ratio <= 0.3:
+            next_phase = 3
+        elif ratio <= 0.65:
+            next_phase = 2
+        if next_phase > boss_phase:
+            _cancel_skill()
+            boss_phase = next_phase
+            if boss_phase == 2:
+                var shield := Elements.shield_profile("boss")
+                set_element_shield(str(shield["element"]), float(shield["hp"]))
+            else:
+                element_shield.clear()
+            attack_damage *= 1.22
+            attack_timer = minf(attack_timer, 0.65)
+            phase_changed.emit(boss_phase)
+    if visual != null:
+        visual.play_once("Hit_B")
+        visual.set_hit_flash(1.0)
+        var flash_tween := create_tween()
+        flash_tween.tween_method(func(value: float): visual.set_hit_flash(value), 1.0, 0.0, 0.18)
+    if health_bar != null:
+        health_bar.value = health
+        health_bar.visible = health < maximum_health or health_bar.has_meta("fixed_hud")
+    damage_number.emit(int(amount), global_position + Vector3.UP * 2.1, crit)
+    if health <= 0.0:
+        dead = true
+        var aura := get_node_or_null("ElementAura")
+        if aura != null:
+            aura.hide()
+        for collider: CollisionShape3D in find_children("*", "CollisionShape3D", true, false):
+            collider.set_deferred("disabled", true)
+        _cancel_skill()
+        defeated.emit(self)
+        if visual != null:
+            visual.play("Death_A" if _is_human() else "Skeletons_Death")
+        var tw: Tween = create_tween()
+        tw.tween_interval(2.0)
+        # Node3D không có modulate: thu nhỏ model rồi xoá.
+        if visual != null:
+            tw.tween_property(visual, "scale", Vector3(0.01, 0.01, 0.01), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+        tw.tween_callback(queue_free)

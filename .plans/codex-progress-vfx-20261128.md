@@ -1,0 +1,15 @@
+# Tiến độ VFX addendum 2026-11-28
+
+- Bước A — rà soát: đã đọc `docs/HANDOFF.md` và addendum, xác nhận các helper Binbun/Kenney hiện có và các model KayKit cần dùng.
+- Bước A — rà soát: phát hiện `prototype/vfx.gd` và `prototype/vfx/weapon_trail.gd` còn dùng `no_depth_test`, sẽ loại bỏ trong bước nối depth test.
+
+- Bước B — VFX người chơi: đã nối 17 kỹ năng chủ động và đánh thường theo màu lớp, mũi tên KayKit, khiên, sách phép, bom khói khi né thành công, cùng hiệu ứng quái chết. Đã bỏ hai cờ tắt depth test cũ.
+- Bước B — thao tác: bổ sung chọn Tia Aether hoặc Loạn Tiễn cho KN2 trong tab Kỹ năng và lưu lựa chọn. Smoke headless thoát 0, HUD không chồng và không có lỗi GDScript.
+- Bước C — VFX quái/boss và cổng: đã nối đường bay mũi tên xương, mưa sọ tím theo vùng telegraph và cổng hộ vệ pha 2. Đã thay phần cổng tĩnh của Hầm Hải Đăng bằng portal và thêm portal lúc trở về làng. Kiểm tra cú pháp Godot đã đạt.
+- Ghi công Kenney Particle Pack và Smoke Particles (CC0 1.0) đã có sẵn trong `CREDITS.md`.
+
+- Bước D — mở rộng `tools/skill_vfx_test.gd` lên 37 tình huống, gồm 17 kỹ năng thi triển qua nút thật, đánh thường và né của 5 lớp, quái đánh xa, quái/boss chết, 6 kỹ năng boss và portal về làng. Kiểm tra model tạo đúng số lượng, không đổ bóng, mũi tên được dọn sau khi bay và lựa chọn KN2 khôi phục được qua save/load.
+- Bước D — headless: import, `skill_vfx_test` và 16 test hồi quy đều thoát 0. `skill_vfx_test` ghi `cases=37 casts=17 shots=0` và không có lỗi GDScript. `enemy_skill_test` xác nhận cảnh báo trước sát thương, gọi đúng 2 hộ vệ và né được Mưa Cầu Tối. Test hồi quy: `prototype_smoke`, `prototype_entry_test`, `quest_chain_test`, `dungeon_flow_test`, `boss_phase_test`, `enemy_skill_test`, `class_skill_test`, `class_runtime_skill_test`, `ultimate_binding_test`, `facing_test`, `enemy_spread_test`, `combat_balance_test`, `enemy_progression_test`, `character_select_test`, `profile_runtime_test`, `world_map_test`.
+- Bước D — ảnh: thử chạy cửa sổ trong 22 giây, macOS báo lỗi dịch vụ cửa sổ và không tạo PNG. Đã dừng lần chụp. Bỏ qua bốn test cửa sổ theo yêu cầu. Hai công cụ ảnh phụ `hexagon_fit_test` và `kaykit_anim_test` cũng yêu cầu đối số thư mục và chờ render cửa sổ, nên không tính vào kiểm thử headless.
+- Bước D — rà soát cuối: không còn cờ tắt depth test trong `prototype` hoặc hai thư mục Binbun. Kiểm tra checksum xác nhận hai helper VFX, hai shader Kenney và tool render nền của Claude giữ nguyên. Khối dựng khung máu boss trùng bản backup. Log còn cảnh báo UID, thông báo chứng chỉ macOS và RID của renderer headless. `quest_chain_test` có một thông báo callback tham chiếu node đã giải phóng khi đổi scene, nhưng vẫn xác nhận tải save và chuyển chương thành công.
+- Bước D — xác minh cuối: chạy lại `skill_vfx_test`, `enemy_skill_test`, `quest_chain_test`, `class_runtime_skill_test` và `prototype_smoke` sau các chỉnh sửa cuối. Tất cả exit 0, VFX test vẫn báo `cases=37 casts=17 shots=0`; quest test còn cảnh báo callback cũ khi scene bị giải phóng nhưng không có lỗi chức năng.

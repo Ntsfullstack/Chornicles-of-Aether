@@ -1,0 +1,580 @@
+{
+  "regions": [
+    {
+      "id": "r0_village",
+      "name": "Làng Lam Vụ",
+      "bounds": [
+        -35,
+        -35,
+        70,
+        70
+      ],
+      "pois": [
+        {
+          "id": "village_landmark",
+          "type": "landmark",
+          "pos": [
+            -4,
+            0,
+            5
+          ],
+          "name": "Làng Đèn Treo"
+        },
+        {
+          "id": "npc_eira",
+          "type": "npc",
+          "pos": [
+            -6.0,
+            0.0,
+            5.0
+          ],
+          "name": "Eira"
+        },
+        {
+          "id": "npc_bram",
+          "type": "shop",
+          "pos": [
+            9.2,
+            0.0,
+            -1.0
+          ],
+          "name": "Bram"
+        },
+        {
+          "id": "npc_hagan",
+          "type": "forge",
+          "pos": [
+            -14.4,
+            0.0,
+            6.0
+          ],
+          "name": "Hagan"
+        },
+        {
+          "id": "village_gate",
+          "type": "landmark",
+          "pos": [
+            -6,
+            0,
+            5
+          ],
+          "name": "Cổng làng"
+        },
+        {
+          "id": "graveyard",
+          "type": "landmark",
+          "pos": [
+            15.0,
+            0.0,
+            -18.0
+          ],
+          "name": "Nghĩa địa Lam Vụ"
+        },
+        {
+          "id": "lighthouse_cliff",
+          "type": "landmark",
+          "pos": [
+            18,
+            0,
+            -23
+          ],
+          "name": "Mỏm đá Hải Đăng"
+        },
+        {
+          "id": "graveyard_trace",
+          "type": "quest_target",
+          "pos": [
+            15.0,
+            0.0,
+            -14.3
+          ],
+          "name": "Dấu vết Aether"
+        },
+        {
+          "id": "village_spawn",
+          "type": "respawn",
+          "pos": [
+            0.0,
+            0.4,
+            8.0
+          ],
+          "name": "Điểm hồi sinh"
+        },
+        {
+          "id": "graveyard_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            11.5,
+            0.5,
+            -16.0
+          ],
+          "name": "Mộ phía tây",
+          "radius": 3.0,
+          "enemy_table": [
+            "bone_guard"
+          ],
+          "level": 1,
+          "max_alive": 1,
+          "camp": "graveyard",
+          "quest_tags": [
+            "graveyard",
+            "skeleton"
+          ]
+        },
+        {
+          "id": "graveyard_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            18.5,
+            0.5,
+            -16.0
+          ],
+          "name": "Mộ phía đông",
+          "radius": 3.0,
+          "enemy_table": [
+            "bone_grunt"
+          ],
+          "level": 1,
+          "max_alive": 1,
+          "camp": "graveyard",
+          "quest_tags": [
+            "graveyard",
+            "skeleton"
+          ]
+        },
+        {
+          "id": "graveyard_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            15.0,
+            0.5,
+            -19.5
+          ],
+          "name": "Mộ trung tâm",
+          "radius": 3.0,
+          "enemy_table": [
+            "bone_crossbow"
+          ],
+          "level": 1,
+          "max_alive": 1,
+          "camp": "graveyard",
+          "quest_tags": [
+            "graveyard",
+            "skeleton"
+          ]
+        },
+        {
+          "id": "village_north",
+          "type": "landmark",
+          "pos": [
+            0,
+            0,
+            -34
+          ],
+          "name": "Cổng Bắc"
+        }
+      ]
+    },
+    {
+      "id": "r1_forest",
+      "name": "Rừng Lam Vụ",
+      "bounds": [
+        -80,
+        -195,
+        160,
+        160
+      ],
+      "chunk_size": 32,
+      "trail": [
+        "forest_entrance",
+        "meteor_crater",
+        "forest_graveyard",
+        "bridge_south",
+        "forest_bridge",
+        "bridge_north",
+        "forest_bandit_camp",
+        "forest_viewpoint",
+        "lighthouse_gate"
+      ],
+      "pois": [
+        {
+          "id": "forest_entrance",
+          "type": "landmark",
+          "pos": [
+            0,
+            0,
+            -36
+          ],
+          "name": "Lối vào Rừng Lam Vụ"
+        },
+        {
+          "id": "meteor_crater",
+          "type": "landmark",
+          "pos": [
+            -9,
+            1.6,
+            -65
+          ],
+          "name": "Hố Sao Băng",
+          "clearing": 11
+        },
+        {
+          "id": "forest_graveyard",
+          "type": "landmark",
+          "pos": [
+            19,
+            1.35,
+            -87
+          ],
+          "name": "Nghĩa Địa Lam Vụ",
+          "clearing": 12
+        },
+        {
+          "id": "forest_bridge",
+          "type": "landmark",
+          "pos": [
+            0,
+            1.0,
+            -105
+          ],
+          "name": "Cầu Gỗ Suối Lam",
+          "clearing": 5
+        },
+        {
+          "id": "forest_bandit_camp",
+          "type": "camp",
+          "pos": [
+            18,
+            1.5,
+            -130
+          ],
+          "name": "Trại Sơn Tặc",
+          "clearing": 12
+        },
+        {
+          "id": "forest_viewpoint",
+          "type": "viewpoint",
+          "pos": [
+            -9,
+            6.0,
+            -153
+          ],
+          "name": "Đồi Vọng Lam",
+          "clearing": 8
+        },
+        {
+          "id": "lighthouse_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            4,
+            2.0,
+            -179
+          ],
+          "name": "Cổng Hầm Hải Đăng",
+          "clearing": 9,
+          "unlock_flag": "ch1_return"
+        },
+        {
+          "id": "bandit_camp_1",
+          "type": "spawn_zone",
+          "pos": [
+            22,
+            2,
+            -133
+          ],
+          "name": "Lính rìu",
+          "enemy_table": [
+            "bandit_axe"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "bandit_camp"
+        },
+        {
+          "id": "bandit_camp_2",
+          "type": "spawn_zone",
+          "pos": [
+            24,
+            2,
+            -127
+          ],
+          "name": "Cung thủ",
+          "enemy_table": [
+            "bandit_archer"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "bandit_camp"
+        },
+        {
+          "id": "bandit_camp_3",
+          "type": "spawn_zone",
+          "pos": [
+            13,
+            2,
+            -135
+          ],
+          "name": "Giáo đồ",
+          "enemy_table": [
+            "cultist"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "bandit_camp"
+        },
+        {
+          "id": "forest_grave_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            25,
+            1.85,
+            -85
+          ],
+          "name": "Xương gác mộ",
+          "enemy_table": [
+            "bone_guard"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "forest_graveyard",
+          "quest_tags": [
+            "skeleton"
+          ]
+        },
+        {
+          "id": "forest_grave_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            23,
+            1.85,
+            -90
+          ],
+          "name": "Xương nỏ giữ mộ",
+          "enemy_table": [
+            "bone_crossbow"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "forest_graveyard",
+          "quest_tags": [
+            "skeleton"
+          ]
+        },
+        {
+          "id": "forest_grave_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            15,
+            1.85,
+            -90
+          ],
+          "name": "Xương lang thang",
+          "enemy_table": [
+            "bone_grunt"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "forest_graveyard",
+          "quest_tags": [
+            "skeleton"
+          ]
+        },
+        {
+          "id": "bridge_south",
+          "type": "route_point",
+          "pos": [
+            0,
+            1,
+            -99
+          ],
+          "name": "Đầu cầu nam"
+        },
+        {
+          "id": "bridge_north",
+          "type": "route_point",
+          "pos": [
+            0,
+            1,
+            -111
+          ],
+          "name": "Đầu cầu bắc"
+        }
+      ]
+    },
+    {
+      "id": "dungeon_lighthouse",
+      "name": "Hầm Hải Đăng",
+      "origin": [
+        600,
+        0,
+        600
+      ],
+      "bounds": [
+        591.4,
+        589.6,
+        17.2,
+        21.4
+      ],
+      "pois": [
+        {
+          "id": "lighthouse_boss",
+          "type": "landmark",
+          "pos": [
+            600.0,
+            0.0,
+            595.0
+          ],
+          "name": "Phòng canh"
+        },
+        {
+          "id": "dungeon_entry",
+          "type": "dungeon_gate",
+          "pos": [
+            600.0,
+            0.0,
+            608.0
+          ],
+          "name": "Lối vào"
+        },
+        {
+          "id": "room_1",
+          "type": "dungeon_room",
+          "pos": [
+            600.0,
+            0.0,
+            597.0
+          ],
+          "name": "Phòng canh thứ nhất"
+        },
+        {
+          "id": "room_2",
+          "type": "dungeon_room",
+          "pos": [
+            600,
+            0,
+            595
+          ],
+          "name": "Phòng canh thứ hai"
+        },
+        {
+          "id": "aether_guardian",
+          "type": "boss",
+          "pos": [
+            600.0,
+            0.0,
+            595.0
+          ],
+          "name": "Vệ Binh Aether"
+        },
+        {
+          "id": "room_1_guard_1",
+          "type": "spawn_zone",
+          "pos": [
+            597,
+            0.5,
+            597
+          ],
+          "name": "Canh phòng 1",
+          "enemy_table": [
+            "bone_grunt"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 1
+        },
+        {
+          "id": "room_1_guard_2",
+          "type": "spawn_zone",
+          "pos": [
+            603,
+            0.5,
+            597
+          ],
+          "name": "Canh phòng 1",
+          "enemy_table": [
+            "bone_crossbow"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 1
+        },
+        {
+          "id": "room_2_guard_1",
+          "type": "spawn_zone",
+          "pos": [
+            597,
+            0.5,
+            595
+          ],
+          "name": "Canh phòng 2",
+          "enemy_table": [
+            "bone_grunt"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 2
+        },
+        {
+          "id": "room_2_guard_2",
+          "type": "spawn_zone",
+          "pos": [
+            600,
+            0.5,
+            595
+          ],
+          "name": "Canh phòng 2",
+          "enemy_table": [
+            "bone_bomber"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 2
+        },
+        {
+          "id": "room_2_guard_3",
+          "type": "spawn_zone",
+          "pos": [
+            603,
+            0.5,
+            595
+          ],
+          "name": "Canh phòng 2",
+          "enemy_table": [
+            "bone_necromancer"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 2
+        },
+        {
+          "id": "room_2_crossbow",
+          "type": "spawn_zone",
+          "name": "Xương Nỏ phòng 2",
+          "pos": [
+            595.3,
+            0.5,
+            592.5
+          ],
+          "enemy_table": [
+            "bone_crossbow"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "room": 2
+        }
+      ]
+    }
+  ]
+}

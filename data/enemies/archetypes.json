@@ -1,0 +1,510 @@
+{
+  "archetypes": {
+    "bone_grunt": {
+      "name": "Bộ xương lính",
+      "family": "bone",
+      "role": "melee",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "none",
+      "base_hp": 200,
+      "base_attack": 11,
+      "base_exp": 35,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "heavy_strike"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "use_rank_skills": true
+    },
+    "bone_guard": {
+      "name": "Bộ xương hộ vệ",
+      "family": "bone",
+      "role": "tank",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb",
+      "element": "earth",
+      "base_hp": 320,
+      "base_attack": 16,
+      "base_exp": 50,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "heavy_strike",
+        "charge"
+      ],
+      "ai": {
+        "front_damage_scale": 0.4
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior_skeleton_texture.png",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf",
+        "hand": "r",
+        "scale": 0.9
+      },
+      "use_rank_skills": true,
+      "offhand": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Shield_Large_B.gltf",
+        "hand": "l",
+        "scale": 0.82
+      }
+    },
+    "bone_rogue": {
+      "name": "Bộ xương đột kích",
+      "family": "bone",
+      "role": "flank",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb",
+      "element": "dark",
+      "base_hp": 260,
+      "base_attack": 13,
+      "base_exp": 45,
+      "move_speed": 2.45,
+      "scale": 1.0,
+      "skills": [
+        "heavy_strike",
+        "charge"
+      ],
+      "ai": {
+        "preferred_distance": 1.9,
+        "flank": true
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Rogue_skeleton_texture.png",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Axe.gltf",
+        "hand": "r",
+        "scale": 0.7
+      }
+    },
+    "bone_mage": {
+      "name": "Bộ xương pháp sư",
+      "family": "bone",
+      "role": "ranged",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb",
+      "element": "dark",
+      "base_hp": 220,
+      "base_attack": 14,
+      "base_exp": 48,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "bone_throw"
+      ],
+      "ai": {
+        "preferred_distance": 6.0,
+        "retreat_distance": 4.5
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Mage_skeleton_texture.png",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Staff.gltf",
+        "hand": "r",
+        "scale": 0.75
+      }
+    },
+    "aether_mote": {
+      "name": "Tinh linh Aether",
+      "family": "aether",
+      "role": "support",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb",
+      "element": "light",
+      "base_hp": 120,
+      "base_attack": 9,
+      "base_exp": 30,
+      "move_speed": 2.0,
+      "scale": 0.7,
+      "skills": [
+        "support_pulse",
+        "bone_throw"
+      ],
+      "ai": {
+        "preferred_distance": 6.8,
+        "retreat_distance": 5.0,
+        "heal_ratio": 0.22
+      },
+      "aura": "light",
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Mage_skeleton_texture.png",
+      "tint": "#E1E4B4"
+    },
+    "stone_sentinel": {
+      "name": "Vệ binh đá",
+      "family": "aether",
+      "role": "boss_guard",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb",
+      "element": "light",
+      "base_hp": 720,
+      "base_attack": 25,
+      "base_exp": 140,
+      "move_speed": 2.0,
+      "scale": 1.45,
+      "skills": [
+        "ground_slam"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior_skeleton_texture.png",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf",
+        "hand": "r",
+        "scale": 1.15
+      }
+    },
+    "bone_fire": {
+      "name": "Xương Lửa",
+      "family": "bone",
+      "role": "melee",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "fire",
+      "base_hp": 190,
+      "base_attack": 14,
+      "base_exp": 42,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "ember_cleave"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "tint": "#E65C32",
+      "aura": "fire",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Axe.gltf",
+        "hand": "r",
+        "scale": 0.75
+      }
+    },
+    "bone_frost": {
+      "name": "Xương Băng",
+      "family": "bone",
+      "role": "melee",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "water",
+      "base_hp": 190,
+      "base_attack": 13,
+      "base_exp": 42,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "frost_burst"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "tint": "#8EDBFF",
+      "aura": "water"
+    },
+    "bone_storm": {
+      "name": "Xương Sét",
+      "family": "bone",
+      "role": "charger",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb",
+      "element": "metal",
+      "base_hp": 225,
+      "base_attack": 15,
+      "base_exp": 48,
+      "move_speed": 2.85,
+      "scale": 1.0,
+      "skills": [
+        "thunder_dash",
+        "heavy_strike"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Rogue_skeleton_texture.png",
+      "tint": "#F3D58A",
+      "aura": "metal",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf",
+        "hand": "r",
+        "scale": 0.8
+      }
+    },
+    "bone_crossbow": {
+      "name": "Xương Nỏ",
+      "family": "bone",
+      "role": "ranged_kite",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "none",
+      "base_hp": 175,
+      "base_attack": 12,
+      "base_exp": 45,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "crossbow_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.3,
+        "retreat_distance": 4.8
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "tint": "#A9C3D8",
+      "aura": "metal",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Crossbow.gltf",
+        "hand": "r",
+        "scale": 0.72
+      }
+    },
+    "bone_bomber": {
+      "name": "Xương Nổ",
+      "family": "bone",
+      "role": "exploder",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "fire",
+      "base_hp": 110,
+      "base_attack": 24,
+      "base_exp": 55,
+      "move_speed": 3.9,
+      "scale": 0.8,
+      "skills": [
+        "exploder_blast"
+      ],
+      "ai": {
+        "preferred_distance": 1.5
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "tint": "#FF7043",
+      "aura": "fire"
+    },
+    "bone_giant": {
+      "name": "Xương Khổng Lồ",
+      "family": "bone",
+      "role": "tank",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb",
+      "element": "earth",
+      "base_hp": 610,
+      "base_attack": 28,
+      "base_exp": 130,
+      "move_speed": 1.65,
+      "scale": 2.0,
+      "skills": [
+        "giant_stomp"
+      ],
+      "ai": {
+        "front_damage_scale": 0.4
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Warrior_skeleton_texture.png",
+      "tint": "#C99468",
+      "aura": "earth",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Axe.gltf",
+        "hand": "r",
+        "scale": 1.1
+      },
+      "rank": "elite"
+    },
+    "bone_necromancer": {
+      "name": "Pháp Sư Triệu Hồi",
+      "family": "bone",
+      "role": "summoner",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb",
+      "element": "dark",
+      "base_hp": 310,
+      "base_attack": 18,
+      "base_exp": 90,
+      "move_speed": 2.0,
+      "scale": 1.1,
+      "skills": [
+        "summon_minions",
+        "hex_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.0,
+        "retreat_distance": 4.0,
+        "summon_archetype": "bone_swarm",
+        "summon_limit": 2
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Mage_skeleton_texture.png",
+      "tint": "#B07CFF",
+      "aura": "dark",
+      "weapon": {
+        "model": "res://assets/kaykit/skeletons/props/Skeleton_Staff.gltf",
+        "hand": "r",
+        "scale": 0.8
+      }
+    },
+    "bone_swarm": {
+      "name": "Lũ Xương Con",
+      "family": "bone",
+      "role": "charger",
+      "model": "res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb",
+      "element": "none",
+      "base_hp": 65,
+      "base_attack": 7,
+      "base_exp": 12,
+      "move_speed": 3.3,
+      "scale": 0.6,
+      "skills": [
+        "swarm_bite"
+      ],
+      "ai": {
+        "preferred_distance": 1.6
+      },
+      "texture": "res://assets/kaykit/skeletons/characters/Skeleton_Minion_skeleton_texture.png",
+      "tint": "#D7DCE2"
+    },
+    "bandit_axe": {
+      "name": "Sơn Tặc Rìu",
+      "family": "human",
+      "role": "melee",
+      "model": "res://assets/kaykit/adventurers/characters/Barbarian.glb",
+      "element": "none",
+      "base_hp": 280,
+      "base_attack": 18,
+      "base_exp": 60,
+      "move_speed": 2.35,
+      "scale": 1.0,
+      "skills": [
+        "combo_slash"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/adventurers/characters/Barbarian_barbarian_texture.png",
+      "tint": "#8F5544",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/axe_1handed.gltf",
+        "hand": "r",
+        "scale": 0.8
+      }
+    },
+    "bandit_archer": {
+      "name": "Sơn Tặc Cung",
+      "family": "human",
+      "role": "ranged_kite",
+      "model": "res://assets/kaykit/adventurers/characters/Ranger.glb",
+      "element": "metal",
+      "base_hp": 210,
+      "base_attack": 16,
+      "base_exp": 58,
+      "move_speed": 2.0,
+      "scale": 0.95,
+      "skills": [
+        "bandit_arrow"
+      ],
+      "ai": {
+        "preferred_distance": 6.8,
+        "retreat_distance": 5.0
+      },
+      "texture": "res://assets/kaykit/adventurers/characters/Ranger_ranger_texture.png",
+      "tint": "#668A8A",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/bow.gltf",
+        "hand": "r",
+        "scale": 0.8
+      },
+      "aura": "metal"
+    },
+    "bandit_knife": {
+      "name": "Sơn Tặc Dao",
+      "family": "human",
+      "role": "charger",
+      "model": "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb",
+      "element": "dark",
+      "base_hp": 230,
+      "base_attack": 20,
+      "base_exp": 58,
+      "move_speed": 3.4,
+      "scale": 1.0,
+      "skills": [
+        "shadow_lunge",
+        "heavy_strike"
+      ],
+      "ai": {
+        "flank": true,
+        "preferred_distance": 2.1
+      },
+      "texture": "res://assets/kaykit/adventurers/characters/Rogue_Hooded_rogue_texture.png",
+      "tint": "#44364F",
+      "aura": "dark",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/dagger.gltf",
+        "hand": "r",
+        "scale": 0.7
+      }
+    },
+    "cultist": {
+      "name": "Giáo Đồ Ám",
+      "family": "human",
+      "role": "support",
+      "model": "res://assets/kaykit/adventurers/characters/Mage.glb",
+      "element": "dark",
+      "base_hp": 200,
+      "base_attack": 12,
+      "base_exp": 65,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "support_pulse",
+        "hex_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.8,
+        "retreat_distance": 4.7,
+        "heal_ratio": 0.22,
+        "buff_scale": 1.18,
+        "buff_duration": 5
+      },
+      "texture": "res://assets/kaykit/adventurers/characters/Mage_mage_texture.png",
+      "tint": "#6C3A75",
+      "aura": "dark",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/staff.gltf",
+        "hand": "r",
+        "scale": 0.75
+      }
+    },
+    "fallen_knight": {
+      "name": "Hiệp Sĩ Sa Ngã",
+      "family": "human",
+      "role": "tank",
+      "model": "res://assets/kaykit/adventurers/characters/Knight.glb",
+      "element": "metal",
+      "base_hp": 520,
+      "base_attack": 22,
+      "base_exp": 120,
+      "move_speed": 1.8,
+      "scale": 1.25,
+      "skills": [
+        "shield_crush"
+      ],
+      "ai": {
+        "front_damage_scale": 0.4
+      },
+      "texture": "res://assets/kaykit/adventurers/characters/Knight_knight_texture.png",
+      "tint": "#323640",
+      "aura": "metal",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/sword_1handed.gltf",
+        "hand": "r",
+        "scale": 0.85
+      },
+      "rank": "elite",
+      "offhand": {
+        "model": "res://assets/kaykit/adventurers/props/shield_square.gltf",
+        "hand": "l",
+        "scale": 0.9
+      }
+    },
+    "bandit_captain": {
+      "name": "Thủ Lĩnh Sơn Tặc",
+      "family": "human",
+      "role": "charger",
+      "model": "res://assets/kaykit/adventurers/characters/Barbarian.glb",
+      "element": "earth",
+      "base_hp": 550,
+      "base_attack": 22,
+      "base_exp": 95,
+      "move_speed": 2.35,
+      "scale": 1.4,
+      "skills": [
+        "charge",
+        "captain_sweep"
+      ],
+      "ai": {},
+      "texture": "res://assets/kaykit/adventurers/characters/Barbarian_barbarian_texture.png",
+      "tint": "#966037",
+      "weapon": {
+        "model": "res://assets/kaykit/adventurers/props/axe_2handed.gltf",
+        "hand": "r",
+        "scale": 0.77
+      },
+      "rank": "elite",
+      "aura": "earth"
+    }
+  }
+}

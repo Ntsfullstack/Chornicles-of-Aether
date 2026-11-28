@@ -1,0 +1,57 @@
+# Credits & Licenses
+
+## Fonts
+| Asset | Tác giả | License |
+|---|---|---|
+| Be Vietnam Pro | The Be Vietnam Pro Project Authors | SIL OFL 1.1 (`assets/fonts/OFL.txt`) |
+| Cinzel | Natanael Gama | SIL OFL 1.1 |
+| Baloo 2 | Ek Type | SIL OFL 1.1 (`assets/fonts/OFL_Baloo2.txt`) |
+| Nunito | Vernon Adams, Cyreal, Jacques Le Bailly | SIL OFL 1.1 (`assets/fonts/OFL_Nunito.txt`) |
+
+## 3D (assets/kaykit/)
+Tất cả do Kay Lousberg (www.kaylousberg.com) tạo, license **CC0 1.0**. Không bắt buộc ghi công, nhưng không được bán lại bản chưa chỉnh sửa. File License gốc nằm trong từng thư mục.
+
+| Gói | Phiên bản | Thư mục |
+|---|---|---|
+| KayKit Adventurers (FREE) | 2.0 | `assets/kaykit/adventurers/` |
+| KayKit Skeletons (FREE) | 1.1 | `assets/kaykit/skeletons/` |
+| KayKit Character Animations | 1.1 | `assets/kaykit/animations/` |
+| KayKit Forest Nature Pack (FREE) | 1.0 | `assets/kaykit/forest/` |
+| KayKit Dungeon Pack (FREE) | 1.1 | `assets/kaykit/dungeon/` |
+| KayKit Medieval Hexagon Pack (FREE) — chỉ dùng buildings + decoration | 1.0 | `assets/kaykit/hexagon/` |
+| KayKit Fantasy Weapons Bits (FREE) | 1.0 | `assets/kaykit/weapons/` |
+| KayKit RPG Tools Bits (FREE) | 1.0 | `assets/kaykit/tools/` |
+| KayKit Furniture Bits (FREE) | 1.0 | `assets/kaykit/furniture/` |
+| KayKit Resource Bits (FREE) | 1.0 | `assets/kaykit/resources/` |
+| KayKit Halloween Bits (FREE) | 1.0 | `assets/kaykit/halloween/` |
+
+## Icon kỹ năng & chỉ số (assets/icons/game-icons/)
+Icon từ **game-icons.net**, license **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/) — **bắt buộc ghi công** trong game (màn Credits) và trang store.
+- Tác giả **Lorc** (http://lorcblog.blogspot.com): plain-dagger, dodging, saber-slash, whirlwind, sword-spin, shadow-follower, eagle-emblem, heart-organ, brain, feather, drop, crossed-swords, checked-shield, padlock, sun, magic-swirl
+- Tác giả **Delapouite** (https://delapouite.com): biceps
+- Đã chỉnh sửa: bỏ nền đen, tô màu lại trong game.
+
+## Icon vật phẩm (prototype/icons/items/)
+Chụp từ model KayKit (CC0) bằng `tools/bake_item_icons.gd`.
+
+## UI phong cách "gỗ + giấy da" (assets/ui/cozy/)
+Kenney (www.kenney.nl), license **CC0 1.0**. Ảnh đã phóng 2x bằng `tools/prep_cozy_assets.gd`. License gốc trong thư mục.
+- UI Pack RPG Expansion: panel, nút, thanh
+- UI Pack 2.0: nút vàng/xanh
+- Mobile Controls: joystick, nút tròn
+
+Icon bổ sung từ game-icons.net (CC BY 3.0, tác giả **Lorc**): knapsack, scroll-unfurled, cog.
+
+## VFX (assets/BinbunVFX_Vol2/)
+Binbun3D (bun3d.com) — Battle FX, Stylized Hit FX, Status FX, Elemental Magic FX, Electric FX, Dark Magic FX (bản Free). License **CC0**, không bắt buộc ghi công (tác giả khuyến khích ghi "Binbun3D").
+
+## Hiệu ứng hạt — Kenney Particle Pack & Smoke Particles
+`assets/vfx/kenney_particles/`, `assets/vfx/kenney_smoke/` — Kenney (www.kenney.nl), license **CC0 1.0**. Thu nhỏ còn 256px. License gốc trong từng thư mục.
+
+## Hiệu ứng Binbun bổ sung
+- `assets/BinbunVFX_Vol2/FlameFX`, `assets/BinbunVFX_Vol2/ExplosionFX` — Binbun, **CC0** (license trong thư mục).
+- `assets/BinbunVFX/` (Magic Projectiles, Muzzle Flash, Portal) — Binbun (itch.io). Zip không kèm file license; theo trang tải là bản miễn phí — cần xác nhận điều khoản trước khi phát hành.
+
+## Quaternius — Stylized Nature MegaKit (Standard/FREE)
+- Nguồn: https://quaternius.com — Models by @Quaternius
+- License: CC0 1.0 Universal (Public Domain). Thư mục: `assets/quaternius/stylized_nature/` (kèm `License_Standard.txt`).

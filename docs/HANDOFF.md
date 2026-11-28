@@ -1,0 +1,163 @@
+# Bàn giao dự án — Chronicles of Aether (prototype)
+
+Cập nhật: 2026-11-27. Dành cho người/agent tiếp tục làm (Codex extension, Claude...).
+
+## Chạy & kiểm tra
+- Chơi toàn bộ flow: `godot --path .` (splash, onboarding, chọn nhân vật, sau đó vào gameplay)
+- Chạy thẳng gameplay để debug: `godot --path . res://prototype/prototype_main.tscn` (WASD, J đánh, K né, U/I kỹ năng, Space ulti, Tab túi đồ, E tương tác)
+- Smoke test (headless, BẮT BUỘC sau mỗi thay đổi): `godot --headless --path . --script res://tools/prototype_smoke.gd`
+  → phải in `[action_overlap] none`, `[action_arc] ok`, `all_inside=true`, không có SCRIPT ERROR.
+- Test khác (cần cửa sổ/GPU, đối số là thư mục ảnh):
+  `tools/character_menu_test.gd`, `tools/shop_forge_save_test.gd`, `tools/reward_click_test.gd`, `tools/vfx_test.gd`, `tools/capture_proto.gd`
+  Headless: `tools/facing_test.gd`, `tools/combat_balance_test.gd`, `tools/enemy_spread_test.gd`
+- Test tự tắt lưu game (`SaveSystem.enabled = false`); test lưu game sao lưu & khôi phục save thật.
+
+## Kiến trúc
+| Phần | File |
+|---|---|
+| Cảnh, HUD, NPC, quái, loot, lưu game | `prototype/prototype_main.gd` (thụt lề **4 dấu cách**) |
+| Người chơi / quái | `prototype/prototype_player.gd` (tab), `prototype/prototype_enemy.gd` (4 dấu cách) |
+| Chỉ số, cấp, túi đồ, rèn, cửa hàng, save | `prototype/rpg/character_stats.gd` |
+| Vật phẩm / kỹ năng / lưu | `prototype/rpg/item_db.gd`, `skill_db.gd`, `save_system.gd` |
+| Menu nhân vật (3 tab) / cửa hàng+lò rèn | `prototype/ui/character_menu.gd`, `prototype/ui/shop_menu.gd` |
+| Nút kỹ năng / joystick / minimap / hội thoại | `prototype/action_button.gd`, `virtual_joystick.gd`, `minimap.gd`, `dialogue_overlay.gd` |
+| Model KayKit + animation + toon shader | `prototype/kaykit_character.gd`, `prototype/shaders/` |
+| Hiệu ứng hiện tại | `prototype/vfx.gd` |
+| Theme UI "gỗ + giấy da" | `ui/theme/cozy_theme.gd` (asset `assets/ui/cozy/`) |
+
+## Quy ước / bẫy đã gặp
+- GDScript 4.7 có kiểu: tránh `:=` với giá trị Variant; key Dictionary trùng từ khoá (`if`, `set`) dùng `d["key"]`.
+- Không trộn tab/dấu cách trong cùng file.
+- Model KayKit quay mặt +Z, `look_at()` dùng −Z → model con xoay 180° (đã làm; `tools/facing_test.gd` kiểm tra).
+- Theme không truyền qua Node3D/CanvasLayer: HUD/popup gắn theme qua `_apply_cozy_theme`.
+- Font: Baloo 2 + Nunito (đủ dấu tiếng Việt). **Cinzel không có dấu tiếng Việt.** Không dùng ký tự ngoài font (●○▲▼✓✦★◆).
+- Gói Binbun phải nằm đúng `res://assets/BinbunVFX_Vol2/` (đường dẫn tuyệt đối bên trong).
+- MultiMesh transform không đo được ở chế độ headless.
+
+## Review 2026-11-28 (Claude, kiểm tra bằng ảnh chụp)
+Đã sửa:
+- Nút ULTI của Rogue gắn nhầm vào nội tại `eagle_eye` → chiêu cuối không bao giờ dùng được. Sửa trong `prototype_player.gd::bind_stats` (lấy thứ tự skill từ `CharacterDB`). Test mới: `tools/ultimate_binding_test.gd`.
+- `tools/boss_phase_test.gd` lỗi thời (không dọn 2 phòng trước phòng boss) → đã cập nhật.
+Đã xử lý tiếp (cùng ngày):
+1. Màn chọn nhân vật viết lại: cột thẻ class | bệ xem 3D | bảng giấy da (mô tả, chỉ số gốc, vũ khí khởi đầu, 5 kỹ năng có tên + mô tả + loại). `CharacterDB` thêm `starter_item`, `desc`. Sửa lỗi `CharacterPreview.setup` chồng model mỗi lần đổi class.
+2. Splash/story/nền chuyển sang hoàng hôn ấm + Hải Đăng (`entry_backdrop.gd`), khung gỗ + giấy da. Entry layer gắn CozyTheme.
+3. Dungeon thành khu riêng tại `DUNGEON_ORIGIN` (0,0,-160), dựng bằng tile KayKit Dungeon, đuốc có OmniLight, ánh sáng hầm (`_set_dungeon_mood`). Player có `move_bounds` thay cho clamp ±27. Hạ boss → nút "Về làng" (`_leave_dungeon`). Quest HUD hiển thị tiến độ phòng.
+4. VFX: mesh không còn dùng texture chấm (nguyên nhân mờ), thêm `_solid()`, `ground_shade()` tạo tương phản, pháp trận có vòng trong + rune, trail chuyển MIX.
+Chụp ảnh review nhanh: `tools/_review_shots.gd -- <dir>` (splash, story, chọn nhân vật, dungeon, boss) và `tools/skill_vfx_test.gd -- <dir>`.
+
+## Việc tiếp theo
+1. **Hiệu ứng kỹ năng chi tiết** — đặc tả đầy đủ: `.plans/skill-vfx-prompt.md` (dán nguyên văn cho Codex).
+2. Build thử Android (chưa từng build lên máy thật) — xem `docs/PLAN_VERTICAL_SLICE.md` mục M0/M9.
+3. Dungeon + boss (M7).
+
+## Lịch sử plan/báo cáo
+`.plans/` chứa prompt, plan, báo cáo các lượt trước và bản sao lưu code (`backup-*`, `ornament-attempt-*`).
+
+## Codex 2026-11-28
+
+### Luồng vào game
+- `prototype/prototype_entry.gd` chạy splash logo/tagline, tự chuyển sau 2,5 giây hoặc chạm.
+- `prototype/ui/main_menu.gd` dùng nền `assets/ui/menu/menu_background.png`, đom đóm động, Tiếp tục, Chơi mới, Cài đặt và Thoát trên desktop.
+- Settings lưu `user://settings.json`. Save gameplay dùng `SaveSystem` và có `quest_manager` trong dữ liệu.
+- Tạo lại nền menu bằng `godot --headless --path . --script res://tools/render_menu_background.gd`.
+
+### Nhiệm vụ
+- `data/quests.json` là nguồn dữ liệu chuỗi chương 1, mở đầu chương 2 và hai nhiệm vụ phụ.
+- `prototype/rpg/quest_manager.gd` quản lý trạng thái, objective, phần thưởng, save/load và tương thích save legacy.
+- `prototype/prototype_main.gd` hiển thị quest tracker, marker minimap, dấu !/? trên NPC, banner chương và tự mở dungeon theo nhiệm vụ.
+- Test chuỗi gameplay và save/load: `godot --headless --path . --script res://tools/quest_chain_test.gd`.
+
+### VFX và kỹ năng quái
+- `prototype/rpg/enemy_skills.gd` định nghĩa kỹ năng normal/veteran/elite và ba phase boss.
+- `prototype/prototype_enemy.gd` dùng state idle/chase/windup/active/recover, telegraph trước sát thương, gọi hộ vệ phase 2.
+- `prototype/vfx/skill_vfx.gd` bổ sung telegraph đỏ mềm, dark rain, VFX class-specific và đòn đánh cơ bản theo vũ khí.
+- `tools/enemy_skill_test.gd` kiểm tra telegraph, né trong windup, kỹ năng từng phase và hộ vệ. `tools/skill_vfx_test.gd` chạy kỹ năng Rogue, bốn class còn lại và boss.
+
+### Test headless
+- Smoke bắt buộc: `godot --headless --path . --script res://tools/prototype_smoke.gd`.
+- Các test chính mới: `prototype_entry_test.gd`, `quest_chain_test.gd`, `enemy_skill_test.gd`, `skill_vfx_test.gd`.
+
+## Review lượt Codex 2026-11-28 (Claude)
+Đạt: menu chính + splash, QuestManager + chuỗi chương 1 → chương 2, NPC "!"/"?", kỹ năng quái/boss có vùng cảnh báo đỏ (né được), boss 3 pha (gọi hộ vệ, mưa cầu tối). Toàn bộ test headless chính exit 0.
+Claude đã sửa thêm:
+- Thanh máu boss chuyển thành khung cố định giữa mép trên màn hình (tên + pha), không còn vắt ngang người boss.
+- Ảnh nền menu render lại bằng renderer thật từ chính làng (`tools/render_menu_background.gd`, CẦN cửa sổ; thêm thư mục để thử nhiều góc máy). Sau khi thay PNG phải chạy `godot --headless --path . --import`.
+- Asset VFX mới: Kenney Particle/Smoke (`KenneyFX`, bảng tra `docs/vfx_kenney_catalog.png`), Binbun Vol1 (đạn phép, lóe sáng, portal) + Vol2 Flame/Explosion — đều khai báo trong `BinbunFX.FX`.
+Lưu ý: `graveyard_test`, `character_menu_test`, `shop_forge_save_test`, `reward_click_test` CẦN cửa sổ — chạy headless sẽ treo.
+Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp đủ (`tools/skill_vfx_test.gd -- <dir>`, cần cửa sổ). Đã sửa:
+- `BinbunFX.spawn` giảm đèn OmniLight của hiệu ứng (`LIGHT_SCALE` 0.3, qua `vfx_light_energy`/`base_energy` vì animation đặt lại `light_energy`) — trước đó nhiều hiệu ứng cùng lúc cộng dồn gây lóa trắng.
+- Thành Trì Aether bỏ quả cầu `shield` (che kín nhân vật); Khiên Chấn thu nhỏ `shield`; Loạn Tiễn giảm lóe; mưa cầu tối giảm scale + màu tối hơn.
+- Chữ chiến đấu hiện tên kỹ năng thật thay vì "Kỹ năng 1/2"; thanh máu quái ẩn tới khi được định vị (hết thanh lạc ở góc trái trên).
+
+## Codex UI bản đồ + trang bị 2026-11-28
+- Bản đồ dùng `prototype/map_area.gd` cho vùng X/Z chung, fallback raster theo layout thật, shader giấy da `prototype/shaders/world_map_parchment.gdshader`, fog mask lưu trong `map_exploration`, marker có icon và minimap dùng cùng dữ liệu.
+- `prototype/world_map.gd` có nút Đóng 88px+, ESC qua `_input`, chạm nền đóng, kéo/zoom/căn vị trí. `tools/render_world_map.gd` chỉ chạy bằng cửa sổ để chụp `assets/ui/map/village_map_base.png` và `dungeon_map_base.png`.
+- Ô trang bị trong `prototype/ui/character_menu.gd` đã chuyển sang khay một lớp, dải màu độ hiếm, cấp nâng, popup chi tiết và nút Tháo.
+- Test headless đã chạy exit 0: `prototype_smoke`, `world_map_test`, `character_profile_test`, `profile_runtime_test`, `quest_chain_test`, `dungeon_flow_test`. Không chạy test cần cửa sổ.
+
+### Review Claude — bản đồ + ô trang bị (2026-11-28)
+- Chạy `tools/render_world_map.gd` (cửa sổ) → thay ảnh fallback bằng ảnh chụp top-down thật (`assets/ui/map/village_map_base.png`, `dungeon_map_base.png`).
+- Làng (hub) luôn hiện đầy đủ, sương mù chỉ áp cho hầm/vùng hoang dã sau này (`map_area.gd restore`).
+- Khung nhìn bản đồ bị kẹp trong ảnh (hết dải trống khi căn giữa người chơi gần mép).
+- Địa danh vẽ đậm trên dải giấy, có chống đè nhãn. `world_map_test` cập nhật theo hành vi mới.
+- Tool review có cửa sổ: `tools/_review_uimap.gd`.
+- Binbun: xoá UID cũ trong 146 scene/material (hết cảnh báo `invalid UID`), sao lưu `.plans/backup-binbun-uid/scenes.tgz`.
+
+## Codex đợt 1 — T0 + C1 (2026-11-28)
+
+- T0 đã tách dữ liệu vùng/POI vào `data/world/regions.json`, API đọc dữ liệu ở `prototype/world/world_data.gd`, và builder trung gian ở `prototype/world/regions/r0_village_builder.gd` cùng `dungeon_lighthouse_builder.gd`. Builder vẫn dựng bằng code để giữ nguyên vị trí, ánh sáng và collision trước khi chuyển sang scene tay ở đợt thế giới sau.
+- Quest reach/talk/clear dungeon dùng `target` là POI id, vẫn đọc được objective/save cũ có `area_id` và `pos`. Player bounds, minimap và world map dùng WorldData.
+- C1 thêm `data/elements.json`, `Elements`, hành class, `weapon_element` override, hành skill/quái, dấu, 7 phản ứng, khiên boss/hộ vệ và hiển thị combat text/VFX/icon/thanh khiên.
+- Giữ nguyên các sửa Claude trong UI bản đồ, map base/fog/label, dungeon riêng, boss frame, VFX LIGHT_SCALE, ultimate binding và test boss phase.
+- Headless test Wave 1 đã đạt exit 0. Các dòng `get_system_ca_certificates` và RID leak là cảnh báo từ Godot headless trên macOS, không phải Parse Error hay SCRIPT ERROR.
+
+### Review Claude — Codex đợt 1 (T0 + C1) (2026-11-28)
+- Chạy lại 19 test headless: tất cả exit 0, không trộn tab/space. Logic `Elements` đúng plan (hệ số, dấu, phản ứng, khiên, choáng vỡ khiên).
+- Sửa hiển thị (`prototype/ui/enemy_element_overlay.gd`): huy hiệu hành là viên thuốc có TÊN hành (chữ cái cũ Q/O/T dễ nhầm Thủy/Thổ); thanh khiên dày hơn; khung boss có gợi ý "KHIÊN KIM · Hỏa phá nhanh" dưới thanh máu.
+- Combat text: đòn trúng khiên bằng hành không khắc → "Khiên chặn −N" (thay "Kháng Khiên N").
+- Lỗ hổng thiết kế: mỗi class một hành → người chơi không tự tạo phản ứng. Giao đợt 2 (hành phụ cho 1 kỹ năng/class + alias phản ứng không phụ thuộc thứ tự).
+- Tool review có cửa sổ: `tools/_review_elements.gd`.
+
+## Codex đợt 2 — C2 + hành phụ (2026-11-28)
+
+- Hành phụ đã nối đầy đủ qua runtime. Rogue `whirlwind` là Kim, Knight `shield_bash` là Thổ, Mage `frost_ring` là Thủy, Ranger `multi_shot` là Hỏa và Barbarian `heavy_chop` là Kim. UI chọn nhân vật và tab Kỹ năng hiện viên thuốc tên hành cùng gợi ý combo.
+- `data/elements.json` có alias đảo thứ tự cho cả bảy phản ứng. `tools/element_test.gd` kiểm tra hai thứ tự và đường đánh thật của năm class.
+- C2 tách dữ liệu vào `data/enemies/archetypes.json` và `data/enemies/skills.json`. `EnemyDB`/`EnemySkills` vẫn giữ API cũ và hỗ trợ 20 archetype.
+- Quái có shader recolor riêng theo tint + viền hành, scale đồng bộ collision/hitbox/thanh máu, vũ khí hoặc khiên trên xương tay, hào quang nhẹ tối đa một hệ hạt mỗi con. Vai trò gồm ranged kite, charger, support, summoner, exploder và tank.
+- Spawn làng có trại nghĩa địa và trại sơn tặc trộn vai trò. Hầm Hải Đăng dùng Xương Nỏ ở phòng đầu, Xương Nổ và Pháp Sư Triệu Hồi ở phòng hai. Giới hạn quái hoạt động là 12.
+- Thêm `tools/enemy_archetype_test.gd` và `tools/_review_bestiary.gd`. Tool review cần chạy bằng cửa sổ Godot với thư mục ảnh đối số.
+- Bộ test headless cuối trong `.plans/codex-result-wave2.md` đều exit 0. Cảnh báo chứng chỉ macOS và RID leak renderer dummy là cảnh báo môi trường đã có từ trước.
+
+### Sửa Claude — VFX đòn thường cận chiến (2026-11-28)
+- Lỗi: Lữ Khách quay về phía camera thì hiệu ứng chém (Binbun slash + Kenney arc) tụt sát đất thành cục trắng che chân, vì neo theo mũi vũ khí (mũi dao chĩa xuống khi vung).
+- Sửa `SkillVFX.basic_attack`: rogue/knight/barbarian neo ở ngang ngực, trước thân 0.75 m theo hướng nhân vật. Không đổi đạn của mage/ranger.
+- Tool chụp khung hình đòn thường: `FX=<x> FZ=<z> godot --path . --resolution 1280x720 --script res://tools/_review_basic.gd -- <dir> <class_id>`.
+
+### Sửa Claude — vệt chém theo lưỡi kiếm (2026-11-28, thay mục "VFX đòn thường cận chiến")
+- Người dùng: vệt chém luôn quét trái→phải, không theo hướng lưỡi. Nguyên nhân: Binbun "slash" + Kenney arc là hoạt ảnh dựng sẵn; vệt bám vũ khí cũ (`weapon_trail.gd`) không bao giờ hiện (mesh vẽ toạ độ thế giới nhưng node lại đặt ở vị trí người chơi → lệch gấp đôi) và lấy mũi theo trục -Z sai (lưỡi KayKit nằm trục +Y).
+- `KayKitCharacter.get_weapon_blade()` đo trục lưỡi từ AABB mesh vũ khí (trục dài nhất, đầu xa chuôi là mũi), trả [gốc lưỡi, mũi] toạ độ thế giới.
+- `weapon_trail.gd` viết lại: mỗi khung ghi (gốc, mũi) → dải quét giữa hai điểm, nội suy khi vung nhanh, mesh `top_level`. Gốc mờ, mũi sáng, mỗi lát sống 0.26 s.
+- `SkillVFX.basic_attack` cận chiến chỉ còn vệt bám lưỡi (bỏ slash/arc dựng sẵn). `get_weapon_tip_position` giữ nguyên cho đạn mage/ranger.
+
+### Review Claude — Codex đợt 2 (2026-11-28)
+- 19 test headless exit 0; không trộn tab/space. Vệt chém + `MELEE_TRAIL` của Claude còn nguyên.
+- `MELEE_TRAIL` (skill_vfx.gd): rogue ×3.0/0.32 s, knight ×2.0/0.3 s, barbarian ×2.2/0.3 s.
+- Sửa `enemy_recolor.gdshader`: nhuộm giữ độ sáng (`tint_strength` 0.8, `darken_keep` 0.3) — tint tối (#323640, #44364F…) trước làm quái người đen kịt như bóng.
+- Ghi chú: `tools/_review_bestiary.gd` xếp nhãn quá sát (chồng chữ) — chỉ là tool review.
+- Đã giải nén + import Quaternius Stylized Nature MegaKit vào `assets/quaternius/stylized_nature/` (CC0, ghi CREDITS). Lưu ý: zip giải nén ra thư mục chỉ đọc → phải `chmod -R u+w` và xoá `.godot/editor/filesystem_cache*` để Godot import lại.
+
+## Codex đợt 3 — T1 + R1 (2026-11-29)
+
+- R0 rộng 70 × 70 m. Cổng Bắc nối trực tiếp với Rừng Lam Vụ rộng 160 × 160 m. Đường mòn đi qua Hố Sao Băng, nghĩa địa mở rộng, cầu Gỗ Suối Lam, Trại Sơn Tặc, Đồi Vọng Lam và cổng Hầm Hải Đăng.
+- Nghĩa địa cũ vẫn phục vụ nhiệm vụ chương 1. Cổng hầm dùng lại ID `lighthouse_gate` tại R1, đấu trường hầm chuyển đến (600, 0, 600). Save cũ vẫn nạp được. Save mới ghi vị trí ngoài trời và sương khám phá R1.
+- Bake R1 theo thứ tự `tools/world/gen_r1_maps.gd`, `tools/world/scatter.gd`, `tools/world/bake_terrain.gd` với Godot headless. Bake tạo 25 chunk 32 m có mesh, collision và navmesh. Streamer nạp theo bán kính 2 và giải phóng ngoài bán kính 3 trên lưới chunk. Spawn R1 theo chunk, giới hạn toàn cảnh 12 quái.
+- Bản đồ lớn có ba tab. Minimap và chỉ đường đổi theo vùng. Làng luôn hiện đầy đủ. Ảnh R1 hiện lấy từ dữ liệu địa hình.
+- Dùng `tools/render_world_map.gd` để chụp bản đồ và `tools/_review_world.gd -- <thư_mục_ảnh>` để chụp sáu góc và đo FPS, draw calls, primitives, objects và bộ nhớ bằng cửa sổ Godot.
+- 17 test headless exit 0. Báo cáo vùng kiểm tra 39 POI, 12 mục tiêu nhiệm vụ và khoảng cách tối đa 35,61 m giữa hai mốc liên tiếp. Chỉ số renderer và ảnh review còn chờ Claude chạy bằng cửa sổ. Xem `.plans/codex-result-wave3.md`.
+
+### Review Claude — Codex đợt 3 (T1 + R1) (2026-11-29)
+- 17 test headless exit 0. Ảnh 6 góc: `tools/_review_world.gd` (cần cửa sổ).
+- **Lỗi kỹ năng "mất" ngoài rừng**: `SkillVFX._ground_at` trả y = 0 cố định → vòng phép/sóng/telegraph quái bị chôn dưới đồi R1. Sửa: dò tia từ y=60 xuống, bỏ qua CharacterBody/RigidBody; `_ground()` đặt quad theo mặt đất thật. Tool kiểm: `tools/_review_forest_skills.gd`.
+- **Sương quá dày** (exponential 0.023 phủ cả vật cạnh nhân vật): chuyển `FOG_MODE_DEPTH`, hằng `FOG_VILLAGE/FOG_FOREST/FOG_DUNGEON` = (độ đậm, bắt đầu m, kín m) trong `prototype_main.gd`.
+- **Tán cây che nhân vật**: `world/shared/vegetation.gdshader` đục dither các pixel nằm trong ống camera→ngực người chơi (bán kính 2.2 m); global shader uniform `occlusion_target` (khai báo `[shader_globals]` trong project.godot, cập nhật mỗi khung trong `prototype_main._process`).
+- Còn mở: draw call cổng bắc 199 / trại sơn tặc 183 (> ngân sách 150); `_review_world` góc 02/06 camera chui vào tán cây (lỗi tool); shader mặt đất `ground.gdshader` tô theo nhiễu chứ chưa đọc splat (R1 dùng shader khác có splat — kiểm tra lại).

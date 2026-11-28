@@ -1,0 +1,236 @@
+class_name KayKitCharacter
+extends Node3D
+
+const ANIMATION_SOURCES := {
+	"general": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_General.glb",
+	"move": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_MovementBasic.glb",
+	"advanced": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+	"melee": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_CombatMelee.glb",
+	"special": "res://assets/kaykit/animations/Rig_Medium/Rig_Medium_Special.glb",
+}
+static var _library_cache: Dictionary = {}
+
+var model: Node3D
+var animation_player: AnimationPlayer
+var current_animation: String = ""
+var right_weapon: Node3D
+var _blade_local: Array = []  # [gốc lưỡi, mũi] trong hệ toạ độ của right_weapon
+
+func configure(model_path: String, texture_path: String = "") -> bool:
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("KayKit model missing: %s" % model_path)
+		return false
+	model = packed.instantiate() as Node3D
+	if model == null:
+		return false
+	add_child(model)
+	animation_player = _find_animation_player(model)
+	if animation_player == null:
+		animation_player = AnimationPlayer.new()
+		model.add_child(animation_player)
+	for key in ANIMATION_SOURCES:
+		var library := _load_library(key)
+		if library != null and not animation_player.has_animation_library(key):
+			animation_player.add_animation_library(key, library)
+	var texture: Texture2D = load(texture_path) as Texture2D if not texture_path.is_empty() else null
+	apply_toon(model, texture, true)
+	return true
+
+func play(anim: String, blend: float = 0.15) -> void:
+	if animation_player == null:
+		return
+	var full_name := _resolve_animation(anim)
+	if full_name.is_empty():
+		return
+	current_animation = anim
+	animation_player.play(full_name, blend)
+
+func play_once(anim: String, then: Callable = Callable()) -> void:
+	if animation_player == null:
+		return
+	var full_name := _resolve_animation(anim)
+	if full_name.is_empty():
+		return
+	current_animation = anim
+	if then.is_valid():
+		animation_player.animation_finished.connect(func(_name: StringName): then.call(), CONNECT_ONE_SHOT)
+	animation_player.play(full_name, 0.1)
+
+## Gỡ toàn bộ vũ khí đang gắn trên tay (dùng khi đổi trang bị).
+func clear_weapons() -> void:
+	right_weapon = null
+	_blade_local = []
+	if model == null:
+		return
+	var skeleton := _find_skeleton(model)
+	if skeleton == null:
+		return
+	for child in skeleton.get_children():
+		if child is BoneAttachment3D:
+			child.queue_free()
+
+
+func attach_weapon(slot: String, path: String, weapon_scale: float = 0.9) -> Node3D:
+	if model == null:
+		return null
+	var skeleton := _find_skeleton(model)
+	if skeleton == null:
+		return null
+	var bone_name := "handslot.r" if slot.to_lower() == "r" else "handslot.l"
+	var attachment := BoneAttachment3D.new()
+	attachment.bone_name = bone_name
+	skeleton.add_child(attachment)
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return attachment
+	var weapon := packed.instantiate() as Node3D
+	if weapon != null:
+		attachment.add_child(weapon)
+		weapon.scale = Vector3.ONE * weapon_scale
+		apply_toon(weapon, null, true, 0.012)
+		if bone_name == "handslot.r":
+			right_weapon = weapon
+			_blade_local = []
+	return weapon
+
+func get_weapon_tip_position() -> Vector3:
+	if right_weapon == null or not is_instance_valid(right_weapon):
+		return global_position + Vector3.UP * 1.15
+	var origin := right_weapon.global_position
+	var direction := -right_weapon.global_transform.basis.z.normalized()
+	return origin + direction * 0.95
+
+## Gốc lưỡi và mũi vũ khí tay phải (toạ độ thế giới). Trục lưỡi đo từ khung bao mesh
+## (trục dài nhất, đầu xa chuôi nhất là mũi) nên đúng với mọi model, không đoán trục -Z.
+func get_weapon_blade() -> Array[Vector3]:
+	if right_weapon == null or not is_instance_valid(right_weapon):
+		var chest := global_position + Vector3.UP * 1.0
+		return [chest, chest + Vector3.UP * 0.25]
+	if _blade_local.is_empty():
+		_blade_local = _measure_blade(right_weapon)
+	var xf := right_weapon.global_transform
+	return [xf * (_blade_local[0] as Vector3), xf * (_blade_local[1] as Vector3)]
+
+func _measure_blade(weapon: Node3D) -> Array:
+	var inverse := weapon.global_transform.affine_inverse()
+	var box := AABB()
+	var found := false
+	var meshes: Array[Node] = weapon.find_children("*", "MeshInstance3D", true, false)
+	if weapon is MeshInstance3D:
+		meshes.append(weapon)
+	for node in meshes:
+		var mesh_instance := node as MeshInstance3D
+		var local_box: AABB = (inverse * mesh_instance.global_transform) * mesh_instance.get_aabb()
+		box = box.merge(local_box) if found else local_box
+		found = true
+	if not found:
+		return [Vector3.ZERO, Vector3(0.0, 0.9, 0.0)]
+	var axis := box.get_longest_axis_index()
+	var low: float = box.position[axis]
+	var high: float = box.end[axis]
+	var tip_value := high if absf(high) >= absf(low) else low
+	var grip_value := low if is_equal_approx(tip_value, high) else high
+	var tip := box.get_center()
+	tip[axis] = tip_value
+	var base := box.get_center()
+	base[axis] = lerpf(grip_value, tip_value, 0.3)
+	return [base, tip]
+
+const TOON_SHADER: Shader = preload("res://prototype/shaders/toon.gdshader")
+const OUTLINE_SHADER: Shader = preload("res://prototype/shaders/outline.gdshader")
+
+
+## Gán vật liệu toon cho mọi MeshInstance3D trong node (dùng cho nhân vật, cây, nhà...).
+## outline = true: thêm viền đen (next_pass) — chỉ dùng cho nhân vật/quái.
+static func apply_toon(node: Node, texture: Texture2D = null, outline: bool = false, outline_width: float = 0.018) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			var mesh_instance := child as MeshInstance3D
+			var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
+			var shader_material := ShaderMaterial.new()
+			shader_material.shader = TOON_SHADER
+			var albedo := texture
+			if albedo == null and source_material != null:
+				albedo = source_material.albedo_texture
+			shader_material.set_shader_parameter("use_texture", albedo != null)
+			shader_material.set_shader_parameter("hit_flash", 0.0)
+			if albedo != null:
+				shader_material.set_shader_parameter("albedo_texture", albedo)
+			elif source_material != null:
+				shader_material.set_shader_parameter("base_color", source_material.albedo_color)
+			if outline:
+				var outline_material := ShaderMaterial.new()
+				outline_material.shader = OUTLINE_SHADER
+				outline_material.set_shader_parameter("outline_width", outline_width)
+				shader_material.next_pass = outline_material
+			mesh_instance.material_override = shader_material
+		if child.get_child_count() > 0:
+			apply_toon(child, texture, outline, outline_width)
+
+
+## Bật gió cho cây/cỏ (giá trị nhỏ: 0.01–0.15 tuỳ độ cao model).
+static func set_wind(node: Node, value: float) -> void:
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		var material := (m as MeshInstance3D).material_override as ShaderMaterial
+		if material != null:
+			material.set_shader_parameter("wind", value)
+
+
+## Làm mờ bằng dither (1 = hiện rõ). Dùng cho vật thể che camera.
+static func set_fade(node: Node, value: float) -> void:
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		var material := (m as MeshInstance3D).material_override as ShaderMaterial
+		if material != null:
+			material.set_shader_parameter("fade", value)
+			if material.next_pass is ShaderMaterial:
+				(material.next_pass as ShaderMaterial).set_shader_parameter("fade", value)
+
+
+func set_hit_flash(value: float) -> void:
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var material := mesh.material_override as ShaderMaterial
+		if material != null:
+			material.set_shader_parameter("hit_flash", value)
+
+func _load_library(key: String) -> AnimationLibrary:
+	if _library_cache.has(key):
+		return _library_cache[key]
+	var packed := load(ANIMATION_SOURCES[key]) as PackedScene
+	if packed == null:
+		return null
+	var instance := packed.instantiate()
+	var player := _find_animation_player(instance)
+	var library: AnimationLibrary = player.get_animation_library(&"") if player != null else null
+	if library != null:
+		_library_cache[key] = library
+	instance.free()
+	return library
+
+func _resolve_animation(anim: String) -> String:
+	if anim.contains("/"):
+		return anim
+	for key in ANIMATION_SOURCES:
+		var library := _load_library(key)
+		if library != null and library.has_animation(anim):
+			return "%s/%s" % [key, anim]
+	return ""
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null

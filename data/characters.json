@@ -1,0 +1,9 @@
+{
+	"lyra": { "name": "Lyra", "title": "Pháp sư Tinh Quang", "color": "#6FE3FF", "rarity": "SSR",
+		"lines": ["Sao trời hôm nay sáng lạ thường... cậu có thấy không?", "Đừng lo, có ta ở đây rồi.", "Ma pháp không phải phép màu — nó là lời hứa."] },
+	"kael": { "name": "Kael", "title": "Kỵ sĩ Tro Tàn", "color": "#FF8A5B", "rarity": "SR",
+		"lines": ["Thanh kiếm này từng thề bảo vệ hải đăng.", "Chậm chân là bị bỏ lại đấy."] },
+	"nyx": { "name": "Nyx", "title": "Kẻ Gác Vực Thẳm", "color": "#B07CFF", "rarity": "SSR",
+		"lines": ["Ngươi rơi từ sao xuống... hay bị ai đó ném xuống?", "Bóng tối cũng có ký ức của nó."] },
+	"elder": { "name": "Trưởng lão Oren", "title": "Người giữ đèn", "color": "#F3D58A", "rarity": "R", "lines": [] }
+}

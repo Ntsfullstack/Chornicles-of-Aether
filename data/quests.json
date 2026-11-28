@@ -1,0 +1,352 @@
+{
+  "quests": [
+    {
+      "id": "ch1_intro",
+      "chapter": 1,
+      "title": "Tiếng gọi bên cổng làng",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Eira",
+          "count": 1,
+          "target": "npc_eira"
+        }
+      ],
+      "rewards": {
+        "exp": 20,
+        "gold": 0,
+        "items": []
+      },
+      "next": [
+        "ch1_graveyard"
+      ],
+      "dialogue_start": [
+        "Bạn đã rơi xuống rừng Lam Vụ cùng một mảnh Aether. Từ đêm đó, bộ xương bắt đầu trồi lên ở nghĩa địa phía đông bắc. Hãy tới đó tìm nguồn tín hiệu."
+      ],
+      "dialogue_complete": [
+        "Hãy đi về phía nghĩa địa Lam Vụ."
+      ]
+    },
+    {
+      "id": "ch1_graveyard",
+      "chapter": 1,
+      "title": "Dấu vết trong nghĩa địa",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [
+        "ch1_intro"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 8,
+          "target": "graveyard"
+        },
+        {
+          "type": "kill",
+          "tag": "graveyard",
+          "count": 3,
+          "target": "graveyard"
+        },
+        {
+          "type": "collect",
+          "item_id": "aether_trace",
+          "count": 1,
+          "target": "graveyard_trace"
+        }
+      ],
+      "rewards": {
+        "exp": 80,
+        "gold": 40,
+        "items": [
+          "ore_iron"
+        ]
+      },
+      "next": [
+        "ch1_return"
+      ],
+      "dialogue_start": [
+        "Tín hiệu Aether đang kéo những bộ xương dậy."
+      ],
+      "dialogue_complete": [
+        "Mang manh mối trở về cho Eira."
+      ]
+    },
+    {
+      "id": "ch1_return",
+      "chapter": 1,
+      "title": "Lời xác nhận của Eira",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [
+        "ch1_graveyard"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Eira",
+          "count": 1,
+          "target": "npc_eira"
+        }
+      ],
+      "rewards": {
+        "exp": 100,
+        "gold": 120,
+        "items": [
+          "sword_mistblue"
+        ]
+      },
+      "next": [
+        "ch1_gate"
+      ],
+      "dialogue_start": [
+        "Vết nứt trên mảnh Aether trùng với dấu khắc ở cổng Hầm Hải Đăng. Hãy cầm Kiếm Lam Vụ và ghé lò rèn của Hagan nếu cần chuẩn bị trước khi vào hầm."
+      ],
+      "dialogue_complete": [
+        "Cổng Hầm Hải Đăng đã mở. Hãy qua Cổng Bắc rồi theo đường mòn xuyên Rừng Lam Vụ."
+      ]
+    },
+    {
+      "id": "ch1_gate",
+      "chapter": 1,
+      "title": "Mở cổng Hầm Hải Đăng",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [
+        "ch1_return"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 4,
+          "target": "lighthouse_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 30,
+        "gold": 0,
+        "items": []
+      },
+      "next": [
+        "ch1_room_1"
+      ],
+      "dialogue_start": [],
+      "dialogue_complete": [
+        "Bước vào bóng tối dưới Hải Đăng."
+      ]
+    },
+    {
+      "id": "ch1_room_1",
+      "chapter": 1,
+      "title": "Phòng canh thứ nhất",
+      "type": "main",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch1_gate"
+      ],
+      "objectives": [
+        {
+          "type": "clear_dungeon",
+          "id": "room_1",
+          "count": 1,
+          "target": "room_1"
+        }
+      ],
+      "rewards": {
+        "exp": 70,
+        "gold": 30,
+        "items": []
+      },
+      "next": [
+        "ch1_room_2"
+      ],
+      "dialogue_start": [],
+      "dialogue_complete": []
+    },
+    {
+      "id": "ch1_room_2",
+      "chapter": 1,
+      "title": "Phòng canh thứ hai",
+      "type": "main",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch1_room_1"
+      ],
+      "objectives": [
+        {
+          "type": "clear_dungeon",
+          "id": "room_2",
+          "count": 1,
+          "target": "room_2"
+        }
+      ],
+      "rewards": {
+        "exp": 100,
+        "gold": 50,
+        "items": []
+      },
+      "next": [
+        "ch1_boss"
+      ],
+      "dialogue_start": [],
+      "dialogue_complete": []
+    },
+    {
+      "id": "ch1_boss",
+      "chapter": 1,
+      "title": "Vệ Binh Aether",
+      "type": "main",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch1_room_2"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "id": "aether_guardian",
+          "count": 1,
+          "target": "aether_guardian"
+        }
+      ],
+      "rewards": {
+        "exp": 180,
+        "gold": 240,
+        "items": [
+          "lantern_star"
+        ]
+      },
+      "next": [
+        "ch1_after_boss"
+      ],
+      "dialogue_start": [
+        "Vệ Binh Aether thức tỉnh."
+      ],
+      "dialogue_complete": [
+        "Mảnh Aether vỡ ra, để lộ một ngọn lửa đen."
+      ]
+    },
+    {
+      "id": "ch1_after_boss",
+      "chapter": 1,
+      "title": "Ngọn lửa đã tắt",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [
+        "ch1_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Eira",
+          "count": 1,
+          "target": "npc_eira"
+        }
+      ],
+      "rewards": {
+        "exp": 100,
+        "gold": 0,
+        "items": []
+      },
+      "next": [
+        "ch2_opening"
+      ],
+      "dialogue_start": [
+        "Vệ binh đã ngã, nhưng ngọn lửa trên tháp cũng vừa tắt. Hãy tìm đường lên mỏm đá và xem có ai còn ở đó."
+      ],
+      "dialogue_complete": [
+        "Một chương mới bắt đầu."
+      ]
+    },
+    {
+      "id": "ch2_opening",
+      "chapter": 2,
+      "title": "Hải Đăng Tắt Lửa",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [
+        "ch1_after_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Eira",
+          "count": 1,
+          "target": "npc_eira"
+        },
+        {
+          "type": "reach",
+          "radius": 8,
+          "target": "lighthouse_cliff"
+        }
+      ],
+      "rewards": {
+        "exp": 40,
+        "gold": 0,
+        "items": []
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bóng tối đã lan lên ngọn Hải Đăng."
+      ],
+      "dialogue_complete": []
+    },
+    {
+      "id": "side_forge_ore",
+      "chapter": 1,
+      "title": "Quặng cho lò rèn",
+      "type": "side",
+      "giver_npc": "Hagan",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "type": "collect",
+          "item_id": "ore_iron",
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "exp": 60,
+        "gold": 20,
+        "items": [],
+        "forge_plus": 1
+      },
+      "next": [],
+      "dialogue_start": [
+        "Hagan cần quặng để rèn miễn phí cho bạn."
+      ],
+      "dialogue_complete": [
+        "Hagan nhận ba quặng sắt và cường hóa vũ khí đang trang bị thêm một cấp."
+      ]
+    },
+    {
+      "id": "side_merchant_route",
+      "chapter": 1,
+      "title": "Dọn đường cho thương nhân",
+      "type": "side",
+      "giver_npc": "Bram",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "skeleton",
+          "count": 2
+        }
+      ],
+      "rewards": {
+        "exp": 50,
+        "gold": 80,
+        "items": [
+          "stone_heal"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bram cần con đường quanh làng an toàn."
+      ],
+      "dialogue_complete": []
+    }
+  ]
+}

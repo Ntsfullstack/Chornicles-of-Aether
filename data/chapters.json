@@ -1,0 +1,10 @@
+[
+	{ "id": "ch01", "number": 1, "title": "Kẻ Rơi Từ Sao", "file": "res://data/story/ch01.json", "bg": "night_sky",
+		"summary": "Bạn tỉnh dậy giữa rừng Lam Vụ, không còn ký ức. Một pháp sư trẻ tìm thấy bạn bên vệt sao băng còn cháy.",
+		"next": "ch02", "reward": { "crystal": 100, "exp": 120 } },
+	{ "id": "ch02", "number": 2, "title": "Hải Đăng Tắt Lửa", "file": "res://data/story/ch02.json", "bg": "ruins",
+		"summary": "Ngọn hải đăng treo giữa trời — thứ giữ cho các đảo bay không rơi — đang lụi dần. Và nó phản ứng với bạn.",
+		"next": "ch03", "reward": { "crystal": 100, "exp": 150 } },
+	{ "id": "ch03", "number": 3, "title": "Vực Thẳm Không Đáy", "file": "", "bg": "abyss",
+		"summary": "Sắp ra mắt.", "next": "", "reward": {} }
+]

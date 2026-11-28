@@ -1,0 +1,13 @@
+# Godot cache / import (tự sinh lại)
+.godot/
+*.translation
+# Môi trường Python cục bộ và output tạm
+.venv-imagegen/
+output/
+# macOS
+.DS_Store
+# Log và bản sao lưu tạm khi review
+*.log
+.plans/backup*/
+.plans/backup-*
+.plans/ornament-attempt-*/
