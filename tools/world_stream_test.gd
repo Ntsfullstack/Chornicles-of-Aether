@@ -98,8 +98,12 @@ func _verify_spawns() -> bool:
         var zone: Dictionary = _game.spawn_zones[index]
         if zone.region != FOREST:
             continue
-        var active := _streamer.is_spawn_zone_active(_world.poi_position(str(zone.id)))
-        if _game._spawn_alive.has(index) != active:
+        var alive: bool = _game._spawn_alive.has(index)
+        var at: Vector3 = _game._spawn_at(zone)
+        var active: bool = _game._overworld_spawn_eligible(zone, at, alive)
+        if alive and not active:
+            return false
+        if not alive and active and not zone.get("local_spawn", false):
             return false
     return true
 

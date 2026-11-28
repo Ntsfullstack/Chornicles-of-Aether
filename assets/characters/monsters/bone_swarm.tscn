@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Axe.gltf" id="4"]
+
+[node name="bone_swarm" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Skeleton_Minion_Cloak", "Skeleton_Minion_Jaw")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Skeleton_Mage_Hat"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.57, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(1.1, 1.1, 1.1), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(0.82, 1, 0.82), Vector3(-22, 0, 0), Vector3(0, 0, 0)]}

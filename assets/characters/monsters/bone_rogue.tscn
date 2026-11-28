@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/dagger.gltf" id="4"]
+
+[node name="bone_rogue" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Skeleton_Rogue_Cape")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["RogueHooded_Mask"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("4"), "bone": "handslot.l", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(0.85, 0.85, 0.85), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(0.95, 1, 0.95), Vector3(-17, 0, 0), Vector3(0, 0, 0)], "upperarm.l": [Vector3(1, 1.17, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)], "upperarm.r": [Vector3(1, 1.17, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.6863, 0.6039, 0.7373, 1)

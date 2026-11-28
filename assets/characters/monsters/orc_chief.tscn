@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/fantasy_races/Orc_Male.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/axe_1handed.gltf" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_round_barbarian.gltf" id="4"]
+
+[node name="orc_chief" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "hand_r", "scale": 0.78, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 75, 90), "orbit": false}, {"source": ExtResource("4"), "bone": "hand_l", "scale": 0.78, "position": Vector3(0, 0, 0), "rotation": Vector3(0, -70, 90), "orbit": false}])
+proportions = {"Head": [Vector3(1.48, 1.4, 1.45), Vector3(0, 0, 0), Vector3(0, 0, 0)], "spine_03": [Vector3(1.19, 1, 1.17), Vector3(-8, 0, 0), Vector3(0, 0, 0)], "upperarm_l": [Vector3(1.13, 1, 1.13), Vector3(0, 0, 0), Vector3(0, 0, 0)], "upperarm_r": [Vector3(1.13, 1, 1.13), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+rig = "retarget"
+model_scale = 1.13
+tint = Color(0.8314, 0.8863, 0.7098, 1)

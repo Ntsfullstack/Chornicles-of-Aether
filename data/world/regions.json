@@ -404,6 +404,144 @@
             -111
           ],
           "name": "Đầu cầu bắc"
+        },
+        {
+          "id": "wolf_pack_1",
+          "type": "spawn_zone",
+          "pos": [
+            -15,
+            1.85,
+            -101
+          ],
+          "name": "Bầy Sói Lam Vụ",
+          "enemy_table": [
+            "forest_wolf"
+          ],
+          "radius": 4.0,
+          "level": 2,
+          "max_alive": 3,
+          "camp": "forest_wildlife",
+          "local_spawn": true
+        },
+        {
+          "id": "wolf_pack_2",
+          "type": "spawn_zone",
+          "pos": [
+            32,
+            1.85,
+            -135
+          ],
+          "name": "Bầy Sói bên suối",
+          "enemy_table": [
+            "forest_wolf"
+          ],
+          "radius": 4.0,
+          "level": 2,
+          "max_alive": 3,
+          "camp": "forest_wildlife",
+          "local_spawn": true
+        },
+        {
+          "id": "mist_fox_1",
+          "type": "spawn_zone",
+          "pos": [
+            -18,
+            1.85,
+            -145
+          ],
+          "name": "Cáo Sương",
+          "enemy_table": [
+            "mist_fox"
+          ],
+          "radius": 3.0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "forest_wildlife",
+          "local_spawn": true
+        },
+        {
+          "id": "wild_bull_1",
+          "type": "spawn_zone",
+          "pos": [
+            -17,
+            1.85,
+            -65
+          ],
+          "name": "Bò Rừng Đá",
+          "enemy_table": [
+            "wild_bull"
+          ],
+          "radius": 4.0,
+          "level": 3,
+          "max_alive": 1,
+          "camp": "forest_elite",
+          "local_spawn": true
+        },
+        {
+          "id": "orc_chief_1",
+          "type": "spawn_zone",
+          "pos": [
+            14,
+            1.85,
+            -163
+          ],
+          "name": "Đầu Lĩnh Orc",
+          "enemy_table": [
+            "orc_chief"
+          ],
+          "radius": 3.0,
+          "level": 3,
+          "max_alive": 1,
+          "camp": "forest_elite",
+          "local_spawn": true
+        },
+        {
+          "id": "mist_wraith_1",
+          "type": "spawn_zone",
+          "pos": [
+            28,
+            1.85,
+            -97
+          ],
+          "name": "Bóng Ma Sương",
+          "enemy_table": [
+            "mist_wraith"
+          ],
+          "radius": 0,
+          "level": 2,
+          "max_alive": 1,
+          "camp": "forest_elite",
+          "local_spawn": true
+        },
+        {
+          "id": "forest_stag_1",
+          "type": "wildlife",
+          "pos": [
+            -20,
+            2,
+            -53
+          ],
+          "name": "Nai Rừng"
+        },
+        {
+          "id": "forest_stag_2",
+          "type": "wildlife",
+          "pos": [
+            11,
+            2,
+            -113
+          ],
+          "name": "Nai Rừng"
+        },
+        {
+          "id": "forest_stag_3",
+          "type": "wildlife",
+          "pos": [
+            -20,
+            2,
+            -174
+          ],
+          "name": "Nai Rừng"
         }
       ]
     },

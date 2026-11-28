@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/sword_2handed.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_spikes.gltf" id="5"]
+
+[node name="fallen_knight" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Skeleton_Warrior_Helmet", "Skeleton_Warrior_Cloak")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_Helmet", "Knight_HelmetVisor", "Knight_Cape"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("5"), "bone": "handslot.l", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(0.96, 0.96, 0.96), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.12, 1, 1.12), Vector3(-7, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.7725, 0.7373, 0.7882, 1)
+glow = Color(0.9608, 0.7804, 0.4667, 1)
+torn = PackedStringArray("Knight_Cape")

@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/animals/Wolf.gltf" id="2"]
+
+[node name="forest_wolf" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+rig = "animal"
+model_scale = 0.35
+tint = Color(0.7216, 0.8471, 0.9725, 1)

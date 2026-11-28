@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/bestiary/Imp.glb" id="2"]
+
+[node name="imp_ember" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Imp_Mace")
+proportions = {"Head": [Vector3(1.2, 1.2, 1.2), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+rig = "retarget"
+model_scale = 0.96
+tint = Color(1.0000, 0.8784, 0.7725, 1)

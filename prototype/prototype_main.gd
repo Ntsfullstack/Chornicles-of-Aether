@@ -4,6 +4,8 @@ const EnemyElementOverlay = preload("res://prototype/ui/enemy_element_overlay.gd
 const VillageBuilder = preload("res://prototype/world/regions/r0_village_builder.gd")
 const DungeonBuilder = preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
 const R1Builder = preload("res://prototype/world/regions/r1_forest_builder.gd")
+const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
+const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
 const FOREST := "r1_forest"
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
@@ -52,6 +54,10 @@ var character_menu: CharacterMenu
 var spawn_zones: Array[Dictionary] = []
 var _spawn_alive: Dictionary[int, PrototypeEnemy] = {}
 var _spawn_cooldowns: Dictionary[int, bool] = {}
+var _spawn_refresh := 0.0
+var _wildlife_points: Array[Dictionary] = []
+var _wildlife: Dictionary[String, Node3D] = {}
+var _forest_heights: Image
 var quest_panel: PanelContainer
 var quest_expanded := true
 var world_map: PrototypeWorldMap
@@ -163,6 +169,11 @@ func _process(_delta: float) -> void:
         if hud_debug_frames == 2:
             debug_hud_rects()
     world_streamer.update_position(player.global_position)
+    _spawn_refresh -= _delta
+    if _spawn_refresh <= 0.0:
+        _spawn_refresh = 0.35
+        if not in_dungeon:
+            _sync_overworld_spawns()
     var map_area := _current_map_area()
     if not in_dungeon:
         _update_forest_mood(_delta, map_area == r1_map)
@@ -218,7 +229,7 @@ func _process(_delta: float) -> void:
         if is_instance_valid(bar) and bar.has_meta("fixed_hud"):
             continue
         if is_instance_valid(bar):
-            var screen_pos := camera_rig.unproject_position(enemy.global_position + Vector3.UP * 1.9 * enemy.body_scale)
+            var screen_pos := camera_rig.unproject_position(enemy.global_position + Vector3.UP * enemy.visual_height)
             bar.position = screen_pos - bar.size * 0.5
             bar.visible = (enemy.health < enemy.maximum_health or not enemy.element_shield.is_empty()) and screen_pos.x > -60.0 and screen_pos.x < 2000.0 and screen_pos.y > -40.0 and screen_pos.y < 1120.0
 
@@ -368,34 +379,89 @@ func _load_forest_floor() -> void:
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    spawn_zones.append_array(world_data.pois_of_type(FOREST, "spawn_zone"))
+    for zone: Dictionary in world_data.pois_of_type(FOREST, "spawn_zone"):
+        for slot in int(zone.get("max_alive", 1)):
+            var member := zone.duplicate()
+            member["member"] = slot
+            spawn_zones.append(member)
+    _wildlife_points = world_data.pois_of_type(FOREST, "wildlife")
+    _forest_heights = (load(R1Layout.DIR + "heightmap.png") as Texture2D).get_image()
     _sync_overworld_spawns()
 
 func _on_forest_chunk_changed(_coord: Vector2i) -> void:
     _sync_overworld_spawns()
 
+func _spawn_at(zone: Dictionary) -> Vector3:
+    var at := world_data.poi_position(str(zone.id))
+    if zone.region != FOREST:
+        return at
+    if int(zone.get("max_alive", 1)) > 1:
+        var angle := float(zone["member"]) * TAU / int(zone["max_alive"])
+        at += Vector3(cos(angle), 0.0, sin(angle)) * float(zone["radius"]) * 0.55
+    var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
+    at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
+    return at
+
+func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: bool) -> bool:
+    if in_dungeon:
+        return false
+    if zone.region != FOREST:
+        return true
+    if not world_streamer.is_spawn_zone_active(at):
+        return false
+    if not zone.get("local_spawn", false):
+        return true
+    var distance := Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
+    return distance <= (34.0 if already_spawned else 28.0)
+
 func _sync_overworld_spawns() -> void:
+    var waiting: Array[int] = []
     for index in spawn_zones.size():
         var zone := spawn_zones[index]
-        var at := world_data.poi_position(str(zone.id))
-        var zone_region: String = str(zone.get("region", ""))
-        var eligible: bool = not in_dungeon and (zone_region != FOREST or world_streamer.is_spawn_zone_active(at))
-        if not eligible and _spawn_alive.has(index):
+        var at := _spawn_at(zone)
+        var existing := _spawn_alive.has(index)
+        var eligible := _overworld_spawn_eligible(zone, at, existing)
+        if not eligible and existing:
             _remove_enemy(_spawn_alive[index])
             _spawn_alive.erase(index)
-        elif eligible and not _spawn_alive.has(index) and not _spawn_cooldowns.has(index):
-            var enemy := _create_enemy(str(zone.enemy_table[0]), at,
-                int(zone.level), "Overworld_%d" % (index + 1), "overworld")
-            if enemy != null:
-                enemy.spawn_index = index
-                enemy.slot_angle = TAU * float(index % 3) / 3.0
-                _spawn_alive[index] = enemy
-                if zone_region == FOREST:
-                    enemy.use_terrain_navigation()
+        elif eligible and not existing and not _spawn_cooldowns.has(index):
+            waiting.append(index)
     for enemy in enemies.duplicate():
-        if enemy.has_meta("forest_minion") and (in_dungeon or not world_streamer.is_spawn_zone_active(
-                world_data.poi_position(str(spawn_zones[enemy.spawn_index].id)))):
+        if enemy.has_meta("forest_minion") and not _overworld_spawn_eligible(
+                spawn_zones[enemy.spawn_index], _spawn_at(spawn_zones[enemy.spawn_index]), true):
             _remove_enemy(enemy)
+    for index in waiting:
+        if enemies.size() >= PrototypeEnemy.MAX_ACTIVE:
+            break
+        var zone := spawn_zones[index]
+        var table: Array = zone["enemy_table"]
+        var enemy := _create_enemy(str(table[int(zone.get("member", 0)) % table.size()]),
+            _spawn_at(zone), int(zone.level), "Overworld_%d" % (index + 1), "overworld")
+        enemy.spawn_index = index
+        enemy.slot_angle = TAU * float(index % 3) / 3.0
+        enemy.set_meta("pack", zone.id)
+        _spawn_alive[index] = enemy
+        if zone.region == FOREST:
+            enemy.use_terrain_navigation()
+    _sync_forest_wildlife()
+
+func _sync_forest_wildlife() -> void:
+    for point: Dictionary in _wildlife_points:
+        var id := str(point.id)
+        var at := _spawn_at(point)
+        var active := not in_dungeon and world_streamer.is_spawn_zone_active(at) and player.global_position.distance_to(at) < 35.0
+        if active and not _wildlife.has(id):
+            var animal := ForestWildlife.new()
+            animal.name = id
+            animal.position = at
+            animal.observer = player
+            add_child(animal)
+            _wildlife[id] = animal
+        elif not active and _wildlife.has(id):
+            var animal := _wildlife[id]
+            animal.set_physics_process(false)
+            animal.queue_free()
+            _wildlife.erase(id)
 
 func _remove_enemy(enemy: PrototypeEnemy) -> void:
     if not is_instance_valid(enemy):

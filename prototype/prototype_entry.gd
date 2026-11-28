@@ -21,6 +21,8 @@ func _ready() -> void:
     # Theme không truyền qua CanvasLayer -> gắn cho từng Control con.
     layer.child_entered_tree.connect(_apply_theme)
     add_child(layer)
+    # Biên dịch sẵn shader trong lúc splash/menu để vào game không khựng.
+    add_child(ShaderWarmup.new())
     _show_splash()
 
 func _show_splash() -> void:

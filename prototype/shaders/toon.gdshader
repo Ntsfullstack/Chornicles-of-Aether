@@ -12,13 +12,18 @@ uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 // 1 = hiện đầy đủ, nhỏ hơn = mờ dần bằng dither (cây che camera).
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform bool occlusion_enabled = false;
+uniform bool character_vertex_color = false;
+uniform vec4 character_tint : source_color = vec4(1.0);
+uniform bool character_mist = false;
 global uniform vec3 occlusion_target;
 varying vec3 world_position;
+varying float character_height;
 
 // Gió: >0 làm cây/cỏ đung đưa. Biên độ tăng theo độ cao đỉnh (gốc đứng yên).
 uniform float wind = 0.0;
 
 void vertex() {
+	character_height = VERTEX.y;
 	if (wind > 0.0) {
 		vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float h = max(VERTEX.y, 0.0);
@@ -57,11 +62,25 @@ void fragment() {
 		}
 	}
 	vec3 albedo = use_texture ? texture(albedo_texture, UV).rgb : base_color.rgb;
+	float glow = 0.0;
+	if (character_vertex_color) {
+		if (COLOR.a < 0.35 && COLOR.a > 0.1) {
+			float cut = 0.18 + 0.22 * abs(sin(UV.x * 97.0));
+			if (character_height < cut) discard;
+		}
+		bool atlas_pixel = COLOR.a > 0.9 || COLOR.a < 0.35;
+		albedo = (use_texture && atlas_pixel ? albedo * COLOR.rgb : COLOR.rgb) * character_tint.rgb;
+		glow = step(0.4, COLOR.a) * (1.0 - step(0.6, COLOR.a));
+	}
+	if (character_mist && COLOR.a > 0.6) {
+		float density = smoothstep(0.03, 1.5, character_height) * 0.82;
+		if (bayer4(FRAGCOORD.xy) > density) discard;
+	}
 	ALBEDO = mix(albedo, vec3(1.0), hit_flash * 0.82);
 	ROUGHNESS = 0.86;
 	// Rim light nhẹ ở viền vật thể, giúp nhân vật tách khỏi nền.
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * rim_strength;
-	EMISSION = rim_color.rgb * rim * 0.35;
+	EMISSION = rim_color.rgb * rim * 0.35 + COLOR.rgb * glow * 1.2;
 }
 
 void light() {

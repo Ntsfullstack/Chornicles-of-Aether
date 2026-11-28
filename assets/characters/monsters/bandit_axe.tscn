@@ -1,0 +1,17 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Ranger.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/axe_2handed.gltf" id="5"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/hexagon/decoration/props/sack.gltf" id="6"]
+
+[node name="bandit_axe" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Barbarian_BearHat")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["RogueHooded_Mask"]}, {"source": ExtResource("4"), "pieces": ["Ranger_Cape"]}])
+props = Array[Dictionary]([{"source": ExtResource("5"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("6"), "bone": "hips", "scale": 0.26, "position": Vector3(0.3, -0.08, -0.23), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(0.8, 0.8, 0.8), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.26, 1, 1.26), Vector3(-9, 0, 0), Vector3(0, 0, 0)], "upperarm.l": [Vector3(1, 1.12, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)], "upperarm.r": [Vector3(1, 1.12, 1), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.8118, 0.6745, 0.5922, 1)

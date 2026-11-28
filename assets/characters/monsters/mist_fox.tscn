@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/animals/Fox.gltf" id="2"]
+
+[node name="mist_fox" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+rig = "animal"
+model_scale = 0.29
+tint = Color(0.7647, 0.8706, 0.9490, 1)

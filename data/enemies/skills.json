@@ -253,6 +253,57 @@
       "damage_mult": 1.15,
       "radius": 1.5,
       "vfx": "evil_area"
+    },
+    "wolf_howl": {
+      "id": "wolf_howl",
+      "telegraph": "circle",
+      "cooldown": 24,
+      "windup": 0.64,
+      "range": 5.0,
+      "damage_mult": 0,
+      "radius": 2.2
+    },
+    "wolf_pounce": {
+      "id": "wolf_pounce",
+      "telegraph": "line",
+      "cooldown": 4.1,
+      "windup": 0.45,
+      "range": 3.55,
+      "damage_mult": 1.18,
+      "radius": 0.68,
+      "vfx": "swarm_bite"
+    },
+    "fox_snap": {
+      "id": "fox_snap",
+      "telegraph": "line",
+      "cooldown": 3.0,
+      "windup": 0.38,
+      "range": 2.55,
+      "damage_mult": 1.3,
+      "radius": 0.72,
+      "vfx": "shadow_lunge"
+    },
+    "imp_fireball": {
+      "id": "imp_fireball",
+      "telegraph": "target",
+      "cooldown": 4.7,
+      "windup": 0.95,
+      "range": 8,
+      "damage_mult": 1.46,
+      "radius": 1.28,
+      "projectile": "fireball"
+    },
+    "puglin_bites": {
+      "id": "puglin_bites",
+      "telegraph": "fan",
+      "cooldown": 3.9,
+      "windup": 0.46,
+      "range": 2.1,
+      "damage_mult": 0.55,
+      "radius": 2.1,
+      "vfx": "swarm_bite",
+      "strikes": 3,
+      "strike_interval": 0.22
     }
   },
   "profiles": {

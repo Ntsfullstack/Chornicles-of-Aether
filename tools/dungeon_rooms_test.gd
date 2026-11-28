@@ -71,7 +71,7 @@ func _run() -> void:
     if not await _walk_to(Vector3(600, 0.9, 577), 230)             or not await _walk_to(Vector3(600, 0.9, 570), 180):
         _fail("Could not walk from the puzzle into the large encounter")
         return
-    if _game.enemies.size() != 4 or dungeon.gate_open("puzzle") or dungeon.gate_open("combat_large"):
+    if _game.enemies.size() != 6 or dungeon.gate_open("puzzle") or dungeon.gate_open("combat_large"):
         _fail("Both large encounter doors must lock while the enemies are alive")
         return
     _freeze_guards()

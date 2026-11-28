@@ -1,41 +1,13 @@
 extends RefCounted
 
-const RECOLOR: Shader = preload("res://prototype/shaders/enemy_recolor.gdshader")
-
-static func build(enemy: PrototypeEnemy, definition: Dictionary) -> KayKitCharacter:
-    var model := KayKitCharacter.new()
-    model.name = "EnemyVisual"
-    model.rotation.y = PI
-    model.scale = Vector3.ONE * enemy.body_scale
-    enemy.add_child(model)
-    if not model.configure(str(definition["model"]), str(definition.get("texture", ""))):
-        model.queue_free()
-        return null
-    if definition.has("tint") or definition.has("aura"):
-        _recolor(model, Color(str(definition.get("tint", "#FFFFFF"))),
-            Elements.color(str(definition.get("aura", definition["element"]))))
-    for slot: String in ["weapon", "offhand"]:
-        var item: Dictionary = definition.get(slot, {})
-        if not item.is_empty():
-            model.attach_weapon(str(item["hand"]), str(item["model"]), float(item["scale"]))
+static func apply_aura(enemy: PrototypeEnemy, definition: Dictionary) -> void:
     if definition.has("aura"):
         _aura(enemy, str(definition["aura"]))
-    return model
 
-static func _recolor(model: KayKitCharacter, tint: Color, rim: Color) -> void:
-    for mesh: MeshInstance3D in model.model.find_children("*", "MeshInstance3D", true, false):
-        var original := mesh.material_override as ShaderMaterial
-        if original == null:
-            continue
-        var texture: Variant = original.get_shader_parameter("albedo_texture")
-        var material := original.duplicate() as ShaderMaterial
-        material.shader = RECOLOR
-        material.set_shader_parameter("albedo_texture", texture)
-        material.set_shader_parameter("use_texture", texture is Texture2D)
-        material.set_shader_parameter("tint", tint)
-        material.set_shader_parameter("aura_color", rim)
-        material.set_shader_parameter("rim_strength", 1.4 * BinbunFX.LIGHT_SCALE)
-        mesh.material_override = material
+static func flash(enemy: PrototypeEnemy) -> void:
+    enemy.visual.set_hit_flash(1.0)
+    var tween := enemy.create_tween()
+    tween.tween_method(enemy.visual.set_hit_flash, 1.0, 0.0, 0.18)
 
 static func _aura(enemy: PrototypeEnemy, element: String) -> void:
     var aura := Node3D.new()

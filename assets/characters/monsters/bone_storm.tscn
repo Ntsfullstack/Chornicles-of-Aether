@@ -1,0 +1,16 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Blade.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_spikes.gltf" id="5"]
+
+[node name="bone_storm" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Skeleton_Rogue_Cape", "Skeleton_Rogue_Hood")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_HelmetVisor"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("5"), "bone": "handslot.l", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+tint = Color(0.9686, 0.8353, 0.6275, 1)
+glow = Color(0.9608, 0.8902, 0.3686, 1)

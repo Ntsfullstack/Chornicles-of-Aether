@@ -358,6 +358,14 @@ static func bone_throw(warning: Node, origin: Vector3, target: Vector3, duration
             colors, "mproj_javelin_2", "trace_05")
     ).set_delay(maxf(0.0, duration - travel - 0.04))
 
+static func imp_fireball(warning: Node3D, origin: Vector3, target: Vector3, duration: float) -> void:
+    var from := _ground_at(origin) + Vector3.UP * 1.12
+    var to := _ground_at(target) + Vector3.UP * 0.38
+    var travel := minf(duration * 0.7, maxf(0.25, from.distance_to(to) / 13.0))
+    warning.create_tween().tween_callback(func():
+        _projectile(warning, "fire_projectile", from, to, [], travel, "", [], 0.58)
+    ).set_delay(maxf(0.0, duration - travel - 0.04))
+
 static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: float, yaw: float, origin: Vector3) -> void:
     pos = _ground_at(pos)
     origin = _ground_at(origin)
@@ -383,6 +391,9 @@ static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: fl
                 var at := origin.lerp(pos, i / 2.0)
                 KenneyFX.puff(parent, at, Color("#C89472"), 2, "white_puff", 0.75, 0.55, 0.6)
             KenneyFX.slash_arc(parent, pos, yaw, red, radius * 1.6, 0.44, "trace_01")
+        "imp_fireball":
+            BinbunFX.spawn(parent, "explosion_ground", pos, colors, 0.72)
+            shockwave(parent, pos, red, radius, 0.45)
         "bone_throw", "crossbow_bolt", "bandit_arrow":
             BinbunFX.spawn(parent, "impact", pos + Vector3.UP * 0.4, colors, 0.65)
             KenneyFX.sparks(parent, pos + Vector3.UP * 0.4, colors[0], "dirt_03", 8, 0.45, 2.8, 0.3)

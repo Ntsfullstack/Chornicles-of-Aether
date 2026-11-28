@@ -11,6 +11,7 @@ signal guards_requested(boss: PrototypeEnemy)
 signal minions_requested(caster: PrototypeEnemy, archetype: String, count: int)
 
 const EnemyLook = preload("res://prototype/vfx/enemy_look.gd")
+const MonsterKit = preload("res://prototype/vfx/monster_kit.gd")
 const MAX_ACTIVE := 12
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 
@@ -33,7 +34,9 @@ var body_mesh: MeshInstance3D
 var health_bar: ProgressBar
 var visual: KayKitCharacter
 var body_scale: float = 1.0
+var visual_height: float = 1.9
 var role: String = "melee"
+var family: String = "bone"
 var ai: Dictionary = {}
 var move_speed: float = 2.0
 var summoned_minions: Array[PrototypeEnemy] = []
@@ -42,6 +45,7 @@ var support_buff_scale: float = 1.0
 var _strikes_left: int = 0
 var _next_strike: float = 0.0
 var _retreating: bool = false
+var _skirmish_retreat := 0.0
 var _returning: bool = false
 var _spawn_position: Vector3
 var awakened: bool = false
@@ -73,6 +77,7 @@ func configure_archetype(id: String, level: int, rank_override: String = "") -> 
     attack_damage = float(definition["base_attack"])
     exp_reward = int(definition["base_exp"])
     enemy_level = level
+    family = str(definition.get("family", "bone"))
     rank = str(definition.get("rank", "normal")) if rank_override.is_empty() else rank_override
 
 func build_body() -> void:
@@ -80,8 +85,16 @@ func build_body() -> void:
     body_scale = float(definition.get("scale", 1.0))
     var capsule := CollisionShape3D.new()
     capsule.name = "BodyCollision"
-    capsule.shape = _capsule(0.55, 1.8)
-    capsule.position.y = 0.9 * body_scale
+    var dimensions: Array = definition.get("body_size", [])
+    visual_height = (1.9 if dimensions.is_empty() else float(dimensions[1]) + 0.14) * body_scale
+    if dimensions.is_empty():
+        capsule.shape = _capsule(0.55, 1.8)
+        capsule.position.y = 0.9 * body_scale
+    else:
+        var height := float(dimensions[1])
+        var radius := minf(float(dimensions[0]) * 0.5, height * 0.5)
+        capsule.shape = _capsule(radius, height)
+        capsule.position.y = height * body_scale * 0.5
     add_child(capsule)
     floor_snap_length = 0.42
 
@@ -91,10 +104,26 @@ func build_body() -> void:
     hurtbox.collision_mask = 2
     hurtbox.position.y = 0.7 * body_scale
     var hit_shape := CollisionShape3D.new()
-    hit_shape.shape = _capsule(0.85, 1.7)
+    if dimensions.is_empty():
+        hit_shape.shape = _capsule(0.85, 1.7)
+    else:
+        var box := BoxShape3D.new()
+        box.size = Vector3(float(dimensions[0]) + 0.16, float(dimensions[1]), float(dimensions[2])) * body_scale
+        hit_shape.shape = box
+        hurtbox.position.y = box.size.y * 0.5
     hurtbox.add_child(hit_shape)
     add_child(hurtbox)
-    set_visual(EnemyLook.build(self, definition))
+    var asset := load(str(definition["asset"])) as PackedScene
+    if asset == null:
+        push_error("Missing enemy asset " + archetype_id)
+        return
+    var character := asset.instantiate() as MonsterKit
+    character.name = "EnemyVisual"
+    character.rotation.y = PI
+    character.scale = Vector3.ONE * body_scale
+    add_child(character)
+    set_visual(character)
+    EnemyLook.apply_aura(self, definition)
 
 func _capsule(radius: float, height: float) -> CapsuleShape3D:
     var shape := CapsuleShape3D.new()
@@ -149,7 +178,7 @@ func _separation() -> Vector3:
 func set_visual(character: KayKitCharacter) -> void:
     visual = character
     if visual != null:
-        visual.play("Idle_A" if _is_human() else "Skeletons_Awaken_Floor")
+        visual.play("Skeletons_Inactive_Floor_Pose" if _is_bone() else "Idle_A")
 
 func combat_element() -> String:
     return EnemySkills.element_for(rank, boss_phase, archetype_id)
@@ -172,6 +201,7 @@ func _physics_process(delta: float) -> void:
         if is_on_floor() and global_position.y > R1Layout.WATER_Y + 0.12:
             _dry_position = global_position
     attack_timer -= delta
+    _skirmish_retreat = maxf(0.0, _skirmish_retreat - delta)
     support_buff_time = maxf(support_buff_time - delta, 0.0)
     for key in skill_cooldowns:
         skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
@@ -199,15 +229,17 @@ func _physics_process(delta: float) -> void:
     if just_awakened:
         awakened = true
         if visual != null:
-            if _is_human():
-                visual.play("Running_A")
+            if _is_bone():
+                visual.play_once("Skeletons_Awaken_Floor", func():
+                    if not dead and visual.current_animation == "Skeletons_Awaken_Floor":
+                        visual.play("Skeletons_Walking"))
             else:
-                visual.play_once("Skeletons_Awaken_Floor", func(): visual.play("Skeletons_Walking"))
+                visual.play("Running_A")
     var desired := _chase_velocity(to_player, distance) if awakened else Vector3.ZERO
     if awakened and distance > 0.01:
         look_at(global_position + to_player.normalized(), Vector3.UP)
     if visual != null and awakened and not just_awakened and visual.current_animation != "Skeletons_Awaken_Floor":
-        visual.play(("Running_A" if _is_human() else "Skeletons_Walking") if desired.length_squared() > 0.15 else "Idle_A")
+        visual.play(("Skeletons_Walking" if _is_bone() else "Running_A") if desired.length_squared() > 0.15 else "Idle_A")
     velocity.x = move_toward(velocity.x, desired.x, delta * 14.0)
     velocity.z = move_toward(velocity.z, desired.z, delta * 14.0)
     if not is_on_floor():
@@ -219,8 +251,8 @@ func _physics_process(delta: float) -> void:
     velocity.z *= movement
     move_and_slide()
 
-func _is_human() -> bool:
-    return str(EnemyDB.get_def(archetype_id).get("family")) == "human"
+func _is_bone() -> bool:
+    return family == "bone"
 
 func _distances() -> Vector2:
     var preferred := float(ai.get("preferred_distance", STOP_DISTANCE)) * body_scale
@@ -232,6 +264,8 @@ func _chase_velocity(to_player: Vector3, distance: float) -> Vector3:
     var spacing := _distances()
     var direction := to_player.normalized()
     var separation := _separation()
+    if _skirmish_retreat > 0.0:
+        return (-direction + separation).normalized() * move_speed
     if spacing.y > 0.0:
         if distance < spacing.y:
             _retreating = true
@@ -281,12 +315,16 @@ func _return_to_spawn(delta: float) -> void:
         element_state.clear()
         heal(maximum_health)
         attack_timer = 1.6
+        if visual != null:
+            visual.play("Skeletons_Inactive_Floor_Pose" if _is_bone() else "Idle_A")
         velocity = Vector3.ZERO
         return
     var direction := _navigation_direction(_spawn_position, offset.normalized())
     if direction.length_squared() > 0.0:
         look_at(global_position + direction, Vector3.UP)
     velocity = direction * move_speed
+    if visual != null:
+        visual.play("Skeletons_Walking" if _is_bone() else "Walking_A")
     if not is_on_floor():
         velocity.y = -20.0 * delta
     move_and_slide()
@@ -311,7 +349,7 @@ func _heal_targets(radius: float) -> Array[PrototypeEnemy]:
 
 func _can_start(skill: Dictionary, distance: float) -> bool:
     var id := str(skill["id"])
-    if distance > float(skill["range"]) * body_scale or float(skill_cooldowns.get(id, 0.0)) > 0.0:
+    if _skirmish_retreat > 0.0 or distance > float(skill["range"]) * body_scale or float(skill_cooldowns.get(id, 0.0)) > 0.0:
         return false
     if bool(ai.get("flank", false)):
         var toward_enemy := target.global_position.direction_to(global_position)
@@ -362,10 +400,13 @@ func _begin_skill(skill: Dictionary) -> bool:
     var yaw := atan2(-skill_direction.x, -skill_direction.z)
     skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw)
     if visual != null:
-        visual.play_once("Idle_A" if _is_human() else "Skeletons_Taunt")
+        var windup_animation := "Wolf_Howl" if skill["id"] == "wolf_howl" else "Skeletons_Taunt"
+        visual.play_once(windup_animation if _is_bone() or family in ["beast", "bestiary", "orc", "slime"] else "Idle_A")
     match str(skill.get("vfx", skill["id"])):
         "dark_rain":
             SkillVFX.dark_rain(skill_telegraph, skill_target_position, radius, skill_duration)
+        "imp_fireball":
+            SkillVFX.imp_fireball(skill_telegraph, skill_origin, skill_target_position, skill_duration)
         "bone_throw":
             SkillVFX.bone_throw(skill_telegraph, skill_origin, skill_target_position, skill_duration, str(skill.get("projectile", "")))
         "summon_guards":
@@ -456,9 +497,12 @@ func _resolve_skill() -> void:
         motion.y = 0.0
         move_and_collide(motion * Elements.movement_scale(self))
     var effect := str(active_skill.get("vfx", id))
+    if id == "wolf_howl":
+        _alert_wolf_pack()
+        return
     if visual != null:
         var animation := "Melee_1H_Attack_Chop"
-        if effect == "bone_throw":
+        if effect in ["bone_throw", "imp_fireball"]:
             animation = "Ranged_Bow_Release"
         elif id == "combo_slash":
             animation = ["Melee_1H_Attack_Stab", "Melee_1H_Attack_Slice_Horizontal", "Melee_1H_Attack_Slice_Diagonal"][2 - _strikes_left]
@@ -485,10 +529,24 @@ func _resolve_skill() -> void:
         var buff := support_buff_scale if support_buff_time > 0.0 else 1.0
         var amount := attack_damage * float(active_skill["damage_mult"]) * buff
         var taken := target.take_damage(amount, global_position, combat_element(), self)
+        _skirmish_retreat = float(ai.get("skirmish_retreat", 0.0)) + skill_recovery + 0.55 if ai.has("skirmish_retreat") else 0.0
         if taken > 0.0:
             skill_damage_applied.emit(id, taken)
     if id == "exploder_blast":
         _apply_damage(health, false)
+
+func _alert_wolf_pack() -> void:
+    var pack: String = get_meta("pack", "") if has_meta("pack") else ""
+    for ally: PrototypeEnemy in get_tree().get_nodes_in_group("prototype_enemies"):
+        if ally == self or ally.dead or ally.archetype_id != archetype_id:
+            continue
+        if ally.get_meta("pack", "") == pack and ally.global_position.distance_to(global_position) <= 14.0:
+            ally.awakened = true
+            ally.attack_timer = minf(ally.attack_timer, 0.45)
+            ally.skill_cooldowns["wolf_howl"] = 24.0
+    var at := SkillVFX._ground_at(global_position)
+    KenneyFX.sigil(get_parent(), at, Elements.color(combat_element()), 2.0, 0.55, "circle_05")
+
 
 func take_damage(amount: float, source: Vector3, crit: bool = false, element: String = "", attacker: Node3D = null) -> void:
     if dead:
@@ -508,7 +566,7 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
         knockback.y = 0.0
         velocity += knockback.normalized() * 5.0
     if amount > 0.0 or not hit.is_empty():
-        element_hit_number.emit(roundi(amount), global_position + Vector3.UP * 2.1, crit, hit)
+        element_hit_number.emit(roundi(amount), global_position + Vector3.UP * (visual_height + 0.2), crit, hit)
 
 func receive_element_damage(amount: float) -> bool:
     if not dead and element_shield.is_empty():
@@ -537,13 +595,11 @@ func _apply_damage(amount: float, crit: bool) -> void:
             phase_changed.emit(boss_phase)
     if visual != null:
         visual.play_once("Hit_B")
-        visual.set_hit_flash(1.0)
-        var flash_tween := create_tween()
-        flash_tween.tween_method(func(value: float): visual.set_hit_flash(value), 1.0, 0.0, 0.18)
+        EnemyLook.flash(self)
     if health_bar != null:
         health_bar.value = health
         health_bar.visible = health < maximum_health or health_bar.has_meta("fixed_hud")
-    damage_number.emit(int(amount), global_position + Vector3.UP * 2.1, crit)
+    damage_number.emit(int(amount), global_position + Vector3.UP * (visual_height + 0.2), crit)
     if health <= 0.0:
         dead = true
         var aura := get_node_or_null("ElementAura")
@@ -554,7 +610,7 @@ func _apply_damage(amount: float, crit: bool) -> void:
         _cancel_skill()
         defeated.emit(self)
         if visual != null:
-            visual.play("Death_A" if _is_human() else "Skeletons_Death")
+            visual.play("Skeletons_Death" if _is_bone() else "Death_A")
         var tw: Tween = create_tween()
         tw.tween_interval(2.0)
         # Node3D không có modulate: thu nhỏ model rồi xoá.

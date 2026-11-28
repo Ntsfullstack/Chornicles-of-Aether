@@ -195,3 +195,13 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - 18 test headless exit 0. Draw call hầm (`_review_dungeon`): trước 208–366 → sau 88–117 ở đa số cảnh; còn vượt: chiến đấu lớn 165, câu đố sau giải 187, phòng thưởng 152 — phần vượt do nhân vật (~20 calls/nhân vật: 9–10 mảnh × toon+outline). Giao đợt 6: gộp mesh nhân vật.
 - Gợi ý câu đố lên HUD (CozyTheme + viên thuốc hành), số đuốc không còn đè; tường phía camera hạ thấp + dither theo `occlusion_target`.
 - Khung đầu tiên của hầm fps=1 (biên dịch shader lần đầu) — cần làm ấm shader/màn loading trước khi vào hầm (đợt sau).
+
+### Claude (song song đợt 6, 2026-11-29)
+- Chụp lại ảnh nền bản đồ thật (`tools/render_world_map.gd`): làng, R1 (đường mòn/suối/cầu mới), Hầm Hải Đăng 6 phòng — trước đó R1/hầm vẫn là ảnh tạm vẽ bằng code.
+- `prototype/shader_warmup.gd` (ShaderWarmup): vẽ trước nhân vật skin + toon/outline, prop + MultiMesh, các shader môi trường/VFX, mọi FX Binbun, Kenney trong SubViewport ẩn lúc splash (`prototype_entry._ready`). Đo (`tools/_measure_warmup.gd`): khựng chiêu đầu tiên 180–250 ms → 23 ms; vào hầm ~190 ms (do dựng phòng, không phải shader) → cần màn chuyển cảnh tối dần khi vào hầm (sửa `_enter_dungeon`, để sau đợt 6).
+
+## Codex đợt 6 — asset quái ghép mảnh + kit Quaternius (2026-11-29)
+- Archetype quái dùng asset scene riêng trong `assets/characters/monsters/`. `MonsterKit` ghép mảnh KayKit, graft phụ kiện, `BoneProportions` áp biến dạng sau animation, gộp mesh theo texture atlas và outline xa camera.
+- Kit Quaternius thêm sói/cáo/bò, Imp, Puglin, Orc. Động vật dùng clip GLTF, Imp/Puglin/Orc có alias/retarget/procedural animation. Slime 5 hành, Bóng Ma Sương và Vệ binh đá dựng bằng mesh code. Hươu/nai trung lập tự flee.
+- R1 spawn được tách theo bầy và chunk, Hầm Hải Đăng thêm Imp/Puglin nhưng vẫn giới hạn `PrototypeEnemy.MAX_ACTIVE = 12`. Texture kit runtime import BaseColor ≤1024, VRAM compressed và bỏ Normal/ORM khỏi render toon.
+- Test headless Wave 6: `prototype_smoke`, `monster_asset_test`, `enemy_archetype_test`, `enemy_skill_test`, `boss_phase_test`, `dungeon_rooms_test`, `dungeon_flow_test`, `quest_chain_test`, `combat_balance_test`, `element_test`, `world_stream_test`, `skill_vfx_test`, `profile_runtime_test` đều exit 0. Review `_review_monsters.gd` cần chạy bằng cửa sổ.

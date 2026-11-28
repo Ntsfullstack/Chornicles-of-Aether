@@ -14,6 +14,7 @@ var model: Node3D
 var animation_player: AnimationPlayer
 var current_animation: String = ""
 var right_weapon: Node3D
+var _outline_delay := 0.0
 var _blade_local: Array = []  # [gốc lưỡi, mũi] trong hệ toạ độ của right_weapon
 
 func configure(model_path: String, texture_path: String = "") -> bool:
@@ -21,27 +22,41 @@ func configure(model_path: String, texture_path: String = "") -> bool:
 	if packed == null:
 		push_warning("KayKit model missing: %s" % model_path)
 		return false
-	model = packed.instantiate() as Node3D
-	if model == null:
+	var scene := packed.instantiate() as Node3D
+	if scene == null:
 		return false
+	setup_model(scene, true)
+	var skeleton := _find_skeleton(model)
+	if skeleton != null:
+		var parts := CharacterMesh.pieces(skeleton)
+		if not parts.is_empty():
+			CharacterMesh.merge(skeleton, parts, model_path, 0.018)
+			for part: Dictionary in parts:
+				(part["mesh"] as MeshInstance3D).free()
+	var texture: Texture2D = load(texture_path) as Texture2D if not texture_path.is_empty() else null
+	apply_toon(model, texture, true)
+	return true
+
+func setup_model(scene: Node3D, kaykit_animations: bool) -> void:
+	model = scene
 	add_child(model)
 	animation_player = _find_animation_player(model)
 	if animation_player == null:
 		animation_player = AnimationPlayer.new()
 		model.add_child(animation_player)
-	for key in ANIMATION_SOURCES:
-		var library := _load_library(key)
-		if library != null and not animation_player.has_animation_library(key):
-			animation_player.add_animation_library(key, library)
-	var texture: Texture2D = load(texture_path) as Texture2D if not texture_path.is_empty() else null
-	apply_toon(model, texture, true)
-	return true
+	if not animation_player.has_animation_library(&""):
+		animation_player.add_animation_library(&"", AnimationLibrary.new())
+	if kaykit_animations:
+		for key: String in ANIMATION_SOURCES:
+			var library := _load_library(key)
+			if library != null and not animation_player.has_animation_library(key):
+				animation_player.add_animation_library(key, library)
 
 func play(anim: String, blend: float = 0.15) -> void:
 	if animation_player == null:
 		return
 	var full_name := _resolve_animation(anim)
-	if full_name.is_empty():
+	if full_name.is_empty() or not animation_player.has_animation(full_name):
 		return
 	current_animation = anim
 	animation_player.play(full_name, blend)
@@ -50,7 +65,7 @@ func play_once(anim: String, then: Callable = Callable()) -> void:
 	if animation_player == null:
 		return
 	var full_name := _resolve_animation(anim)
-	if full_name.is_empty():
+	if full_name.is_empty() or not animation_player.has_animation(full_name):
 		return
 	current_animation = anim
 	if then.is_valid():
@@ -67,7 +82,7 @@ func clear_weapons() -> void:
 	if skeleton == null:
 		return
 	for child in skeleton.get_children():
-		if child is BoneAttachment3D:
+		if child.has_meta("held_weapon"):
 			child.queue_free()
 
 
@@ -79,6 +94,7 @@ func attach_weapon(slot: String, path: String, weapon_scale: float = 0.9) -> Nod
 		return null
 	var bone_name := "handslot.r" if slot.to_lower() == "r" else "handslot.l"
 	var attachment := BoneAttachment3D.new()
+	attachment.set_meta("held_weapon", true)
 	attachment.bone_name = bone_name
 	skeleton.add_child(attachment)
 	var packed := load(path) as PackedScene
@@ -145,7 +161,7 @@ const OUTLINE_SHADER: Shader = preload("res://prototype/shaders/outline.gdshader
 ## outline = true: thêm viền đen (next_pass) — chỉ dùng cho nhân vật/quái.
 static func apply_toon(node: Node, texture: Texture2D = null, outline: bool = false, outline_width: float = 0.018) -> void:
 	for child in node.get_children():
-		if child is MeshInstance3D:
+		if child is MeshInstance3D and not child.has_meta("merged_toon"):
 			var mesh_instance := child as MeshInstance3D
 			var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
 			var shader_material := ShaderMaterial.new()
@@ -164,6 +180,7 @@ static func apply_toon(node: Node, texture: Texture2D = null, outline: bool = fa
 				outline_material.shader = OUTLINE_SHADER
 				outline_material.set_shader_parameter("outline_width", outline_width)
 				shader_material.next_pass = outline_material
+				shader_material.set_meta("character_outline", outline_material)
 			mesh_instance.material_override = shader_material
 		if child.get_child_count() > 0:
 			apply_toon(child, texture, outline, outline_width)
@@ -188,11 +205,35 @@ static func set_fade(node: Node, value: float) -> void:
 
 
 func set_hit_flash(value: float) -> void:
-	for node in find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		var material := mesh.material_override as ShaderMaterial
-		if material != null:
-			material.set_shader_parameter("hit_flash", value)
+	for material: ShaderMaterial in _toon_materials():
+		material.set_shader_parameter("hit_flash", value)
+
+func _process(delta: float) -> void:
+	_outline_delay -= delta
+	if _outline_delay > 0.0 or model == null:
+		return
+	_outline_delay = 0.2
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var close := camera.global_position.distance_squared_to(global_position) <= 18.0 * 18.0
+	for material: ShaderMaterial in _toon_materials():
+		if material.has_meta("character_outline"):
+			var outline: Material = material.get_meta("character_outline") if close else null
+			if material.next_pass != outline:
+				material.next_pass = outline
+
+func _toon_materials() -> Array[ShaderMaterial]:
+	var result: Array[ShaderMaterial] = []
+	if model == null:
+		return result
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.material_override is ShaderMaterial:
+			result.append(mesh.material_override as ShaderMaterial)
+		elif mesh.has_meta("merged_toon"):
+			for index in mesh.mesh.get_surface_count():
+				result.append(mesh.get_surface_override_material(index) as ShaderMaterial)
+	return result
 
 func _load_library(key: String) -> AnimationLibrary:
 	if _library_cache.has(key):
@@ -209,12 +250,16 @@ func _load_library(key: String) -> AnimationLibrary:
 	return library
 
 func _resolve_animation(anim: String) -> String:
-	if anim.contains("/"):
+	if animation_player.has_animation(anim):
 		return anim
-	for key in ANIMATION_SOURCES:
-		var library := _load_library(key)
-		if library != null and library.has_animation(anim):
-			return "%s/%s" % [key, anim]
+	var aliases: Dictionary = get_meta("monster_animation_aliases") if has_meta("monster_animation_aliases") else {}
+	var alias := str(aliases.get(anim, ""))
+	if not alias.is_empty() and animation_player.has_animation(alias):
+		return alias
+	for key: String in ANIMATION_SOURCES:
+		var candidate := "%s/%s" % [key, anim]
+		if animation_player.has_animation(candidate):
+			return candidate
 	return ""
 
 func _find_animation_player(node: Node) -> AnimationPlayer:

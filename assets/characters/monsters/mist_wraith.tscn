@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb" id="3"]
+
+[node name="mist_wraith" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("RogueHooded_Head", "RogueHooded_Mask")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Skeleton_Rogue_Hood"]}])
+proportions = {"head": [Vector3(1.0, 1.0, 1.0), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(0.96, 1, 0.96), Vector3(-12, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.6627, 0.8118, 0.9059, 1)
+glow = Color(0.6431, 0.9725, 1.0000, 1)
+torn = PackedStringArray("RogueHooded_Cape")
+mist = true
+generated_body = "mist_wraith"

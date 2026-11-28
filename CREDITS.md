@@ -55,3 +55,13 @@ Binbun3D (bun3d.com) — Battle FX, Stylized Hit FX, Status FX, Elemental Magic 
 ## Quaternius — Stylized Nature MegaKit (Standard/FREE)
 - Nguồn: https://quaternius.com — Models by @Quaternius
 - License: CC0 1.0 Universal (Public Domain). Thư mục: `assets/quaternius/stylized_nature/` (kèm `License_Standard.txt`).
+
+## Quaternius — gói nhân vật/quái/động vật (tải 2026-11-29)
+| Thư mục | Gói | License |
+|---|---|---|
+| `assets/quaternius/animals/` | Ultimate Animated Animals (July 2021) | CC0 1.0 |
+| `assets/quaternius/outfits_fantasy/` | Modular Character Outfits – Fantasy (Standard) | CC0 1.0 |
+| `assets/quaternius/bestiary/` | Bestiary – Dungeon Monsters Kit (Standard) | **Quaternius Asset License (QAL) v1.0** |
+| `assets/quaternius/fantasy_races/` | Characters – Fantasy Races (Standard) | **Quaternius Asset License (QAL) v1.0** |
+
+QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá nhân/thương mại, sửa tuỳ ý, không cần ghi công; **cấm phân phối lại chính asset** (kể cả đã sửa) và cấm nhận là tác giả. → Repo phải **private**; nếu mở mã nguồn phải loại `bestiary/` và `fantasy_races/`.

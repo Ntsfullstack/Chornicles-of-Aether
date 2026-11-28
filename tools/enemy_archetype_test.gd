@@ -43,7 +43,6 @@ func _test_definitions(arena: Node3D, player: PrototypePlayer) -> void:
     var ids := EnemyDB.ids()
     _expect(ids.size() >= 18, "Need at least 18 archetypes")
     var skill_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EnemySkills.DATA_PATH))
-    var last_material: ShaderMaterial
     for id in ids:
         var definition := EnemyDB.get_def(id)
         var enemy := _make_enemy(arena, player, id, Vector3.ZERO)
@@ -58,38 +57,18 @@ func _test_definitions(arena: Node3D, player: PrototypePlayer) -> void:
         var scale_factor := float(definition["scale"])
         var body := enemy.get_node("BodyCollision") as CollisionShape3D
         var hurtbox := enemy.get_node("Hurtbox").get_child(0) as CollisionShape3D
-        _expect(enemy.visual.scale.is_equal_approx(Vector3.ONE * scale_factor)
-            and is_equal_approx((body.shape as CapsuleShape3D).height, 1.8 * scale_factor)
-            and is_equal_approx((hurtbox.shape as CapsuleShape3D).radius, 0.85 * scale_factor), id + " scale mismatch")
-        for slot: String in ["weapon", "offhand"]:
-            if not definition.has(slot):
-                continue
-            var item: Dictionary = definition[slot]
-            var sockets := enemy.visual.find_children("*", "BoneAttachment3D", true, false)
-            var attached := _has_attachment(sockets, item)
-            _expect(attached, id + " failed to attach " + slot)
+        _expect(enemy.visual.scale.is_equal_approx(Vector3.ONE * scale_factor), id + " visual scale mismatch")
+        var dimensions: Array = definition.get("body_size", [])
+        if dimensions.is_empty():
+            _expect(is_equal_approx((body.shape as CapsuleShape3D).height, 1.8 * scale_factor)
+                and is_equal_approx((hurtbox.shape as CapsuleShape3D).radius, 0.85 * scale_factor), id + " capsule scale mismatch")
+        else:
+            var expected := Vector3(float(dimensions[0]) + 0.16, float(dimensions[1]), float(dimensions[2]))
+            _expect(is_equal_approx((body.shape as CapsuleShape3D).height, expected.y * scale_factor)
+                and (hurtbox.shape as BoxShape3D).size.is_equal_approx(expected * scale_factor), id + " fitted collision mismatch")
         var emissions := enemy.find_children("*", "CPUParticles3D", true, false)
         _expect(emissions.size() == int(definition.has("aura")), id + " wrong aura particle budget")
-        if definition.has("tint"):
-            var mesh := enemy.visual.model.find_children("*", "MeshInstance3D", true, false).front() as MeshInstance3D
-            var material := mesh.material_override as ShaderMaterial
-            _expect(material.shader.resource_path.ends_with("enemy_recolor.gdshader")
-                and material.get_shader_parameter("tint") == Color(str(definition["tint"]))
-                and material != last_material, id + " incorrect or shared recolor")
-            last_material = material
         enemy.free()
-
-func _has_attachment(sockets: Array[Node], item: Dictionary) -> bool:
-    for socket: Node in sockets:
-        if not socket is BoneAttachment3D:
-            continue
-        var attachment := socket as BoneAttachment3D
-        if attachment.bone_name != "handslot." + str(item["hand"]) or attachment.get_child_count() != 1:
-            continue
-        var child := attachment.get_child(0) as Node3D
-        if child != null and child.scale.is_equal_approx(Vector3.ONE * float(item["scale"])):
-            return true
-    return false
 
 func _test_roles(arena: Node3D, player: PrototypePlayer) -> void:
     player.global_position = Vector3(0.0, 0.5, 0.0)
@@ -161,12 +140,14 @@ func _test_encounters() -> void:
     root.add_child(scene)
     var camps := {}
     for zone: Dictionary in scene.spawn_zones:
+        if zone.get("local_spawn", false):
+            continue
         var camp := str(zone.get("camp", ""))
         if not camps.has(camp):
             camps[camp] = {}
         var role: String = EnemyDB.get_def(str(zone["enemy_table"][0]))["role"]
         camps[camp][role] = true
-    _expect(camps.size() == 3 and camps.values().all(func(roles: Dictionary): return roles.size() >= 2), "Expected three mixed camps")
+    _expect(camps.size() == 3 and camps.values().all(func(roles: Dictionary): return roles.size() >= 2), "Expected mixed camps")
     scene.quest_manager.from_dict({"rewarded": true})
     scene._enter_dungeon()
     var room_one := _room_ids(scene)
@@ -174,8 +155,8 @@ func _test_encounters() -> void:
     Route.clear_guards(scene)
     Route.enter_large_room(scene)
     var room_two := _room_ids(scene)
-    _expect(room_two.size() == 4 and room_two.has("bone_bomber") and room_two.has("bone_necromancer"),
-        "Incorrect second room roster")
+    _expect(room_two.size() == 6 and room_two.has("bone_bomber") and room_two.has("bone_necromancer")
+        and room_two.has("imp_ember") and room_two.count("puglin") == 2, "Incorrect second room roster")
     var necromancer: PrototypeEnemy
     for enemy: PrototypeEnemy in scene.enemies:
         enemy.set_physics_process(false)

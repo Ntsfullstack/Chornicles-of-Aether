@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
+
+[node name="slime_water" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+rig = "gel"
+tint = Color(0.3765, 0.6235, 0.8157, 1)
+generated_body = "slime_water"
