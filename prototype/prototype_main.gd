@@ -188,6 +188,7 @@ func _process(_delta: float) -> void:
             camera_rig.global_position += Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 0.5), randf_range(-1.0, 1.0)) * _camera_shake_strength * (_camera_shake_time / 0.25)
     village_root.update_occluder_fade(_delta, camera_rig, player)
     RenderingServer.global_shader_parameter_set(&"occlusion_target", player.global_position + Vector3.UP * 1.0)
+    _update_footsteps(_delta)
     if in_dungeon:
         _update_dungeon_room()
     _update_loot_pickup()
@@ -951,6 +952,7 @@ func _on_player_energy(current: float, maximum: float) -> void:
         energy_value_label.text = "%d / %d" % [int(current), int(maximum)]
 
 func _on_player_action(action_name: String) -> void:
+    _play_action_sound(action_name)
     match action_name:
         "attack_1", "attack_2", "attack_3":
             var enemy := _nearest_enemy() as Node3D
@@ -1031,6 +1033,10 @@ func _show_ultimate_banner(caption: String) -> void:
     )
 
 func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    Sfx.at(&"enemy_death", enemy.global_position)
+    if enemy.rank == "boss":
+        Sfx.stinger(&"victory")
+        Sfx.area(&"dungeon")
     SkillVFXScript.enemy_death(self, enemy.global_position, enemy.rank == "boss")
     if enemy_health_bars.has(enemy):
         var bar: ProgressBar = enemy_health_bars[enemy]
@@ -1129,6 +1135,11 @@ func _on_damage_number(amount: int, world_position: Vector3, crit: bool, hit: Di
         return
     var at := world_position + Vector3.DOWN * 2.1
     var element := str(hit.get("element", "none"))
+    if hit.get("shield_broken", false):
+        Sfx.at(&"shield_break", world_position)
+    elif not str(hit.get("reaction", "")).is_empty():
+        Sfx.at(&"reaction", world_position)
+    Sfx.at(&"crit" if crit else &"hit_flesh", world_position)
     if element == "none":
         SkillVFX.impact(self, at + Vector3.UP * 1.2, char_stats.character_def()["accent"], crit)
     else:
@@ -1206,6 +1217,7 @@ func _nearest_enemy() -> Node:
     return nearest
 
 func _open_inventory() -> void:
+    Sfx.ui(&"ui_open")
     if dialogue_overlay != null:
         return
     if character_menu != null:
@@ -1219,6 +1231,7 @@ func _open_inventory() -> void:
         get_tree().paused = false)
 
 func _open_menu() -> void:
+    Sfx.ui(&"ui_open")
     var popup := ModalPopup.open(popup_layer, "Menu tạm dừng", 720)
     popup.body.add_child(_make_label("Tiến trình tự lưu khi có thay đổi.\nCấp %d · %d vàng · %d vật phẩm" % [char_stats.level, char_stats.gold, char_stats.inventory.size()]))
     popup.add_action("Chơi lại từ đầu", func():
@@ -1463,6 +1476,7 @@ func _on_quest_updated(_id: String) -> void:
     _queue_save()
 
 func _on_quest_started(id: String) -> void:
+    Sfx.ui(&"quest_new")
     _show_combat_text("Nhiệm vụ mới · %s" % quest_manager.get_quest(id)["title"])
 
 func _on_chapter_started(chapter: int) -> void:
@@ -1518,6 +1532,7 @@ func _update_progress_hud() -> void:
         bag_badge.visible = char_stats.has_unspent_points()
 
 func _on_level_up(new_level: int) -> void:
+    Sfx.ui(&"level_up")
     player.refresh_stats(true)  # lên cấp: hồi đầy HP/Mana
     VFX.level_up(player)
     _update_progress_hud()
@@ -1577,6 +1592,7 @@ func _confirm_dungeon() -> void:
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
 
 func _enter_dungeon() -> void:
+    Sfx.area(&"dungeon")
     if dungeon_cleared:
         _show_combat_text("Hầm Hải Đăng đã được chinh phục")
         return
@@ -1688,6 +1704,7 @@ func _set_dungeon_mood(inside: bool) -> void:
         world_environment.fog_depth_end = fog.z
 
 func _update_forest_mood(delta: float, in_forest: bool) -> void:
+    Sfx.area(&"forest" if in_forest else &"village")
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
     sun_light.light_color = Color("#FFF0D6").lerp(Color("#C1DBF6"), _forest_light)
     sun_light.light_energy = lerpf(1.0, 0.83, _forest_light)
@@ -1727,6 +1744,8 @@ func _leave_dungeon() -> void:
         quest_label.text = _quest_text()
 
 func _spawn_dungeon_boss() -> void:
+    Sfx.stinger(&"boss_intro")
+    Sfx.area(&"boss")
     var boss := PrototypeEnemy.new()
     boss.name = "Aether_Colossus"
     boss.enemy_name = "Vệ Binh Aether"
@@ -1849,6 +1868,7 @@ func _claim_dungeon_reward() -> void:
     var item := ItemDB.get_item(str(reward["item"]))
     dungeon_reward_claimed = true
     dungeon_root.mark_chest(true)
+    Sfx.at(&"chest_open", player.global_position)
     char_stats.add_item(item)
     _show_combat_text("Rương thưởng · " + item.item_name)
     _save_game()
@@ -1974,3 +1994,50 @@ func _open_shop(mode: String) -> void:
         shop_menu = null
         _set_hud_visible(true)
         get_tree().paused = false)
+
+
+# ---------- Âm thanh ----------
+var _step_timer := 0.0
+
+func _play_action_sound(action_name: String) -> void:
+    var at := player.global_position + Vector3.UP
+    var cls := char_stats.character_id
+    if action_name.begins_with("attack_"):
+        if cls == "ranger":
+            Sfx.at(&"bow_shot", at)
+        elif cls == "mage":
+            Sfx.at(&"magic_cast", at)
+        elif cls == "barbarian":
+            Sfx.at(&"heavy_swing", at)
+        else:
+            Sfx.at(&"sword_swing", at)
+    elif action_name == "dodge":
+        Sfx.at(&"dodge", at)
+    elif action_name in ["skill_1", "skill_2", "ultimate"]:
+        Sfx.at(&"magic_cast" if cls in ["mage", "ranger"] else &"heavy_swing", at)
+
+## Bước chân theo nhịp chạy, đổi tiếng theo bề mặt (hầm = đá, suối = nước, cầu = gỗ, còn lại = cỏ).
+func _update_footsteps(delta: float) -> void:
+    var moving := Vector2(player.velocity.x, player.velocity.z).length() > 1.2 and player.is_on_floor()
+    if not moving:
+        _step_timer = 0.12
+        return
+    _step_timer -= delta
+    if _step_timer > 0.0:
+        return
+    _step_timer = 0.36
+    var surface := &"footstep_grass"
+    if in_dungeon:
+        surface = &"footstep_stone"
+    elif bool(player.get("in_stream")):
+        surface = &"footstep_water"
+    elif _on_bridge():
+        surface = &"footstep_wood"
+    Sfx.at(surface, player.global_position)
+
+func _on_bridge() -> bool:
+    if world_data == null:
+        return false
+    var bridge: Vector3 = world_data.poi_position("forest_bridge")
+    var d := player.global_position - bridge
+    return absf(d.x) < 2.0 and absf(d.z) < 6.0 and player.global_position.y > bridge.y - 0.2

@@ -1,0 +1,417 @@
+{
+  "music": {
+    "menu": "res://assets/audio/music/town_theme.wav",
+    "village": "res://assets/audio/music/town_theme.wav",
+    "forest": "res://assets/audio/music/sirens_in_darkness.mp3",
+    "forest_alt": "res://assets/audio/music/mysterious_ambience.wav",
+    "dungeon": "res://assets/audio/music/crystal_cave.wav",
+    "boss": "res://assets/audio/music/battle_theme_a.wav",
+    "boss_intro": "res://assets/audio/music/dramatic_boss_encounter.wav",
+    "victory": "res://assets/audio/music/victory_theme.mp3"
+  },
+  "events": {
+    "sword_swing": {
+      "files": [
+        "res://assets/audio/sfx/rpg/knifeSlice.ogg",
+        "res://assets/audio/sfx/rpg/knifeSlice2.ogg",
+        "res://assets/audio/sfx/rpg/drawKnife1.ogg",
+        "res://assets/audio/sfx/rpg/drawKnife2.ogg",
+        "res://assets/audio/sfx/rpg/drawKnife3.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "heavy_swing": {
+      "files": [
+        "res://assets/audio/sfx/rpg/chop.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_001.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_002.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_003.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_004.ogg"
+      ],
+      "volume_db": -3,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "bow_shot": {
+      "files": [
+        "res://assets/audio/sfx/rpg/clothBelt.ogg",
+        "res://assets/audio/sfx/rpg/clothBelt2.ogg",
+        "res://assets/audio/sfx/rpg/beltHandle1.ogg",
+        "res://assets/audio/sfx/rpg/beltHandle2.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.1,
+      "cooldown": 0.03
+    },
+    "magic_cast": {
+      "files": [
+        "res://assets/audio/sfx/interface/glass_001.ogg",
+        "res://assets/audio/sfx/interface/glass_002.ogg",
+        "res://assets/audio/sfx/interface/glass_003.ogg",
+        "res://assets/audio/sfx/interface/glass_004.ogg",
+        "res://assets/audio/sfx/interface/glass_005.ogg",
+        "res://assets/audio/sfx/interface/glass_006.ogg"
+      ],
+      "volume_db": -6,
+      "pitch_jitter": 0.1,
+      "cooldown": 0.03
+    },
+    "hit_flesh": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactPunch_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_medium_004.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_medium_004.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.04
+    },
+    "hit_bone": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactWood_light_000.ogg",
+        "res://assets/audio/sfx/impact/impactWood_light_001.ogg",
+        "res://assets/audio/sfx/impact/impactWood_light_002.ogg",
+        "res://assets/audio/sfx/impact/impactWood_light_003.ogg",
+        "res://assets/audio/sfx/impact/impactWood_light_004.ogg",
+        "res://assets/audio/sfx/impact/impactPlank_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactPlank_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactPlank_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactPlank_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactPlank_medium_004.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.04
+    },
+    "hit_metal": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactMetal_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactMetal_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactMetal_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactMetal_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactMetal_medium_004.ogg",
+        "res://assets/audio/sfx/impact/impactPlate_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactPlate_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactPlate_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactPlate_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactPlate_medium_004.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.04
+    },
+    "crit": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactPunch_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_heavy_001.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_heavy_002.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_heavy_003.ogg",
+        "res://assets/audio/sfx/impact/impactPunch_heavy_004.ogg",
+        "res://assets/audio/sfx/impact/impactBell_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactBell_heavy_001.ogg"
+      ],
+      "volume_db": -1,
+      "pitch_jitter": 0.05,
+      "cooldown": 0.06
+    },
+    "reaction": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactGlass_medium_000.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_medium_001.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_medium_002.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_medium_003.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_medium_004.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.1
+    },
+    "shield_break": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactGlass_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_heavy_001.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_heavy_002.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_heavy_003.ogg",
+        "res://assets/audio/sfx/impact/impactGlass_heavy_004.ogg"
+      ],
+      "volume_db": 0,
+      "pitch_jitter": 0.04,
+      "cooldown": 0.2
+    },
+    "dodge": {
+      "files": [
+        "res://assets/audio/sfx/rpg/cloth1.ogg",
+        "res://assets/audio/sfx/rpg/cloth2.ogg",
+        "res://assets/audio/sfx/rpg/cloth3.ogg",
+        "res://assets/audio/sfx/rpg/cloth4.ogg",
+        "res://assets/audio/sfx/rpg/clothBelt.ogg",
+        "res://assets/audio/sfx/rpg/clothBelt2.ogg"
+      ],
+      "volume_db": -6,
+      "pitch_jitter": 0.1,
+      "cooldown": 0.03
+    },
+    "footstep_grass": {
+      "files": [
+        "res://assets/audio/sfx/impact/footstep_grass_000.ogg",
+        "res://assets/audio/sfx/impact/footstep_grass_001.ogg",
+        "res://assets/audio/sfx/impact/footstep_grass_002.ogg",
+        "res://assets/audio/sfx/impact/footstep_grass_003.ogg",
+        "res://assets/audio/sfx/impact/footstep_grass_004.ogg"
+      ],
+      "volume_db": -10,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.12
+    },
+    "footstep_wood": {
+      "files": [
+        "res://assets/audio/sfx/impact/footstep_wood_000.ogg",
+        "res://assets/audio/sfx/impact/footstep_wood_001.ogg",
+        "res://assets/audio/sfx/impact/footstep_wood_002.ogg",
+        "res://assets/audio/sfx/impact/footstep_wood_003.ogg",
+        "res://assets/audio/sfx/impact/footstep_wood_004.ogg"
+      ],
+      "volume_db": -9,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.12
+    },
+    "footstep_stone": {
+      "files": [
+        "res://assets/audio/sfx/impact/footstep_concrete_000.ogg",
+        "res://assets/audio/sfx/impact/footstep_concrete_001.ogg",
+        "res://assets/audio/sfx/impact/footstep_concrete_002.ogg",
+        "res://assets/audio/sfx/impact/footstep_concrete_003.ogg",
+        "res://assets/audio/sfx/impact/footstep_concrete_004.ogg"
+      ],
+      "volume_db": -10,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.12
+    },
+    "footstep_water": {
+      "files": [
+        "res://assets/audio/sfx/impact/footstep_snow_000.ogg",
+        "res://assets/audio/sfx/impact/footstep_snow_001.ogg",
+        "res://assets/audio/sfx/impact/footstep_snow_002.ogg",
+        "res://assets/audio/sfx/impact/footstep_snow_003.ogg",
+        "res://assets/audio/sfx/impact/footstep_snow_004.ogg"
+      ],
+      "volume_db": -9,
+      "pitch_jitter": 0.1,
+      "cooldown": 0.12
+    },
+    "enemy_telegraph": {
+      "files": [
+        "res://assets/audio/sfx/interface/question_001.ogg",
+        "res://assets/audio/sfx/interface/question_002.ogg",
+        "res://assets/audio/sfx/interface/question_003.ogg",
+        "res://assets/audio/sfx/interface/question_004.ogg"
+      ],
+      "volume_db": -8,
+      "pitch_jitter": 0.04,
+      "cooldown": 0.15
+    },
+    "enemy_death": {
+      "files": [
+        "res://assets/audio/sfx/impact/impactWood_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_001.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_002.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_003.ogg",
+        "res://assets/audio/sfx/impact/impactWood_heavy_004.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_heavy_000.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_heavy_001.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_heavy_002.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_heavy_003.ogg",
+        "res://assets/audio/sfx/impact/impactSoft_heavy_004.ogg"
+      ],
+      "volume_db": -3,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.05
+    },
+    "door_open": {
+      "files": [
+        "res://assets/audio/sfx/rpg/doorOpen_1.ogg",
+        "res://assets/audio/sfx/rpg/doorOpen_2.ogg",
+        "res://assets/audio/sfx/rpg/metalLatch.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "door_close": {
+      "files": [
+        "res://assets/audio/sfx/rpg/doorClose_1.ogg",
+        "res://assets/audio/sfx/rpg/doorClose_2.ogg",
+        "res://assets/audio/sfx/rpg/doorClose_3.ogg",
+        "res://assets/audio/sfx/rpg/doorClose_4.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "chest_open": {
+      "files": [
+        "res://assets/audio/sfx/rpg/creak1.ogg",
+        "res://assets/audio/sfx/rpg/creak2.ogg",
+        "res://assets/audio/sfx/rpg/creak3.ogg",
+        "res://assets/audio/sfx/rpg/metalClick.ogg"
+      ],
+      "volume_db": -3,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "coin_pickup": {
+      "files": [
+        "res://assets/audio/sfx/rpg/handleCoins.ogg",
+        "res://assets/audio/sfx/rpg/handleCoins2.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.06
+    },
+    "item_pickup": {
+      "files": [
+        "res://assets/audio/sfx/rpg/handleSmallLeather.ogg",
+        "res://assets/audio/sfx/rpg/handleSmallLeather2.ogg",
+        "res://assets/audio/sfx/rpg/dropLeather.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "torch_light": {
+      "files": [
+        "res://assets/audio/sfx/interface/confirmation_001.ogg",
+        "res://assets/audio/sfx/interface/confirmation_002.ogg",
+        "res://assets/audio/sfx/interface/confirmation_003.ogg",
+        "res://assets/audio/sfx/interface/confirmation_004.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.03,
+      "cooldown": 0.1
+    },
+    "puzzle_fail": {
+      "files": [
+        "res://assets/audio/sfx/interface/error_001.ogg",
+        "res://assets/audio/sfx/interface/error_002.ogg",
+        "res://assets/audio/sfx/interface/error_003.ogg",
+        "res://assets/audio/sfx/interface/error_004.ogg",
+        "res://assets/audio/sfx/interface/error_005.ogg",
+        "res://assets/audio/sfx/interface/error_006.ogg",
+        "res://assets/audio/sfx/interface/error_007.ogg",
+        "res://assets/audio/sfx/interface/error_008.ogg"
+      ],
+      "volume_db": -4,
+      "pitch_jitter": 0.03,
+      "cooldown": 0.2
+    },
+    "ui_click": {
+      "files": [
+        "res://assets/audio/sfx/interface/click_001.ogg",
+        "res://assets/audio/sfx/interface/click_002.ogg",
+        "res://assets/audio/sfx/interface/click_003.ogg",
+        "res://assets/audio/sfx/interface/click_004.ogg",
+        "res://assets/audio/sfx/interface/click_005.ogg"
+      ],
+      "volume_db": -6,
+      "pitch_jitter": 0.04,
+      "cooldown": 0.04
+    },
+    "ui_open": {
+      "files": [
+        "res://assets/audio/sfx/interface/open_001.ogg",
+        "res://assets/audio/sfx/interface/open_002.ogg",
+        "res://assets/audio/sfx/interface/open_003.ogg",
+        "res://assets/audio/sfx/interface/open_004.ogg",
+        "res://assets/audio/sfx/rpg/bookOpen.ogg"
+      ],
+      "volume_db": -6,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "ui_close": {
+      "files": [
+        "res://assets/audio/sfx/interface/close_001.ogg",
+        "res://assets/audio/sfx/interface/close_002.ogg",
+        "res://assets/audio/sfx/interface/close_003.ogg",
+        "res://assets/audio/sfx/interface/close_004.ogg",
+        "res://assets/audio/sfx/rpg/bookClose.ogg"
+      ],
+      "volume_db": -6,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "ui_tab": {
+      "files": [
+        "res://assets/audio/sfx/interface/switch_001.ogg",
+        "res://assets/audio/sfx/interface/switch_002.ogg",
+        "res://assets/audio/sfx/interface/switch_003.ogg",
+        "res://assets/audio/sfx/interface/switch_004.ogg",
+        "res://assets/audio/sfx/interface/switch_005.ogg",
+        "res://assets/audio/sfx/interface/switch_006.ogg",
+        "res://assets/audio/sfx/interface/switch_007.ogg",
+        "res://assets/audio/sfx/rpg/bookFlip1.ogg",
+        "res://assets/audio/sfx/rpg/bookFlip2.ogg",
+        "res://assets/audio/sfx/rpg/bookFlip3.ogg"
+      ],
+      "volume_db": -7,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "skill_upgrade": {
+      "files": [
+        "res://assets/audio/sfx/interface/maximize_001.ogg",
+        "res://assets/audio/sfx/interface/maximize_002.ogg",
+        "res://assets/audio/sfx/interface/maximize_003.ogg",
+        "res://assets/audio/sfx/interface/maximize_004.ogg",
+        "res://assets/audio/sfx/interface/maximize_005.ogg",
+        "res://assets/audio/sfx/interface/maximize_006.ogg",
+        "res://assets/audio/sfx/interface/maximize_007.ogg",
+        "res://assets/audio/sfx/interface/maximize_008.ogg",
+        "res://assets/audio/sfx/interface/maximize_009.ogg"
+      ],
+      "volume_db": -5,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.03
+    },
+    "level_up": {
+      "files": [
+        "res://assets/audio/sfx/jingles/jingles_NES00.ogg",
+        "res://assets/audio/sfx/jingles/jingles_NES01.ogg",
+        "res://assets/audio/sfx/jingles/jingles_NES02.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.0,
+      "cooldown": 1.0
+    },
+    "quest_new": {
+      "files": [
+        "res://assets/audio/sfx/jingles/jingles_PIZZI00.ogg",
+        "res://assets/audio/sfx/jingles/jingles_PIZZI01.ogg",
+        "res://assets/audio/sfx/jingles/jingles_PIZZI02.ogg"
+      ],
+      "volume_db": -3,
+      "pitch_jitter": 0.0,
+      "cooldown": 1.0
+    },
+    "quest_complete": {
+      "files": [
+        "res://assets/audio/sfx/jingles/jingles_SAX00.ogg",
+        "res://assets/audio/sfx/jingles/jingles_SAX01.ogg",
+        "res://assets/audio/sfx/jingles/jingles_SAX02.ogg"
+      ],
+      "volume_db": -2,
+      "pitch_jitter": 0.0,
+      "cooldown": 1.0
+    }
+  }
+}

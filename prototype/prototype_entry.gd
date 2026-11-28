@@ -54,6 +54,7 @@ func _finish_splash() -> void:
 
 func _show_menu() -> void:
     _clear_overlay()
+    Sfx.area(&"menu")
     var menu := MainMenu.new()
     menu.save_data = SaveSystem.load_data()
     menu.continue_requested.connect(_start_game)

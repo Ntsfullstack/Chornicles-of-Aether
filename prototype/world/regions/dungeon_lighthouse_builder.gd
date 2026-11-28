@@ -168,6 +168,7 @@ func set_gate_open(id: String, open: bool, animate: bool = false) -> void:
         bars.visible = not open
         return
     bars.show()
+    Sfx.at(&"door_open" if open else &"door_close", collision.global_position)
     var tween := bars.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     gate["tween"] = tween
     tween.tween_property(bars, "position:y", 2.9 if open else 0.0, 0.48)
@@ -237,9 +238,11 @@ func strike_torch(origin: Vector3, direction: Vector3, reach: float, area: bool,
     if element != required or nearest != puzzle_order[puzzle_progress]:
         restore_puzzle(false, required)
         KenneyFX.sprite(self, "spark_04", at, Color("#FF7666"), 1.2, 0.38)
+        Sfx.at(&"puzzle_fail", at)
         return TorchStrike.WRONG_ELEMENT if element != required else TorchStrike.WRONG_ORDER
     puzzle_progress += 1
     _set_torch(nearest, true, Elements.color(required))
+    Sfx.at(&"torch_light", at)
     KenneyFX.sprite(self, "flare_01", at, Elements.color(element), 1.5, 0.5)
     return TorchStrike.SOLVED if puzzle_progress == puzzle_order.size() else TorchStrike.LIT
 

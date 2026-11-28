@@ -65,3 +65,7 @@ Binbun3D (bun3d.com) — Battle FX, Stylized Hit FX, Status FX, Elemental Magic 
 | `assets/quaternius/fantasy_races/` | Characters – Fantasy Races (Standard) | **Quaternius Asset License (QAL) v1.0** |
 
 QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá nhân/thương mại, sửa tuỳ ý, không cần ghi công; **cấm phân phối lại chính asset** (kể cả đã sửa) và cấm nhận là tác giả. → Repo phải **private**; nếu mở mã nguồn phải loại `bestiary/` và `fantasy_races/`.
+
+## Âm thanh
+- Nhạc nền (CC0, OpenGameArt) — **cynicmusic / The Cynic Project (pixelsphere.org, cynicmusic.com)**: Town Theme RPG, Sirens in Darkness, Mysterious Ambience (song21), Crystal Cave (song18), Battle Theme A, Dramatic Boss Encounter, Victory Theme for RPG. Thư mục `assets/audio/music/`.
+- Hiệu ứng (CC0) — **Kenney** (kenney.nl): RPG Audio, Impact Sounds, Interface Sounds, Music Jingles. Thư mục `assets/audio/sfx/`.
