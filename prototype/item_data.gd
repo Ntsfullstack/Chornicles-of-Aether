@@ -17,6 +17,11 @@ const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu"
 @export var effect: Dictionary = {}
 @export var model_path: String = ""   # model 3D (gắn lên tay nếu là vũ khí)
 @export var icon_path: String = ""    # icon chụp sẵn từ model (tools/bake_item_icons.gd)
+@export var generated_icon_path: String = ""
+@export var weapon_class: String = "one_hand"
+@export var material: String = "iron"
+@export var weapon_element: String = ""
+@export var recipe_id: String = ""
 ## Tỉ lệ model khi cầm trên tay nhân vật chibi KayKit (gói Fantasy Weapons theo tỉ lệ người thật).
 @export var hold_scale: float = 0.55
 
@@ -25,7 +30,13 @@ func slot_name() -> String:
 	return SLOT_NAMES.get(slot, CATEGORY_NAMES.get(category, ""))
 
 
+func rarity_name() -> String:
+	return {"R": "Thường", "SR": "Hiếm", "SSR": "Sử thi", "UR": "Huyền thoại"}.get(rarity, rarity)
+
+
 func icon() -> Texture2D:
+	if not generated_icon_path.is_empty() and ResourceLoader.exists(generated_icon_path):
+		return load(generated_icon_path) as Texture2D
 	if icon_path != "" and ResourceLoader.exists(icon_path):
 		return load(icon_path)
 	return null

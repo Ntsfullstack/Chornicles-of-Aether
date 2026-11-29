@@ -4,7 +4,10 @@ extends RefCounted
 ## Vòng phép dưới đất dùng shader soft_ground_fx (viền mềm, CÓ depth test -> nằm dưới chân nhân vật).
 
 const WeaponTrailScript: GDScript = preload("res://prototype/vfx/weapon_trail.gd")
-const MELEE_TRAIL := {"rogue": [3.0, 0.32], "knight": [2.0, 0.3], "barbarian": [2.2, 0.3]}
+const MELEE_TRAIL: Dictionary = {
+    "one_hand": [1.45, 0.25], "one_hand_shield": [1.25, 0.23], "two_hand": [1.35, 0.34],
+    "polearm": [1.12, 0.3], "dual": [1.55, 0.21], "fist": [1.25, 0.18], "dagger": [1.75, 0.23]
+}
 const GROUND_SHADER: Shader = preload("res://prototype/shaders/soft_ground_fx.gdshader")
 const TEAL := Color("#6FE3FF")
 const TEAL_DEEP := Color("#1E9FD0")
@@ -218,6 +221,13 @@ static func attack_trail(parent: Node, player: Node3D, visual: Node, color: Colo
     trail.setup(player, visual, color, duration, reach, segment_life)
     trail.global_position = player.global_position
 
+static func weapon_color(player: Node3D, fallback: Color) -> Color:
+    if player is PrototypePlayer and player.stats != null:
+        var element: String = player.stats.weapon_element_override()
+        if element != "none" and Elements.valid(element):
+            return Elements.color(element)
+    return fallback
+
 static func impact(parent: Node, pos: Vector3, color: Color, crit := false) -> void:
     var p := pos + Vector3.UP * 0.9
     if crit:
@@ -228,23 +238,26 @@ static func impact(parent: Node, pos: Vector3, color: Color, crit := false) -> v
     KenneyFX.sparks(parent, p, color, "star_06" if crit else "spark_02", 14 if crit else 7, 0.45, 3.0, 0.28)
 
 static func basic_attack(parent: Node, player: Node3D, visual: Node, class_id: String, target: Vector3, combo: int) -> void:
-    var tint: Color = CharacterDB.get_def(class_id)["accent"]
+    var tint: Color = weapon_color(player, CharacterDB.get_def(class_id)["accent"] as Color)
     var colors := [tint.lightened(0.62), tint, tint.darkened(0.55)]
     var start := _weapon_start(player, visual)
     var end := _ground_at(target) + Vector3.UP * 0.9
-    if class_id == "ranger":
-        _kaykit_projectile(parent, RANGER_ARROW, start, end, 0.22, 0.35, 0.82, colors, "fire_projectile", "trace_03")
+    var weapon_class: String = {"ranger": "bow", "mage": "staff", "rogue": "dagger", "barbarian": "two_hand"}.get(class_id, "one_hand")
+    if player is PrototypePlayer and player.stats != null:
+        weapon_class = player.stats.active_weapon_class()
+    if weapon_class in ["bow", "crossbow"]:
+        var ammo: PackedScene = CROSSBOW_BOLT if weapon_class == "crossbow" else RANGER_ARROW
+        _kaykit_projectile(parent, ammo, start, end, 0.22, 0.16 if weapon_class == "crossbow" else 0.35,
+            0.82, colors, "fire_projectile", "trace_03")
         BinbunFX.spawn(parent, "muzzle_flash_1", start, colors, 0.42, _yaw_of(player))
         KenneyFX.flash(parent, start, tint, 1.0, "flash", 0.16)
-    elif class_id == "mage":
+    elif weapon_class == "staff" and combo == 3:
+        shockwave(parent, _ground_at(target), tint, 2.8)
+    elif weapon_class in ["staff", "wand_orb"]:
         _projectile(parent, "mproj_basic_1", start, end, colors, 0.22, "", [], 0.38)
         KenneyFX.sparks(parent, start, tint, "spark_05", 8, 0.35, 2.5, 0.24)
     else:
-        # Vệt bám đúng lưỡi vũ khí (theo animation chém chéo / ngang / đâm), không dùng
-        # hoạt ảnh vệt dựng sẵn vì nó luôn quét một chiều trái→phải.
-        # Vệt theo từng class cận chiến: [kéo dài lưỡi, thời gian sống mỗi lát].
-        # Dao găm rất ngắn nên kéo dài nhiều; kiếm/rìu đã dài nên kéo vừa phải.
-        var trail_cfg: Array = MELEE_TRAIL.get(class_id, [2.0, 0.28])
+        var trail_cfg: Array = MELEE_TRAIL.get(weapon_class, [1.3, 0.28])
         attack_trail(parent, player, visual, tint, 0.42 if combo < 3 else 0.5,
             float(trail_cfg[0]), float(trail_cfg[1]))
 

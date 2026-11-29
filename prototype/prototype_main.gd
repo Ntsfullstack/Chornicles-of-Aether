@@ -12,6 +12,7 @@ const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
 const FOREST := "r1_forest"
 const COAST := "r2_coast"
 const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
+const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
 const FOG_VILLAGE := Vector3(0.55, 45.0, 150.0)
 const FOG_FOREST := Vector3(0.8, 26.0, 88.0)
@@ -334,6 +335,8 @@ func _setup_environment() -> void:
 var camera_rig: Camera3D
 
 var loot_nodes: Array[Node3D] = []
+var _pending_boss_weapon: Dictionary = {}
+var _boss_weapon_node: Node3D
 
 
 func _build_player(saved: Dictionary) -> void:
@@ -835,7 +838,9 @@ func _build_ui() -> void:
     actions.name = "ActionCluster"
     _set_hud_rect(actions, 1.0, 1.0, 1.0, 1.0, -560.0, -430.0, -30.0, -30.0)
     hud_root.add_child(actions)
-    var attack := _add_action_button(actions, "ĐÁNH", "attack", _press_attack, true)
+    var attack := _add_action_button(actions, "ĐÁNH", "attack", func(): pass, true)
+    attack.button_down.connect(player.begin_attack)
+    attack.button_up.connect(player.release_attack)
     var attack_center := Vector2(450.0, 350.0)
     attack.position = attack_center - attack.size * 0.5
     var dodge := _add_action_button(actions, "NÉ", "dodge", _press_dodge, false)
@@ -920,9 +925,6 @@ func _bar_style(color: Color) -> StyleBoxFlat:
     style.corner_radius_bottom_left = 8
     style.corner_radius_bottom_right = 8
     return style
-
-func _press_attack() -> void:
-    player.attack()
 
 func _press_dodge() -> void:
     player.dodge()
@@ -1015,14 +1017,8 @@ func _on_player_energy(current: float, maximum: float) -> void:
 func _on_player_action(action_name: String) -> void:
     _play_action_sound(action_name)
     match action_name:
-        "attack_1", "attack_2", "attack_3":
-            var enemy := _nearest_enemy() as Node3D
-            var ranged := char_stats.character_id in ["mage", "ranger"]
-            var reach := 8.0 if ranged else 4.0
-            var at := player.global_position - player.global_basis.z * reach
-            if enemy != null and player.global_position.distance_to(enemy.global_position) < reach:
-                at = enemy.global_position
-            SkillVFX.basic_attack(self, player, player_visual, char_stats.character_id, at, player.combo_step)
+        "attack_1", "attack_2", "attack_3", "attack_4", "attack_5":
+            SkillVFX.basic_attack(self, player, player_visual, char_stats.character_id, player.attack_target, player.combo_step)
         "dodge":
             var tint: Color = char_stats.character_def()["accent"]
             var yaw := atan2(-player.dash_direction.x, -player.dash_direction.z)
@@ -1105,18 +1101,23 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         if is_instance_valid(bar):
             bar.queue_free()
     if enemy.rank == "boss":
+        _pending_boss_weapon = WeaponLoot.choose("dungeon_lighthouse", char_stats.character_id, false, true)
+        _place_boss_weapon(enemy.global_position)
         _finish_dungeon(enemy)
         return
     if enemy.has_meta("boss_guard"):
         enemies.erase(enemy)
         return
     if bool(enemy.get_meta("dungeon_enemy", false)):
+        _roll_regional_loot(enemy, "dungeon_lighthouse")
         _on_dungeon_enemy_defeated(enemy)
         return
     if enemy.has_meta("summoned_minion"):
         enemies.erase(enemy)
         return
     _spawn_loot(enemy.global_position)
+    if enemy.spawn_index >= 0:
+        _roll_regional_loot(enemy, str(spawn_zones[enemy.spawn_index]["region"]))
     if randf() < 0.18:
         _spawn_item_drop(enemy.global_position + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
     var earned_exp := enemy.experience_for(char_stats.level)
@@ -1158,20 +1159,62 @@ func _spawn_loot(at: Vector3) -> void:
             break
     _spawn_item_drop(at, pick)
 
-## Vật phẩm rơi trên đất: model thật xoay nhấp nhô, bước tới để nhặt vào túi.
-func _spawn_item_drop(at: Vector3, item_id: String) -> Node3D:
-    var item := ItemDB.get_item(item_id)
+func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
+    if not region in ["r1_forest", "r2_coast", "dungeon_lighthouse"]:
+        region = "r1_forest"
+    var elite: bool = enemy.rank in ["elite", "champion"]
+    var at: Vector3 = enemy.global_position
+    if randf() < WeaponLoot.drop_chance(region, elite):
+        _spawn_weapon_drop(at + Vector3(0.7, 0.0, 0.0), region, elite)
+    var profile: Dictionary = WeaponLoot.region_profile(region)
+    if not profile.is_empty() and randf() < (0.48 if elite else 0.22):
+        var elements: Array = profile["elements"]
+        _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), "gem_" + str(elements.pick_random()))
+
+
+func _spawn_weapon_drop(at: Vector3, region: String, elite: bool) -> void:
+    var drop: Dictionary = WeaponLoot.choose(region, char_stats.character_id, elite)
+    _drop_forged_weapon(at, drop)
+
+
+func _drop_forged_weapon(at: Vector3, drop: Dictionary) -> Node3D:
+    return _spawn_item_drop(at, str(drop["item_id"]), {"material": drop["material"], "weapon_element": drop["element"]})
+
+
+func _place_boss_weapon(at: Vector3) -> void:
+    if _pending_boss_weapon.is_empty():
+        return
+    if is_instance_valid(_boss_weapon_node):
+        loot_nodes.erase(_boss_weapon_node)
+        _boss_weapon_node.queue_free()
+    _boss_weapon_node = _drop_forged_weapon(at, _pending_boss_weapon)
+
+
+
+## Vật phẩm rơi trên đất quay và nhấp nhô.
+func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}) -> Node3D:
+    var item: ItemData = ItemDB.get_item(item_id)
     if item == null:
         return null
-    var scale_value := 1.4 if item.category == "material" else 0.8
-    var packed := load(item.model_path) as PackedScene
-    if packed == null:
-        return null
-    var loot := packed.instantiate() as Node3D
+    var scale_value: float = 1.4 if item.category == "material" else 0.8
+    var loot: Node3D
+    if item.slot == "weapon" and not modifiers.is_empty():
+        var entry: Dictionary = modifiers.duplicate()
+        entry["item"] = item
+        loot = WeaponForgeScript.build(WeaponForgeScript.for_entry(entry))
+        scale_value = minf(0.75, 1.25 / float(loot.get_meta("blade_length", 1.0)))
+    elif item_id.begins_with("gem_"):
+        loot = WeaponForgeScript.build({"model": "wand_A.gltf", "orb_only": true, "element": item_id.trim_prefix("gem_"), "scale": 0.65})
+    else:
+        var packed: PackedScene = load(item.model_path) as PackedScene
+        if packed == null:
+            return null
+        loot = packed.instantiate() as Node3D
+        KayKitCharacter.apply_toon(loot)
+    loot.set_meta("weapon_modifiers", modifiers)
     loot.position = at + Vector3.UP * 0.6
     loot.scale = Vector3.ONE * scale_value
     add_child(loot)
-    KayKitCharacter.apply_toon(loot)
     loot.set_meta("item_id", item_id)
     loot.set_meta("label", item.item_name)
     loot_nodes.append(loot)
@@ -1191,7 +1234,15 @@ func _update_loot_pickup() -> void:
         if d < 1.4:
             loot_nodes.erase(loot)
             _show_combat_text("+1 %s" % loot.get_meta("label", "Vật phẩm"))
-            char_stats.add_item(ItemDB.get_item(str(loot.get_meta("item_id", ""))))
+            var item: ItemData = ItemDB.get_item(str(loot.get_meta("item_id", "")))
+            var modifiers: Dictionary = loot.get_meta("weapon_modifiers", {})
+            if loot == _boss_weapon_node:
+                _pending_boss_weapon.clear()
+                _boss_weapon_node = null
+            if not modifiers.is_empty():
+                char_stats.add_weapon_drop(item, str(modifiers["material"]), str(modifiers["weapon_element"]))
+            else:
+                char_stats.add_item(item)
             quest_manager.record_collect(str(loot.get_meta("item_id", "")))
             loot.queue_free()
 
@@ -1206,7 +1257,7 @@ func _on_damage_number(amount: int, world_position: Vector3, crit: bool, hit: Di
         Sfx.at(&"reaction", world_position)
     Sfx.at(&"crit" if crit else &"hit_flesh", world_position)
     if element == "none":
-        SkillVFX.impact(self, at + Vector3.UP * 1.2, char_stats.character_def()["accent"], crit)
+        SkillVFX.impact(self, at + Vector3.UP * 1.2, SkillVFX.weapon_color(player, char_stats.character_def()["accent"] as Color), crit)
     else:
         SkillVFX.element_impact(self, at, element)
     if crit:
@@ -1398,6 +1449,7 @@ func _setup_character_stats(saved: Dictionary) -> void:
     _sync_weapon_visual()
 
 var _shown_weapon: ItemData
+var _shown_weapon_signature: Array = []
 
 func _on_stats_changed() -> void:
     _sync_weapon_visual()
@@ -1451,6 +1503,10 @@ func _load_game(data: Dictionary) -> void:
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
+    var boss_drop: Variant = data.get("pending_boss_weapon", {})
+    if boss_drop is Dictionary and boss_drop.has_all(["item_id", "material", "element"]):
+        _pending_boss_weapon = boss_drop
+        _place_boss_weapon(player.global_position + Vector3.FORWARD * 0.7)
     _last_saved_position = player.position
 
 func _save_game() -> void:
@@ -1469,6 +1525,7 @@ func _save_game() -> void:
         "coast_quest_version": COAST_QUEST_VERSION,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
+        "pending_boss_weapon": _pending_boss_weapon,
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
@@ -1595,13 +1652,21 @@ func _on_chapter_started(chapter: int) -> void:
 
 ## Đổi vũ khí trong túi đồ → đổi model trên tay nhân vật.
 func _sync_weapon_visual() -> void:
-    var w: ItemData = char_stats.equipped_item("weapon")
-    if w == _shown_weapon or player_visual == null:
+    if player_visual == null:
         return
-    _shown_weapon = w
+    var value: Variant = char_stats.equipped.get("weapon")
+    var entry: Dictionary = value if value is Dictionary else {}
+    var item: ItemData = entry.get("item")
+    var signature: Array = [item, entry.get("material"), char_stats.weapon_element_override()]
+    if signature == _shown_weapon_signature:
+        return
+    _shown_weapon = item
+    _shown_weapon_signature = signature
     player_visual.clear_weapons()
-    if w != null:
-        player_visual.attach_weapon("r", w.model_path, w.hold_scale)
+    if item != null:
+        var data: Dictionary = WeaponForgeScript.for_entry(entry)
+        data["element"] = char_stats.weapon_element_override()
+        player_visual.equip_forged_weapon(data, item.hold_scale)
 
 func _update_progress_hud() -> void:
     if level_label != null:
@@ -1828,6 +1893,7 @@ func _leave_dungeon() -> void:
     _restore_overworld_respawn()
     player.velocity = Vector3.ZERO
     player.global_position = dungeon_gate_position + Vector3(0.0, 1.05, 4.0)
+    _place_boss_weapon(player.global_position + Vector3.FORWARD * 0.7)
     _load_forest_floor()
     _sync_overworld_spawns()
     SkillVFX.portal(self, player.global_position + Vector3(0, -1.0, -0.6), [Color("#B6F6FF"), Color("#2D748C")], 1.05, 1.6)
@@ -2157,11 +2223,12 @@ func _play_action_sound(action_name: String) -> void:
     var at := player.global_position + Vector3.UP
     var cls := char_stats.character_id
     if action_name.begins_with("attack_"):
-        if cls == "ranger":
+        var weapon_class: String = char_stats.active_weapon_class()
+        if weapon_class in ["bow", "crossbow"]:
             Sfx.at(&"bow_shot", at)
-        elif cls == "mage":
+        elif weapon_class in ["wand_orb", "staff"]:
             Sfx.at(&"magic_cast", at)
-        elif cls == "barbarian":
+        elif weapon_class in ["two_hand", "polearm"]:
             Sfx.at(&"heavy_swing", at)
         else:
             Sfx.at(&"sword_swing", at)

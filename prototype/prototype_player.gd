@@ -11,7 +11,7 @@ signal dodge_success
 signal skill_failed(reason: String)
 signal element_hit_number(amount: int, at: Vector3, crit: bool, hit: Dictionary)
 
-const COMBO_MULT := [1.0, 1.1, 1.4]
+const COMBO_MULT: Array[float] = [1.0, 1.1, 1.4, 1.55, 1.7]
 const BUTTON_NAMES := ["skill_one", "skill_two", "ultimate"]
 const R2Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
@@ -32,6 +32,9 @@ var cooldowns: Dictionary = {"jump_slash": 0.0, "whirlwind": 0.0, "sky_dance": 0
 var invulnerable_time: float = 0.0
 var combo_step: int = 0
 var combo_time: float = 0.0
+var last_weapon_class: String = ""
+var bow_draw_time: float = -1.0
+var attack_target: Vector3
 var since_hit: float = 99.0
 var target_provider: Callable
 var enemies_provider: Callable
@@ -153,12 +156,12 @@ func _physics_process(delta: float) -> void:
         velocity.x = move_toward(velocity.x, direction.x * speed * movement, delta * 30.0)
         velocity.z = move_toward(velocity.z, direction.z * speed * movement, delta * 30.0)
         look_at(global_position + direction, Vector3.UP)
-        if visual != null and attack_cooldown <= 0.0:
+        if visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Running_A")
     else:
         velocity.x = move_toward(velocity.x, 0.0, delta * 40.0)
         velocity.z = move_toward(velocity.z, 0.0, delta * 40.0)
-        if visual != null and attack_cooldown <= 0.0:
+        if visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Idle_A")
     if not is_on_floor():
         velocity.y -= 20.0 * delta
@@ -167,8 +170,14 @@ func _physics_process(delta: float) -> void:
     if not open_world:
         global_position.x = clampf(global_position.x, move_bounds.position.x, move_bounds.end.x)
         global_position.z = clampf(global_position.z, move_bounds.position.y, move_bounds.end.y)
+    if bow_draw_time >= 0.0:
+        bow_draw_time += delta
+        if stats.active_weapon_class() != "bow":
+            bow_draw_time = -1.0
     if Input.is_action_just_pressed("attack"):
-        attack()
+        begin_attack()
+    if Input.is_action_just_released("attack"):
+        release_attack()
     if Input.is_action_just_pressed("dodge"):
         dodge()
     if Input.is_action_just_pressed("skill_one"):
@@ -296,27 +305,124 @@ func set_move_input(value: Vector2) -> void:
     move_input = value
 
 
-func attack() -> void:
+func begin_attack() -> void:
+    if stats == null or stats.active_weapon_class() != "bow":
+        attack()
+    elif attack_cooldown <= 0.0 and bow_draw_time < 0.0 and not Elements.is_stunned(element_state):
+        bow_draw_time = 0.0
+        if visual != null:
+            visual.play_once("Ranged_Bow_Draw")
+
+
+func release_attack() -> void:
+    if bow_draw_time < 0.0:
+        return
+    var charge: float = clampf(bow_draw_time / 0.85, 0.0, 1.0)
+    bow_draw_time = -1.0
+    combo_time = 0.0
+    if stats != null and stats.active_weapon_class() == "bow":
+        attack(charge)
+
+
+func attack(charge: float = 0.0) -> void:
     if attack_cooldown > 0.0 or Elements.is_stunned(element_state):
         return
-    attack_cooldown = 0.45
-    combo_step = combo_step + 1 if combo_time > 0.0 else 1
-    combo_step = clampi(combo_step, 1, 3)
-    combo_time = 0.8
-    var ranged := stats != null and stats.character_id in ["ranger", "mage"]
-    if ranged and target_provider.is_valid():
-        var enemy: Node3D = target_provider.call()
-        if is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) < 8.0:
-            look_at(Vector3(enemy.global_position.x, global_position.y, enemy.global_position.z))
+    var weapon_class: String = stats.active_weapon_class() if stats != null else "one_hand"
+    var profile: Dictionary = weapon_profile(weapon_class)
+    var limit: int = int(profile["combo"])
+    var continuing: bool = combo_time > 0.0 and last_weapon_class == weapon_class
+    combo_step = combo_step % limit + 1 if continuing else 1
+    last_weapon_class = weapon_class
+    attack_cooldown = 0.45 / float(profile["attack_speed"])
+    combo_time = attack_cooldown + 0.55
+    var finisher: bool = combo_step == limit
+    var ranged: bool = weapon_class in ["bow", "crossbow", "wand_orb", "staff"]
+    var reach: float = float(profile["reach"])
+    var arc: float = float(profile["arc"])
+    var mult: float = float(profile["damage"]) * COMBO_MULT[combo_step - 1]
+    if weapon_class == "bow":
+        reach *= 1.0 + charge * 0.25
+        mult *= 1.0 + charge * 0.65
+    if finisher and weapon_class == "two_hand":
+        arc = maxf(arc, 150.0)
+    var enemy: Node3D = target_provider.call() if target_provider.is_valid() else null
+    # Stationary melee attacks auto-face, while movement keeps the chosen direction.
+    if (ranged or not _has_move_intent()) and _in_weapon_arc(enemy, reach, 360.0):
+        look_at(Vector3(enemy.global_position.x, global_position.y, enemy.global_position.z))
+    var forward: Vector3 = -global_basis.z
+    attack_target = enemy.global_position if _in_weapon_arc(enemy, reach, arc) else global_position + forward * reach
+    if visual != null:
+        visual.play_once(attack_animation(weapon_class, combo_step))
     action_fired.emit("attack_%d" % combo_step)
     attack_serial += 1
-    if visual != null:
-        var attack_anim: String = ["Melee_1H_Attack_Slice_Diagonal", "Melee_1H_Attack_Slice_Horizontal", "Melee_1H_Attack_Stab"][combo_step - 1]
-        if ranged:
-            attack_anim = "Ranged_Bow_Release" if stats.character_id == "ranger" else "Spellcast_Shoot"
-        visual.play_once(attack_anim)
-    _delayed_hit(attack_serial, 0.22 if ranged else 0.18, COMBO_MULT[combo_step - 1], false, 8.0 if ranged else 4.0, false,
-        stats.attack_element() if stats != null else "none")
+    var element: String = stats.attack_element() if stats != null else "none"
+    _weapon_hit(attack_serial, 0.22 if ranged else 0.18, weapon_class, finisher, mult, reach, arc, element, forward)
+
+
+func _has_move_intent() -> bool:
+    return move_input.length_squared() > 0.01 or Input.get_vector("move_left", "move_right", "move_up", "move_down").length_squared() > 0.01
+
+
+func _in_weapon_arc(target: Node3D, reach: float, arc: float, direction: Vector3 = Vector3.ZERO) -> bool:
+    if not is_instance_valid(target):
+        return false
+    var offset: Vector3 = target.global_position - global_position
+    if absf(offset.y) > 2.0 or offset.length_squared() > reach * reach:
+        return false
+    offset.y = 0.0
+    var facing: Vector3 = -global_basis.z if direction == Vector3.ZERO else direction
+    return offset.is_zero_approx() or facing.dot(offset.normalized()) >= cos(deg_to_rad(arc * 0.5)) - 0.001
+
+
+func _weapon_hit(serial: int, delay: float, weapon_class: String, finisher: bool, mult: float,
+        reach: float, arc: float, element: String, forward: Vector3) -> void:
+    await get_tree().create_timer(delay).timeout
+    if serial != attack_serial or stats == null or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
+        return
+    var staff_pulse: bool = finisher and weapon_class == "staff"
+    var sweep: bool = weapon_class == "two_hand" or (finisher and weapon_class in ["polearm", "staff", "crossbow"])
+    element_strike.emit(global_position, forward, reach, finisher and weapon_class == "staff", element)
+    var enemies: Array = enemies_provider.call() if enemies_provider.is_valid() else []
+    if enemies.is_empty() and target_provider.is_valid():
+        enemies = [target_provider.call()]
+    var targets: Array[Node3D] = []
+    for enemy: Node3D in enemies:
+        if not _in_weapon_arc(enemy, reach, 360.0 if staff_pulse else arc, forward) or enemy.dead:
+            continue
+        if staff_pulse and enemy.global_position.distance_squared_to(attack_target) > 2.8 * 2.8:
+            continue
+        if finisher and weapon_class in ["polearm", "crossbow"]:
+            var offset: Vector3 = enemy.global_position - global_position
+            offset.y = 0.0
+            if offset.slide(forward).length() > 0.72:
+                continue
+        targets.append(enemy)
+    targets.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+        return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position))
+    for index in (targets.size() if sweep else mini(targets.size(), 1)):
+        var target: Node3D = targets[index]
+        var damage: float = mult
+        if weapon_class == "dagger" and (-target.global_basis.z).dot(forward) > 0.65:
+            damage *= 1.5
+        var roll: Array = stats.roll_damage(damage, false)
+        target.take_damage(float(roll[0]), global_position, bool(roll[1]), element, self)
+        if not finisher or target.dead or target.rank == "boss":
+            continue
+        if weapon_class in ["two_hand", "one_hand_shield", "fist"]:
+            Elements.stun(target.element_state, 0.5 if weapon_class == "two_hand" else 0.3)
+        if weapon_class == "fist":
+            target.velocity.y = maxf(target.velocity.y, 4.8)
+    if finisher and weapon_class == "one_hand_shield":
+        invulnerable_time = maxf(invulnerable_time, 0.24)
+
+
+static func weapon_profile(weapon_class: String) -> Dictionary:
+    return WeaponTypes.profile(weapon_class)
+
+
+static func attack_animation(weapon_class: String, step: int) -> String:
+    var clips: Array = WeaponTypes.profile(weapon_class)["animations"]
+    return str(clips[clampi(step - 1, 0, clips.size() - 1)])
 
 
 ## Gây sát thương sau một nhịp (khớp thời điểm vung vũ khí trong animation).

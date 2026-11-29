@@ -232,3 +232,16 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - 14 test headless exit 0. R2 draw call 11–61/góc; làng quảng trường 189 → 145.
 - Claude sửa: biển R2 phủ 1.6 km + 2 dải phụ ngoài ranh giới (hết mép mặt nước gần), sóng thưa (wave_scale 0.05), sương biển `FOG_COAST` dày hơn.
 - Còn mở: góc Hải Đăng vẫn lộ mép biển rất xa phía tây-bắc (ngoài x<80); mỏm đá Hải Đăng là mảng xám phẳng (splat đá) — cần đá/ cỏ rải; Hải Đăng tắt đèn là đúng cốt truyện ch.2 (bật khi xong quest).
+
+## Codex đợt 9 — Vũ khí theo loại, chất liệu và hành (2026-11-29)
+
+- Thêm 37 công thức hình dạng từ KayKit và 11 lớp chiến đấu trong `data/weapons/recipes.json` và `data/weapons/types.json`. `WeaponParts` tách phần theo UV atlas và trục dài, `WeaponForge` ghép lưỡi/cán/khiên/đầu kép/chạc rồi tạo ArrayMesh tối đa hai surface. Cache 48 model được tạo ở `assets/weapons/parts/`.
+- Đòn đánh đọc lớp vũ khí đang cầm. Combo, tầm, cung, tốc độ, animation, xuyên hàng, choáng, hất tung, đâm sau lưng, giữ cung và hai tay đã nối trong `prototype/prototype_player.gd`. Nhân vật bị giới hạn lớp theo class và UI hiển thị lớp cùng chỉ số.
+- `ItemDB` đăng ký bốn độ hiếm cho toàn bộ recipe. Save cũ vẫn đọc được. Lò rèn Hagan đổi chất liệu, tăng chỉ số, khảm ngọc hành và giữ dữ liệu trong save. Cửa hàng có preview vũ khí 3D xoay, so sánh, chế tạo nâng cao.
+- `data/weapons/loot.json` phân vùng R1, Hầm Hải Đăng và R2, có trọng số hiếm, rơi tinh anh, boss Hầm luôn Sử thi và thiên lớp hợp class 70%. Vũ khí boss được đặt lại sau khi tải save nếu chưa nhặt.
+- `weapon_material.gdshader`, `WeaponTrail`, `SkillVFX` tra ô UV và dùng màu hành vũ khí. Không có hành thì giữ màu class. `tools/weapon_forge_test.gd` kiểm recipe, mesh, handslot, combo, class restriction, loot, lò rèn, save/load và màu vệt.
+- Test headless Wave 9 đạt exit 0 gồm `prototype_smoke`, `weapon_forge_test`, `class_runtime_skill_test`, `combat_balance_test`, `skill_vfx_test`, `character_profile_test`, `profile_runtime_test`, `element_test`, `audio_test`, `dungeon_flow_test`. Cảnh báo chứng chỉ macOS và log `user://logs` là cảnh báo môi trường.
+
+### Review Claude — Codex đợt 9 (2026-11-29)
+- 14 test headless exit 0. 37 recipe vũ khí (ảnh `_review_weapons`: weapon_recipes.png) đa dạng hình dạng.
+- Lỗi thấy trên ảnh `weapon_classes.png` (cần sửa): lớp **polearm** (Hiệp Sĩ) không thấy vũ khí trên tay; lớp **dagger** (Lữ Khách) tay không; **khiên** của one_hand_shield lơ lửng cạnh người (chưa gắn handslot.l đúng hướng).

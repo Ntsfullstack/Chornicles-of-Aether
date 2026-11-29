@@ -4,7 +4,6 @@ class_name ItemDB
 
 const K := "res://assets/kaykit/"
 const ICONS := "res://prototype/icons/items/"
-
 ## [id, tên, độ hiếm, loại, ô, chỉ số, hiệu ứng, model, mô tả]
 const DEFS := [
 	# --- Vũ khí ---
@@ -47,9 +46,18 @@ const DEFS := [
 	["ore_copper", "Quặng Đồng", "R", "material", "", {}, {}, K + "resources/models/Copper_Nugget_Large.gltf", "Nguyên liệu rèn."],
 	["ore_silver", "Quặng Bạc", "SR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Nguyên liệu rèn quý."],
 	["ore_gold", "Quặng Vàng", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Nguyên liệu rèn hiếm."],
+	["gem_fire", "Ngọc Hỏa", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Hỏa."],
+	["gem_water", "Ngọc Thủy", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Thủy."],
+	["gem_metal", "Ngọc Kim", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Kim."],
+	["gem_wood", "Ngọc Mộc", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Mộc."],
+	["gem_earth", "Ngọc Thổ", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Thổ."],
+	["gem_light", "Ngọc Quang", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Quang."],
+	["gem_dark", "Ngọc Ám", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Ám."],
 ]
 
 static var _cache: Dictionary = {}
+static func _rarity_stat_multiplier(rarity: String) -> float:
+	return {"R": 1.0, "SR": 1.28, "SSR": 1.62, "UR": 2.0}.get(rarity, 1.0)
 
 
 static func all() -> Array[ItemData]:
@@ -66,10 +74,45 @@ static func all() -> Array[ItemData]:
 			it.model_path = d[7]
 			it.description = d[8]
 			it.icon_path = ICONS + it.id + ".png"
+			if it.id == "class_staff":
+				it.weapon_class = "staff"
+			elif it.id == "class_sword":
+				it.weapon_class = "one_hand"
+			elif it.id == "class_bow":
+				it.weapon_class = "bow"
+			elif it.id == "class_axe":
+				it.weapon_class = "two_hand"
+			elif it.id == "dagger_traveler":
+				it.weapon_class = "dagger"
 			_cache[it.id] = it
+		for recipe: Dictionary in WeaponForge.recipes():
+			var base_id: String = str(recipe.get("id", "weapon"))
+			var base_attack: float = float(recipe.get("attack", 12.0))
+			for rarity: String in ["R", "SR", "SSR", "UR"]:
+				var id: String = base_id + "_" + rarity.to_lower()
+				var it: ItemData = ItemData.new()
+				it.id = id
+				it.item_name = str(recipe["name"])
+				it.rarity = rarity
+				it.category = "equipment"
+				it.slot = "weapon"
+				it.stats = {"atk": roundf(base_attack * _rarity_stat_multiplier(rarity)), "crit": 2.0 if str(recipe.get("class", "")) in ["dagger", "dual", "bow"] else 0.0}
+				it.description = str(recipe["description"])
+				it.model_path = WeaponParts.model_path(str(recipe["model"]))
+				var fallback_icon: String = "dagger_traveler" if recipe["class"] in ["dagger", "dual", "fist"] else "sword_mistblue"
+				if recipe["class"] == "two_hand":
+					fallback_icon = "axe_terracotta"
+				it.icon_path = ICONS + fallback_icon + ".png"
+				it.generated_icon_path = "res://assets/weapons/icons/" + base_id + ".png"
+				it.hold_scale = float(recipe.get("hold_scale", 0.55))
+				it.weapon_class = str(recipe.get("class", "one_hand"))
+				it.material = {"R": "iron", "SR": "silver", "SSR": "obsidian" if recipe["element"] == "dark" else "gold", "UR": recipe["material"] if recipe["material"] in ["obsidian", "ice", "moss"] else "moss"}.get(rarity, "iron")
+				it.weapon_element = str(recipe.get("element", "none"))
+				it.recipe_id = base_id
+				_cache[id] = it
 	var out: Array[ItemData] = []
-	for d in DEFS:
-		out.append(_cache[d[0]])
+	for key: String in _cache:
+		out.append(_cache[key] as ItemData)
 	return out
 
 

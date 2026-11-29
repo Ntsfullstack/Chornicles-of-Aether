@@ -55,8 +55,40 @@ func configure_character(id: String) -> void:
 func character_def() -> Dictionary:
 	return CharacterDB.get_def(character_id)
 
+func weapon_element_override() -> String:
+	var entry: Variant = equipped.get("weapon")
+	if entry is Dictionary:
+		var item: ItemData = entry.item
+		var element: String = str(entry.get("weapon_element", item.weapon_element))
+		if element != "none" and Elements.valid(element):
+			return element
+	return weapon_element
+
+
 func attack_element() -> String:
-	return weapon_element if not weapon_element.is_empty() else str(character_def().get("element", "none"))
+	var element: String = weapon_element_override()
+	return element if not element.is_empty() else str(character_def().get("element", "none"))
+
+
+static func weapon_class_for_entry(entry: Dictionary) -> String:
+	if entry.is_empty() or entry.get("item") == null:
+		return "one_hand"
+	var explicit: String = str(entry.get("weapon_class", ""))
+	if not explicit.is_empty():
+		return explicit
+	var item: ItemData = entry.item
+	return item.weapon_class if not item.weapon_class.is_empty() else "one_hand"
+
+func active_weapon_class() -> String:
+	var entry: Variant = equipped.get("weapon")
+	return weapon_class_for_entry(entry if entry is Dictionary else {})
+
+static func allowed_weapon_classes(character: String) -> Array[String]:
+	return WeaponTypes.allowed(character)
+
+
+func can_equip_weapon(entry: Dictionary) -> bool:
+	return weapon_class_for_entry(entry) in allowed_weapon_classes(character_id)
 
 func skill_ids() -> Array:
 	return SkillDB.skill_ids(character_id)
@@ -150,6 +182,9 @@ const MAX_PLUS := 5
 static func entry_stat(entry: Dictionary, key: String) -> float:
 	var item: ItemData = entry.item
 	var v := float(item.stats.get(key, 0.0))
+	if item.slot == "weapon" and key == "atk":
+		var material: String = str(entry.get("material", item.material))
+		v *= {"iron": 1.0, "copper": 1.06, "steel": 1.12, "silver": 1.18, "gold": 1.26, "obsidian": 1.3, "ice": 1.22, "moss": 1.1, "wood": 0.96}.get(material, 1.0)
 	var plus := int(entry.get("plus", 0))
 	if v > 0.0 and plus > 0:
 		v = v * (1.0 + PLUS_BONUS * plus) + float(PLUS_FLAT.get(key, 0.0)) * plus
@@ -276,13 +311,15 @@ func target_slot(item: ItemData) -> String:
 
 ## Mặc thẳng một món mới (dùng cho đồ khởi đầu).
 func equip_new(item: ItemData) -> void:
-	equipped[target_slot(item)] = {"item": item, "count": 1, "plus": 0}
+	equipped[target_slot(item)] = {"item": item, "count": 1, "plus": 0, "weapon_class": item.weapon_class, "material": item.material, "weapon_element": item.weapon_element}
 	changed.emit()
 
 
 func equip(entry: Dictionary) -> String:
 	var item: ItemData = entry.item
-	if item.category != "equipment":
+	if item.category != "equipment" or not owns_entry(entry):
+		return ""
+	if item.slot == "weapon" and not can_equip_weapon(entry):
 		return ""
 	var slot := target_slot(item)
 	var old = equipped.get(slot)
@@ -323,7 +360,7 @@ func compare(entry: Dictionary) -> Dictionary:
 ## Chi phí rèn từ +plus lên +plus+1: {"gold": n, "ore_x": n, ...}
 static func upgrade_cost(entry: Dictionary) -> Dictionary:
 	var plus := int(entry.get("plus", 0))
-	var rarity_mult: int = {"R": 1, "SR": 2, "SSR": 3}.get(entry.item.rarity, 1)
+	var rarity_mult: int = {"R": 1, "SR": 2, "SSR": 3, "UR": 4}.get(entry.item.rarity, 1)
 	var cost := {"gold": 40 * (plus + 1) * rarity_mult}
 	match plus:
 		0, 1:
@@ -341,32 +378,95 @@ static func upgrade_cost(entry: Dictionary) -> Dictionary:
 
 
 func can_upgrade(entry: Dictionary) -> bool:
-	if entry.item.category != "equipment" or int(entry.get("plus", 0)) >= MAX_PLUS:
+	if not owns_entry(entry) or entry.item.category != "equipment" or int(entry.get("plus", 0)) >= MAX_PLUS:
 		return false
-	var cost := upgrade_cost(entry)
-	for k in cost:
-		var have := gold if k == "gold" else count_of(k)
-		if have < int(cost[k]):
-			return false
-	return true
+	return has_cost(upgrade_cost(entry))
 
 
 func upgrade(entry: Dictionary) -> bool:
 	if not can_upgrade(entry):
 		return false
-	var cost := upgrade_cost(entry)
-	for k in cost:
-		if k == "gold":
-			gold -= int(cost[k])
-		else:
-			consume(k, int(cost[k]))
+	_pay(upgrade_cost(entry))
 	entry.plus = int(entry.get("plus", 0)) + 1
 	changed.emit()
 	return true
 
 
+const MATERIAL_COSTS: Dictionary = {
+	"iron": {"gold": 50, "ore_iron": 2},
+	"copper": {"gold": 90, "ore_copper": 3}, "steel": {"gold": 130, "ore_iron": 4, "ore_copper": 2},
+	"silver": {"gold": 220, "ore_silver": 3}, "gold": {"gold": 360, "ore_gold": 2, "ore_silver": 2},
+	"obsidian": {"gold": 420, "ore_gold": 2, "ore_silver": 4}, "ice": {"gold": 300, "ore_silver": 4}, "moss": {"gold": 180, "ore_copper": 3}, "wood": {"gold": 70, "ore_copper": 2}
+}
+
+func has_cost(cost: Dictionary) -> bool:
+	for key: String in cost:
+		if (gold if key == "gold" else count_of(key)) < int(cost[key]):
+			return false
+	return true
+
+
+func _pay(cost: Dictionary) -> void:
+	for key: String in cost:
+		var count: int = int(cost[key])
+		if key == "gold":
+			gold -= count
+		else:
+			for entry: Dictionary in inventory:
+				if entry.item.id == key:
+					entry.count -= count
+					if entry.count <= 0:
+						inventory.erase(entry)
+					break
+
+
+func owns_entry(entry: Dictionary) -> bool:
+	for owned: Variant in equipped.values() + inventory:
+		if is_same(owned, entry):
+			return true
+	return false
+
+
+func add_weapon_drop(item: ItemData, material: String, element: String) -> void:
+	inventory.append({"item": item, "count": 1, "plus": 0, "material": material, "weapon_element": element})
+	changed.emit()
+
+
+func craft_weapon(item: ItemData, cost: Dictionary) -> bool:
+	if item == null or not has_cost(cost):
+		return false
+	_pay(cost)
+	add_item(item)
+	return true
+
+
+func change_weapon_material(entry: Dictionary, material: String) -> bool:
+	if entry.is_empty() or entry.item.slot != "weapon" or not MATERIAL_COSTS.has(material):
+		return false
+	if str(entry.get("material", entry.item.material)) == material:
+		return false
+	var cost: Dictionary = MATERIAL_COSTS[material]
+	if not owns_entry(entry) or not has_cost(cost):
+		return false
+	_pay(cost)
+	entry["material"] = material
+	changed.emit()
+	return true
+
+func imbue_weapon_element(entry: Dictionary, element: String) -> bool:
+	if entry.is_empty() or entry.item.slot != "weapon" or not Elements.valid(element) or element == "none":
+		return false
+	var gem_id: String = "gem_" + element
+	if not owns_entry(entry) or count_of(gem_id) < 1 or str(entry.get("weapon_element", entry.item.weapon_element)) == element:
+		return false
+	_pay({gem_id: 1})
+	entry["weapon_element"] = element
+	changed.emit()
+	return true
+
+
 # ---------- Cửa hàng ----------
-const SELL_PRICE := {"R": 15, "SR": 45, "SSR": 120}
+const SELL_PRICE := {"R": 15, "SR": 45, "SSR": 120, "UR": 230}
 const MATERIAL_PRICE := {"ore_iron": 4, "ore_copper": 7, "ore_silver": 18, "ore_gold": 45}
 
 
@@ -396,11 +496,11 @@ func buy(item: ItemData, price: int) -> bool:
 func to_dict() -> Dictionary:
 	var inv := []
 	for e in inventory:
-		inv.append({"id": e.item.id, "count": e.count, "plus": e.get("plus", 0)})
+		inv.append({"id": e.item.id, "count": e.count, "plus": e.get("plus", 0), "weapon_class": e.get("weapon_class", e.item.weapon_class), "material": e.get("material", e.item.material), "weapon_element": e.get("weapon_element", e.item.weapon_element)})
 	var eq := {}
 	for slot in equipped:
 		var e = equipped[slot]
-		eq[slot] = {"id": e.item.id, "plus": e.get("plus", 0)} if e != null else null
+		eq[slot] = {"id": e.item.id, "plus": e.get("plus", 0), "weapon_class": e.get("weapon_class", e.item.weapon_class), "material": e.get("material", e.item.material), "weapon_element": e.get("weapon_element", e.item.weapon_element)} if e != null else null
 	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "attributes": attributes, "attribute_points": attribute_points,
 		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold}
 
@@ -425,12 +525,12 @@ func from_dict(d: Dictionary) -> void:
 	for e in d.get("inventory", []):
 		var it := ItemDB.get_item(str(e.id))
 		if it != null:
-			inventory.append({"item": it, "count": int(e.count), "plus": int(e.get("plus", 0))})
+			inventory.append({"item": it, "count": int(e.count), "plus": int(e.get("plus", 0)), "weapon_class": str(e.get("weapon_class", it.weapon_class)), "material": str(e.get("material", it.material)), "weapon_element": str(e.get("weapon_element", it.weapon_element))})
 	for slot in equipped:
 		equipped[slot] = null
 		var e = d.get("equipped", {}).get(slot)
 		if e != null:
 			var it := ItemDB.get_item(str(e.id))
 			if it != null:
-				equipped[slot] = {"item": it, "count": 1, "plus": int(e.get("plus", 0))}
+				equipped[slot] = {"item": it, "count": 1, "plus": int(e.get("plus", 0)), "weapon_class": str(e.get("weapon_class", it.weapon_class)), "material": str(e.get("material", it.material)), "weapon_element": str(e.get("weapon_element", it.weapon_element))}
 	changed.emit()

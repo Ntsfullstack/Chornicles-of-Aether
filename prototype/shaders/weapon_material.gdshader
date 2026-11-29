@@ -14,21 +14,26 @@ uniform float gem_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float gem_glow : hint_range(0.0, 4.0) = 0.0;
 uniform float pulse_speed = 2.0;
 
-vec3 rgb2hsv(vec3 c) {
-    vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
-    vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
-    vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
-    float d = q.x - min(q.w, q.y);
-    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+uniform bool kaykit_atlas = true;
+uniform bool use_part_colors = false;
+
+bool grip_cell(int i) {
+    return i == 5 || i == 6 || i == 7 || i == 12 || i == 15 || i == 16 || i == 17
+        || i == 20 || i == 21 || i == 22 || i == 23 || i == 29;
+}
+
+bool gem_cell(int i) {
+    return (i >= 8 && i <= 11) || i == 18 || i == 19 || (i >= 24 && i <= 28) || i >= 30;
 }
 
 void fragment() {
     vec3 base = texture(albedo_texture, UV).rgb;
-    vec3 hsv = rgb2hsv(base);
+    ivec2 cell = ivec2(clamp(floor(UV * vec2(8.0, 4.0)), vec2(0.0), vec2(7.0, 3.0)));
+    int index = cell.x + 8 * cell.y;
+    float is_wood = kaykit_atlas && grip_cell(index) ? 1.0 : 0.0;
+    float is_gem = (use_part_colors && COLOR.r > 0.5) || (kaykit_atlas && gem_cell(index)) ? 1.0 : 0.0;
+    float is_metal = kaykit_atlas ? (1.0 - max(is_wood, is_gem)) : 0.18;
     float luma = dot(base, vec3(0.299, 0.587, 0.114));
-    float is_metal = 1.0 - smoothstep(0.10, 0.22, hsv.y);
-    float is_wood = smoothstep(0.18, 0.3, hsv.y) * (1.0 - smoothstep(0.55, 0.7, hsv.y)) * (1.0 - smoothstep(0.09, 0.14, abs(hsv.x - 0.06)));
-    float is_gem = smoothstep(0.55, 0.7, hsv.y) * (1.0 - is_wood);
     vec3 col = base;
     col = mix(col, metal_tint.rgb * (0.35 + luma * 1.25), is_metal * metal_strength);
     col = mix(col, grip_tint.rgb * (0.45 + luma), is_wood * grip_strength);

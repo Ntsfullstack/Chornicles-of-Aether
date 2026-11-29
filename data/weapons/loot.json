@@ -1,0 +1,96 @@
+{
+  "regions": {
+    "r1_forest": {
+      "rarities": [
+        "R",
+        "SR"
+      ],
+      "elements": [
+        "wood",
+        "dark"
+      ],
+      "materials": [
+        "iron",
+        "copper"
+      ],
+      "weights": {
+        "R": 72,
+        "SR": 28
+      },
+      "classes": [
+        "one_hand",
+        "dagger",
+        "fist",
+        "polearm"
+      ],
+      "chance": 0.27,
+      "elite_weights": {
+        "R": 45,
+        "SR": 55
+      }
+    },
+    "dungeon_lighthouse": {
+      "rarities": [
+        "SR",
+        "SSR"
+      ],
+      "elements": [
+        "light",
+        "dark"
+      ],
+      "materials": [
+        "silver",
+        "gold",
+        "obsidian"
+      ],
+      "weights": {
+        "SR": 60,
+        "SSR": 40
+      },
+      "classes": [
+        "two_hand",
+        "staff",
+        "wand_orb",
+        "one_hand_shield"
+      ],
+      "chance": 0.36,
+      "elite_weights": {
+        "SR": 30,
+        "SSR": 70
+      }
+    },
+    "r2_coast": {
+      "rarities": [
+        "SR",
+        "SSR"
+      ],
+      "elements": [
+        "water",
+        "metal"
+      ],
+      "materials": [
+        "silver",
+        "gold",
+        "ice"
+      ],
+      "weights": {
+        "SR": 65,
+        "SSR": 35
+      },
+      "classes": [
+        "bow",
+        "crossbow",
+        "polearm",
+        "dual"
+      ],
+      "chance": 0.38,
+      "elite_weights": {
+        "SR": 35,
+        "SSR": 65
+      }
+    }
+  },
+  "elite_bonus": 0.18,
+  "player_class_bias": 0.7,
+  "boss_rarity": "SSR"
+}

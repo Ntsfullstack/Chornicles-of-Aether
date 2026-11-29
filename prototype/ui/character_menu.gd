@@ -314,7 +314,10 @@ func _item_detail() -> Control:
     nm.add_theme_color_override("font_color", rarity_col)
     name_col.add_child(nm)
     var sub := Label.new()
-    sub.text = "%s  ·  %s" % [item.rarity, item.slot_name()]
+    sub.text = "%s  ·  %s" % [item.rarity_name(), item.slot_name()]
+    if item.slot == "weapon":
+        sub.text += "\n" + WeaponTypes.summary(item.weapon_class)
+        sub.text += "\n" + Elements.display_name(str(_selected.get("weapon_element", item.weapon_element)))
     sub.theme_type_variation = &"MutedLabel"
     name_col.add_child(sub)
     col.add_child(HSeparator.new())
@@ -341,6 +344,8 @@ func _item_detail() -> Control:
         var slot_now = stats.equipped.get(stats.target_slot(item))
         var cmp := Label.new()
         cmp.text = "So với: %s" % (CharacterStats.entry_name(slot_now) if slot_now != null else "(trống)")
+        if slot_now is Dictionary and item.slot == "weapon":
+            cmp.text += "\n" + WeaponTypes.summary(CharacterStats.weapon_class_for_entry(slot_now))
         cmp.theme_type_variation = &"MutedLabel"
         cmp.add_theme_font_size_override("font_size", 20)
         col.add_child(cmp)
@@ -361,7 +366,9 @@ func _item_detail() -> Control:
     var entry := _selected
     if item.category == "equipment":
         var b := Button.new()
-        b.text = "Trang bị"
+        var compatible: bool = item.slot != "weapon" or stats.can_equip_weapon(entry)
+        b.text = "Trang bị" if compatible else "Lớp nhân vật không dùng được"
+        b.disabled = not compatible
         b.theme_type_variation = &"PrimaryButton"
         b.custom_minimum_size.y = 80
         b.pressed.connect(func():
@@ -439,7 +446,8 @@ func _build_equipment() -> void:
     center.add_child(_preview)
     var profile := CharacterDB.get_def(stats.character_id)
     _preview.setup(profile.model, profile.texture)
-    _preview.set_weapon(stats.equipped_item("weapon"))
+    var held: Variant = stats.equipped.get("weapon")
+    _preview.set_weapon(stats.equipped_item("weapon"), held if held is Dictionary else {})
     var hint := CozyTheme.label_style(Label.new(), 17, CozyTheme.INK_SOFT, false)
     hint.text = "Kéo để xoay · Chạm ô để xem chi tiết"
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -562,7 +570,9 @@ func _show_equipment_detail(slot: String, label: String, entry: Dictionary) -> v
     var popup := ModalPopup.open(self, CharacterStats.entry_name(entry), 700)
     popup.theme = CozyTheme.get_theme()
     var desc := Label.new()
-    desc.text = "%s · %s\n\n%s" % [label, item.rarity, item.description]
+    desc.text = "%s · %s\n\n%s" % [label, item.rarity_name(), item.description]
+    if item.slot == "weapon":
+        desc.text += "\n" + WeaponTypes.summary(item.weapon_class)
     desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     popup.body.add_child(desc)

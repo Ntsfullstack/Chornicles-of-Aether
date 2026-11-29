@@ -211,7 +211,7 @@ func _physics_process(delta: float) -> void:
         _cancel_skill()
         velocity.x = 0.0
         velocity.z = 0.0
-        velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
+        velocity.y = 0.0 if is_on_floor() and velocity.y <= 0.0 else velocity.y - 20.0 * delta
         move_and_slide()
         return
     if _returning or _should_leash():

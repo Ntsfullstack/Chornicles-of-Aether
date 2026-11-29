@@ -69,12 +69,13 @@ func setup(model_path: String, texture_path: String = "") -> void:
 	pivot.rotation_degrees.y = -20.0
 
 
-func set_weapon(item: ItemData) -> void:
+func set_weapon(item: ItemData, entry: Dictionary = {}) -> void:
 	if character == null:
 		return
 	character.clear_weapons()
 	if item != null and item.model_path != "":
-		character.attach_weapon("r", item.model_path, item.hold_scale)
+		var equipment: Dictionary = entry if not entry.is_empty() else {"item": item}
+		character.equip_forged_weapon(WeaponForge.for_entry(equipment), item.hold_scale)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -57,4 +57,87 @@ func _run() -> void:
     await create_timer(1.0).timeout
     await RenderingServer.frame_post_draw
     root.get_texture().get_image().save_png(out.path_join("weapons.png"))
+    world.free()
+    await _review_forge(out)
     quit()
+
+
+func _review_forge(out: String) -> void:
+    var stage: Node3D = Node3D.new()
+    root.add_child(stage)
+    var environment: WorldEnvironment = WorldEnvironment.new()
+    environment.environment = Environment.new()
+    environment.environment.background_mode = Environment.BG_COLOR
+    environment.environment.background_color = Color("#2B2A33")
+    environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    environment.environment.ambient_light_color = Color("#E6D4CC")
+    environment.environment.ambient_light_energy = 0.75
+    stage.add_child(environment)
+    var sun: DirectionalLight3D = DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-42, -30, 0)
+    stage.add_child(sun)
+    var camera: Camera3D = Camera3D.new()
+    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    stage.add_child(camera)
+    camera.current = true
+    var grid: Node3D = Node3D.new()
+    stage.add_child(grid)
+    var samples: Dictionary = {}
+    var recipes: Array[Dictionary] = WeaponForge.recipes()
+    for i in recipes.size():
+        var data: Dictionary = recipes[i].duplicate()
+        data["rarity"] = "SSR"
+        var weapon: Node3D = WeaponForge.build(data)
+        var mesh: MeshInstance3D = weapon.get_child(0) as MeshInstance3D
+        var box: AABB = mesh.transform * mesh.get_aabb()
+        var axis: int = box.get_longest_axis_index()
+        if axis == Vector3.AXIS_X:
+            weapon.rotation.z = PI * 0.5
+        elif axis == Vector3.AXIS_Z:
+            weapon.rotation.x = PI * 0.5
+        weapon.scale = Vector3.ONE * 1.05 / box.size[axis]
+        var cell: Vector3 = Vector3((i % 8 - 3.5) * 2.0, (2.0 - float(i / 8)) * 1.61, 0.0)
+        grid.add_child(weapon)
+        weapon.position = cell - weapon.basis * box.get_center()
+        _add_label(grid, str(data["name"]), cell + Vector3.DOWN * 0.62, 0.0028)
+        var weapon_class: String = str(data["class"])
+        if not samples.has(weapon_class):
+            samples[weapon_class] = data
+    camera.size = 17.1
+    camera.position = Vector3(0, 0, 13)
+    await RenderingServer.frame_post_draw
+    root.get_texture().get_image().save_png(out.path_join("weapon_recipes.png"))
+    grid.free()
+    var index: int = 0
+    for weapon_class: String in samples:
+        var data: Dictionary = samples[weapon_class]
+        var character_id: String = str(WeaponTypes.profile(weapon_class)["classes"][0])
+        var profile: Dictionary = CharacterDB.get_def(character_id)
+        var character: KayKitCharacter = KayKitCharacter.new()
+        stage.add_child(character)
+        character.configure(str(profile["model"]), str(profile["texture"]))
+        var item: ItemData = ItemDB.get_item(str(data["id"]) + "_ssr")
+        character.equip_forged_weapon(data, item.hold_scale)
+        var pos: Vector3 = Vector3((index % 6 - 2.5) * 2.2, 2.25 if index < 6 else -0.5, 0.0)
+        character.position = pos
+        character.rotation.y = 0.28
+        character.play_once(PrototypePlayer.attack_animation(weapon_class, 1))
+        character.animation_player.advance(0.18)
+        character.animation_player.pause()
+        _add_label(stage, str(WeaponTypes.profile(weapon_class)["name"]), pos + Vector3.DOWN * 0.26, 0.004)
+        index += 1
+    camera.size = 14.1
+    camera.position = Vector3(0, 1.55, 13)
+    await RenderingServer.frame_post_draw
+    root.get_texture().get_image().save_png(out.path_join("weapon_classes.png"))
+    stage.free()
+
+
+func _add_label(parent: Node3D, title: String, at: Vector3, pixel_size: float) -> void:
+    var label: Label3D = Label3D.new()
+    label.text = title
+    label.font = preload("res://assets/fonts/BeVietnamPro-Regular.ttf")
+    label.font_size = 29
+    label.pixel_size = pixel_size
+    label.position = at
+    parent.add_child(label)

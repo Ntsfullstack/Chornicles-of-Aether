@@ -20,7 +20,7 @@ const PARCHMENT := Color("#E9D7AE")
 const AMBER := Color("#C8741F")      # nhấn (giá, tiêu đề phụ)
 const GOOD := Color("#3E8E3A")       # tăng chỉ số / đủ nguyên liệu (đọc được trên giấy da)
 const BAD := Color("#B8352E")
-const RARITY := {"R": Color("#2F7FC4"), "SR": Color("#8A4FD0"), "SSR": Color("#D0901C")}
+const RARITY := {"R": Color("#2F7FC4"), "SR": Color("#8A4FD0"), "SSR": Color("#D0901C"), "UR": Color("#BC5A37")}
 
 const FONT_DISPLAY := "res://assets/fonts/Baloo2.ttf"
 const FONT_BODY := "res://assets/fonts/Nunito.ttf"
