@@ -50,7 +50,7 @@ Binbun3D (bun3d.com) — Battle FX, Stylized Hit FX, Status FX, Elemental Magic 
 
 ## Hiệu ứng Binbun bổ sung
 - `assets/BinbunVFX_Vol2/FlameFX`, `assets/BinbunVFX_Vol2/ExplosionFX` — Binbun, **CC0** (license trong thư mục).
-- `assets/BinbunVFX/` (Magic Projectiles, Muzzle Flash, Portal) — Binbun (itch.io). Zip không kèm file license; theo trang tải là bản miễn phí — cần xác nhận điều khoản trước khi phát hành.
+- `assets/BinbunVFX/` (Magic Projectiles, Muzzle Flash, Portal, Beam VFX) — Binbun (itch.io). Zip không kèm file license; theo trang tải là bản miễn phí — cần xác nhận điều khoản trước khi phát hành.
 
 ## Quaternius — Stylized Nature MegaKit (Standard/FREE)
 - Nguồn: https://quaternius.com — Models by @Quaternius
@@ -76,3 +76,6 @@ QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá
 - `assets/kaykit/hexagon_extra/` — Medieval Hexagon Pack 1.0 EXTRA (Kay Lousberg, CC0): nhà, đồ vật, xe hàng, ngựa, thuyền.
 - `world/shared/water_toon.gdshader` — **Godot Water** của **Binbun** (https://binbun3d.itch.io/godot-water-shader), CC0.
 - `assets/kaykit/weapons/models/` (+17 model) và `assets/kaykit/weapons/_source/` — KayKit Fantasy Weapons Bits 1.0 SOURCE (Kay Lousberg, CC0).
+
+## RPG Weapons (Free) + Treasure (Free)
+- `assets/rpg_weapons/` (73 model, 10 loại × 7 bậc) và `assets/treasure/` (rương, xu, đá quý, nhẫn, chìa khoá, cuộn giấy) — bản Free, tải từ itch.io. Zip **không kèm file license**: cần xác nhận tác giả + điều khoản trên trang tải trước khi phát hành.
