@@ -19,6 +19,8 @@ func _run() -> void:
     _player = _game.player
     var world: WorldData = _game.world_data
     var quest: QuestManager = _game.quest_manager
+    if not _check_coast_geometry(world):
+        return
     _place(Vector3(30, 1, Layout.GATE_Z))
     await _push(Vector2.RIGHT, 100)
     if _player.global_position.x > 34.4 or _game.combat_label == null:
@@ -86,6 +88,45 @@ func _run() -> void:
         return
     print("[coast_stream] Cổng Đông, đi bộ tới Hải Đăng, nhiệm vụ, bờ biển và save R2 đạt")
     _finish("")
+
+func _check_coast_geometry(world: WorldData) -> bool:
+    var strips: Array[Rect2] = []
+    var sea: Node3D = _game.r2_root.get_node("CoastSea") as Node3D
+    var village: Rect2 = world.region_bounds("r0_village")
+    var forest: Rect2 = world.region_bounds("r1_forest")
+    var coast: Rect2 = world.region_bounds(Layout.ID)
+    var inland: Rect2 = Rect2(coast.position, Vector2(110.0, coast.size.y))
+    for pane: MeshInstance3D in sea.get_children():
+        var plane: PlaneMesh = pane.mesh as PlaneMesh
+        var center: Vector3 = pane.global_position
+        var strip: Rect2 = Rect2(Vector2(center.x, center.z) - plane.size * 0.5, plane.size)
+        if not is_equal_approx(center.y, Layout.WATER_Y) or pane.material_override == null \
+                or strip.intersects(village) or strip.intersects(forest) or strip.intersects(inland):
+            _finish("Dải biển sai cao độ, thiếu vật liệu hoặc tràn vào đất liền")
+            return false
+        strips.append(strip)
+    var lighthouse: Vector3 = world.poi_position("coast_lighthouse")
+    var view: Vector2 = Vector2(lighthouse.x, lighthouse.z)
+    var probes: Array[Vector2] = [Vector2(100, -100), Vector2(-25, -275)]
+    for index: int in 8:
+        probes.append(view + Vector2.from_angle(index * TAU / 8.0) * _game.camera_rig.far)
+    for probe: Vector2 in probes:
+        if not strips.any(func(strip: Rect2) -> bool: return strip.has_point(probe)):
+            _finish("Hở mặt biển tại %s" % probe)
+            return false
+    var batches: int = 0
+    var pieces: int = 0
+    for child: Node in _game.r2_root.get_children():
+        var cluster: MultiMeshInstance3D = child as MultiMeshInstance3D
+        if cluster == null or not cluster.name.begins_with("LighthouseRock_"):
+            continue
+        batches += 1
+        pieces += cluster.multimesh.instance_count
+    if batches == 0 or batches > 8 or pieces < 20:
+        _finish("Batch mỏm đá không đạt: %d batch, %d mảnh" % [batches, pieces])
+        return false
+    print("[coast_geometry] %d dải biển, %d batch mỏm đá, %d mảnh" % [strips.size(), batches, pieces])
+    return true
 
 func _walk_to(goal: Vector2) -> bool:
     for _frame: int in 600:

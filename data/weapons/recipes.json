@@ -218,6 +218,7 @@
       "class": "dagger",
       "model": "dagger_A.gltf",
       "scale": 0.85,
+      "hold_scale": 0.65,
       "material": "iron",
       "element": "dark",
       "description": "Lưỡi ngắn để đâm vào chỗ hở.",

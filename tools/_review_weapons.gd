@@ -101,7 +101,7 @@ func _review_forge(out: String) -> void:
         weapon.position = cell - weapon.basis * box.get_center()
         _add_label(grid, str(data["name"]), cell + Vector3.DOWN * 0.62, 0.0028)
         var weapon_class: String = str(data["class"])
-        if not samples.has(weapon_class):
+        if not samples.has(weapon_class) or data["id"] == "round_shield":
             samples[weapon_class] = data
     camera.size = 17.1
     camera.position = Vector3(0, 0, 13)
@@ -117,17 +117,22 @@ func _review_forge(out: String) -> void:
         stage.add_child(character)
         character.configure(str(profile["model"]), str(profile["texture"]))
         var item: ItemData = ItemDB.get_item(str(data["id"]) + "_ssr")
-        character.equip_forged_weapon(data, item.hold_scale)
+        character.equip_forged_weapon(WeaponForge.for_entry({"item": item}), item.hold_scale)
         var pos: Vector3 = Vector3((index % 6 - 2.5) * 2.2, 2.25 if index < 6 else -0.5, 0.0)
         character.position = pos
-        character.rotation.y = 0.28
-        character.play_once(PrototypePlayer.attack_animation(weapon_class, 1))
-        character.animation_player.advance(0.18)
+        character.rotation.y = -0.75 if weapon_class in ["polearm", "dagger"] else 0.32
+        var clip: String = PrototypePlayer.attack_animation(weapon_class, 1)
+        if weapon_class == "one_hand_shield":
+            clip = "Melee_Block_Attack"
+        character.play(clip, 0.0)
+        character.animation_player.advance(0.32)
         character.animation_player.pause()
         _add_label(stage, str(WeaponTypes.profile(weapon_class)["name"]), pos + Vector3.DOWN * 0.26, 0.004)
         index += 1
     camera.size = 14.1
     camera.position = Vector3(0, 1.55, 13)
+    await process_frame
+    await process_frame
     await RenderingServer.frame_post_draw
     root.get_texture().get_image().save_png(out.path_join("weapon_classes.png"))
     stage.free()

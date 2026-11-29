@@ -8,6 +8,8 @@ const R1Builder: GDScript = preload("res://prototype/world/regions/r1_forest_bui
 const VFX: GDScript = preload("res://prototype/vfx.gd")
 const Resident := preload("res://prototype/world/village_resident.gd")
 const EXTRA: String = "res://assets/kaykit/hexagon_extra/"
+const NATURE: String = "res://assets/quaternius/stylized_nature/glTF/"
+const SEA_EXTENT: float = 5000.0
 
 var streamer: WorldStreamer = WorldStreamer.new()
 var _world: WorldData
@@ -79,42 +81,45 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     return chunk
 
 func _water() -> void:
-    var water: MeshInstance3D = MeshInstance3D.new()
-    water.name = "Biển Hải Phong"
-    var mesh: PlaneMesh = PlaneMesh.new()
-    # Biển kéo tới chân trời: mép gần bờ giữ nguyên (x ≈ 145), phần còn lại phủ 1.6 km để
-    # không thấy mép mặt nước; sương che phần xa.
-    mesh.size = Vector2(1600.0, 1600.0)
-    mesh.subdivide_width = 160
-    mesh.subdivide_depth = 160
-    water.mesh = mesh
-    water.position = Vector3(145.0 + 800.0, Layout.WATER_Y, 25.0)
-    water.extra_cull_margin = 4.0
-    # Hai dải biển phụ phía bắc/nam ngoài ranh giới đất R2 (không phủ lên làng/R1) để không lộ mép.
-    for strip: Rect2 in [Rect2(80.0, -800.0, 65.0, 765.0), Rect2(35.0, 85.0, 110.0, 715.0)]:
-        var extra := MeshInstance3D.new()
-        var extra_mesh := PlaneMesh.new()
-        extra_mesh.size = strip.size
-        extra.mesh = extra_mesh
-        extra.position = Vector3(strip.get_center().x, Layout.WATER_Y - 0.05, strip.get_center().y)
-        extra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        add_child(extra)
-        extra.set_meta("sea_strip", true)
-        extra.material_override = water.material_override
-    water.material_override = R1Builder.toon_water_material(Color("#58C7D6"), Color("#164E78"))
-    var material: ShaderMaterial = water.material_override as ShaderMaterial
+    var material: ShaderMaterial = R1Builder.toon_water_material(Color("#58C7D6"), Color("#164E78"))
     material.set_shader_parameter("depth_size", 3.2)
     material.set_shader_parameter("edge_foam_depth_size", 0.55)
     material.set_shader_parameter("wave_foam_amount", 0.24)
     material.set_shader_parameter("foam_start", 0.42)
     material.set_shader_parameter("foam_end", 0.76)
-    material.set_shader_parameter("displacement_amount", 0.18)
-    # Sóng biển to và thưa (0.24 lặp mỗi vài mét → lấm tấm như nhiễu khi nhìn xa).
+    material.set_shader_parameter("displacement_amount", 0.0)
     material.set_shader_parameter("wave_scale", Vector2(0.05, 0.05))
     material.set_shader_parameter("wave_layer_scale", Vector2(2.3, 2.3))
     material.set_shader_parameter("wave_velocity", Vector2(0.048, 0.021))
-    water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+    # The sea wraps around R0/R1. The inshore start stays at x=145
+    # inside R2. Beyond the coast, level quads share edges and world-space waves.
+    var village: Rect2 = _world.region_bounds("r0_village")
+    var forest: Rect2 = _world.region_bounds("r1_forest")
+    var water: Node3D = Node3D.new()
+    water.name = "CoastSea"
+    water.position.y = Layout.WATER_Y
     add_child(water)
+    var shore_start: float = 145.0
+    var north_span: float = _bounds.position.y - forest.position.y
+    var strips: Array[Rect2] = [
+        Rect2(-SEA_EXTENT, -SEA_EXTENT, SEA_EXTENT * 2.0, forest.position.y + SEA_EXTENT),
+        Rect2(-SEA_EXTENT, forest.position.y, forest.position.x + SEA_EXTENT, north_span),
+        Rect2(forest.end.x, forest.position.y, SEA_EXTENT - forest.end.x, north_span),
+        Rect2(-SEA_EXTENT, village.position.y, village.position.x + SEA_EXTENT, village.size.y),
+        Rect2(shore_start, _bounds.position.y, SEA_EXTENT - shore_start, _bounds.size.y),
+        Rect2(-SEA_EXTENT, village.end.y, _bounds.position.x + SEA_EXTENT, _bounds.end.y - village.end.y),
+        Rect2(-SEA_EXTENT, _bounds.end.y, SEA_EXTENT * 2.0, SEA_EXTENT - _bounds.end.y),
+    ]
+    for strip: Rect2 in strips:
+        var pane: MeshInstance3D = MeshInstance3D.new()
+        var plane: PlaneMesh = PlaneMesh.new()
+        plane.size = strip.size
+        pane.mesh = plane
+        pane.position = Vector3(strip.get_center().x, 0.0, strip.get_center().y)
+        pane.material_override = material
+        pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        water.add_child(pane)
 
 func _build_landmarks(capture: bool) -> void:
     _district("Harbor", "blue", [
@@ -221,6 +226,36 @@ func _lighthouse(capture: bool) -> void:
     _beacon_glass.emission_enabled = capture
     if not capture:
         _beacon_position = lamp.position
+
+    _build_lighthouse_rock()
+
+func _build_lighthouse_rock() -> void:
+    # Leave the ramp from (146, -22) to (165, -28) on the baked terrain.
+    # The larger silhouettes sit on either flank, with their bases buried into the slope.
+    for spec: Array in [
+        [NATURE + "Rock_Medium_2.gltf", 144.0, -32.0, 3.4, -0.9, 0.4],
+        [NATURE + "Rock_Medium_3.gltf", 153.0, -32.7, 3.6, -1.1, -0.8],
+        [NATURE + "Rock_Medium_2.gltf", 162.0, -34.0, 3.2, -1.2, 0.6],
+        [NATURE + "Rock_Medium_3.gltf", 167.5, -21.5, 2.9, -1.4, 1.8],
+        [NATURE + "Rock_Medium_2.gltf", 174.8, -24.5, 3.8, -0.9, -0.2],
+        [NATURE + "Rock_Medium_3.gltf", 177.5, -31.0, 3.3, -0.9, 1.2],
+        [NATURE + "Rock_Medium_1.gltf", 152.5, -15.7, 3.0, -0.6, 1.35],
+        [NATURE + "Rock_Medium_2.gltf", 161.5, -17.8, 2.8, -0.7, -0.45],
+        [NATURE + "Rock_Medium_3.gltf", 149.7, -27.8, 1.8, -0.2, 1.1],
+        [NATURE + "Rock_Medium_1.gltf", 155.7, -20.6, 1.7, -0.25, -0.8],
+        [NATURE + "Rock_Medium_2.gltf", 166.0, -24.0, 1.6, -0.3, 2.2],
+        [NATURE + "Rock_Medium_1.gltf", 152.2, -29.7, 1.3, -0.5, 0.7],
+        [NATURE + "Rock_Medium_1.gltf", 158.5, -20.0, 1.45, -0.5, 1.6],
+        [NATURE + "Rock_Medium_1.gltf", 172.5, -23.4, 1.5, -0.4, 2.75],
+    ]:
+        var at: Vector3 = _grounded(Vector3(spec[1], 0.0, spec[2]))
+        at.y += float(spec[4])
+        var stone: String = spec[0]
+        _prop("LighthouseRock", stone, at, float(spec[3]), float(spec[5]), stone.begins_with("mountain"))
+    for at: Vector2 in [Vector2(147, -26), Vector2(151, -26.7), Vector2(154, -28.4),
+            Vector2(155, -21), Vector2(158.5, -21.8), Vector2(162, -23.3),
+            Vector2(164.5, -31.1), Vector2(166, -24.9), Vector2(168.4, -24.5)]:
+        _place("LighthouseRock", NATURE + "Grass_Common_Short.gltf", at, 0.36, at.x)
 
 func light_beacon(show_effect: bool = false) -> void:
     if beacon.visible:
@@ -414,7 +449,8 @@ func _prop(section: String, file_name: String, at: Vector3, size: float, yaw: fl
 func _flush_props() -> void:
     var batches: Dictionary = {}
     for key: Array in _props:
-        var path: String = EXTRA + str(key[1]) + ".gltf"
+        var file_name: String = str(key[1])
+        var path: String = file_name if file_name.begins_with("res://") else EXTRA + file_name + ".gltf"
         var scene: PackedScene = load(path) as PackedScene
         if scene == null:
             push_error("Missing coast prop: " + path)
@@ -433,7 +469,7 @@ func _flush_props() -> void:
                     _box_collision(bounds.position + Vector3(bounds.size.x, footprint.y, bounds.size.z) * 0.5,
                         footprint.max(Vector3(0.65, 1.5, 0.65)))
             if transforms.size() > 1:
-                _piece_multimesh(mesh_node, transforms, local, str(key[1]), str(key[0]))
+                _piece_multimesh(mesh_node, transforms, local, file_name.get_file().get_basename(), str(key[0]))
                 continue
             var material: ShaderMaterial = mesh_node.material_override as ShaderMaterial
             var texture: Texture2D = material.get_shader_parameter("albedo_texture") as Texture2D

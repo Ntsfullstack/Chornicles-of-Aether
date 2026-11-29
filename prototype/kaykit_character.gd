@@ -22,6 +22,7 @@ var model: Node3D
 var animation_player: AnimationPlayer
 var current_animation: String = ""
 var right_weapon: Node3D
+var _left_weapon: Node3D
 var _outline_delay := 0.0
 var _blade_local: Array = []  # [gốc lưỡi, mũi] trong hệ toạ độ của right_weapon
 
@@ -89,6 +90,7 @@ func play_once(anim: String, then: Callable = Callable()) -> void:
 ## Gỡ toàn bộ vũ khí đang gắn trên tay (dùng khi đổi trang bị).
 func clear_weapons() -> void:
 	right_weapon = null
+	_left_weapon = null
 	_blade_local = []
 	if model == null:
 		return
@@ -126,28 +128,52 @@ func attach_weapon(slot: String, path: String, weapon_scale: float = 0.9) -> Nod
 	return weapon
 
 func equip_forged_weapon(data: Dictionary, weapon_scale: float) -> void:
-	var forged: Node3D = WeaponForge.build(data)
-	forged.scale = Vector3.ONE * weapon_scale
 	var weapon_class: String = str(data["class"])
 	if data.get("shield", false):
-		attach_weapon_node("l", forged)
+		_equip_forged_shield(data, weapon_scale)
 		var sword: Dictionary = WeaponForge.recipe("short_sword").duplicate()
 		for key: String in ["material", "element", "rarity"]:
 			sword[key] = data.get(key, sword.get(key, "R"))
-		forged = WeaponForge.build(sword)
-		forged.scale = Vector3.ONE * 0.55
-	elif weapon_class == "one_hand_shield":
-		var shield: Node3D = WeaponForge.build(WeaponForge.recipe("round_shield"))
-		shield.scale = Vector3.ONE * 0.55
-		attach_weapon_node("l", shield)
-	attach_weapon_node("r", forged)
+		_equip_forged_hand("r", sword, 0.55)
+		return
+	if weapon_class == "one_hand_shield":
+		_equip_forged_shield(WeaponForge.recipe("round_shield"), 0.55)
+	var model_name: String = str(data.get("model", "")).get_file()
+	if weapon_class == "fist" and model_name.begins_with("fistweapon_C_"):
+		var gauntlet: Dictionary = data.duplicate()
+		gauntlet["model"] = "fistweapon_C_right.gltf"
+		_equip_forged_hand("r", gauntlet, weapon_scale, Vector3(0.0, 0.0, PI / 2.0))
+		gauntlet["model"] = "fistweapon_C_left.gltf"
+		_equip_forged_hand("l", gauntlet, weapon_scale, Vector3(0.0, 0.0, -PI / 2.0))
+		return
+	var angle: Vector3 = Vector3.ZERO
+	match weapon_class:
+		"bow":
+			# Weapons Kit bow limbs run along X, Adventurers bow limbs along Z.
+			if model_name != "bow.gltf":
+				angle.y = PI / 2.0
+		"crossbow":
+			# The two-handed shooting clip aims along the right slot's +X.
+			angle.y = PI / 2.0
+		"fist":
+			angle.z = -PI / 2.0
+	var slot: String = "l" if WeaponForge.handslot(data) == "handslot.l" else "r"
+	_equip_forged_hand(slot, data, weapon_scale, angle)
 	if weapon_class in ["dual", "fist"]:
-		var left_data: Dictionary = data.duplicate()
-		if str(data.get("model", "")) == "fistweapon_C_right.gltf":
-			left_data["model"] = "fistweapon_C_left.gltf"
-		var offhand: Node3D = WeaponForge.build(left_data)
-		offhand.scale = Vector3.ONE * weapon_scale
-		attach_weapon_node("l", offhand)
+		_equip_forged_hand("l", data, weapon_scale, angle)
+
+
+func _equip_forged_shield(data: Dictionary, weapon_scale: float) -> void:
+	# Slot +Z faces out. Roll the shield so its top follows the left forearm.
+	_equip_forged_hand("l", data, weapon_scale, Vector3(0.0, 0.0, -PI / 2.0))
+
+
+func _equip_forged_hand(slot: String, data: Dictionary, weapon_scale: float,
+		angle: Vector3 = Vector3.ZERO) -> void:
+	var weapon: Node3D = WeaponForge.build(data)
+	weapon.scale = Vector3.ONE * weapon_scale
+	weapon.rotation = angle
+	attach_weapon_node(slot, weapon)
 
 
 func attach_weapon_node(slot: String, weapon: Node3D) -> Node3D:
@@ -163,17 +189,22 @@ func attach_weapon_node(slot: String, weapon: Node3D) -> Node3D:
 	attachment.bone_name = bone_name
 	skeleton.add_child(attachment)
 	attachment.add_child(weapon)
+	if weapon.has_meta("handslot"):
+		weapon.set_meta("handslot", bone_name)
 	if bone_name == "handslot.r":
 		right_weapon = weapon
 		_blade_local = []
+	else:
+		_left_weapon = weapon
 	return weapon
 
 func get_weapon_tip_position() -> Vector3:
-	if right_weapon == null or not is_instance_valid(right_weapon):
+	var weapon: Node3D = right_weapon if is_instance_valid(right_weapon) else _left_weapon
+	if not is_instance_valid(weapon):
 		return global_position + Vector3.UP * 1.15
-	if right_weapon.has_meta("blade_tip"):
-		return right_weapon.to_global(right_weapon.get_meta("blade_tip"))
-	return right_weapon.global_position
+	if weapon.has_meta("blade_tip"):
+		return weapon.to_global(weapon.get_meta("blade_tip"))
+	return weapon.global_position
 
 ## Gốc lưỡi và mũi vũ khí tay phải (toạ độ thế giới). Trục lưỡi đo từ khung bao mesh
 ## (trục dài nhất, đầu xa chuôi nhất là mũi) nên đúng với mọi model, không đoán trục -Z.
@@ -182,7 +213,7 @@ func get_weapon_blade() -> Array[Vector3]:
 		var chest := global_position + Vector3.UP * 1.0
 		return [chest, chest + Vector3.UP * 0.25]
 	if _blade_local.is_empty():
-		if right_weapon.has_meta("blade_tip"):
+		if right_weapon.has_meta("blade_base"):
 			_blade_local = [right_weapon.get_meta("blade_base"), right_weapon.get_meta("blade_tip")]
 		else:
 			_blade_local = _measure_blade(right_weapon)

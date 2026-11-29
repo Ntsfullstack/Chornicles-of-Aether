@@ -245,3 +245,11 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 ### Review Claude — Codex đợt 9 (2026-11-29)
 - 14 test headless exit 0. 37 recipe vũ khí (ảnh `_review_weapons`: weapon_recipes.png) đa dạng hình dạng.
 - Lỗi thấy trên ảnh `weapon_classes.png` (cần sửa): lớp **polearm** (Hiệp Sĩ) không thấy vũ khí trên tay; lớp **dagger** (Lữ Khách) tay không; **khiên** của one_hand_shield lơ lửng cạnh người (chưa gắn handslot.l đúng hướng).
+
+
+## Codex đợt 10 — sửa cầm vũ khí và R2
+
+- Sửa gốc cầm vũ khí trong `KayKitCharacter` và `WeaponForge`. Giáo có điểm cầm trên cán, dao găm có tỉ lệ cầm riêng, khiên được gắn ở `handslot.l`, cung ở tay trái, song vũ khí và quyền giữ đủ hai tay. Metadata `handslot`, mesh, thể tích, khoảng cách tâm AABB và độ dài vũ khí được kiểm tra headless trong `tools/weapon_forge_test.gd`.
+- Biển R2 dùng các dải plane phủ kín vùng ngoài bờ tới xa, giữ `WATER_Y`, không phủ lên R0/R1/R2 đất liền. Mỏm đá Hải Đăng dùng cụm asset mountain/hill/rock và Quaternius rock/grass, gộp thành 6 batch với 23 mảnh trong kiểm tra hình học.
+- `coast_stream_test` kiểm tra dải biển, batch mỏm đá, bờ chặn, tuyến đi Hải Đăng và save/load. Góc review thêm `07_hai_dang_tay_bac` để kiểm tra hướng tây-bắc.
+- Cả 9 kiểm tra headless đợt 10 đều exit 0. Log có cảnh báo chứng chỉ macOS và renderer dummy. Ảnh và draw call thực tế còn chờ Claude chạy `_review_weapons.gd` và `_review_coast.gd` bằng Godot có cửa sổ. Script biển kiểm ngưỡng 150 draw call cho từng góc.

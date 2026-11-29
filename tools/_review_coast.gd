@@ -9,6 +9,7 @@ const SHOTS: Array = [
     ["04_phao_dai_hai_tac", "coast_pirates", Vector3(129, 13, 33), Vector3(144, 3, 46)],
     ["05_trang_trai", "coast_farm", Vector3(64, 15, 23), Vector3(81, 5, 34)],
     ["06_hai_dang", "coast_lighthouse", Vector3(152, 17, -5), Vector3(169, 13, -29)],
+    ["07_hai_dang_tay_bac", "coast_lighthouse", Vector3(178, 18, -21), Vector3(65, 8, -146)],
 ]
 
 func _initialize() -> void:

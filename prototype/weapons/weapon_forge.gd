@@ -70,11 +70,16 @@ static func for_entry(entry: Dictionary) -> Dictionary:
 	return data
 
 
+static func handslot(data: Dictionary) -> String:
+	return "handslot.l" if data.get("shield", false) or data.get("class") == "bow" else "handslot.r"
+
+
 static func build(data: Dictionary) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "ForgedWeapon"
 	var model: String = str(data.get("model", ""))
 	var source: ArrayMesh = WeaponParts.get_parts(model)
+	root.set_meta("handslot", handslot(data))
 	if source == null:
 		return root
 	var scale_value: float = float(data.get("scale", 1.0))
@@ -88,20 +93,31 @@ static func build(data: Dictionary) -> Node3D:
 	instance.mesh = _meshes[key]
 	instance.material_override = _material(material_style(str(data.get("material", "iron")), element, rarity), source)
 	instance.scale = Vector3.ONE * scale_value
-	root.add_child(instance)
 	var box: AABB = instance.mesh.get_aabb()
+	var grip: Vector3 = Vector3.ZERO
+	var weapon_class: String = str(data.get("class", ""))
+	if data.get("shield", false):
+		# The rear loop is centered on XY. Its grasp is behind the plate, on -Z.
+		grip.z = source.get_aabb().position.z + 0.025
+	elif weapon_class == "polearm":
+		# Grip farther up the continuous shaft, keeping its +Y axis aligned to the slot.
+		grip.y = 0.30
+	instance.position = -grip * scale_value
+	root.add_child(instance)
 	root.set_meta("grip_point", Vector3.ZERO)
-	root.set_meta("handslot", "handslot.l" if data.get("shield", false) else "handslot.r")
 	root.set_meta("blade_length", maxf(0.25, box.size.y * scale_value))
-	if box.size.y >= box.size[box.get_longest_axis_index()] * 0.7:
-		root.set_meta("blade_base", Vector3.UP * maxf(0.0, float(source.get_meta("head_join").y)) * scale_value)
-		root.set_meta("blade_tip", Vector3(box.get_center().x, box.end.y, box.get_center().z) * scale_value)
+	if weapon_class == "crossbow":
+		root.set_meta("blade_tip", instance.transform * Vector3(0.0, box.get_center().y, box.end.z))
+	elif not data.get("shield", false) and weapon_class != "bow" and box.size.y >= box.get_longest_axis_size() * 0.7:
+		var join: Vector3 = instance.mesh.get_meta("head_join", Vector3.ZERO)
+		root.set_meta("blade_base", instance.transform * (Vector3.UP * maxf(grip.y, join.y)))
+		root.set_meta("blade_tip", instance.transform * Vector3(box.get_center().x, box.end.y, box.get_center().z))
 	if rarity == "UR" or data.get("orb", false) or data.get("orb_only", false):
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = Elements.color(element)
 		light.light_energy = 0.3
 		light.omni_range = 0.85
-		light.position = Vector3.UP * box.get_center().y * scale_value
+		light.position = instance.transform * box.get_center()
 		root.add_child(light)
 	return root
 
@@ -169,7 +185,9 @@ static func _assemble(data: Dictionary, source: ArrayMesh, rune: bool) -> ArrayM
 		var anchor: Vector3 = Vector3(box.get_center().x, clampf(join.y + 0.09, box.position.y + 0.03, box.end.y - 0.03), box.end.z)
 		_gem(surface, anchor, 0.047)
 	surface.index()
-	return surface.commit()
+	var assembled: ArrayMesh = surface.commit()
+	assembled.set_meta("head_join", join if shaft_mesh != null else join * grip_scale)
+	return assembled
 
 
 static func _gem(surface: SurfaceTool, pos: Vector3, radius: float) -> void:

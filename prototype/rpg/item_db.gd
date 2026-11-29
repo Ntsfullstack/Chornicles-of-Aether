@@ -84,6 +84,7 @@ static func all() -> Array[ItemData]:
 				it.weapon_class = "two_hand"
 			elif it.id == "dagger_traveler":
 				it.weapon_class = "dagger"
+				it.hold_scale = 0.65
 			_cache[it.id] = it
 		for recipe: Dictionary in WeaponForge.recipes():
 			var base_id: String = str(recipe.get("id", "weapon"))

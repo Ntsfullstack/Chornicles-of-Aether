@@ -14,6 +14,7 @@ class Target extends Node3D:
 
 
 var failures: int = 0
+var mount_cases: int = 0
 
 
 func _initialize() -> void:
@@ -28,11 +29,13 @@ func _expect(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	var samples: Dictionary = _recipes()
+	await _mounts()
 	await _combat(samples)
 	_loot()
 	_forge_save()
 	await _forge_menu()
-	print("[weapon_forge] recipes=%d classes=%d failures=%d" % [WeaponForge.recipes().size(), samples.size(), failures])
+	print("[weapon_forge] recipes=%d classes=%d mounts=%d failures=%d" % [
+		WeaponForge.recipes().size(), samples.size(), mount_cases, failures])
 	quit(1 if failures > 0 else 0)
 
 
@@ -43,13 +46,16 @@ func _recipes() -> Dictionary:
 	for data: Dictionary in recipes:
 		var id: String = data["id"]
 		var box: Node3D = WeaponForge.build(data)
-		var mesh: MeshInstance3D = box.get_child(0) as MeshInstance3D
+		var mesh: MeshInstance3D = box.get_child(0) as MeshInstance3D if box.get_child_count() > 0 else null
 		_expect(mesh != null and mesh.mesh is ArrayMesh, id + " has no array mesh")
+		if mesh == null:
+			box.free()
+			continue
 		_expect(mesh != null and mesh.mesh.get_surface_count() in [1, 2], id + " exceeds draw-call budget")
 		_expect(box.get_meta("grip_point", Vector3.INF) == Vector3.ZERO, id + " grip is not at attachment origin")
 		var length: float = (mesh.transform * mesh.get_aabb()).get_longest_axis_size()
 		_expect(length >= 0.17 and length <= 5.5, "%s invalid length %.2f" % [id, length])
-		var expected_slot: String = "handslot.l" if data.get("shield", false) else "handslot.r"
+		var expected_slot: String = "handslot.l" if data.get("shield", false) or data["class"] == "bow" else "handslot.r"
 		_expect(box.get_meta("handslot", "") == expected_slot, id + " has wrong hand")
 		box.free()
 		if not samples.has(data["class"]) or data.get("shield", false):
@@ -93,14 +99,6 @@ func _combat(samples: Dictionary) -> void:
 		stats.equip_new(item)
 		visual.clear_weapons()
 		visual.equip_forged_weapon(data, item.hold_scale)
-		var attachment: BoneAttachment3D = visual.right_weapon.get_parent() as BoneAttachment3D
-		_expect(attachment != null and attachment.bone_name == "handslot.r" and visual.right_weapon.position == Vector3.ZERO, weapon_class + " missing right-hand grip")
-		var needs_left: bool = weapon_class in ["dual", "fist", "one_hand_shield"]
-		var left_count: int = 0
-		for bone: Node in visual.find_children("*", "BoneAttachment3D", true, false):
-			if bone.bone_name == "handslot.l" and bone.has_meta("held_weapon"):
-				left_count += 1
-		_expect(left_count == (1 if needs_left else 0), weapon_class + " has wrong left hand")
 		target.position = Vector3.FORWARD * reach * 0.72
 		second.position = Vector3.FORWARD * reach * 0.92
 		target.hits = 0
@@ -136,6 +134,82 @@ func _combat(samples: Dictionary) -> void:
 	await create_timer(0.24).timeout
 	_expect(target.hits == 1 and visual.current_animation == "Ranged_Bow_Release", "charged bow reach or release failed")
 	world.free()
+
+
+func _mounts() -> void:
+	var items: Array[ItemData] = []
+	for recipe: Dictionary in WeaponForge.recipes():
+		items.append(ItemDB.get_item(str(recipe["id"]) + "_ssr"))
+	for item_id: String in ["dagger_traveler", "class_sword", "class_staff", "class_bow", "class_axe"]:
+		items.append(ItemDB.get_item(item_id))
+	for role: String in ["rogue", "knight", "mage", "ranger", "barbarian"]:
+		var visual: KayKitCharacter = KayKitCharacter.new()
+		root.add_child(visual)
+		var character: Dictionary = CharacterDB.get_def(role)
+		_expect(visual.configure(str(character["model"]), str(character["texture"])), role + " model did not load")
+		visual.position = Vector3(2.5, 0.25, -3.0)
+		visual.rotation.y = 0.45
+		for item: ItemData in items:
+			var weapon_class: String = item.weapon_class
+			if role not in WeaponTypes.profile(weapon_class)["classes"]:
+				continue
+			mount_cases += 1
+			var context: String = role + "/" + item.id
+			visual.clear_weapons()
+			visual.equip_forged_weapon(WeaponForge.for_entry({"item": item}), item.hold_scale)
+			for clip: String in ["Idle_A", PrototypePlayer.attack_animation(weapon_class, 1)]:
+				visual.play(clip, 0.0)
+				visual.animation_player.advance(0.32)
+				visual.animation_player.pause()
+				await process_frame
+				await process_frame
+				_check_held_visual(visual, weapon_class, context + "/" + clip)
+		visual.free()
+
+
+func _check_held_visual(visual: KayKitCharacter, weapon_class: String, context: String) -> void:
+	var primary_slot: String = "handslot.l" if weapon_class == "bow" else "handslot.r"
+	var expected: Array[String] = [primary_slot]
+	if weapon_class in ["dual", "fist", "one_hand_shield"]:
+		expected.append("handslot.l")
+	for node: Node in visual.find_children("*", "BoneAttachment3D", true, false):
+		var attachment: BoneAttachment3D = node as BoneAttachment3D
+		if not attachment.has_meta("held_weapon"):
+			continue
+		var slot: String = attachment.bone_name
+		var label: String = context + " " + slot
+		_expect(slot in expected, label + " unexpected or duplicate attachment")
+		expected.erase(slot)
+		_expect(attachment.get_child_count() == 1, label + " expected one weapon")
+		if attachment.get_child_count() != 1:
+			continue
+		var weapon: Node3D = attachment.get_child(0) as Node3D
+		_expect(weapon.get_meta("handslot", "") == slot, label + " weapon metadata has wrong hand")
+		var skeleton: Skeleton3D = attachment.get_parent() as Skeleton3D
+		var bone_index: int = skeleton.find_bone(slot)
+		_expect(bone_index >= 0 and weapon.is_visible_in_tree(), label + " hidden or missing its bone")
+		if bone_index < 0:
+			continue
+		var hand: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(bone_index)
+		_expect(weapon.global_position.distance_to(hand.origin) < 0.005, label + " grip drifts from bone")
+		var meshes: Array[Node] = weapon.find_children("*", "MeshInstance3D", true, false)
+		_expect(not meshes.is_empty(), label + " has no mesh")
+		var shield: bool = weapon_class == "one_hand_shield" and slot == "handslot.l"
+		for mesh: MeshInstance3D in meshes:
+			var bounds: AABB = mesh.get_aabb()
+			_expect(mesh.is_visible_in_tree() and bounds.get_volume() > 0.0, label + " has no visible volume")
+			var distance: float = hand.origin.distance_to(mesh.to_global(bounds.get_center()))
+			_expect(distance < (0.35 if shield else 0.6), "%s center is %.3f m from hand" % [label, distance])
+			var held_length: float = (weapon.transform * mesh.transform * bounds).get_longest_axis_size()
+			_expect(held_length >= 0.2 and held_length <= 2.24, "%s length is %.3f m" % [label, held_length])
+			if shield:
+				_expect(weapon.global_basis.z.normalized().dot(hand.basis.z.normalized()) > 0.98
+					and (hand.affine_inverse() * mesh.to_global(bounds.get_center())).z > 0.0, label + " shield faces inward")
+		if weapon_class in ["dagger", "polearm"] and weapon.has_meta("blade_tip"):
+			var tip: Vector3 = weapon.to_global(weapon.get_meta("blade_tip"))
+			_expect((tip - hand.origin).normalized().dot(hand.basis.y.normalized()) > 0.9,
+				label + " blade axis does not follow the slot")
+	_expect(expected.is_empty(), "%s missing attachments %s" % [context, expected])
 
 
 func _loot() -> void:
