@@ -22,8 +22,10 @@ var _stop_left: float
 var _spoken: int
 var _line_left: float
 var _boss_was_defeated: bool
+var _visual_meshes: Array[MeshInstance3D] = []
 
 func setup_speech() -> void:
+    _visual_meshes.assign(model.find_children("*", "MeshInstance3D", true, false))
     speech = Label3D.new()
     speech.name = "SpeechBubble"
     speech.font = CozyTheme.font(false, 700)
@@ -56,7 +58,17 @@ func tow_cart(node: Node3D, offset: Vector3, yaw: float) -> void:
     _move_cart()
 
 func update_activity(delta: float, viewer: Vector3) -> void:
-    if global_position.distance_squared_to(viewer) > ACTIVE_RADIUS * ACTIVE_RADIUS:
+    var distance_sq: float = global_position.distance_squared_to(viewer)
+    var near: bool = distance_sq <= ACTIVE_RADIUS * ACTIVE_RADIUS
+    model.visible = near
+    var shadow: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
+        if distance_sq < 10.0 * 10.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    for mesh: MeshInstance3D in _visual_meshes:
+        if mesh.cast_shadow != shadow:
+            mesh.cast_shadow = shadow
+    if is_instance_valid(cart):
+        cart.visible = near
+    if not near:
         if animation_player.is_playing():
             animation_player.pause()
         return

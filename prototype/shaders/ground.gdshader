@@ -11,6 +11,7 @@ uniform vec4 dirt_b : source_color = vec4(0.440, 0.290, 0.220, 1.0);
 uniform vec4 stone_a : source_color = vec4(0.760, 0.700, 0.600, 1.0);
 uniform vec4 stone_b : source_color = vec4(0.590, 0.540, 0.480, 1.0);
 uniform vec4 grout : source_color = vec4(0.36, 0.32, 0.33, 1.0);
+uniform vec3 east_road = vec3(1000.0, 0.0, 0.0);
 uniform float path_half_width = 6.0;
 uniform vec4 square_rect = vec4(-13.0, -2.5, 5.0, 12.5); // xmin, zmin, xmax, zmax
 
@@ -56,6 +57,9 @@ void fragment() {
 	// Đường đất: viền răng cưa mềm theo noise thay vì cắt thẳng.
 	float edge = (n2 - 0.5) * 1.4;
 	float path_mask = 1.0 - smoothstep(path_half_width - 0.4 + edge, path_half_width + 0.5 + edge, abs(p.x));
+	float side_path = (1.0 - smoothstep(east_road.z - 0.4 + edge, east_road.z + 0.5 + edge, abs(p.y - east_road.y)))
+		* smoothstep(east_road.x - 1.5, east_road.x + 1.5, p.x);
+	path_mask = max(path_mask, side_path);
 	vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
 	dirt *= 0.92 + 0.16 * noise(p * 4.0);  // sỏi lấm tấm
 	vec3 col = mix(grass, dirt, path_mask);

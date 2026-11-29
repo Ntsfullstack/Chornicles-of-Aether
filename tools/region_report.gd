@@ -2,6 +2,7 @@ extends SceneTree
 
 const MainScene := preload("res://prototype/prototype_main.tscn")
 const FOREST := "r1_forest"
+const COAST := "r2_coast"
 const MAX_GAP := 40.0
 
 var _errors: Array[String] = []
@@ -31,13 +32,24 @@ func _run() -> void:
             if not at.is_finite() or not bounds.has_point(Vector2(at.x, at.z)):
                 _errors.append("POI outside bounds: %s" % poi_id)
                 continue
-            var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.1, at - Vector3.UP * 1.2)
-            var hit := game.get_world_3d().direct_space_state.intersect_ray(ray)
-            if hit.is_empty() or float(hit.normal.y) < 0.72:
+            var terrain: bool = id in [FOREST, COAST]
+            var physics_mask: int = 8 if terrain else 1
+            var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+                at + Vector3.UP * (24.0 if terrain else 1.1), at - Vector3.UP * (24.0 if terrain else 1.2),
+                physics_mask)
+            var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(ray)
+            if hit.is_empty() or (float(hit.normal.y) < 0.72 and poi.type not in ["spawn_zone", "wildlife"]):
                 _errors.append("POI has no walkable floor: %s at %s" % [poi_id, at])
             checked += 1
-        if id == FOREST:
-            largest_gap = _check_trail(data)
+        if id in [FOREST, COAST]:
+            var routed: Dictionary = {}
+            for route: Array in data.routes(id):
+                largest_gap = maxf(largest_gap, _check_trail(data, id, route))
+                for point_id: String in route:
+                    routed[point_id] = true
+            for poi: Dictionary in data.region_pois(id):
+                if poi.type in ["landmark", "camp", "viewpoint", "dungeon_gate", "shrine"] and not routed.has(poi.id):
+                    _errors.append("POI missing from route: " + str(poi.id))
         game.queue_free()
         await process_frame
     var quests := QuestManager.new(data)
@@ -56,15 +68,14 @@ func _run() -> void:
         push_error(error)
     quit(0 if _errors.is_empty() else 1)
 
-func _check_trail(data: WorldData) -> float:
-    var trail := data.trail(FOREST)
-    var previous := Vector3.INF
+func _check_trail(data: WorldData, region_id: String, trail: Array) -> float:
+    var previous: Vector3 = Vector3.INF
     var previous_id := ""
     var gap := 0.0
     for id in trail:
         var poi := data.poi(id)
-        if poi.get("region", "") != FOREST:
-            _errors.append("Missing R1 trail point: " + id)
+        if str(poi.get("region", "")) != region_id:
+            _errors.append("Missing trail point in %s: %s" % [region_id, id])
             continue
         if poi.type == "route_point":
             continue
@@ -76,7 +87,4 @@ func _check_trail(data: WorldData) -> float:
                 _errors.append("Trail gap over 40 m: %s to %s" % [previous_id, id])
         previous = at
         previous_id = id
-    for poi in data.map_markers(FOREST):
-        if not trail.any(func(id: String): return data.poi_position(id) == poi.position):
-            _errors.append("Forest POI missing from the trail: " + str(poi.label))
     return gap

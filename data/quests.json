@@ -254,7 +254,7 @@
         "ch2_opening"
       ],
       "dialogue_start": [
-        "Vệ binh đã ngã, nhưng ngọn lửa trên tháp cũng vừa tắt. Hãy tìm đường lên mỏm đá và xem có ai còn ở đó."
+        "Vệ Binh đã ngã và đường qua Cổng Đông đã mở. Hãy đến Hải Đăng Bạch Triều và báo tin cho người gác."
       ],
       "dialogue_complete": [
         "Một chương mới bắt đầu."
@@ -265,21 +265,21 @@
       "chapter": 2,
       "title": "Hải Đăng Tắt Lửa",
       "type": "main",
-      "giver_npc": "Eira",
+      "giver_npc": "Người gác Hải Đăng",
       "prerequisites": [
         "ch1_after_boss"
       ],
       "objectives": [
         {
-          "type": "talk",
-          "npc": "Eira",
-          "count": 1,
-          "target": "npc_eira"
+          "type": "reach",
+          "radius": 6,
+          "target": "coast_lighthouse"
         },
         {
-          "type": "reach",
-          "radius": 8,
-          "target": "lighthouse_cliff"
+          "type": "talk",
+          "npc": "Người gác Hải Đăng",
+          "count": 1,
+          "target": "coast_keeper"
         }
       ],
       "rewards": {
@@ -289,9 +289,11 @@
       },
       "next": [],
       "dialogue_start": [
-        "Bóng tối đã lan lên ngọn Hải Đăng."
+        "Ngọn đèn tắt khi Vệ Binh Aether gục xuống. Đưa ta mảnh đèn của Eira, rồi ta sẽ thắp lại cho tàu ngoài vịnh."
       ],
-      "dialogue_complete": []
+      "dialogue_complete": [
+        "Đèn đã sáng. Tàu ngoài vịnh có thể trở về."
+      ]
     },
     {
       "id": "side_forge_ore",
@@ -347,6 +349,76 @@
         "Bram cần con đường quanh làng an toàn."
       ],
       "dialogue_complete": []
+    },
+    {
+      "id": "side_coast_seawall",
+      "chapter": 2,
+      "title": "Dựng đê Bạch Triều",
+      "type": "side",
+      "giver_npc": "Liên",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "item_id": "coast_timber",
+          "count": 1,
+          "target": "coast_timber"
+        },
+        {
+          "type": "collect",
+          "item_id": "coast_stone",
+          "count": 1,
+          "target": "coast_stone"
+        }
+      ],
+      "rewards": {
+        "exp": 120,
+        "gold": 90,
+        "items": [
+          "stone_heal"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bờ đê phía đông đang vỡ. Hãy tìm gỗ trôi dạt và đá xây đê."
+      ],
+      "dialogue_complete": [
+        "Bờ đê đã đứng vững."
+      ]
+    },
+    {
+      "id": "side_coast_training",
+      "chapter": 2,
+      "title": "Huấn luyện ở đồn biển",
+      "type": "side",
+      "giver_npc": "Đội trưởng Vũ",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "coast_training",
+          "count": 3,
+          "target": "coast_tidepool"
+        }
+      ],
+      "rewards": {
+        "exp": 110,
+        "gold": 70,
+        "items": [
+          "jar_mana"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Ba con quái biển đang áp sát vũng nước."
+      ],
+      "dialogue_complete": [
+        "Đồn Hải Quân ghi nhận chiến công của bạn."
+      ]
     }
   ]
 }

@@ -48,6 +48,10 @@ func _run() -> void:
     var forest_tab: Button = map._tabs.get_node("r1_forest")
     var dungeon_tab: Button = map._tabs.get_node("dungeon_lighthouse")
     var village_tab: Button = map._tabs.get_node("r0_village")
+    var coast_tab: Button = map._tabs.get_node_or_null("r2_coast") as Button
+    if coast_tab == null:
+        _fail("Coast tab missing")
+        return
     forest_tab.pressed.emit()
     if map.area != game.r1_map or map._marker_visible(gate, &"gate") or not map._marker_visible(gate, &"quest"):
         _fail("Forest tab did not switch bounds and apply the R1 fog")
@@ -59,6 +63,10 @@ func _run() -> void:
     village_tab.pressed.emit()
     if map.area != game.village_map:
         _fail("Village tab could not be reselected")
+        return
+    coast_tab.pressed.emit()
+    if map.area != game.r2_map:
+        _fail("Coast tab did not switch to R2")
         return
     var pointer := map.close_button.get_global_rect().get_center()
     _click(pointer, true)
@@ -98,6 +106,16 @@ func _run() -> void:
     if game.minimap._area != game.r1_map or not game.r1_map.explored(forest_site):
         _fail("The minimap did not follow the player into R1")
         return
+    var coast_site: Vector3 = game.world_data.poi_position("coast_fishing")
+    game.player.global_position = coast_site + Vector3.UP
+    game._load_forest_floor()
+    await process_frame
+    if game.minimap._area != game.r2_map or not game.r2_map.explored(coast_site):
+        _fail("The minimap did not follow the player into R2")
+        return
+    game.player.global_position = forest_site + Vector3.UP
+    game._load_forest_floor()
+    await process_frame
     var dungeon_site: Vector3 = game.DUNGEON_ORIGIN + Vector3(0, 0, -4)
     game.dungeon_map.reveal(dungeon_site)
     game._save_game()
@@ -106,7 +124,8 @@ func _run() -> void:
     var reload: Node = MainScene.instantiate()
     root.add_child(reload)
     if not reload.village_map.explored(EXPLORED) or not reload.dungeon_map.explored(dungeon_site) \
-            or not reload.r1_map.explored(forest_site) or reload.r1_map.explored(gate):
+            or not reload.r1_map.explored(forest_site) or reload.r1_map.explored(gate) \
+            or not reload.r2_map.explored(coast_site):
         _fail("SaveSystem did not reload the region exploration masks")
         return
     if reload.player.global_position.distance_to(forest_site) > 2.0:
@@ -116,7 +135,7 @@ func _run() -> void:
         _fail("Dungeon exploration leaked into village coordinates")
         return
     SaveSystem.wipe()
-    print("[world_map] three tabs, minimap, fog, forest resume, close button, ESC and backdrop passed")
+    print("[world_map] four tabs, minimap, fog, forest resume, close button, ESC and backdrop passed")
     quit(0)
 
 func _click(at: Vector2, pressed: bool) -> void:

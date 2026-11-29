@@ -242,6 +242,16 @@
             -13
           ],
           "name": "Cối xay gió"
+        },
+        {
+          "id": "village_east",
+          "type": "landmark",
+          "pos": [
+            32,
+            0,
+            3
+          ],
+          "name": "Cổng Đông"
         }
       ]
     },
@@ -612,6 +622,559 @@
             -174
           ],
           "name": "Nai Rừng"
+        }
+      ]
+    },
+    {
+      "id": "r2_coast",
+      "name": "Bờ Biển Hải Đăng",
+      "bounds": [
+        35,
+        -35,
+        160,
+        120
+      ],
+      "chunk_size": 32,
+      "elements": [
+        "water",
+        "metal"
+      ],
+      "trail": [
+        "coast_entrance",
+        "coast_crossroads",
+        "coast_navy",
+        "coast_watch",
+        "coast_headland",
+        "coast_lighthouse"
+      ],
+      "routes": [
+        [
+          "coast_entrance",
+          "coast_crossroads",
+          "coast_navy",
+          "coast_watch",
+          "coast_headland",
+          "coast_lighthouse"
+        ],
+        [
+          "coast_crossroads",
+          "coast_navy",
+          "coast_fishing",
+          "coast_docks",
+          "coast_headland"
+        ],
+        [
+          "coast_crossroads",
+          "coast_farm",
+          "coast_quarry",
+          "coast_tidepool",
+          "coast_pirates"
+        ],
+        [
+          "coast_fishing",
+          "coast_tidepool"
+        ],
+        [
+          "coast_navy",
+          "coast_shrine_navy"
+        ],
+        [
+          "coast_fishing",
+          "coast_shrine_harbor"
+        ],
+        [
+          "coast_farm",
+          "coast_shrine_farm"
+        ],
+        [
+          "coast_lighthouse",
+          "coast_keeper"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "coast_entrance",
+          "type": "landmark",
+          "pos": [
+            37,
+            0.03,
+            3
+          ],
+          "name": "Đường ven biển"
+        },
+        {
+          "id": "coast_crossroads",
+          "type": "landmark",
+          "pos": [
+            63,
+            1.135,
+            3
+          ],
+          "name": "Ngã ba Hải Phong"
+        },
+        {
+          "id": "coast_navy",
+          "type": "landmark",
+          "pos": [
+            88,
+            0.912,
+            -20
+          ],
+          "name": "Đồn Hải Quân"
+        },
+        {
+          "id": "coast_watch",
+          "type": "landmark",
+          "pos": [
+            112,
+            0.941,
+            -24
+          ],
+          "name": "Đường đèn hiệu"
+        },
+        {
+          "id": "coast_fishing",
+          "type": "landmark",
+          "pos": [
+            119,
+            1.075,
+            -3
+          ],
+          "name": "Làng chài Hải Đăng"
+        },
+        {
+          "id": "coast_docks",
+          "type": "landmark",
+          "pos": [
+            145,
+            0.814,
+            1
+          ],
+          "name": "Bến Hải Phong"
+        },
+        {
+          "id": "coast_headland",
+          "type": "landmark",
+          "pos": [
+            146,
+            1.709,
+            -22
+          ],
+          "name": "Mỏm đá Bạch Triều"
+        },
+        {
+          "id": "coast_lighthouse",
+          "type": "landmark",
+          "pos": [
+            165,
+            5.273,
+            -28
+          ],
+          "name": "Hải Đăng"
+        },
+        {
+          "id": "coast_farm",
+          "type": "landmark",
+          "pos": [
+            81,
+            2.751,
+            28
+          ],
+          "name": "Trang trại Bờ Đồi"
+        },
+        {
+          "id": "coast_quarry",
+          "type": "camp",
+          "pos": [
+            106,
+            2.252,
+            38
+          ],
+          "name": "Mỏ đá Muối"
+        },
+        {
+          "id": "coast_tidepool",
+          "type": "camp",
+          "pos": [
+            132,
+            0.801,
+            23
+          ],
+          "name": "Vũng Xương Trắng"
+        },
+        {
+          "id": "coast_pirates",
+          "type": "camp",
+          "pos": [
+            139,
+            0.798,
+            43
+          ],
+          "name": "Pháo Đài Hải Tặc"
+        },
+        {
+          "id": "coast_shrine_navy",
+          "type": "shrine",
+          "pos": [
+            83,
+            0.962,
+            -11
+          ],
+          "name": "Đền Đồn Hải Quân"
+        },
+        {
+          "id": "coast_shrine_harbor",
+          "type": "shrine",
+          "pos": [
+            128,
+            1.2,
+            7
+          ],
+          "name": "Đền Bến Hải Phong"
+        },
+        {
+          "id": "coast_shrine_farm",
+          "type": "shrine",
+          "pos": [
+            74,
+            1.706,
+            20
+          ],
+          "name": "Đền Bờ Đồi"
+        },
+        {
+          "id": "coast_keeper",
+          "type": "npc",
+          "pos": [
+            162,
+            4.912,
+            -27
+          ],
+          "name": "Người gác Hải Đăng"
+        },
+        {
+          "id": "coast_fisher",
+          "type": "npc",
+          "pos": [
+            137,
+            1.115,
+            0
+          ],
+          "name": "Hải"
+        },
+        {
+          "id": "coast_shipwright",
+          "type": "npc",
+          "pos": [
+            142,
+            0.941,
+            -10
+          ],
+          "name": "Mộc"
+        },
+        {
+          "id": "coast_trader",
+          "type": "npc",
+          "pos": [
+            115,
+            0.934,
+            4
+          ],
+          "name": "Lan"
+        },
+        {
+          "id": "coast_guard",
+          "type": "npc",
+          "pos": [
+            87,
+            0.894,
+            -17
+          ],
+          "name": "Đội trưởng Vũ"
+        },
+        {
+          "id": "coast_scout",
+          "type": "npc",
+          "pos": [
+            96,
+            0.887,
+            -18
+          ],
+          "name": "Sơn"
+        },
+        {
+          "id": "coast_farmer",
+          "type": "npc",
+          "pos": [
+            85,
+            2.0,
+            23
+          ],
+          "name": "Liên"
+        },
+        {
+          "id": "coast_herder",
+          "type": "npc",
+          "pos": [
+            75,
+            3.456,
+            33
+          ],
+          "name": "An"
+        },
+        {
+          "id": "coast_timber",
+          "type": "resource",
+          "pos": [
+            91,
+            2.969,
+            31
+          ],
+          "name": "Gỗ trôi dạt"
+        },
+        {
+          "id": "coast_stone",
+          "type": "resource",
+          "pos": [
+            97,
+            2.836,
+            33
+          ],
+          "name": "Đá xây đê"
+        },
+        {
+          "id": "coast_chest_01",
+          "type": "chest",
+          "pos": [
+            58,
+            0.932,
+            -6
+          ],
+          "name": "Rương Hải Phong 01",
+          "item_id": "jar_mana",
+          "gold": 13
+        },
+        {
+          "id": "coast_chest_02",
+          "type": "chest",
+          "pos": [
+            83,
+            2.068,
+            -31
+          ],
+          "name": "Rương Hải Phong 02",
+          "item_id": "ore_iron",
+          "gold": 16
+        },
+        {
+          "id": "coast_chest_03",
+          "type": "chest",
+          "pos": [
+            109,
+            1.698,
+            -30
+          ],
+          "name": "Rương Hải Phong 03",
+          "item_id": "stone_heal",
+          "gold": 19
+        },
+        {
+          "id": "coast_chest_04",
+          "type": "chest",
+          "pos": [
+            143,
+            1.013,
+            -15
+          ],
+          "name": "Rương Hải Phong 04",
+          "item_id": "jar_mana",
+          "gold": 22
+        },
+        {
+          "id": "coast_chest_05",
+          "type": "chest",
+          "pos": [
+            170,
+            4.863,
+            -28
+          ],
+          "name": "Rương Hải Phong 05",
+          "item_id": "ore_iron",
+          "gold": 25
+        },
+        {
+          "id": "coast_chest_06",
+          "type": "chest",
+          "pos": [
+            148,
+            0.732,
+            7
+          ],
+          "name": "Rương Hải Phong 06",
+          "item_id": "stone_heal",
+          "gold": 28
+        },
+        {
+          "id": "coast_chest_07",
+          "type": "chest",
+          "pos": [
+            71,
+            3.106,
+            31
+          ],
+          "name": "Rương Hải Phong 07",
+          "item_id": "jar_mana",
+          "gold": 31
+        },
+        {
+          "id": "coast_chest_08",
+          "type": "chest",
+          "pos": [
+            100,
+            2.789,
+            36
+          ],
+          "name": "Rương Hải Phong 08",
+          "item_id": "ore_iron",
+          "gold": 34
+        },
+        {
+          "id": "coast_chest_09",
+          "type": "chest",
+          "pos": [
+            131,
+            0.699,
+            28
+          ],
+          "name": "Rương Hải Phong 09",
+          "item_id": "stone_heal",
+          "gold": 37
+        },
+        {
+          "id": "coast_chest_10",
+          "type": "chest",
+          "pos": [
+            147,
+            0.514,
+            44
+          ],
+          "name": "Rương Hải Phong 10",
+          "item_id": "jar_mana",
+          "gold": 40
+        },
+        {
+          "id": "coast_quarry_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            105,
+            2.297,
+            43
+          ],
+          "name": "Sơn tặc mỏ đá",
+          "enemy_table": [
+            "bandit_axe",
+            "bandit_archer",
+            "cultist"
+          ],
+          "level": 8,
+          "max_alive": 3,
+          "camp": "coast_quarry",
+          "radius": 3,
+          "rank": "",
+          "local_spawn": true,
+          "quest_tags": [],
+          "unique": false
+        },
+        {
+          "id": "coast_tidepool_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            136,
+            0.79,
+            25
+          ],
+          "name": "Xương chết đuối",
+          "enemy_table": [
+            "coast_drowned",
+            "bone_crossbow",
+            "coast_drowned"
+          ],
+          "level": 8,
+          "max_alive": 3,
+          "camp": "coast_tidepool",
+          "radius": 4,
+          "rank": "",
+          "local_spawn": true,
+          "quest_tags": [
+            "coast_training"
+          ],
+          "unique": false
+        },
+        {
+          "id": "coast_pirate_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            137,
+            0.756,
+            44
+          ],
+          "name": "Lính pháo đài",
+          "enemy_table": [
+            "bandit_axe",
+            "bandit_archer",
+            "coast_drowned"
+          ],
+          "level": 9,
+          "max_alive": 3,
+          "camp": "coast_pirates",
+          "radius": 3,
+          "rank": "",
+          "local_spawn": true,
+          "quest_tags": [],
+          "unique": false
+        },
+        {
+          "id": "coast_captain",
+          "type": "spawn_zone",
+          "pos": [
+            145,
+            0.719,
+            40
+          ],
+          "name": "Thuyền Trưởng Chết Đuối",
+          "enemy_table": [
+            "coast_captain"
+          ],
+          "level": 11,
+          "max_alive": 1,
+          "camp": "coast_pirates",
+          "radius": 0,
+          "rank": "elite",
+          "local_spawn": true,
+          "quest_tags": [],
+          "unique": true
+        },
+        {
+          "id": "coast_roaming_elite",
+          "type": "spawn_zone",
+          "pos": [
+            110,
+            0.974,
+            16
+          ],
+          "name": "Kẻ Cướp Ven Bờ",
+          "enemy_table": [
+            "bandit_captain"
+          ],
+          "level": 9,
+          "max_alive": 1,
+          "camp": "coast_roamer",
+          "radius": 0,
+          "rank": "elite",
+          "local_spawn": true,
+          "quest_tags": [],
+          "unique": false,
+          "patrol_radius": 4.5
         }
       ]
     },

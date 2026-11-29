@@ -675,6 +675,42 @@
         "preferred_distance": 1.5
       },
       "element": "metal"
+    },
+    "coast_drowned": {
+      "name": "Xương Chết Đuối",
+      "family": "bone",
+      "role": "melee",
+      "element": "water",
+      "base_hp": 237,
+      "base_attack": 13,
+      "base_exp": 42,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "frost_burst"
+      ],
+      "ai": {},
+      "aura": "water",
+      "asset": "res://assets/characters/monsters/coast_drowned.tscn"
+    },
+    "coast_captain": {
+      "name": "Thuyền Trưởng Chết Đuối",
+      "family": "human",
+      "role": "charger",
+      "element": "water",
+      "base_hp": 687,
+      "base_attack": 22,
+      "base_exp": 95,
+      "move_speed": 2.35,
+      "scale": 1.35,
+      "skills": [
+        "charge",
+        "captain_sweep"
+      ],
+      "ai": {},
+      "rank": "elite",
+      "aura": "water",
+      "asset": "res://assets/characters/monsters/coast_captain.tscn"
     }
   }
 }

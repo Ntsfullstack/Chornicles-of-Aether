@@ -6,7 +6,7 @@ const SHOTS := [
     ["01_cong_bac", Vector3(0, 0, -32), Vector3(8, 10, -19), Vector3(0, 2, -31)],
     ["02_quang_truong", Vector3(-1, 0, -2), Vector3(11, 10, 16), Vector3(-1, 1, 0)],
     ["03_lo_ren_xuong", Vector3(-19, 0, 3), Vector3(-10, 10, 9), Vector3(-20, 1, 2)],
-    ["04_chuong_ngua", Vector3(22, 0, 12), Vector3(31, 9, 6), Vector3(22, 1, 12)],
+    ["04_chuong_ngua", Vector3(22, 0, 12), Vector3(26, 11.5, 27), Vector3(22, 2, 13)],
     ["05_quan_tro", Vector3(11, 0, 7), Vector3(2, 8, 14), Vector3(11, 1, 7)],
     ["06_gieng", Vector3(-10, 0, 9), Vector3(0, 8, 18), Vector3(-10, 1, 9)],
 ]
@@ -49,11 +49,13 @@ func _run() -> void:
         var path := output.path_join(str(shot[0]) + ".png")
         var error := image.save_png(path) if image != null else ERR_CANT_CREATE
         var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-        failed = failed or error != OK or draw_calls > 150
+        var triangles: float = Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+        var plaza: bool = shot[0] == "02_quang_truong"
+        failed = failed or error != OK or draw_calls > 150 or (plaza and triangles > 250000.0)
         print("[review_village] %s fps=%.0f draw_calls=%.0f objects=%.0f primitives=%.0f error=%s" % [
             shot[0], Performance.get_monitor(Performance.TIME_FPS),
             draw_calls,
             Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
-            Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), error_string(error)])
+            triangles, error_string(error)])
     game.free()
     quit(1 if failed else 0)

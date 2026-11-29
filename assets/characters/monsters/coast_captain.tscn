@@ -1,0 +1,15 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/axe_1handed.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_round_barbarian.gltf" id="5"]
+
+[node name="coast_captain" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_HelmetVisor", "Knight_Cape"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("5"), "bone": "handslot.l", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(0.94, 0.94, 0.94), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.16, 1, 1.16), Vector3(-7, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.7686, 0.6706, 0.5608, 1)

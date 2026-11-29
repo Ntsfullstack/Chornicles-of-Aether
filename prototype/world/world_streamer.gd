@@ -19,7 +19,7 @@ var _instantiate_chunk: Callable
 func configure(region_bounds: Rect2, size_m: int, path_for: Callable, instantiate_chunk: Callable) -> void:
     bounds = region_bounds
     chunk_size = size_m
-    _dimensions = Vector2i(bounds.size / float(chunk_size))
+    _dimensions = Vector2i((bounds.size / float(chunk_size)).ceil())
     _path_for = path_for
     _instantiate_chunk = instantiate_chunk
 

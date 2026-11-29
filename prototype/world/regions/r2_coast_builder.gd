@@ -1,0 +1,516 @@
+class_name R2CoastBuilder
+extends "res://prototype/world/regions/region_builder.gd"
+
+const Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
+const Chunk: GDScript = preload("res://prototype/world/terrain_chunk_resource.gd")
+const Ground: Shader = preload("res://world/shared/ground.gdshader")
+const R1Builder: GDScript = preload("res://prototype/world/regions/r1_forest_builder.gd")
+const VFX: GDScript = preload("res://prototype/vfx.gd")
+const Resident := preload("res://prototype/world/village_resident.gd")
+const EXTRA: String = "res://assets/kaykit/hexagon_extra/"
+
+var streamer: WorldStreamer = WorldStreamer.new()
+var _world: WorldData
+var _bounds: Rect2
+var _chunk_size: int
+var _ground_material: ShaderMaterial
+var _props: Dictionary = {}
+var _solid_props: Dictionary = {}
+var residents: Array[Resident] = []
+var beacon: OmniLight3D
+var _beacon_glass: StandardMaterial3D
+var _beacon_position: Vector3
+var npcs: Array[Dictionary] = []
+var _host: Node3D
+var _gate: StaticBody3D
+var _gate_visual: Node3D
+var _gate_hint: Node3D
+var _claim_nodes: Dictionary[String, Node3D] = {}
+var _chest_lids: Dictionary[String, Node3D] = {}
+
+func build(host: Node3D, capture: bool = false) -> void:
+    _world = host.world_data
+    _host = host
+    host.add_child(self)
+    _bounds = _world.region_bounds(Layout.ID)
+    _chunk_size = _world.chunk_size(Layout.ID)
+    _ground_material = ShaderMaterial.new()
+    _ground_material.shader = Ground
+    _ground_material.set_shader_parameter("splat", load(Layout.DIR + "splat.png"))
+    streamer.name = "CoastStreamer"
+    streamer.configure(_bounds, _chunk_size, Layout.chunk_path, _make_chunk)
+    add_child(streamer)
+    _water()
+    _build_landmarks(capture)
+    _add_scatter()
+    if not capture:
+        _build_npcs()
+        _build_interactions()
+    _place("Entrance", "building_watchtower_blue", Vector2(36.5, Layout.GATE_Z - 5.7), 3.2)
+    _place("Entrance", "building_watchtower_blue", Vector2(36.5, Layout.GATE_Z + 5.7), 3.2)
+    _flush_props()
+    _boundary()
+    if not capture:
+        _build_gate()
+    if capture:
+        streamer.load_all()
+
+func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
+    var chunk: Node3D = Node3D.new()
+    chunk.name = "CoastChunk_%d_%d" % [coord.x, coord.y]
+    var origin: Vector2 = _bounds.position + Vector2(coord * _chunk_size)
+    chunk.position = Vector3(origin.x, 0.0, origin.y)
+    var ground: MeshInstance3D = MeshInstance3D.new()
+    ground.mesh = (data as Chunk).mesh
+    ground.material_override = _ground_material
+    ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    chunk.add_child(ground)
+    var body: StaticBody3D = StaticBody3D.new()
+    body.collision_layer = 1 | Layout.TERRAIN_LAYER
+    var shape: CollisionShape3D = CollisionShape3D.new()
+    shape.shape = (data as Chunk).ground
+    var heightmap: HeightMapShape3D = shape.shape as HeightMapShape3D
+    shape.position = Vector3((heightmap.map_width - 1) * 0.5, 0.0, (heightmap.map_depth - 1) * 0.5)
+    body.add_child(shape)
+    chunk.add_child(body)
+    var nav: NavigationRegion3D = NavigationRegion3D.new()
+    nav.navigation_mesh = (data as Chunk).navigation
+    chunk.add_child(nav)
+    return chunk
+
+func _water() -> void:
+    var water: MeshInstance3D = MeshInstance3D.new()
+    water.name = "Biển Hải Phong"
+    var mesh: PlaneMesh = PlaneMesh.new()
+    # Biển kéo tới chân trời: mép gần bờ giữ nguyên (x ≈ 145), phần còn lại phủ 1.6 km để
+    # không thấy mép mặt nước; sương che phần xa.
+    mesh.size = Vector2(1600.0, 1600.0)
+    mesh.subdivide_width = 160
+    mesh.subdivide_depth = 160
+    water.mesh = mesh
+    water.position = Vector3(145.0 + 800.0, Layout.WATER_Y, 25.0)
+    water.extra_cull_margin = 4.0
+    # Hai dải biển phụ phía bắc/nam ngoài ranh giới đất R2 (không phủ lên làng/R1) để không lộ mép.
+    for strip: Rect2 in [Rect2(80.0, -800.0, 65.0, 765.0), Rect2(35.0, 85.0, 110.0, 715.0)]:
+        var extra := MeshInstance3D.new()
+        var extra_mesh := PlaneMesh.new()
+        extra_mesh.size = strip.size
+        extra.mesh = extra_mesh
+        extra.position = Vector3(strip.get_center().x, Layout.WATER_Y - 0.05, strip.get_center().y)
+        extra.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(extra)
+        extra.set_meta("sea_strip", true)
+        extra.material_override = water.material_override
+    water.material_override = R1Builder.toon_water_material(Color("#58C7D6"), Color("#164E78"))
+    var material: ShaderMaterial = water.material_override as ShaderMaterial
+    material.set_shader_parameter("depth_size", 3.2)
+    material.set_shader_parameter("edge_foam_depth_size", 0.55)
+    material.set_shader_parameter("wave_foam_amount", 0.24)
+    material.set_shader_parameter("foam_start", 0.42)
+    material.set_shader_parameter("foam_end", 0.76)
+    material.set_shader_parameter("displacement_amount", 0.18)
+    # Sóng biển to và thưa (0.24 lặp mỗi vài mét → lấm tấm như nhiễu khi nhìn xa).
+    material.set_shader_parameter("wave_scale", Vector2(0.05, 0.05))
+    material.set_shader_parameter("wave_layer_scale", Vector2(2.3, 2.3))
+    material.set_shader_parameter("wave_velocity", Vector2(0.048, 0.021))
+    water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(water)
+
+func _build_landmarks(capture: bool) -> void:
+    _district("Harbor", "blue", [
+        ["townhall", 111, -8, 4.2], ["market", 121, -10, 3.8],
+        ["tavern", 112, 5, 4.0], ["home_A", 123, 12, 4.2],
+        ["home_B", 112, 13, 4.0], ["home_A", 118, -17, 4.2],
+        ["well", 119, 4, 3.3], ["church", 131, 10, 3.5],
+        ["workshop", 130, -10, 4.0], ["shipyard", 146, -8, 4.2],
+        ["watermill", 140, 10, 4.2], ["windmill", 126, -20, 3.7],
+    ])
+    _district("Navy", "yellow", [
+        ["castle", 82, -25, 3.5], ["barracks", 94, -26, 4.5],
+        ["archeryrange", 99, -13, 3.5], ["watchtower", 103, -31, 3.8],
+        ["tower_cannon", 92, -33, 3.4], ["tower_catapult", 108, -25, 3.4],
+    ])
+    _district("Pirates", "red", [
+        ["tent", 130, 42, 3.6], ["tent", 149, 36, 3.3],
+        ["barracks", 137, 49, 4.3], ["tower_A", 145, 49, 3.8],
+    ])
+    _district("Farm", "green", [
+        ["home_A", 72, 27, 4.1], ["home_B", 88, 32, 3.9],
+        ["lumbermill", 79, 37, 4.6], ["mine", 111, 42, 4.1],
+        ["stables", 80, 21, 4.4], ["windmill", 65, 33, 4.0],
+        ["blacksmith", 91, 40, 4.0], ["workshop", 82, 46, 4.0],
+    ])
+    for entry: Array in [
+        ["Harbor", "docks_blue", 155, 0, 4.2, -0.37], ["Harbor", "docks_blue", 159, 2, 3.8, -0.37],
+        ["Harbor", "boatrack", 146, 4, 4.2], ["Harbor", "anchor", 145, 2, 5.0],
+        ["Harbor", "boat", 157, 7, 5.6, 0.04], ["Harbor", "boat", 162, -2, 5.6, 0.05],
+        ["Harbor", "ship_blue_full", 168, 3, 5.5, -0.55], ["Harbor", "cart_merchant", 126, 4, 4.0],
+        ["Harbor", "barrel", 140, 4, 4.0], ["Harbor", "sack", 142, 5, 4.6],
+        ["Harbor", "crate_long_empty", 143, -5, 4.2], ["Harbor", "pallet", 148, -5, 4.2],
+        ["Harbor", "ladder", 150, -7, 4.0], ["Harbor", "bucket_water", 138, 3, 5.0],
+        ["Navy", "cannon_yellow_full", 93, -19, 4.6], ["Navy", "catapult_yellow_full", 99, -28, 4.0],
+        ["Navy", "target", 101, -19, 4.3], ["Navy", "target", 102, -21, 4.3],
+        ["Navy", "weaponrack", 92, -22, 4.3], ["Navy", "bucket_arrows", 103, -18, 5.0],
+        ["Navy", "cannonball_pallet", 94, -19, 4.0], ["Navy", "crate_open", 97, -25, 4.0],
+        ["Pirates", "cannon_red_full", 145, 42, 4.5], ["Pirates", "catapult", 135, 51, 3.8],
+        ["Pirates", "ship_red_full", 151, 46, 6.0, -0.35], ["Pirates", "crate_A_big", 141, 48, 4.0],
+        ["Pirates", "crate_B_big", 141, 46, 4.0], ["Pirates", "crate_A_small", 143, 49, 4.0],
+        ["Pirates", "crate_B_small", 143, 47, 4.0], ["Pirates", "crate_long_A", 144, 46, 3.6],
+        ["Pirates", "crate_long_B", 146, 46, 3.6], ["Pirates", "crate_long_C", 146, 47, 3.6],
+        ["Farm", "cart", 86, 37, 4.2], ["Farm", "wheelbarrow", 85, 36, 4.5],
+        ["Farm", "trough", 77, 26, 4.5], ["Farm", "trough_long", 79, 26, 4.5],
+        ["Farm", "bucket_empty", 75, 26, 4.7], ["Farm", "horse_saddle", 76, 24, 4.5],
+    ]:
+        var section: String = entry[0]
+        var file: String = entry[1]
+        if file == "docks_blue":
+            file = "building_" + file
+        var at: Vector2 = Vector2(entry[2], entry[3])
+        if entry.size() == 6:
+            _prop(section, file, Vector3(at.x, float(entry[5]), at.y), float(entry[4]))
+        else:
+            _place(section, file, at, float(entry[4]))
+    for i: int in 7:
+        _place("Farm", "horse_" + "ABCDEFG".substr(i, 1), Vector2(67 + (i % 4) * 2.4, 39 + (i / 4) * 3.3),
+            3.9, -1.0 + i * 0.32)
+    for at: Vector2 in [Vector2(67, 30), Vector2(69, 29), Vector2(86, 41), Vector2(86, 43)]:
+        _place("Farm", "haybale", at, 4.0)
+    for entry: Array in [["Harbor", "blue", 134, -3], ["Navy", "yellow", 88, -23],
+            ["Pirates", "red", 141, 40], ["Farm", "green", 73, 34]]:
+        _place(entry[0], "flag_" + str(entry[1]), Vector2(entry[2], entry[3]), 12.0)
+    for id: String in ["coast_shrine_navy", "coast_shrine_harbor", "coast_shrine_farm"]:
+        var at: Vector3 = _world.poi_position(id)
+        var color: String = {"coast_shrine_navy": "yellow", "coast_shrine_harbor": "blue", "coast_shrine_farm": "green"}[id]
+        _place("Shrines", "building_shrine_" + color, Vector2(at.x, at.z - 2.6), 3.4)
+    _lighthouse(capture)
+
+func _district(section: String, color: String, buildings: Array) -> void:
+    for entry: Array in buildings:
+        _place(section, "building_%s_%s" % [entry[0], color], Vector2(entry[1], entry[2]),
+            float(entry[3]), 0.0, true)
+
+func _lighthouse(capture: bool) -> void:
+    var path: Vector3 = _world.poi_position("coast_lighthouse")
+    var at: Vector2 = Vector2(path.x + 4.0, path.z - 1.5)
+    var base: Vector3 = Vector3(at.x, Layout.baked_height(at) - 0.22, at.y)
+    _prop("Lighthouse", "building_tower_base_blue", base, 5.6, 0.0, true)
+    _prop("Lighthouse", "building_tower_A_blue", base + Vector3.UP * 6.9, 4.4)
+    _prop("Lighthouse", "building_tower_B_blue", base + Vector3.UP * 12.2, 3.8)
+    var lamp: MeshInstance3D = MeshInstance3D.new()
+    var cage: CylinderMesh = CylinderMesh.new()
+    cage.top_radius = 0.65
+    cage.bottom_radius = 0.82
+    cage.height = 1.1
+    cage.radial_segments = 8
+    var glass: StandardMaterial3D = StandardMaterial3D.new()
+    glass.albedo_color = Color("#E5B66D")
+    glass.emission = Color("#F4BA59")
+    lamp.mesh = cage
+    lamp.material_override = glass
+    lamp.position = base + Vector3.UP * 22.0
+    lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(lamp)
+    beacon = OmniLight3D.new()
+    beacon.position = lamp.position
+    beacon.light_color = glass.emission
+    beacon.light_energy = 1.55
+    beacon.omni_range = 22.0
+    add_child(beacon)
+    beacon.visible = capture
+    _beacon_glass = glass
+    _beacon_glass.emission_enabled = capture
+    if not capture:
+        _beacon_position = lamp.position
+
+func light_beacon(show_effect: bool = false) -> void:
+    if beacon.visible:
+        return
+    beacon.show()
+    _beacon_glass.emission_enabled = true
+    if show_effect:
+        VFX.fireflies(self, _beacon_position, Vector3(2.0, 1.0, 2.0))
+
+func _build_npcs() -> void:
+    var people: Array[Array] = [
+        ["coast_fisher", "Ranger", "A", "Ngư dân", "Fishing", "tools", "Cá trốn dưới cầu cảng khi thủy triều dâng."],
+        ["coast_shipwright", "Engineer", "B", "Thợ đóng tàu", "Hammering", "tools", "Ta đang đóng ván mới cho thuyền của Hải."],
+        ["coast_trader", "Rogue", "C", "Thương nhân", "Idle_B", "", "Muối Bạch Triều phải phơi đủ ba nắng."],
+        ["coast_guard", "Knight", "A", "Lính gác", "Idle_A", "", "Đồn đang để mắt tới vũng nước phía nam."],
+        ["coast_scout", "Ranger", "B", "Trinh sát", "Idle_A", "", "Từ đường đèn hiệu có thể nhìn thấy cả bến."],
+        ["coast_farmer", "Druid", "A", "Nông dân", "Digging", "tools", "Sau đợt triều này, bờ đê cần thêm đá và gỗ."],
+        ["coast_herder", "Barbarian", "B", "Người chăn ngựa", "Holding_A", "tools", "Cứ nghe tiếng xe gỗ là đàn ngựa chạy ra."],
+        ["coast_keeper", "Mage", "C", "Người gác Hải Đăng", "Idle_A", "", "Bình dầu còn nguyên, nhưng tim đèn lạnh ngắt."],
+    ]
+    for entry: Array in people:
+        var id: String = entry[0]
+        var npc_name: String = str(_world.poi(id).name)
+        var npc: Resident = Resident.new()
+        npc.name = id
+        npc.position = _world.poi_position(id)
+        npc.position.y = Layout.baked_height(Vector2(npc.position.x, npc.position.z))
+        npc.activity = entry[4]
+        npc.before_boss = [entry[6]]
+        npc.after_boss = [entry[6]]
+        add_child(npc)
+        var model: String = entry[1]
+        var folder: String = "adventurers_extra" if model in ["Druid", "Engineer"] else "adventurers/characters"
+        var model_path: String = "res://assets/kaykit/%s/%s.glb" % [folder, model]
+        var texture_path: String = "res://assets/kaykit/adventurers_extra/%s_texture_alt_%s.png" % [model.to_lower(), entry[2]]
+        npc.configure(model_path, texture_path, entry[5])
+        npc.setup_speech()
+        residents.append(npc)
+        if id == "coast_scout":
+            npc.waypoints = [npc.position, _grounded(npc.position + Vector3(4, 0, 2))]
+            npc.motion_speed = 1.4
+            npc.stop_seconds = 2.5
+        var label: Label3D = _label(npc, "%s\n%s" % [npc_name, entry[3]], 2.75, 24)
+        label.visibility_range_end = 25.0
+        npc.speech_offset = 3.55
+        var marker: Label3D = _label(npc, "!", 4.28, 44)
+        marker.modulate = CozyTheme.AMBER
+        marker.hide()
+        npcs.append({"node": npc, "home_yaw": 0.0, "prompt": "Nói với " + npc_name,
+            "action": Callable(_host, "_talk_to_quest_npc").bind(npc_name,
+                Callable(_host, "_show_combat_text").bind(entry[6])),
+            "npc_name": npc_name, "quest_marker": marker})
+
+func _add_scatter() -> void:
+    var points: Variant = JSON.parse_string(FileAccess.get_file_as_string(Layout.DIR + "scatter.json"))
+    if not points is Array:
+        push_error("Missing R2 scatter. Run gen_r2_maps.gd.")
+        return
+    for row: Array in points:
+        var section: String = row[0]
+        var at: Vector2 = Vector2(row[2], row[3])
+        if section == "WaterPlants":
+            _prop(section, row[1], Vector3(at.x, Layout.WATER_Y + 0.04, at.y), row[4], row[5])
+        else:
+            if section == "Scatter":
+                section += "_%d_%d" % [floori((at.x - _bounds.position.x) / 48.0), floori((at.y - _bounds.position.y) / 48.0)]
+            _place(section, row[1], at, row[4], row[5])
+
+func _build_interactions() -> void:
+    for poi: Dictionary in _world.pois_of_type(Layout.ID, "shrine"):
+        var id: String = str(poi.id)
+        var node: Node3D = _interaction(id, _grounded(_world.poi_position(id)), "Lưu và hồi máu",
+            Callable(_host, "_use_coast_shrine").bind(id))
+        _label(node, str(poi.name), 2.4, 26).visibility_range_end = 26.0
+    for poi: Dictionary in _world.pois_of_type(Layout.ID, "chest"):
+        var id: String = str(poi.id)
+        var at: Vector3 = _grounded(_world.poi_position(id))
+        var node: Node3D = _interaction(id, at, "Mở rương", Callable(_host, "_claim_coast_poi").bind(id))
+        var packed: PackedScene = preload("res://assets/kaykit/dungeon/models/chest_gold.gltf")
+        var chest: Node3D = packed.instantiate() as Node3D
+        node.add_child(chest)
+        chest.scale = Vector3.ONE * 0.8
+        KayKitCharacter.apply_toon(chest)
+        for mesh: MeshInstance3D in chest.find_children("*", "MeshInstance3D", true, false):
+            mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            mesh.visibility_range_end = 25.0
+        _chest_lids[id] = chest.find_child("chest_gold_lid", true, false) as Node3D
+        _claim_nodes[id] = node
+    for poi: Dictionary in _world.pois_of_type(Layout.ID, "resource"):
+        var id: String = str(poi.id)
+        var at: Vector3 = _grounded(_world.poi_position(id))
+        var node: Node3D = _interaction(id, at, "Nhặt " + str(poi.name),
+            Callable(_host, "_claim_coast_poi").bind(id))
+        var path: String = "resource_lumber.gltf" if id == "coast_timber" else "resource_stone.gltf"
+        var packed: PackedScene = load(EXTRA + path) as PackedScene
+        var prop: Node3D = packed.instantiate() as Node3D
+        prop.scale = Vector3.ONE * 4.2
+        prop.position.y = 0.08
+        node.add_child(prop)
+        KayKitCharacter.apply_toon(prop)
+        _claim_nodes[id] = node
+
+func _interaction(id: String, at: Vector3, prompt: String, action: Callable) -> Node3D:
+    var node: Node3D = Node3D.new()
+    node.name = id
+    node.position = at
+    add_child(node)
+    npcs.append({"node": node, "prompt": prompt, "action": action})
+    return node
+
+func _build_gate() -> void:
+    var at: Vector3 = Vector3(_bounds.position.x, 0.0, Layout.GATE_Z)
+    _gate = _box_collision(at + Vector3.UP * 2.0, Vector3(0.9, 5.0, Layout.GATE_HALF * 2.0))
+    _gate.name = "CoastGate"
+    var packed: PackedScene = preload("res://assets/kaykit/hexagon_extra/fence_wood_straight.gltf")
+    _gate_visual = Node3D.new()
+    _gate_visual.position = at
+    add_child(_gate_visual)
+    for z: float in [-2.6, 0.0, 2.6]:
+        var piece: Node3D = packed.instantiate() as Node3D
+        piece.position.z = z
+        piece.rotation.y = PI * 0.5
+        piece.scale = Vector3.ONE * 2.8
+        _gate_visual.add_child(piece)
+        KayKitCharacter.apply_toon(piece)
+    _label(_gate_visual, "Cổng Đông", 2.6, 34).visibility_range_end = 28.0
+    _gate_hint = _interaction("CoastGateHint", at - Vector3.RIGHT * 2.0, "Kiểm tra Cổng Đông",
+        Callable(_host, "_coast_gate_hint"))
+
+func update_life(delta: float, viewer: Vector3, show_speech: bool) -> void:
+    var nearest: Resident = null
+    var best: float = Resident.SPEECH_RADIUS * Resident.SPEECH_RADIUS
+    for resident: Resident in residents:
+        resident.update_activity(delta, viewer)
+        var distance: float = resident.global_position.distance_squared_to(viewer)
+        if show_speech and distance < best:
+            nearest = resident
+            best = distance
+    for resident: Resident in residents:
+        resident.update_speech(delta, resident == nearest, false)
+
+func set_gate_open(open: bool) -> void:
+    _gate.process_mode = Node.PROCESS_MODE_DISABLED if open else Node.PROCESS_MODE_INHERIT
+    _gate_visual.visible = not open
+    _gate_hint.visible = not open
+
+func restore_claims(claims: Dictionary) -> void:
+    for id: String in _claim_nodes:
+        var claimed: bool = claims.has(id)
+        var node: Node3D = _claim_nodes[id]
+        if _chest_lids.has(id):
+            var lid: Node3D = _chest_lids[id]
+            if is_instance_valid(lid):
+                lid.rotation.x = -1.24 if claimed else 0.0
+            node.set_meta("claimed", claimed)
+        else:
+            node.visible = not claimed
+
+func shrine_respawn(id: String) -> Vector3:
+    return _grounded(_world.poi_position(id) + Vector3(0.0, 0.0, 1.6)) + Vector3.UP * 1.05
+
+func _label(parent: Node3D, caption: String, y: float, size_px: int) -> Label3D:
+    var label: Label3D = Label3D.new()
+    label.text = caption
+    label.position.y = y
+    label.font_size = size_px
+    label.modulate = CozyTheme.CREAM
+    label.outline_size = 8
+    label.outline_modulate = CozyTheme.OUTLINE
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    parent.add_child(label)
+    return label
+
+func _grounded(at: Vector3) -> Vector3:
+    at.y = Layout.baked_height(Vector2(at.x, at.z))
+    return at
+
+func _place(section: String, file_name: String, at: Vector2, size: float, yaw: float = 0.0,
+        solid: bool = false) -> void:
+    _prop(section, file_name, _grounded(Vector3(at.x, 0, at.y)), size, yaw, solid)
+
+func _prop(section: String, file_name: String, at: Vector3, size: float, yaw: float = 0.0,
+        solid: bool = false) -> void:
+    var key: Array = [section, file_name]
+    var transforms: Array = _props.get(key, [])
+    transforms.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), at))
+    _props[key] = transforms
+    if solid:
+        _solid_props[key] = true
+
+func _flush_props() -> void:
+    var batches: Dictionary = {}
+    for key: Array in _props:
+        var path: String = EXTRA + str(key[1]) + ".gltf"
+        var scene: PackedScene = load(path) as PackedScene
+        if scene == null:
+            push_error("Missing coast prop: " + path)
+            continue
+        var source: Node3D = scene.instantiate() as Node3D
+        KayKitCharacter.apply_toon(source)
+        var transforms: Array = _props[key]
+        for mesh_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+            if mesh_node.mesh == null:
+                continue
+            var local: Transform3D = _local_to(mesh_node, source)
+            if _solid_props.has(key):
+                for transform: Transform3D in transforms:
+                    var bounds: AABB = transform * local * mesh_node.get_aabb()
+                    var footprint: Vector3 = bounds.size * Vector3(0.73, 0.5, 0.73)
+                    _box_collision(bounds.position + Vector3(bounds.size.x, footprint.y, bounds.size.z) * 0.5,
+                        footprint.max(Vector3(0.65, 1.5, 0.65)))
+            if transforms.size() > 1:
+                _piece_multimesh(mesh_node, transforms, local, str(key[1]), str(key[0]))
+                continue
+            var material: ShaderMaterial = mesh_node.material_override as ShaderMaterial
+            var texture: Texture2D = material.get_shader_parameter("albedo_texture") as Texture2D
+            var batch_key: Array = [key[0], texture if texture != null else material]
+            if not batches.has(batch_key):
+                var surface: SurfaceTool = SurfaceTool.new()
+                surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+                surface.set_material(material)
+                batches[batch_key] = surface
+            var batch: SurfaceTool = batches[batch_key]
+            for i: int in mesh_node.mesh.get_surface_count():
+                batch.append_from(mesh_node.mesh, i, (transforms[0] as Transform3D) * local)
+        source.free()
+    for key: Array in batches:
+        var surface: SurfaceTool = batches[key]
+        var mesh: MeshInstance3D = MeshInstance3D.new()
+        mesh.name = str(key[0])
+        mesh.mesh = surface.commit()
+        mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        if key[0] == "DistantRim":
+            mesh.visibility_range_end = 215.0
+        add_child(mesh)
+    _props.clear()
+    _solid_props.clear()
+
+func _piece_multimesh(source: MeshInstance3D, transforms: Array, local: Transform3D,
+        label: String, section: String) -> void:
+    var multi: MultiMesh = MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = source.mesh
+    multi.instance_count = transforms.size()
+    var bounds: AABB = AABB()
+    for i: int in transforms.size():
+        var transform: Transform3D = (transforms[i] as Transform3D) * local
+        multi.set_instance_transform(i, transform)
+        var item: AABB = transform * source.get_aabb()
+        bounds = item if i == 0 else bounds.merge(item)
+    multi.custom_aabb = bounds.grow(0.35)
+    var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+    instance.name = section + "_" + label
+    instance.multimesh = multi
+    instance.material_override = source.material_override
+    instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    if section.begins_with("Scatter"):
+        instance.visibility_range_end = 54.0 + bounds.size.length() * 0.5
+    add_child(instance)
+
+func _local_to(node: Node3D, root: Node3D) -> Transform3D:
+    var xf: Transform3D = node.transform
+    var parent: Node3D = node.get_parent() as Node3D
+    while parent != null and parent != root:
+        xf = parent.transform * xf
+        parent = parent.get_parent() as Node3D
+    return xf
+
+func _box_collision(at: Vector3, size: Vector3, yaw: float = 0.0) -> StaticBody3D:
+    var body: StaticBody3D = StaticBody3D.new()
+    body.position = at
+    body.rotation.y = yaw
+    var shape: CollisionShape3D = CollisionShape3D.new()
+    var box: BoxShape3D = BoxShape3D.new()
+    box.size = size
+    shape.shape = box
+    body.add_child(shape)
+    add_child(body)
+    return body
+
+func _boundary() -> void:
+    var midpoint: Vector2 = _bounds.get_center()
+    for z: float in [_bounds.position.y - 0.35, _bounds.end.y + 0.35]:
+        _box_collision(Vector3(midpoint.x, 4, z), Vector3(_bounds.size.x, 14, 0.8))
+    var opening: Vector2 = Vector2(Layout.GATE_Z - Layout.GATE_HALF, Layout.GATE_Z + Layout.GATE_HALF)
+    for span: Vector2 in [Vector2(_bounds.position.y, opening.x), Vector2(opening.y, _bounds.end.y)]:
+        _box_collision(Vector3(_bounds.position.x, 4, (span.x + span.y) * 0.5), Vector3(0.65, 14, span.y - span.x))
+    # Shallow surf remains walkable. A continuous reef limits the depth beyond it.
+    for z: int in range(roundi(_bounds.position.y), roundi(_bounds.end.y), 3):
+        var a: Vector2 = Vector2(Layout.safe_edge(z), z)
+        var b: Vector2 = Vector2(Layout.safe_edge(z + 3), z + 3)
+        var at: Vector2 = (a + b) * 0.5
+        _box_collision(Vector3(at.x, 1.0, at.y), Vector3(a.distance_to(b) + 0.45, 9, 0.65), -(b - a).angle())

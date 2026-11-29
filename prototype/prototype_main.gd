@@ -4,13 +4,19 @@ const EnemyElementOverlay = preload("res://prototype/ui/enemy_element_overlay.gd
 const VillageBuilder = preload("res://prototype/world/regions/r0_village_builder.gd")
 const DungeonBuilder = preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
 const R1Builder = preload("res://prototype/world/regions/r1_forest_builder.gd")
+const R2Builder = preload("res://prototype/world/regions/r2_coast_builder.gd")
+const R2Layout = preload("res://prototype/world/regions/r2_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
 const FOREST := "r1_forest"
+const COAST := "r2_coast"
+const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
 const FOG_VILLAGE := Vector3(0.55, 45.0, 150.0)
 const FOG_FOREST := Vector3(0.8, 26.0, 88.0)
+# Biển: sương dày hơn ở xa để che mép mặt nước ngoài ranh giới vùng.
+const FOG_COAST := Vector3(0.9, 40.0, 120.0)
 const FOG_DUNGEON := Vector3(0.85, 10.0, 42.0)
 const PaletteScript: GDScript = preload("res://ui/theme/palette.gd")
 const ActionButtonScript: GDScript = preload("res://prototype/action_button.gd")
@@ -75,18 +81,21 @@ var dungeon_room := 0
 var _dungeon_encounter := ""
 var _dungeon_presence := ""
 const DUNGEON_LAYOUT_VERSION := 2
+const COAST_QUEST_VERSION: int = 1
 var dungeon_puzzle_solved := false
 var dungeon_reward_claimed := false
 var world_data := WorldData.new()
 var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
 var village_root: VillageBuilder
 var r1_root: R1Builder
+var r2_root: R2Builder
 var world_streamer: WorldStreamer
 ## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
 var DUNGEON_ORIGIN: Vector3:
     get: return world_data.region_origin("dungeon_lighthouse")
 var village_map := MapAreaScript.new(false, Vector3.ZERO, world_data)
 var r1_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r1_forest")
+var r2_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r2_coast")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
 var dungeon_root: DungeonBuilder
 var dungeon_puzzle_hint: PanelContainer
@@ -102,6 +111,7 @@ var _camera_shake_strength := 0.0
 var _camera_rest_position := Vector3.ZERO
 var _camera_lift := 0.0
 var _forest_light := 0.0
+var _coast_light: float = 0.0
 var _last_saved_position := Vector3.INF
 
 func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
@@ -124,15 +134,19 @@ func _ready() -> void:
         _build_dungeon_arena()
         _set_dungeon_mood(true)
         return
-    if capture_region != FOREST:
+    if capture_region not in [FOREST, COAST]:
         village_root = VillageBuilder.new()
         village_root.name = "Village"
         village_root.build(self)
-        npcs = village_root.npcs
-    if capture_region != "r0_village":
+        npcs.assign(village_root.npcs)
+    if capture_region != "r0_village" and capture_region != COAST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
         world_streamer = r1_root.streamer
+    if capture_region != "r0_village" and capture_region != FOREST:
+        r2_root = R2Scene.instantiate() as R2Builder
+        r2_root.build(self, not capture_region.is_empty())
+        npcs.append_array(r2_root.npcs)
     if not capture_region.is_empty():
         return
     _build_player(saved)
@@ -141,6 +155,7 @@ func _ready() -> void:
         player.validate_loaded_position()
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     _register_forest_gate()
+    _sync_coast_progress()
     _build_ui()
     var router_for_select := get_node_or_null("/root/Router")
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
@@ -169,14 +184,18 @@ func _process(_delta: float) -> void:
         if hud_debug_frames == 2:
             debug_hud_rects()
     world_streamer.update_position(player.global_position)
+    r2_root.streamer.update_position(player.global_position)
+    if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
+            and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
+        r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
     _spawn_refresh -= _delta
     if _spawn_refresh <= 0.0:
         _spawn_refresh = 0.35
         if not in_dungeon:
             _sync_overworld_spawns()
-    var map_area := _current_map_area()
+    var map_area: MapAreaScript = _current_map_area()
     if not in_dungeon:
-        _update_forest_mood(_delta, map_area == r1_map)
+        _update_forest_mood(_delta, map_area == r1_map, map_area == r2_map)
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
         _queue_save()
     if camera_rig != null:
@@ -203,10 +222,7 @@ func _process(_delta: float) -> void:
     if minimap != null:
         var minimap_target := quest_target
         if quest_target.is_finite() and not in_dungeon:
-            if map_area == village_map and r1_map.bounds.has_point(r1_map.local(quest_target)):
-                minimap_target = world_data.poi_position("village_north")
-            elif map_area == r1_map and village_map.bounds.has_point(village_map.local(quest_target)):
-                minimap_target = world_data.poi_position("forest_entrance")
+            minimap_target = _overworld_waypoint(map_area, quest_target)
         minimap.set_world_state(map_area, player.global_position, player.rotation.y, minimap_target, enemy_positions)
     if is_instance_valid(world_map):
         world_map.update_world_state(player.global_position, player.rotation.y, quest_target, enemy_positions)
@@ -317,7 +333,6 @@ func _setup_environment() -> void:
 
 var camera_rig: Camera3D
 
-
 var loot_nodes: Array[Node3D] = []
 
 
@@ -330,6 +345,7 @@ func _build_player(saved: Dictionary) -> void:
     player.open_world = true
     player.floor_snap_length = 0.42
     player.forest_bounds = r1_map.bounds
+    player.coast_bounds = r2_map.bounds
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
     player.add_child(player.body_collision)
@@ -371,20 +387,39 @@ func _register_forest_gate() -> void:
     npcs.append({"node": gate, "home_yaw": 0.0, "prompt": "Vào Hầm Hải Đăng",
         "action": Callable(self, "_confirm_dungeon")})
 
+func _coast_gate_hint() -> void:
+    _show_combat_text("Cổng Đông mở sau khi hạ Vệ Binh Aether trong Hầm Hải Đăng")
+
+func _coast_unlocked() -> bool:
+    return dungeon_cleared or quest_manager.get_status("ch1_boss") == QuestManager.COMPLETED
+
+func _sync_coast_progress() -> void:
+    r2_root.set_gate_open(_coast_unlocked())
+    r2_root.restore_claims(_coast_claims)
+    if quest_manager.get_status("ch2_opening") == QuestManager.REWARDED:
+        r2_root.light_beacon()
+
 func _load_forest_floor() -> void:
-    if r1_map.bounds.has_point(r1_map.local(player.global_position)):
-        var center := world_streamer.chunk_coord(player.global_position)
-        for z in range(-1, 2):
-            for x in range(-1, 2):
-                world_streamer.load_immediate(center + Vector2i(x, z))
+    var at: Vector3 = player.global_position
+    var streamer: WorldStreamer
+    if r2_map.bounds.has_point(r2_map.local(at)):
+        streamer = r2_root.streamer
+    elif r1_map.bounds.has_point(r1_map.local(at)):
+        streamer = world_streamer
+    if streamer != null:
+        var center: Vector2i = streamer.chunk_coord(at)
+        for z: int in range(-1, 2):
+            for x: int in range(-1, 2):
+                streamer.load_immediate(center + Vector2i(x, z))
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    for zone: Dictionary in world_data.pois_of_type(FOREST, "spawn_zone"):
-        for slot in int(zone.get("max_alive", 1)):
-            var member := zone.duplicate()
-            member["member"] = slot
-            spawn_zones.append(member)
+    for region_id: String in [FOREST, COAST]:
+        for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
+            for slot in int(zone.get("max_alive", 1)):
+                var member: Dictionary = zone.duplicate()
+                member["member"] = slot
+                spawn_zones.append(member)
     _wildlife_points = world_data.pois_of_type(FOREST, "wildlife")
     _forest_heights = (load(R1Layout.DIR + "heightmap.png") as Texture2D).get_image()
     _sync_overworld_spawns()
@@ -394,21 +429,30 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
 
 func _spawn_at(zone: Dictionary) -> Vector3:
     var at := world_data.poi_position(str(zone.id))
-    if zone.region != FOREST:
+    if zone.region not in [FOREST, COAST]:
         return at
     if int(zone.get("max_alive", 1)) > 1:
         var angle := float(zone["member"]) * TAU / int(zone["max_alive"])
         at += Vector3(cos(angle), 0.0, sin(angle)) * float(zone["radius"]) * 0.55
+    if zone.region == COAST:
+        at.y = R2Layout.baked_height(Vector2(at.x, at.z)) + 0.22
+        return at
     var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
     at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
     return at
 
 func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: bool) -> bool:
-    if in_dungeon:
+    if in_dungeon or _coast_claims.has(str(zone.id)):
         return false
-    if zone.region != FOREST:
-        return true
-    if not world_streamer.is_spawn_zone_active(at):
+    var current: MapAreaScript = _current_map_area()
+    if zone.region not in [FOREST, COAST]:
+        return current != r2_map
+    if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
+        return false
+    if zone.region == FOREST and current == r2_map:
+        return false
+    var streamer: WorldStreamer = r2_root.streamer if zone.region == COAST else world_streamer
+    if not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
         return true
@@ -437,13 +481,15 @@ func _sync_overworld_spawns() -> void:
         var zone := spawn_zones[index]
         var table: Array = zone["enemy_table"]
         var enemy := _create_enemy(str(table[int(zone.get("member", 0)) % table.size()]),
-            _spawn_at(zone), int(zone.level), "Overworld_%d" % (index + 1), "overworld")
+            _spawn_at(zone), int(zone.level), "Overworld_%d" % (index + 1), "overworld", str(zone.get("rank", "")))
         enemy.spawn_index = index
         enemy.slot_angle = TAU * float(index % 3) / 3.0
         enemy.set_meta("pack", zone.id)
         _spawn_alive[index] = enemy
-        if zone.region == FOREST:
+        if zone.region in [FOREST, COAST]:
             enemy.use_terrain_navigation()
+        if zone.has("patrol_radius"):
+            enemy.patrol_radius = float(zone["patrol_radius"])
     _sync_forest_wildlife()
 
 func _sync_forest_wildlife() -> void:
@@ -899,14 +945,29 @@ func _open_world_map() -> void:
     var map_area := _current_map_area()
     _reveal_map_position()
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
-        player.rotation.y, [village_map, r1_map, dungeon_map])
+        player.rotation.y, [village_map, r1_map, r2_map, dungeon_map])
     world_map.closed.connect(_close_world_map)
 
 func _current_map_area() -> MapAreaScript:
     if in_dungeon:
         return dungeon_map
-    var p := Vector2(player.global_position.x, player.global_position.z)
+    if r2_map.bounds.has_point(r2_map.local(player.global_position)):
+        return r2_map
+    var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
+
+func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
+    if area.bounds.has_point(area.local(at)):
+        return at
+    if area == r2_map:
+        return world_data.poi_position("coast_entrance")
+    if area == r1_map:
+        return world_data.poi_position("forest_entrance")
+    if r2_map.bounds.has_point(r2_map.local(at)):
+        return world_data.poi_position("village_east")
+    if r1_map.bounds.has_point(r1_map.local(at)):
+        return world_data.poi_position("village_north")
+    return at
 
 func _close_world_map() -> void:
     if is_instance_valid(world_map):
@@ -1066,10 +1127,14 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     var idx := enemy.spawn_index
     enemies.erase(enemy)
     _spawn_alive.erase(idx)
-    _spawn_cooldowns[idx] = true
-    get_tree().create_timer(15.0).timeout.connect(func():
-        _spawn_cooldowns.erase(idx)
-        _sync_overworld_spawns())
+    if bool(spawn_zones[idx].get("unique", false)):
+        _coast_claims[str(spawn_zones[idx].id)] = true
+        _queue_save()
+    else:
+        _spawn_cooldowns[idx] = true
+        get_tree().create_timer(15.0).timeout.connect(func():
+            _spawn_cooldowns.erase(idx)
+            _sync_overworld_spawns())
     overworld_kills += 1
     var tags: Array[String] = []
     tags.assign(spawn_zones[idx].get("quest_tags", []))
@@ -1342,29 +1407,45 @@ func _on_stats_changed() -> void:
 # ---------- Lưu game ----------
 var _save_pending := false
 var _shrine_activated: bool
+var _coast_shrine: String = ""
+var _coast_claims: Dictionary = {}
 
 func _load_game(data: Dictionary) -> void:
     var exploration: Variant = data.get("map_exploration", {})
     if exploration is Dictionary:
         village_map.restore(str(exploration.get("village", "")))
         r1_map.restore(str(exploration.get("r1_forest", "")))
+        r2_map.restore(str(exploration.get("r2_coast", "")))
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
         return
     char_stats.from_dict(data.get("stats", {}))
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
+    if int(data.get("coast_quest_version", 0)) < COAST_QUEST_VERSION \
+            and quest_manager.get_status("ch2_opening") in [QuestManager.ACTIVE, QuestManager.COMPLETED]:
+        quest_manager.states["ch2_opening"] = QuestManager.ACTIVE
+        quest_manager.progress["ch2_opening"] = []
     resume_dungeon_room = int(data.get("dungeon_room", 0))
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     _shrine_activated = bool(data.get("village_shrine", false))
-    if _shrine_activated:
-        player.respawn_point = village_root.shrine_respawn_point()
+    var claims: Variant = data.get("coast_claims", {})
+    if claims is Dictionary:
+        _coast_claims = claims.duplicate()
+    _coast_shrine = str(data.get("coast_shrine", ""))
+    _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
     if coords is Array and coords.size() == 3:
         var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
         var ground := Vector2(at.x, at.z)
-        if at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
+        if at.is_finite() and r2_map.bounds.has_point(ground) and _coast_unlocked():
+            if not R2Layout.walkable(ground):
+                var dry: Vector3 = world_data.poi_position("coast_entrance")
+                player.position = dry + Vector3.UP
+            else:
+                player.position = Vector3(at.x, R2Layout.baked_height(ground) + 1.0, at.z)
+        elif at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
@@ -1384,9 +1465,11 @@ func _save_game() -> void:
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
         "village_shrine": _shrine_activated,
+        "coast_shrine": _coast_shrine, "coast_claims": _coast_claims,
+        "coast_quest_version": COAST_QUEST_VERSION,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
@@ -1419,11 +1502,13 @@ func _quest_text() -> String:
 func _objective_label(objective: Dictionary) -> String:
     match str(objective.get("type", "")):
         "talk": return "Nói chuyện với %s" % objective["npc"]
-        "reach": return "Đến %s" % {"graveyard": "nghĩa địa", "lighthouse_gate": "cổng hầm", "lighthouse_cliff": "mỏm đá"}.get(quest_manager.reach_target(objective), "điểm đánh dấu")
-        "kill": return "Hạ bộ xương"
+        "reach": return "Đến %s" % {"graveyard": "nghĩa địa", "lighthouse_gate": "cổng hầm", "lighthouse_cliff": "mỏm đá", "coast_lighthouse": "Hải Đăng"}.get(quest_manager.reach_target(objective), "điểm đánh dấu")
+        "kill":
+            return "Hạ quái Vũng Xương Trắng" if objective.get("tag") == "coast_training" else "Hạ bộ xương"
         "collect":
-            var item := ItemDB.get_item(objective["item_id"])
-            return "Nhặt %s" % (item.item_name if item != null else "manh mối")
+            var item: ItemData = ItemDB.get_item(objective["item_id"])
+            var poi: Dictionary = world_data.poi(str(objective.get("target", "")))
+            return "Nhặt %s" % str(poi.get("name", item.item_name if item != null else "manh mối"))
         "clear_dungeon": return "Dọn sạch phòng canh"
         "defeat_boss": return "Hạ Vệ Binh Aether"
     return "Mục tiêu"
@@ -1476,7 +1561,11 @@ func _quest_target() -> Vector3:
             return npc.node.global_position
     return Vector3.INF
 
-func _on_quest_updated(_id: String) -> void:
+func _on_quest_updated(id: String) -> void:
+    if id == "ch1_boss":
+        r2_root.set_gate_open(_coast_unlocked())
+    if id == "ch2_opening" and quest_manager.get_status(id) == QuestManager.REWARDED:
+        r2_root.light_beacon(true)
     _update_progress_hud()
     _queue_save()
 
@@ -1612,7 +1701,7 @@ func _enter_dungeon() -> void:
     _sync_overworld_spawns()
     _build_dungeon_arena()
     _set_dungeon_mood(true)
-    var start := world_data.poi_position("dungeon_entry") + Vector3.UP * 0.65
+    var start: Vector3 = world_data.poi_position("dungeon_entry") + Vector3.UP * 0.65
     player.global_position = start
     player.velocity = Vector3.ZERO
     player.respawn_point = start
@@ -1708,15 +1797,16 @@ func _set_dungeon_mood(inside: bool) -> void:
         world_environment.fog_depth_begin = fog.y
         world_environment.fog_depth_end = fog.z
 
-func _update_forest_mood(delta: float, in_forest: bool) -> void:
-    Sfx.area(&"forest" if in_forest else &"village")
+func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false) -> void:
+    Sfx.area(&"coast" if in_coast else (&"forest" if in_forest else &"village"))
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
-    sun_light.light_color = Color("#FFF0D6").lerp(Color("#C1DBF6"), _forest_light)
+    _coast_light = move_toward(_coast_light, float(in_coast), delta * 1.4)
+    sun_light.light_color = Color("#FFF0D6").lerp(Color("#C1DBF6"), _forest_light).lerp(Color("#D5F4FF"), _coast_light)
     sun_light.light_energy = lerpf(1.0, 0.83, _forest_light)
     world_environment.ambient_light_color = Color("#8C91B8").lerp(Color("#8DBBDB"), _forest_light)
     world_environment.ambient_light_energy = lerpf(0.32, 0.44, _forest_light)
     world_environment.fog_light_color = Color("#6E5C86").lerp(Color("#7999B4"), _forest_light)
-    var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light)
+    var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light).lerp(FOG_COAST, _coast_light)
     world_environment.fog_density = fog.x
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
@@ -1735,9 +1825,7 @@ func _leave_dungeon() -> void:
     _set_dungeon_mood(false)
     player.move_bounds = world_data.region_bounds("r0_village")
     player.open_world = true
-    player.respawn_point = world_data.poi_position("village_spawn")
-    if _shrine_activated:
-        player.respawn_point = village_root.shrine_respawn_point()
+    _restore_overworld_respawn()
     player.velocity = Vector3.ZERO
     player.global_position = dungeon_gate_position + Vector3(0.0, 1.05, 4.0)
     _load_forest_floor()
@@ -1965,10 +2053,16 @@ func _update_npcs(delta: float) -> void:
         village_root.update_life(delta, player.global_position,
             boss_status in [QuestManager.COMPLETED, QuestManager.REWARDED],
             dialogue_overlay == null and character_menu == null)
+    if r2_root != null:
+        r2_root.update_life(delta, player.global_position, dialogue_overlay == null and character_menu == null)
     var nearest: Dictionary = {}
     var best := 4.0
     for n: Dictionary in npcs:
         var node: Node3D = n.node
+        if not node.is_visible_in_tree() or node.get_meta("claimed", false):
+            continue
+        if in_dungeon and (dungeon_root == null or not dungeon_root.is_ancestor_of(node)):
+            continue
         var to_player := player.global_position - node.global_position
         to_player.y = 0.0
         var d := to_player.length()
@@ -1980,7 +2074,7 @@ func _update_npcs(delta: float) -> void:
         var marker: Label3D = n.get("quest_marker")
         if marker != null:
             var id := _npc_quest(str(n["npc_name"]))
-            marker.visible = not id.is_empty()
+            marker.visible = d < 32.0 and not id.is_empty()
             marker.text = "?" if quest_manager.get_status(id) == QuestManager.COMPLETED else "!"
         if d < best and (not in_dungeon or node != dungeon_root.chest or not dungeon_reward_claimed):
             best = d
@@ -1997,14 +2091,50 @@ func _interact() -> void:
         if action.is_valid():
             action.call()
 
+func _restore_overworld_respawn() -> void:
+    var shrine: Dictionary = world_data.poi(_coast_shrine)
+    if _coast_unlocked() and shrine.get("region") == COAST and shrine.get("type") == "shrine":
+        player.respawn_point = r2_root.shrine_respawn(_coast_shrine)
+    else:
+        player.respawn_point = village_root.shrine_respawn_point() if _shrine_activated else world_data.poi_position("village_spawn")
+
+func _use_coast_shrine(id: String) -> void:
+    _coast_shrine = id
+    player.respawn_point = r2_root.shrine_respawn(id)
+    _heal_at_shrine(str(world_data.poi(id).name))
+
+func _claim_coast_poi(id: String) -> void:
+    if _coast_claims.has(id):
+        return
+    var poi: Dictionary = world_data.poi(id)
+    if poi.type == "resource" and quest_manager.get_status("side_coast_seawall") != QuestManager.ACTIVE:
+        _show_combat_text("Hãy hỏi Liên ở trang trại về vật liệu xây đê")
+        return
+    _coast_claims[id] = true
+    r2_root.restore_claims(_coast_claims)
+    if poi.type == "chest":
+        char_stats.gold += int(poi.gold)
+        char_stats.add_item(ItemDB.get_item(str(poi.item_id)))
+        Sfx.at(&"chest_open", world_data.poi_position(id))
+        _show_combat_text("+%d vàng · %s" % [int(poi.gold), ItemDB.get_item(str(poi.item_id)).item_name])
+    else:
+        quest_manager.record_collect(id)
+        Sfx.at(&"item_pickup", world_data.poi_position(id))
+        _show_combat_text("Đã thu thập · " + str(poi.name))
+    _save_game()
+
 func _use_village_shrine(at: Vector3) -> void:
     _shrine_activated = true
+    _coast_shrine = ""
     player.respawn_point = at
+    _heal_at_shrine("Đền Lam Vụ")
+
+func _heal_at_shrine(title: String) -> void:
     player.health = player.max_health
     player.health_changed.emit(player.health, player.max_health)
     _save_game()
     Sfx.ui(&"quest_complete")
-    _show_combat_text("Đền Lam Vụ · Đã hồi máu và lưu")
+    _show_combat_text(title + " · Đã hồi máu và lưu")
 
 var shop_menu: ShopMenu
 

@@ -217,3 +217,18 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - 13 test headless exit 0, không lỗi "Lambda capture". Làng có công trình Hexagon EXTRA + 14 NPC.
 - Claude sửa: 2 lời gọi `find_child(pattern, type, ...)` sai (Codex) → `_first_of()` dùng `find_children`; BinbunFX timer nối `fx.queue_free`; ShaderWarmup giữ 4 s; nước suối `water_toon` chỉnh bọt cho suối nông (edge_foam 0.12, foam 0.6–0.8).
 - Còn mở: quảng trường làng 189 draw call, ~413k tam giác, fps 23 (vượt ngân sách) → tối ưu ở đợt 8; góc "chuồng ngựa" của `_review_village` đặt camera trong tán cây (lỗi tool).
+
+## Codex đợt 8 — Bờ Biển Hải Đăng (2026-11-29)
+
+- Thêm vùng `r2_coast` ở phía đông với bounds 160 × 120 m, 20 chunk 32 m, heightmap/splat/scatter/map base, streamer riêng và collider bờ biển ngăn đi xuống biển.
+- Dựng bốn khu phe bằng nhóm công trình Hexagon EXTRA, cảng tàu, bến thuyền, Hải Đăng ghép tower base/A/B, đèn hiệu, vách đá, đường mòn, đền, rương, tài nguyên, 8 NPC và ba trại quái.
+- Nối `ch2_opening` tới `coast_lighthouse`, thêm `side_coast_seawall` và `side_coast_training`, mở cổng Đông sau boss chương 1, lưu vị trí R2, sương, rương, đền hồi sinh và tinh anh duy nhất.
+- Bản đồ lớn/minimap có tab R2, audio có vùng `coast`, biển dùng `R1ForestBuilder.toon_water_material()` với bọt/sóng sâu hơn.
+- Thêm `tools/_review_coast.gd`, `tools/world/coast_stream_test.gd`, generator/baker R2. Tối ưu prop nhỏ làng bằng visibility range và tắt bóng đổ.
+- `coast_stream_test` kiểm tra end-to-end cổng khóa/mở, đi bộ tới Hải Đăng, nhiệm vụ, bờ biển, shrine, rương và khôi phục save.
+- Test headless đạt: `prototype_smoke`, `world/coast_stream_test`, `world_stream_test`, `world/stream_escape_test`, `region_report`, `world_map_test`, `monster_asset_test`, `quest_chain_test`, `audio_test`, `dungeon_flow_test`, `prototype_entry_test`. Review cửa sổ và đo renderer còn chờ Claude chạy.
+
+### Review Claude — Codex đợt 8 (2026-11-29)
+- 14 test headless exit 0. R2 draw call 11–61/góc; làng quảng trường 189 → 145.
+- Claude sửa: biển R2 phủ 1.6 km + 2 dải phụ ngoài ranh giới (hết mép mặt nước gần), sóng thưa (wave_scale 0.05), sương biển `FOG_COAST` dày hơn.
+- Còn mở: góc Hải Đăng vẫn lộ mép biển rất xa phía tây-bắc (ngoài x<80); mỏm đá Hải Đăng là mảng xám phẳng (splat đá) — cần đá/ cỏ rải; Hải Đăng tắt đèn là đúng cốt truyện ch.2 (bật khi xong quest).

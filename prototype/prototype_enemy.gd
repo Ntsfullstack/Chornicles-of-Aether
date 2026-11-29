@@ -49,6 +49,8 @@ var _skirmish_retreat := 0.0
 var _returning: bool = false
 var _spawn_position: Vector3
 var awakened: bool = false
+var patrol_radius: float = 0.0
+var _patrol_stop: int = 0
 var terrain_agent: NavigationAgent3D
 var _navigation_goal := Vector3.INF
 var _dry_position := Vector3.INF
@@ -236,9 +238,13 @@ func _physics_process(delta: float) -> void:
             else:
                 visual.play("Running_A")
     var desired := _chase_velocity(to_player, distance) if awakened else Vector3.ZERO
+    if not awakened and patrol_radius > 0.0:
+        desired = _patrol_velocity()
     if awakened and distance > 0.01:
         look_at(global_position + to_player.normalized(), Vector3.UP)
-    if visual != null and awakened and not just_awakened and visual.current_animation != "Skeletons_Awaken_Floor":
+    elif desired.length_squared() > 0.01:
+        look_at(global_position + desired, Vector3.UP)
+    if visual != null and (awakened or patrol_radius > 0.0) and not just_awakened and visual.current_animation != "Skeletons_Awaken_Floor":
         visual.play(("Skeletons_Walking" if _is_bone() else "Running_A") if desired.length_squared() > 0.15 else "Idle_A")
     velocity.x = move_toward(velocity.x, desired.x, delta * 14.0)
     velocity.z = move_toward(velocity.z, desired.z, delta * 14.0)
@@ -293,6 +299,16 @@ func _chase_velocity(to_player: Vector3, distance: float) -> Vector3:
     if distance > spacing.x + 0.2:
         return (_navigation_direction(target.global_position + slot * spacing.x, to_slot.normalized()) + separation * 1.5).normalized() * move_speed
     return separation * 2.5 + (to_slot.normalized() * move_speed * 0.7 if to_slot.length() > 0.4 else Vector3.ZERO)
+
+func _patrol_velocity() -> Vector3:
+    var heading: Vector2 = Vector2.from_angle(float(_patrol_stop) * TAU / 4.0)
+    var goal: Vector3 = _spawn_position + Vector3(heading.x, 0.0, heading.y) * patrol_radius
+    var offset: Vector3 = goal - global_position
+    offset.y = 0.0
+    if offset.length_squared() < 0.5:
+        _patrol_stop = (_patrol_stop + 1) % 4
+        return Vector3.ZERO
+    return _navigation_direction(goal, offset.normalized()) * move_speed * 0.62
 
 func _should_leash() -> bool:
     if not has_meta("overworld") or not awakened:

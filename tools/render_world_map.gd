@@ -6,7 +6,7 @@ extends SceneTree
 const MapArea := preload("res://prototype/map_area.gd")
 const MainScene := preload("res://prototype/prototype_main.tscn")
 const PIXELS_PER_METER := 24.0
-const REGIONS := ["r0_village", "r1_forest", "dungeon_lighthouse"]
+const REGIONS := ["r0_village", "r1_forest", "r2_coast", "dungeon_lighthouse"]
 
 func _initialize() -> void:
     SaveSystem.enabled = false
@@ -55,7 +55,7 @@ func _capture(region_id: String, validate: bool) -> Error:
     var bounds := MapArea.new(dungeon, origin, world, region_id).bounds
     var viewport := SubViewport.new()
     viewport.own_world_3d = true
-    var density := 10.0 if region_id == "r1_forest" else PIXELS_PER_METER
+    var density := 10.0 if region_id in ["r1_forest", "r2_coast"] else PIXELS_PER_METER
     viewport.size = Vector2i(bounds.size * density)
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     root.add_child(viewport)
@@ -89,7 +89,7 @@ func _capture(region_id: String, validate: bool) -> Error:
     await process_frame
     await RenderingServer.frame_post_draw
     var image := viewport.get_texture().get_image()
-    var path := MapArea.IMAGE_DUNGEON if dungeon else (MapArea.IMAGE_R1 if region_id == "r1_forest" else MapArea.IMAGE_VILLAGE)
+    var path := MapArea.IMAGE_DUNGEON if dungeon else (MapArea.IMAGE_R2 if region_id == "r2_coast" else (MapArea.IMAGE_R1 if region_id == "r1_forest" else MapArea.IMAGE_VILLAGE))
     var error := image.save_png(ProjectSettings.globalize_path(path)) if image != null else ERR_CANT_CREATE
     viewport.queue_free()
     if error == OK:

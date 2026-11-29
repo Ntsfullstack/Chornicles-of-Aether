@@ -77,6 +77,10 @@ func trail(id: String) -> Array[String]:
     stops.assign(data.get("trail", []))
     return stops
 
+func routes(id: String) -> Array:
+    var data: Dictionary = _regions.get(id, {})
+    return data.get("routes", [trail(id)]).duplicate(true)
+
 func chunk_size(id: String) -> int:
     var data: Dictionary = _regions.get(id, {})
     return int(data.get("chunk_size", 32))

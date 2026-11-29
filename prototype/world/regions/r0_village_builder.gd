@@ -1,6 +1,7 @@
 extends "res://prototype/world/regions/region_builder.gd"
 
 const VillageResident := preload("res://prototype/world/village_resident.gd")
+const CoastLayout := preload("res://prototype/world/regions/r2_layout.gd")
 const VillageAmbientAudio := preload("res://prototype/world/village_ambient_audio.gd")
 
 const HEX := "res://assets/kaykit/hexagon/"
@@ -59,11 +60,14 @@ func _add_ground() -> void:
     material.set_shader_parameter("path_half_width", VILLAGE_ROAD_HALF)
     material.set_shader_parameter("square_rect", Vector4(
         VILLAGE_PLAZA.position.x, VILLAGE_PLAZA.position.y, VILLAGE_PLAZA.end.x, VILLAGE_PLAZA.end.y))
+    material.set_shader_parameter("east_road", Vector3(19.0, CoastLayout.GATE_Z, 2.5))
     mesh.material_override = material
+    mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     body.add_child(mesh)
     var road := Rect2(-VILLAGE_ROAD_HALF, village_map.bounds.position.y, VILLAGE_ROAD_HALF * 2, village_map.bounds.size.y)
     village_map.features.append({"area": road, "color": Color("#A17654")})
     village_map.features.append({"area": VILLAGE_PLAZA, "color": Color("#BCAD92")})
+    village_map.features.append({"area": Rect2(19, CoastLayout.GATE_Z - 2.5, 16, 5), "color": Color("#A17654")})
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = box.size
@@ -109,7 +113,7 @@ func _build_village() -> void:
     _add_fence_line(Vector3(7.2, 0.0, 14.0), Vector3(7.2, 0.0, 25.0))
     # Đồi núi làm nền phía xa (ngoài vùng chơi).
     var N := HEX + "decoration/nature/"
-    for item in [["hills_A_trees.gltf", Vector3(-44.0, 0.0, 13.0), 10.0], ["hills_B_trees.gltf", Vector3(44.0, 0.0, 11.0), 10.0]]:
+    for item in [["hills_A_trees.gltf", Vector3(-44.0, 0.0, 13.0), 10.0], ["hills_B_trees.gltf", Vector3(47.0, 0.0, 23.0), 10.0]]:
         _add_env(N + item[0], item[1], randf() * 360.0, item[2], false)
 
 func _build_graveyard() -> void:
@@ -280,6 +284,8 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     KayKitCharacter.apply_toon(source)
     batch.material_override = mesh_node.material_override
     batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    batch.visibility_range_end = 58.0
+    batch.visibility_range_end_margin = 6.0
     add_child(batch)
     source.free()
 
@@ -294,7 +300,8 @@ func _batch_static_scenery() -> void:
                 or scenery in _horses or (is_instance_valid(_windmill_fan) and scenery.is_ancestor_of(_windmill_fan)):
             continue
         var cell := Vector2i(int(scenery.position.x >= 0.0), int(scenery.position.z >= 0.0))
-        var shadows := _local_aabb(scenery).size.y * scenery.scale.y > 2.2
+        var shadows: bool = scenery.scene_file_path.get_file().begins_with("building_") \
+            and _local_aabb(scenery).size.y * scenery.scale.y > 4.0
         for mesh_node: MeshInstance3D in scenery.find_children("*", "MeshInstance3D", true, false):
             var material := mesh_node.material_override as ShaderMaterial
             if material == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() != 1:
@@ -320,6 +327,7 @@ func _batch_static_scenery() -> void:
         batch.mesh = surface.commit()
         if not key[2]:
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            batch.visibility_range_end = 48.0 + batch.get_aabb().size.length() * 0.5
         add_child(batch)
     for mesh_node: MeshInstance3D in merged:
         mesh_node.mesh = null
@@ -342,6 +350,11 @@ func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value:
     instance.scale = Vector3.ONE * scale_value
     add_child(instance)
     KayKitCharacter.apply_toon(instance)
+    if not collide:
+        for mesh_node: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
+            mesh_node.visibility_range_end = 58.0
+            mesh_node.visibility_range_end_margin = 6.0
+            mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     var filename := path.get_file().to_lower()
     if filename.begins_with("building_") or filename.begins_with("crypt"):
         _add_map_footprint(village_map, instance,
@@ -415,11 +428,15 @@ func _build_north_gate() -> void:
 func _build_boundary() -> void:
     var rock := K + "forest/models/Rock_1_D_Color1.gltf"
     for side: float in [-1.0, 1.0]:
-        _boundary_collision(Vector3(side * 35, 1.7, 0), Vector3(2, 6, 70))
+        if side < 0.0:
+            _boundary_collision(Vector3(-35, 1.7, 0), Vector3(2, 6, 70))
+        # The R2 builder closes the east seam except for the gate.
         _boundary_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
         var bank: Array[Vector3] = []
         for i in 9:
-            bank.append(Vector3(side * 34, -0.36, (i - 4) * 7.7))
+            var z: float = (i - 4) * 7.7
+            if side < 0.0 or absf(z - CoastLayout.GATE_Z) >= CoastLayout.GATE_HALF + 2.0:
+                bank.append(Vector3(side * 34, -0.36, z))
         _add_prop_multimesh(rock, bank, 3.5, "BoundaryRocks")
         var north: Array[Vector3] = []
         for i in 4:
@@ -591,7 +608,7 @@ func _add_grass_bushes() -> void:
     multimesh_instance.name = "Bụi cỏ"
     var multimesh := MultiMesh.new()
     multimesh.transform_format = MultiMesh.TRANSFORM_3D
-    multimesh.instance_count = 140
+    multimesh.instance_count = 96
     multimesh.mesh = _mesh_from_scene("res://assets/kaykit/forest/models/Grass_1_B_Color1.gltf")
     if multimesh.mesh == null:
         multimesh_instance.queue_free()
@@ -616,13 +633,16 @@ func _add_grass_bushes() -> void:
     var grass_mat := _material(Color("#6F9F4F"))
     grass_mat.set_shader_parameter("wind", 0.6)
     multimesh_instance.material_override = grass_mat
+    multimesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(multimesh_instance)
 
     for data in [["res://assets/kaykit/forest/models/Bush_1_A_Color1.gltf", Vector3(-11.0, 0.0, 16.0)], ["res://assets/kaykit/forest/models/Bush_3_C_Color1.gltf", Vector3(11.0, 0.0, 18.0)], ["res://assets/kaykit/forest/models/Bush_4_F_Color1.gltf", Vector3(-17.0, 0.0, 12.0)]]:
         _add_model(data[0], data[1], Vector3.ONE * 1.2)
 
 func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
-    return absf(position.x) <= VILLAGE_ROAD_HALF + 0.5 + margin or VILLAGE_PLAZA.grow(margin).has_point(Vector2(position.x, position.z))
+    return absf(position.x) <= VILLAGE_ROAD_HALF + 0.5 + margin \
+        or VILLAGE_PLAZA.grow(margin).has_point(Vector2(position.x, position.z)) \
+        or (position.x > 19.0 - margin and absf(position.z - CoastLayout.GATE_Z) < 2.5 + margin)
 
 func _add_model(path: String, position: Vector3, scale_value: Vector3) -> Node3D:
     var packed := load(path) as PackedScene

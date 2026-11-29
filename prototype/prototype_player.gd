@@ -13,6 +13,7 @@ signal element_hit_number(amount: int, at: Vector3, crit: bool, hit: Dictionary)
 
 const COMBO_MULT := [1.0, 1.1, 1.4]
 const BUTTON_NAMES := ["skill_one", "skill_two", "ultimate"]
+const R2Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const VFX: GDScript = preload("res://prototype/vfx.gd")
 
@@ -53,6 +54,7 @@ var _water_ripple_time: float = 0.0
 var _recovery_check_time: float = 0.0
 var _check_loaded_position := false
 var forest_bounds: Rect2
+var coast_bounds: Rect2
 var body_collision: CollisionShape3D
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
@@ -122,7 +124,7 @@ func _physics_process(delta: float) -> void:
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
-    in_stream = open_world and R1Layout.is_wading(_feet_at(global_position))
+    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)))
     var movement := Elements.movement_scale(self) * (0.6 if in_stream else 1.0)
     if movement <= 0.0:
         velocity.x = 0.0
@@ -203,6 +205,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var at := global_position
     var planar := Vector2(at.x, at.z)
     var in_forest := forest_bounds.has_point(planar)
+    var in_coast := coast_bounds.has_point(planar)
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -211,7 +214,8 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
             _water_last_position = at
             _water_ripple_time -= delta
             if _water_ripple_time <= 0.0 and is_on_floor():
-                VFX.water_ripple(get_parent(), Vector3(at.x, R1Layout.WATER_Y, at.z))
+                var surface: float = R2Layout.WATER_Y if in_coast else R1Layout.WATER_Y
+                VFX.water_ripple(get_parent(), Vector3(at.x, surface, at.z))
                 _water_ripple_time = 0.22
     else:
         _water_stall_time = 0.0
@@ -219,19 +223,25 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or (in_forest and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest)
+    if _check_loaded_position or ((in_forest or in_coast) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
-        invalid_save = _check_loaded_position and (R1Layout.is_wading(_feet_at(at)) or not _fits_at(at + Vector3.UP * 0.08))
+        invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
-    if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or R1Layout.under_bridge(at):
-        _recover_to_walkable_ground(in_forest)
+    if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (forest_bounds if in_forest else Rect2())
+        _recover_to_walkable_ground(terrain_bounds)
+
+func _is_coast_water(at: Vector3) -> bool:
+    if not coast_bounds.has_point(Vector2(at.x, at.z)):
+        return false
+    return at.x > R2Layout.shore(at.z) - 0.5 and at.y < R2Layout.WATER_Y - 0.04
 
 
-func _ground_hit(at: Vector3, in_forest: bool) -> Dictionary:
+func _ground_hit(at: Vector3, in_terrain: bool) -> Dictionary:
     var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 27.0, at.z),
-        Vector3(at.x, -8.0, at.z), R1Layout.TERRAIN_LAYER if in_forest else 1)
+        Vector3(at.x, -8.0, at.z), R1Layout.TERRAIN_LAYER if in_terrain else 1)
     ray.exclude = [get_rid()]
     return get_world_3d().direct_space_state.intersect_ray(ray)
 
@@ -247,7 +257,7 @@ func _fits_at(at: Vector3) -> bool:
     return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
-func _recover_to_walkable_ground(in_forest: bool) -> void:
+func _recover_to_walkable_ground(terrain_bounds: Rect2) -> void:
     var at := global_position
     var best := Vector3.INF
     for radius: float in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 9.0, 12.0]:
@@ -255,14 +265,18 @@ func _recover_to_walkable_ground(in_forest: bool) -> void:
         for direction in (1 if radius == 0.0 else 16):
             var offset := Vector2.from_angle(TAU * direction / 16.0) * radius
             var sample := at + Vector3(offset.x, 0.0, offset.y)
-            if in_forest and not forest_bounds.grow(-0.6).has_point(Vector2(sample.x, sample.z)):
+            var planar: Vector2 = Vector2(sample.x, sample.z)
+            if terrain_bounds.has_area() and not terrain_bounds.grow(-0.6).has_point(planar):
                 continue
-            var hit := _ground_hit(sample, in_forest)
+            if coast_bounds.has_point(planar) and not R2Layout.walkable(planar):
+                continue
+            var hit := _ground_hit(sample, terrain_bounds.has_area())
             if hit.is_empty() or hit.normal.y < cos(floor_max_angle):
                 continue
             var point: Vector3 = hit.position
             var candidate := point + (at - _feet_at(at)) + Vector3.UP * 0.22
-            if R1Layout.is_wading(point) or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
+            var coast_water: bool = _is_coast_water(point)
+            if R1Layout.is_wading(point) or coast_water or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
                 continue
             var distance := absf(at.y - point.y)
             if distance < best_distance:

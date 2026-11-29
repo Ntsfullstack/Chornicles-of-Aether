@@ -5,6 +5,7 @@ const DIR := "res://assets/ui/map/"
 const IMAGE_VILLAGE := DIR + "village_map_base.png"
 const IMAGE_DUNGEON := DIR + "dungeon_map_base.png"
 const IMAGE_R1 := DIR + "r1_forest_map_base.png"
+const IMAGE_R2: String = DIR + "r2_coast_map_base.png"
 const PAPER := preload("res://prototype/shaders/world_map_parchment.gdshader")
 const MASK_SIDE := 128
 const COLORS := {
@@ -119,7 +120,7 @@ func save_mask() -> String:
 
 func texture() -> Texture2D:
     if base == null:
-        var path := IMAGE_DUNGEON if dungeon else (IMAGE_R1 if region_id == "r1_forest" else IMAGE_VILLAGE)
+        var path := IMAGE_DUNGEON if dungeon else (IMAGE_R2 if region_id == "r2_coast" else (IMAGE_R1 if region_id == "r1_forest" else IMAGE_VILLAGE))
         if ResourceLoader.exists(path, "Texture2D"):
             base = load(path) as Texture2D
             if region_id == "r0_village" and base.get_width() != base.get_height():
