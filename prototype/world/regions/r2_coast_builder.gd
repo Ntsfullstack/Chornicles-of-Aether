@@ -82,7 +82,7 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     return chunk
 
 func _water() -> void:
-    var material: ShaderMaterial = R1Builder.toon_water_material(Color("#58C7D6"), Color("#164E78"))
+    var material: ShaderMaterial = R1Builder.toon_water_material(Color("#60CBBB"), Color("#1A647D"))
     material.set_shader_parameter("depth_size", 3.2)
     material.set_shader_parameter("edge_foam_depth_size", 0.55)
     material.set_shader_parameter("wave_foam_amount", 0.24)
@@ -92,6 +92,8 @@ func _water() -> void:
     material.set_shader_parameter("wave_scale", Vector2(0.05, 0.05))
     material.set_shader_parameter("wave_layer_scale", Vector2(2.3, 2.3))
     material.set_shader_parameter("wave_velocity", Vector2(0.048, 0.021))
+    material.set_shader_parameter("bottom_tint_mix", 0.18)
+    material.set_shader_parameter("refraction_amount", 0.15)
 
     # The sea wraps around R0/R1. The inshore start stays at x=145
     # inside R2. Beyond the coast, level quads share edges and world-space waves.
@@ -102,6 +104,8 @@ func _water() -> void:
     water.position.y = Layout.WATER_Y
     add_child(water)
     var shore_start: float = 145.0
+    material.set_shader_parameter("north_coast_bank", Vector3(forest.end.x, _bounds.position.y, shore_start))
+    material.set_shader_parameter("north_coast_shelf_width", 18.0)
     var north_span: float = _bounds.position.y - forest.position.y
     var strips: Array[Rect2] = [
         Rect2(-SEA_EXTENT, -SEA_EXTENT, SEA_EXTENT * 2.0, forest.position.y + SEA_EXTENT),

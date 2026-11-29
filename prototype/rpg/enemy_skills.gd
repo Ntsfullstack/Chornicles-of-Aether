@@ -31,7 +31,9 @@ static func for_enemy(rank: String, phase: int, archetype: String = "") -> Array
         if archetype.is_empty():
             ids = _profiles.get(rank, _profiles.get("elite", []))
         else:
-            ids = definition.get("skills", [])
+            var attacks: Array = definition.get("skills", [])
+            var defenses: Array = definition.get("defensive_skills", [])
+            ids = defenses + attacks
     return _resolve_ids(ids)
 
 static func _resolve_ids(ids: Array) -> Array[Dictionary]:

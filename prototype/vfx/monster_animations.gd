@@ -13,10 +13,15 @@ const CLIPS := {
     "Running_A": ["move", "Running_A"], "Hit_B": ["general", "Hit_B"],
     "Death_A": ["general", "Death_A"], "Skeletons_Taunt": ["special", "Skeletons_Taunt"],
     "Melee_1H_Attack_Chop": ["melee", "Melee_1H_Attack_Chop"],
+    "Melee_1H_Attack_Slice_Diagonal": ["melee", "Melee_1H_Attack_Slice_Diagonal"],
+    "Melee_1H_Attack_Slice_Horizontal": ["melee", "Melee_1H_Attack_Slice_Horizontal"],
+    "Melee_1H_Attack_Jump_Chop": ["melee", "Melee_1H_Attack_Jump_Chop"],
+    "Melee_Block": ["melee", "Melee_Block"],
+    "Melee_Block_Attack": ["melee", "Melee_Block_Attack"],
+    "Melee_Blocking": ["melee", "Melee_Blocking"],
     "Ranged_Bow_Release": ["general", "Throw"],
     "Ranged_Magic_Raise": ["ranged", "Ranged_Magic_Raise"],
     "Ranged_Magic_Shoot": ["ranged", "Ranged_Magic_Shoot"],
-    "Orc_Slam": ["melee", "Melee_2H_Attack_Chop"],
 }
 static var _libraries: Dictionary = {}
 

@@ -101,20 +101,26 @@ static func hold(character: KayKitCharacter, id: String, hand: String = "r") -> 
 
 ## Food props share the same atlas. A mixed display uses one surface.
 static func food_display(parent: Node3D, at: Vector3, entries: Array[Array], range_end: float = 24.0) -> void:
+    food_display_batch(parent, [[at, entries]], range_end)
+
+static func food_display_batch(parent: Node3D, displays: Array, range_end: float = 24.0) -> void:
     var builder: SurfaceTool = SurfaceTool.new()
     builder.begin(Mesh.PRIMITIVE_TRIANGLES)
     var material: Material
-    for entry: Array in entries:
-        var path: String = "res://assets/food/" + str(entry[0]) + ".glb"
-        var fit: Transform3D = _fit(path, float(entry[2]), true)
-        fit.origin += Vector3(entry[1])
-        for part: Dictionary in parts(path):
-            var source: ArrayMesh = part["mesh"] as ArrayMesh
-            var pose: Transform3D = fit * part["pose"]
-            for surface: int in source.get_surface_count():
-                if material == null:
-                    material = source.surface_get_material(surface)
-                builder.append_from(source, surface, pose)
+    for display: Array in displays:
+        var at: Vector3 = display[0]
+        var entries: Array = display[1]
+        for entry: Array in entries:
+            var path: String = "res://assets/food/" + str(entry[0]) + ".glb"
+            var fit: Transform3D = _fit(path, float(entry[2]), true)
+            fit.origin += at + Vector3(entry[1])
+            for part: Dictionary in parts(path):
+                var source: ArrayMesh = part["mesh"] as ArrayMesh
+                var pose: Transform3D = fit * part["pose"]
+                for surface: int in source.get_surface_count():
+                    if material == null:
+                        material = source.surface_get_material(surface)
+                    builder.append_from(source, surface, pose)
     builder.set_material(material)
     var mesh: ArrayMesh = builder.commit()
     if mesh == null:
@@ -125,6 +131,6 @@ static func food_display(parent: Node3D, at: Vector3, entries: Array[Array], ran
     display.multimesh.mesh = mesh
     display.multimesh.instance_count = 1
     display.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
-    display.position = at
+    display.position = Vector3.ZERO
     _style(display, Color.WHITE, range_end)
     parent.add_child(display)

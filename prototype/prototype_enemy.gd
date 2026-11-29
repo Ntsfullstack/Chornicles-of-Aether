@@ -32,6 +32,7 @@ var attack_timer: float = 1.6
 var dead: bool = false
 var body_mesh: MeshInstance3D
 var health_bar: ProgressBar
+var nameplate: Label3D
 var visual: KayKitCharacter
 var body_scale: float = 1.0
 var visual_height: float = 1.9
@@ -43,6 +44,7 @@ var summoned_minions: Array[PrototypeEnemy] = []
 var support_buff_time: float = 0.0
 var support_buff_scale: float = 1.0
 var _skill_guard_time: float = 0.0
+var _guard_fx: Node3D
 var _pack_haste_time: float = 0.0
 var _strikes_left: int = 0
 var _next_strike: float = 0.0
@@ -56,6 +58,7 @@ var _patrol_stop: int = 0
 var terrain_agent: NavigationAgent3D
 var _navigation_goal := Vector3.INF
 var _dry_position := Vector3.INF
+var _nameplate_alert_time: float = 0.0
 
 const SEPARATION_RADIUS := 2.0
 const STOP_DISTANCE := 2.2
@@ -128,6 +131,53 @@ func build_body() -> void:
     add_child(character)
     set_visual(character)
     EnemyLook.apply_aura(self, definition)
+    _build_nameplate()
+
+func _build_nameplate() -> void:
+    if is_instance_valid(nameplate):
+        nameplate.queue_free()
+    nameplate = Label3D.new()
+    nameplate.name = "EnemyNameplate"
+    var rank_mark: String = " ★" if rank == "elite" else ""
+    nameplate.text = "%s%s · Lv %d" % [enemy_name, rank_mark, enemy_level]
+    nameplate.position = Vector3(0.0, visual_height + 0.55, 0.0)
+    nameplate.font = CozyTheme.font(false, 800)
+    nameplate.font_size = 28 if rank != "boss" else 32
+    nameplate.pixel_size = 0.0008
+    nameplate.fixed_size = true
+    nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    nameplate.no_depth_test = true
+    nameplate.outline_size = 8
+    nameplate.outline_modulate = CozyTheme.OUTLINE
+    nameplate.modulate = _nameplate_color(0.0)
+    nameplate.visible = false
+    add_child(nameplate)
+
+func _nameplate_color(alpha: float) -> Color:
+    var color: Color = CozyTheme.CREAM
+    if rank == "elite":
+        color = CozyTheme.AMBER
+    elif rank == "boss":
+        color = CozyTheme.BAD
+    return Color(color, alpha)
+
+func _update_nameplate(delta: float = 0.0) -> void:
+    if not is_instance_valid(nameplate):
+        return
+    if delta > 0.0:
+        _nameplate_alert_time = maxf(0.0, _nameplate_alert_time - delta)
+    if dead or not is_instance_valid(target):
+        nameplate.visible = false
+        return
+    var distance: float = global_position.distance_to(target.global_position)
+    var limit: float = 24.0 if _nameplate_alert_time > 0.0 else 18.0
+    var alpha: float = 1.0 - smoothstep(10.0, limit, distance)
+    nameplate.visible = alpha > 0.01
+    nameplate.modulate = _nameplate_color(alpha)
+    nameplate.outline_modulate = Color(CozyTheme.OUTLINE, alpha)
+
+func mark_targeted(duration: float = 0.6) -> void:
+    _nameplate_alert_time = maxf(_nameplate_alert_time, duration)
 
 func _capsule(radius: float, height: float) -> CapsuleShape3D:
     var shape := CapsuleShape3D.new()
@@ -145,6 +195,7 @@ func setup(player: PrototypePlayer) -> void:
 
     add_to_group("prototype_enemies")
     slot_angle = randf() * TAU
+    _update_nameplate()
 
 func use_terrain_navigation() -> void:
     if not R1Layout.is_wading(global_position):
@@ -191,6 +242,7 @@ func set_element_shield(element: String, hp: float) -> void:
     element_shield = {"element": element, "hp": hp, "maximum": hp}
 
 func _physics_process(delta: float) -> void:
+    _update_nameplate(delta)
     if not dead:
         Elements.tick(self, delta)
     if dead or not is_instance_valid(target):
@@ -413,6 +465,10 @@ func _begin_skill(skill: Dictionary) -> bool:
     var dimensions := Vector2.ONE * (radius * 2.0)
     if shape in ["line", "crack", "rays"]:
         var length := _flat(origin).distance_to(_flat(destination))
+        if skill.get("motion") == "shield_dash":
+            length = minf(length, float(skill["range"]) * body_scale)
+            destination = origin + skill_direction * length
+            skill_target_position = destination
         if shape == "rays":
             length = maxf(0.5, length)
             destination = origin + skill_direction * length
@@ -445,6 +501,11 @@ func _cancel_skill() -> void:
     skill_telegraph = null
     if visual != null and active_skill.get("motion") == "blink":
         visual.show()
+    if active_skill.get("behavior") == "guard":
+        _skill_guard_time = 0.0
+    if is_instance_valid(_guard_fx):
+        _guard_fx.queue_free()
+    _guard_fx = null
     active_skill = {}
     _strikes_left = 0
     combat_state = "idle"
@@ -491,7 +552,7 @@ func _process_skill(delta: float) -> bool:
             if _strikes_left > 0:
                 _next_strike = float(active_skill["strike_interval"])
                 return true
-            skill_recovery = 0.55
+            skill_recovery = float(active_skill.get("guard_duration", 0.55))
             combat_state = "recover"
             attack_timer = 0.9
             return true
@@ -529,14 +590,25 @@ func _resolve_skill() -> void:
     hits = hits and absf(target.global_position.y - skill_target_position.y) <= 2.25
     if strike == 0:
         _skill_motion()
+    if active_skill.get("motion") == "shield_dash":
+        var reached: Vector3 = _flat(global_position)
+        var closest: Vector3 = Geometry3D.get_closest_point_to_segment(destination, origin, reached)
+        hits = hits and closest.distance_to(destination) <= radius
     if visual != null:
-        visual.play_once(str(active_skill["animation"]))
+        var release_animation: String = str(active_skill["animation"])
+        if strike > 0 and active_skill.has("followup_animation"):
+            release_animation = str(active_skill["followup_animation"])
+        elif strike > 0 and active_skill["id"] == "orc_triple_slam":
+            visual.animation_player.stop()
+        visual.play_once(release_animation)
     var element: String = EnemySkills.skill_element(active_skill, combat_element())
     var behavior: String = str(active_skill.get("behavior", ""))
     var zone_duration: float = float(active_skill.get("zone_duration", 0.0))
     var zone_at: Vector3 = skill_target_position
     if id == "ember_cleave":
         zone_at += skill_direction * radius * 0.46
+    elif id == "orc_shield_bash":
+        zone_at = global_position + skill_direction * 0.65 * body_scale
     var beam_end := Vector3.INF
     if hits and id in ["necromancer_drain", "wraith_drain", "mote_light_ray", "boss_aether_ray"]:
         beam_end = target.global_position + Vector3.UP * 0.9
@@ -548,7 +620,14 @@ func _resolve_skill() -> void:
                 else skill_origin + skill_direction * radius + Vector3.UP * 0.8)
     SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y, skill_origin, element,
         visual_height * 0.58, strike, zone_duration, beam_end)
+    if visual != null and id in ["orc_axe_cleave", "orc_triple_slam"]:
+        SkillVFX.orc_axe(get_parent(), self, visual, id, element, radius, skill_target_position)
     match behavior:
+        "guard":
+            _skill_guard_time = float(active_skill["guard_duration"])
+            if visual is MonsterKit:
+                _guard_fx = SkillVFX.enemy_shield(visual._left_weapon, element, _skill_guard_time)
+            return
         "howl":
             _alert_wolf_pack()
             return
@@ -606,6 +685,10 @@ func _skill_motion() -> void:
     var destination: Vector3 = skill_target_position
     if motion == "blink":
         destination += _flat(target.global_basis.z) * 1.1
+    elif motion == "shield_dash":
+        var dash_distance: float = minf(_flat(skill_target_position - skill_origin).length(),
+            float(active_skill.get("dash_limit", 2.65)))
+        destination = skill_origin + skill_direction * dash_distance
     var offset: Vector3 = _flat(destination - global_position)
     # Keep the dash on the walkable side of walls and other bodies.
     if not offset.is_zero_approx():
@@ -639,13 +722,20 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
         from_enemy.y = 0.0
         if -global_transform.basis.z.dot(from_enemy.normalized()) >= 0.5:
             amount *= float(ai.get("front_damage_scale", 0.4))
-    if _skill_guard_time > 0.0 or (combat_state == "windup" and active_skill.get("guard", false)):
+    if _skill_guard_time > 0.0 and active_skill.get("behavior") == "guard":
+        var incoming: Vector3 = source - global_position
+        incoming.y = 0.0
+        var front: bool = not incoming.is_zero_approx() and -global_transform.basis.z.dot(incoming.normalized()) >= 0.15
+        if front and not Elements.is_stunned(element_state):
+            amount *= float(active_skill["guard_front_scale"])
+    elif _skill_guard_time > 0.0 or (combat_state == "windup" and active_skill.get("guard", false)):
         amount *= 0.65
     var hit := {}
     if element != "":
         hit = Elements.apply_hit(self, element, amount, attacker)
         amount = float(hit["damage"])
     if amount > 0.0:
+        _nameplate_alert_time = 2.5
         _apply_damage(amount, crit)
         var knockback := global_position - source
         knockback.y = 0.0
@@ -679,7 +769,8 @@ func _apply_damage(amount: float, crit: bool) -> void:
             attack_timer = minf(attack_timer, 0.65)
             phase_changed.emit(boss_phase)
     if visual != null:
-        visual.play_once("Hit_B")
+        if active_skill.get("behavior") != "guard" or _skill_guard_time <= 0.0:
+            visual.play_once("Hit_B")
         EnemyLook.flash(self)
     if health_bar != null:
         health_bar.value = health
@@ -687,6 +778,8 @@ func _apply_damage(amount: float, crit: bool) -> void:
     damage_number.emit(int(amount), global_position + Vector3.UP * (visual_height + 0.2), crit)
     if health <= 0.0:
         dead = true
+        if is_instance_valid(nameplate):
+            nameplate.visible = false
         var aura := get_node_or_null("ElementAura")
         if aura != null:
             aura.hide()

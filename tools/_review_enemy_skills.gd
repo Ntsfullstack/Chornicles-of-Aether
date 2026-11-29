@@ -127,6 +127,12 @@ func _capture_kit(enemy: PrototypeEnemy, prefix: String) -> void:
         await _shot("%s_%s_tele.png" % [prefix, id])
         await _advance(enemy, windup - before + 0.14)
         await _shot("%s_%s_hit.png" % [prefix, id])
+        if enemy.archetype_id == "orc_chief":
+            await _advance(enemy, 0.12)
+            await _shot("%s_%s_pose.png" % [prefix, id])
+            for strike: int in range(1, int(skill.get("strikes", 1))):
+                await _advance(enemy, float(skill["strike_interval"]))
+                await _shot("%s_%s_hit_%d.png" % [prefix, id, strike + 1])
         enemy._cancel_skill()
         await create_timer(0.8).timeout
 

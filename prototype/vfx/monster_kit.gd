@@ -131,6 +131,10 @@ func _attach(skeleton: Skeleton3D, item: Dictionary) -> void:
     prop.position = item.get("position", Vector3.ZERO)
     prop.rotation_degrees = item.get("rotation", Vector3.ZERO)
     prop.scale *= float(item.get("scale", 1.0))
+    if bone in ["hand_r", "handslot.r"]:
+        right_weapon = prop
+    elif bone in ["hand_l", "handslot.l"]:
+        _left_weapon = prop
     apply_toon(socket, null, true, 0.012)
     if item.get("orbit", false):
         _orbit_nodes.append(prop)

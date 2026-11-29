@@ -20,6 +20,9 @@ uniform vec4 surface_color : source_color = vec4(0.2,1.0,0.8,1.0);
 uniform vec4 depth_color : source_color = vec4(0.08,0.2,0.4,1.0);
 uniform vec4 foam_color : source_color = vec4(1.0);
 uniform float depth_size = 12.0;
+uniform float bottom_tint_mix = 0.4;
+uniform vec3 north_coast_bank = vec3(0.0); // forest east edge, coast north edge, inshore sea start
+uniform float north_coast_shelf_width = 0.0;
 
 group_uniforms Roughness;
 uniform float surface_roughness : hint_range(0.0, 1.0, 0.01) = 0.05;
@@ -145,6 +148,15 @@ void fragment() {
 	vec2 surface_uv = world_dpos.xz * 0.2;
 	
 	float depth = pow(clamp((world_dpos.y - world_pos.y + depth_size)/depth_size, 0.0, 1.0), 4.0);
+	if (north_coast_shelf_width > 0.0) {
+		vec2 at = world_pos.xz;
+		float from_bank = max(north_coast_bank.y - at.y, 0.0);
+		float across = smoothstep(north_coast_bank.x, north_coast_bank.x + 5.0, at.x)
+			* (1.0 - smoothstep(north_coast_bank.z - 6.0, north_coast_bank.z + 12.0, at.x));
+		float shelf = across * (1.0 - smoothstep(0.0, north_coast_shelf_width, from_bank));
+		float north = 1.0 - smoothstep(north_coast_bank.y, north_coast_bank.y + 0.3, at.y);
+		depth = max(depth, shelf * north);
+	}
 	
 	// Caustics
 	#if USE_CAUSTICS
@@ -172,7 +184,7 @@ void fragment() {
 	#if USE_CAUSTICS
 	color += vec3(pow(caustics * caustics_strength, vec3(2.0)));
 	#endif
-	color = mix(flat_color, color, 0.4 * depth);
+	color = mix(flat_color, color, bottom_tint_mix * depth);
 	color = mix(color, surface_color.rgb, wave * wave_highlight);
 	color = mix(color, foam_color.rgb, foam);
 	

@@ -14,7 +14,10 @@
         "bone_double_chop"
       ],
       "ai": {},
-      "asset": "res://assets/characters/monsters/bone_grunt.tscn"
+      "asset": "res://assets/characters/monsters/bone_grunt.tscn",
+      "weapon_kind": [
+        "blade"
+      ]
     },
     "bone_guard": {
       "name": "Bộ xương hộ vệ",
@@ -32,7 +35,11 @@
       "ai": {
         "front_damage_scale": 0.4
       },
-      "asset": "res://assets/characters/monsters/bone_guard.tscn"
+      "asset": "res://assets/characters/monsters/bone_guard.tscn",
+      "weapon_kind": [
+        "mace",
+        "shield"
+      ]
     },
     "bone_rogue": {
       "name": "Bộ xương đột kích",
@@ -51,7 +58,10 @@
         "preferred_distance": 1.9,
         "flank": true
       },
-      "asset": "res://assets/characters/monsters/bone_rogue.tscn"
+      "asset": "res://assets/characters/monsters/bone_rogue.tscn",
+      "weapon_kind": [
+        "scythe"
+      ]
     },
     "bone_mage": {
       "name": "Bộ xương pháp sư",
@@ -70,7 +80,10 @@
         "preferred_distance": 6.0,
         "retreat_distance": 4.5
       },
-      "asset": "res://assets/characters/monsters/bone_mage.tscn"
+      "asset": "res://assets/characters/monsters/bone_mage.tscn",
+      "weapon_kind": [
+        "staff"
+      ]
     },
     "aether_mote": {
       "name": "Tinh linh Aether",
@@ -97,6 +110,9 @@
         0.95,
         1.75,
         0.7
+      ],
+      "weapon_kind": [
+        "magic"
       ]
     },
     "stone_sentinel": {
@@ -113,7 +129,10 @@
         "sentinel_pillars"
       ],
       "ai": {},
-      "asset": "res://assets/characters/monsters/stone_sentinel.tscn"
+      "asset": "res://assets/characters/monsters/stone_sentinel.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ]
     },
     "bone_fire": {
       "name": "Xương Lửa",
@@ -130,7 +149,10 @@
       ],
       "ai": {},
       "aura": "fire",
-      "asset": "res://assets/characters/monsters/bone_fire.tscn"
+      "asset": "res://assets/characters/monsters/bone_fire.tscn",
+      "weapon_kind": [
+        "mace"
+      ]
     },
     "bone_frost": {
       "name": "Xương Băng",
@@ -147,7 +169,10 @@
       ],
       "ai": {},
       "aura": "water",
-      "asset": "res://assets/characters/monsters/bone_frost.tscn"
+      "asset": "res://assets/characters/monsters/bone_frost.tscn",
+      "weapon_kind": [
+        "staff"
+      ]
     },
     "bone_storm": {
       "name": "Xương Sét",
@@ -164,7 +189,11 @@
       ],
       "ai": {},
       "aura": "metal",
-      "asset": "res://assets/characters/monsters/bone_storm.tscn"
+      "asset": "res://assets/characters/monsters/bone_storm.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ]
     },
     "bone_crossbow": {
       "name": "Xương Nỏ",
@@ -184,7 +213,10 @@
         "retreat_distance": 4.8
       },
       "aura": "metal",
-      "asset": "res://assets/characters/monsters/bone_crossbow.tscn"
+      "asset": "res://assets/characters/monsters/bone_crossbow.tscn",
+      "weapon_kind": [
+        "crossbow"
+      ]
     },
     "bone_bomber": {
       "name": "Xương Nổ",
@@ -203,7 +235,10 @@
         "preferred_distance": 1.5
       },
       "aura": "fire",
-      "asset": "res://assets/characters/monsters/bone_bomber.tscn"
+      "asset": "res://assets/characters/monsters/bone_bomber.tscn",
+      "weapon_kind": [
+        "bomb"
+      ]
     },
     "bone_giant": {
       "name": "Xương Khổng Lồ",
@@ -223,7 +258,10 @@
       },
       "aura": "earth",
       "rank": "elite",
-      "asset": "res://assets/characters/monsters/bone_giant.tscn"
+      "asset": "res://assets/characters/monsters/bone_giant.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ]
     },
     "bone_necromancer": {
       "name": "Pháp Sư Triệu Hồi",
@@ -246,7 +284,10 @@
         "summon_limit": 2
       },
       "aura": "dark",
-      "asset": "res://assets/characters/monsters/bone_necromancer.tscn"
+      "asset": "res://assets/characters/monsters/bone_necromancer.tscn",
+      "weapon_kind": [
+        "staff"
+      ]
     },
     "bone_swarm": {
       "name": "Lũ Xương Con",
@@ -264,7 +305,10 @@
       "ai": {
         "preferred_distance": 1.6
       },
-      "asset": "res://assets/characters/monsters/bone_swarm.tscn"
+      "asset": "res://assets/characters/monsters/bone_swarm.tscn",
+      "weapon_kind": [
+        "axe"
+      ]
     },
     "bandit_axe": {
       "name": "Sơn Tặc Rìu",
@@ -280,10 +324,13 @@
         "combo_slash"
       ],
       "ai": {},
-      "asset": "res://assets/characters/monsters/bandit_axe.tscn"
+      "asset": "res://assets/characters/monsters/bandit_axe.tscn",
+      "weapon_kind": [
+        "axe"
+      ]
     },
     "bandit_archer": {
-      "name": "Sơn Tặc Cung",
+      "name": "Sơn Tặc Nỏ",
       "family": "human",
       "role": "ranged_kite",
       "element": "metal",
@@ -300,7 +347,10 @@
         "retreat_distance": 5.0
       },
       "aura": "metal",
-      "asset": "res://assets/characters/monsters/bandit_archer.tscn"
+      "asset": "res://assets/characters/monsters/bandit_archer.tscn",
+      "weapon_kind": [
+        "crossbow"
+      ]
     },
     "bandit_knife": {
       "name": "Sơn Tặc Dao",
@@ -320,7 +370,10 @@
         "preferred_distance": 2.1
       },
       "aura": "dark",
-      "asset": "res://assets/characters/monsters/bandit_knife.tscn"
+      "asset": "res://assets/characters/monsters/bandit_knife.tscn",
+      "weapon_kind": [
+        "dagger"
+      ]
     },
     "cultist": {
       "name": "Giáo Đồ Ám",
@@ -344,7 +397,10 @@
         "buff_duration": 5
       },
       "aura": "dark",
-      "asset": "res://assets/characters/monsters/cultist.tscn"
+      "asset": "res://assets/characters/monsters/cultist.tscn",
+      "weapon_kind": [
+        "spellbook"
+      ]
     },
     "fallen_knight": {
       "name": "Hiệp Sĩ Sa Ngã",
@@ -365,7 +421,11 @@
       },
       "aura": "metal",
       "rank": "elite",
-      "asset": "res://assets/characters/monsters/fallen_knight.tscn"
+      "asset": "res://assets/characters/monsters/fallen_knight.tscn",
+      "weapon_kind": [
+        "greatsword",
+        "shield"
+      ]
     },
     "bandit_captain": {
       "name": "Thủ Lĩnh Sơn Tặc",
@@ -384,7 +444,11 @@
       "ai": {},
       "rank": "elite",
       "aura": "earth",
-      "asset": "res://assets/characters/monsters/bandit_captain.tscn"
+      "asset": "res://assets/characters/monsters/bandit_captain.tscn",
+      "weapon_kind": [
+        "axe",
+        "shield"
+      ]
     },
     "forest_wolf": {
       "name": "Sói Lam Vụ",
@@ -408,6 +472,9 @@
         0.64,
         1.02,
         1.87
+      ],
+      "weapon_kind": [
+        "fangs"
       ]
     },
     "mist_fox": {
@@ -434,6 +501,9 @@
         0.53,
         0.82,
         1.55
+      ],
+      "weapon_kind": [
+        "fangs"
       ]
     },
     "wild_bull": {
@@ -459,6 +529,9 @@
         0.96,
         1.75,
         2.5
+      ],
+      "weapon_kind": [
+        "horns"
       ]
     },
     "imp_ember": {
@@ -484,6 +557,9 @@
         0.63,
         1.66,
         0.65
+      ],
+      "weapon_kind": [
+        "magic"
       ]
     },
     "puglin": {
@@ -507,6 +583,9 @@
         0.58,
         1.04,
         0.75
+      ],
+      "weapon_kind": [
+        "fangs"
       ]
     },
     "orc_chief": {
@@ -521,6 +600,8 @@
       "move_speed": 1.8,
       "scale": 1.5,
       "skills": [
+        "orc_shield_bash",
+        "orc_axe_cleave",
         "orc_triple_slam"
       ],
       "ai": {
@@ -532,6 +613,13 @@
         0.95,
         2.15,
         0.91
+      ],
+      "weapon_kind": [
+        "axe",
+        "shield"
+      ],
+      "defensive_skills": [
+        "orc_shield_guard"
       ]
     },
     "mist_wraith": {
@@ -552,7 +640,10 @@
         "flank": true,
         "preferred_distance": 2.0
       },
-      "aura": "water"
+      "aura": "water",
+      "weapon_kind": [
+        "magic"
+      ]
     },
     "slime_fire": {
       "skills": [
@@ -575,7 +666,10 @@
       "ai": {
         "preferred_distance": 1.5
       },
-      "element": "fire"
+      "element": "fire",
+      "weapon_kind": [
+        "gel"
+      ]
     },
     "slime_water": {
       "skills": [
@@ -598,7 +692,10 @@
       "ai": {
         "preferred_distance": 1.5
       },
-      "element": "water"
+      "element": "water",
+      "weapon_kind": [
+        "gel"
+      ]
     },
     "slime_earth": {
       "skills": [
@@ -621,7 +718,10 @@
       "ai": {
         "preferred_distance": 1.5
       },
-      "element": "earth"
+      "element": "earth",
+      "weapon_kind": [
+        "gel"
+      ]
     },
     "slime_wood": {
       "skills": [
@@ -644,7 +744,10 @@
       "ai": {
         "preferred_distance": 1.5
       },
-      "element": "wood"
+      "element": "wood",
+      "weapon_kind": [
+        "gel"
+      ]
     },
     "slime_metal": {
       "skills": [
@@ -667,7 +770,10 @@
       "ai": {
         "preferred_distance": 1.5
       },
-      "element": "metal"
+      "element": "metal",
+      "weapon_kind": [
+        "gel"
+      ]
     },
     "coast_drowned": {
       "name": "Xương Chết Đuối",
@@ -684,7 +790,10 @@
       ],
       "ai": {},
       "aura": "water",
-      "asset": "res://assets/characters/monsters/coast_drowned.tscn"
+      "asset": "res://assets/characters/monsters/coast_drowned.tscn",
+      "weapon_kind": [
+        "staff"
+      ]
     },
     "coast_captain": {
       "name": "Thuyền Trưởng Chết Đuối",
@@ -703,7 +812,11 @@
       "ai": {},
       "rank": "elite",
       "aura": "water",
-      "asset": "res://assets/characters/monsters/coast_captain.tscn"
+      "asset": "res://assets/characters/monsters/coast_captain.tscn",
+      "weapon_kind": [
+        "axe",
+        "shield"
+      ]
     }
   }
 }

@@ -247,20 +247,19 @@ func _add_village_ambient_audio() -> void:
 func _add_food_decor() -> void:
     var counter: Vector3 = Vector3(11.0, 0, -3.5)
     _add_env(K + "furniture/models/table_medium.gltf", counter, 0.0, 0.8, false)
-    ItemModels.food_display(self, counter + Vector3.UP * 0.91, [
+    ItemModels.food_display_batch(self, [[counter + Vector3.UP * 0.91, [
         ["Bread/Loaf/Loaf_01", Vector3(-0.50, 0, 0), 0.48],
         ["Cheese/Hole_Cheese/Hole_Cheese_01", Vector3(-0.02, 0, 0.12), 0.31],
         ["Fruits/Apple/Apple_01", Vector3(0.35, 0, -0.19), 0.24],
         ["Vegetables/Carrot/Carrot_01", Vector3(0.30, 0, 0.17), 0.32],
         ["Fish/Salmon/Salmon_01", Vector3(0.78, 0, -0.12), 0.45],
-    ])
-    ItemModels.food_display(self, Vector3(8.4, 0.91, 7.2), [
+    ]], [Vector3(8.4, 0.91, 7.2), [
         ["Dessert/Cake/Cake_01", Vector3(-0.30, 0, 0), 0.61],
         ["Cutlery/Knife_01", Vector3(0.30, 0, -0.22), 0.32],
         ["Cutlery/Fork_01", Vector3(0.30, 0, 0.05), 0.32],
         ["Utensils/Ladle", Vector3(0.65, 0, -0.18), 0.38],
         ["Utensils/Kitchen_Knife_01", Vector3(0.61, 0, 0.23), 0.32],
-    ])
+    ]]])
 
 
 func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech: bool) -> void:
@@ -347,7 +346,7 @@ func _batch_static_scenery() -> void:
         batch.mesh = surface.commit()
         if not key[2]:
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-            batch.visibility_range_end = 48.0 + batch.get_aabb().size.length() * 0.5
+            batch.visibility_range_end = 40.0 + batch.get_aabb().size.length() * 0.45
         add_child(batch)
     for mesh_node: MeshInstance3D in merged:
         mesh_node.mesh = null

@@ -10,6 +10,7 @@ const SHOTS: Array = [
     ["05_trang_trai", "coast_farm", Vector3(64, 15, 23), Vector3(81, 5, 34)],
     ["06_hai_dang", "coast_lighthouse", Vector3(152, 17, -5), Vector3(169, 13, -29)],
     ["07_hai_dang_tay_bac", "coast_lighthouse", Vector3(178, 18, -21), Vector3(65, 8, -146)],
+    ["08_bai_nong_tay_bac", "coast_lighthouse", Vector3(163, 17, -28), Vector3(112, 0, -56)],
 ]
 
 func _initialize() -> void:
@@ -47,7 +48,7 @@ func _run() -> void:
         game.camera_rig.global_position = shot[2]
         game.camera_rig.look_at(shot[3], Vector3.UP)
         RenderingServer.global_shader_parameter_set(&"occlusion_target", at + Vector3.UP)
-        for _frame: int in 36:
+        for _frame: int in 48:
             game.world_streamer.update_position(at)
             game.r2_root.streamer.update_position(at)
             game._sync_overworld_spawns()

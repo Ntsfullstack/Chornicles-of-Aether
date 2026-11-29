@@ -370,7 +370,11 @@ func attack(charge: float = 0.0) -> void:
     if (ranged or not _has_move_intent()) and _in_weapon_arc(enemy, reach, 360.0):
         look_at(Vector3(enemy.global_position.x, global_position.y, enemy.global_position.z))
     var forward: Vector3 = -global_basis.z
-    attack_target = enemy.global_position if _in_weapon_arc(enemy, reach, arc) else global_position + forward * reach
+    attack_target = global_position + forward * reach
+    if _in_weapon_arc(enemy, reach, arc):
+        attack_target = enemy.global_position
+        if enemy is PrototypeEnemy:
+            enemy.mark_targeted()
     if visual != null:
         visual.play_once(attack_animation(weapon_class, combo_step))
     action_fired.emit("attack_%d" % combo_step)
@@ -519,6 +523,8 @@ func _cast(id: String, action_name: String) -> void:
     if target_provider.is_valid() and id in ["fire_bolt", "aether_beam", "charged_shot", "multi_shot"]:
         var enemy: Node3D = target_provider.call()
         if is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) < float(d["range"]):
+            if enemy is PrototypeEnemy:
+                enemy.mark_targeted()
             var facing := Vector3(enemy.global_position.x, global_position.y, enemy.global_position.z)
             if facing.distance_squared_to(global_position) > 0.0001:
                 look_at(facing)

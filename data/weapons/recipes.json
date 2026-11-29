@@ -449,7 +449,7 @@
     },
     {
       "id": "rpg_axe_01",
-      "name": "Rìu thô",
+      "name": "Rìu gỗ",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_01.glb",
       "scale": 1.0,
@@ -465,7 +465,7 @@
     },
     {
       "id": "rpg_axe_02",
-      "name": "Rìu tân binh",
+      "name": "Rìu đồng",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_02.glb",
       "scale": 1.0,
@@ -481,7 +481,7 @@
     },
     {
       "id": "rpg_axe_03",
-      "name": "Rìu thợ rèn",
+      "name": "Rìu sắt",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_03.glb",
       "scale": 1.0,
@@ -497,7 +497,7 @@
     },
     {
       "id": "rpg_axe_04",
-      "name": "Rìu tinh nhuệ",
+      "name": "Rìu bạc",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_04.glb",
       "scale": 1.0,
@@ -513,7 +513,7 @@
     },
     {
       "id": "rpg_axe_05",
-      "name": "Rìu hiệp sĩ",
+      "name": "Rìu vàng",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_05.glb",
       "scale": 1.0,
@@ -529,7 +529,7 @@
     },
     {
       "id": "rpg_axe_06",
-      "name": "Rìu vương gia",
+      "name": "Rìu tinh thể",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_06.glb",
       "scale": 1.0,
@@ -545,7 +545,7 @@
     },
     {
       "id": "rpg_axe_07",
-      "name": "Rìu huyền thoại",
+      "name": "Rìu Aether",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Axe/Axe_07.glb",
       "scale": 1.0,
@@ -561,7 +561,7 @@
     },
     {
       "id": "rpg_dagger_01",
-      "name": "Dao găm thô",
+      "name": "Dao găm gỗ",
       "class": "dagger",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_01.glb",
       "scale": 1.0,
@@ -577,7 +577,7 @@
     },
     {
       "id": "rpg_dagger_02",
-      "name": "Dao găm tân binh",
+      "name": "Dao găm đồng",
       "class": "dagger",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_02.glb",
       "scale": 1.0,
@@ -593,7 +593,7 @@
     },
     {
       "id": "rpg_dagger_03",
-      "name": "Dao găm thợ rèn",
+      "name": "Dao găm sắt",
       "class": "dagger",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_03.glb",
       "scale": 1.0,
@@ -609,7 +609,7 @@
     },
     {
       "id": "rpg_dagger_04",
-      "name": "Dao găm tinh nhuệ",
+      "name": "Dao găm bạc",
       "class": "dagger",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_04.glb",
       "scale": 1.0,
@@ -625,7 +625,7 @@
     },
     {
       "id": "rpg_dagger_05",
-      "name": "Dao găm hiệp sĩ",
+      "name": "Dao găm vàng",
       "class": "dual",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_05.glb",
       "scale": 1.0,
@@ -641,7 +641,7 @@
     },
     {
       "id": "rpg_dagger_06",
-      "name": "Dao găm vương gia",
+      "name": "Dao găm tinh thể",
       "class": "dual",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_06.glb",
       "scale": 1.0,
@@ -657,7 +657,7 @@
     },
     {
       "id": "rpg_dagger_07",
-      "name": "Dao găm huyền thoại",
+      "name": "Dao găm Aether",
       "class": "dual",
       "model": "res://assets/rpg_weapons/Dagger/Dagger_07.glb",
       "scale": 1.0,
@@ -673,7 +673,7 @@
     },
     {
       "id": "rpg_hammer_01",
-      "name": "Búa thô",
+      "name": "Búa gỗ",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_01.glb",
       "scale": 1.0,
@@ -689,7 +689,7 @@
     },
     {
       "id": "rpg_hammer_02",
-      "name": "Búa tân binh",
+      "name": "Búa đồng",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_02.glb",
       "scale": 1.0,
@@ -705,7 +705,7 @@
     },
     {
       "id": "rpg_hammer_03",
-      "name": "Búa thợ rèn",
+      "name": "Búa sắt",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_03.glb",
       "scale": 1.0,
@@ -721,7 +721,7 @@
     },
     {
       "id": "rpg_hammer_04",
-      "name": "Búa tinh nhuệ",
+      "name": "Búa bạc",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_04.glb",
       "scale": 1.0,
@@ -737,7 +737,7 @@
     },
     {
       "id": "rpg_hammer_05",
-      "name": "Búa hiệp sĩ",
+      "name": "Búa vàng",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_05.glb",
       "scale": 1.0,
@@ -753,7 +753,7 @@
     },
     {
       "id": "rpg_hammer_06",
-      "name": "Búa vương gia",
+      "name": "Búa tinh thể",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_06.glb",
       "scale": 1.0,
@@ -769,7 +769,7 @@
     },
     {
       "id": "rpg_hammer_07",
-      "name": "Búa huyền thoại",
+      "name": "Búa Aether",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Hammer/Hammer_07.glb",
       "scale": 1.0,
@@ -785,7 +785,7 @@
     },
     {
       "id": "rpg_long_sword_01",
-      "name": "Trường kiếm thô",
+      "name": "Trường kiếm gỗ",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_01.glb",
       "scale": 0.92,
@@ -801,7 +801,7 @@
     },
     {
       "id": "rpg_long_sword_02",
-      "name": "Trường kiếm tân binh",
+      "name": "Trường kiếm đồng",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_02.glb",
       "scale": 0.92,
@@ -817,7 +817,7 @@
     },
     {
       "id": "rpg_long_sword_03",
-      "name": "Trường kiếm thợ rèn",
+      "name": "Trường kiếm sắt",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_03.glb",
       "scale": 0.92,
@@ -833,7 +833,7 @@
     },
     {
       "id": "rpg_long_sword_04",
-      "name": "Trường kiếm tinh nhuệ",
+      "name": "Trường kiếm bạc",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_04.glb",
       "scale": 0.92,
@@ -849,7 +849,7 @@
     },
     {
       "id": "rpg_long_sword_05",
-      "name": "Trường kiếm hiệp sĩ",
+      "name": "Trường kiếm vàng",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_05.glb",
       "scale": 0.92,
@@ -865,7 +865,7 @@
     },
     {
       "id": "rpg_long_sword_06",
-      "name": "Trường kiếm vương gia",
+      "name": "Trường kiếm tinh thể",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_06.glb",
       "scale": 0.92,
@@ -881,7 +881,7 @@
     },
     {
       "id": "rpg_long_sword_07",
-      "name": "Trường kiếm huyền thoại",
+      "name": "Trường kiếm Aether",
       "class": "two_hand",
       "model": "res://assets/rpg_weapons/Long_Sword/Long_Sword_07.glb",
       "scale": 0.92,
@@ -897,7 +897,7 @@
     },
     {
       "id": "rpg_mace_01",
-      "name": "Chùy thô",
+      "name": "Chùy gỗ",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_01.glb",
       "scale": 1.0,
@@ -913,7 +913,7 @@
     },
     {
       "id": "rpg_mace_02",
-      "name": "Chùy tân binh",
+      "name": "Chùy đồng",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_02.glb",
       "scale": 1.0,
@@ -929,7 +929,7 @@
     },
     {
       "id": "rpg_mace_03",
-      "name": "Chùy thợ rèn",
+      "name": "Chùy sắt",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_03.glb",
       "scale": 1.0,
@@ -945,7 +945,7 @@
     },
     {
       "id": "rpg_mace_04",
-      "name": "Chùy tinh nhuệ",
+      "name": "Chùy bạc",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_04.glb",
       "scale": 1.0,
@@ -961,7 +961,7 @@
     },
     {
       "id": "rpg_mace_05",
-      "name": "Chùy hiệp sĩ",
+      "name": "Chùy vàng",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_05.glb",
       "scale": 1.0,
@@ -977,7 +977,7 @@
     },
     {
       "id": "rpg_mace_06",
-      "name": "Chùy vương gia",
+      "name": "Chùy tinh thể",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_06.glb",
       "scale": 1.0,
@@ -993,7 +993,7 @@
     },
     {
       "id": "rpg_mace_07",
-      "name": "Chùy huyền thoại",
+      "name": "Chùy Aether",
       "class": "one_hand_shield",
       "model": "res://assets/rpg_weapons/Mace/Mace_07.glb",
       "scale": 1.0,
@@ -1009,7 +1009,7 @@
     },
     {
       "id": "rpg_sabre_01",
-      "name": "Mã tấu thô",
+      "name": "Mã tấu gỗ",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_01.glb",
       "scale": 1.0,
@@ -1025,7 +1025,7 @@
     },
     {
       "id": "rpg_sabre_02",
-      "name": "Mã tấu tân binh",
+      "name": "Mã tấu đồng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_02.glb",
       "scale": 1.0,
@@ -1041,7 +1041,7 @@
     },
     {
       "id": "rpg_sabre_03",
-      "name": "Mã tấu thợ rèn",
+      "name": "Mã tấu sắt",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_03.glb",
       "scale": 1.0,
@@ -1057,7 +1057,7 @@
     },
     {
       "id": "rpg_sabre_04",
-      "name": "Mã tấu tinh nhuệ",
+      "name": "Mã tấu bạc",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_04.glb",
       "scale": 1.0,
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "rpg_sabre_05",
-      "name": "Mã tấu lính biển",
+      "name": "Mã tấu vàng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_05.glb",
       "scale": 1.0,
@@ -1089,7 +1089,7 @@
     },
     {
       "id": "rpg_sabre_06",
-      "name": "Mã tấu vương gia",
+      "name": "Mã tấu tinh thể",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_06.glb",
       "scale": 1.0,
@@ -1105,7 +1105,7 @@
     },
     {
       "id": "rpg_sabre_07",
-      "name": "Mã tấu huyền thoại",
+      "name": "Mã tấu Aether",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Sabre/Sabre_07.glb",
       "scale": 1.0,
@@ -1121,7 +1121,7 @@
     },
     {
       "id": "rpg_short_sword_01",
-      "name": "Đoản kiếm thô",
+      "name": "Đoản kiếm gỗ",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_01.glb",
       "scale": 1.0,
@@ -1137,7 +1137,7 @@
     },
     {
       "id": "rpg_short_sword_02",
-      "name": "Đoản kiếm tân binh",
+      "name": "Đoản kiếm đồng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_02.glb",
       "scale": 1.0,
@@ -1153,7 +1153,7 @@
     },
     {
       "id": "rpg_short_sword_03",
-      "name": "Đoản kiếm thợ rèn",
+      "name": "Đoản kiếm sắt",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_03.glb",
       "scale": 1.0,
@@ -1169,7 +1169,7 @@
     },
     {
       "id": "rpg_short_sword_04",
-      "name": "Đoản kiếm tinh nhuệ",
+      "name": "Đoản kiếm bạc",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_04.glb",
       "scale": 1.0,
@@ -1185,7 +1185,7 @@
     },
     {
       "id": "rpg_short_sword_05",
-      "name": "Đoản kiếm hiệp sĩ",
+      "name": "Đoản kiếm vàng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_05.glb",
       "scale": 1.0,
@@ -1201,7 +1201,7 @@
     },
     {
       "id": "rpg_short_sword_06",
-      "name": "Đoản kiếm vương gia",
+      "name": "Đoản kiếm tinh thể",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_06.glb",
       "scale": 1.0,
@@ -1217,7 +1217,7 @@
     },
     {
       "id": "rpg_short_sword_07",
-      "name": "Đoản kiếm huyền thoại",
+      "name": "Đoản kiếm Aether",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Short_Sword/Short_Sword_07.glb",
       "scale": 1.0,
@@ -1233,7 +1233,7 @@
     },
     {
       "id": "rpg_spear_01",
-      "name": "Giáo thô",
+      "name": "Giáo gỗ",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_01.glb",
       "scale": 0.92,
@@ -1249,7 +1249,7 @@
     },
     {
       "id": "rpg_spear_02",
-      "name": "Giáo tân binh",
+      "name": "Giáo đồng",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_02.glb",
       "scale": 0.92,
@@ -1265,7 +1265,7 @@
     },
     {
       "id": "rpg_spear_03",
-      "name": "Giáo thợ rèn",
+      "name": "Giáo sắt",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_03.glb",
       "scale": 0.92,
@@ -1281,7 +1281,7 @@
     },
     {
       "id": "rpg_spear_04",
-      "name": "Giáo tinh nhuệ",
+      "name": "Giáo bạc",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_04.glb",
       "scale": 0.92,
@@ -1297,7 +1297,7 @@
     },
     {
       "id": "rpg_spear_05",
-      "name": "Giáo hiệp sĩ",
+      "name": "Giáo vàng",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_05.glb",
       "scale": 0.92,
@@ -1313,7 +1313,7 @@
     },
     {
       "id": "rpg_spear_06",
-      "name": "Giáo vương gia",
+      "name": "Giáo tinh thể",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_06.glb",
       "scale": 0.92,
@@ -1329,7 +1329,7 @@
     },
     {
       "id": "rpg_spear_07",
-      "name": "Giáo huyền thoại",
+      "name": "Giáo Aether",
       "class": "polearm",
       "model": "res://assets/rpg_weapons/Spear/Spear_07.glb",
       "scale": 0.92,
@@ -1345,7 +1345,7 @@
     },
     {
       "id": "rpg_pickaxe_01",
-      "name": "Cuốc mỏ thô",
+      "name": "Cuốc gỗ",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_01.glb",
       "scale": 1.0,
@@ -1362,7 +1362,7 @@
     },
     {
       "id": "rpg_pickaxe_02",
-      "name": "Cuốc mỏ tân binh",
+      "name": "Cuốc đồng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_02.glb",
       "scale": 1.0,
@@ -1379,7 +1379,7 @@
     },
     {
       "id": "rpg_pickaxe_03",
-      "name": "Cuốc mỏ thợ rèn",
+      "name": "Cuốc sắt",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_03.glb",
       "scale": 1.0,
@@ -1396,7 +1396,7 @@
     },
     {
       "id": "rpg_pickaxe_04",
-      "name": "Cuốc mỏ tinh nhuệ",
+      "name": "Cuốc bạc",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_04.glb",
       "scale": 1.0,
@@ -1413,7 +1413,7 @@
     },
     {
       "id": "rpg_pickaxe_05",
-      "name": "Cuốc mỏ hiệp sĩ",
+      "name": "Cuốc vàng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_05.glb",
       "scale": 1.0,
@@ -1430,7 +1430,7 @@
     },
     {
       "id": "rpg_pickaxe_06",
-      "name": "Cuốc mỏ vương gia",
+      "name": "Cuốc tinh thể",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_06.glb",
       "scale": 1.0,
@@ -1447,7 +1447,7 @@
     },
     {
       "id": "rpg_pickaxe_07",
-      "name": "Cuốc mỏ huyền thoại",
+      "name": "Cuốc Aether",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Pickaxe/Pickaxe_07.glb",
       "scale": 1.0,
@@ -1464,7 +1464,7 @@
     },
     {
       "id": "rpg_shovel_01",
-      "name": "Xẻng đào thô",
+      "name": "Xẻng gỗ",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_01.glb",
       "scale": 1.0,
@@ -1481,7 +1481,7 @@
     },
     {
       "id": "rpg_shovel_02",
-      "name": "Xẻng đào tân binh",
+      "name": "Xẻng đồng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_02.glb",
       "scale": 1.0,
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "rpg_shovel_03",
-      "name": "Xẻng đào thợ rèn",
+      "name": "Xẻng sắt",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_03.glb",
       "scale": 1.0,
@@ -1515,7 +1515,7 @@
     },
     {
       "id": "rpg_shovel_04",
-      "name": "Xẻng đào tinh nhuệ",
+      "name": "Xẻng bạc",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_04.glb",
       "scale": 1.0,
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "rpg_shovel_05",
-      "name": "Xẻng đào hiệp sĩ",
+      "name": "Xẻng vàng",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_05.glb",
       "scale": 1.0,
@@ -1549,7 +1549,7 @@
     },
     {
       "id": "rpg_shovel_06",
-      "name": "Xẻng đào vương gia",
+      "name": "Xẻng tinh thể",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_06.glb",
       "scale": 1.0,
@@ -1566,7 +1566,7 @@
     },
     {
       "id": "rpg_shovel_07",
-      "name": "Xẻng đào huyền thoại",
+      "name": "Xẻng Aether",
       "class": "one_hand",
       "model": "res://assets/rpg_weapons/Shovel/Shovel_07.glb",
       "scale": 1.0,

@@ -271,3 +271,11 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - NPC làng/R2 dùng cuốc/xẻng, bánh/cá. Quầy chợ, bàn quán trọ, kho/bếp có props Food Mega Pack. UI túi đồ có ring slot, key HUD, portrait runtime.
 - Test headless Wave 12 đạt: prototype_smoke, weapon_forge_test, treasure_loot_test, food_cooking_test, character_profile_test, profile_runtime_test, quest_chain_test, dungeon_flow_test, world_map_test, audio_test, world/coast_stream_test. Review cửa sổ: tools/_review_weapons.gd, tools/_review_treasure.gd, tools/render_food_treasure_icons.gd.
 - Cảnh báo môi trường: macOS get_system_ca_certificates, renderer dummy RID/resource leaks. world/coast_stream_test còn in hai dòng material=null từ renderer dummy khi đọc fixture, nhưng test kết thúc exit 0 và không có Parse Error/SCRIPT ERROR.
+
+## Codex đợt 13 — Bảng tên quái, chiêu Orc và ba chỉnh sửa vùng/vật phẩm
+
+- Quái thường, elite và boss có bảng tên 3D dùng font CozyTheme. Bảng tên mờ ở rìa khoảng cách, mở rộng tầm khi quái vừa bị nhắm hoặc trúng đòn và ẩn khi chết. Kiểm tra spawn ghi nhận tối đa 12 quái hoạt động.
+- Orc dùng hai nhát chém rìu, đập khiên gây choáng, giữ khiên 2,5 giây và đập rìu xuống đất ba nhịp. Kỹ năng dùng clip KayKit retarget cùng VFX bám vũ khí. Đã kiểm tra loại vũ khí của 34 archetype và 44 cặp archetype–chiêu. Bảng đối chiếu nằm trong `.plans/codex-progress-wave13.md`.
+- Hai cụm đồ ăn làng dùng chung một surface MultiMesh, batch prop nhỏ tắt bóng đổ và có tầm hiển thị ngắn hơn. Kiểm đếm hình học ở góc quảng trường giảm từ 51 xuống 50 surface. Ước tính riêng phần gộp đồ ăn cho khoảng 153 draw call từ mốc 154. Mục tiêu ≤140 còn mở cho lượt đo cửa sổ bằng `tools/_review_village.gd`.
+- Đổi tên hiển thị 70 recipe RPG theo bậc chất liệu và giữ nguyên ID để tương thích save cũ. Biển R2 có dải chuyển màu xanh ngọc vùng nông và sương xanh hơn. Góc `08_bai_nong_tay_bac` trong `tools/_review_coast.gd` dùng để xác nhận màu từ Hải Đăng.
+- 19 kiểm tra headless đạt exit 0. Chi tiết ở `.plans/codex-result-wave13.md`. Còn review cửa sổ cho màu nước, khung hình chiêu Orc và ngân sách draw call.

@@ -51,7 +51,7 @@ func _run() -> void:
         var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
         var triangles: float = Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
         var plaza: bool = shot[0] == "02_quang_truong"
-        failed = failed or error != OK or draw_calls > 150 or (plaza and triangles > 250000.0)
+        failed = failed or error != OK or draw_calls > (140.0 if plaza else 150.0) or (plaza and triangles > 250000.0)
         print("[review_village] %s fps=%.0f draw_calls=%.0f objects=%.0f primitives=%.0f error=%s" % [
             shot[0], Performance.get_monitor(Performance.TIME_FPS),
             draw_calls,

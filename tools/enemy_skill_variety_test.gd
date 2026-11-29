@@ -30,7 +30,8 @@ func _run() -> void:
         var enemy: PrototypeEnemy = _enemy(arena, player, archetype)
         var kit: Array[Dictionary] = EnemySkills.for_enemy(enemy.rank, 1, archetype)
         var unique: bool = false
-        _expect(kit.size() <= (3 if enemy.rank in ["elite", "champion"] else 2), "%s exceeds its skill cap" % archetype)
+        var cap: int = 4 if archetype == "orc_chief" else (3 if enemy.rank in ["elite", "champion"] else 2)
+        _expect(kit.size() <= cap, "%s exceeds its skill cap" % archetype)
         for skill: Dictionary in kit:
             var id: String = str(skill["id"])
             unique = unique or int(owners.get(id, 0)) == 1

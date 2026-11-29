@@ -11,7 +11,8 @@
       "windup_animation": "Melee_Block",
       "animation": "Melee_1H_Attack_Chop",
       "strikes": 2,
-      "strike_interval": 0.28
+      "strike_interval": 0.28,
+      "requires_weapon": "blade"
     },
     "guard_counter": {
       "id": "guard_counter",
@@ -26,7 +27,8 @@
       "impulse": 6.5,
       "status": "stun",
       "status_duration": 0.4,
-      "guard": true
+      "guard": true,
+      "requires_weapon": "shield"
     },
     "shadow_backstab": {
       "id": "shadow_backstab",
@@ -37,10 +39,11 @@
       "damage_mult": 1.35,
       "radius": 1.1,
       "windup_animation": "Dodge_Forward",
-      "animation": "Melee_1H_Attack_Stab",
+      "animation": "Melee_1H_Attack_Slice_Diagonal",
       "flank_only": true,
       "motion": "blink",
-      "drain": 0.25
+      "drain": 0.25,
+      "requires_weapon": "scythe"
     },
     "bone_throw": {
       "id": "bone_throw",
@@ -52,7 +55,8 @@
       "radius": 1.5,
       "windup_animation": "Ranged_Magic_Raise",
       "animation": "Ranged_Magic_Shoot",
-      "projectile": "bone"
+      "projectile": "bone",
+      "requires_weapon": "staff"
     },
     "mote_healing_ray": {
       "id": "mote_healing_ray",
@@ -64,7 +68,8 @@
       "radius": 5.0,
       "windup_animation": "Mote_Gather",
       "animation": "Mote_Heal",
-      "behavior": "heal"
+      "behavior": "heal",
+      "requires_weapon": "magic"
     },
     "mote_light_ray": {
       "id": "mote_light_ray",
@@ -75,7 +80,8 @@
       "damage_mult": 1.15,
       "radius": 1.5,
       "windup_animation": "Mote_Gather",
-      "animation": "Mote_Fire"
+      "animation": "Mote_Fire",
+      "requires_weapon": "magic"
     },
     "sentinel_pillars": {
       "id": "sentinel_pillars",
@@ -88,7 +94,8 @@
       "windup_animation": "Melee_Block",
       "animation": "Melee_2H_Attack_Chop",
       "status": "stun",
-      "status_duration": 0.45
+      "status_duration": 0.45,
+      "requires_weapon": "unarmed"
     },
     "ember_cleave": {
       "id": "ember_cleave",
@@ -99,10 +106,11 @@
       "damage_mult": 1.3,
       "radius": 2.8,
       "windup_animation": "Melee_Block",
-      "animation": "Melee_1H_Attack_Slice_Horizontal",
+      "animation": "Melee_1H_Attack_Chop",
       "status": "burn",
       "zone": "burn",
-      "zone_duration": 2.2
+      "zone_duration": 2.2,
+      "requires_weapon": "mace"
     },
     "ice_orb": {
       "id": "ice_orb",
@@ -117,7 +125,8 @@
       "projectile": "orb",
       "status": "slow",
       "zone": "slow",
-      "zone_duration": 2.4
+      "zone_duration": 2.4,
+      "requires_weapon": "staff"
     },
     "thunder_dash": {
       "id": "thunder_dash",
@@ -128,10 +137,12 @@
       "damage_mult": 0.72,
       "radius": 1.3,
       "windup_animation": "Melee_Block",
-      "animation": "Running_A",
+      "animation": "Melee_Block_Attack",
       "motion": "dash",
       "strikes": 2,
-      "strike_interval": 0.38
+      "strike_interval": 0.38,
+      "requires_weapon": "shield",
+      "followup_animation": "Melee_1H_Attack_Slice_Diagonal"
     },
     "crossbow_bolt": {
       "id": "crossbow_bolt",
@@ -143,7 +154,8 @@
       "radius": 0.8,
       "windup_animation": "Ranged_2H_Aiming",
       "animation": "Ranged_2H_Shoot",
-      "projectile": "crossbow"
+      "projectile": "crossbow",
+      "requires_weapon": "crossbow"
     },
     "exploder_blast": {
       "id": "exploder_blast",
@@ -154,8 +166,9 @@
       "damage_mult": 2.2,
       "radius": 3.3,
       "windup_animation": "Skeletons_Taunt",
-      "animation": "Melee_1H_Attack_Chop",
-      "behavior": "explode"
+      "animation": "Throw",
+      "behavior": "explode",
+      "requires_weapon": "bomb"
     },
     "giant_stomp": {
       "id": "giant_stomp",
@@ -168,7 +181,8 @@
       "windup_animation": "Melee_Blocking",
       "animation": "Melee_2H_Slam",
       "status": "stun",
-      "status_duration": 0.6
+      "status_duration": 0.6,
+      "requires_weapon": "unarmed"
     },
     "summon_minions": {
       "id": "summon_minions",
@@ -180,7 +194,8 @@
       "radius": 4.0,
       "windup_animation": "Ranged_Magic_Spellcasting",
       "animation": "Ranged_Magic_Summon",
-      "behavior": "summon"
+      "behavior": "summon",
+      "requires_weapon": "staff"
     },
     "necromancer_drain": {
       "id": "necromancer_drain",
@@ -192,7 +207,8 @@
       "radius": 1.0,
       "windup_animation": "Ranged_Magic_Spellcasting",
       "animation": "Ranged_Magic_Shoot",
-      "drain": 0.65
+      "drain": 0.65,
+      "requires_weapon": "staff"
     },
     "swarm_bite": {
       "id": "swarm_bite",
@@ -203,9 +219,10 @@
       "damage_mult": 0.36,
       "radius": 1.2,
       "windup_animation": "Melee_Block",
-      "animation": "Melee_1H_Attack_Stab",
+      "animation": "Melee_1H_Attack_Chop",
       "strikes": 3,
-      "strike_interval": 0.22
+      "strike_interval": 0.22,
+      "requires_weapon": "axe"
     },
     "combo_slash": {
       "id": "combo_slash",
@@ -218,7 +235,8 @@
       "strikes": 1,
       "strike_interval": 0.3,
       "windup_animation": "Melee_Block",
-      "animation": "Melee_2H_Attack_Spin"
+      "animation": "Melee_2H_Attack_Spin",
+      "requires_weapon": "axe"
     },
     "bandit_arrow": {
       "id": "bandit_arrow",
@@ -228,9 +246,10 @@
       "range": 8.5,
       "damage_mult": 1.25,
       "radius": 1.35,
-      "windup_animation": "Ranged_Bow_Draw_Up",
-      "animation": "Ranged_Bow_Release_Up",
-      "projectile": "rain"
+      "windup_animation": "Ranged_2H_Aiming",
+      "animation": "Ranged_2H_Shoot",
+      "projectile": "bolt",
+      "requires_weapon": "crossbow"
     },
     "knife_throw": {
       "id": "knife_throw",
@@ -240,10 +259,10 @@
       "range": 5,
       "damage_mult": 1.35,
       "radius": 1.1,
-      "windup_animation": "Dodge_Forward",
-      "animation": "Melee_1H_Attack_Stab",
-      "motion": "dash",
-      "projectile": "knife"
+      "windup_animation": "Ranged_Magic_Raise",
+      "animation": "Throw",
+      "projectile": "knife",
+      "requires_weapon": "dagger"
     },
     "support_pulse": {
       "id": "support_pulse",
@@ -256,7 +275,8 @@
       "windup_animation": "Ranged_Magic_Spellcasting",
       "animation": "Ranged_Magic_Summon",
       "behavior": "heal",
-      "guard_allies": true
+      "guard_allies": true,
+      "requires_weapon": "spellbook"
     },
     "hex_bolt": {
       "id": "hex_bolt",
@@ -268,7 +288,8 @@
       "radius": 1.5,
       "windup_animation": "Ranged_Magic_Raise",
       "animation": "Ranged_Magic_Shoot",
-      "projectile": "orb"
+      "projectile": "orb",
+      "requires_weapon": "spellbook"
     },
     "shield_crush": {
       "id": "shield_crush",
@@ -280,7 +301,8 @@
       "radius": 3,
       "windup_animation": "Melee_Block",
       "animation": "Melee_Block_Attack",
-      "impulse": 7.0
+      "impulse": 7.0,
+      "requires_weapon": "shield"
     },
     "fallen_skyblade": {
       "id": "fallen_skyblade",
@@ -291,7 +313,8 @@
       "damage_mult": 1.55,
       "radius": 1.3,
       "windup_animation": "Melee_Block",
-      "animation": "Melee_1H_Attack_Jump_Chop"
+      "animation": "Melee_2H_Attack_Chop",
+      "requires_weapon": "greatsword"
     },
     "captain_rally": {
       "id": "captain_rally",
@@ -303,7 +326,11 @@
       "radius": 5.0,
       "windup_animation": "Skeletons_Taunt",
       "animation": "Idle_B",
-      "behavior": "rally"
+      "behavior": "rally",
+      "requires_weapon": [
+        "axe",
+        "shield"
+      ]
     },
     "captain_sweep": {
       "id": "captain_sweep",
@@ -315,7 +342,8 @@
       "radius": 3.7,
       "windup_animation": "Melee_Block",
       "animation": "Melee_1H_Attack_Slice_Horizontal",
-      "impulse": 5.5
+      "impulse": 5.5,
+      "requires_weapon": "axe"
     },
     "wolf_howl": {
       "id": "wolf_howl",
@@ -327,7 +355,8 @@
       "radius": 2.2,
       "windup_animation": "Wolf_Howl",
       "animation": "Wolf_Howl",
-      "behavior": "howl"
+      "behavior": "howl",
+      "requires_weapon": "fangs"
     },
     "wolf_pounce": {
       "id": "wolf_pounce",
@@ -339,7 +368,8 @@
       "radius": 0.68,
       "windup_animation": "Idle_2_HeadLow",
       "animation": "Attack",
-      "motion": "dash"
+      "motion": "dash",
+      "requires_weapon": "fangs"
     },
     "fox_snap": {
       "id": "fox_snap",
@@ -352,7 +382,8 @@
       "windup_animation": "Idle_2_HeadLow",
       "animation": "Attack",
       "motion": "dash",
-      "status": "slow"
+      "status": "slow",
+      "requires_weapon": "fangs"
     },
     "bull_stampede": {
       "id": "bull_stampede",
@@ -365,7 +396,8 @@
       "windup_animation": "Idle_Headlow",
       "animation": "Attack_Headbutt",
       "motion": "dash",
-      "impulse": 9.0
+      "impulse": 9.0,
+      "requires_weapon": "horns"
     },
     "imp_fireball": {
       "id": "imp_fireball",
@@ -378,7 +410,8 @@
       "windup_animation": "Ranged_Magic_Raise",
       "animation": "Ranged_Magic_Shoot",
       "projectile": "orb",
-      "status": "burn"
+      "status": "burn",
+      "requires_weapon": "magic"
     },
     "puglin_bites": {
       "id": "puglin_bites",
@@ -391,22 +424,25 @@
       "strikes": 3,
       "strike_interval": 0.22,
       "windup_animation": "Skeletons_Taunt",
-      "animation": "Melee_1H_Attack_Chop"
+      "animation": "Melee_1H_Attack_Chop",
+      "requires_weapon": "fangs"
     },
     "orc_triple_slam": {
       "id": "orc_triple_slam",
       "telegraph": "rings",
-      "cooldown": 5.0,
-      "windup": 1.1,
-      "range": 5.0,
+      "cooldown": 11.0,
+      "windup": 1.05,
+      "range": 4.0,
       "damage_mult": 0.62,
-      "radius": 4.5,
-      "windup_animation": "Skeletons_Taunt",
-      "animation": "Orc_Slam",
+      "radius": 3.85,
+      "windup_animation": "Melee_Block",
+      "animation": "Melee_1H_Attack_Chop",
       "strikes": 3,
-      "strike_interval": 0.38,
+      "strike_interval": 0.52,
       "status": "stun",
-      "status_duration": 0.35
+      "status_duration": 0.35,
+      "requires_weapon": "axe",
+      "impact_forward": 0.85
     },
     "wraith_drain": {
       "id": "wraith_drain",
@@ -419,7 +455,8 @@
       "windup_animation": "Ranged_Magic_Raise",
       "animation": "Ranged_Magic_Shoot",
       "element": "dark",
-      "drain": 0.7
+      "drain": 0.7,
+      "requires_weapon": "magic"
     },
     "slime_magma_drop": {
       "id": "slime_magma_drop",
@@ -433,7 +470,8 @@
       "animation": "Jump_Land",
       "status": "burn",
       "zone": "burn",
-      "zone_duration": 2.0
+      "zone_duration": 2.0,
+      "requires_weapon": "gel"
     },
     "slime_tidal_splash": {
       "id": "slime_tidal_splash",
@@ -447,7 +485,8 @@
       "animation": "Jump_Land",
       "status": "slow",
       "zone": "slow",
-      "zone_duration": 2.4
+      "zone_duration": 2.4,
+      "requires_weapon": "gel"
     },
     "slime_gravel_burst": {
       "id": "slime_gravel_burst",
@@ -461,7 +500,8 @@
       "animation": "Jump_Land",
       "status": "stun",
       "status_duration": 0.38,
-      "impulse": 4.0
+      "impulse": 4.0,
+      "requires_weapon": "gel"
     },
     "slime_spore_pool": {
       "id": "slime_spore_pool",
@@ -475,7 +515,8 @@
       "animation": "Jump_Land",
       "status": "poison",
       "zone": "poison",
-      "zone_duration": 2.8
+      "zone_duration": 2.8,
+      "requires_weapon": "gel"
     },
     "slime_spike_fan": {
       "id": "slime_spike_fan",
@@ -488,7 +529,8 @@
       "radius": 0.62,
       "windup_animation": "Jump_Start",
       "animation": "Jump_Land",
-      "impulse": 4.5
+      "impulse": 4.5,
+      "requires_weapon": "gel"
     },
     "drowned_vortex": {
       "id": "drowned_vortex",
@@ -501,7 +543,8 @@
       "windup_animation": "Ranged_Magic_Raise",
       "animation": "Ranged_Magic_Summon",
       "impulse": -9.0,
-      "status": "slow"
+      "status": "slow",
+      "requires_weapon": "staff"
     },
     "captain_anchor": {
       "id": "captain_anchor",
@@ -511,11 +554,12 @@
       "range": 8.0,
       "damage_mult": 1.35,
       "radius": 1.5,
-      "windup_animation": "Ranged_Magic_Raise",
-      "animation": "Throw",
+      "windup_animation": "Melee_Blocking",
+      "animation": "Melee_1H_Attack_Chop",
       "projectile": "anchor",
       "impulse": -8.0,
-      "status": "slow"
+      "status": "slow",
+      "requires_weapon": "axe"
     },
     "captain_tidecut": {
       "id": "captain_tidecut",
@@ -527,7 +571,8 @@
       "radius": 3.7,
       "windup_animation": "Melee_Block",
       "animation": "Melee_1H_Attack_Slice_Horizontal",
-      "status": "slow"
+      "status": "slow",
+      "requires_weapon": "axe"
     },
     "ground_slam": {
       "id": "ground_slam",
@@ -620,6 +665,53 @@
       "radius": 2.0,
       "windup_animation": "Melee_Block",
       "animation": "Melee_1H_Attack_Chop"
+    },
+    "orc_axe_cleave": {
+      "id": "orc_axe_cleave",
+      "telegraph": "fan",
+      "cooldown": 5.4,
+      "windup": 0.66,
+      "range": 3.0,
+      "damage_mult": 0.72,
+      "radius": 3.0,
+      "windup_animation": "Melee_Block",
+      "animation": "Melee_1H_Attack_Slice_Horizontal",
+      "requires_weapon": "axe",
+      "followup_animation": "Melee_1H_Attack_Slice_Diagonal",
+      "strikes": 2,
+      "strike_interval": 0.48
+    },
+    "orc_shield_bash": {
+      "id": "orc_shield_bash",
+      "telegraph": "line",
+      "cooldown": 8.0,
+      "windup": 0.75,
+      "range": 4.2,
+      "damage_mult": 1.15,
+      "radius": 0.72,
+      "windup_animation": "Melee_Block",
+      "animation": "Melee_Block_Attack",
+      "requires_weapon": "shield",
+      "motion": "shield_dash",
+      "dash_limit": 2.65,
+      "status": "stun",
+      "status_duration": 0.65,
+      "impulse": 4.5
+    },
+    "orc_shield_guard": {
+      "id": "orc_shield_guard",
+      "telegraph": "fan",
+      "cooldown": 13.5,
+      "windup": 0.45,
+      "range": 4.0,
+      "damage_mult": 0.0,
+      "radius": 2.1,
+      "windup_animation": "Melee_Block",
+      "animation": "Melee_Blocking",
+      "requires_weapon": "shield",
+      "behavior": "guard",
+      "guard_duration": 2.5,
+      "guard_front_scale": 0.22
     }
   },
   "profiles": {

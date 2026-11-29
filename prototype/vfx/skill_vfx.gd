@@ -380,7 +380,10 @@ const ENEMY_FX: Dictionary = {
     "bull_stampede": {"hit": "charge", "accent": "dust"},
     "imp_fireball": {"cast": "fire_cast", "shot": "fire_projectile", "hit": "explosion_air", "accent": "wave"},
     "puglin_bites": {"hit": "hit2", "accent": "slash"},
-    "orc_triple_slam": {"hit": "big_impact", "accent": "wave"},
+    "orc_axe_cleave": {"hit": "slash", "flash": "wide_flash_2", "accent": "slash"},
+    "orc_shield_bash": {"cast": "shield", "hit": "impact2", "flash": "short_flash_6", "accent": "metal"},
+    "orc_shield_guard": {"cast": "shield", "hit": "shield", "accent": "shield"},
+    "orc_triple_slam": {"hit": "big_impact", "accent": "crack"},
     "wraith_drain": {"beam": 0.13, "hit": "evil_projectile", "accent": "mist"},
     "slime_magma_drop": {"hit": "explosion_air", "accent": "fire"},
     "slime_tidal_splash": {"hit": "mproj_wave_3", "accent": "ice"},
@@ -451,8 +454,9 @@ static func _enemy_launch(warning: Node3D, projectile: String, recipe: Dictionar
                 var start: Vector3 = from if projectile == "rain" else end + Vector3(0.8, 6.5, -0.5)
                 _kaykit_projectile(warning, model, start, end, travel, 2.0 if projectile == "rain" else 0.0,
                     0.8, colors, tail, "trace_07")
-        "bone", "knife", "anchor":
-            var model: PackedScene = {"bone": SKELETON_ARROW, "knife": ENEMY_DAGGER, "anchor": ENEMY_ANCHOR}[projectile]
+        "bone", "knife", "anchor", "bolt":
+            var model: PackedScene = {"bone": SKELETON_ARROW, "knife": ENEMY_DAGGER,
+                "anchor": ENEMY_ANCHOR, "bolt": CROSSBOW_BOLT}[projectile]
             _kaykit_projectile(warning, model, from, to, travel, 0.55, 0.65 if projectile == "anchor" else 1.0,
                 colors, tail, "trace_05")
         "orb":
@@ -474,19 +478,23 @@ static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: fl
         var endpoint: Vector3 = beam_end if beam_end.is_finite() else hit
         if from.distance_squared_to(endpoint) > 0.04:
             BinbunFX.beam(parent, from, endpoint, colors, float(recipe["beam"]), 0.7)
-    if skill_id != "thunder_dash" or strike > 0:
+    if (skill_id != "thunder_dash" or strike > 0) and skill_id not in ["orc_shield_guard", "orc_axe_cleave", "orc_triple_slam"]:
         var hit_at: Vector3 = at if accent in ["fire", "ice", "poison", "vortex"] else hit
         if skill_id in ["exploder_blast", "ground_slam", "slime_gravel_burst"]:
             hit_at = at
         BinbunFX.spawn(parent, str(recipe["hit"]), hit_at, colors, 0.7, yaw, 0.6)
     var flash: String = str(recipe.get("flash", ""))
-    if not flash.is_empty() and not recipe.get("launch_flash", false):
+    if not flash.is_empty() and not recipe.get("launch_flash", false) and skill_id != "orc_axe_cleave":
         BinbunFX.spawn(parent, flash, hit, colors, 0.62, yaw, 0.32)
     match accent:
         "slash":
-            KenneyFX.slash_arc(parent, hit, yaw, tint, radius * 1.4, 0.35, "slash_03")
+            if skill_id != "orc_axe_cleave":
+                KenneyFX.slash_arc(parent, hit, yaw, tint, radius * 1.4, 0.35, "slash_03")
         "sparks", "bolts":
             KenneyFX.sparks(parent, hit, tint, "spark_03", 8, 0.42, 3.0, 0.4)
+        "metal":
+            KenneyFX.sparks(parent, hit, Color("#E9F2FF"), "star_04", 14, 0.45, 3.2, 0.28)
+            KenneyFX.puff(parent, at, Color("#B8A28D"), 5, "white_puff", 0.7, 0.5, 1.15)
         "wave":
             shockwave(parent, at, tint, radius, 0.45)
         "storm":
@@ -522,6 +530,30 @@ static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: fl
         "sigil", "vortex":
             var sigil: String = "magic_02" if accent == "sigil" else "twirl_03"
             KenneyFX.sigil(parent, at, tint, radius, 1.15, sigil, -0.7)
+
+static func enemy_shield(shield: Node3D, element: String, duration: float) -> Node3D:
+    if not is_instance_valid(shield):
+        return null
+    return BinbunFX.spawn(shield, "shield", shield.global_position,
+        enemy_palette(element), 0.55, shield.global_rotation.y, duration)
+
+static func orc_axe(parent: Node, enemy: PrototypeEnemy, visual: KayKitCharacter, id: String,
+        element: String, radius: float, center: Vector3) -> void:
+    var colors: Array[Color] = enemy_palette(element)
+    if id == "orc_axe_cleave":
+        attack_trail(enemy, enemy, visual, colors[0], 0.36, 1.3, 0.24)
+    _later(enemy, 0.19, func():
+        if enemy.dead or enemy.active_skill.get("id") != id:
+            return
+        var blade: Array[Vector3] = visual.get_weapon_blade()
+        var key: String = ENEMY_FX[id]["hit"]
+        if id == "orc_axe_cleave":
+            BinbunFX.spawn(parent, key, blade[0].lerp(blade[1], 0.7), colors, 0.55, enemy.global_rotation.y, 0.3)
+        else:
+            var impact: Vector3 = _ground_at(blade[1])
+            BinbunFX.spawn(parent, key, impact, colors, 0.7, enemy.global_rotation.y, 0.6)
+            _ground_slam(parent, impact, colors[0], 1.4, "scorch_03")
+            shockwave(parent, center, colors[0], radius, 0.52))
 
 static func _enemy_pillar(parent: Node, at: Vector3, tint: Color, height: float, delay: float) -> void:
     if _pillar_mesh == null:
