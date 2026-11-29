@@ -3,6 +3,8 @@ extends RefCounted
 
 const DATA_PATH := "res://data/elements.json"
 const MUD_GROUP := &"element_mud"
+const SKILL_ZONE_GROUP := &"enemy_skill_zones"
+const STATUS_ELEMENTS: Dictionary = {"burn": "fire", "slow": "water", "poison": "wood", "stun": "earth"}
 static var _data: Dictionary = {}
 
 static func _ensure_data() -> void:
@@ -65,12 +67,13 @@ static func _marks(state: Dictionary) -> Dictionary:
 static func marked(state: Dictionary, element: String) -> bool:
     return _marks(state).has(element)
 
-static func _mark(target: Node3D, element: String) -> void:
+static func _mark(target: Node3D, element: String, duration: float = -1.0) -> void:
     var def := _mark_def(element)
     var state: Dictionary = target.element_state
     var marks := _marks(state)
     var previous: Dictionary = marks.get(element, {})
-    var mark := {"time": float(def["duration"])}
+    var time: float = float(def["duration"]) if duration < 0.0 else duration
+    var mark: Dictionary = {"time": maxf(time, float(previous.get("time", 0.0)))}
     match element:
         "fire":
             mark["tick"] = float(previous.get("tick", def["tick_interval"]))
@@ -90,7 +93,9 @@ static func stun(state: Dictionary, duration: float) -> void:
 
 static func tick(target: Node3D, delta: float) -> void:
     var state: Dictionary = target.element_state
-    for effect in ["stun", "root", "blind", "shield_break"]:
+    if target.is_in_group("prototype_players"):
+        _tick_skill_zones(target)
+    for effect: String in ["stun", "root", "blind", "shield_break"]:
         if state.has(effect):
             var left := float(state[effect]) - delta
             if left <= 0.0:
@@ -102,8 +107,8 @@ static func tick(target: Node3D, delta: float) -> void:
         var mark: Dictionary = marks[element]
         var remaining := float(mark["time"])
         mark["time"] = remaining - delta
-        if element == "fire":
-            var burn := _mark_def("fire")
+        if element in ["fire", "poison"]:
+            var burn: Dictionary = _mark_def(element)
             mark["tick"] = float(mark["tick"]) - minf(delta, remaining)
             while float(mark["tick"]) <= 0.00001:
                 mark["tick"] = float(mark["tick"]) + float(burn["tick_interval"])
@@ -111,6 +116,52 @@ static func tick(target: Node3D, delta: float) -> void:
                     return
         if float(mark["time"]) <= 0.0:
             marks.erase(element)
+
+
+static func apply_skill_status(target: Node3D, status: String, duration: float) -> void:
+    match status:
+        "burn", "slow":
+            var element: String = STATUS_ELEMENTS[status]
+            _mark(target, element, maxf(duration, 1.6))
+        "poison":
+            var marks: Dictionary = _marks(target.element_state)
+            var previous: Dictionary = marks.get("poison", {})
+            marks["poison"] = {"time": maxf(2.8, float(previous.get("time", 0.0))),
+                "tick": float(previous.get("tick", _mark_def("poison")["tick_interval"]))}
+        "stun":
+            stun(target.element_state, duration)
+
+static func active_skill_statuses(state: Dictionary) -> Array[String]:
+    var statuses: Array[String] = []
+    var marks: Dictionary = _marks(state)
+    if marks.has("fire"):
+        statuses.append("burn")
+    if marks.has("water"):
+        statuses.append("slow")
+    if marks.has("poison"):
+        statuses.append("poison")
+    if is_stunned(state):
+        statuses.append("stun")
+    return statuses
+
+static func skill_zone(parent: Node, at: Vector3, radius: float, status: String, duration: float) -> void:
+    var area := Node3D.new()
+    area.name = "EnemySkillZone"
+    parent.add_child(area)
+    area.global_position = at
+    area.set_meta("radius", radius)
+    area.set_meta("status", status)
+    area.add_to_group(SKILL_ZONE_GROUP)
+    area.get_tree().create_timer(duration, false, true).timeout.connect(area.queue_free)
+
+static func _tick_skill_zones(target: Node3D) -> void:
+    if target.invulnerable_time > 0.0:
+        return
+    for zone: Node3D in target.get_tree().get_nodes_in_group(SKILL_ZONE_GROUP):
+        if zone.is_queued_for_deletion() or absf(target.global_position.y - zone.global_position.y) > 2.0:
+            continue
+        if _flat_distance(target.global_position, zone.global_position) <= float(zone.get_meta("radius")):
+            apply_skill_status(target, str(zone.get_meta("status")), 0.6)
 
 static func is_stunned(state: Dictionary) -> bool:
     return float(state.get("stun", 0.0)) > 0.0

@@ -26,6 +26,8 @@ const PORTAL: PackedScene = preload("res://assets/BinbunVFX/portal_vfx/effects/s
 const GREEN := Color("#7CF2A8")
 const RAIN_COLORS := [Color("#C98BF0"), Color("#7E2FB8"), Color("#2E1048")]
 static var _dot_tex: Texture2D
+static var _pillar_mesh: CylinderMesh
+static var _pillar_materials: Dictionary = {}
 
 static func _dot() -> Texture2D:
     if _dot_tex != null:
@@ -193,7 +195,7 @@ static func portal(parent: Node, pos: Vector3, colors: Array, size: float, lifet
     if lifetime > 0.0:
         fx = BinbunFX.spawn(parent, "portal", at, colors, size, 0.0, lifetime)
         fx.call("open")
-        fx.create_tween().tween_callback(func(): fx.call("close")).set_delay(lifetime - 0.5)
+        fx.create_tween().tween_callback(Callable(fx, "close")).set_delay(maxf(0.0, lifetime - 0.5))
     else:
         fx = _kaykit_model(parent, PORTAL, at, size)
         for child in fx.find_children("*", "GeometryInstance3D", true, false):
@@ -327,100 +329,247 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 18, lifeti
     particles.emitting = true
     particles.get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
 
-static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: String, yaw: float = 0.0) -> MeshInstance3D:
+const WARNING_SHAPES: Dictionary = {"fan": 1, "line": 2, "vortex": 3, "rings": 4, "crack": 5, "rays": 6}
+
+static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: String, yaw: float = 0.0,
+        element: String = "none", hit_radius: float = 0.0) -> MeshInstance3D:
     var radius := maxf(dimensions.x, dimensions.y) * 0.5
-    var quad := _ground(parent, pos, Color("#F35254"), radius, 2)
+    var quad := _ground(parent, pos, Elements.color(element), radius, 2)
     quad.basis = _ground_basis(quad.get_meta("ground_normal", Vector3.UP), yaw)
     (quad.mesh as PlaneMesh).size = dimensions
     var material := quad.material_override as ShaderMaterial
-    material.set_shader_parameter("warning_shape", 1 if shape == "fan" else (2 if shape == "line" else 0))
-    material.set_shader_parameter("line_cap", dimensions.x / dimensions.y)
+    material.set_shader_parameter("warning_shape", int(WARNING_SHAPES.get(shape, 0)))
+    var width: float = hit_radius * 2.0 if hit_radius > 0.0 else dimensions.x
+    material.set_shader_parameter("line_cap", minf(1.0, width / dimensions.y))
+    material.set_shader_parameter("warning_size", dimensions)
+    material.set_shader_parameter("warning_radius", width * 0.5)
     material.set_shader_parameter("alpha", 0.88)
     material.set_shader_parameter("progress", 0.0)
     return quad
 
-static func dark_rain(warning: Node, target: Vector3, radius: float, duration: float) -> void:
-    target = _ground_at(target)
-    for i in 5:
-        var angle := float(i) * 2.399
-        var offset := Vector3(cos(angle), 0.0, sin(angle)) * radius * (0.20 + i * 0.15)
-        var landing := target + offset + Vector3.UP * 0.26
-        var travel := 0.38 + i * 0.08
-        warning.create_tween().tween_callback(func():
-            _kaykit_projectile(warning, SKULL, landing + Vector3(0.8, 6.5, -0.5), landing, travel, 0.0, 0.8,
-                RAIN_COLORS, "evil_projectile", "trace_07", func():
-                    var world := warning.get_parent()
-                    BinbunFX.spawn(world, "evil_ball", landing, RAIN_COLORS, 0.42)
-                    KenneyFX.flash(world, landing, RAIN_COLORS[1], 0.85, "explosion", 0.24))
-        ).set_delay(maxf(0.0, duration - travel - 0.07))
+# One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
+const ENEMY_FX: Dictionary = {
+    "bone_double_chop": {"hit": "impact2", "flash": "short_flash_1", "accent": "slash"},
+    "guard_counter": {"cast": "shield", "hit": "big_impact2", "flash": "wide_flash_1", "accent": "wave"},
+    "shadow_backstab": {"cast": "evil_ball", "hit": "claw", "flash": "short_flash_3", "accent": "mist"},
+    "bone_throw": {"shot": "mproj_javelin_2", "hit": "impact", "flash": "short_flash_5", "launch_flash": true},
+    "mote_healing_ray": {"beam": 0.12, "hit": "mproj_basic_2", "flash": "big_flash_1", "accent": "sigil"},
+    "mote_light_ray": {"beam": 0.16, "hit": "mproj_basic_3", "flash": "muzzle_flash_6"},
+    "sentinel_pillars": {"beam": 0.24, "hit": "shatter", "flash": "big_flash_2", "accent": "pillars"},
+    "ember_cleave": {"hit": "slash", "flash": "wide_flash_4", "accent": "fire"},
+    "ice_orb": {"shot": "mproj_basic_1", "hit": "shatter", "flash": "muzzle_flash_3", "accent": "ice", "launch_flash": true},
+    "thunder_dash": {"beam": 0.11, "hit": "lightning_ball", "flash": "wide_flash_5", "accent": "storm"},
+    "crossbow_bolt": {"shot": "mproj_javelin_1", "hit": "hit", "flash": "muzzle_flash_1", "accent": "bolts", "launch_flash": true},
+    "exploder_blast": {"cast": "fire_cast", "hit": "explosion_ground", "flash": "big_flash_4", "accent": "wave"},
+    "giant_stomp": {"cast": "charge", "hit": "big_impact2", "flash": "big_flash_5", "accent": "pillars"},
+    "summon_minions": {"hit": "evil_area", "portal": true, "flash": "wide_flash_6", "accent": "sigil"},
+    "necromancer_drain": {"beam": 0.14, "hit": "evil_ball", "flash": "muzzle_flash_4"},
+    "swarm_bite": {"hit": "claw", "flash": "short_flash_2", "accent": "sparks"},
+    "combo_slash": {"hit": "swing", "flash": "wide_flash_2", "accent": "slash"},
+    "bandit_arrow": {"hit": "hit2", "flash": "muzzle_flash_5", "accent": "sparks", "launch_flash": true},
+    "knife_throw": {"shot": "mproj_javelin_3", "hit": "impact2", "flash": "short_flash_4", "accent": "mist", "launch_flash": true},
+    "support_pulse": {"cast": "shield", "hit": "evil_area", "flash": "big_flash_3", "accent": "sigil"},
+    "hex_bolt": {"shot": "evil_projectile", "hit": "evil_ball", "flash": "muzzle_flash_2", "launch_flash": true},
+    "shield_crush": {"cast": "shield", "hit": "impact2", "flash": "short_flash_6", "accent": "wave"},
+    "fallen_skyblade": {"hit": "mproj_javelin_4", "flash": "big_flash_6", "accent": "zap"},
+    "captain_rally": {"cast": "charge", "hit": "mproj_basic_4", "accent": "howl"},
+    "captain_sweep": {"hit": "slash", "accent": "sparks"},
+    "wolf_howl": {"hit": "mproj_wave_1", "accent": "howl"},
+    "wolf_pounce": {"hit": "claw", "accent": "slash"},
+    "fox_snap": {"hit": "mproj_wave_2", "accent": "mist"},
+    "bull_stampede": {"hit": "charge", "accent": "dust"},
+    "imp_fireball": {"cast": "fire_cast", "shot": "fire_projectile", "hit": "explosion_air", "accent": "wave"},
+    "puglin_bites": {"hit": "hit2", "accent": "slash"},
+    "orc_triple_slam": {"hit": "big_impact", "accent": "wave"},
+    "wraith_drain": {"beam": 0.13, "hit": "evil_projectile", "accent": "mist"},
+    "slime_magma_drop": {"hit": "explosion_air", "accent": "fire"},
+    "slime_tidal_splash": {"hit": "mproj_wave_3", "accent": "ice"},
+    "slime_gravel_burst": {"hit": "explosion_ground", "accent": "dust"},
+    "slime_spore_pool": {"hit": "evil_area", "accent": "poison"},
+    "slime_spike_fan": {"shot": "mproj_javelin_4", "hit": "lightning_ball", "accent": "sparks"},
+    "drowned_vortex": {"hit": "mproj_wave_4", "accent": "vortex"},
+    "captain_anchor": {"hit": "impact2", "accent": "vortex"},
+    "captain_tidecut": {"hit": "swing", "accent": "ice"},
+    "ground_slam": {"hit": "explosion_ground", "accent": "pillars"},
+    "fan_slash": {"hit": "claw", "accent": "slash"},
+    "charge": {"hit": "charge", "accent": "dust", "flash": "wide_flash_3"},
+    "summon_guards": {"portal": true, "hit": "charge", "accent": "sigil"},
+    "dark_rain": {"shot": "evil_projectile", "hit": "evil_area", "accent": "vortex"},
+    "evil_area": {"hit": "evil_area", "accent": "poison"},
+    "boss_aether_ray": {"beam": 0.3, "cast": "evil_ball", "hit": "zap", "accent": "wave"},
+    "heavy_strike": {"hit": "impact", "accent": "wave"},
+}
+const ENEMY_DAGGER: PackedScene = preload("res://assets/kaykit/adventurers/props/dagger.gltf")
+const ENEMY_ANCHOR: PackedScene = preload("res://assets/kaykit/hexagon_extra/anchor.gltf")
+const RAY_ANGLES: Array[float] = [-0.30, 0.0, 0.30]
 
-static func bone_throw(warning: Node, origin: Vector3, target: Vector3, duration: float, projectile_kind: String = "") -> void:
-    origin = _ground_at(origin)
-    target = _ground_at(target)
-    var projectile := SKELETON_ARROW
-    if projectile_kind == "crossbow":
-        projectile = CROSSBOW_BOLT
-    elif projectile_kind == "bow":
-        projectile = BOW_ARROW
-    var colors := [Color("#FFE2BF"), Color("#E64A4A"), Color("#5B1325")]
-    var from := origin + Vector3.UP * 1.3
-    var travel := minf(duration * 0.8, maxf(0.22, origin.distance_to(target) / 15.0))
-    BinbunFX.spawn(warning, "short_flash_5", from, colors, 0.55, 0.0, 0.25)
-    warning.create_tween().tween_callback(func():
-        _kaykit_projectile(warning, projectile, from, target + Vector3.UP * 0.48, travel, 0.45, 1.1,
-            colors, "mproj_javelin_2", "trace_05")
-    ).set_delay(maxf(0.0, duration - travel - 0.04))
+static func enemy_palette(element: String) -> Array[Color]:
+    var tint: Color = Elements.color(element)
+    return [tint, tint.lightened(0.45), tint.darkened(0.6)]
 
-static func imp_fireball(warning: Node3D, origin: Vector3, target: Vector3, duration: float) -> void:
-    var from := _ground_at(origin) + Vector3.UP * 1.12
-    var to := _ground_at(target) + Vector3.UP * 0.38
-    var travel := minf(duration * 0.7, maxf(0.25, from.distance_to(to) / 13.0))
-    warning.create_tween().tween_callback(func():
-        _projectile(warning, "fire_projectile", from, to, [], travel, "", [], 0.58)
-    ).set_delay(maxf(0.0, duration - travel - 0.04))
+static func enemy_windup(warning: Node3D, skill: Dictionary, element: String,
+        origin: Vector3, target: Vector3, radius: float, yaw: float, height: float) -> void:
+    var id: String = str(skill["id"])
+    var recipe: Dictionary = ENEMY_FX.get(id, {})
+    var colors: Array[Color] = enemy_palette(element)
+    var duration: float = float(skill["windup"])
+    var from: Vector3 = origin + Vector3.UP * height
+    var to: Vector3 = target + Vector3.UP * 0.42
+    var cast: String = str(recipe.get("cast", ""))
+    if not cast.is_empty():
+        BinbunFX.spawn(warning, cast, from, colors, 0.65, yaw, duration)
+    var projectile: String = str(skill.get("projectile", ""))
+    var flash: String = str(recipe.get("flash", ""))
+    if projectile.is_empty():
+        return
+    var travel: float = minf(duration * 0.72, maxf(0.20, from.distance_to(to) / 15.0))
+    if projectile == "skulls":
+        travel = 0.60
+    var tween: Tween = warning.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+    tween.tween_callback(_enemy_launch.bind(warning, projectile, recipe, from, to, colors, radius, yaw, travel, flash)
+        ).set_delay(maxf(0.0, duration - travel - 0.035))
 
-static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: float, yaw: float, origin: Vector3) -> void:
-    pos = _ground_at(pos)
-    origin = _ground_at(origin)
-    var red := Color("#E64A4A")
-    var colors := [Color("#FFD1A1"), red, Color("#5B1325")]
-    match skill_id:
-        "heavy_strike", "swarm_bite":
-            BinbunFX.spawn(parent, "impact", pos + Vector3.UP * 0.55, colors, 0.85)
-            KenneyFX.sparks(parent, pos + Vector3.UP * 0.4, red, "spark_03", 8, 0.42, 3.0, 0.4)
-            shockwave(parent, pos, red, radius, 0.45)
-        "ground_slam", "frost_burst", "giant_stomp", "exploder_blast":
-            BinbunFX.spawn(parent, "big_impact", pos + Vector3.UP * 0.5, colors, 1.2)
-            BinbunFX.spawn(parent, "explosion_ground", pos, colors, 0.65)
-            shockwave(parent, pos, red, radius, 0.7)
-            _ground_slam(parent, pos, red, radius, "scorch_02")
-        "fan_slash", "ember_cleave", "shield_crush", "captain_sweep":
-            BinbunFX.spawn(parent, "claw", pos + Vector3.UP * 1.0, colors, 1.2, yaw)
-            KenneyFX.slash_arc(parent, pos + Vector3.UP * 0.2, yaw, red, radius * 1.7, 0.45, "scratch_01")
-        "charge", "thunder_dash", "shadow_lunge":
-            BinbunFX.spawn(parent, "wide_flash_5", pos + Vector3.UP * 0.7, colors, 0.88, yaw)
-            BinbunFX.spawn(parent, "impact", pos + Vector3.UP * 0.7, colors, 0.85)
-            for i in 3:
-                var at := origin.lerp(pos, i / 2.0)
-                KenneyFX.puff(parent, at, Color("#C89472"), 2, "white_puff", 0.75, 0.55, 0.6)
-            KenneyFX.slash_arc(parent, pos, yaw, red, radius * 1.6, 0.44, "trace_01")
-        "imp_fireball":
-            BinbunFX.spawn(parent, "explosion_ground", pos, colors, 0.72)
-            shockwave(parent, pos, red, radius, 0.45)
-        "bone_throw", "crossbow_bolt", "bandit_arrow":
-            BinbunFX.spawn(parent, "impact", pos + Vector3.UP * 0.4, colors, 0.65)
-            KenneyFX.sparks(parent, pos + Vector3.UP * 0.4, colors[0], "dirt_03", 8, 0.45, 2.8, 0.3)
-        "summon_guards", "summon_minions", "support_pulse":
-            BinbunFX.spawn(parent, "evil_area", pos, colors, 0.85, 0.0, 1.2)
-            KenneyFX.sigil(parent, pos, red, radius, 1.5, "light_03", 0.5)
-        "dark_rain":
-            BinbunFX.spawn(parent, "evil_area", pos, RAIN_COLORS, 0.9, yaw, 1.4)
-            KenneyFX.sigil(parent, pos, RAIN_COLORS[1], radius, 1.3, "magic_02", 0.5)
-        "evil_area", "hex_bolt":
-            var crimson := Color("#D13A62")
-            BinbunFX.spawn(parent, "evil_area", pos, [Color("#FFB0D0"), crimson, colors[2]], 1.0, 0.0, 1.5)
-            magic_circle(parent, pos, crimson, radius, 1.4)
-            KenneyFX.sigil(parent, pos, crimson, radius * 0.8, 1.4, "twirl_03", -0.5)
+static func _enemy_launch(warning: Node3D, projectile: String, recipe: Dictionary, from: Vector3,
+        to: Vector3, colors: Array[Color], radius: float, yaw: float, travel: float, flash: String) -> void:
+    if not flash.is_empty():
+        BinbunFX.spawn(warning, flash, from, colors, 0.5, yaw, 0.25)
+    var tail: String = str(recipe.get("shot", ""))
+    match projectile:
+        "crossbow", "spikes":
+            for angle: float in RAY_ANGLES:
+                var end: Vector3 = from + (to - from).rotated(Vector3.UP, angle)
+                end = _ground_at(end) + Vector3.UP * 0.42
+                if projectile == "crossbow":
+                    _kaykit_projectile(warning, CROSSBOW_BOLT, from, end, travel, 0.12, 1.0, colors, tail, "trace_05")
+                else:
+                    _projectile(warning, tail, from, end, colors, travel, "", [], 0.45)
+        "rain", "skulls":
+            var model: PackedScene = BOW_ARROW if projectile == "rain" else SKULL
+            for i: int in range(5):
+                var offset := Vector3.FORWARD.rotated(Vector3.UP, float(i) * 2.399) * radius * (0.20 + i * 0.15)
+                var end: Vector3 = _ground_at(to + offset) + Vector3.UP * 0.28
+                var start: Vector3 = from if projectile == "rain" else end + Vector3(0.8, 6.5, -0.5)
+                _kaykit_projectile(warning, model, start, end, travel, 2.0 if projectile == "rain" else 0.0,
+                    0.8, colors, tail, "trace_07")
+        "bone", "knife", "anchor":
+            var model: PackedScene = {"bone": SKELETON_ARROW, "knife": ENEMY_DAGGER, "anchor": ENEMY_ANCHOR}[projectile]
+            _kaykit_projectile(warning, model, from, to, travel, 0.55, 0.65 if projectile == "anchor" else 1.0,
+                colors, tail, "trace_05")
+        "orb":
+            _projectile(warning, tail, from, to, colors, travel, "", [], 0.7)
+
+static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: float, yaw: float,
+        origin: Vector3, element: String = "none", height: float = 1.15, strike: int = 0,
+        zone_duration: float = 0.0, beam_end: Vector3 = Vector3.INF) -> void:
+    var recipe: Dictionary = ENEMY_FX.get(skill_id, {})
+    if recipe.is_empty():
+        return
+    var colors: Array[Color] = enemy_palette(element)
+    var tint: Color = colors[0]
+    var at: Vector3 = _ground_at(pos)
+    var from: Vector3 = origin + Vector3.UP * height
+    var hit: Vector3 = at + Vector3.UP * 0.45
+    var accent: String = str(recipe.get("accent", ""))
+    if recipe.has("beam") and strike == 0:
+        var endpoint: Vector3 = beam_end if beam_end.is_finite() else hit
+        if from.distance_squared_to(endpoint) > 0.04:
+            BinbunFX.beam(parent, from, endpoint, colors, float(recipe["beam"]), 0.7)
+    if skill_id != "thunder_dash" or strike > 0:
+        var hit_at: Vector3 = at if accent in ["fire", "ice", "poison", "vortex"] else hit
+        if skill_id in ["exploder_blast", "ground_slam", "slime_gravel_burst"]:
+            hit_at = at
+        BinbunFX.spawn(parent, str(recipe["hit"]), hit_at, colors, 0.7, yaw, 0.6)
+    var flash: String = str(recipe.get("flash", ""))
+    if not flash.is_empty() and not recipe.get("launch_flash", false):
+        BinbunFX.spawn(parent, flash, hit, colors, 0.62, yaw, 0.32)
+    match accent:
+        "slash":
+            KenneyFX.slash_arc(parent, hit, yaw, tint, radius * 1.4, 0.35, "slash_03")
+        "sparks", "bolts":
+            KenneyFX.sparks(parent, hit, tint, "spark_03", 8, 0.42, 3.0, 0.4)
+        "wave":
+            shockwave(parent, at, tint, radius, 0.45)
+        "storm":
+            if strike == 0:
+                KenneyFX.slash_arc(parent, origin.lerp(at, 0.5) + Vector3.UP * 0.12,
+                    yaw, tint, origin.distance_to(at), 0.42, "trace_05")
+            else:
+                shockwave(parent, at, tint, radius, 0.4)
+                BinbunFX.spawn(parent, "zap", origin.lerp(at, 0.5), colors, 0.55, yaw, 0.35)
+        "howl":
+            for ring: int in range(1, 4):
+                shockwave(parent, at, tint, radius * ring / 3.0, 0.22 + ring * 0.12)
+        "mist":
+            KenneyFX.puff(parent, origin, tint, 4, "white_puff", 0.8, 0.6, 1.2)
+            KenneyFX.puff(parent, at, tint, 4, "white_puff", 0.8, 0.6, 1.2)
+        "dust":
+            for step: int in range(3):
+                KenneyFX.puff(parent, _ground_at(origin.lerp(pos, step * 0.5)), tint, 3, "white_puff", 0.75, 0.65, 0.8)
+        "pillars":
+            for step: int in range(1, 4):
+                var point: Vector3 = _ground_at(origin.lerp(pos, step / 3.0))
+                _enemy_pillar(parent, point, tint, 0.52 + step * 0.12, step * 0.055)
+            KenneyFX.sparks(parent, hit, tint, "dirt_02", 10, 0.52, 3.5, 0.38)
+        "zap":
+            BinbunFX.spawn(parent, "zap", at, colors, 0.75, yaw, 0.65)
+        "fire", "ice", "poison":
+            var lifetime: float = maxf(zone_duration, 0.8)
+            var mark: String = {"fire": "scorch_02", "ice": "circle_03", "poison": "twirl_03"}[accent]
+            KenneyFX.sigil(parent, at, tint, radius * (0.62 if skill_id == "ember_cleave" else 1.0), lifetime, mark, 0.2)
+            if accent == "fire":
+                BinbunFX.spawn(parent, "fire_area", at, colors, 0.85, yaw, lifetime)
+                BinbunFX.spawn(parent, "fire", at, colors, 0.65, yaw, lifetime)
+        "sigil", "vortex":
+            var sigil: String = "magic_02" if accent == "sigil" else "twirl_03"
+            KenneyFX.sigil(parent, at, tint, radius, 1.15, sigil, -0.7)
+
+static func _enemy_pillar(parent: Node, at: Vector3, tint: Color, height: float, delay: float) -> void:
+    if _pillar_mesh == null:
+        _pillar_mesh = CylinderMesh.new()
+        _pillar_mesh.radial_segments = 5
+        _pillar_mesh.height = 1.0
+        _pillar_mesh.top_radius = 0.23
+        _pillar_mesh.bottom_radius = 0.48
+    if not _pillar_materials.has(tint):
+        var material := StandardMaterial3D.new()
+        material.albedo_color = tint.darkened(0.28)
+        material.emission_enabled = true
+        material.emission = tint
+        material.emission_energy_multiplier = 0.45
+        _pillar_materials[tint] = material
+    var pillar := MeshInstance3D.new()
+    pillar.mesh = _pillar_mesh
+    pillar.material_override = _pillar_materials[tint]
+    pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    parent.add_child(pillar)
+    pillar.global_position = at + Vector3.DOWN * height * 0.55
+    pillar.scale = Vector3(1.0, height, 1.0)
+    var tween := pillar.create_tween()
+    tween.tween_property(pillar, "global_position", at + Vector3.UP * height * 0.45, 0.14).set_delay(delay)
+    tween.tween_interval(0.32)
+    tween.tween_property(pillar, "global_position", at + Vector3.DOWN * height, 0.22)
+    tween.tween_callback(pillar.queue_free)
+
+static func foxfire_echo(parent: Node, visual: Node3D, tint: Color) -> void:
+    # A single copy of the merged fox silhouette at the point of departure.
+    var bodies: Array[Node] = visual.find_children("*", "MeshInstance3D", true, false)
+    if bodies.is_empty():
+        return
+    var body := bodies[0] as MeshInstance3D
+    var echo := MeshInstance3D.new()
+    echo.mesh = body.mesh
+    echo.skin = body.skin
+    echo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var material := StandardMaterial3D.new()
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    material.albedo_color = Color(tint, 0.42)
+    echo.material_override = material
+    parent.add_child(echo)
+    echo.global_transform = body.global_transform
+    var tween := echo.create_tween()
+    tween.tween_property(material, "albedo_color:a", 0.0, 0.42)
+    tween.tween_callback(echo.queue_free)
 
 # ------------------------------------------------------------------ Lữ Khách
 
@@ -497,7 +646,6 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
     target = _ground_at(target)
     var arc_center := at + fwd * 1.6
     var violet := [Color("#F0D9FF"), PURPLE, PURPLE_DEEP]
-    var cyan := [Color("#DBFFF9"), Color("#51E4D2"), Color("#227C8A")]
     var hand := _weapon_start(player, visual)
     match skill_id:
         "jump_slash":
@@ -509,17 +657,17 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
         "fire_bolt":
             BinbunFX.spawn(parent, "fire_cast", hand, fire, 0.55, yaw)
             BinbunFX.spawn(parent, "muzzle_flash_2", hand, fire, 0.62, yaw)
-            _projectile(parent, "fire_projectile", hand, target + Vector3.UP * 0.8, [], 0.24, "explosion_air", fire, 0.62)
+            _projectile(parent, "fire_projectile", hand, target + Vector3.UP * 0.8, fire, 0.24, "explosion_air", fire, 0.62)
             _later(player, 0.24, func():
                 if is_instance_valid(parent):
                     shockwave(parent, target, fire[1], 1.7, 0.4)
                     KenneyFX.sprite(parent, "flame_05", target + Vector3.UP * 0.55, fire[1], 1.8, 0.42))
         "aether_beam":
-            BinbunFX.spawn(parent, "wide_flash_3", hand, cyan, 0.7, yaw)
-            _projectile(parent, "lightning_ball", hand, target + Vector3.UP * 0.8, cyan, 0.23, "zap", cyan, 0.7)
-            _projectile(parent, "mproj_wave_3", hand, target + Vector3.UP * 0.75, cyan, 0.23, "", [], 0.55)
-            KenneyFX.sparks(parent, hand, cyan[1], "spark_07", 10, 0.45, 3.5, 0.32)
-            magic_circle(parent, target, cyan[1], 1.8, 0.85)
+            var beam_colors: Array[Color] = enemy_palette("light")
+            BinbunFX.spawn(parent, "wide_flash_3", hand, beam_colors, 0.7, yaw)
+            BinbunFX.beam(parent, hand, target + Vector3.UP * 0.8, beam_colors, 0.16, 0.64)
+            KenneyFX.sparks(parent, hand, beam_colors[0], "spark_07", 10, 0.45, 3.5, 0.32)
+            magic_circle(parent, target, beam_colors[0], 1.8, 0.85)
         "frost_ring":
             var ice := [Color("#E8FBFF"), Color("#8FDCFF"), Color("#2B6FA8")]
             BinbunFX.spawn(parent, "fire_area", at, ice, 1.3, yaw, 1.4)
@@ -730,3 +878,12 @@ static func element_mud(parent: Node, pos: Vector3, radius: float, duration: flo
         KenneyFX.sprite(parent, "dirt_01", pos, Color(0.45, 0.28, 0.16, 0.72),
             radius * 2.0, duration, true, 1.0, 0.0, false)
         KenneyFX.sigil(parent, pos, Color(0.70, 0.47, 0.29, 0.55), radius, duration, "circle_03", 0.0)
+
+static func player_status(player: Node3D, status: String) -> void:
+    var tint: Color = {"burn": Elements.color("fire"), "slow": Elements.color("water"),
+        "poison": Elements.color("wood"), "stun": Elements.color("earth")}.get(status, Color.WHITE)
+    var parent: Node = player.get_parent()
+    if parent == null:
+        return
+    BinbunFX.spawn(parent, "fire" if status == "burn" else ("shatter" if status == "slow" else "evil_ball"),
+        player.global_position + Vector3.UP * 1.0, [tint.lightened(0.35), tint, tint.darkened(0.5)], 0.28, 0.0, 0.55)

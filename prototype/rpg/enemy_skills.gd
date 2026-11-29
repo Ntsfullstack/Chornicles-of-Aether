@@ -26,11 +26,9 @@ static func for_enemy(rank: String, phase: int, archetype: String = "") -> Array
     var ids: Array
     if rank == "boss":
         ids = _profiles.get("boss_%d" % clampi(phase, 1, 3), [])
-        if phase > 1:
-            ids = ids + _profiles.get("boss_1", [])
     else:
         var definition := EnemyDB.get_def(archetype)
-        if archetype.is_empty() or bool(definition.get("use_rank_skills", false)):
+        if archetype.is_empty():
             ids = _profiles.get(rank, _profiles.get("elite", []))
         else:
             ids = definition.get("skills", [])
@@ -53,3 +51,6 @@ static func element_for(rank: String, phase: int, archetype: String) -> String:
     if rank == "boss":
         return "dark" if phase >= 3 else "light"
     return EnemyDB.element_for(archetype)
+
+static func skill_element(skill: Dictionary, fallback: String) -> String:
+    return str(skill.get("element", fallback))

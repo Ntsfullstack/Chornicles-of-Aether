@@ -94,7 +94,10 @@ func _spawn_samples() -> void:
         offset += 1.0
     # Mọi hiệu ứng Binbun (hạt GPU + shader riêng của từng FX).
     for key: String in BinbunFX.FX.keys():
-        BinbunFX.spawn(_world, key, Vector3(0.0, 1.0, 0.0), [], 0.4)
+        if key != "beam":
+            BinbunFX.spawn(_world, key, Vector3(0.0, 1.0, 0.0), SkillVFX.enemy_palette("light"), 0.4)
+    BinbunFX.beam(_world, Vector3(-1.0, 1.0, 0.0), Vector3(1.0, 1.0, 0.0),
+        SkillVFX.enemy_palette("light"), 0.12, 0.55)
     KenneyFX.sparks(_world, Vector3(0.0, 1.0, 0.0), Color.WHITE)
     KenneyFX.puff(_world, Vector3(0.0, 0.5, 0.0), Color.WHITE)
 

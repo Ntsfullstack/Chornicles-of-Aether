@@ -56,6 +56,7 @@ var char_stats: CharacterStats
 var player_visual: KayKitCharacter
 var name_label: Label
 var exp_bar: ProgressBar
+var status_row: HBoxContainer
 var bag_badge: Control
 var character_menu: CharacterMenu
 var spawn_zones: Array[Dictionary] = []
@@ -378,6 +379,7 @@ func _build_player(saved: Dictionary) -> void:
     player.energy_changed.connect(_on_player_energy)
     player.action_fired.connect(_on_player_action)
     player.element_hit_number.connect(_on_damage_number.bind(false))
+    player.statuses_changed.connect(_on_player_statuses)
     player.dodge_success.connect(_on_dodge_success)
     player.element_strike.connect(_on_dungeon_strike)
     player.setup(_nearest_enemy, func(): return enemies)
@@ -728,6 +730,13 @@ func _build_ui() -> void:
     energy_bar.add_child(energy_value_label)
     exp_bar = _cozy_bar("yellow", Vector2(16.0, 114.0), Vector2(398.0, 14.0))
     inset.add_child(exp_bar)
+    status_row = HBoxContainer.new()
+    status_row.name = "PlayerStatusIcons"
+    status_row.position = Vector2(320.0, 8.0)
+    status_row.size = Vector2(240.0, 30.0)
+    status_row.add_theme_constant_override("separation", 6)
+    status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    inset.add_child(status_row)
 
     # ---------- Nhiệm vụ: tấm giấy da ----------
     quest_panel = PanelContainer.new()
@@ -1013,6 +1022,18 @@ func _on_player_energy(current: float, maximum: float) -> void:
         energy_bar.value = current
     if energy_value_label != null:
         energy_value_label.text = "%d / %d" % [int(current), int(maximum)]
+
+func _on_player_statuses(statuses: Array[String]) -> void:
+    if status_row == null:
+        return
+    for child: Node in status_row.get_children():
+        child.queue_free()
+    var icons: Dictionary = {"burn": "skill_attack", "slow": "ui_skills", "poison": "passive_shadow", "stun": "stat_armor"}
+    for status: String in statuses:
+        var icon := _hud_icon(str(icons.get(status, "ui_skills")), 24,
+            Elements.color({"burn": "fire", "slow": "water", "poison": "wood", "stun": "earth"}.get(status, "none")))
+        icon.custom_minimum_size = Vector2(24.0, 24.0)
+        status_row.add_child(icon)
 
 func _on_player_action(action_name: String) -> void:
     _play_action_sound(action_name)

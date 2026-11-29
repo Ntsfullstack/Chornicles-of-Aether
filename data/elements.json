@@ -84,6 +84,11 @@
       "heavy_hit": 70.0,
       "break_stun": 1.0
     },
+    "poison": {
+      "duration": 2.8,
+      "dot_damage": 2.0,
+      "tick_interval": 0.8
+    },
     "light": {
       "name": "Soi sáng",
       "duration": 6.0,

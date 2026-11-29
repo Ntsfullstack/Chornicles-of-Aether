@@ -4,6 +4,8 @@ extends RefCounted
 ## Mỗi lần sinh nhân bản material để đổi màu không lây sang hiệu ứng khác dùng chung scene.
 
 const DIR := "res://assets/BinbunVFX_Vol2/"
+const MUZZLE_DIR := "res://assets/BinbunVFX/muzzle_flash/effects/"
+const BEAM_SCENE := "res://assets/BinbunVFX/beam_vfx/effects/base/base_beam_vfx.tscn"
 const FX := {
     "hit": "StylizedHitFX/effects/hit/vfx_hit_01.tscn",
     "hit2": "StylizedHitFX/effects/hit/vfx_hit_02.tscn",
@@ -44,22 +46,91 @@ const FX := {
     "mproj_javelin_3": "res://assets/BinbunVFX/magic_projectiles/effects/mprojectile_javelin/mprojectile_javelin_vfx_03.tscn",
     "mproj_javelin_4": "res://assets/BinbunVFX/magic_projectiles/effects/mprojectile_javelin/mprojectile_javelin_vfx_04.tscn",
     "portal": "res://assets/BinbunVFX/portal_vfx/effects/simple/simple_portal_vfx.tscn",
+    "muzzle_flash_1": MUZZLE_DIR + "muzzle_flash/muzzle_flash_01.tscn",
+    "muzzle_flash_2": MUZZLE_DIR + "muzzle_flash/muzzle_flash_02.tscn",
+    "muzzle_flash_3": MUZZLE_DIR + "muzzle_flash/muzzle_flash_03.tscn",
+    "muzzle_flash_4": MUZZLE_DIR + "muzzle_flash/muzzle_flash_04.tscn",
+    "muzzle_flash_5": MUZZLE_DIR + "muzzle_flash/muzzle_flash_05.tscn",
+    "muzzle_flash_6": MUZZLE_DIR + "muzzle_flash/muzzle_flash_06.tscn",
+    "short_flash_1": MUZZLE_DIR + "short_flash/short_flash_01.tscn",
+    "short_flash_2": MUZZLE_DIR + "short_flash/short_flash_02.tscn",
+    "short_flash_3": MUZZLE_DIR + "short_flash/short_flash_03.tscn",
+    "short_flash_4": MUZZLE_DIR + "short_flash/short_flash_04.tscn",
+    "short_flash_5": MUZZLE_DIR + "short_flash/short_flash_05.tscn",
+    "short_flash_6": MUZZLE_DIR + "short_flash/short_flash_06.tscn",
+    "wide_flash_1": MUZZLE_DIR + "wide_flash/wide_flash_01.tscn",
+    "wide_flash_2": MUZZLE_DIR + "wide_flash/wide_flash_02.tscn",
+    "wide_flash_3": MUZZLE_DIR + "wide_flash/wide_flash_03.tscn",
+    "wide_flash_4": MUZZLE_DIR + "wide_flash/wide_flash_04.tscn",
+    "wide_flash_5": MUZZLE_DIR + "wide_flash/wide_flash_05.tscn",
+    "wide_flash_6": MUZZLE_DIR + "wide_flash/wide_flash_06.tscn",
+    "big_flash_1": MUZZLE_DIR + "big_flash/big_flash_01.tscn",
+    "big_flash_2": MUZZLE_DIR + "big_flash/big_flash_02.tscn",
+    "big_flash_3": MUZZLE_DIR + "big_flash/big_flash_03.tscn",
+    "big_flash_4": MUZZLE_DIR + "big_flash/big_flash_04.tscn",
+    "big_flash_5": MUZZLE_DIR + "big_flash/big_flash_05.tscn",
+    "big_flash_6": MUZZLE_DIR + "big_flash/big_flash_06.tscn",
+    "beam": BEAM_SCENE,
 }
-const MUZZLE_DIR := "res://assets/BinbunVFX/muzzle_flash/effects/"
-
 ## Hệ số giảm sáng cho OmniLight của hiệu ứng (vfx_light.gd có thể đặt lại energy khi play -> xem bên dưới).
 const LIGHT_SCALE := 0.3
 
-static var _cache := {}
+static var _cache: Dictionary = {}
+
+## A reusable beam wrapper. The endpoint is kept under the same owner so the
+## beam controller can follow it without capturing a soon-to-be-freed node.
+static func beam(parent: Node, from: Vector3, to: Vector3, colors: Array,
+        radius: float = 0.2, duration: float = 0.8) -> Node3D:
+    if parent == null or not parent.is_inside_tree() or from.distance_squared_to(to) < 0.0001:
+        return null
+    var packed: PackedScene = _scene("beam")
+    if packed == null:
+        return null
+    var owner := Node3D.new()
+    owner.name = "ElementBeam"
+    parent.add_child(owner)
+    owner.global_position = from
+    var end_point := Node3D.new()
+    end_point.name = "EndPoint"
+    owner.add_child(end_point)
+    end_point.global_position = to
+    var beam := packed.instantiate() as Node3D
+    for geometry: GeometryInstance3D in beam.find_children("*", "GeometryInstance3D", true, false):
+        if geometry.material_override != null:
+            geometry.material_override = geometry.material_override.duplicate()
+        geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        if geometry is MeshInstance3D:
+            geometry.mesh = geometry.mesh.duplicate()
+        elif geometry is GPUParticles3D:
+            geometry.process_material = geometry.process_material.duplicate()
+    owner.add_child(beam)
+    beam.global_position = from
+    beam.set("end_point", end_point)
+    beam.set("beam_length", from.distance_to(to))
+    beam.set("start_amount", 14)
+    beam.set("end_amount", 12)
+    beam.call("follow_node")
+    beam.set("beam_radius", radius)
+    var primary: Color = colors[0] if not colors.is_empty() else Color.WHITE
+    var secondary: Color = colors[1] if colors.size() > 1 else primary.darkened(0.3)
+    var tertiary: Color = colors[2] if colors.size() > 2 else primary.darkened(0.7)
+    beam.set("primary_color", primary)
+    beam.set("secondary_color", secondary)
+    beam.set("tertiary_color", tertiary)
+    beam.set("open_amount", 0.0)
+    var open_time := minf(0.16, duration * 0.2)
+    var close_time := minf(0.18, duration * 0.22)
+    var hold_time := maxf(0.0, duration - open_time - close_time)
+    var tween := beam.create_tween()
+    tween.tween_property(beam, "open_amount", 1.0, open_time)
+    tween.tween_interval(hold_time)
+    tween.tween_property(beam, "open_amount", 0.0, close_time)
+    owner.get_tree().create_timer(duration + 0.35).timeout.connect(owner.queue_free)
+    return owner
 
 static func _scene(key: String) -> PackedScene:
     if not _cache.has(key):
         var v := str(FX.get(key, ""))
-        # Chớp sáng Vol1: "muzzle_flash_1..6", "short_flash_1..6", "wide_flash_1..6", "big_flash_1..6"
-        if v == "" and key.contains("_flash_"):
-            var kind := key.get_slice("_flash_", 0) + "_flash"
-            var n := int(key.get_slice("_flash_", 1))
-            v = MUZZLE_DIR + "%s/%s_%02d.tscn" % [kind, kind, n]
         var path: String = v if v.begins_with("res://") else DIR + v
         _cache[key] = load(path) if ResourceLoader.exists(path) else null
     return _cache[key]
@@ -67,6 +138,8 @@ static func _scene(key: String) -> PackedScene:
 ## colors: [chính, phụ, tối]. Màu phụ/tối tự suy ra nếu thiếu.
 ## lifetime <= 0 -> dùng độ dài animation "main" của hiệu ứng.
 static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], scale := 1.0, yaw := 0.0, lifetime := 0.0, speed := 1.0) -> Node3D:
+    if key == "beam":
+        return null
     var packed := _scene(key)
     if packed == null or parent == null or not parent.is_inside_tree():
         return null

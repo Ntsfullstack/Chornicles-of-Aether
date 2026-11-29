@@ -253,3 +253,11 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - Biển R2 dùng các dải plane phủ kín vùng ngoài bờ tới xa, giữ `WATER_Y`, không phủ lên R0/R1/R2 đất liền. Mỏm đá Hải Đăng dùng cụm asset mountain/hill/rock và Quaternius rock/grass, gộp thành 6 batch với 23 mảnh trong kiểm tra hình học.
 - `coast_stream_test` kiểm tra dải biển, batch mỏm đá, bờ chặn, tuyến đi Hải Đăng và save/load. Góc review thêm `07_hai_dang_tay_bac` để kiểm tra hướng tây-bắc.
 - Cả 9 kiểm tra headless đợt 10 đều exit 0. Log có cảnh báo chứng chỉ macOS và renderer dummy. Ảnh và draw call thực tế còn chờ Claude chạy `_review_weapons.gd` và `_review_coast.gd` bằng Godot có cửa sổ. Script biển kiểm ngưỡng 150 draw call cho từng góc.
+
+## Codex đợt 11 — kỹ năng quái riêng theo archetype
+
+- 34 archetype dùng 41 kỹ năng đặc trưng, không còn archetype nào chỉ dùng skill chung. Quái thường giữ tối đa 2 skill, elite/boss tối đa 3 skill theo phase.
+- `SkillVFX` dùng bảng recipe riêng cho cast, projectile, impact, telegraph, beam và màu từ `Elements.color`. Telegraph có quạt, vòng nhiều nhịp, nứt đất, tia quạt và vòng xoáy. Đạn cung, nỏ, cầu phép, dao và neo bay theo quỹ đạo.
+- Thêm trạng thái gameplay cháy theo tick, chậm, độc theo tick, choáng, kéo/đẩy và buff bầy sói. HUD có icon trạng thái nhỏ, nhân vật có FX trạng thái ngắn.
+- Thêm `BinbunFX.beam` với màu/material cache và tự giải phóng. Toàn bộ 62 key `BinbunFX.FX` cùng beam đã được dùng trong `prototype/` và đưa vào warmup.
+- Kiểm tra headless đợt 11 đạt exit 0: `prototype_smoke`, `enemy_skill_variety_test`, `enemy_skill_test`, `enemy_archetype_test`, `combat_balance_test`, `skill_vfx_test`, `element_test`, `boss_phase_test`, `dungeon_flow_test`, `monster_asset_test`. Ảnh review cần chạy bằng cửa sổ với `tools/_review_enemy_skills.gd`.

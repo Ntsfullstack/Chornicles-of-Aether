@@ -9,6 +9,7 @@ signal action_fired(action_name: String)
 signal element_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String)
 signal dodge_success
 signal skill_failed(reason: String)
+signal statuses_changed(statuses: Array[String])
 signal element_hit_number(amount: int, at: Vector3, crit: bool, hit: Dictionary)
 
 const COMBO_MULT: Array[float] = [1.0, 1.1, 1.4, 1.55, 1.7]
@@ -19,6 +20,9 @@ const VFX: GDScript = preload("res://prototype/vfx.gd")
 
 
 var element_state: Dictionary = {}
+var active_statuses: Array[String] = []
+var _skill_impulse: Vector3 = Vector3.ZERO
+var _status_fx_cd: float = 0.0
 var stats: CharacterStats
 var move_input: Vector2 = Vector2.ZERO
 var health: float = 100.0
@@ -114,6 +118,7 @@ func combat_element() -> String:
 
 func _physics_process(delta: float) -> void:
     Elements.tick(self, delta)
+    _update_statuses(delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
     dash_windup = maxf(0.0, dash_windup - delta)
@@ -165,7 +170,11 @@ func _physics_process(delta: float) -> void:
             visual.play("Idle_A")
     if not is_on_floor():
         velocity.y -= 20.0 * delta
+    var impulse: Vector3 = _skill_impulse
+    velocity += impulse
     move_and_slide()
+    velocity -= impulse
+    _skill_impulse = _skill_impulse.move_toward(Vector3.ZERO, delta * 24.0)
     _update_position_recovery(delta, input_dir)
     if not open_world:
         global_position.x = clampf(global_position.x, move_bounds.position.x, move_bounds.end.x)
@@ -553,6 +562,8 @@ func receive_element_damage(amount: float) -> bool:
     if health > 0.0:
         return false
     element_state.clear()
+    _skill_impulse = Vector3.ZERO
+    _update_statuses(0.0)
     attack_serial += 1
     health = max_health
     energy = max_energy
@@ -560,3 +571,19 @@ func receive_element_damage(amount: float) -> bool:
     health_changed.emit(health, max_health)
     energy_changed.emit(energy, max_energy)
     return true
+
+func apply_skill_impulse(impulse: Vector3) -> void:
+    _skill_impulse = (_skill_impulse + impulse).limit_length(12.0)
+
+
+func _update_statuses(delta: float) -> void:
+    var current: Array[String] = Elements.active_skill_statuses(element_state)
+    if active_statuses != current:
+        active_statuses = current
+        statuses_changed.emit(active_statuses)
+        _status_fx_cd = 0.0
+    _status_fx_cd -= delta
+    if not current.is_empty() and _status_fx_cd <= 0.0 and DisplayServer.get_name() != "headless":
+        _status_fx_cd = 0.8
+        for status: String in current:
+            SkillVFX.player_status(self, status)

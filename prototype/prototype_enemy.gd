@@ -42,6 +42,8 @@ var move_speed: float = 2.0
 var summoned_minions: Array[PrototypeEnemy] = []
 var support_buff_time: float = 0.0
 var support_buff_scale: float = 1.0
+var _skill_guard_time: float = 0.0
+var _pack_haste_time: float = 0.0
 var _strikes_left: int = 0
 var _next_strike: float = 0.0
 var _retreating: bool = false
@@ -205,6 +207,8 @@ func _physics_process(delta: float) -> void:
     attack_timer -= delta
     _skirmish_retreat = maxf(0.0, _skirmish_retreat - delta)
     support_buff_time = maxf(support_buff_time - delta, 0.0)
+    _skill_guard_time = maxf(_skill_guard_time - delta, 0.0)
+    _pack_haste_time = maxf(_pack_haste_time - delta, 0.0)
     for key in skill_cooldowns:
         skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
     if Elements.is_stunned(element_state):
@@ -252,7 +256,7 @@ func _physics_process(delta: float) -> void:
         velocity.y -= 20.0 * delta
     else:
         velocity.y = 0.0
-    var movement := Elements.movement_scale(self)
+    var movement := Elements.movement_scale(self) * (1.25 if _pack_haste_time > 0.0 else 1.0)
     velocity.x *= movement
     velocity.z *= movement
     move_and_slide()
@@ -367,14 +371,14 @@ func _can_start(skill: Dictionary, distance: float) -> bool:
     var id := str(skill["id"])
     if _skirmish_retreat > 0.0 or distance > float(skill["range"]) * body_scale or float(skill_cooldowns.get(id, 0.0)) > 0.0:
         return false
-    if bool(ai.get("flank", false)):
+    if bool(skill.get("flank_only", false)):
         var toward_enemy := target.global_position.direction_to(global_position)
         if target.global_transform.basis.z.dot(toward_enemy) <= 0.65:
             return false
-    match id:
-        "support_pulse":
+    match str(skill.get("behavior", "")):
+        "heal":
             return not _heal_targets(float(skill["radius"]) * body_scale).is_empty()
-        "summon_minions":
+        "summon":
             return _live_minion_count() < int(ai.get("summon_limit", 0))
     return distance >= _distances().y
 
@@ -390,17 +394,15 @@ func _begin_skill(skill: Dictionary) -> bool:
         return false
     active_skill = skill
     var origin := global_position
-    origin.y = 0.0
     var destination := target.global_position
-    destination.y = 0.0
-    skill_direction = origin.direction_to(destination)
+    skill_direction = _flat(origin).direction_to(_flat(destination))
     if skill_direction.is_zero_approx():
         skill_direction = -global_transform.basis.z
     look_at(global_position + skill_direction, Vector3.UP)
     skill_origin = origin
     skill_target_position = destination
     var shape := str(skill.get("telegraph", "target"))
-    if shape in ["circle", "fan"]:
+    if shape in ["circle", "fan", "rings", "vortex"]:
         skill_target_position = origin
     skill_duration = float(skill["windup"])
     skill_windup = skill_duration
@@ -409,26 +411,28 @@ func _begin_skill(skill: Dictionary) -> bool:
     var radius := float(skill["radius"]) * body_scale
     var at := skill_target_position
     var dimensions := Vector2.ONE * (radius * 2.0)
-    if shape == "line":
-        var length := origin.distance_to(destination)
+    if shape in ["line", "crack", "rays"]:
+        var length := _flat(origin).distance_to(_flat(destination))
+        if shape == "rays":
+            length = maxf(0.5, length)
+            destination = origin + skill_direction * length
+            skill_target_position = destination
         at = origin.lerp(destination, 0.5)
         dimensions = Vector2(radius * 2.0, maxf(length, 0.2) + radius * 2.0)
+        if shape == "rays":
+            dimensions.x += length * sin(0.30) * 2.0
     var yaw := atan2(-skill_direction.x, -skill_direction.z)
-    skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw)
+    var element := EnemySkills.skill_element(skill, combat_element())
+    skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw, element, radius)
     if visual != null:
-        var windup_animation := "Wolf_Howl" if skill["id"] == "wolf_howl" else "Skeletons_Taunt"
-        visual.play_once(windup_animation if _is_bone() or family in ["beast", "bestiary", "orc", "slime"] else "Idle_A")
-    match str(skill.get("vfx", skill["id"])):
-        "dark_rain":
-            SkillVFX.dark_rain(skill_telegraph, skill_target_position, radius, skill_duration)
-        "imp_fireball":
-            SkillVFX.imp_fireball(skill_telegraph, skill_origin, skill_target_position, skill_duration)
-        "bone_throw":
-            SkillVFX.bone_throw(skill_telegraph, skill_origin, skill_target_position, skill_duration, str(skill.get("projectile", "")))
-        "summon_guards":
-            if skill["id"] == "summon_guards":
-                for i in 2:
-                    SkillVFX.portal(skill_telegraph, SkillVFX._ground_at(summon_portal_position(i)), SkillVFX.RAIN_COLORS, 0.95, skill_duration + 0.5)
+        visual.play_once(str(skill["windup_animation"]))
+        if skill.get("motion") == "blink":
+            visual.hide()
+    SkillVFX.enemy_windup(skill_telegraph, skill, element, skill_origin, skill_target_position, radius, yaw, visual_height * 0.58)
+    if skill.get("behavior") in ["guards", "summon"]:
+        for i in 2:
+            SkillVFX.portal(skill_telegraph, SkillVFX._ground_at(summon_portal_position(i)),
+                SkillVFX.enemy_palette(element), 0.95, skill_duration + 0.5)
     skill_telegraph_started.emit(skill["id"], skill_duration, radius)
     return true
 
@@ -439,6 +443,8 @@ func _cancel_skill() -> void:
     if is_instance_valid(skill_telegraph):
         skill_telegraph.queue_free()
     skill_telegraph = null
+    if visual != null and active_skill.get("motion") == "blink":
+        visual.show()
     active_skill = {}
     _strikes_left = 0
     combat_state = "idle"
@@ -473,7 +479,7 @@ func _process_skill(delta: float) -> bool:
             if _next_strike > 0.0:
                 return true
             if is_instance_valid(skill_telegraph):
-                if active_skill["id"] == "summon_guards":
+                if active_skill.get("behavior") in ["guards", "summon"]:
                     for portal_fx: Node in skill_telegraph.get_children():
                         portal_fx.reparent(get_parent())
                 skill_telegraph.queue_free()
@@ -497,59 +503,120 @@ func _process_skill(delta: float) -> bool:
     return false
 
 func _resolve_skill() -> void:
-    var id := str(active_skill["id"])
-    var radius := float(active_skill["radius"]) * body_scale
-    var shape := str(active_skill.get("telegraph", "target"))
-    var destination := target.global_position
-    destination.y = 0.0
-    var offset := destination - skill_target_position
-    var hits := offset.length() <= radius
-    if shape == "fan":
-        hits = hits and (offset.is_zero_approx() or skill_direction.dot(offset.normalized()) >= 0.5)
-    elif shape == "line":
-        var closest := Geometry3D.get_closest_point_to_segment(destination, skill_origin, skill_target_position)
-        hits = closest.distance_to(destination) <= radius
-        var motion := skill_target_position - global_position
-        motion.y = 0.0
-        move_and_collide(motion * Elements.movement_scale(self))
-    var effect := str(active_skill.get("vfx", id))
-    if id == "wolf_howl":
-        _alert_wolf_pack()
-        return
+    var id: String = str(active_skill["id"])
+    var radius: float = float(active_skill["radius"]) * body_scale
+    var shape: String = str(active_skill["telegraph"])
+    var strike: int = int(active_skill.get("strikes", 1)) - _strikes_left - 1
+    var destination: Vector3 = _flat(target.global_position)
+    var origin: Vector3 = _flat(skill_origin)
+    var aim: Vector3 = _flat(skill_target_position)
+    var offset: Vector3 = destination - aim
+    var hits: bool = offset.length() <= radius
+    match shape:
+        "fan":
+            hits = hits and (offset.is_zero_approx() or skill_direction.dot(offset.normalized()) >= 0.5)
+        "line", "crack", "rays":
+            hits = false
+            var angles: Array[float] = []
+            if shape == "rays":
+                angles.assign(SkillVFX.RAY_ANGLES)
+            else:
+                angles.append(0.0)
+            for angle: float in angles:
+                var end: Vector3 = origin + (aim - origin).rotated(Vector3.UP, angle)
+                var closest: Vector3 = Geometry3D.get_closest_point_to_segment(destination, origin, end)
+                hits = hits or closest.distance_to(destination) <= radius
+    hits = hits and absf(target.global_position.y - skill_target_position.y) <= 2.25
+    if strike == 0:
+        _skill_motion()
     if visual != null:
-        var animation := "Melee_1H_Attack_Chop"
-        if effect in ["bone_throw", "imp_fireball"]:
-            animation = "Ranged_Bow_Release"
-        elif id == "combo_slash":
-            animation = ["Melee_1H_Attack_Stab", "Melee_1H_Attack_Slice_Horizontal", "Melee_1H_Attack_Slice_Diagonal"][2 - _strikes_left]
-        visual.play_once(animation)
-    SkillVFX.enemy_skill(get_parent(), effect, skill_target_position, radius, global_rotation.y, skill_origin)
-    match id:
-        "summon_guards":
+        visual.play_once(str(active_skill["animation"]))
+    var element: String = EnemySkills.skill_element(active_skill, combat_element())
+    var behavior: String = str(active_skill.get("behavior", ""))
+    var zone_duration: float = float(active_skill.get("zone_duration", 0.0))
+    var zone_at: Vector3 = skill_target_position
+    if id == "ember_cleave":
+        zone_at += skill_direction * radius * 0.46
+    var beam_end := Vector3.INF
+    if hits and id in ["necromancer_drain", "wraith_drain", "mote_light_ray", "boss_aether_ray"]:
+        beam_end = target.global_position + Vector3.UP * 0.9
+    var allies: Array[PrototypeEnemy] = []
+    if behavior == "heal":
+        allies = _heal_targets(radius)
+        if id == "mote_healing_ray":
+            beam_end = (allies[0].global_position + Vector3.UP if not allies.is_empty()
+                else skill_origin + skill_direction * radius + Vector3.UP * 0.8)
+    SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y, skill_origin, element,
+        visual_height * 0.58, strike, zone_duration, beam_end)
+    match behavior:
+        "howl":
+            _alert_wolf_pack()
+            return
+        "rally":
+            for ally: PrototypeEnemy in get_tree().get_nodes_in_group("prototype_enemies"):
+                if not ally.dead and ally.family == family and ally.global_position.distance_to(global_position) <= radius:
+                    ally.support_buff_scale = 1.18
+                    ally.support_buff_time = 4.0
+            return
+        "guards":
             guards_requested.emit(self)
             return
-        "summon_minions":
-            var count := int(ai.get("summon_limit", 0)) - _live_minion_count()
+        "summon":
+            var count: int = int(ai.get("summon_limit", 0)) - _live_minion_count()
             if count > 0:
                 minions_requested.emit(self, str(ai["summon_archetype"]), count)
             return
-        "support_pulse":
-            for ally in _heal_targets(radius):
+        "heal":
+            for ally: PrototypeEnemy in allies:
                 ally.heal(ally.maximum_health * float(ai.get("heal_ratio", 0.22)))
                 ally.support_buff_scale = float(ai.get("buff_scale", 1.0))
                 ally.support_buff_time = float(ai.get("buff_duration", 0.0))
-                KenneyFX.sparks(get_parent(), ally.global_position + Vector3.UP * ally.body_scale,
-                    Elements.color(combat_element()), "magic_01", 4, 0.45, 1.2, 0.22)
+                if active_skill.get("guard_allies", false):
+                    ally._skill_guard_time = 2.0
             return
+    if zone_duration > 0.0:
+        Elements.skill_zone(get_parent(), zone_at, radius * (0.62 if id == "ember_cleave" else 1.0),
+            str(active_skill["zone"]), zone_duration)
     if hits and not Elements.attack_misses(element_state):
-        var buff := support_buff_scale if support_buff_time > 0.0 else 1.0
-        var amount := attack_damage * float(active_skill["damage_mult"]) * buff
-        var taken := target.take_damage(amount, global_position, combat_element(), self)
-        _skirmish_retreat = float(ai.get("skirmish_retreat", 0.0)) + skill_recovery + 0.55 if ai.has("skirmish_retreat") else 0.0
+        var buff: float = support_buff_scale if support_buff_time > 0.0 else 1.0
+        var amount: float = attack_damage * float(active_skill["damage_mult"]) * buff
+        var previous_health: float = target.health
+        var taken: float = target.take_damage(amount, global_position, element, self)
+        _skirmish_retreat = float(ai.get("skirmish_retreat", 0.0)) + 0.55 if ai.has("skirmish_retreat") else 0.0
         if taken > 0.0:
             skill_damage_applied.emit(id, taken)
-    if id == "exploder_blast":
+            if active_skill.has("drain"):
+                heal(taken * float(active_skill["drain"]))
+            if taken < previous_health:
+                Elements.apply_skill_status(target, str(active_skill.get("status", "")),
+                    float(active_skill.get("status_duration", 0.5)))
+                var impulse: float = float(active_skill.get("impulse", 0.0))
+                if not is_zero_approx(impulse):
+                    var direction: Vector3 = aim.direction_to(destination) if shape == "vortex" else skill_direction
+                    if direction.is_zero_approx():
+                        direction = skill_direction
+                    target.apply_skill_impulse(direction * impulse)
+    if behavior == "explode":
         _apply_damage(health, false)
+
+func _skill_motion() -> void:
+    var motion: String = str(active_skill.get("motion", ""))
+    if motion.is_empty():
+        return
+    var destination: Vector3 = skill_target_position
+    if motion == "blink":
+        destination += _flat(target.global_basis.z) * 1.1
+    var offset: Vector3 = _flat(destination - global_position)
+    # Keep the dash on the walkable side of walls and other bodies.
+    if not offset.is_zero_approx():
+        if archetype_id == "mist_fox" and is_instance_valid(visual) and DisplayServer.get_name() != "headless":
+            SkillVFX.foxfire_echo(get_parent(), visual, Elements.color(combat_element()))
+        move_and_collide(offset * Elements.movement_scale(self))
+    if motion == "blink" and visual != null:
+        visual.show()
+
+static func _flat(at: Vector3) -> Vector3:
+    return Vector3(at.x, 0.0, at.z)
 
 func _alert_wolf_pack() -> void:
     var pack: String = get_meta("pack", "") if has_meta("pack") else ""
@@ -560,8 +627,8 @@ func _alert_wolf_pack() -> void:
             ally.awakened = true
             ally.attack_timer = minf(ally.attack_timer, 0.45)
             ally.skill_cooldowns["wolf_howl"] = 24.0
-    var at := SkillVFX._ground_at(global_position)
-    KenneyFX.sigil(get_parent(), at, Elements.color(combat_element()), 2.0, 0.55, "circle_05")
+            ally._pack_haste_time = 4.0
+    _pack_haste_time = 4.0
 
 
 func take_damage(amount: float, source: Vector3, crit: bool = false, element: String = "", attacker: Node3D = null) -> void:
@@ -572,6 +639,8 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
         from_enemy.y = 0.0
         if -global_transform.basis.z.dot(from_enemy.normalized()) >= 0.5:
             amount *= float(ai.get("front_damage_scale", 0.4))
+    if _skill_guard_time > 0.0 or (combat_state == "windup" and active_skill.get("guard", false)):
+        amount *= 0.65
     var hit := {}
     if element != "":
         hit = Elements.apply_hit(self, element, amount, attacker)

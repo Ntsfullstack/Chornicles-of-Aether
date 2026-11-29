@@ -14,6 +14,9 @@ const CLIPS := {
     "Death_A": ["general", "Death_A"], "Skeletons_Taunt": ["special", "Skeletons_Taunt"],
     "Melee_1H_Attack_Chop": ["melee", "Melee_1H_Attack_Chop"],
     "Ranged_Bow_Release": ["general", "Throw"],
+    "Ranged_Magic_Raise": ["ranged", "Ranged_Magic_Raise"],
+    "Ranged_Magic_Shoot": ["ranged", "Ranged_Magic_Shoot"],
+    "Orc_Slam": ["melee", "Melee_2H_Attack_Chop"],
 }
 static var _libraries: Dictionary = {}
 
@@ -34,7 +37,7 @@ static func library_for(rig: String, target: Skeleton3D, key: String) -> Animati
 
 static func _retarget(library: AnimationLibrary, target: Skeleton3D) -> void:
     var sources: Dictionary = {}
-    for key: String in ["general", "move", "melee", "special"]:
+    for key: String in ["general", "move", "melee", "special", "ranged"]:
         var packed := load(KayKitCharacter.ANIMATION_SOURCES[key]) as PackedScene
         sources[key] = packed.instantiate()
     for clip_name: String in CLIPS:
@@ -150,6 +153,11 @@ static func _gel(library: AnimationLibrary, skeleton: Skeleton3D) -> void:
         "Walking_A": [0.70, true, [0.0, 0.11, 0.23, 0.11, 0.0]],
         "Running_A": [0.45, true, [0.0, 0.16, 0.28, 0.08, 0.0]],
         "Skeletons_Taunt": [0.55, false, [0.0, -0.10, -0.17, -0.20, -0.23]],
+        "Jump_Start": [0.85, false, [0.0, -0.12, -0.15, 0.55, 0.37]],
+        "Jump_Land": [0.45, false, [0.37, -0.24, -0.10, 0.1, 0.0]],
+        "Mote_Gather": [0.8, false, [0.0, -0.11, 0.08, 0.25, 0.36]],
+        "Mote_Heal": [0.55, false, [0.36, 0.52, 0.3, 0.2, 0.0]],
+        "Mote_Fire": [0.48, false, [0.36, 0.15, 0.06, -0.09, 0.0]],
         "Melee_1H_Attack_Chop": [0.48, false, [-0.23, 0.1, 0.29, 0.06, 0.0]],
         "Ranged_Bow_Release": [0.55, false, [-0.08, 0.1, 0.21, 0.05, 0.0]],
         "Hit_B": [0.32, false, [0.0, -0.18, -0.08, 0.02, 0.0]],
