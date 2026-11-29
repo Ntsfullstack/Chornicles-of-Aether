@@ -18,6 +18,8 @@ static func enter_large_room(game: Node) -> void:
 
 static func enter_boss_room(game: Node) -> void:
     var player: PrototypePlayer = game.player
+    player.global_position = game.dungeon_root.boss_gate_position() + Vector3(0, 1, 0.8)
+    game._update_dungeon_room()
     player.global_position = game.dungeon_root.rooms["boss"].global_position + Vector3(0, 1, 7.0)
     player.velocity = Vector3.ZERO
     game._update_dungeon_room()

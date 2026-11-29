@@ -71,6 +71,11 @@ func _run() -> void:
     var gold: int = _game.char_stats.gold
     _game._claim_coast_poi(chest)
     _game._claim_coast_poi(chest)
+    var loot: Node3D = _game._treasure_nodes.get(chest + "_coins")
+    if loot != null:
+        _place(loot.global_position)
+        _game._update_loot_pickup()
+        _place(shore + Vector3.UP)
     if _game.char_stats.gold != gold + int(world.poi(chest).gold):
         _finish("Rương cần trả thưởng đúng một lần")
         return

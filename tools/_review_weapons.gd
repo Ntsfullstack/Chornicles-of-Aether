@@ -59,6 +59,7 @@ func _run() -> void:
     root.get_texture().get_image().save_png(out.path_join("weapons.png"))
     world.free()
     await _review_forge(out)
+    await _review_rpg_hands(out)
     quit()
 
 
@@ -83,7 +84,7 @@ func _review_forge(out: String) -> void:
     var grid: Node3D = Node3D.new()
     stage.add_child(grid)
     var samples: Dictionary = {}
-    var recipes: Array[Dictionary] = WeaponForge.recipes()
+    var recipes: Array[Dictionary] = WeaponForge.recipes().filter(func(entry: Dictionary) -> bool: return WeaponForge.tier_for_recipe(entry) == 0)
     for i in recipes.size():
         var data: Dictionary = recipes[i].duplicate()
         data["rarity"] = "SSR"
@@ -135,6 +136,56 @@ func _review_forge(out: String) -> void:
     await process_frame
     await RenderingServer.frame_post_draw
     root.get_texture().get_image().save_png(out.path_join("weapon_classes.png"))
+    stage.free()
+
+
+func _review_rpg_hands(out: String) -> void:
+    var stage: Node3D = Node3D.new()
+    root.add_child(stage)
+    var env: WorldEnvironment = WorldEnvironment.new()
+    env.environment = Environment.new()
+    env.environment.background_mode = Environment.BG_COLOR
+    env.environment.background_color = Color("#2B2A33")
+    env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.environment.ambient_light_color = Color("#F1E2DA")
+    env.environment.ambient_light_energy = 0.8
+    stage.add_child(env)
+    var light: DirectionalLight3D = DirectionalLight3D.new()
+    light.rotation_degrees = Vector3(-42, -30, 0)
+    stage.add_child(light)
+    var camera: Camera3D = Camera3D.new()
+    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    stage.add_child(camera)
+    camera.current = true
+    camera.size = maxf(8.5, 17.0 / (float(root.size.x) / root.size.y))
+    camera.position = Vector3(0, 3.4, 18)
+    var families: Array[String] = ["axe", "dagger", "hammer", "long_sword", "mace", "sabre", "short_sword", "spear", "pickaxe", "shovel"]
+    for tier: int in range(1, 8):
+        var models: Node3D = Node3D.new()
+        stage.add_child(models)
+        for i: int in families.size():
+            var item: ItemData = ItemDB.get_item("rpg_%s_%02d" % [families[i], tier])
+            var actor: KayKitCharacter = KayKitCharacter.new()
+            models.add_child(actor)
+            var character: String = str(WeaponTypes.profile(item.weapon_class)["classes"][0])
+            var profile: Dictionary = CharacterDB.get_def(character)
+            actor.configure(profile.model, profile.texture, "tools")
+            actor.position = Vector3((i % 5 - 2) * 3.05, 3.5 if i < 5 else 0.0, 0)
+            actor.rotation.y = -0.55
+            var clip: String = PrototypePlayer.attack_animation(item.weapon_class, 1)
+            if item.category == "tool":
+                ItemModels.hold(actor, item.id)
+                clip = "Digging" if families[i] == "shovel" else "Pickaxing"
+            else:
+                actor.equip_forged_weapon(WeaponForge.for_entry({"item": item}), item.hold_scale)
+            actor.play(clip, 0.0)
+            actor.animation_player.advance(0.32)
+            actor.animation_player.pause()
+            _add_label(models, item.item_name, actor.position + Vector3.DOWN * 0.3, 0.005)
+        await process_frame
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(out.path_join("rpg_hands_%02d.png" % tier))
+        models.free()
     stage.free()
 
 

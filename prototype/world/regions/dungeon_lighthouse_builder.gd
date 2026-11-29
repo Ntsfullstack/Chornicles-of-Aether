@@ -17,7 +17,7 @@ var puzzle_flames: Array[Sprite3D] = []
 var puzzle_order: Array[int] = []
 var puzzle_element := ""
 var puzzle_progress := 0
-var chest: Node3D
+var chest: TreasureChest
 var _chest_label: Label3D
 
 func build(host: Node3D, capture: bool = false) -> void:
@@ -39,7 +39,11 @@ func build(host: Node3D, capture: bool = false) -> void:
         if spec.has("puzzle"):
             _build_puzzle(room, spec["puzzle"])
         if spec.has("reward"):
-            chest = room.piece("chest_gold", as_position(spec["reward"]["at"]), 0.0, true)
+            chest = TreasureChest.new()
+            chest.position = as_position(spec["reward"]["at"])
+            room.add_child(chest)
+            chest.build(Color("#F7D59F"))
+            room.collision_box(chest.position + Vector3.UP * 0.32, Vector3(1.4, 0.64, 1.0))
             _chest_label = _label(room, "Rương Hải Đăng", chest.position + Vector3.UP * 1.5)
     _batch_static_geometry()
     for spec: Dictionary in room_specs:
@@ -257,12 +261,15 @@ func _set_torch(index: int, lit: bool, color: Color) -> void:
     puzzle_flames[index].visible = lit
     puzzle_labels[index].modulate = color.lightened(0.24) if lit else Color.WHITE
 
-func mark_chest(claimed: bool) -> void:
+func mark_chest(claimed: bool, animate: bool = false) -> void:
     _chest_label.text = "Rương đã mở" if claimed else "Rương Hải Đăng"
     _chest_label.modulate = Color("#B5ABA6") if claimed else OPEN_COLOR
-    var lid := chest.find_child("chest_gold_lid", true, false) as Node3D
-    if lid != null:
-        lid.rotation_degrees.x = -65.0 if claimed else 0.0
+    chest.set_open(claimed, animate)
+
+func boss_gate_position() -> Vector3:
+    var bars: Node3D = gates["reward"]["bars"]
+    return bars.global_position
+
 
 func _label(room: Node3D, title: String, at: Vector3) -> Label3D:
     var label := Label3D.new()

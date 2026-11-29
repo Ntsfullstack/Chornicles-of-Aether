@@ -27,7 +27,12 @@
       "elite_weights": {
         "R": 45,
         "SR": 55
-      }
+      },
+      "tiers": [
+        1,
+        2,
+        3
+      ]
     },
     "dungeon_lighthouse": {
       "rarities": [
@@ -57,7 +62,13 @@
       "elite_weights": {
         "SR": 30,
         "SSR": 70
-      }
+      },
+      "tiers": [
+        3,
+        4,
+        5,
+        6
+      ]
     },
     "r2_coast": {
       "rarities": [
@@ -87,10 +98,21 @@
       "elite_weights": {
         "SR": 35,
         "SSR": 65
-      }
+      },
+      "tiers": [
+        3,
+        4,
+        5,
+        6
+      ]
     }
   },
   "elite_bonus": 0.18,
   "player_class_bias": 0.7,
-  "boss_rarity": "SSR"
+  "boss_rarity": "SSR",
+  "boss_tiers": [
+    5,
+    6,
+    7
+  ]
 }

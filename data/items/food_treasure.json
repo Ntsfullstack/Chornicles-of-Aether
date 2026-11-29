@@ -1,0 +1,855 @@
+{
+  "items": {
+    "gem_wood": {
+      "name": "Ngọc Mộc",
+      "model": "res://assets/treasure/Gems/Emerald/Emerald_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": ""
+    },
+    "shard_wood": {
+      "name": "Mảnh ngọc Mộc",
+      "model": "res://assets/treasure/Gems/Emerald/Emerald_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "ring_wood": {
+      "name": "Nhẫn bạc hành Mộc",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_wood": 0.12,
+        "resist_wood": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": ""
+    },
+    "gem_earth": {
+      "name": "Ngọc Thổ",
+      "model": "res://assets/treasure/Gems/Topaz/Topaz_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#FFAD50"
+    },
+    "shard_earth": {
+      "name": "Mảnh ngọc Thổ",
+      "model": "res://assets/treasure/Gems/Topaz/Topaz_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#FFAD50"
+    },
+    "ring_earth": {
+      "name": "Nhẫn bạc hành Thổ",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_earth": 0.12,
+        "resist_earth": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#FFAD50"
+    },
+    "gem_fire": {
+      "name": "Ngọc Hỏa",
+      "model": "res://assets/treasure/Gems/Topaz/Topaz_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#FA4934"
+    },
+    "shard_fire": {
+      "name": "Mảnh ngọc Hỏa",
+      "model": "res://assets/treasure/Gems/Topaz/Topaz_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#FA4934"
+    },
+    "ring_fire": {
+      "name": "Nhẫn bạc hành Hỏa",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_fire": 0.12,
+        "resist_fire": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#FA4934"
+    },
+    "gem_water": {
+      "name": "Ngọc Thủy",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#479DFF"
+    },
+    "shard_water": {
+      "name": "Mảnh ngọc Thủy",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#479DFF"
+    },
+    "ring_water": {
+      "name": "Nhẫn bạc hành Thủy",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_water": 0.12,
+        "resist_water": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#479DFF"
+    },
+    "gem_light": {
+      "name": "Ngọc Quang",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": "#FFFAEC"
+    },
+    "shard_light": {
+      "name": "Mảnh ngọc Quang",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#FFFAEC"
+    },
+    "ring_light": {
+      "name": "Nhẫn bạc hành Quang",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_light": 0.12,
+        "resist_light": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#FFFAEC"
+    },
+    "gem_metal": {
+      "name": "Ngọc Kim",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#B9C6DA"
+    },
+    "shard_metal": {
+      "name": "Mảnh ngọc Kim",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#B9C6DA"
+    },
+    "ring_metal": {
+      "name": "Nhẫn bạc hành Kim",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_metal": 0.12,
+        "resist_metal": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#B9C6DA"
+    },
+    "gem_dark": {
+      "name": "Ngọc Ám",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
+      "description": "Khảm lên vũ khí tại lò rèn Hagan.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": "#A14DE9"
+    },
+    "shard_dark": {
+      "name": "Mảnh ngọc Ám",
+      "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
+      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#A14DE9"
+    },
+    "ring_dark": {
+      "name": "Nhẫn bạc hành Ám",
+      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "damage_dark": 0.12,
+        "resist_dark": 0.18,
+        "mana": 8
+      },
+      "rarity": "SSR",
+      "slot": "ring",
+      "tint": "#A14DE9"
+    },
+    "ring_silver": {
+      "name": "Nhẫn bạc chạm khắc",
+      "model": "res://assets/treasure/Jewelry/Silver_Ring/Silver_Ring_02.glb",
+      "description": "Tăng 20 HP, 3 Giáp và 2% Chí mạng.",
+      "category": "equipment",
+      "effect": {},
+      "stats": {
+        "hp": 20,
+        "armor": 3,
+        "crit": 2
+      },
+      "rarity": "SR",
+      "slot": "ring",
+      "tint": ""
+    },
+    "key_basic": {
+      "name": "Chìa đồng",
+      "model": "res://assets/treasure/Keys/Basic_Key/Basic_Key_01.glb",
+      "description": "Mở rương khóa trong rừng và ven biển.",
+      "category": "key",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "key_gold": {
+      "name": "Chìa vàng",
+      "model": "res://assets/treasure/Keys/Gold_Key/Gold_Key_01.glb",
+      "description": "Mở rương khóa trong Hầm Hải Đăng.",
+      "category": "key",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "key_skeleton": {
+      "name": "Chìa xương",
+      "model": "res://assets/treasure/Keys/Skeleton_Key/Skeleton_Key_01.glb",
+      "description": "Mở cửa vào phòng Vệ Binh Aether.",
+      "category": "key",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "scroll_note": {
+      "name": "Thư người gác đèn",
+      "model": "res://assets/treasure/Scroll/Basic_Scroll/Basic_Scroll_02.glb",
+      "description": "Ghi chú về những đốm sáng dưới bờ đê. Đọc để lưu vào nhật ký.",
+      "category": "consumable",
+      "effect": {
+        "journal": "Khi đèn tắt, thợ mỏ giấu ngọc dưới đất mềm quanh hầm. Ngoài bờ biển, hãy tìm dấu xẻng cũ gần trang trại."
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "scroll_skill": {
+      "name": "Cuộn kỹ nghệ niêm phong",
+      "model": "res://assets/treasure/Scroll/Sealed_Scroll/Sealed_Scroll_01.glb",
+      "description": "Đọc để học thêm 1 điểm kỹ năng.",
+      "category": "consumable",
+      "effect": {
+        "skill_points": 1
+      },
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": ""
+    },
+    "scroll_map": {
+      "name": "Bản đồ kho báu",
+      "model": "res://assets/treasure/Scroll/Metal_Scroll/Metal_Scroll_02.glb",
+      "description": "Mở để đánh dấu chỗ đào kho báu tại Rừng Lam Vụ và Bờ Biển Hải Đăng.",
+      "category": "consumable",
+      "effect": {
+        "map": true
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": ""
+    },
+    "food_apple": {
+      "name": "Táo",
+      "model": "res://assets/food/Fruits/Apple/Apple_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 16
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_apple_slice": {
+      "name": "Lát táo",
+      "model": "res://assets/food/Fruits/Apple/Apple_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 7
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_pear": {
+      "name": "Lê",
+      "model": "res://assets/food/Fruits/Pear/Pear_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 16
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_pear_slice": {
+      "name": "Lát lê",
+      "model": "res://assets/food/Fruits/Pear/Pear_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 7
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_orange": {
+      "name": "Cam",
+      "model": "res://assets/food/Fruits/Orange/Orange_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 16
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_orange_slice": {
+      "name": "Lát cam",
+      "model": "res://assets/food/Fruits/Orange/Orange_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 7
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_lemon": {
+      "name": "Chanh",
+      "model": "res://assets/food/Fruits/Lemon/Lemon_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 16
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_lemon_slice": {
+      "name": "Lát chanh",
+      "model": "res://assets/food/Fruits/Lemon/Lemon_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 7
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_bread": {
+      "name": "Bánh mì",
+      "model": "res://assets/food/Bread/Loaf/Loaf_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 35
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_cheese": {
+      "name": "Pho mát",
+      "model": "res://assets/food/Cheese/Hole_Cheese/Hole_Cheese_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 38
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_ham": {
+      "name": "Thịt nguội",
+      "model": "res://assets/food/Meat/Ham/Ham_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 64
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_sausage": {
+      "name": "Xúc xích",
+      "model": "res://assets/food/Meat/Sausage/Sausage_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 58
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_salmon": {
+      "name": "Cá hồi",
+      "model": "res://assets/food/Fish/Salmon/Salmon_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 62
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_halibut": {
+      "name": "Cá bơn",
+      "model": "res://assets/food/Fish/Halibut/Halibut_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 55
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_cake": {
+      "name": "Bánh kem",
+      "model": "res://assets/food/Dessert/Cake/Cake_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 25,
+        "attack": 0.12,
+        "heal": 35
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_jelly": {
+      "name": "Thạch quả",
+      "model": "res://assets/food/Dessert/Jelly/Jelly_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 25,
+        "resist": {
+          "dark": 0.2
+        },
+        "heal": 30
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_honey": {
+      "name": "Mật ong",
+      "model": "res://assets/food/Jars/Honey/Honey_02.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "mana": 38
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_jam": {
+      "name": "Mứt quả",
+      "model": "res://assets/food/Jars/Jam_Round/Jam_Round_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "mana": 26
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_chili_wine": {
+      "name": "Rượu ớt",
+      "model": "res://assets/food/Drinks/Bottle/Bottle_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 40,
+        "resist": {
+          "water": 0.3
+        }
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_lemonade": {
+      "name": "Nước chanh",
+      "model": "res://assets/food/Drinks/Bottle/Bottle_02.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 40,
+        "resist": {
+          "fire": 0.3
+        }
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_mushroom": {
+      "name": "Nấm chuông",
+      "model": "res://assets/food/Mushrooms/Bell_Mushroom/Bell_Mushroom_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 10
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_carrot": {
+      "name": "Cà rốt",
+      "model": "res://assets/food/Vegetables/Carrot/Carrot_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 12
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_cabbage": {
+      "name": "Bắp cải",
+      "model": "res://assets/food/Vegetables/Cabbage/Cabbage_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 12
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_onion": {
+      "name": "Hành tây",
+      "model": "res://assets/food/Vegetables/Onion/Onion_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 12
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_pumpkin": {
+      "name": "Bí ngô",
+      "model": "res://assets/food/Vegetables/Pumpkin/Pumpkin.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 12
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_sandwich": {
+      "name": "Bánh kẹp hiệp sĩ",
+      "model": "res://assets/food/Bread/Loaf/Loaf_Half_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 125
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_grilled_fish": {
+      "name": "Cá nướng bờ biển",
+      "model": "res://assets/food/Fish/Salmon/Salmon_Meat_03.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 45,
+        "resist": {
+          "water": 0.28
+        },
+        "heal": 90
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_pumpkin_soup": {
+      "name": "Súp bí ngô",
+      "model": "res://assets/food/Vegetables/Pumpkin/Pumpkin_Slice.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 12,
+        "heal_per_second": 7,
+        "heal": 15
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_mushroom_toast": {
+      "name": "Bánh nướng nấm chuông",
+      "model": "res://assets/food/Bread/Loaf/Loaf_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 35,
+        "resist": {
+          "earth": 0.25
+        },
+        "heal": 53
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_fruit_glaze": {
+      "name": "Trái cây áo mật",
+      "model": "res://assets/food/Dessert/Jelly/Jelly_Half_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "mana": 40,
+        "heal": 48
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_sailor_plate": {
+      "name": "Đĩa ăn thủy thủ",
+      "model": "res://assets/food/Fish/Halibut/Halibut_Meat_03.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 35,
+        "resist": {
+          "metal": 0.24
+        },
+        "heal": 98
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "food_farm_stew": {
+      "name": "Rau hầm trang trại",
+      "model": "res://assets/food/Vegetables/Cabbage/Cabbage_Slice_01.glb",
+      "description": "Đồ ăn có thể dùng trong túi đồ.",
+      "category": "consumable",
+      "effect": {
+        "duration": 24,
+        "resist": {
+          "wood": 0.24
+        },
+        "heal": 73
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    }
+  },
+  "food_stock": {
+    "food_apple": 12,
+    "food_pear": 12,
+    "food_orange": 12,
+    "food_lemon": 12,
+    "food_bread": 23,
+    "food_cheese": 26,
+    "food_ham": 42,
+    "food_sausage": 40,
+    "food_cake": 41,
+    "food_jelly": 38,
+    "food_honey": 28,
+    "food_jam": 24,
+    "food_chili_wine": 30,
+    "food_lemonade": 28,
+    "food_carrot": 16,
+    "food_cabbage": 16,
+    "food_onion": 16,
+    "food_pumpkin": 16
+  },
+  "fisher_stock": {
+    "food_salmon": 34,
+    "food_halibut": 30
+  },
+  "cooking": {
+    "food_sandwich": {
+      "food_ham": 1,
+      "food_bread": 1,
+      "food_cheese": 1
+    },
+    "food_grilled_fish": {
+      "food_salmon": 1,
+      "food_lemon": 1
+    },
+    "food_pumpkin_soup": {
+      "food_pumpkin": 1,
+      "food_onion": 1
+    },
+    "food_mushroom_toast": {
+      "food_mushroom": 2,
+      "food_bread": 1
+    },
+    "food_fruit_glaze": {
+      "food_apple": 1,
+      "food_pear": 1,
+      "food_honey": 1
+    },
+    "food_sailor_plate": {
+      "food_halibut": 1,
+      "food_sausage": 1,
+      "food_lemon": 1
+    },
+    "food_farm_stew": {
+      "food_carrot": 2,
+      "food_cabbage": 1,
+      "food_onion": 1
+    }
+  }
+}

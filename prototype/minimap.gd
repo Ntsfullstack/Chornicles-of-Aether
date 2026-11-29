@@ -78,7 +78,7 @@ func _draw_markers() -> void:
     for landmark: Dictionary in _area.landmarks:
         var kind: StringName = landmark.kind
         var delta := _offset(landmark.position)
-        if delta.length() < radius - 10.0 and (_area.region_id == "r0_village" or _area.explored(landmark.position)):
+        if delta.length() < radius - 10.0 and (kind == &"treasure" or _area.region_id == "r0_village" or _area.explored(landmark.position)):
             MapArea.draw_icon(_markers, center + delta, kind, 8)
     for enemy in _enemies:
         var delta := _offset(enemy)

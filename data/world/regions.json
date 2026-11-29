@@ -1175,6 +1175,16 @@
           "quest_tags": [],
           "unique": false,
           "patrol_radius": 4.5
+        },
+        {
+          "id": "coast_innkeeper",
+          "type": "tavern",
+          "pos": [
+            108.3,
+            0,
+            6.5
+          ],
+          "name": "Chủ quán Bến Hải Đăng"
         }
       ]
     },

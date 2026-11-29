@@ -23,6 +23,17 @@ var _spoken: int
 var _line_left: float
 var _boss_was_defeated: bool
 var _visual_meshes: Array[MeshInstance3D] = []
+var _work_tool: Node3D
+var _lunch: Node3D
+var _work_clock: float
+
+
+func set_lunch_break(tool: Node3D, snack: Node3D) -> void:
+    _work_tool = tool
+    _lunch = snack
+    _lunch.hide()
+    _work_clock = 9.0
+
 
 func setup_speech() -> void:
     _visual_meshes.assign(model.find_children("*", "MeshInstance3D", true, false))
@@ -73,6 +84,13 @@ func update_activity(delta: float, viewer: Vector3) -> void:
             animation_player.pause()
         return
     var clip := activity
+    if is_instance_valid(_lunch):
+        _work_clock = fmod(_work_clock + delta, 24.0)
+        var eating: bool = _work_clock >= 14.0
+        _lunch.visible = eating
+        _work_tool.visible = not eating
+        if eating:
+            clip = "Holding_B"
     if waypoints.size() > 1:
         var target := waypoints[_waypoint]
         var offset := target - position

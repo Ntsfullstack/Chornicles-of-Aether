@@ -2,8 +2,8 @@ class_name ItemData
 extends Resource
 ## Một loại vật phẩm. Danh sách vật phẩm định nghĩa trong prototype/rpg/item_db.gd.
 
-const SLOT_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "accessory": "Phụ kiện"}
-const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu", "consumable": "Tiêu hao"}
+const SLOT_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "accessory": "Phụ kiện", "ring": "Nhẫn"}
+const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu", "consumable": "Tiêu hao", "key": "Chìa khóa", "tool": "Công cụ"}
 
 @export var id: String = ""
 @export var item_name: String = ""
@@ -17,6 +17,7 @@ const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu"
 @export var effect: Dictionary = {}
 @export var model_path: String = ""   # model 3D (gắn lên tay nếu là vũ khí)
 @export var icon_path: String = ""    # icon chụp sẵn từ model (tools/bake_item_icons.gd)
+@export var model_tint: Color = Color.WHITE
 @export var generated_icon_path: String = ""
 @export var weapon_class: String = "one_hand"
 @export var material: String = "iron"

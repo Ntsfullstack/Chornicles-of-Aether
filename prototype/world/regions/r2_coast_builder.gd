@@ -28,7 +28,7 @@ var _gate: StaticBody3D
 var _gate_visual: Node3D
 var _gate_hint: Node3D
 var _claim_nodes: Dictionary[String, Node3D] = {}
-var _chest_lids: Dictionary[String, Node3D] = {}
+var _chests: Dictionary[String, TreasureChest] = {}
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -44,6 +44,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     add_child(streamer)
     _water()
     _build_landmarks(capture)
+    _add_food_decor()
     _add_scatter()
     if not capture:
         _build_npcs()
@@ -267,14 +268,15 @@ func light_beacon(show_effect: bool = false) -> void:
 
 func _build_npcs() -> void:
     var people: Array[Array] = [
-        ["coast_fisher", "Ranger", "A", "Ngư dân", "Fishing", "tools", "Cá trốn dưới cầu cảng khi thủy triều dâng."],
-        ["coast_shipwright", "Engineer", "B", "Thợ đóng tàu", "Hammering", "tools", "Ta đang đóng ván mới cho thuyền của Hải."],
+        ["coast_fisher", "Ranger", "A", "Ngư dân", "Holding_A", "tools", "Cá trốn dưới cầu cảng khi thủy triều dâng."],
+        ["coast_shipwright", "Engineer", "B", "Thợ đóng tàu", "Pickaxing", "tools", "Ta đang đóng ván mới cho thuyền của Hải."],
         ["coast_trader", "Rogue", "C", "Thương nhân", "Idle_B", "", "Muối Bạch Triều phải phơi đủ ba nắng."],
         ["coast_guard", "Knight", "A", "Lính gác", "Idle_A", "", "Đồn đang để mắt tới vũng nước phía nam."],
         ["coast_scout", "Ranger", "B", "Trinh sát", "Idle_A", "", "Từ đường đèn hiệu có thể nhìn thấy cả bến."],
         ["coast_farmer", "Druid", "A", "Nông dân", "Digging", "tools", "Sau đợt triều này, bờ đê cần thêm đá và gỗ."],
         ["coast_herder", "Barbarian", "B", "Người chăn ngựa", "Holding_A", "tools", "Cứ nghe tiếng xe gỗ là đàn ngựa chạy ra."],
         ["coast_keeper", "Mage", "C", "Người gác Hải Đăng", "Idle_A", "", "Bình dầu còn nguyên, nhưng tim đèn lạnh ngắt."],
+        ["coast_innkeeper", "Rogue", "B", "Chủ quán trọ", "Idle_B", "", "Bếp bến cảng có cá nướng và bánh mì."],
     ]
     for entry: Array in people:
         var id: String = entry[0]
@@ -293,6 +295,17 @@ func _build_npcs() -> void:
         var texture_path: String = "res://assets/kaykit/adventurers_extra/%s_texture_alt_%s.png" % [model.to_lower(), entry[2]]
         npc.configure(model_path, texture_path, entry[5])
         npc.setup_speech()
+        if id == "coast_fisher":
+            ItemModels.hold(npc, "food_salmon")
+            npc.waypoints = [npc.position, _grounded(npc.position + Vector3(-4.0, 0.0, 1.4))]
+            npc.motion_speed = 1.15
+            npc.stop_seconds = 3.5
+        elif id == "coast_farmer":
+            ItemModels.hold(npc, "rpg_shovel_02")
+        elif id == "coast_shipwright":
+            var work_tool: Node3D = ItemModels.hold(npc, "rpg_pickaxe_02")
+            var lunch: Node3D = ItemModels.hold(npc, "food_bread", "l")
+            npc.set_lunch_break(work_tool, lunch)
         residents.append(npc)
         if id == "coast_scout":
             npc.waypoints = [npc.position, _grounded(npc.position + Vector3(4, 0, 2))]
@@ -304,9 +317,16 @@ func _build_npcs() -> void:
         var marker: Label3D = _label(npc, "!", 4.28, 44)
         marker.modulate = CozyTheme.AMBER
         marker.hide()
-        npcs.append({"node": npc, "home_yaw": 0.0, "prompt": "Nói với " + npc_name,
-            "action": Callable(_host, "_talk_to_quest_npc").bind(npc_name,
-                Callable(_host, "_show_combat_text").bind(entry[6])),
+        var prompt: String = "Nói với " + npc_name
+        var fallback: Callable = Callable(_host, "_show_combat_text").bind(entry[6])
+        if id == "coast_fisher":
+            prompt = "Mua cá tươi"
+            fallback = Callable(_host, "_open_shop").bind("fisher")
+        elif id == "coast_innkeeper":
+            prompt = "Nấu ăn"
+            fallback = Callable(_host, "_open_shop").bind("cook")
+        npcs.append({"node": npc, "home_yaw": 0.0, "prompt": prompt,
+            "action": Callable(_host, "_talk_to_quest_npc").bind(npc_name, fallback),
             "npc_name": npc_name, "quest_marker": marker})
 
 func _add_scatter() -> void:
@@ -324,6 +344,36 @@ func _add_scatter() -> void:
                 section += "_%d_%d" % [floori((at.x - _bounds.position.x) / 48.0), floori((at.y - _bounds.position.y) / 48.0)]
             _place(section, row[1], at, row[4], row[5])
 
+func _add_food_decor() -> void:
+    for display: Array in [
+        [Vector3(120, 0, -7.6), [
+            ["Bread/Loaf/Loaf_01", Vector3(-0.52, 0, 0.02), 0.44],
+            ["Fruits/Pear/Pear_01", Vector3(-0.18, 0, -0.18), 0.25],
+            ["Cheese/Hole_Cheese/Hole_Cheese_01", Vector3(0.16, 0, 0.22), 0.35],
+            ["Vegetables/Cabbage/Cabbage_01", Vector3(0.50, 0, -0.12), 0.33],
+            ["Fish/Halibut/Halibut_01", Vector3(0.82, 0, 0.12), 0.51],
+        ]],
+        [Vector3(108.7, 0, 5.9), [
+            ["Dessert/Cake/Cake_02", Vector3(-0.36, 0, 0.02), 0.51],
+            ["Cutlery/Fork_01", Vector3(0.25, 0, 0.13), 0.29],
+            ["Utensils/Ladle", Vector3(0.61, 0, -0.13), 0.36],
+            ["Utensils/Kitchen_Knife_01", Vector3(0.25, 0, -0.16), 0.29],
+        ]],
+        [Vector3(85.7, 0, 30.8), [
+            ["Jars/Honey/Honey_02", Vector3(-0.54, 0, -0.10), 0.36],
+            ["Jars/Jam_Round/Jam_Round_01", Vector3(-0.10, 0, 0.05), 0.37],
+            ["Vegetables/Pumpkin/Pumpkin", Vector3(0.47, 0, 0.04), 0.63],
+        ]],
+    ]:
+        var at: Vector3 = _grounded(display[0])
+        var table: Node3D = ItemModels.model("res://assets/kaykit/furniture/models/table_medium.gltf", 1.9, Color.WHITE, true)
+        table.position = at
+        add_child(table)
+        var props: Array[Array] = []
+        props.assign(display[1])
+        ItemModels.food_display(self, at + Vector3.UP * 0.86, props)
+
+
 func _build_interactions() -> void:
     for poi: Dictionary in _world.pois_of_type(Layout.ID, "shrine"):
         var id: String = str(poi.id)
@@ -333,16 +383,14 @@ func _build_interactions() -> void:
     for poi: Dictionary in _world.pois_of_type(Layout.ID, "chest"):
         var id: String = str(poi.id)
         var at: Vector3 = _grounded(_world.poi_position(id))
-        var node: Node3D = _interaction(id, at, "Mở rương", Callable(_host, "_claim_coast_poi").bind(id))
-        var packed: PackedScene = preload("res://assets/kaykit/dungeon/models/chest_gold.gltf")
-        var chest: Node3D = packed.instantiate() as Node3D
+        var locked: bool = id in FoodTreasure.LOCKED_COAST_CHESTS
+        var node: Node3D = _interaction(id, at, "Mở rương khóa" if locked else "Mở rương",
+            Callable(_host, "_claim_coast_poi").bind(id))
+        var chest: TreasureChest = TreasureChest.new()
         node.add_child(chest)
         chest.scale = Vector3.ONE * 0.8
-        KayKitCharacter.apply_toon(chest)
-        for mesh: MeshInstance3D in chest.find_children("*", "MeshInstance3D", true, false):
-            mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-            mesh.visibility_range_end = 25.0
-        _chest_lids[id] = chest.find_child("chest_gold_lid", true, false) as Node3D
+        chest.build(Color("#D2E3F3") if locked else Color.WHITE)
+        _chests[id] = chest
         _claim_nodes[id] = node
     for poi: Dictionary in _world.pois_of_type(Layout.ID, "resource"):
         var id: String = str(poi.id)
@@ -402,17 +450,16 @@ func set_gate_open(open: bool) -> void:
     _gate_visual.visible = not open
     _gate_hint.visible = not open
 
-func restore_claims(claims: Dictionary) -> void:
+func restore_claims(claims: Dictionary, animated_id: String = "") -> void:
     for id: String in _claim_nodes:
         var claimed: bool = claims.has(id)
         var node: Node3D = _claim_nodes[id]
-        if _chest_lids.has(id):
-            var lid: Node3D = _chest_lids[id]
-            if is_instance_valid(lid):
-                lid.rotation.x = -1.24 if claimed else 0.0
+        if _chests.has(id):
+            _chests[id].set_open(claimed, id == animated_id)
             node.set_meta("claimed", claimed)
         else:
             node.visible = not claimed
+
 
 func shrine_respawn(id: String) -> Vector3:
     return _grounded(_world.poi_position(id) + Vector3(0.0, 0.0, 1.6)) + Vector3.UP * 1.05

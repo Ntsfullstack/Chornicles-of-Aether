@@ -28,6 +28,7 @@ const CharacterSelectScript: GDScript = preload("res://prototype/ui/character_se
 const WorldMapScript: GDScript = preload("res://prototype/world_map.gd")
 const MapAreaScript := preload("res://prototype/map_area.gd")
 const QuestManagerScript: GDScript = preload("res://prototype/rpg/quest_manager.gd")
+const ForagingScript: GDScript = preload("res://prototype/world/foraging.gd")
 
 var player: PrototypePlayer
 var enemies: Array[PrototypeEnemy] = []
@@ -57,6 +58,7 @@ var player_visual: KayKitCharacter
 var name_label: Label
 var exp_bar: ProgressBar
 var status_row: HBoxContainer
+var key_row: HBoxContainer
 var bag_badge: Control
 var character_menu: CharacterMenu
 var spawn_zones: Array[Dictionary] = []
@@ -141,6 +143,10 @@ func _ready() -> void:
         village_root.name = "Village"
         village_root.build(self)
         npcs.assign(village_root.npcs)
+    if capture_region.is_empty():
+        foraging = ForagingScript.new()
+        foraging.build(self)
+        npcs.append_array(foraging.interactions)
     if capture_region != "r0_village" and capture_region != COAST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
@@ -156,6 +162,8 @@ func _ready() -> void:
     if saved.has("world_position"):
         player.validate_loaded_position()
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    foraging.refresh(Time.get_unix_time_from_system())
+    foraging.update_map(r1_map, r2_map)
     _register_forest_gate()
     _sync_coast_progress()
     _build_ui()
@@ -212,7 +220,12 @@ func _process(_delta: float) -> void:
     _update_footsteps(_delta)
     if in_dungeon:
         _update_dungeon_room()
-    _update_loot_pickup()
+    _update_loot_pickup(_delta)
+    _collect_clock -= _delta
+    if _collect_clock <= 0.0:
+        _collect_clock = 0.25
+        foraging.refresh(Time.get_unix_time_from_system())
+        _restore_treasure_near_player()
     _update_npcs(_delta)
     _record_quest_location()
     var enemy_positions: Array[Vector3] = []
@@ -335,7 +348,14 @@ func _setup_environment() -> void:
 
 var camera_rig: Camera3D
 
+const LOOT_LIMIT: int = 30
 var loot_nodes: Array[Node3D] = []
+var _pending_treasure: Dictionary = {}
+var _treasure_nodes: Dictionary[String, Node3D] = {}
+var _collect_clock: float = 0.0
+var _boss_gate_unlocked: bool
+var _gathering: bool
+var foraging: Foraging
 var _pending_boss_weapon: Dictionary = {}
 var _boss_weapon_node: Node3D
 
@@ -357,7 +377,7 @@ func _build_player(saved: Dictionary) -> void:
     visual.name = "Rogue_Hooded"
     player.add_child(visual)
     var profile := CharacterDB.get_def(selected_character_id)
-    visual.configure(profile.model, profile.texture)
+    visual.configure(profile.model, profile.texture, "tools")
     visual.scale = Vector3.ONE * 1.15
     # Model KayKit quay mặt về +Z, còn look_at() của thân hướng −Z về phía mục tiêu → xoay 180°.
     visual.rotation_degrees.y = 180.0
@@ -791,7 +811,7 @@ func _build_ui() -> void:
     north.add_child(north_l)
 
     # ---------- Nút menu vuông gỗ ----------
-    var menu_data: Array = [["Bản đồ", "map", "ui_quest"], ["Túi đồ", "bag", "ui_bag"], ["Nhiệm vụ", "quest", "ui_quest"], ["Menu", "gear", "ui_gear"]]
+    var menu_data: Array = [["Bản đồ", "map", "ui_quest"], ["Túi đồ", "bag", "ui_bag"], ["Nhật ký", "quest", "ui_quest"], ["Menu", "gear", "ui_gear"]]
     for idx in menu_data.size():
         var data: Array = menu_data[idx]
         var b := Button.new()
@@ -829,8 +849,15 @@ func _build_ui() -> void:
             bag_badge.size = Vector2(24.0, 24.0)
             bag_badge.visible = false
             b.add_child(bag_badge)
+        elif data[0] == "Nhật ký":
+            b.pressed.connect(_open_journal)
         elif data[0] == "Menu":
             b.pressed.connect(_open_menu)
+    key_row = HBoxContainer.new()
+    key_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    key_row.alignment = BoxContainer.ALIGNMENT_END
+    _set_hud_rect(key_row, 1.0, 0.0, 1.0, 0.0, -520.0, 350.0, -30.0, 386.0)
+    hud_root.add_child(key_row)
     npc_prompt = Button.new()
     npc_prompt.name = "NpcPrompt"
     npc_prompt.text = "Nói chuyện"
@@ -1124,6 +1151,8 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if enemy.rank == "boss":
         _pending_boss_weapon = WeaponLoot.choose("dungeon_lighthouse", char_stats.character_id, false, true)
         _place_boss_weapon(enemy.global_position)
+        _treasure_reward("aether_boss", enemy.global_position, 108, "gem_light", true)
+        _treasure_reward("aether_boss_scroll", enemy.global_position + Vector3.RIGHT * 0.8, 0, "scroll_skill")
         _finish_dungeon(enemy)
         return
     if enemy.has_meta("boss_guard"):
@@ -1137,8 +1166,14 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         enemies.erase(enemy)
         return
     _spawn_loot(enemy.global_position)
+    var region: String = str(spawn_zones[enemy.spawn_index]["region"]) if enemy.spawn_index >= 0 else FOREST
+    if randf() < 0.28:
+        var food: Array[String] = ["food_apple_slice", "food_pear_slice", "food_orange_slice"]
+        if region == COAST:
+            food.append_array(["food_salmon", "food_salmon", "food_halibut"])
+        _spawn_item_drop(enemy.global_position + Vector3.LEFT * 0.65, str(food.pick_random()))
     if enemy.spawn_index >= 0:
-        _roll_regional_loot(enemy, str(spawn_zones[enemy.spawn_index]["region"]))
+        _roll_regional_loot(enemy, region)
     if randf() < 0.18:
         _spawn_item_drop(enemy.global_position + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
     var earned_exp := enemy.experience_for(char_stats.level)
@@ -1171,6 +1206,9 @@ func _sync_graveyard_trace() -> void:
 const ORE_WEIGHTS := [["ore_iron", 50], ["ore_copper", 30], ["ore_silver", 15], ["ore_gold", 5]]
 
 func _spawn_loot(at: Vector3) -> void:
+    var coin_amount: int = randi_range(3, 18)
+    if randi() % 100 < 72:
+        _spawn_coin_drop(at + Vector3(0.25, 0.0, 0.12), coin_amount)
     var roll := randi() % 100
     var pick := "ore_iron"
     for w in ORE_WEIGHTS:
@@ -1185,12 +1223,20 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = enemy.global_position
+    if region == "dungeon_lighthouse":
+        _spawn_coin_drop(at, randi_range(10, 27))
+    if randf() < (0.34 if elite else 0.075):
+        var extras: Array[String] = ["scroll_note", "scroll_map", "key_basic"]
+        if elite:
+            extras.append_array(["ring_silver", "scroll_skill"])
+        _spawn_item_drop(at + Vector3(0.3, 0.0, -0.4), str(extras.pick_random()))
     if randf() < WeaponLoot.drop_chance(region, elite):
         _spawn_weapon_drop(at + Vector3(0.7, 0.0, 0.0), region, elite)
     var profile: Dictionary = WeaponLoot.region_profile(region)
     if not profile.is_empty() and randf() < (0.48 if elite else 0.22):
         var elements: Array = profile["elements"]
-        _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), "gem_" + str(elements.pick_random()))
+        var prefix: String = "gem_" if elite and randf() < 0.28 else "shard_"
+        _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), prefix + str(elements.pick_random()))
 
 
 func _spawn_weapon_drop(at: Vector3, region: String, elite: bool) -> void:
@@ -1212,60 +1258,154 @@ func _place_boss_weapon(at: Vector3) -> void:
 
 
 
-## Vật phẩm rơi trên đất quay và nhấp nhô.
-func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}) -> Node3D:
+func _spawn_coin_drop(at: Vector3, amount: int, boss: bool = false, durable_id: String = "") -> Node3D:
+    var mesh: Node3D = ItemModels.model(FoodTreasure.coin_model(amount, boss), 0.72 if boss else 0.42)
+    mesh.set_meta("coin_value", amount)
+    return _register_drop(mesh, at, durable_id)
+
+
+func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}, durable_id: String = "") -> Node3D:
     var item: ItemData = ItemDB.get_item(item_id)
     if item == null:
         return null
-    var scale_value: float = 1.4 if item.category == "material" else 0.8
     var loot: Node3D
     if item.slot == "weapon" and not modifiers.is_empty():
         var entry: Dictionary = modifiers.duplicate()
         entry["item"] = item
         loot = WeaponForgeScript.build(WeaponForgeScript.for_entry(entry))
-        scale_value = minf(0.75, 1.25 / float(loot.get_meta("blade_length", 1.0)))
-    elif item_id.begins_with("gem_"):
-        loot = WeaponForgeScript.build({"model": "wand_A.gltf", "orb_only": true, "element": item_id.trim_prefix("gem_"), "scale": 0.65})
+        loot.scale = Vector3.ONE * minf(0.75, 1.25 / float(loot.get_meta("blade_length", 1.0)))
     else:
-        var packed: PackedScene = load(item.model_path) as PackedScene
-        if packed == null:
-            return null
-        loot = packed.instantiate() as Node3D
-        KayKitCharacter.apply_toon(loot)
+        loot = ItemModels.model(item.model_path, 0.54 if item.category != "equipment" else 0.75, item.model_tint)
     loot.set_meta("weapon_modifiers", modifiers)
-    loot.position = at + Vector3.UP * 0.6
-    loot.scale = Vector3.ONE * scale_value
-    add_child(loot)
     loot.set_meta("item_id", item_id)
-    loot.set_meta("label", item.item_name)
+    if item_id == "aether_trace":
+        loot.set_meta("quest_drop", true)
+    return _register_drop(loot, at, durable_id)
+
+
+func _register_drop(loot: Node3D, at: Vector3, durable_id: String) -> Node3D:
+    if loot_nodes.size() >= LOOT_LIMIT:
+        for previous: Node3D in loot_nodes:
+            if not previous.has_meta("quest_drop") and previous != _boss_weapon_node and not previous.has_meta("durable_id"):
+                _discard_drop(previous)
+                break
+    if loot_nodes.size() >= LOOT_LIMIT:
+        loot.free()
+        return null
+    loot.position = at + Vector3.UP * 0.52
+    loot.set_meta("drop_origin", loot.position)
+    loot.set_meta("age", 0.0)
+    if not durable_id.is_empty():
+        loot.set_meta("durable_id", durable_id)
+        _treasure_nodes[durable_id] = loot
+    add_child(loot)
     loot_nodes.append(loot)
-    var spin: Tween = loot.create_tween().set_loops()
-    spin.tween_property(loot, "rotation:y", TAU, 1.6).from(0.0)
-    var bob: Tween = loot.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-    bob.tween_property(loot, "position:y", at.y + 0.9, 0.7)
-    bob.tween_property(loot, "position:y", at.y + 0.6, 0.7)
     return loot
 
-func _update_loot_pickup() -> void:
-    for loot in loot_nodes.duplicate():
+
+func _discard_drop(loot: Node3D) -> void:
+    loot_nodes.erase(loot)
+    if loot.has_meta("durable_id"):
+        _treasure_nodes.erase(str(loot.get_meta("durable_id")))
+    loot.queue_free()
+
+
+func _update_loot_pickup(delta: float = 0.0) -> void:
+    for loot: Node3D in loot_nodes.duplicate():
         if not is_instance_valid(loot):
             loot_nodes.erase(loot)
             continue
-        var d := Vector2(loot.global_position.x - player.global_position.x, loot.global_position.z - player.global_position.z).length()
-        if d < 1.4:
-            loot_nodes.erase(loot)
-            _show_combat_text("+1 %s" % loot.get_meta("label", "Vật phẩm"))
-            var item: ItemData = ItemDB.get_item(str(loot.get_meta("item_id", "")))
-            var modifiers: Dictionary = loot.get_meta("weapon_modifiers", {})
-            if loot == _boss_weapon_node:
-                _pending_boss_weapon.clear()
-                _boss_weapon_node = null
-            if not modifiers.is_empty():
-                char_stats.add_weapon_drop(item, str(modifiers["material"]), str(modifiers["weapon_element"]))
+        var age: float = float(loot.get_meta("age", 0.0)) + delta
+        var at: Vector3 = loot.get_meta("drop_origin")
+        var distance: float = _horizontal_distance(loot.global_position, player.global_position)
+        if age >= 60.0 and loot != _boss_weapon_node and not loot.has_meta("quest_drop"):
+            if loot.has_meta("durable_id") and distance < 24.0:
+                _collect_drop(loot)
             else:
-                char_stats.add_item(item)
-            quest_manager.record_collect(str(loot.get_meta("item_id", "")))
-            loot.queue_free()
+                _discard_drop(loot)
+            continue
+        if distance <= 1.4 and absf(loot.global_position.y - player.global_position.y) < 3.5 and (age >= 0.32 or delta == 0.0):
+            _collect_drop(loot)
+            continue
+        loot.set_meta("age", age)
+        loot.rotate_y(1.65 * delta)
+        if distance < 3.6 and age > 0.32 and absf(loot.global_position.y - player.global_position.y) < 3.5:
+            loot.global_position = loot.global_position.move_toward(player.global_position + Vector3.UP * 0.6, delta * 6.0)
+        else:
+            var bounce: float = 0.65 * sin(clampf(age / 0.38, 0.0, 1.0) * PI)
+            loot.position.y = at.y + bounce + sin(age * 4.2) * 0.12
+
+
+func _collect_drop(loot: Node3D) -> void:
+    var at: Vector3 = loot.global_position
+    var durable_id: String = str(loot.get_meta("durable_id", ""))
+    if not durable_id.is_empty():
+        _pending_treasure.erase(durable_id)
+    if loot == _boss_weapon_node:
+        _pending_boss_weapon.clear()
+        _boss_weapon_node = null
+    _discard_drop(loot)
+    var coin_value: int = int(loot.get_meta("coin_value", 0))
+    if coin_value > 0:
+        char_stats.gold += coin_value
+        char_stats.changed.emit()
+        Sfx.at(&"coin_pickup", at)
+        _show_combat_text("+%d vàng" % coin_value)
+        return
+    var item: ItemData = ItemDB.get_item(str(loot.get_meta("item_id", "")))
+    if item == null:
+        return
+    var modifiers: Dictionary = loot.get_meta("weapon_modifiers", {})
+    if modifiers.is_empty():
+        char_stats.add_item(item)
+    else:
+        char_stats.add_weapon_drop(item, str(modifiers["material"]), str(modifiers["weapon_element"]))
+    quest_manager.record_collect(item.id)
+    Sfx.at(&"item_pickup", at)
+    _show_combat_text("+1 " + item.item_name)
+
+
+func _treasure_reward(id: String, at: Vector3, gold: int, item_id: String, boss: bool = false) -> void:
+    if gold > 0:
+        _add_pending_treasure(id + "_coins", at + Vector3(0.43, 0.0, 0.14), gold, "", boss)
+    if not item_id.is_empty():
+        _add_pending_treasure(id + "_item", at + Vector3(-0.36, 0.0, 0.34), 0, item_id, false)
+
+
+func _add_pending_treasure(id: String, at: Vector3, gold: int, item_id: String, boss: bool) -> void:
+    _pending_treasure[id] = {"at": [at.x, at.y, at.z], "gold": gold, "item": item_id, "boss": boss}
+    _place_pending_treasure(id, at)
+    var drop: Node3D = _treasure_nodes.get(id)
+    if is_instance_valid(drop):
+        var end: Vector3 = drop.position
+        drop.position.x -= 0.52 if gold > 0 else -0.45
+        drop.position.z -= 0.47
+        var jump: Tween = drop.create_tween().set_parallel()
+        jump.tween_property(drop, "position:x", end.x, 0.31)
+        jump.tween_property(drop, "position:z", end.z, 0.31)
+
+
+func _place_pending_treasure(id: String, at: Vector3) -> void:
+    var payload: Dictionary = _pending_treasure[id]
+    if int(payload["gold"]) > 0:
+        _spawn_coin_drop(at, int(payload["gold"]), bool(payload["boss"]), id)
+    else:
+        _spawn_item_drop(at, str(payload["item"]), {}, id)
+
+
+func _restore_treasure_near_player() -> void:
+    for id: String in _pending_treasure:
+        if _treasure_nodes.has(id) or loot_nodes.size() >= LOOT_LIMIT:
+            continue
+        var coords: Array = _pending_treasure[id].get("at", [])
+        if coords.size() != 3:
+            continue
+        var at: Vector3 = Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
+        if not in_dungeon and dungeon_cleared and dungeon_map.bounds.has_point(dungeon_map.local(at)):
+            at = dungeon_gate_position + Vector3(0.8 if int(_pending_treasure[id]["gold"]) > 0 else -0.8, 0.65, 3.5)
+        if at.distance_squared_to(player.global_position) <= 24.0 * 24.0:
+            _place_pending_treasure(id, at)
+
 
 func _on_damage_number(amount: int, world_position: Vector3, crit: bool, hit: Dictionary, pause_on_hit: bool = true) -> void:
     if hud_layer == null or camera_rig == null:
@@ -1524,6 +1664,16 @@ func _load_game(data: Dictionary) -> void:
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
+    if foraging != null and data.get("foraging", {}) is Dictionary:
+        foraging.restore(data.get("foraging", {}))
+    var pending: Variant = data.get("pending_treasure", {})
+    if pending is Dictionary:
+        _pending_treasure = pending.duplicate(true)
+    _boss_gate_unlocked = bool(data.get("boss_gate_unlocked", false))
+    if not data.has("boss_gate_unlocked") and quest_manager.get_status("ch1_room_2") in [QuestManager.COMPLETED, QuestManager.REWARDED]:
+        _boss_gate_unlocked = true
+        if not dungeon_reward_claimed and char_stats.count_of("key_gold") == 0:
+            char_stats.add_item(ItemDB.get_item("key_gold"))
     var boss_drop: Variant = data.get("pending_boss_weapon", {})
     if boss_drop is Dictionary and boss_drop.has_all(["item_id", "material", "element"]):
         _pending_boss_weapon = boss_drop
@@ -1547,6 +1697,9 @@ func _save_game() -> void:
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
         "pending_boss_weapon": _pending_boss_weapon,
+        "pending_treasure": _pending_treasure,
+        "boss_gate_unlocked": _boss_gate_unlocked,
+        "foraging": foraging.snapshot() if foraging != null else {},
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
@@ -1683,13 +1836,53 @@ func _sync_weapon_visual() -> void:
         return
     _shown_weapon = item
     _shown_weapon_signature = signature
+    if _gathering:
+        return
     player_visual.clear_weapons()
     if item != null:
         var data: Dictionary = WeaponForgeScript.for_entry(entry)
         data["element"] = char_stats.weapon_element_override()
         player_visual.equip_forged_weapon(data, item.hold_scale)
 
+func _update_key_hud() -> void:
+    if key_row == null:
+        return
+    var held_ids: Array[String] = []
+    for id: String in FoodTreasure.KEY_IDS:
+        var count: int = char_stats.count_of(id)
+        if count > 0:
+            held_ids.append("%s ×%d" % [id, count])
+    if held_ids == key_row.get_meta("held_ids", []):
+        return
+    key_row.set_meta("held_ids", held_ids)
+    for child: Node in key_row.get_children():
+        key_row.remove_child(child)
+        child.queue_free()
+    for id: String in FoodTreasure.KEY_IDS:
+        var count: int = char_stats.count_of(id)
+        if count > 0:
+            var item: ItemData = ItemDB.get_item(id)
+            key_row.add_child(ItemPortrait.make(item, 31))
+            key_row.add_child(CozyTheme.label_style(_label_text("%s ×%d" % [item.item_name, count]), 17, CozyTheme.CREAM, false, 4))
+
+
+func _open_journal() -> void:
+    var popup: ModalPopup = ModalPopup.open(popup_layer, "Nhật ký", 720)
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    if foraging.notes.is_empty():
+        popup.body.add_child(_make_label("Chưa có ghi chú đã đọc."))
+    for id: String in foraging.notes:
+        var title: Label = _make_label(ItemDB.get_item(id).item_name)
+        title.theme_type_variation = &"HeaderLabel"
+        popup.body.add_child(title)
+        var note: Label = _make_label(str(foraging.notes[id]))
+        note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        popup.body.add_child(note)
+    popup.add_action("Đóng", Callable(), true)
+
+
 func _update_progress_hud() -> void:
+    _update_key_hud()
     if level_label != null:
         level_label.text = str(char_stats.level)
     if exp_bar != null:
@@ -1741,11 +1934,17 @@ func _on_level_up(new_level: int) -> void:
 
 ## Dùng vật phẩm tiêu hao từ túi đồ.
 func _use_item(item: ItemData) -> void:
-    if item.effect.has("heal"):
-        player.heal(float(item.effect.heal))
-    if item.effect.has("mana"):
-        player.energy = minf(player.max_energy, player.energy + float(item.effect.mana))
-        player.energy_changed.emit(player.energy, player.max_energy)
+    player.apply_food_effect(item)
+    if item.effect.has("journal") and foraging != null:
+        foraging.notes[item.id] = item.effect.journal
+        _open_journal()
+    if item.effect.get("map", false) and foraging != null:
+        foraging.map_read = true
+        foraging.refresh(Time.get_unix_time_from_system())
+        foraging.update_map(r1_map, r2_map)
+    if item.effect.has("skill_points"):
+        char_stats.skill_points += int(item.effect.skill_points)
+    char_stats.changed.emit()
 
 func _make_label(text: String) -> Label:
     var label := Label.new()
@@ -1815,12 +2014,16 @@ func _enter_dungeon() -> void:
     dungeon_root.set_gate_open("corridor", true)
     dungeon_root.set_gate_open("puzzle", dungeon_puzzle_solved)
     dungeon_root.set_gate_open("combat_large", large_clear)
-    dungeon_root.set_gate_open("reward", large_clear)
+    dungeon_root.set_gate_open("reward", large_clear and _boss_gate_unlocked)
     if not small_clear:
         _start_dungeon_combat("combat_small")
     _save_game()
 
 func _update_dungeon_room() -> void:
+    if dungeon_room == 3 and not _boss_gate_unlocked:
+        var gate: Vector3 = dungeon_root.boss_gate_position()
+        if _horizontal_distance(player.global_position, gate) < 1.65:
+            _unlock_boss_gate()
     var room := dungeon_root.room_at(player.global_position, 0.85)
     if room.is_empty() or room == _dungeon_presence:
         return
@@ -1835,7 +2038,7 @@ func _update_dungeon_room() -> void:
     if room == "combat_large" and dungeon_room == 2 and dungeon_puzzle_solved and _dungeon_encounter.is_empty():
         dungeon_root.set_gate_open("puzzle", false, true)
         _start_dungeon_combat(room)
-    elif room == "boss" and dungeon_room == 3 and _dungeon_encounter.is_empty() and not dungeon_cleared:
+    elif room == "boss" and dungeon_room == 3 and _boss_gate_unlocked and _dungeon_encounter.is_empty() and not dungeon_cleared:
         _dungeon_encounter = room
         dungeon_root.set_gate_open("reward", false, true)
         _show_combat_text("VỆ BINH AETHER · PHÒNG BOSS")
@@ -1900,6 +2103,10 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false) 
 func _leave_dungeon() -> void:
     if not in_dungeon:
         return
+    for drop: Node3D in loot_nodes.duplicate():
+        if is_instance_valid(drop) and dungeon_map.bounds.has_point(dungeon_map.local(drop.global_position)):
+            if drop != _boss_weapon_node:
+                _discard_drop(drop)
     in_dungeon = false
     _dungeon_encounter = ""
     dungeon_puzzle_hint.hide()
@@ -2046,12 +2253,16 @@ func _claim_dungeon_reward() -> void:
         return
     if dungeon_root.room_at(player.global_position) != "reward" or player.global_position.distance_to(dungeon_root.chest.global_position) > 4.2:
         return
+    if not _use_chest_key("key_gold"):
+        return
     var reward: Dictionary = dungeon_root.spec_for("reward")["reward"]
     var item := ItemDB.get_item(str(reward["item"]))
     dungeon_reward_claimed = true
-    dungeon_root.mark_chest(true)
+    dungeon_root.mark_chest(true, true)
     Sfx.at(&"chest_open", player.global_position)
     char_stats.add_item(item)
+    _treasure_reward("lighthouse_chest", dungeon_root.chest.global_position, 60, "ring_light")
+    _treasure_reward("lighthouse_chest_gem", dungeon_root.chest.global_position, 0, "gem_light")
     _show_combat_text("Rương thưởng · " + item.item_name)
     _save_game()
 
@@ -2069,7 +2280,9 @@ func _on_dungeon_enemy_defeated(enemy: PrototypeEnemy) -> void:
     dungeon_root.set_gate_open(room_id, true, true)
     if room_id == "combat_large":
         dungeon_root.set_gate_open("puzzle", true)
-        dungeon_root.set_gate_open("reward", true)
+        char_stats.add_item(ItemDB.get_item("key_gold"))
+        char_stats.add_item(ItemDB.get_item("key_skeleton"))
+        _show_combat_text("Tinh anh đánh rơi chìa vàng và chìa xương")
     _save_game()
 
 func _summon_boss_guards(boss: PrototypeEnemy) -> void:
@@ -2125,7 +2338,8 @@ func _finish_dungeon(enemy: PrototypeEnemy) -> void:
     var reward := ModalPopup.open(popup_layer, "Hầm Hải Đăng đã được chinh phục", 760)
     reward.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
     reward.body.add_child(_make_label("Hãy mang tin về Vệ Binh Aether cho Eira."))
-    reward.add_action("Ra cổng hầm", _leave_dungeon, true)
+    reward.add_action("Nhặt chiến lợi phẩm", Callable(), true)
+    reward.add_action("Ra cổng hầm", _leave_dungeon)
     _save_game()
 
 ## NPC tương tác được: {node, home_yaw, prompt, action}
@@ -2190,25 +2404,105 @@ func _use_coast_shrine(id: String) -> void:
     player.respawn_point = r2_root.shrine_respawn(id)
     _heal_at_shrine(str(world_data.poi(id).name))
 
+func _use_chest_key(key: String) -> bool:
+    if char_stats.consume(key, 1):
+        return true
+    _show_combat_text("Cần " + ItemDB.get_item(key).item_name.to_lower())
+    return false
+
+
+func _unlock_boss_gate() -> bool:
+    if not in_dungeon or dungeon_room != 3 or _boss_gate_unlocked or char_stats.count_of("key_skeleton") == 0:
+        return false
+    char_stats.consume("key_skeleton", 1)
+    _boss_gate_unlocked = true
+    dungeon_root.set_gate_open("reward", true, true)
+    _show_combat_text("Đã mở cửa bằng chìa xương")
+    _save_game()
+    return true
+
+
+func _harvest(id: String) -> void:
+    var node: Node3D = foraging.nodes.get(id)
+    var entry: Array = foraging.point(id)
+    var now: float = Time.get_unix_time_from_system()
+    if _gathering or node == null or not node.visible or entry.is_empty() or not foraging.available(id, now):
+        return
+    if player.global_position.distance_to(node.global_position) > 4.5:
+        return
+    var tool: String = str(entry[6])
+    if not tool.is_empty():
+        var family: String = tool.get_slice("_", 1)
+        if not char_stats.inventory.any(func(owned: Dictionary) -> bool: return owned.item.id.begins_with("rpg_" + family + "_")):
+            _show_combat_text("Cần " + ItemDB.get_item(tool).item_name.to_lower())
+            return
+        _gathering = true
+        player_visual.clear_weapons()
+        ItemModels.hold(player_visual, tool)
+        player.begin_gathering(tool)
+        await get_tree().create_timer(0.80, false).timeout
+        player.end_gathering()
+        _gathering = false
+        _shown_weapon_signature.clear()
+        _sync_weapon_visual()
+        if player.global_position.distance_to(node.global_position) > 4.5:
+            return
+    foraging.mark_harvested(id, Time.get_unix_time_from_system())
+    var item_id: String = str(entry[4])
+    if int(entry[7]) > 0:
+        _treasure_reward(id, node.global_position, int(entry[7]), item_id)
+        foraging.update_map(r1_map, r2_map)
+        _show_combat_text("Đã đào thấy kho báu")
+    else:
+        char_stats.add_item(ItemDB.get_item(item_id))
+        _show_combat_text("Thu thập · " + ItemDB.get_item(item_id).item_name)
+    _save_game()
+
+
+func _claim_forest_chest(id: String) -> void:
+    if foraging.claims.has(id):
+        return
+    var node: Node3D = foraging.nodes.get(id)
+    if node == null or player.global_position.distance_to(node.global_position) > 4.5:
+        return
+    var spec: Array = foraging.chest_spec(id)
+    if spec.is_empty() or not _use_chest_key("key_basic"):
+        return
+    foraging.claims[id] = true
+    node.set_meta("claimed", true)
+    var chest: TreasureChest = node.get_child(0) as TreasureChest
+    chest.set_open(true, true)
+    _treasure_reward(id, node.global_position, int(spec[4]), str(spec[3]))
+    _treasure_reward(id + "_extra", node.global_position, 0, "scroll_note" if id == "forest_chest_01" else "ring_silver")
+    Sfx.at(&"chest_open", node.global_position)
+    _save_game()
+
+
 func _claim_coast_poi(id: String) -> void:
-    if _coast_claims.has(id):
+    if _coast_claims.has(id) or not r2_root._claim_nodes.has(id):
         return
     var poi: Dictionary = world_data.poi(id)
+    if poi.is_empty():
+        return
     if poi.type == "resource" and quest_manager.get_status("side_coast_seawall") != QuestManager.ACTIVE:
         _show_combat_text("Hãy hỏi Liên ở trang trại về vật liệu xây đê")
         return
+    if id in FoodTreasure.LOCKED_COAST_CHESTS and not _use_chest_key("key_basic"):
+        return
     _coast_claims[id] = true
-    r2_root.restore_claims(_coast_claims)
+    r2_root.restore_claims(_coast_claims, id)
+    var at: Vector3 = r2_root._claim_nodes[id].global_position
     if poi.type == "chest":
-        char_stats.gold += int(poi.gold)
-        char_stats.add_item(ItemDB.get_item(str(poi.item_id)))
-        Sfx.at(&"chest_open", world_data.poi_position(id))
-        _show_combat_text("+%d vàng · %s" % [int(poi.gold), ItemDB.get_item(str(poi.item_id)).item_name])
+        _treasure_reward(id, at, int(poi.gold), str(poi.item_id))
+        var extra: String = "scroll_map" if id == "coast_chest_01" else ("ring_silver" if id in FoodTreasure.LOCKED_COAST_CHESTS else "shard_water")
+        _treasure_reward(id + "_extra", at, 0, extra)
+        Sfx.at(&"chest_open", at)
     else:
         quest_manager.record_collect(id)
-        Sfx.at(&"item_pickup", world_data.poi_position(id))
+        Sfx.at(&"item_pickup", at)
         _show_combat_text("Đã thu thập · " + str(poi.name))
     _save_game()
+
 
 func _use_village_shrine(at: Vector3) -> void:
     _shrine_activated = true
@@ -2235,6 +2529,7 @@ func _open_shop(mode: String) -> void:
         shop_menu = null
         _set_hud_visible(true)
         get_tree().paused = false)
+
 
 
 # ---------- Âm thanh ----------

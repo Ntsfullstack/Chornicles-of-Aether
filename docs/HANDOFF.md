@@ -261,3 +261,13 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - Thêm trạng thái gameplay cháy theo tick, chậm, độc theo tick, choáng, kéo/đẩy và buff bầy sói. HUD có icon trạng thái nhỏ, nhân vật có FX trạng thái ngắn.
 - Thêm `BinbunFX.beam` với màu/material cache và tự giải phóng. Toàn bộ 62 key `BinbunFX.FX` cùng beam đã được dùng trong `prototype/` và đưa vào warmup.
 - Kiểm tra headless đợt 11 đạt exit 0: `prototype_smoke`, `enemy_skill_variety_test`, `enemy_skill_test`, `enemy_archetype_test`, `combat_balance_test`, `skill_vfx_test`, `element_test`, `boss_phase_test`, `dungeon_flow_test`, `monster_asset_test`. Ảnh review cần chạy bằng cửa sổ với `tools/_review_enemy_skills.gd`.
+
+## Codex đợt 12 — RPG Weapons, Treasure và Food (2026-11-29)
+
+- data/weapons/recipes.json có thêm 70 model nguyên khối từ assets/rpg_weapons, bậc 01–07, rarity/weapon class/grip. WeaponForge build mesh GLB, đặt grip theo polearm/dagger/two-hand, áp weapon_material cho texture riêng, rune/aurora và nâng bậc cùng nguyên liệu.
+- data/weapons/loot.json có tier theo vùng. WeaponLoot ưu tiên RPG tier, boss rơi 5–7. Bram bán tier 1–2. Hagan có lò rèn nâng tier.
+- Treasure dùng prototype/world/treasure_chest.gd với bottom/top GLB, tween nắp/glow. prototype_main.gd quản lý xu, đồ rơi hữu hình, hút về người chơi, cap 30, save/load pending drops, chest key, boss gate Skeleton Key, map marker treasure.
+- Food/Treasure data nằm trong data/items/food_treasure.json. CharacterStats hỗ trợ ghép 5 mảnh ngọc, ring slot, nấu ăn, food effects. Foraging đặt điểm nấm, quả, rau, quặng, đào kho báu ở R1/R2 với respawn/save.
+- NPC làng/R2 dùng cuốc/xẻng, bánh/cá. Quầy chợ, bàn quán trọ, kho/bếp có props Food Mega Pack. UI túi đồ có ring slot, key HUD, portrait runtime.
+- Test headless Wave 12 đạt: prototype_smoke, weapon_forge_test, treasure_loot_test, food_cooking_test, character_profile_test, profile_runtime_test, quest_chain_test, dungeon_flow_test, world_map_test, audio_test, world/coast_stream_test. Review cửa sổ: tools/_review_weapons.gd, tools/_review_treasure.gd, tools/render_food_treasure_icons.gd.
+- Cảnh báo môi trường: macOS get_system_ca_certificates, renderer dummy RID/resource leaks. world/coast_stream_test còn in hai dòng material=null từ renderer dummy khi đọc fixture, nhưng test kết thúc exit 0 và không có Parse Error/SCRIPT ERROR.

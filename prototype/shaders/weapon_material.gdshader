@@ -30,17 +30,23 @@ void fragment() {
     vec3 base = texture(albedo_texture, UV).rgb;
     ivec2 cell = ivec2(clamp(floor(UV * vec2(8.0, 4.0)), vec2(0.0), vec2(7.0, 3.0)));
     int index = cell.x + 8 * cell.y;
+    float luma = dot(base, vec3(0.299, 0.587, 0.114));
+    float saturation = (max(max(base.r, base.g), base.b) - min(min(base.r, base.g), base.b)) / max(0.13, luma);
     float is_wood = kaykit_atlas && grip_cell(index) ? 1.0 : 0.0;
     float is_gem = (use_part_colors && COLOR.r > 0.5) || (kaykit_atlas && gem_cell(index)) ? 1.0 : 0.0;
-    float is_metal = kaykit_atlas ? (1.0 - max(is_wood, is_gem)) : 0.18;
-    float luma = dot(base, vec3(0.299, 0.587, 0.114));
+    float neutral_metal = (1.0 - smoothstep(0.13, 0.45, saturation)) * smoothstep(0.05, 0.35, luma);
+    float is_metal = kaykit_atlas ? (1.0 - max(is_wood, is_gem)) : neutral_metal * (1.0 - is_gem);
     vec3 col = base;
-    col = mix(col, metal_tint.rgb * (0.35 + luma * 1.25), is_metal * metal_strength);
+    col = mix(col, metal_tint.rgb * (0.35 + luma * 1.25), is_metal * metal_strength * (kaykit_atlas ? 1.0 : 0.50));
     col = mix(col, grip_tint.rgb * (0.45 + luma), is_wood * grip_strength);
     col = mix(col, gem_tint.rgb * (0.55 + luma * 0.9), is_gem * gem_strength);
     ALBEDO = col;
     float pulse = 0.75 + 0.25 * sin(TIME * pulse_speed);
     EMISSION = gem_tint.rgb * is_gem * gem_glow * pulse;
+    if (!kaykit_atlas) {
+        float rim = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 3.0);
+        EMISSION += gem_tint.rgb * rim * gem_glow * pulse * 0.23 * is_metal;
+    }
     ROUGHNESS = mix(0.85, 0.35, is_metal);
 }
 

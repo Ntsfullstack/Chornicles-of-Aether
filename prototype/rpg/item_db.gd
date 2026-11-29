@@ -46,13 +46,6 @@ const DEFS := [
 	["ore_copper", "Quặng Đồng", "R", "material", "", {}, {}, K + "resources/models/Copper_Nugget_Large.gltf", "Nguyên liệu rèn."],
 	["ore_silver", "Quặng Bạc", "SR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Nguyên liệu rèn quý."],
 	["ore_gold", "Quặng Vàng", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Nguyên liệu rèn hiếm."],
-	["gem_fire", "Ngọc Hỏa", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Hỏa."],
-	["gem_water", "Ngọc Thủy", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Thủy."],
-	["gem_metal", "Ngọc Kim", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Kim."],
-	["gem_wood", "Ngọc Mộc", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Mộc."],
-	["gem_earth", "Ngọc Thổ", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Thổ."],
-	["gem_light", "Ngọc Quang", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Quang."],
-	["gem_dark", "Ngọc Ám", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Large.gltf", "Ngọc dùng để khảm hành Ám."],
 ]
 
 static var _cache: Dictionary = {}
@@ -86,9 +79,44 @@ static func all() -> Array[ItemData]:
 				it.weapon_class = "dagger"
 				it.hold_scale = 0.65
 			_cache[it.id] = it
+		var definitions: Dictionary = FoodTreasure.data()["items"]
+		for id: String in definitions:
+			var info: Dictionary = definitions[id]
+			var item: ItemData = ItemData.new()
+			item.id = id
+			item.item_name = info["name"]
+			item.model_path = info["model"]
+			item.description = info["description"]
+			item.category = info["category"]
+			item.slot = info["slot"]
+			item.rarity = info["rarity"]
+			item.stats = info["stats"]
+			item.effect = info["effect"]
+			item.model_tint = Color(str(info["tint"])) if not str(info["tint"]).is_empty() else Color.WHITE
+			item.generated_icon_path = ICONS + id + ".png"
+			_cache[id] = item
 		for recipe: Dictionary in WeaponForge.recipes():
 			var base_id: String = str(recipe.get("id", "weapon"))
 			var base_attack: float = float(recipe.get("attack", 12.0))
+			if recipe.get("source", "") == "rpg":
+				var tier_item: ItemData = ItemData.new()
+				tier_item.id = base_id
+				tier_item.item_name = str(recipe.get("name", base_id))
+				tier_item.rarity = str(recipe.get("rarity", WeaponForge.tier_rarity(int(recipe.get("tier", 1)))))
+				tier_item.category = "equipment" if not recipe.get("tool", false) else "tool"
+				tier_item.slot = "weapon" if not recipe.get("tool", false) else ""
+				tier_item.stats = {"atk": roundf(base_attack), "crit": 2.0 if recipe.get("class", "") in ["dagger", "dual"] else 0.0}
+				tier_item.description = str(recipe.get("description", ""))
+				tier_item.model_path = str(recipe.get("model", ""))
+				tier_item.icon_path = ""
+				tier_item.generated_icon_path = "res://assets/weapons/icons/" + base_id + ".png"
+				tier_item.hold_scale = float(recipe.get("hold_scale", 0.55))
+				tier_item.weapon_class = str(recipe.get("class", "one_hand"))
+				tier_item.material = str(recipe.get("material", "iron"))
+				tier_item.weapon_element = str(recipe.get("element", "none"))
+				tier_item.recipe_id = base_id
+				_cache[tier_item.id] = tier_item
+				continue
 			for rarity: String in ["R", "SR", "SSR", "UR"]:
 				var id: String = base_id + "_" + rarity.to_lower()
 				var it: ItemData = ItemData.new()

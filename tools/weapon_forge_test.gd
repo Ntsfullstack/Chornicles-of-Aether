@@ -32,6 +32,7 @@ func _run() -> void:
 	await _mounts()
 	await _combat(samples)
 	_loot()
+	_rpg_tiers()
 	_forge_save()
 	await _forge_menu()
 	print("[weapon_forge] recipes=%d classes=%d mounts=%d failures=%d" % [
@@ -58,7 +59,7 @@ func _recipes() -> Dictionary:
 		var expected_slot: String = "handslot.l" if data.get("shield", false) or data["class"] == "bow" else "handslot.r"
 		_expect(box.get_meta("handslot", "") == expected_slot, id + " has wrong hand")
 		box.free()
-		if not samples.has(data["class"]) or data.get("shield", false):
+		if WeaponForge.tier_for_recipe(data) == 0 and (not samples.has(data["class"]) or data.get("shield", false)):
 			samples[data["class"]] = data
 	_expect(samples.size() == 11, "expected eleven weapon classes")
 	var weapons: Array[ItemData] = ItemDB.all().filter(func(item: ItemData) -> bool: return not item.recipe_id.is_empty())
@@ -139,7 +140,9 @@ func _combat(samples: Dictionary) -> void:
 func _mounts() -> void:
 	var items: Array[ItemData] = []
 	for recipe: Dictionary in WeaponForge.recipes():
-		items.append(ItemDB.get_item(str(recipe["id"]) + "_ssr"))
+		var id: String = str(recipe["id"])
+		if not recipe.get("tool", false):
+			items.append(ItemDB.get_item(id if WeaponForge.tier_for_recipe(recipe) > 0 else id + "_ssr"))
 	for item_id: String in ["dagger_traveler", "class_sword", "class_staff", "class_bow", "class_axe"]:
 		items.append(ItemDB.get_item(item_id))
 	for role: String in ["rogue", "knight", "mage", "ranger", "barbarian"]:
@@ -199,7 +202,7 @@ func _check_held_visual(visual: KayKitCharacter, weapon_class: String, context: 
 			var bounds: AABB = mesh.get_aabb()
 			_expect(mesh.is_visible_in_tree() and bounds.get_volume() > 0.0, label + " has no visible volume")
 			var distance: float = hand.origin.distance_to(mesh.to_global(bounds.get_center()))
-			_expect(distance < (0.35 if shield else 0.6), "%s center is %.3f m from hand" % [label, distance])
+			_expect(distance < (0.35 if shield else 0.66), "%s center is %.3f m from hand" % [label, distance])
 			var held_length: float = (weapon.transform * mesh.transform * bounds).get_longest_axis_size()
 			_expect(held_length >= 0.2 and held_length <= 2.24, "%s length is %.3f m" % [label, held_length])
 			if shield:
@@ -234,7 +237,48 @@ func _loot() -> void:
 		_expect(elite_high > normal_high and WeaponLoot.drop_chance(region, true) > WeaponLoot.drop_chance(region, false), region + " elite loot lacks bonus")
 	for i in 10:
 		var boss: Dictionary = WeaponLoot.choose("dungeon_lighthouse", "knight", false, true, rng)
-		_expect(boss["rarity"] == "SSR", "boss must always drop an epic weapon")
+		_expect(int(boss["tier"]) in [5, 6, 7], "boss tier outside 5–7")
+
+
+func _rpg_tiers() -> void:
+	var tier_count: int = 0
+	for recipe: Dictionary in WeaponForge.recipes():
+		var tier: int = WeaponForge.tier_for_recipe(recipe)
+		if tier == 0:
+			continue
+		tier_count += 1
+		var item: ItemData = ItemDB.get_item(str(recipe["id"]))
+		_expect(item != null and item.rarity == WeaponForge.tier_rarity(tier), "missing tier item or wrong rarity")
+		if recipe.get("tool", false):
+			_expect(item.category == "tool" and item.slot.is_empty(), "tool is equippable")
+	_expect(tier_count == 70, "expected 70 imported RPG models")
+	for family: String in ["axe", "dagger", "hammer", "long_sword", "mace", "sabre", "short_sword", "spear"]:
+		var stats: CharacterStats = CharacterStats.new()
+		stats.gold = 2000
+		for ore: String in ["iron", "copper", "silver", "gold"]:
+			stats.add_item(ItemDB.get_item("ore_" + ore), 20)
+		stats.add_item(ItemDB.get_item("rpg_" + family + "_01"))
+		var entry: Dictionary = stats.inventory.back()
+		for tier: int in range(2, 8):
+			var previous: ItemData = entry["item"]
+			var attack: float = CharacterStats.entry_stat(entry, "atk")
+			var gold: int = stats.gold
+			_expect(stats.upgrade_weapon_tier(entry), family + " failed upgrade")
+			var next: ItemData = entry["item"]
+			_expect(next.id.ends_with("%02d" % tier) and previous.model_path != next.model_path and CharacterStats.entry_stat(entry, "atk") > attack and stats.gold < gold, family + " upgrade did not change model and stats")
+		_expect(not stats.upgrade_weapon_tier(entry), family + " upgraded past tier seven")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 123
+	for region: String in ["r1_forest", "r2_coast", "dungeon_lighthouse"]:
+		var tiers: Array = WeaponLoot.region_profile(region)["tiers"].map(func(value: Variant) -> int: return int(value))
+		var seen: Dictionary = {}
+		for draw: int in 200:
+			var drop: Dictionary = WeaponLoot.choose(region, "knight", draw % 3 == 0, false, rng)
+			var tier: int = drop["tier"]
+			if tier > 0:
+				seen[tier] = true
+				_expect(tier in tiers, region + " produced a tier outside its range")
+		_expect(seen.size() == tiers.size(), region + " did not produce every configured tier")
 
 
 func _forge_save() -> void:

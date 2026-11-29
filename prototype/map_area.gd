@@ -13,7 +13,7 @@ const COLORS := {
     &"npc": Color("#664830"), &"shop": Color("#894D26"), &"forge": Color("#894D26"),
     &"gate": Color("#604563"), &"place": Color("#664830"), &"enemy": Color("#AC3B31"),
     &"shrine": Color("#604563"), &"stables": Color("#71503A"), &"tavern": Color("#894D26"),
-    &"townhall": Color("#43546B"), &"well": Color("#277F82"),
+    &"townhall": Color("#43546B"), &"well": Color("#277F82"), &"treasure": Color("#A36B1C"),
 }
 const SHAPES := {
     &"player": [Vector2(0, -1), Vector2(0.65, 0.75), Vector2(0, 0.4), Vector2(-0.65, 0.75)],
@@ -37,6 +37,7 @@ const SHAPES := {
         Vector2(0.91, -0.5), Vector2(0.91, 0.28), Vector2(0.47, 0.47), Vector2(0.36, 0.75), Vector2(-0.6, 0.75)],
     &"townhall": [Vector2(-0.94, -0.18), Vector2(0, -0.86), Vector2(0.94, -0.18),
         Vector2(0.65, -0.18), Vector2(0.65, 0.72), Vector2(-0.65, 0.72), Vector2(-0.65, -0.18)],
+    &"treasure": [Vector2(-0.85, -0.26), Vector2(-0.28, -0.26), Vector2(-0.28, -0.84), Vector2(0.28, -0.84), Vector2(0.28, -0.26), Vector2(0.85, -0.26), Vector2(0.85, 0.3), Vector2(0.28, 0.3), Vector2(0.28, 0.84), Vector2(-0.28, 0.84), Vector2(-0.28, 0.3), Vector2(-0.85, 0.3)],
     &"well": [Vector2(0, -0.91), Vector2(0.66, 0.18), Vector2(0.56, 0.59),
         Vector2(0.22, 0.84), Vector2(-0.22, 0.84), Vector2(-0.56, 0.59), Vector2(-0.66, 0.18)],
 }

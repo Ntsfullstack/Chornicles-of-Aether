@@ -85,9 +85,12 @@ func _settle_chunks() -> bool:
                 var distance := maxi(difference.x, difference.y)
                 if distance <= WorldStreamer.LOAD_RADIUS and not _streamer.active_chunks.has(coord):
                     ready = false
+                # Chunk cũ chỉ được nhả ở _process kế tiếp sau khi dịch chuyển: chờ, không fail ngay.
                 if distance > WorldStreamer.RELEASE_RADIUS and _streamer.active_chunks.has(coord):
-                    return false
+                    ready = false
         if ready:
+            # Spawn sync chạy mỗi 0.35 s: chờ một nhịp để quái ở chunk vừa nhả kịp được dọn.
+            await create_timer(0.45).timeout
             return true
     return false
 

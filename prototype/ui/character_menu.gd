@@ -5,13 +5,13 @@ extends Control
 signal closed
 
 const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng"]
-const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"]]
+const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
     ["hp", "HP", "attr_vit"], ["mana", "Mana", "stat_mana"], ["atk", "Tấn công", "stat_atk"],
     ["armor", "Giáp", "stat_armor"], ["dodge", "Né", "skill_dodge"], ["crit", "Chí mạng", "passive_eagle"],
 ]
 const ICON_DIR := "res://assets/icons/game-icons/"
-const SLOT_ORDER := [["weapon", "Vũ khí"], ["armor", "Giáp"], ["accessory_1", "Phụ kiện 1"], ["accessory_2", "Phụ kiện 2"]]
+const SLOT_ORDER := [["weapon", "Vũ khí"], ["armor", "Giáp"], ["ring", "Nhẫn"], ["accessory_1", "Phụ kiện 1"], ["accessory_2", "Phụ kiện 2"]]
 
 var stats: CharacterStats
 var on_use_item: Callable  # gọi khi dùng vật phẩm tiêu hao (main hồi HP/Mana)
@@ -177,7 +177,7 @@ func _build_bag() -> void:
     capacity.theme_type_variation = &"MutedLabel"
     inventory_head.add_child(capacity)
     var chips := HBoxContainer.new()
-    chips.add_theme_constant_override("separation", 10)
+    chips.add_theme_constant_override("separation", 8)
     left.add_child(chips)
     for f in FILTERS:
         var b := Button.new()
@@ -228,10 +228,7 @@ func _item_cell(entry: Dictionary) -> Control:
         sb.shadow_size = 14
     for st in ["normal", "hover", "pressed", "focus"]:
         b.add_theme_stylebox_override(st, sb)
-    var icon := TextureRect.new()
-    icon.texture = item.icon()
-    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    var icon: ItemPortrait = ItemPortrait.make(item, 0)
     icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     icon.offset_left = 10
     icon.offset_top = 10
@@ -298,8 +295,7 @@ func _item_detail() -> Control:
     var icon_bg := PanelContainer.new()
     icon_bg.add_theme_stylebox_override("panel", CozyTheme.slot_box(rarity_col))
     top.add_child(icon_bg)
-    var icon := TextureRect.new()
-    icon.texture = item.icon()
+    var icon: ItemPortrait = ItemPortrait.make(item, 0)
     icon.custom_minimum_size = Vector2(140, 140)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -351,9 +347,13 @@ func _item_detail() -> Control:
         col.add_child(cmp)
     elif item.category == "consumable":
         var eff := Label.new()
-        eff.text = ("Hồi %d HP" % int(item.effect.heal)) if item.effect.has("heal") else ("Hồi %d Mana" % int(item.effect.get("mana", 0)))
+        eff.text = FoodTreasure.effect_text(item.effect)
+        eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         eff.theme_type_variation = &"GoldLabel"
-        col.add_child(eff)
+        if not eff.text.is_empty():
+            col.add_child(eff)
+        else:
+            eff.free()
     var desc := Label.new()
     desc.text = item.description
     desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -377,13 +377,15 @@ func _item_detail() -> Control:
         col.add_child(b)
     elif item.category == "consumable":
         var b := Button.new()
-        b.text = "Dùng"
+        b.text = "Đọc" if item.id.begins_with("scroll_") else "Dùng"
         b.theme_type_variation = &"PrimaryButton"
         b.custom_minimum_size.y = 80
         b.pressed.connect(func():
+            if not stats.inventory.has(entry):
+                return
+            stats.remove_entry(entry, 1)
             if on_use_item.is_valid():
                 on_use_item.call(item)
-            stats.remove_entry(entry, 1)
             if not stats.inventory.has(entry):
                 _selected = {})
         col.add_child(b)
@@ -398,6 +400,7 @@ const EMPTY_SLOT_ICONS := {
     "armor": preload("res://assets/icons/game-icons/stat_armor.svg"),
     "accessory_1": preload("res://assets/icons/equipment/ring.svg"),
     "accessory_2": preload("res://assets/icons/equipment/amulet.svg"),
+    "ring": preload("res://assets/icons/equipment/ring.svg"),
 }
 
 func _build_equipment() -> void:
@@ -421,7 +424,7 @@ func _build_equipment() -> void:
         column.alignment = BoxContainer.ALIGNMENT_CENTER
         column.add_theme_constant_override("separation", 14)
     for i in SLOT_ORDER.size():
-        var column := left if i < 2 else right
+        var column: VBoxContainer = left if i < 3 else right
         column.add_child(_equip_slot(SLOT_ORDER[i][0], SLOT_ORDER[i][1]))
 
     var title := CozyTheme.label_style(Label.new(), 29, CozyTheme.WOOD_DARK)
@@ -504,8 +507,9 @@ func _equip_slot(slot: String, label: String) -> Control:
     button.add_theme_stylebox_override("pressed", pressed)
     column.add_child(button)
 
-    var icon := TextureRect.new()
-    icon.texture = item.icon() if item != null else EMPTY_SLOT_ICONS[slot]
+    var icon: TextureRect = ItemPortrait.make(item, 0) if item != null else TextureRect.new()
+    if item == null:
+        icon.texture = EMPTY_SLOT_ICONS[slot]
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

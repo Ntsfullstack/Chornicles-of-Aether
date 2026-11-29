@@ -6,25 +6,26 @@ signal closed
 
 ## [id vật phẩm, giá mua]
 const STOCK := [
-	["stone_heal", 30], ["jar_mana", 30], ["axe_terracotta", 120],
-	["lantern_star", 150], ["compass_aether", 380], ["armor_bone", 520],
-	["short_sword_r", 100], ["round_shield_r", 130], ["spear_r", 150],
-	["dagger_r", 95], ["short_bow_r", 110], ["staff_ember_r", 110],
-	["gem_fire", 85], ["gem_earth", 85],
+    ["stone_heal", 30], ["jar_mana", 30], ["axe_terracotta", 120],
+    ["lantern_star", 150], ["compass_aether", 380], ["armor_bone", 520],
+    ["short_sword_r", 100], ["round_shield_r", 130], ["spear_r", 150],
+    ["dagger_r", 95], ["short_bow_r", 110], ["staff_ember_r", 110],
+    ["gem_fire", 85], ["gem_earth", 85], ["key_basic", 18],
+    ["rpg_pickaxe_01", 38], ["rpg_shovel_01", 30],
 ]
 const CRAFT_STOCK: Dictionary = {
-	"greatsword_ssr": {"gold": 340, "ore_silver": 4, "ore_gold": 1},
-	"trident_ssr": {"gold": 340, "ore_silver": 4, "gem_water": 1},
-	"tower_shield_ssr": {"gold": 350, "ore_silver": 4, "gem_dark": 1},
-	"crossbow_ssr": {"gold": 340, "ore_silver": 4, "gem_metal": 1},
-	"long_bow_ur": {"gold": 610, "ore_gold": 4, "gem_water": 2},
-	"floating_orb_ur": {"gold": 610, "ore_gold": 4, "gem_dark": 2},
-	"twin_daggers_ur": {"gold": 610, "ore_gold": 4, "gem_wood": 2},
-	"war_scythe_ur": {"gold": 610, "ore_gold": 4, "gem_light": 2},
+    "greatsword_ssr": {"gold": 340, "ore_silver": 4, "ore_gold": 1},
+    "trident_ssr": {"gold": 340, "ore_silver": 4, "gem_water": 1},
+    "tower_shield_ssr": {"gold": 350, "ore_silver": 4, "gem_dark": 1},
+    "crossbow_ssr": {"gold": 340, "ore_silver": 4, "gem_metal": 1},
+    "long_bow_ur": {"gold": 610, "ore_gold": 4, "gem_water": 2},
+    "floating_orb_ur": {"gold": 610, "ore_gold": 4, "gem_dark": 2},
+    "twin_daggers_ur": {"gold": 610, "ore_gold": 4, "gem_wood": 2},
+    "war_scythe_ur": {"gold": 610, "ore_gold": 4, "gem_light": 2},
 }
 const MATERIAL_LABELS: Dictionary = {
-	"iron": "Sắt", "copper": "Đồng", "steel": "Thép", "silver": "Bạc", "gold": "Vàng",
-	"obsidian": "Hắc thạch", "ice": "Băng", "moss": "Rêu cổ", "wood": "Gỗ"
+    "iron": "Sắt", "copper": "Đồng", "steel": "Thép", "silver": "Bạc", "gold": "Vàng",
+    "obsidian": "Hắc thạch", "ice": "Băng", "moss": "Rêu cổ", "wood": "Gỗ"
 }
 
 var stats: CharacterStats
@@ -43,429 +44,485 @@ var _craft_choice: String = "greatsword_ssr"
 
 
 static func open(host: Node, character_stats: CharacterStats, menu_mode: String) -> ShopMenu:
-	var m := ShopMenu.new()
-	m.stats = character_stats
-	m.mode = menu_mode
-	host.add_child(m)
-	m._build()
-	return m
+    var m := ShopMenu.new()
+    m.stats = character_stats
+    m.mode = menu_mode
+    host.add_child(m)
+    m._build()
+    return m
 
 
 func _build() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	_title = "Cửa Hàng Của Bram" if mode == "shop" else "Lò Rèn Của Thợ Hagan"
-	_npc_line = "\"Hàng tốt, giá phải chăng. Bán gì ta cũng mua!\"" if mode == "shop" else "\"Đưa quặng đây, ta làm lưỡi kiếm của ngươi sắc gấp đôi.\""
-	var dim := ColorRect.new()
-	dim.color = Color(0.10, 0.06, 0.03, 0.78)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 90 if side in ["left", "right"] else 50)
-	add_child(margin)
-	_toast = Label.new()
-	_toast.visible = false
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.theme_type_variation = &"GoldLabel"
-	_toast.add_theme_stylebox_override("normal", CozyTheme.dark_inset(16))
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_toast.offset_left = -180.0
-	_toast.offset_right = 180.0
-	_toast.offset_top = -110.0
-	_toast.offset_bottom = -38.0
-	add_child(_toast)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", CozyTheme.wood_panel(18))  # khung gỗ ngoài
-	margin.add_child(panel)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
-	var paper := PanelContainer.new()  # lõi giấy da
-	paper.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(26))
-	panel.add_child(paper)
-	paper.add_child(root)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 16)
-	root.add_child(head)
-	var titles := VBoxContainer.new()
-	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(titles)
-	var t := Label.new()
-	t.text = _title
-	t.theme_type_variation = &"HeaderLabel"
-	titles.add_child(t)
-	var line := Label.new()
-	line.text = _npc_line
-	line.theme_type_variation = &"MutedLabel"
-	titles.add_child(line)
-	_gold_label = Label.new()
-	_gold_label.theme_type_variation = &"GoldLabel"
-	_gold_label.add_theme_font_size_override("font_size", 32)
-	head.add_child(_gold_label)
-	var close := Button.new()
-	close.text = "Đóng"
-	close.theme_type_variation = &"GhostButton"
-	close.custom_minimum_size = Vector2(150, 64)
-	close.pressed.connect(func():
-		closed.emit()
-		queue_free())
-	head.add_child(close)
-	root.add_child(HSeparator.new())
-	_content = MarginContainer.new()
-	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(_content)
-	stats.changed.connect(_refresh)
-	_refresh()
+    set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    mouse_filter = Control.MOUSE_FILTER_STOP
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    _title = {"shop": "Cửa Hàng Của Bram", "forge": "Lò Rèn Của Thợ Hagan",
+        "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng"}[mode]
+    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Rèn vũ khí, ghép ngọc và khảm hành.",
+        "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay."}[mode]
+    var dim := ColorRect.new()
+    dim.color = Color(0.10, 0.06, 0.03, 0.78)
+    dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(dim)
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    for side in ["left", "right", "top", "bottom"]:
+        margin.add_theme_constant_override("margin_" + side, 90 if side in ["left", "right"] else 50)
+    add_child(margin)
+    _toast = Label.new()
+    _toast.visible = false
+    _toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _toast.theme_type_variation = &"GoldLabel"
+    _toast.add_theme_stylebox_override("normal", CozyTheme.dark_inset(16))
+    _toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    _toast.offset_left = -180.0
+    _toast.offset_right = 180.0
+    _toast.offset_top = -110.0
+    _toast.offset_bottom = -38.0
+    add_child(_toast)
+    var panel := PanelContainer.new()
+    panel.add_theme_stylebox_override("panel", CozyTheme.wood_panel(18))  # khung gỗ ngoài
+    margin.add_child(panel)
+    var root := VBoxContainer.new()
+    root.add_theme_constant_override("separation", 14)
+    var paper := PanelContainer.new()  # lõi giấy da
+    paper.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(26))
+    panel.add_child(paper)
+    paper.add_child(root)
+    var head := HBoxContainer.new()
+    head.add_theme_constant_override("separation", 16)
+    root.add_child(head)
+    var titles := VBoxContainer.new()
+    titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    head.add_child(titles)
+    var t := Label.new()
+    t.text = _title
+    t.theme_type_variation = &"HeaderLabel"
+    titles.add_child(t)
+    var line := Label.new()
+    line.text = _npc_line
+    line.theme_type_variation = &"MutedLabel"
+    titles.add_child(line)
+    _gold_label = Label.new()
+    _gold_label.theme_type_variation = &"GoldLabel"
+    _gold_label.add_theme_font_size_override("font_size", 32)
+    head.add_child(_gold_label)
+    var close := Button.new()
+    close.text = "Đóng"
+    close.theme_type_variation = &"GhostButton"
+    close.custom_minimum_size = Vector2(150, 64)
+    close.pressed.connect(func():
+        closed.emit()
+        queue_free())
+    head.add_child(close)
+    root.add_child(HSeparator.new())
+    _content = MarginContainer.new()
+    _content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    root.add_child(_content)
+    stats.changed.connect(_refresh)
+    _refresh()
 
 
 func _refresh() -> void:
-	if not is_instance_valid(_content):
-		return
-	_gold_label.text = "Vàng: %d   " % stats.gold
-	for c: Node in _content.get_children():
-		_content.remove_child(c)
-		c.queue_free()
-	if mode == "shop":
-		_build_shop()
-	else:
-		_build_forge()
+    if not is_instance_valid(_content):
+        return
+    _gold_label.text = "Vàng: %d   " % stats.gold
+    for c: Node in _content.get_children():
+        _content.remove_child(c)
+        c.queue_free()
+    match mode:
+        "forge": _build_forge()
+        "cook": _build_cooking()
+        _: _build_shop()
 
 
 # ---------------- Cửa hàng ----------------
 func _build_shop() -> void:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	_content.add_child(col)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 10)
-	col.add_child(tabs)
-	for i in 2:
-		var b := Button.new()
-		b.text = ["Mua", "Bán"][i]
-		b.custom_minimum_size = Vector2(180, 60)
-		b.theme_type_variation = &"PrimaryButton" if _tab == i else &"GhostButton"
-		var idx := i
-		b.pressed.connect(func():
-			_tab = idx
-			_refresh())
-		tabs.add_child(b)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(grid)
-	if _tab == 0:
-		for s in STOCK:
-			var item := ItemDB.get_item(s[0])
-			var price: int = s[1]
-			grid.add_child(_row({"item": item, "count": 1, "plus": 0}, "%d vàng" % price, "Mua", stats.gold >= price,
-				func():
-					stats.buy(item, price)
-					_show_toast("Đã mua %s" % item.item_name)))
-	else:
-		var any := false
-		for entry in stats.inventory:
-			any = true
-			var e: Dictionary = entry
-			var label := "%d vàng" % CharacterStats.sell_price(e)
-			if int(e.count) > 1:
-				label += "  (có %d)" % int(e.count)
-			grid.add_child(_row(e, label, "Bán", true, func():
-				stats.sell(e)
-				_show_toast("Đã bán %s" % e.item.item_name)))
-		if not any:
-			var l := Label.new()
-			l.text = "Túi đồ trống. Đồ đang mặc không bán được."
-			l.theme_type_variation = &"MutedLabel"
-			grid.add_child(l)
+    var col := VBoxContainer.new()
+    col.add_theme_constant_override("separation", 14)
+    _content.add_child(col)
+    var tabs := HBoxContainer.new()
+    tabs.add_theme_constant_override("separation", 10)
+    col.add_child(tabs)
+    for i in (1 if mode == "fisher" else 2):
+        var b := Button.new()
+        b.text = "Mua" if mode == "fisher" else ["Mua", "Bán"][i]
+        b.custom_minimum_size = Vector2(180, 60)
+        b.theme_type_variation = &"PrimaryButton" if _tab == i else &"GhostButton"
+        var idx := i
+        b.pressed.connect(func():
+            _tab = idx
+            _refresh())
+        tabs.add_child(b)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    col.add_child(scroll)
+    var grid := GridContainer.new()
+    grid.columns = 2
+    grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    grid.add_theme_constant_override("h_separation", 16)
+    grid.add_theme_constant_override("v_separation", 12)
+    scroll.add_child(grid)
+    if _tab == 0:
+        for s: Array in (FoodTreasure.stock(mode) if mode == "fisher" else _bram_stock()):
+            var item := ItemDB.get_item(s[0])
+            var price: int = s[1]
+            grid.add_child(_row({"item": item, "count": 1, "plus": 0}, "%d vàng" % price, "Mua", stats.gold >= price,
+                func():
+                    stats.buy(item, price)
+                    _show_toast("Đã mua %s" % item.item_name)))
+    else:
+        var any := false
+        for entry in stats.inventory:
+            if CharacterStats.sell_price(entry) <= 0:
+                continue
+            any = true
+            var e: Dictionary = entry
+            var label := "%d vàng" % CharacterStats.sell_price(e)
+            if int(e.count) > 1:
+                label += "  (có %d)" % int(e.count)
+            grid.add_child(_row(e, label, "Bán", true, func():
+                stats.sell(e)
+                _show_toast("Đã bán %s" % e.item.item_name)))
+        if not any:
+            var l := Label.new()
+            l.text = "Túi đồ trống. Đồ đang mặc không bán được."
+            l.theme_type_variation = &"MutedLabel"
+            grid.add_child(l)
+
+
+static func _bram_stock() -> Array:
+    var stock: Array = STOCK + FoodTreasure.stock("shop")
+    for recipe: Dictionary in WeaponForge.recipes():
+        var tier: int = WeaponForge.tier_for_recipe(recipe)
+        if tier in [1, 2] and not recipe.get("tool", false):
+            stock.append([recipe["id"], 60 + tier * 30])
+    return stock
+
+
+func _build_cooking() -> void:
+    var scroll: ScrollContainer = ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    _content.add_child(scroll)
+    var list: VBoxContainer = VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation", 12)
+    scroll.add_child(list)
+    var recipes: Dictionary = FoodTreasure.data()["cooking"]
+    for id: String in recipes:
+        var item: ItemData = ItemDB.get_item(id)
+        var cost: Dictionary = recipes[id]
+        var ingredients: Array[String] = []
+        for key: String in cost:
+            ingredients.append("%s %d/%d" % [ItemDB.get_item(key).item_name, stats.count_of(key), int(cost[key])])
+        list.add_child(_row({"item": item, "plus": 0}, " · ".join(ingredients), "Nấu", stats.has_cost(cost),
+            func():
+                if stats.cook(id):
+                    _show_toast("Đã nấu " + item.item_name)))
 
 
 func _row(entry: Dictionary, price_text: String, action: String, enabled: bool, cb: Callable) -> Control:
-	var item: ItemData = entry.item
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"DialoguePanel"
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.custom_minimum_size = Vector2(420.0, 142.0)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	panel.add_child(h)
-	h.add_child(_icon(item, 96))
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(info)
-	var nm := Label.new()
-	nm.text = CharacterStats.entry_name(entry)
-	nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(item.rarity, CozyTheme.INK))
-	nm.add_theme_font_size_override("font_size", 28)
-	info.add_child(nm)
-	var sub := Label.new()
-	sub.text = "%s · %s" % [item.slot_name(), _stat_summary(entry)]
-	sub.theme_type_variation = &"MutedLabel"
-	sub.add_theme_font_size_override("font_size", 19)
-	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	info.add_child(sub)
-	var price := Label.new()
-	price.text = price_text
-	price.theme_type_variation = &"GoldLabel"
-	info.add_child(price)
-	var b := Button.new()
-	b.text = action
-	b.theme_type_variation = &"PrimaryButton"
-	b.custom_minimum_size = Vector2(130, 70)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.disabled = not enabled
-	b.pressed.connect(cb)
-	h.add_child(b)
-	return panel
+    var item: ItemData = entry.item
+    var panel := PanelContainer.new()
+    panel.theme_type_variation = &"DialoguePanel"
+    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    panel.custom_minimum_size = Vector2(420.0, 142.0)
+    var h := HBoxContainer.new()
+    h.add_theme_constant_override("separation", 16)
+    panel.add_child(h)
+    h.add_child(_icon(item, 96))
+    var info := VBoxContainer.new()
+    info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    h.add_child(info)
+    var nm := Label.new()
+    nm.text = CharacterStats.entry_name(entry)
+    nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(item.rarity, CozyTheme.INK))
+    nm.add_theme_font_size_override("font_size", 28)
+    info.add_child(nm)
+    var sub := Label.new()
+    sub.text = "%s · %s" % [item.slot_name(), _stat_summary(entry)]
+    sub.theme_type_variation = &"MutedLabel"
+    sub.add_theme_font_size_override("font_size", 19)
+    sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    info.add_child(sub)
+    var price := Label.new()
+    price.text = price_text
+    price.theme_type_variation = &"GoldLabel"
+    info.add_child(price)
+    var b := Button.new()
+    b.text = action
+    b.theme_type_variation = &"PrimaryButton"
+    b.custom_minimum_size = Vector2(130, 70)
+    b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    b.disabled = not enabled
+    b.pressed.connect(cb)
+    h.add_child(b)
+    return panel
 
 
 # ---------------- Lò rèn ----------------
 func _build_forge() -> void:
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 24)
-	_content.add_child(body)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 10)
-	body.add_child(left)
-	var hint := Label.new()
-	hint.text = "Chọn trang bị trong túi hoặc đang dùng."
-	hint.theme_type_variation = &"MutedLabel"
-	left.add_child(hint)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
-	scroll.add_child(list)
-	var entries: Array = []
-	if not stats.owns_entry(_selected):
-		_selected = {}
-	for slot in stats.equipped:
-		if stats.equipped[slot] != null:
-			entries.append([stats.equipped[slot], "Đang mặc"])
-	for e in stats.inventory:
-		if e.item.category == "equipment":
-			entries.append([e, "Trong túi"])
-	for pair in entries:
-		if _selected.is_empty():
-			_selected = pair[0]
-		list.add_child(_forge_row(pair[0], pair[1]))
-	body.add_child(_forge_detail())
+    var body := HBoxContainer.new()
+    body.add_theme_constant_override("separation", 24)
+    _content.add_child(body)
+    var left := VBoxContainer.new()
+    left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    left.add_theme_constant_override("separation", 10)
+    body.add_child(left)
+    var hint := Label.new()
+    hint.text = "Chọn trang bị trong túi hoặc đang dùng."
+    hint.theme_type_variation = &"MutedLabel"
+    left.add_child(hint)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    left.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation", 10)
+    scroll.add_child(list)
+    var entries: Array = []
+    if not stats.owns_entry(_selected):
+        _selected = {}
+    for slot in stats.equipped:
+        if stats.equipped[slot] != null:
+            entries.append([stats.equipped[slot], "Đang mặc"])
+    for e in stats.inventory:
+        if e.item.category == "equipment":
+            entries.append([e, "Trong túi"])
+    for pair in entries:
+        if _selected.is_empty():
+            _selected = pair[0]
+        list.add_child(_forge_row(pair[0], pair[1]))
+    body.add_child(_forge_detail())
 
 
 func _forge_row(entry: Dictionary, where: String) -> Control:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 104)
-	b.toggle_mode = true
-	b.button_pressed = entry == _selected
-	var h := HBoxContainer.new()
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 14
-	h.offset_right = -14
-	h.add_theme_constant_override("separation", 14)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(h)
-	h.add_child(_icon(entry.item, 80))
-	var nm := Label.new()
-	nm.text = CharacterStats.entry_name(entry)
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(entry.item.rarity, CozyTheme.INK))
-	h.add_child(nm)
-	var w := Label.new()
-	w.text = where
-	w.theme_type_variation = &"MutedLabel"
-	h.add_child(w)
-	b.pressed.connect(func():
-		_selected = entry
-		_refresh())
-	return b
+    var b := Button.new()
+    b.custom_minimum_size = Vector2(0, 104)
+    b.toggle_mode = true
+    b.button_pressed = entry == _selected
+    var h := HBoxContainer.new()
+    h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    h.offset_left = 14
+    h.offset_right = -14
+    h.add_theme_constant_override("separation", 14)
+    h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    b.add_child(h)
+    h.add_child(_icon(entry.item, 80))
+    var nm := Label.new()
+    nm.text = CharacterStats.entry_name(entry)
+    nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(entry.item.rarity, CozyTheme.INK))
+    h.add_child(nm)
+    var w := Label.new()
+    w.text = where
+    w.theme_type_variation = &"MutedLabel"
+    h.add_child(w)
+    b.pressed.connect(func():
+        _selected = entry
+        _refresh())
+    return b
 
 
 func _forge_detail() -> Control:
-	var panel: PanelContainer = PanelContainer.new()
-	panel.theme_type_variation = &"DialoguePanel"
-	panel.custom_minimum_size.x = 690
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	var operations: OptionButton = OptionButton.new()
-	operations.add_item("Cường hóa")
-	operations.add_item("Đổi chất liệu")
-	operations.add_item("Khảm hành")
-	operations.add_item("Rèn vũ khí mới")
-	operations.select(_forge_option)
-	operations.item_selected.connect(func(index: int):
-		_forge_option = index
-		_refresh())
-	col.add_child(operations)
-	var entry: Dictionary = _selected
-	var after: Dictionary = entry.duplicate()
-	var cost: Dictionary = {}
-	var action: Callable
-	var action_title: String = operations.get_item_text(_forge_option)
-	var available: bool = true
-	if _forge_option == 3:
-		var picker: OptionButton = OptionButton.new()
-		for key: String in CRAFT_STOCK:
-			var item: ItemData = ItemDB.get_item(key)
-			picker.add_item("%s · %s" % [item.item_name, item.rarity_name()])
-			picker.set_item_metadata(picker.item_count - 1, key)
-			if key == _craft_choice:
-				picker.select(picker.item_count - 1)
-		picker.item_selected.connect(func(index: int):
-			_craft_choice = str(picker.get_item_metadata(index))
-			_refresh.call_deferred())
-		col.add_child(picker)
-		var craft_item: ItemData = ItemDB.get_item(_craft_choice)
-		cost = CRAFT_STOCK[_craft_choice]
-		var equipped: Variant = stats.equipped.get("weapon")
-		entry = equipped if equipped is Dictionary else {}
-		after = {"item": craft_item, "plus": 0}
-		action = func() -> bool: return stats.craft_weapon(craft_item, cost)
-	elif entry.is_empty():
-		col.add_child(_forge_text("Chưa có trang bị nào."))
-		return panel
-	else:
-		var item: ItemData = entry.item
-		match _forge_option:
-			1:
-				if item.slot != "weapon":
-					col.add_child(_forge_text("Chọn một vũ khí để đổi chất liệu."))
-					return panel
-				_forge_picker(col, CharacterStats.MATERIAL_COSTS.keys(), MATERIAL_LABELS, _material_choice, func(key: String): _material_choice = key)
-				var material: String = _material_choice
-				after["material"] = material
-				available = material != str(entry.get("material", item.material))
-				cost = CharacterStats.MATERIAL_COSTS[material] if available else {}
-				action = func() -> bool: return stats.change_weapon_material(entry, material)
-			2:
-				if item.slot != "weapon":
-					col.add_child(_forge_text("Chọn một vũ khí để khảm hành."))
-					return panel
-				var keys: Array[String] = ["fire", "water", "metal", "wood", "earth", "light", "dark"]
-				var names: Dictionary = {}
-				for key: String in keys:
-					names[key] = Elements.display_name(key)
-				_forge_picker(col, keys, names, _element_choice, func(key: String): _element_choice = key)
-				var element: String = _element_choice
-				after["weapon_element"] = element
-				available = element != str(entry.get("weapon_element", item.weapon_element))
-				cost = {"gem_" + element: 1} if available else {}
-				action = func() -> bool: return stats.imbue_weapon_element(entry, element)
-			_:
-				available = int(entry.get("plus", 0)) < CharacterStats.MAX_PLUS
-				after["plus"] = mini(int(entry.get("plus", 0)) + 1, CharacterStats.MAX_PLUS)
-				cost = CharacterStats.upgrade_cost(entry) if available else {}
-				action = func() -> bool: return stats.upgrade(entry)
-	var next: ItemData = after.item
-	var heading: Label = _forge_text(CharacterStats.entry_name(after), &"HeaderLabel")
-	heading.add_theme_font_size_override("font_size", 26)
-	col.add_child(heading)
-	if next.slot == "weapon":
-		var data: Dictionary = WeaponForge.for_entry(after)
-		var preview: WeaponPreview = WeaponPreview.new()
-		preview.custom_minimum_size.y = 245
-		col.add_child(preview)
-		preview.show_weapon(data)
-		col.add_child(_forge_text("%s   ·   %s   ·   %s" % [
-			next.rarity_name(), MATERIAL_LABELS.get(data["material"], ""), Elements.display_name(str(data["element"]))]))
-		col.add_child(_forge_text(WeaponTypes.summary(next.weapon_class)))
-	else:
-		col.add_child(_icon(next, 95))
-	var changes: Array[String] = []
-	for key: String in ["atk", "armor", "hp", "mana", "dodge", "crit"]:
-		var before: float = CharacterStats.entry_stat(entry, key) if not entry.is_empty() else 0.0
-		var result: float = CharacterStats.entry_stat(after, key)
-		if not is_zero_approx(before) or not is_zero_approx(result):
-			var name: String = {"atk": "Tấn công", "armor": "Giáp", "hp": "HP", "mana": "Mana", "dodge": "Né", "crit": "Chí mạng"}[key]
-			changes.append("%s %.1f → %.1f" % [name, before, result])
-	col.add_child(_forge_text("   ·   ".join(changes)))
-	for key: String in cost:
-		var have: int = stats.gold if key == "gold" else stats.count_of(key)
-		var label: Label = _forge_text("%s   %d / %d" % ["Vàng" if key == "gold" else ItemDB.get_item(key).item_name, have, int(cost[key])])
-		label.add_theme_color_override("font_color", CozyTheme.GOOD if have >= int(cost[key]) else CozyTheme.BAD)
-		col.add_child(label)
-	var forge: Button = Button.new()
-	forge.text = action_title if available else "Đã đạt mức này"
-	forge.custom_minimum_size.y = 56
-	forge.theme_type_variation = &"PrimaryButton"
-	forge.disabled = not available or not stats.has_cost(cost)
-	forge.pressed.connect(func():
-		if action.call():
-			_show_toast("Thành công · " + CharacterStats.entry_name(after)))
-	col.add_child(forge)
-	return panel
+    var panel: PanelContainer = PanelContainer.new()
+    panel.theme_type_variation = &"DialoguePanel"
+    panel.custom_minimum_size.x = 690
+    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var col: VBoxContainer = VBoxContainer.new()
+    col.add_theme_constant_override("separation", 8)
+    panel.add_child(col)
+    var operations: OptionButton = OptionButton.new()
+    operations.add_item("Cường hóa")
+    operations.add_item("Đổi chất liệu")
+    operations.add_item("Khảm hành")
+    operations.add_item("Rèn vũ khí mới")
+    operations.add_item("Nâng bậc RPG")
+    operations.add_item("Ghép ngọc")
+    operations.select(_forge_option)
+    operations.item_selected.connect(func(index: int):
+        _forge_option = index
+        _refresh())
+    col.add_child(operations)
+    var entry: Dictionary = _selected
+    var after: Dictionary = entry.duplicate()
+    var cost: Dictionary = {}
+    var action: Callable
+    var action_title: String = operations.get_item_text(_forge_option)
+    var available: bool = true
+    if _forge_option == 3:
+        var picker: OptionButton = OptionButton.new()
+        for key: String in CRAFT_STOCK:
+            var item: ItemData = ItemDB.get_item(key)
+            picker.add_item("%s · %s" % [item.item_name, item.rarity_name()])
+            picker.set_item_metadata(picker.item_count - 1, key)
+            if key == _craft_choice:
+                picker.select(picker.item_count - 1)
+        picker.item_selected.connect(func(index: int):
+            _craft_choice = str(picker.get_item_metadata(index))
+            _refresh.call_deferred())
+        col.add_child(picker)
+        var craft_item: ItemData = ItemDB.get_item(_craft_choice)
+        cost = CRAFT_STOCK[_craft_choice]
+        var equipped: Variant = stats.equipped.get("weapon")
+        entry = equipped if equipped is Dictionary else {}
+        after = {"item": craft_item, "plus": 0}
+        action = func() -> bool: return stats.craft_weapon(craft_item, cost)
+    elif _forge_option == 5:
+        _element_picker(col)
+        var element: String = _element_choice
+        var gem: ItemData = ItemDB.get_item("gem_" + element)
+        entry = {}
+        after = {"item": gem, "plus": 0}
+        cost = {"shard_" + element: 5}
+        action = func() -> bool: return stats.combine_shards(element)
+    elif entry.is_empty():
+        col.add_child(_forge_text("Chưa có trang bị nào."))
+        return panel
+    else:
+        var item: ItemData = entry.item
+        match _forge_option:
+            1:
+                if item.slot != "weapon":
+                    col.add_child(_forge_text("Chọn một vũ khí để đổi chất liệu."))
+                    return panel
+                _forge_picker(col, CharacterStats.MATERIAL_COSTS.keys(), MATERIAL_LABELS, _material_choice, func(key: String): _material_choice = key)
+                var material: String = _material_choice
+                after["material"] = material
+                available = material != str(entry.get("material", item.material))
+                cost = CharacterStats.MATERIAL_COSTS[material] if available else {}
+                action = func() -> bool: return stats.change_weapon_material(entry, material)
+            4:
+                var next_item: ItemData = CharacterStats.next_weapon_tier(entry)
+                if next_item == null:
+                    col.add_child(_forge_text("Chọn vũ khí RPG từ bậc 1 đến bậc 6."))
+                    return panel
+                after["item"] = next_item
+                var old_material: String = str(entry.get("material", item.material))
+                var old_element: String = str(entry.get("weapon_element", item.weapon_element))
+                after["material"] = next_item.material if old_material == item.material else old_material
+                after["weapon_element"] = next_item.weapon_element if old_element in ["none", ""] else old_element
+                cost = CharacterStats.weapon_tier_cost(entry)
+                action = func() -> bool: return stats.upgrade_weapon_tier(entry)
+            2:
+                if item.slot != "weapon":
+                    col.add_child(_forge_text("Chọn một vũ khí để khảm hành."))
+                    return panel
+                _element_picker(col)
+                var element: String = _element_choice
+                after["weapon_element"] = element
+                available = element != str(entry.get("weapon_element", item.weapon_element))
+                cost = {"gem_" + element: 1} if available else {}
+                col.add_child(_icon(ItemDB.get_item("gem_" + element), 58))
+                action = func() -> bool: return stats.imbue_weapon_element(entry, element)
+            _:
+                available = int(entry.get("plus", 0)) < CharacterStats.MAX_PLUS
+                after["plus"] = mini(int(entry.get("plus", 0)) + 1, CharacterStats.MAX_PLUS)
+                cost = CharacterStats.upgrade_cost(entry) if available else {}
+                action = func() -> bool: return stats.upgrade(entry)
+    var next: ItemData = after.item
+    var heading: Label = _forge_text(CharacterStats.entry_name(after), &"HeaderLabel")
+    heading.add_theme_font_size_override("font_size", 26)
+    col.add_child(heading)
+    if next.slot == "weapon":
+        var data: Dictionary = WeaponForge.for_entry(after)
+        var preview: WeaponPreview = WeaponPreview.new()
+        preview.custom_minimum_size.y = 245
+        col.add_child(preview)
+        preview.show_weapon(data)
+        col.add_child(_forge_text("%s   ·   %s   ·   %s" % [
+            next.rarity_name(), MATERIAL_LABELS.get(data["material"], ""), Elements.display_name(str(data["element"]))]))
+        col.add_child(_forge_text(WeaponTypes.summary(next.weapon_class)))
+    else:
+        col.add_child(_icon(next, 95))
+    var changes: Array[String] = []
+    for key: String in ["atk", "armor", "hp", "mana", "dodge", "crit"]:
+        var before: float = CharacterStats.entry_stat(entry, key) if not entry.is_empty() else 0.0
+        var result: float = CharacterStats.entry_stat(after, key)
+        if not is_zero_approx(before) or not is_zero_approx(result):
+            var name: String = {"atk": "Tấn công", "armor": "Giáp", "hp": "HP", "mana": "Mana", "dodge": "Né", "crit": "Chí mạng"}[key]
+            changes.append("%s %.1f → %.1f" % [name, before, result])
+    col.add_child(_forge_text("   ·   ".join(changes)))
+    for key: String in cost:
+        var have: int = stats.gold if key == "gold" else stats.count_of(key)
+        var label: Label = _forge_text("%s   %d / %d" % ["Vàng" if key == "gold" else ItemDB.get_item(key).item_name, have, int(cost[key])])
+        label.add_theme_color_override("font_color", CozyTheme.GOOD if have >= int(cost[key]) else CozyTheme.BAD)
+        col.add_child(label)
+    var forge: Button = Button.new()
+    forge.text = action_title if available else "Đã đạt mức này"
+    forge.custom_minimum_size.y = 56
+    forge.theme_type_variation = &"PrimaryButton"
+    forge.disabled = not available or not stats.has_cost(cost)
+    forge.pressed.connect(func():
+        if action.call():
+            _show_toast("Thành công · " + CharacterStats.entry_name(after)))
+    col.add_child(forge)
+    return panel
+
+
+func _element_picker(col: Control) -> void:
+    var names: Dictionary = {}
+    for key: String in FoodTreasure.GEM_ELEMENTS:
+        names[key] = Elements.display_name(key)
+    _forge_picker(col, FoodTreasure.GEM_ELEMENTS, names, _element_choice, func(key: String): _element_choice = key)
 
 
 func _forge_picker(parent: Control, keys: Array, labels: Dictionary, selected: String, choose: Callable) -> void:
-	var picker: OptionButton = OptionButton.new()
-	for key: String in keys:
-		picker.add_item(str(labels[key]))
-		picker.set_item_metadata(picker.item_count - 1, key)
-		if key == selected:
-			picker.select(picker.item_count - 1)
-	picker.item_selected.connect(func(index: int):
-		choose.call(str(picker.get_item_metadata(index)))
-		_refresh.call_deferred())
-	parent.add_child(picker)
+    var picker: OptionButton = OptionButton.new()
+    for key: String in keys:
+        picker.add_item(str(labels[key]))
+        picker.set_item_metadata(picker.item_count - 1, key)
+        if key == selected:
+            picker.select(picker.item_count - 1)
+    picker.item_selected.connect(func(index: int):
+        choose.call(str(picker.get_item_metadata(index)))
+        _refresh.call_deferred())
+    parent.add_child(picker)
 
 
 func _forge_text(value: String, variation: StringName = &"MutedLabel") -> Label:
-	var label: Label = Label.new()
-	label.text = value
-	label.theme_type_variation = variation
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return label
+    var label: Label = Label.new()
+    label.text = value
+    label.theme_type_variation = variation
+    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    return label
 
 
 # ---------------- Tiện ích ----------------
 func _icon(item: ItemData, px: int) -> Control:
-	var bg := PanelContainer.new()
-	bg.add_theme_stylebox_override("panel", CozyTheme.slot_box(CozyTheme.RARITY.get(item.rarity, CozyTheme.WOOD)))
-	var t := TextureRect.new()
-	t.texture = item.icon()
-	t.custom_minimum_size = Vector2(px, px)
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	bg.add_child(t)
-	return bg
+    var bg := PanelContainer.new()
+    bg.add_theme_stylebox_override("panel", CozyTheme.slot_box(CozyTheme.RARITY.get(item.rarity, CozyTheme.WOOD)))
+    var t: ItemPortrait = ItemPortrait.make(item, px)
+    bg.add_child(t)
+    return bg
 
 
 func _stat_summary(entry: Dictionary) -> String:
-	var item: ItemData = entry.item
-	if item.category == "consumable":
-		return ("Hồi %d HP" % int(item.effect.heal)) if item.effect.has("heal") else ("Hồi %d Mana" % int(item.effect.get("mana", 0)))
-	if item.category == "material":
-		return "Nguyên liệu rèn"
-	var parts: Array[String] = []
-	if item.slot == "weapon":
-		parts.append(str(WeaponTypes.profile(item.weapon_class).name))
-	for key in ["atk", "hp", "mana", "armor", "dodge", "crit"]:
-		var v := CharacterStats.entry_stat(entry, key)
-		if v != 0.0:
-			var n: String = {"hp": "HP", "mana": "Mana", "atk": "TC", "armor": "Giáp", "dodge": "Né", "crit": "CM"}[key]
-			parts.append("%s %s%s" % [n, ("+" if v > 0 else ""), ("%.1f%%" % v) if key in ["dodge", "crit"] else str(roundi(v))])
-	return ", ".join(parts)
+    var item: ItemData = entry.item
+    if item.category == "consumable":
+        return FoodTreasure.effect_text(item.effect)
+    if item.category == "material":
+        return item.description
+    var parts: Array[String] = []
+    if item.slot == "weapon":
+        parts.append(str(WeaponTypes.profile(item.weapon_class).name))
+    for key in ["atk", "hp", "mana", "armor", "dodge", "crit"]:
+        var v := CharacterStats.entry_stat(entry, key)
+        if v != 0.0:
+            var n: String = {"hp": "HP", "mana": "Mana", "atk": "TC", "armor": "Giáp", "dodge": "Né", "crit": "CM"}[key]
+            parts.append("%s %s%s" % [n, ("+" if v > 0 else ""), ("%.1f%%" % v) if key in ["dodge", "crit"] else str(roundi(v))])
+    return ", ".join(parts)
 
 
 func _show_toast(message: String) -> void:
-	if _toast == null:
-		return
-	_toast.text = message
-	_toast.visible = true
-	_toast.modulate.a = 1.0
-	var tween: Tween = create_tween()
-	tween.tween_interval(1.5)
-	tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
-	tween.tween_callback(func(): _toast.visible = false)
+    if _toast == null:
+        return
+    _toast.text = message
+    _toast.visible = true
+    _toast.modulate.a = 1.0
+    var tween: Tween = create_tween()
+    tween.tween_interval(1.5)
+    tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
+    tween.tween_callback(func(): _toast.visible = false)

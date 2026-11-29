@@ -32,7 +32,7 @@ var attribute_points: int = 0
 var skill_points: int = 0
 var skill_levels: Dictionary = {}
 var _equipped_skill_two := ""
-var equipped: Dictionary = {"weapon": null, "armor": null, "accessory_1": null, "accessory_2": null}
+var equipped: Dictionary = {"weapon": null, "armor": null, "accessory_1": null, "accessory_2": null, "ring": null}
 ## Túi đồ: mảng {"item": ItemData, "count": int}. Trang bị đang mặc KHÔNG nằm trong túi.
 var inventory: Array[Dictionary] = []
 var gold: int = 0
@@ -205,6 +205,10 @@ func _equip_bonus(key: String) -> float:
 	return total
 
 
+func elemental_bonus(element: String, resistance: bool = false) -> float:
+	return _equip_bonus(("resist_" if resistance else "damage_") + element)
+
+
 func equipped_item(slot: String) -> ItemData:
 	var entry = equipped.get(slot)
 	return entry.item if entry != null else null
@@ -300,6 +304,8 @@ func remove_entry(entry: Dictionary, count: int = 1) -> void:
 
 ## Ô trang bị đích cho một món (phụ kiện vào ô trống trước).
 func target_slot(item: ItemData) -> String:
+	if item.slot == "ring":
+		return "ring"
 	if item.slot == "accessory":
 		if equipped.accessory_1 == null:
 			return "accessory_1"
@@ -392,6 +398,66 @@ func upgrade(entry: Dictionary) -> bool:
 	return true
 
 
+static func next_weapon_tier(entry: Dictionary) -> ItemData:
+	if entry.is_empty():
+		return null
+	var item: ItemData = entry["item"]
+	if item.slot != "weapon":
+		return null
+	var tier: int = WeaponForge.tier_for_recipe(WeaponForge.recipe(item.recipe_id))
+	if tier == 0 or tier == 7:
+		return null
+	var prefix: String = item.recipe_id.trim_suffix("%02d" % tier)
+	return ItemDB.get_item(prefix + "%02d" % (tier + 1))
+
+
+static func weapon_tier_cost(entry: Dictionary) -> Dictionary:
+	if next_weapon_tier(entry) == null:
+		return {}
+	var item: ItemData = entry["item"]
+	var tier: int = WeaponForge.tier_for_recipe(WeaponForge.recipe(item.recipe_id))
+	var ore: String = "ore_iron" if tier <= 2 else ("ore_copper" if tier <= 4 else "ore_silver")
+	var cost: Dictionary = {"gold": 35 * tier, ore: tier + 1}
+	if tier >= 5:
+		cost["ore_gold"] = tier - 4
+	return cost
+
+
+func upgrade_weapon_tier(entry: Dictionary) -> bool:
+	var next: ItemData = next_weapon_tier(entry)
+	if next == null or not owns_entry(entry):
+		return false
+	var cost: Dictionary = weapon_tier_cost(entry)
+	if not has_cost(cost):
+		return false
+	_pay(cost)
+	var previous: ItemData = entry["item"]
+	var element: String = str(entry.get("weapon_element", previous.weapon_element))
+	var material: String = str(entry.get("material", previous.material))
+	entry["item"] = next
+	entry["weapon_class"] = next.weapon_class
+	entry["weapon_element"] = next.weapon_element if element in ["", "none"] else element
+	entry["material"] = next.material if material == previous.material else material
+	changed.emit()
+	return true
+
+
+func combine_shards(element: String) -> bool:
+	if not element in FoodTreasure.GEM_ELEMENTS:
+		return false
+	var cost: Dictionary = {"shard_" + element: 5}
+	if not has_cost(cost):
+		return false
+	_pay(cost)
+	add_item(ItemDB.get_item("gem_" + element))
+	return true
+
+
+func cook(id: String) -> bool:
+	var recipes: Dictionary = FoodTreasure.data()["cooking"]
+	return recipes.has(id) and craft_item(ItemDB.get_item(id), recipes[id])
+
+
 const MATERIAL_COSTS: Dictionary = {
 	"iron": {"gold": 50, "ore_iron": 2},
 	"copper": {"gold": 90, "ore_copper": 3}, "steel": {"gold": 130, "ore_iron": 4, "ore_copper": 2},
@@ -433,6 +499,10 @@ func add_weapon_drop(item: ItemData, material: String, element: String) -> void:
 
 
 func craft_weapon(item: ItemData, cost: Dictionary) -> bool:
+	return item != null and item.slot == "weapon" and craft_item(item, cost)
+
+
+func craft_item(item: ItemData, cost: Dictionary) -> bool:
 	if item == null or not has_cost(cost):
 		return false
 	_pay(cost)
@@ -474,18 +544,23 @@ static func sell_price(entry: Dictionary) -> int:
 	var item: ItemData = entry.item
 	if MATERIAL_PRICE.has(item.id):
 		return MATERIAL_PRICE[item.id]
+	if item.category == "key":
+		return 0
 	if item.category == "consumable":
-		return 8
+		var food_stock: Dictionary = FoodTreasure.data()["food_stock"]
+		return mini(8, int(food_stock.get(item.id, 16)) / 2)
 	return int(SELL_PRICE.get(item.rarity, 10) * (1.0 + 0.5 * int(entry.get("plus", 0))))
 
 
 func sell(entry: Dictionary) -> void:
+	if not owns_entry(entry) or sell_price(entry) <= 0:
+		return
 	gold += sell_price(entry)
 	remove_entry(entry, 1)
 
 
 func buy(item: ItemData, price: int) -> bool:
-	if gold < price:
+	if item == null or price < 0 or gold < price:
 		return false
 	gold -= price
 	add_item(item)

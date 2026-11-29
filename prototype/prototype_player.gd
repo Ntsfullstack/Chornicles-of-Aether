@@ -111,12 +111,23 @@ func set_visual(character: Node) -> void:
     if visual != null:
         visual.play("Idle_A")
 
+func begin_gathering(tool_id: String) -> void:
+    skill_lock_time = maxf(skill_lock_time, 0.82)
+    attack_cooldown = maxf(attack_cooldown, 0.82)
+    if visual != null:
+        visual.play("Digging" if tool_id.contains("shovel") else "Pickaxing")
+
+func end_gathering() -> void:
+    if visual != null:
+        visual.play("Idle_A")
+
 
 func combat_element() -> String:
     return str(stats.character_def()["element"]) if stats != null else "none"
 
 
 func _physics_process(delta: float) -> void:
+    _tick_food(delta)
     Elements.tick(self, delta)
     _update_statuses(delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -414,7 +425,7 @@ func _weapon_hit(serial: int, delay: float, weapon_class: String, finisher: bool
         if weapon_class == "dagger" and (-target.global_basis.z).dot(forward) > 0.65:
             damage *= 1.5
         var roll: Array = stats.roll_damage(damage, false)
-        target.take_damage(float(roll[0]), global_position, bool(roll[1]), element, self)
+        target.take_damage(float(roll[0]) * _damage_bonus(element), global_position, bool(roll[1]), element, self)
         if not finisher or target.dead or target.rank == "boss":
             continue
         if weapon_class in ["two_hand", "one_hand_shield", "fist"]:
@@ -453,7 +464,7 @@ func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach:
         look_at(Vector3(targets[0].global_position.x, global_position.y, targets[0].global_position.z), Vector3.UP)
     for t in targets:
         var roll: Array = stats.roll_damage(mult, is_skill)
-        t.take_damage(float(roll[0]), global_position, bool(roll[1]), element, self)
+        t.take_damage(float(roll[0]) * _damage_bonus(element), global_position, bool(roll[1]), element, self)
 
 
 func dodge() -> void:
@@ -527,6 +538,48 @@ func _cast(id: String, action_name: String) -> void:
     _delayed_hit(attack_serial, 0.25, multiplier, true, float(d["range"]), bool(d.get("aoe", false)), SkillDB.element_for(id, stats.character_id))
 
 
+var food_buffs: Dictionary = {}
+
+
+func apply_food_effect(item: ItemData) -> void:
+    var effect: Dictionary = item.effect
+    if effect.has("heal"):
+        heal(float(effect["heal"]))
+    if effect.has("mana"):
+        energy = minf(max_energy, energy + float(effect["mana"]))
+        energy_changed.emit(energy, max_energy)
+    var duration: float = float(effect.get("duration", 0.0))
+    if duration > 0.0:
+        food_buffs[item.id] = {"remaining": duration, "effect": effect}
+
+
+func _tick_food(delta: float) -> void:
+    var recovery: float = 0.0
+    for id: String in food_buffs.keys():
+        var buff: Dictionary = food_buffs[id]
+        recovery = maxf(recovery, minf(delta, float(buff["remaining"])) * float(buff["effect"].get("heal_per_second", 0.0)))
+        buff["remaining"] = float(buff["remaining"]) - delta
+        if float(buff["remaining"]) <= 0.0:
+            food_buffs.erase(id)
+    if recovery > 0.0:
+        heal(recovery)
+
+
+func food_resistance(element: String) -> float:
+    var best: float = 0.0
+    for buff: Dictionary in food_buffs.values():
+        var resistances: Dictionary = buff["effect"].get("resist", {})
+        best = maxf(best, float(resistances.get(element, 0.0)))
+    return best
+
+
+func _damage_bonus(element: String) -> float:
+    var best: float = 0.0
+    for buff: Dictionary in food_buffs.values():
+        best = maxf(best, float(buff["effect"].get("attack", 0.0)))
+    return 1.0 + best + stats.elemental_bonus(element)
+
+
 func heal(amount: float) -> void:
     health = minf(max_health, health + amount * Elements.healing_scale(element_state))
     health_changed.emit(health, max_health)
@@ -543,7 +596,8 @@ func take_damage(amount: float, source: Vector3, element: String = "", attacker:
         return 0.0
     if element != "":
         var hit := Elements.apply_hit(self, element, amount, attacker)
-        var raw := float(hit["damage"])
+        var resistance: float = food_resistance(element) + (stats.elemental_bonus(element, true) if stats != null else 0.0)
+        var raw: float = float(hit["damage"]) * (1.0 - minf(resistance, 0.8))
         taken = stats.incoming_damage(raw, armor, false) if stats != null else raw
         element_hit_number.emit(roundi(taken), global_position + Vector3.UP * 2.1, false, hit)
     if visual != null:

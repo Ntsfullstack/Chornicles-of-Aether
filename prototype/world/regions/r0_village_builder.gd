@@ -35,6 +35,7 @@ func build(host: Node3D) -> void:
     _build_graveyard()
     _decorate_village_extras()
     _build_village_extra_landmarks()
+    _add_food_decor()
     if not host.has_meta("capture_region"):
         _add_village_ambient_audio()
     _build_north_gate()
@@ -242,6 +243,25 @@ func _add_village_ambient_audio() -> void:
         emitter.max_interval = spec[3]
         add_child(emitter)
         _ambient.append(emitter)
+
+func _add_food_decor() -> void:
+    var counter: Vector3 = Vector3(11.0, 0, -3.5)
+    _add_env(K + "furniture/models/table_medium.gltf", counter, 0.0, 0.8, false)
+    ItemModels.food_display(self, counter + Vector3.UP * 0.91, [
+        ["Bread/Loaf/Loaf_01", Vector3(-0.50, 0, 0), 0.48],
+        ["Cheese/Hole_Cheese/Hole_Cheese_01", Vector3(-0.02, 0, 0.12), 0.31],
+        ["Fruits/Apple/Apple_01", Vector3(0.35, 0, -0.19), 0.24],
+        ["Vegetables/Carrot/Carrot_01", Vector3(0.30, 0, 0.17), 0.32],
+        ["Fish/Salmon/Salmon_01", Vector3(0.78, 0, -0.12), 0.45],
+    ])
+    ItemModels.food_display(self, Vector3(8.4, 0.91, 7.2), [
+        ["Dessert/Cake/Cake_01", Vector3(-0.30, 0, 0), 0.61],
+        ["Cutlery/Knife_01", Vector3(0.30, 0, -0.22), 0.32],
+        ["Cutlery/Fork_01", Vector3(0.30, 0, 0.05), 0.32],
+        ["Utensils/Ladle", Vector3(0.65, 0, -0.18), 0.38],
+        ["Utensils/Kitchen_Knife_01", Vector3(0.61, 0, 0.23), 0.32],
+    ])
+
 
 func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech: bool) -> void:
     var speaker: VillageResident
@@ -494,14 +514,15 @@ func _add_npcs(host: Node3D) -> void:
     _spawn_npc("Linh", _variant("Mage", "A"), Vector3(8.4, 0, 5.9), 0.0,
         ["Ngồi đây nghe chuyện xưa nhé.", "Có người từng nhặt được sao."],
         ["Ta có chuyện mới để kể.", "Chuyện bắt đầu ở ngọn hải đăng."], "Sit_Chair_Idle", "simulation")
-    _spawn_npc("Nevan", _variant("Rogue", "B"), Vector3(8.4, 0, 8.5), 180.0,
+    var nevan: VillageResident = _spawn_npc("Nevan", _variant("Rogue", "B"), Vector3(8.4, 0, 8.5), 180.0,
         ["Bếp còn nồi súp nóng.", "Mưa thì vào hiên mà ngồi."],
         ["Tối nay quán mời một chén.", "Từ rừng về thì ghé ăn nhé."], "Sit_Chair_Idle", "simulation")
+    _register_resident(nevan, "Chủ quán trọ", "Nấu ăn", Callable(host, "_open_shop").bind("cook"))
 
     var mila := _spawn_npc("Mila", _variant("Ranger", "C"), Vector3(-25, 0, -7.0), 140.0,
         ["Rơm vụn bám hết vào sân.", "Quét xong mới xay lúa được."],
         ["Mai ta mở cối xay sớm.", "Có gió bắc là xay được rồi."], "Working_A", "tools")
-    var broom := mila.attach_weapon("r", K + "tools/models/shovel.gltf", 0.85)
+    var broom: Node3D = ItemModels.hold(mila, "rpg_shovel_03")
     if broom != null:
         broom.rotation_degrees.z = 180.0
 
@@ -514,6 +535,7 @@ func _add_npcs(host: Node3D) -> void:
         ["Để ta kéo nốt xe này.", "Lối chợ đủ cho một xe thôi."],
         ["Mai ta chở hàng lên cổng Bắc.", "Có khách đặt ba bao bột."], "Idle_A")
     _set_route(kien, [kien.position, Vector3(20.7, 0, -3.5)], 1.35, 2.2)
+    ItemModels.hold(kien, "food_bread", "l")
     var cart := _add_env(HEX_EXTRA + "cart_blue_accent.gltf", kien.position, 0.0, 3.4, false)
     if cart != null:
         _add_env_collision(cart, true)
@@ -538,7 +560,7 @@ func _add_npcs(host: Node3D) -> void:
     var ves := _spawn_npc("Ves", _variant("Barbarian", "B"), Vector3(-27.4, 0, -13.5), 90.0,
         ["Đất này còn nhiều sỏi lắm.", "Phải xới đất trước khi gieo."],
         ["Vụ tới ta trồng thêm lúa.", "Đêm nay ruộng không cần canh."], "Digging", "tools")
-    ves.attach_weapon("r", K + "tools/models/shovel.gltf")
+    ItemModels.hold(ves, "rpg_shovel_01")
 
 func _variant(model: String, letter: String) -> Array[String]:
     var folder := "adventurers_extra/" if model in ["Druid", "Engineer"] else "adventurers/characters/"

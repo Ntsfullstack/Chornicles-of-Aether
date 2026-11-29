@@ -31,6 +31,18 @@ static func recipe(id: String) -> Dictionary:
 			return item
 	return {}
 
+static func tier_rarity(tier: int) -> String:
+	if tier >= 7:
+		return "UR"
+	if tier >= 5:
+		return "SSR"
+	if tier >= 3:
+		return "SR"
+	return "R"
+
+static func tier_for_recipe(data: Dictionary) -> int:
+	return clampi(int(data.get("tier", 0)), 0, 7)
+
 static func material_style(material: String, element: String = "none", rarity: String = "R") -> Dictionary:
 	var style: Dictionary = (MATERIALS.get(material, MATERIALS["iron"]) as Dictionary).duplicate()
 	var rune: Color = Elements.color(element) if Elements.valid(element) else Color("#B8C0C8")
@@ -84,6 +96,11 @@ static func build(data: Dictionary) -> Node3D:
 		return root
 	var scale_value: float = float(data.get("scale", 1.0))
 	var rarity: String = str(data.get("rarity", "R"))
+	var imported: bool = model.begins_with("res://assets/rpg_weapons/")
+	var source_box: AABB = source.get_aabb()
+	if imported:
+		var held_length: float = {"dagger": 0.53, "dual": 0.62, "polearm": 1.70, "two_hand": 1.42}.get(data.get("class"), 0.94)
+		scale_value = held_length / (source_box.size.y * float(data.get("hold_scale", 0.55)))
 	var element: String = str(data.get("element", "none"))
 	var rune: bool = rarity != "R" or (not element.is_empty() and element != "none")
 	var key: String = JSON.stringify([data.get("id", model), model, rune])
@@ -96,7 +113,10 @@ static func build(data: Dictionary) -> Node3D:
 	var box: AABB = instance.mesh.get_aabb()
 	var grip: Vector3 = Vector3.ZERO
 	var weapon_class: String = str(data.get("class", ""))
-	if data.get("shield", false):
+	if imported:
+		var grip_ratio: float = {"polearm": 0.39, "two_hand": 0.20, "dagger": 0.16, "dual": 0.17}.get(weapon_class, 0.15)
+		grip.y = source_box.position.y + source_box.size.y * grip_ratio
+	elif data.get("shield", false):
 		# The rear loop is centered on XY. Its grasp is behind the plate, on -Z.
 		grip.z = source.get_aabb().position.z + 0.025
 	elif weapon_class == "polearm":
@@ -110,6 +130,8 @@ static func build(data: Dictionary) -> Node3D:
 		root.set_meta("blade_tip", instance.transform * Vector3(0.0, box.get_center().y, box.end.z))
 	elif not data.get("shield", false) and weapon_class != "bow" and box.size.y >= box.get_longest_axis_size() * 0.7:
 		var join: Vector3 = instance.mesh.get_meta("head_join", Vector3.ZERO)
+		if imported:
+			join.y = lerpf(source_box.position.y, source_box.end.y, 0.78 if weapon_class == "polearm" else 0.40)
 		root.set_meta("blade_base", instance.transform * (Vector3.UP * maxf(grip.y, join.y)))
 		root.set_meta("blade_tip", instance.transform * Vector3(box.get_center().x, box.end.y, box.get_center().z))
 	if rarity == "UR" or data.get("orb", false) or data.get("orb_only", false):
@@ -183,6 +205,9 @@ static func _assemble(data: Dictionary, source: ArrayMesh, rune: bool) -> ArrayM
 	elif rune:
 		var box: AABB = source.get_aabb()
 		var anchor: Vector3 = Vector3(box.get_center().x, clampf(join.y + 0.09, box.position.y + 0.03, box.end.y - 0.03), box.end.z)
+		if str(data.get("source", "")) == "rpg":
+			anchor.y = lerpf(box.position.y, box.end.y, 0.70 if data.get("class") == "polearm" else 0.42)
+			anchor.z = clampf(box.size.z * 0.24, 0.02, 0.09)
 		_gem(surface, anchor, 0.047)
 	surface.index()
 	var assembled: ArrayMesh = surface.commit()

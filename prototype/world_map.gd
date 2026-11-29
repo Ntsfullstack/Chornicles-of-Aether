@@ -8,7 +8,7 @@ const MIN_ZOOM := 0.75
 const MAX_ZOOM := 3.0
 const LEGEND := [
     [&"player", "Người chơi"], [&"quest", "Nhiệm vụ"], [&"npc", "Nhân vật"],
-    [&"shop", "Cửa hàng"], [&"forge", "Lò rèn"], [&"gate", "Cổng hầm"], [&"enemy", "Quái"],
+    [&"shop", "Cửa hàng"], [&"forge", "Lò rèn"], [&"gate", "Cổng hầm"], [&"enemy", "Quái"], [&"treasure", "Kho báu"],
 ]
 
 var area: MapArea
@@ -285,7 +285,7 @@ func marker_position(world: Vector3) -> Vector2:
 func _marker_visible(world: Vector3, kind: StringName) -> bool:
     return world.is_finite() and area.bounds.has_point(area.local(world)) \
         and Rect2(Vector2.ZERO, _surface.size).has_point(marker_position(world)) \
-        and (kind in [&"quest", &"player"] or area.region_id == "r0_village" or area.explored(world))
+        and (kind in [&"quest", &"player", &"treasure"] or area.region_id == "r0_village" or area.explored(world))
 
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.05, 0.04, 0.82))
