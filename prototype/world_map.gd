@@ -32,6 +32,9 @@ var _pointer := Vector2.INF
 var _touch_marker := Vector2.INF
 var _title: Label
 var _tabs := HBoxContainer.new()
+var _tab_scroll := ScrollContainer.new()
+var _legend_origin := Vector2.ZERO
+var _unexplored := false
 var _areas: Array[MapArea] = []
 var _tab_buttons := ButtonGroup.new()
 var _placed_labels: Array[Rect2] = []
@@ -75,14 +78,18 @@ func _ready() -> void:
         var tab := Button.new()
         tab.name = entry.region_id
         tab.text = entry.region_name
-        tab.custom_minimum_size = Vector2(0, 60)
-        tab.add_theme_font_size_override("font_size", 20)
+        tab.custom_minimum_size = Vector2(0, 56)
+        tab.add_theme_font_size_override("font_size", 18)
         tab.toggle_mode = true
         tab.button_group = _tab_buttons
         tab.set_pressed_no_signal(entry == area)
         tab.pressed.connect(_select_area.bind(entry))
         _tabs.add_child(tab)
-    add_child(_tabs)
+    # Tab nằm trong thanh cuộn ngang giữa tiêu đề và nút Đóng — nhiều vùng không đè lên nút.
+    _tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+    _tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    _tab_scroll.add_child(_tabs)
+    add_child(_tab_scroll)
     close_button = Button.new()
     close_button.name = "CloseMap"
     close_button.text = "Đóng"
@@ -110,22 +117,48 @@ func _close_icon() -> ImageTexture:
     return ImageTexture.create_from_image(image)
 
 func _layout() -> void:
+    # Khung cố định theo màn hình (không co theo tỉ lệ vùng): cột trái là bản đồ, cột phải chú giải.
+    const LEGEND_W := 250.0
+    const HEADER_H := 118.0
+    var margin := Vector2(maxf(16.0, size.x * 0.06), maxf(12.0, size.y * 0.05))
+    _panel = Rect2(margin, (size - margin * 2.0).max(Vector2(640, 420)))
+    var map_box := Rect2(_panel.position + Vector2(32, HEADER_H),
+        Vector2(_panel.size.x - 64 - LEGEND_W - 24, _panel.size.y - HEADER_H - 30))
     var map_size := area.bounds.size
-    var available := size - Vector2(376, 205)
-    var meters_to_pixels := maxf(1.0, minf(available.x / map_size.x, available.y / map_size.y))
-    _surface.size = map_size * meters_to_pixels
-    _panel.size = Vector2(_surface.size.x + 280.0, _surface.size.y + 152.0)
-    _panel.position = (size - _panel.size) * 0.5
-    _surface.position = _panel.position + Vector2(32, 122)
+    var meters_to_pixels := maxf(0.1, minf(map_box.size.x / map_size.x, map_box.size.y / map_size.y))
+    _surface.size = (map_size * meters_to_pixels).floor()
+    _surface.position = (map_box.position + (map_box.size - _surface.size) * 0.5).floor()
     _ink.size = _surface.size
-    close_button.position = _panel.position + Vector2(_panel.size.x - 172, 10)
+    _legend_origin = Vector2(map_box.end.x + 28, map_box.position.y)
     close_button.size = close_button.custom_minimum_size
+    close_button.position = _panel.position + Vector2(_panel.size.x - close_button.size.x - 22, 14)
     _title.position = _panel.position + Vector2(36, 27)
-    _tabs.position = _panel.position + Vector2(183, 22)
-    recenter_button.position = Vector2(_surface.position.x + _surface.size.x + 21, _panel.end.y - 112)
+    var tabs_x := _title.position.x + _title.get_minimum_size().x + 28
+    _tab_scroll.position = Vector2(tabs_x, _panel.position.y + 30)
+    _tab_scroll.size = Vector2(maxf(120.0, close_button.position.x - 16 - tabs_x), 64)
     recenter_button.size = recenter_button.custom_minimum_size
+    recenter_button.position = Vector2(_legend_origin.x, _panel.end.y - recenter_button.size.y - 30)
+    _unexplored = _area_unexplored()
     queue_redraw()
     _update_transform()
+    # Tab đang chọn nổi rõ (sáng + chữ đậm màu), tab khác mờ đi.
+    for child in _tabs.get_children():
+        var button := child as Button
+        var selected := button.name == area.region_id
+        button.set_pressed_no_signal(selected)
+        button.modulate = Color.WHITE if selected else Color(0.8, 0.74, 0.66)
+        button.add_theme_color_override("font_color", CozyTheme.WOOD_DARK if selected else CozyTheme.INK)
+        if selected:
+            _tab_scroll.ensure_control_visible.call_deferred(button)
+
+func _area_unexplored() -> bool:
+    if area.region_id == "r0_village" or area.mask == null:
+        return false
+    for y in range(0, area.mask.get_height(), 4):
+        for x in range(0, area.mask.get_width(), 4):
+            if area.mask.get_pixel(x, y).r > 0.1:
+                return false
+    return true
 
 func _center_on_player() -> void:
     for entry in _areas:
@@ -259,10 +292,10 @@ func _draw() -> void:
     draw_style_box(CozyTheme.wood_panel(22), _panel)
     draw_style_box(CozyTheme.parchment_panel(18), _panel.grow(-14))
     draw_style_box(CozyTheme.dark_inset(4), _surface.get_rect().grow(6))
-    var origin := Vector2(_surface.position.x + _surface.size.x + 24.0, _surface.position.y)
+    var origin := _legend_origin
     var label_font := CozyTheme.font(false, 750)
     draw_string(CozyTheme.font(true, 800), origin + Vector2(0, 21), "CHÚ GIẢI", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CozyTheme.WOOD_DARK)
-    var step := minf(36.0, maxf(21.0, (_surface.size.y - 96.0) / LEGEND.size()))
+    var step := minf(40.0, maxf(24.0, (recenter_button.position.y - origin.y - 70.0) / LEGEND.size()))
     for i in LEGEND.size():
         var p := origin + Vector2(11, 47 + step * i)
         MapArea.draw_icon(self, p, LEGEND[i][0], 11.0, 0.55 if i == 0 else 0.0)
@@ -293,6 +326,17 @@ func _draw_map_ink() -> void:
         var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
         MapArea.draw_icon(_ink, marker_position(quest_position) + Vector2(0, -17), &"quest", 13.0, 0, pulse)
     _draw_navigation(label_font)
+    if _unexplored:
+        var hint := "Chưa khám phá — hãy đến %s để vẽ bản đồ" % area.region_name
+        var hint_size := 20
+        var width := label_font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
+        if width > _ink.size.x - 24:
+            hint = "Chưa khám phá"
+            hint_size = 22
+            width = label_font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
+        var box := Rect2((_ink.size - Vector2(width + 32, 46)) * 0.5, Vector2(width + 32, 46))
+        _ink.draw_style_box(CozyTheme.parchment_panel(10), box)
+        _ink.draw_string(label_font, box.position + Vector2(16, 31), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, CozyTheme.WOOD_DARK)
     if _marker_visible(player_position, &"player"):
         MapArea.draw_icon(_ink, marker_position(player_position), &"player", 17.0, -player_yaw)
 
