@@ -26,6 +26,8 @@ var _wood: Material
 var _batched_props: Dictionary = {}
 var _vegetation_batches: Dictionary[Vector2i, Node3D] = {}
 var _dirty_vegetation: Dictionary[Vector2i, bool] = {}
+var density_tier: int = 2
+var canopy_range: float = 78.0
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -33,6 +35,9 @@ func build(host: Node3D, capture: bool = false) -> void:
     _bounds = _world.region_bounds(Layout.ID)
     _chunk_size = _world.chunk_size(Layout.ID)
     _scatter = Scatter.load_points()
+    var graphics := GraphicsSettings.profile()
+    density_tier = int(graphics["density_tier"])
+    canopy_range = float(graphics["canopy_range"])
     _ground_material.shader = GROUNDS
     _ground_material.set_shader_parameter("splat", load(Layout.DIR + "splat.png"))
     NaturePalette.apply(_ground_material)
@@ -86,6 +91,11 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
     var nav := NavigationRegion3D.new()
     nav.navigation_mesh = data.navigation
     chunk.add_child(nav)
+    _add_trunks(chunk, coord)
+    return chunk
+
+## Thân cây có va chạm khớp đúng cây đang hiện theo mật độ đồ hoạ.
+func _add_trunks(chunk: Node3D, coord: Vector2i) -> void:
     var trunks := StaticBody3D.new()
     trunks.name = "Trunks"
     chunk.add_child(trunks)
@@ -95,6 +105,8 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
         if trunk_radius <= 0.0:
             continue
         for point: Array in plants.get(species.id, []):
+            if not _visible_tier(point):
+                continue
             var size := float(point[4])
             var cylinder := CylinderShape3D.new()
             cylinder.radius = trunk_radius * size
@@ -103,7 +115,24 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
             trunk.shape = cylinder
             trunk.position = Vector3(point[0], float(point[1]) + cylinder.height * 0.5, point[2])
             trunks.add_child(trunk)
-    return chunk
+
+func _visible_tier(point: Array) -> bool:
+    return point.size() < 6 or int(point[5]) <= density_tier
+
+## Đổi mức đồ hoạ khi đang chơi: dựng lại cây cỏ + thân cây của các chunk đang nạp.
+func set_graphics(level: String) -> void:
+    var graphics := GraphicsSettings.profile(level)
+    density_tier = int(graphics["density_tier"])
+    canopy_range = float(graphics["canopy_range"])
+    _scattered_meshes.clear()
+    for coord: Vector2i in streamer.active_chunks:
+        var chunk: Node3D = streamer.active_chunks[coord]
+        var old := chunk.get_node_or_null("Trunks")
+        if old != null:
+            chunk.remove_child(old)
+            old.queue_free()
+        _add_trunks(chunk, coord)
+        _queue_vegetation(coord)
 
 func _queue_vegetation(coord: Vector2i) -> void:
     if _dirty_vegetation.is_empty():
@@ -132,6 +161,8 @@ func _rebuild_vegetation() -> void:
                         continue
                     var plants: Dictionary = _scatter.get(Scatter.key(chunk), {})
                     for point: Array in plants.get(species.id, []):
+                        if not _visible_tier(point):
+                            continue
                         var at := Vector3(float(point[0]) + x * _chunk_size, point[1], float(point[2]) + z * _chunk_size)
                         var basis := Basis(Vector3.UP, float(point[3])).scaled(Vector3.ONE * float(point[4]))
                         points.append(Transform3D(basis, at))
@@ -164,6 +195,8 @@ func _add_vegetation(batch: Node3D, species: Dictionary, points: Array[Transform
     node.multimesh = instances
     # The shader fades individual plants on Mobile. Range culling then omits the whole batch.
     var distance := float(species.get("range", 0.0))
+    if str(species.group) == "canopy":
+        distance = canopy_range
     if distance > 0.0:
         node.visibility_range_end = distance + aabb.size.length() * 0.5
         node.visibility_range_end_margin = 3.0
@@ -191,7 +224,7 @@ func _vegetation_mesh(species: Dictionary) -> Mesh:
         var original := mesh.surface_get_material(surface) as StandardMaterial3D
         var material := ShaderMaterial.new()
         material.shader = VEGETATION
-        material.set_shader_parameter("fade_distance", float(species.get("range", 0.0)))
+        material.set_shader_parameter("fade_distance", canopy_range if str(species.group) == "canopy" else float(species.get("range", 0.0)))
         material.set_shader_parameter("wind", float(species.wind))
         if species.has("leaf_tint") and original != null and original.resource_name.begins_with("Lea"):
             material.set_shader_parameter("tint", Color(str(species.leaf_tint)))

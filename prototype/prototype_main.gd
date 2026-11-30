@@ -379,6 +379,8 @@ func _setup_environment() -> void:
     light.shadow_blur = 1.5
     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     light.directional_shadow_max_distance = 48.0
+    GraphicsSettings.apply_sun(light)
+    GraphicsSettings.apply_viewport(get_viewport())
     light.shadow_bias = 0.04
     light.shadow_normal_bias = 1.2
     add_child(light)
@@ -1660,12 +1662,22 @@ func _open_menu() -> void:
     Sfx.ui(&"ui_open")
     var popup := ModalPopup.open(popup_layer, "Menu tạm dừng", 720)
     popup.body.add_child(_make_label("Tiến trình tự lưu khi có thay đổi.\nCấp %d · %d vàng · %d vật phẩm" % [char_stats.level, char_stats.gold, char_stats.inventory.size()]))
+    var graphics_label := _make_label("Đồ hoạ (máy yếu chọn Thấp để mượt hơn)")
+    popup.body.add_child(graphics_label)
+    popup.body.add_child(GraphicsSettings.picker(apply_graphics))
     popup.add_action("Chơi lại từ đầu", func():
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
         get_tree().paused = false
         get_tree().reload_current_scene(), false)
     popup.add_action("Tiếp tục", Callable(), true)
+
+## Đổi mức đồ hoạ ngay khi đang chơi.
+func apply_graphics(level: String) -> void:
+    GraphicsSettings.apply_viewport(get_viewport(), level)
+    GraphicsSettings.apply_sun(sun_light, level)
+    if r1_root != null:
+        r1_root.set_graphics(level)
 
 func _open_dialogue() -> void:
     _talk_to_quest_npc("Eira")

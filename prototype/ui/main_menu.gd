@@ -133,6 +133,13 @@ func _open_settings() -> void:
         _save_settings())
     grid.add_child(check)
     grid.add_child(Control.new())
+    var graphics_label := CozyTheme.label_style(Label.new(), 22, CozyTheme.INK, false, 0)
+    graphics_label.text = "Đồ hoạ"
+    grid.add_child(graphics_label)
+    grid.add_child(GraphicsSettings.picker(func(level: String):
+        settings["graphics"] = level
+        GraphicsSettings.apply_viewport(get_viewport(), level)))
+    grid.add_child(Control.new())
     popup.add_action("Đóng", Callable(), true)
 
 func _setting_slider(parent: GridContainer, caption: String, key: String) -> void:

@@ -46,10 +46,9 @@ func _initialize() -> void:
             var cell_points: Array = grid.get(cell, [])
             cell_points.append(local)
             grid[cell] = cell_points
-            # Mật độ 2/3 (tối ưu FPS cho MegaKit): ô vẫn được giữ chỗ để khoảng cách tự nhiên, chỉ bỏ 1/3 cây.
+            # Bậc mật độ theo tuỳ chọn đồ hoạ (Thấp 1/2 · Vừa 2/3 · Cao toàn bộ).
+            var tier: int = GraphicsSettings.tier_for_index(kept)
             kept += 1
-            if kept % 3 == 0:
-                continue
             var chunk := Vector2i((local / float(chunk_size)).floor())
             var chunk_key := Scatter.key(chunk)
             var per_species: Dictionary = chunks.get(chunk_key, {})
@@ -57,7 +56,7 @@ func _initialize() -> void:
             var offset := local - Vector2(chunk * chunk_size)
             var scale := rng.randf_range(0.78, 1.24) * float(species.scale)
             points.append([snappedf(offset.x, 0.001), snappedf(height, 0.001), snappedf(offset.y, 0.001),
-                snappedf(rng.randf() * TAU, 0.001), snappedf(scale, 0.001)])
+                snappedf(rng.randf() * TAU, 0.001), snappedf(scale, 0.001), tier])
             per_species[species.id] = points
             chunks[chunk_key] = per_species
     var file := FileAccess.open(Layout.DIR + "scatter.json", FileAccess.WRITE)

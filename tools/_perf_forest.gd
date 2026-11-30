@@ -4,6 +4,7 @@ extends SceneTree
 const POIS := ["forest_entrance", "meteor_crater", "forest_bridge", "forest_bandit_camp", "forest_viewpoint"]
 
 var game_noproc: bool = false
+var graphics_level: String = ""
 
 func _initialize() -> void:
     SaveSystem.enabled = false
@@ -18,6 +19,7 @@ func _run() -> void:
             "scale": root.scaling_3d_scale = float(kv[1])
             "msaa": root.msaa_3d = int(kv[1]) as Viewport.MSAA
             "noproc": game_noproc = true
+            "graphics": graphics_level = kv[1]
             "fxaa": root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if kv[1] == "1" else Viewport.SCREEN_SPACE_AA_DISABLED
     Engine.max_fps = 0
     RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
@@ -27,6 +29,8 @@ func _run() -> void:
     await create_timer(1.5).timeout
     for e: PrototypeEnemy in game.enemies.duplicate():
         game._remove_enemy(e)
+    if not graphics_level.is_empty():
+        game.apply_graphics(graphics_level)
     if game_noproc:
         game.set_process(false)
     var total: float = 0.0
