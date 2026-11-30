@@ -58,12 +58,12 @@ func _initialize() -> void:
             height *= smoothstep(0.0, 7.0, south)
             var road := 1.0 - smoothstep(path_half - 0.4, path_half + 0.6, trail_info.x + blend * 0.55)
             # Cut a gradual pass through the west escarpment at the swamp gate.
-            var gate_edge: float = 1.0 - smoothstep(0.0, 23.0, p.x - bounds.position.x)
-            var gate_width: float = 1.0 - smoothstep(3.0, 12.0, absf(p.y - Swamp.GATE_Z))
+            var gate_edge: float = 1.0 - smoothstep(0.0, 30.0, p.x - bounds.position.x)
+            var gate_width: float = 1.0 - smoothstep(7.0, 18.0, absf(p.y - Swamp.GATE_Z))
             var gate: float = gate_edge * gate_width
             var pass_height: float = Swamp.GATE_HEIGHT + maxf(0.0, p.x - bounds.position.x) * 0.05
             height = lerpf(height, pass_height, gate)
-            road = maxf(road, gate_width * (1.0 - smoothstep(22.0, 29.0, p.x - bounds.position.x)))
+            road = maxf(road, (1.0 - smoothstep(4.0, 7.0, absf(p.y - Swamp.GATE_Z))) * (1.0 - smoothstep(26.0, 33.0, p.x - bounds.position.x)))
             var sand := (1.0 - smoothstep(2.4, 5.4, stream)) * (1.0 - road * 0.65)
             var rock := cliff * (1.0 - road) * (1.0 - sand)
             var grass := maxf(0.0, (1.0 - road) * (1.0 - sand) * (1.0 - rock))

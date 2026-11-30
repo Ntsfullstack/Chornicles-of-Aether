@@ -58,6 +58,14 @@ void fragment() {
     vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
     dirt *= 0.92 + 0.16 * noise(p * 4.0);
     vec3 stone = rock.rgb * (0.88 + 0.24 * noise(p * 2.5));
+    // Break up the west escarpment beside the swamp pass with moss and strata.
+    float swamp_cliff = (1.0 - smoothstep(-79.0, -62.0, p.x))
+        * (1.0 - smoothstep(17.0, 27.0, abs(p.y + 80.0)));
+    vec2 cliff_face = vec2(p.y * 0.65 + p.x * 0.3, world_pos.y);
+    float strata = noise(cliff_face * vec2(0.36, 2.8));
+    float moss = smoothstep(0.36, 0.68, fbm(cliff_face * 0.55));
+    vec3 weathered = mix(vec3(0.18, 0.20, 0.16), vec3(0.37, 0.35, 0.28), strata);
+    stone = mix(stone, mix(weathered, grass_b.rgb * 0.85, moss * 0.65), swamp_cliff);
     vec3 beach = sand.rgb * (0.94 + 0.12 * noise(p * 3.0));
 
     // Viền đường răng cưa mềm theo noise thay vì mép trơn của splat.

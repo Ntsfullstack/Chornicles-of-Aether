@@ -1461,9 +1461,9 @@
           "id": "swamp_elf_trader",
           "type": "npc",
           "pos": [
-            -117,
+            -147,
             0,
-            -67
+            -48
           ],
           "name": "Thương Nhân Elf"
         },
