@@ -3,9 +3,9 @@
  "martial_arts": [
   {
    "id": "barbarian_martial_1",
-   "name_vi": "Cuồng Nộ",
+   "name_vi": "Thịnh Nộ",
    "element": "fire",
-   "weapon": "đại phủ",
+   "weapon": "rìu lớn",
    "colors": [
     "#FF5A3C",
     "#FFB27A",
@@ -17,7 +17,7 @@
    "nodes": [
     {
      "id": "heavy_chop",
-     "name_vi": "Trảm Nặng",
+     "name_vi": "Chém Nặng",
      "kind": "active",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -157,7 +157,7 @@
     },
     {
      "id": "barbarian_martial_1_04",
-     "name_vi": "Huyết Xung",
+     "name_vi": "Lao Khát Máu",
      "kind": "active",
      "description": "Lao tới 7 m, mỗi địch bị húc hồi cho bạn 2% máu.",
      "requires": [
@@ -227,7 +227,7 @@
     },
     {
      "id": "barbarian_martial_1_05",
-     "name_vi": "Cuồng Phủ Toàn",
+     "name_vi": "Lốc Rìu",
      "kind": "active",
      "description": "Xoay rìu 2,5 giây, kéo và chém mọi địch xung quanh.",
      "requires": [
@@ -309,7 +309,7 @@
     },
     {
      "id": "barbarian_martial_1_07",
-     "name_vi": "Bạo Phủ Tam Trảm",
+     "name_vi": "Ba Nhát Rìu Nặng",
      "kind": "active",
      "description": "Ba nhát rìu nặng, nhát cuối chẻ đất tạo khe nứt.",
      "requires": [
@@ -379,7 +379,7 @@
     },
     {
      "id": "barbarian_martial_1_08",
-     "name_vi": "Chiến Hống Huyết Thệ",
+     "name_vi": "Tiếng Gầm Chiến Trận",
      "kind": "active",
      "description": "Gầm lên: tăng 25% sát thương, giảm phòng thủ địch trong 6 m.",
      "requires": [
@@ -453,7 +453,7 @@
     },
     {
      "id": "barbarian_martial_1_09",
-     "name_vi": "Huyết Chiến Bất Khuất",
+     "name_vi": "Máu Không Khuất Phục",
      "kind": "passive",
      "description": "Mỗi 10% máu đã mất tăng 3% sát thương.",
      "requires": [
@@ -477,7 +477,7 @@
     },
     {
      "id": "earthshatter",
-     "name_vi": "Phá Địa",
+     "name_vi": "Xé Đất",
      "kind": "ultimate",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -541,9 +541,9 @@
     },
     {
      "id": "barbarian_martial_1_11",
-     "name_vi": "Trọng Trảm · Phá Thiên",
+     "name_vi": "Bổ Mạnh · Lưỡi Rìu Lửa",
      "kind": "variant",
-     "description": "Biến thức: nhát chém dọc phóng lưỡi rìu lửa bay 10 m.",
+     "description": "Biến thể: nhát chém dọc phóng lưỡi rìu lửa bay 10 m.",
      "requires": [
       {
        "skill": "heavy_chop",
@@ -612,9 +612,9 @@
     },
     {
      "id": "barbarian_martial_1_12",
-     "name_vi": "Huyết Xung · Bất Diệt",
+     "name_vi": "Lao Khát Máu · Không Gục Ngã",
      "kind": "variant",
-     "description": "Biến thức: trong lúc lao không thể bị hạ gục, hồi máu gấp đôi.",
+     "description": "Biến thể: trong lúc lao không thể bị hạ gục, hồi máu gấp đôi.",
      "requires": [
       {
        "skill": "barbarian_martial_1_04",
@@ -686,9 +686,9 @@
     },
     {
      "id": "barbarian_martial_1_13",
-     "name_vi": "Huyết Nguyệt Cuồng Đồ",
+     "name_vi": "Cuồng Thần Trăng Máu",
      "kind": "ultimate",
-     "description": "Chung cực: hoá cuồng thần 12 giây, mọi đòn đánh tạo vụ nổ lửa và hút máu.",
+     "description": "Huyền thoại: hoá chiến thần cuồng nộ 12 giây, mọi đòn đánh tạo vụ nổ lửa và hút máu.",
      "requires": [
       {
        "skill": "earthshatter",
@@ -765,21 +765,21 @@
   },
   {
    "id": "barbarian_martial_2",
-   "name_vi": "Sơn Chấn",
+   "name_vi": "Đá Núi",
    "element": "earth",
-   "weapon": "chiến chuỳ",
+   "weapon": "búa chiến",
    "colors": [
     "#D9A86A",
     "#FFE2B0",
     "#7A5230"
    ],
-   "description": "Chấn sơn quyền: dậm đất, dựng đá, biến chiến trường thành của mình.",
+   "description": "Sức mạnh của núi: dậm đất, dựng đá, biến chiến trường thành của mình.",
    "mastery_max": 30,
    "switch_attack": "barbarian_switch_2",
    "nodes": [
     {
      "id": "barbarian_martial_2_01",
-     "name_vi": "Sơn Băng Chuỳ",
+     "name_vi": "Búa Lở Núi",
      "kind": "active",
      "description": "Hai cú nện chuỳ làm rung đất 3 m.",
      "requires": [],
@@ -844,7 +844,7 @@
     },
     {
      "id": "barbarian_martial_2_02",
-     "name_vi": "Địa Liệt Chấn",
+     "name_vi": "Khe Nứt Địa Chấn",
      "kind": "active",
      "description": "Dậm chân làm đất nứt theo đường thẳng 8 m, hất tung địch.",
      "requires": [],
@@ -909,7 +909,7 @@
     },
     {
      "id": "barbarian_martial_2_03",
-     "name_vi": "Thạch Bì",
+     "name_vi": "Da Đá",
      "kind": "passive",
      "description": "Đứng yên tăng giáp mỗi giây (tối đa 5 tầng).",
      "requires": [],
@@ -925,7 +925,7 @@
     },
     {
      "id": "barbarian_martial_2_04",
-     "name_vi": "Sơn Lở",
+     "name_vi": "Tảng Đá Lăn",
      "kind": "active",
      "description": "Lăn như tảng đá 8 m, đè bẹp địch.",
      "requires": [
@@ -995,7 +995,7 @@
     },
     {
      "id": "barbarian_martial_2_05",
-     "name_vi": "Thạch Lâm Trận",
+     "name_vi": "Rừng Cột Đá",
      "kind": "active",
      "description": "Dựng rừng cột đá 5 m chặn đường và làm chậm.",
      "requires": [
@@ -1065,7 +1065,7 @@
     },
     {
      "id": "barbarian_martial_2_06",
-     "name_vi": "Địa Mạch Tương Thông",
+     "name_vi": "Mạch Đất Thông Linh",
      "kind": "passive",
      "description": "Đứng trên đất, kỹ năng thổ hồi chiêu nhanh hơn.",
      "requires": [
@@ -1090,7 +1090,7 @@
     },
     {
      "id": "barbarian_martial_2_07",
-     "name_vi": "Bách Chuỳ Chấn Địa",
+     "name_vi": "Năm Nhát Búa Chấn",
      "kind": "active",
      "description": "Nện chuỳ liên tục 5 lần, mỗi lần lan sóng chấn xa hơn.",
      "requires": [
@@ -1160,9 +1160,9 @@
     },
     {
      "id": "barbarian_martial_2_08",
-     "name_vi": "Thạch Nhân Hộ Pháp",
+     "name_vi": "Golem Đá Hộ Vệ",
      "kind": "active",
-     "description": "Triệu thạch nhân 15 giây khiêu khích và đỡ đòn thay bạn.",
+     "description": "Triệu golem đá 15 giây khiêu khích và đỡ đòn thay bạn.",
      "requires": [
       {
        "skill": "barbarian_martial_2_05",
@@ -1234,7 +1234,7 @@
     },
     {
      "id": "barbarian_martial_2_09",
-     "name_vi": "Bàn Thạch Chi Tâm",
+     "name_vi": "Trái Tim Đá",
      "kind": "passive",
      "description": "Giảm hiệu lực khống chế lên bạn 30%.",
      "requires": [
@@ -1258,9 +1258,9 @@
     },
     {
      "id": "barbarian_martial_2_10",
-     "name_vi": "Thiên Băng Địa Liệt",
+     "name_vi": "Động Đất",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: đập chuỳ xuống tạo động đất 12 m trong 4 giây.",
+     "description": "Tối thượng: đập chuỳ xuống tạo động đất 12 m trong 4 giây.",
      "requires": [
       {
        "skill": "barbarian_martial_2_07",
@@ -1335,9 +1335,9 @@
     },
     {
      "id": "barbarian_martial_2_11",
-     "name_vi": "Sơn Băng Chuỳ · Hoả Sơn",
+     "name_vi": "Búa Lở Núi · Dung Nham",
      "kind": "variant",
-     "description": "Biến thức: mỗi cú nện phun dung nham đốt cháy 3 giây.",
+     "description": "Biến thể: mỗi cú nện phun dung nham đốt cháy 3 giây.",
      "requires": [
       {
        "skill": "barbarian_martial_2_01",
@@ -1406,9 +1406,9 @@
     },
     {
      "id": "barbarian_martial_2_12",
-     "name_vi": "Sơn Lở · Thiên Thạch",
+     "name_vi": "Tảng Đá Lăn · Thiên Thạch",
      "kind": "variant",
-     "description": "Biến thức: nhảy lên cao rồi rơi xuống như thiên thạch.",
+     "description": "Biến thể: nhảy lên cao rồi rơi xuống như thiên thạch.",
      "requires": [
       {
        "skill": "barbarian_martial_2_04",
@@ -1480,9 +1480,9 @@
     },
     {
      "id": "barbarian_martial_2_13",
-     "name_vi": "Bàn Cổ Khai Thiên",
+     "name_vi": "Núi Sụp",
      "kind": "ultimate",
-     "description": "Chung cực: dựng núi đá khổng lồ rồi đập vỡ, nghiền nát vùng 15 m.",
+     "description": "Huyền thoại: dựng núi đá khổng lồ rồi đập vỡ, nghiền nát vùng 15 m.",
      "requires": [
       {
        "skill": "barbarian_martial_2_10",
@@ -1559,21 +1559,21 @@
   },
   {
    "id": "barbarian_martial_3",
-   "name_vi": "Chiến Thú",
+   "name_vi": "Bầy Sói",
    "element": "dark",
-   "weapon": "song phủ",
+   "weapon": "rìu đôi",
    "colors": [
     "#FF8A5A",
     "#FFE0C0",
     "#6E2E1E"
    ],
-   "description": "Thú chiến sĩ: mang hồn thú vào thân, lao như bò rừng, xé như sói đói.",
+   "description": "Chiến binh dã thú: mang sức mạnh dã thú vào thân, lao như bò rừng, xé như sói đói.",
    "mastery_max": 30,
    "switch_attack": "barbarian_switch_3",
    "nodes": [
     {
      "id": "barbarian_martial_3_01",
-     "name_vi": "Lang Trảo",
+     "name_vi": "Vuốt Sói",
      "kind": "active",
      "description": "Ba vết cào sói xé toạc, gây chảy máu.",
      "requires": [],
@@ -1638,9 +1638,9 @@
     },
     {
      "id": "barbarian_martial_3_02",
-     "name_vi": "Ngưu Ma Xung",
+     "name_vi": "Bò Rừng Húc",
      "kind": "active",
-     "description": "Hồn bò rừng lao cùng bạn 9 m, hất tung mọi thứ.",
+     "description": "Linh hồn bò rừng lao cùng bạn 9 m, hất tung mọi thứ.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -1703,7 +1703,7 @@
     },
     {
      "id": "barbarian_martial_3_03",
-     "name_vi": "Thú Huyết",
+     "name_vi": "Máu Dã Thú",
      "kind": "passive",
      "description": "Mỗi đòn cận chiến hồi 0,5% máu.",
      "requires": [],
@@ -1719,7 +1719,7 @@
     },
     {
      "id": "barbarian_martial_3_04",
-     "name_vi": "Lang Bộ",
+     "name_vi": "Bước Sói",
      "kind": "active",
      "description": "Phóng như sói 6 m tới sau lưng địch.",
      "requires": [
@@ -1789,7 +1789,7 @@
     },
     {
      "id": "barbarian_martial_3_05",
-     "name_vi": "Thú Hống",
+     "name_vi": "Tiếng Gầm Dã Thú",
      "kind": "active",
      "description": "Gầm như mãnh thú khiến địch trong 6 m hoảng sợ 2 giây.",
      "requires": [
@@ -1859,7 +1859,7 @@
     },
     {
      "id": "barbarian_martial_3_06",
-     "name_vi": "Bầy Đàn",
+     "name_vi": "Sức Mạnh Bầy Đàn",
      "kind": "passive",
      "description": "Mỗi địch quanh bạn tăng 2% tốc độ đánh và sát thương.",
      "requires": [
@@ -1884,7 +1884,7 @@
     },
     {
      "id": "barbarian_martial_3_07",
-     "name_vi": "Hổ Xé Liên Hoàn",
+     "name_vi": "Chuỗi Cào Xé",
      "kind": "active",
      "description": "Năm nhát xé liên tiếp, nhát cuối nhảy bổ xuống.",
      "requires": [
@@ -1954,7 +1954,7 @@
     },
     {
      "id": "barbarian_martial_3_08",
-     "name_vi": "Hồn Lang Quần Kích",
+     "name_vi": "Bầy Sói Hồn",
      "kind": "active",
      "description": "Gọi bầy 3 sói hồn tấn công trong 8 giây.",
      "requires": [
@@ -2028,7 +2028,7 @@
     },
     {
      "id": "barbarian_martial_3_09",
-     "name_vi": "Thú Thần Phụ Thể",
+     "name_vi": "Hoá Thú",
      "kind": "passive",
      "description": "Máu dưới 40% tự hoá thú 6 giây (hồi 60 giây).",
      "requires": [
@@ -2052,9 +2052,9 @@
     },
     {
      "id": "barbarian_martial_3_10",
-     "name_vi": "Vạn Thú Cuồng Triều",
+     "name_vi": "Đàn Bò Rừng Giẫm Đạp",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: đàn bò rừng hồn giẫm nát vùng 14 m phía trước.",
+     "description": "Tối thượng: đàn bò rừng hồn giẫm nát vùng 14 m phía trước.",
      "requires": [
       {
        "skill": "barbarian_martial_3_07",
@@ -2129,9 +2129,9 @@
     },
     {
      "id": "barbarian_martial_3_11",
-     "name_vi": "Lang Trảo · Huyết Nguyệt",
+     "name_vi": "Vuốt Sói · Trăng Máu",
      "kind": "variant",
-     "description": "Biến thức: vết cào hút máu, chí mạng làm mới hồi chiêu.",
+     "description": "Biến thể: vết cào hút máu, chí mạng làm mới hồi chiêu.",
      "requires": [
       {
        "skill": "barbarian_martial_3_01",
@@ -2200,9 +2200,9 @@
     },
     {
      "id": "barbarian_martial_3_12",
-     "name_vi": "Lang Bộ · Ảnh Lang",
+     "name_vi": "Bước Sói · Sói Ảo",
      "kind": "variant",
-     "description": "Biến thức: để lại sói ảo tiếp tục cắn mục tiêu 4 giây.",
+     "description": "Biến thể: để lại sói ảo tiếp tục cắn mục tiêu 4 giây.",
      "requires": [
       {
        "skill": "barbarian_martial_3_04",
@@ -2274,9 +2274,9 @@
     },
     {
      "id": "barbarian_martial_3_13",
-     "name_vi": "Thú Vương Giáng Thế",
+     "name_vi": "Vua Dã Thú",
      "kind": "ultimate",
-     "description": "Chung cực: hoá thú vương khổng lồ 10 giây, mọi đòn tạo sóng xung kích.",
+     "description": "Huyền thoại: hoá vua dã thú khổng lồ 10 giây, mọi đòn tạo sóng xung kích.",
      "requires": [
       {
        "skill": "barbarian_martial_3_10",

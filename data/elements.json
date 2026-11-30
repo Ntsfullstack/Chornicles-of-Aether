@@ -1,44 +1,44 @@
 {
   "elements": {
     "none": {
-      "name": "Vô",
+      "name": "Không",
       "color": "#B8C0C8",
       "glyph": "-"
     },
     "metal": {
-      "name": "Kim",
+      "name": "Thép",
       "color": "#F3D58A",
-      "glyph": "K"
-    },
-    "wood": {
-      "name": "Mộc",
-      "color": "#7CF2A8",
-      "glyph": "M"
-    },
-    "water": {
-      "name": "Thủy",
-      "color": "#6FE3FF",
       "glyph": "T"
     },
+    "wood": {
+      "name": "Rừng",
+      "color": "#7CF2A8",
+      "glyph": "R"
+    },
+    "water": {
+      "name": "Nước",
+      "color": "#6FE3FF",
+      "glyph": "N"
+    },
     "fire": {
-      "name": "Hỏa",
+      "name": "Lửa",
       "color": "#FF8A5B",
-      "glyph": "H"
+      "glyph": "L"
     },
     "earth": {
-      "name": "Thổ",
+      "name": "Đất",
       "color": "#C99468",
-      "glyph": "O"
+      "glyph": "Đ"
     },
     "light": {
-      "name": "Quang",
+      "name": "Ánh Sáng",
       "color": "#FFF0A8",
-      "glyph": "Q"
+      "glyph": "S"
     },
     "dark": {
-      "name": "Ám",
+      "name": "Bóng Tối",
       "color": "#B07CFF",
-      "glyph": "A"
+      "glyph": "B"
     }
   },
   "cycle": [

@@ -38,7 +38,7 @@
     },
     {
       "id": "flame_blade",
-      "name": "Lưỡi kiếm Hỏa Tâm",
+      "name": "Lưỡi kiếm Tim Lửa",
       "class": "two_hand",
       "model": "sword_F.gltf",
       "scale": 1.35,
@@ -262,7 +262,7 @@
     },
     {
       "id": "staff_ember",
-      "name": "Trượng Hỏa Tâm",
+      "name": "Trượng Tim Lửa",
       "class": "staff",
       "model": "staff_A.gltf",
       "scale": 1.0,

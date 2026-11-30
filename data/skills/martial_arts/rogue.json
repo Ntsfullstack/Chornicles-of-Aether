@@ -3,15 +3,15 @@
  "martial_arts": [
   {
    "id": "rogue_martial_1",
-   "name_vi": "Lưu Vân",
+   "name_vi": "Gió Bạc",
    "element": "wood",
-   "weapon": "song đao",
+   "weapon": "song kiếm",
    "colors": [
     "#9FF2D8",
     "#E8FFF7",
     "#3FB894"
    ],
-   "description": "Thân pháp như mây trôi: lướt liên tục, mỗi lần lướt mài sắc đòn kế tiếp.",
+   "description": "Nhẹ như gió: lướt liên tục, mỗi lần lướt mài sắc đòn kế tiếp.",
    "mastery_max": 30,
    "switch_attack": "rogue_switch_1",
    "nodes": [
@@ -157,7 +157,7 @@
     },
     {
      "id": "rogue_martial_1_04",
-     "name_vi": "Truy Vân Thích",
+     "name_vi": "Mũi Gió Xuyên",
      "kind": "active",
      "description": "Lướt 7 m xuyên qua kẻ địch, đâm 2 nhát. Trúng mục tiêu hoàn 40% hồi chiêu.",
      "requires": [
@@ -227,7 +227,7 @@
     },
     {
      "id": "rogue_martial_1_05",
-     "name_vi": "Phong Quyển Đao",
+     "name_vi": "Lốc Lưỡi Kiếm",
      "kind": "active",
      "description": "Cuộn lốc đao quanh thân 2 giây, hút địch vào tâm và hất tung ở nhát cuối.",
      "requires": [
@@ -309,7 +309,7 @@
     },
     {
      "id": "rogue_martial_1_07",
-     "name_vi": "Lưu Vân Liên Kích",
+     "name_vi": "Chuỗi Chém Gió Bạc",
      "kind": "active",
      "description": "Chuỗi 4 nhát chéo; nhát thứ 4 luôn chí mạng nếu đã lướt trong 2 giây trước.",
      "requires": [
@@ -379,9 +379,9 @@
     },
     {
      "id": "rogue_martial_1_08",
-     "name_vi": "Tán Vân Phi Đao",
+     "name_vi": "Quạt Phi Kiếm",
      "kind": "active",
-     "description": "Phóng 5 phi đao hình quạt, mỗi đao trúng cộng 1 tầng Vân Ấn (tối đa 5).",
+     "description": "Phóng 5 phi đao hình quạt, mỗi đao trúng cộng 1 tầng Dấu Gió (tối đa 5).",
      "requires": [
       {
        "skill": "rogue_martial_1_05",
@@ -453,9 +453,9 @@
     },
     {
      "id": "rogue_martial_1_09",
-     "name_vi": "Vân Ẩn Tâm Quyết",
+     "name_vi": "Dấu Gió Ẩn",
      "kind": "passive",
-     "description": "Mỗi tầng Vân Ấn trên địch tăng 2% sát thương chí mạng của bạn lên mục tiêu đó.",
+     "description": "Mỗi tầng Dấu Gió trên địch tăng 2% sát thương chí mạng của bạn lên mục tiêu đó.",
      "requires": [
       {
        "skill": "rogue_martial_1_07",
@@ -477,7 +477,7 @@
     },
     {
      "id": "sky_dance",
-     "name_vi": "Vũ Điệu Thiên Không",
+     "name_vi": "Vũ Điệu Trên Không",
      "kind": "ultimate",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -541,9 +541,9 @@
     },
     {
      "id": "rogue_martial_1_11",
-     "name_vi": "Phi Thân Trảm · Liệt Phong",
+     "name_vi": "Bổ Nhào · Gió Xé",
      "kind": "variant",
-     "description": "Biến thức: cú bổ nhào tạo vòng gió cắt 4 m, đẩy lùi và làm chậm 30%.",
+     "description": "Biến thể: cú bổ nhào tạo vòng gió cắt 4 m, đẩy lùi và làm chậm 30%.",
      "requires": [
       {
        "skill": "jump_slash",
@@ -612,9 +612,9 @@
     },
     {
      "id": "rogue_martial_1_12",
-     "name_vi": "Truy Vân Thích · Song Ảnh",
+     "name_vi": "Mũi Gió Xuyên · Tàn Ảnh",
      "kind": "variant",
-     "description": "Biến thức: để lại một tàn ảnh lướt theo sau, lặp lại 60% sát thương.",
+     "description": "Biến thể: để lại một tàn ảnh lướt theo sau, lặp lại 60% sát thương.",
      "requires": [
       {
        "skill": "rogue_martial_1_04",
@@ -686,9 +686,9 @@
     },
     {
      "id": "rogue_martial_1_13",
-     "name_vi": "Thiên Vân Quy Nhất",
+     "name_vi": "Bão Kiếm Bạc",
      "kind": "ultimate",
-     "description": "Chung cực: triệu vòng kiếm mây, mọi tầng Vân Ấn nổ cùng lúc, mỗi tầng +18% sát thương.",
+     "description": "Huyền thoại: triệu vòng kiếm bạc, mọi tầng Dấu Gió nổ cùng lúc, mỗi tầng +18% sát thương.",
      "requires": [
       {
        "skill": "sky_dance",
@@ -765,9 +765,9 @@
   },
   {
    "id": "rogue_martial_2",
-   "name_vi": "Dao Ảnh",
+   "name_vi": "Bóng Đêm",
    "element": "dark",
-   "weapon": "đoản đao",
+   "weapon": "dao găm",
    "colors": [
     "#8E6BFF",
     "#D9C8FF",
@@ -779,7 +779,7 @@
    "nodes": [
     {
      "id": "rogue_martial_2_01",
-     "name_vi": "Ám Ảnh Thích",
+     "name_vi": "Nhát Đâm Bóng Tối",
      "kind": "active",
      "description": "Hai nhát đâm nhanh; đánh từ sau lưng gây thêm 50% sát thương.",
      "requires": [],
@@ -844,7 +844,7 @@
     },
     {
      "id": "rogue_martial_2_02",
-     "name_vi": "Hắc Vụ Tán",
+     "name_vi": "Màn Khói Đen",
      "kind": "active",
      "description": "Tung khói đen 4 m trong 4 giây: địch trong khói mất mục tiêu, bạn tăng 20% né.",
      "requires": [],
@@ -909,7 +909,7 @@
     },
     {
      "id": "rogue_martial_2_03",
-     "name_vi": "Ảnh Độn",
+     "name_vi": "Hoà Vào Bóng",
      "kind": "passive",
      "description": "Đứng yên 1,5 giây ngoài giao tranh thì ẩn thân; đòn đầu tiên khi ẩn tăng chí mạng.",
      "requires": [],
@@ -925,7 +925,7 @@
     },
     {
      "id": "rogue_martial_2_04",
-     "name_vi": "Quỷ Bộ",
+     "name_vi": "Bước Ma",
      "kind": "active",
      "description": "Dịch chuyển ra sau lưng mục tiêu trong 10 m, tự động quay mặt về lưng địch.",
      "requires": [
@@ -995,7 +995,7 @@
     },
     {
      "id": "rogue_martial_2_05",
-     "name_vi": "Ám Liên Tỏa",
+     "name_vi": "Xích Bóng Đêm",
      "kind": "active",
      "description": "Xích bóng tối trói tối đa 3 địch trong 1,5 giây, kéo chúng về phía bạn.",
      "requires": [
@@ -1065,7 +1065,7 @@
     },
     {
      "id": "rogue_martial_2_06",
-     "name_vi": "Tâm Ma Nhãn",
+     "name_vi": "Mắt Thợ Săn Đêm",
      "kind": "passive",
      "description": "Thấy rõ máu địch; tấn công mục tiêu dưới 30% máu tăng sát thương.",
      "requires": [
@@ -1090,7 +1090,7 @@
     },
     {
      "id": "rogue_martial_2_07",
-     "name_vi": "Ảnh Sát Liên Hoàn",
+     "name_vi": "Vũ Điệu Ám Sát",
      "kind": "active",
      "description": "Năm nhát chém từ năm hướng trong 1 giây, bất khả xâm phạm khi thi triển.",
      "requires": [
@@ -1160,7 +1160,7 @@
     },
     {
      "id": "rogue_martial_2_08",
-     "name_vi": "Hồn Ảnh Phân Thân",
+     "name_vi": "Ảo Ảnh Song Sinh",
      "kind": "active",
      "description": "Tạo 2 ảo ảnh bắt chước đòn đánh thường của bạn trong 6 giây (30% sát thương).",
      "requires": [
@@ -1234,9 +1234,9 @@
     },
     {
      "id": "rogue_martial_2_09",
-     "name_vi": "U Minh Tâm Pháp",
+     "name_vi": "Lời Thề Bóng Tối",
      "kind": "passive",
-     "description": "Xử tử: hạ gục kẻ địch làm mới hồi chiêu Quỷ Bộ và hồi 3% máu.",
+     "description": "Xử tử: hạ gục kẻ địch làm mới hồi chiêu Bước Ma và hồi 3% máu.",
      "requires": [
       {
        "skill": "rogue_martial_2_07",
@@ -1258,9 +1258,9 @@
     },
     {
      "id": "rogue_martial_2_10",
-     "name_vi": "Vạn Ảnh Quy Tịch",
+     "name_vi": "Nghìn Lưỡi Bóng Đêm",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: biến vào bóng tối, chém xuyên mọi địch trong 8 m 7 lần rồi hiện ra phía sau.",
+     "description": "Tối thượng: biến vào bóng tối, chém xuyên mọi địch trong 8 m 7 lần rồi hiện ra phía sau.",
      "requires": [
       {
        "skill": "rogue_martial_2_07",
@@ -1335,9 +1335,9 @@
     },
     {
      "id": "rogue_martial_2_11",
-     "name_vi": "Ám Ảnh Thích · Độc Nha",
+     "name_vi": "Nhát Đâm Bóng Tối · Nanh Độc",
      "kind": "variant",
-     "description": "Biến thức: nhát đâm tẩm độc, gây chảy máu 4 giây và giảm hồi máu của địch.",
+     "description": "Biến thể: nhát đâm tẩm độc, gây chảy máu 4 giây và giảm hồi máu của địch.",
      "requires": [
       {
        "skill": "rogue_martial_2_01",
@@ -1406,9 +1406,9 @@
     },
     {
      "id": "rogue_martial_2_12",
-     "name_vi": "Quỷ Bộ · Tam Thiểm",
+     "name_vi": "Bước Ma · Ba Lần Chớp",
      "kind": "variant",
-     "description": "Biến thức: dùng được 3 lần liên tiếp trong 4 giây, mỗi lần nhảy sang mục tiêu khác.",
+     "description": "Biến thể: dùng được 3 lần liên tiếp trong 4 giây, mỗi lần nhảy sang mục tiêu khác.",
      "requires": [
       {
        "skill": "rogue_martial_2_04",
@@ -1480,9 +1480,9 @@
     },
     {
      "id": "rogue_martial_2_13",
-     "name_vi": "Tịch Diệt Nguyệt Thực",
+     "name_vi": "Nhật Thực Đen",
      "kind": "ultimate",
-     "description": "Chung cực: che trời 3 giây, mọi địch trong 12 m bị đánh dấu; kết liễu ngay mục tiêu dưới 20% máu.",
+     "description": "Huyền thoại: che trời 3 giây, mọi địch trong 12 m bị đánh dấu; kết liễu ngay mục tiêu dưới 20% máu.",
      "requires": [
       {
        "skill": "rogue_martial_2_10",
@@ -1559,7 +1559,7 @@
   },
   {
    "id": "rogue_martial_3",
-   "name_vi": "Sương Lam",
+   "name_vi": "Nọc Xanh",
    "element": "wood",
    "weapon": "phi tiêu độc",
    "colors": [
@@ -1573,7 +1573,7 @@
    "nodes": [
     {
      "id": "rogue_martial_3_01",
-     "name_vi": "Thanh Xà Tiêu",
+     "name_vi": "Phi Tiêu Rắn Lục",
      "kind": "active",
      "description": "Ném 3 phi tiêu độc; mỗi tiêu trúng cộng 1 tầng độc (tối đa 8).",
      "requires": [],
@@ -1638,9 +1638,9 @@
     },
     {
      "id": "rogue_martial_3_02",
-     "name_vi": "Lam Chướng",
+     "name_vi": "Sương Độc",
      "kind": "active",
-     "description": "Rải chướng khí 5 m trong 6 giây, mỗi giây cộng 1 tầng độc.",
+     "description": "Rải khí độc 5 m trong 6 giây, mỗi giây cộng 1 tầng độc.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -1703,7 +1703,7 @@
     },
     {
      "id": "rogue_martial_3_03",
-     "name_vi": "Bách Độc Bất Xâm",
+     "name_vi": "Máu Kháng Độc",
      "kind": "passive",
      "description": "Kháng độc; mỗi kẻ địch đang trúng độc gần bạn tăng 1% sát thương.",
      "requires": [],
@@ -1719,7 +1719,7 @@
     },
     {
      "id": "rogue_martial_3_04",
-     "name_vi": "Xà Hành Bộ",
+     "name_vi": "Bước Trườn Rắn",
      "kind": "active",
      "description": "Trườn lướt 6 m để lại vệt độc, địch đi qua bị làm chậm.",
      "requires": [
@@ -1789,7 +1789,7 @@
     },
     {
      "id": "rogue_martial_3_05",
-     "name_vi": "Độc Đằng Phọc",
+     "name_vi": "Dây Leo Độc",
      "kind": "active",
      "description": "Dây leo độc trói địch trong vùng 3 m, độc trói tăng gấp đôi tốc độ cộng tầng.",
      "requires": [
@@ -1859,7 +1859,7 @@
     },
     {
      "id": "rogue_martial_3_06",
-     "name_vi": "Vạn Độc Quy Tông",
+     "name_vi": "Nọc Ăn Mòn",
      "kind": "passive",
      "description": "Độc của bạn gây thêm sát thương theo % máu tối đa của mục tiêu.",
      "requires": [
@@ -1884,7 +1884,7 @@
     },
     {
      "id": "rogue_martial_3_07",
-     "name_vi": "Độc Bạo",
+     "name_vi": "Kích Nổ Nọc",
      "kind": "active",
      "description": "Kích nổ toàn bộ tầng độc trên các địch trong 8 m, mỗi tầng gây sát thương cực lớn.",
      "requires": [
@@ -1954,9 +1954,9 @@
     },
     {
      "id": "rogue_martial_3_08",
-     "name_vi": "Linh Hồ Độc Nha",
+     "name_vi": "Cáo Nọc Độc",
      "kind": "active",
-     "description": "Gọi linh hồ độc chạy quanh cắn địch trong 8 giây, mỗi cú cắn cộng 2 tầng độc.",
+     "description": "Gọi cáo linh hồn độc chạy quanh cắn địch trong 8 giây, mỗi cú cắn cộng 2 tầng độc.",
      "requires": [
       {
        "skill": "rogue_martial_3_05",
@@ -2028,7 +2028,7 @@
     },
     {
      "id": "rogue_martial_3_09",
-     "name_vi": "Tâm Độc Như Lan",
+     "name_vi": "Hoa Độc Hồi Sinh",
      "kind": "passive",
      "description": "Kích nổ độc hồi lại 2% mana mỗi tầng bị kích nổ.",
      "requires": [
@@ -2052,9 +2052,9 @@
     },
     {
      "id": "rogue_martial_3_10",
-     "name_vi": "Lam Vụ Thiên La",
+     "name_vi": "Mưa Axit",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: mưa độc 12 m trong 8 giây; mỗi 2 giây tự động kích nổ một lần.",
+     "description": "Tối thượng: mưa độc 12 m trong 8 giây; mỗi 2 giây tự động kích nổ một lần.",
      "requires": [
       {
        "skill": "rogue_martial_3_07",
@@ -2129,9 +2129,9 @@
     },
     {
      "id": "rogue_martial_3_11",
-     "name_vi": "Thanh Xà Tiêu · Truy Hồn",
+     "name_vi": "Phi Tiêu Rắn Lục · Tự Dẫn",
      "kind": "variant",
-     "description": "Biến thức: phi tiêu tự tìm mục tiêu và nảy sang 2 địch kế bên.",
+     "description": "Biến thể: phi tiêu tự tìm mục tiêu và nảy sang 2 địch kế bên.",
      "requires": [
       {
        "skill": "rogue_martial_3_01",
@@ -2200,9 +2200,9 @@
     },
     {
      "id": "rogue_martial_3_12",
-     "name_vi": "Xà Hành Bộ · Lục Xà",
+     "name_vi": "Bước Trườn Rắn · Ổ Rắn",
      "kind": "variant",
-     "description": "Biến thức: sau khi lướt, 6 rắn độc nhỏ đuổi theo các địch gần nhất.",
+     "description": "Biến thể: sau khi lướt, 6 rắn độc nhỏ đuổi theo các địch gần nhất.",
      "requires": [
       {
        "skill": "rogue_martial_3_04",
@@ -2274,9 +2274,9 @@
     },
     {
      "id": "rogue_martial_3_13",
-     "name_vi": "Vạn Độc Thiên Hoa",
+     "name_vi": "Đoá Hoa Dịch Bệnh",
      "kind": "ultimate",
-     "description": "Chung cực: đóa hoa độc khổng lồ nở rộ, lây độc từ địch này sang địch khác liên tục.",
+     "description": "Huyền thoại: đóa hoa độc khổng lồ nở rộ, lây độc từ địch này sang địch khác liên tục.",
      "requires": [
       {
        "skill": "rogue_martial_3_10",

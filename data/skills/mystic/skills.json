@@ -2,7 +2,7 @@
   "skills": [
     {
       "id": "double_jump",
-      "name_vi": "Khinh Công",
+      "name_vi": "Cánh Gió",
       "description": "Nhảy đôi và lướt ngắn trên không, mở đường tới các bệ cao.",
       "type": "movement",
       "unlock": "quest_mystic_wind",
@@ -11,7 +11,7 @@
     },
     {
       "id": "fire_seal",
-      "name_vi": "Hỏa Ấn",
+      "name_vi": "Ấn Lửa",
       "description": "Đốt bụi gai chặn đường và mở rương bị niêm phong.",
       "type": "world_interaction",
       "unlock": "quest_mystic_flame",

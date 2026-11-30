@@ -54,6 +54,8 @@ var combat_label: Label
 var action_buttons: Dictionary = {}
 var enemy_health_bars: Dictionary = {}
 var dialogue_overlay: Control
+var attack_range_ring: MeshInstance3D
+var _attack_range_ground_ray := PhysicsRayQueryParameters3D.new()
 var overworld_kills := 0
 var quest_manager: QuestManager
 var paused_overlay: Control
@@ -176,6 +178,7 @@ func _ready() -> void:
     if not capture_region.is_empty():
         return
     _build_player(saved)
+    _build_attack_range_ring()
     _build_fire_seals()
     _load_forest_floor()
     if saved.has("world_position"):
@@ -293,6 +296,7 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
     if player == null:
         return
+    _update_attack_range_ring()
     var lift := 0.0
     if not in_dungeon and player.global_position.z < -35.0:
         var from := player.global_position + Vector3.UP * 1.2
@@ -431,6 +435,55 @@ func _build_player(saved: Dictionary) -> void:
     player.defeated.connect(_on_trial_player_defeated)
     player.element_strike.connect(_on_dungeon_strike)
     player.setup(_nearest_enemy, func(): return enemies)
+
+
+func _build_attack_range_ring() -> void:
+    attack_range_ring = MeshInstance3D.new()
+    attack_range_ring.name = "BasicAttackRangeRing"
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(2.0, 2.0)
+    attack_range_ring.mesh = plane
+    attack_range_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var material := ShaderMaterial.new()
+    material.shader = preload("res://prototype/shaders/attack_range_ring.gdshader")
+    attack_range_ring.material_override = material
+    attack_range_ring.visible = false
+    add_child(attack_range_ring)
+    _attack_range_ground_ray.collision_mask = 1 | R1Layout.TERRAIN_LAYER
+
+
+func _update_attack_range_ring() -> void:
+    if get_tree().paused or not hud_root.visible or popup_layer.get_child_count() > 0:
+        attack_range_ring.visible = false
+        return
+    var target := _nearest_enemy() as PrototypeEnemy
+    if target == null:
+        attack_range_ring.visible = false
+        return
+    var weapon_class: String = player.stats.active_weapon_class() if player.stats != null else "one_hand"
+    var profile: Dictionary = PrototypePlayer.weapon_profile(weapon_class)
+    var max_distance: float = float(profile["reach"]) + 4.0
+    if player.global_position.distance_squared_to(target.global_position) > max_distance * max_distance:
+        attack_range_ring.visible = false
+        return
+    _attack_range_ground_ray.from = target.global_position + Vector3.UP * 0.4
+    _attack_range_ground_ray.to = target.global_position - Vector3.UP * 8.0
+    _attack_range_ground_ray.exclude = [player.get_rid(), target.get_rid()]
+    var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(_attack_range_ground_ray)
+    if hit.is_empty():
+        attack_range_ring.visible = false
+        return
+    var ground: Vector3 = hit["position"]
+    var normal: Vector3 = hit["normal"]
+    var ring_radius: float = maxf(target.body_radius + 0.55, 1.05)
+    var surface_basis := Basis(Quaternion(Vector3.UP, normal))
+    surface_basis = surface_basis.scaled_local(Vector3(ring_radius, 1.0, ring_radius))
+    # Nhấc 0,12 m: lớp gạch/ván hiển thị cao hơn mặt va chạm vài cm.
+    attack_range_ring.global_transform = Transform3D(surface_basis, ground + normal * 0.12)
+    var would_hit: bool = player.basic_attack_would_hit(target)
+    var material := attack_range_ring.material_override as ShaderMaterial
+    material.set_shader_parameter("ring_color", Color("#ffb51b") if would_hit else Color("#ff3b22"))
+    attack_range_ring.visible = true
 
 func _register_forest_gate() -> void:
     var gate := Node3D.new()
@@ -714,6 +767,7 @@ func _build_ui() -> void:
     # Popup phải nằm trên HUD, nếu không lớp HUD phủ kín màn hình sẽ nuốt hết cú bấm.
     popup_layer = CanvasLayer.new()
     popup_layer.child_entered_tree.connect(_apply_cozy_theme)
+    popup_layer.child_entered_tree.connect(func(_popup: Node) -> void: attack_range_ring.hide())
     popup_layer.layer = 20
     popup_layer.process_mode = Node.PROCESS_MODE_ALWAYS
     add_child(popup_layer)
@@ -790,7 +844,7 @@ func _build_ui() -> void:
     realm_label.size = Vector2(260.0, 24.0)
     inset.add_child(realm_label)
     breakthrough_button = Button.new()
-    breakthrough_button.text = "Đột phá"
+    breakthrough_button.text = "Thức tỉnh"
     breakthrough_button.custom_minimum_size = Vector2(112.0, 34.0)
     breakthrough_button.position = Vector2(302.0, 128.0)
     breakthrough_button.theme_type_variation = &"PrimaryButton"
@@ -933,9 +987,9 @@ func _build_ui() -> void:
     skill_two.position = _arc_button_position(attack_center, 240.0, 220.0, skill_two.size)
     var ultimate := _add_action_button(actions, "ULTI", "ultimate", player.ultimate, false)
     ultimate.position = _arc_button_position(attack_center, 270.0, 220.0, ultimate.size)
-    var air_jump := _add_action_button(actions, "KHINH CÔNG", "double_jump", func(): player.activate_mystic_skill("double_jump"), false)
+    var air_jump := _add_action_button(actions, "CÁNH GIÓ", "double_jump", func(): player.activate_mystic_skill("double_jump"), false)
     air_jump.position = Vector2(300.0, -120.0)
-    var fire_seal := _add_action_button(actions, "HỎA ẤN", "fire_seal", func(): player.activate_mystic_skill("fire_seal"), false)
+    var fire_seal := _add_action_button(actions, "ẤN LỬA", "fire_seal", func(): player.activate_mystic_skill("fire_seal"), false)
     fire_seal.position = Vector2(420.0, -120.0)
     combat_label = Label.new()
     combat_label.name = "CombatLabel"
@@ -1132,7 +1186,7 @@ func _on_player_action(action_name: String) -> void:
             var martial_profile: Dictionary = player.martial_profile_for_button(button)
             if not martial_profile.is_empty():
                 if action_name == "ultimate":
-                    _show_ultimate_banner(str(char_stats.skill_definition(id).get("name", "Tuyệt kỹ")))
+                    _show_ultimate_banner(str(char_stats.skill_definition(id).get("name", "Tối thượng")))
                 return
             var definition := char_stats.skill_definition(id)
             var reach := float(definition.get("range", 3.0))
@@ -1142,7 +1196,7 @@ func _on_player_action(action_name: String) -> void:
                 at = target.global_position
             SkillVFX.class_skill(self, player, id, at, player_visual)
             if action_name == "ultimate":
-                _show_ultimate_banner(str(definition.get("name", "Tuyệt kỹ")))
+                _show_ultimate_banner(str(definition.get("name", "Tối thượng")))
     if combat_label == null:
         return
     var labels: Dictionary = {
@@ -1152,7 +1206,7 @@ func _on_player_action(action_name: String) -> void:
         "dodge": "Lướt né",
         "skill_1": "Kỹ năng 1",
         "skill_2": "Kỹ năng 2",
-        "ultimate": "Tuyệt kỹ"
+        "ultimate": "Tối thượng"
     }
     var text := str(labels.get(action_name, action_name))
     if action_name in ["skill_1", "skill_2", "ultimate"]:
@@ -1655,6 +1709,8 @@ func _grant_quest_reward(id: String) -> void:
 func _set_hud_visible(value: bool) -> void:
     if hud_root != null:
         hud_root.visible = value
+    if not value and is_instance_valid(attack_range_ring):
+        attack_range_ring.hide()
     for bar in enemy_health_bars.values():
         if is_instance_valid(bar):
             bar.visible = value
@@ -1795,6 +1851,8 @@ func _queue_save() -> void:
     get_tree().create_timer(1.0, true).timeout.connect(_save_game)
 
 func _notification(what: int) -> void:
+    if what == NOTIFICATION_PAUSED and is_instance_valid(attack_range_ring):
+        attack_range_ring.hide()
     # Mobile: lưu ngay khi app bị đẩy xuống nền hoặc đóng.
     if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
         if char_stats != null:
@@ -2063,9 +2121,9 @@ func _on_mystic_skill_used(skill_id: String) -> void:
             burned += 1
         if burned > 0:
             _queue_save()
-        _show_combat_text("Hỏa Ấn · Đã dọn đường" if burned > 0 else "Hỏa Ấn · Tiến lại gần bụi gai hoặc dây leo")
+        _show_combat_text("Ấn Lửa · Đã dọn đường" if burned > 0 else "Ấn Lửa · Tiến lại gần bụi gai hoặc dây leo")
     elif skill_id == "double_jump":
-        _show_combat_text("Khinh Công")
+        _show_combat_text("Cánh Gió")
 
 func _on_breakthrough_pressed() -> void:
     if is_instance_valid(_trial_arena) or in_dungeon:
@@ -2073,7 +2131,7 @@ func _on_breakthrough_pressed() -> void:
     var trial: Dictionary = char_stats.start_breakthrough_trial()
     if not trial.is_empty():
         _spawn_breakthrough_trial()
-        _show_combat_text("Thử thách %s · Đánh bại Tâm Ma" % str(trial.get("title", "")))
+        _show_combat_text("Thử thách %s · Đánh bại Bóng Phản Chiếu" % str(trial.get("title", "")))
         _update_progress_hud()
 
 func _spawn_breakthrough_trial() -> void:
@@ -2121,7 +2179,7 @@ func _spawn_breakthrough_trial() -> void:
         return
     var profile: Dictionary = char_stats.character_def()
     var build: Dictionary = char_stats.derived()
-    _trial_enemy.enemy_name = "Tâm Ma · " + str(profile.get("name", "Ảo ảnh"))
+    _trial_enemy.enemy_name = "Bóng Phản Chiếu · " + str(profile.get("name", "Ảo ảnh"))
     _trial_enemy.maximum_health = build.hp * 1.25
     _trial_enemy.health = _trial_enemy.maximum_health
     _trial_enemy.attack_damage = maxf(10.0, build.atk * 0.7)
@@ -2163,7 +2221,7 @@ func _finish_breakthrough_trial(victory: bool) -> void:
     player.move_bounds = _trial_bounds
     player.velocity = Vector3.ZERO
     _load_forest_floor()
-    _show_combat_text("Đột phá thành công · " + char_stats.realm_name() if advanced else "Thử thách thất bại · Có thể thử lại")
+    _show_combat_text("Thức tỉnh thành công · " + char_stats.realm_name() if advanced else "Thử thách thất bại · Có thể thử lại")
     _update_progress_hud()
     _queue_save()
 
@@ -2708,7 +2766,7 @@ func _claim_forest_chest(id: String) -> void:
     if node == null or player.global_position.distance_to(node.global_position) > 4.5:
         return
     if _growth_by_chest.has(id):
-        _show_combat_text("Dùng Hỏa Ấn để đốt dây leo")
+        _show_combat_text("Dùng Ấn Lửa để đốt dây leo")
         return
     var spec: Array = foraging.chest_spec(id)
     if spec.is_empty() or not _use_chest_key("key_basic"):
@@ -2728,7 +2786,7 @@ func _talk_swamp_elf(id: String, message: String) -> void:
         quest_manager.record_reach("swamp_road")
     elif not bool(char_stats.mystic_skills.get("fire_seal", false)):
         char_stats.learn_mystic_skill("fire_seal")
-        _show_combat_text("Đã học Hỏa Ấn · Dùng để đốt dây leo và bụi gai")
+        _show_combat_text("Đã học Ấn Lửa · Dùng để đốt dây leo và bụi gai")
 
 func _claim_swamp_chest(id: String) -> void:
     if r3_root == null or not r3_root.chests.has(id):
@@ -2737,7 +2795,7 @@ func _claim_swamp_chest(id: String) -> void:
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
         return
     if _growth_by_chest.has(id):
-        _show_combat_text("Dùng Hỏa Ấn để đốt dây leo")
+        _show_combat_text("Dùng Ấn Lửa để đốt dây leo")
         return
     if not _use_chest_key("key_basic"):
         return

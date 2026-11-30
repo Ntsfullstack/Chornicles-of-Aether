@@ -727,7 +727,7 @@
       "skills": [
         "slime_spore_pool"
       ],
-      "name": "Slime Mộc",
+      "name": "Slime Rừng",
       "family": "slime",
       "role": "melee",
       "asset": "res://assets/characters/monsters/slime_wood.tscn",

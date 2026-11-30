@@ -1626,7 +1626,7 @@
    ]
   },
   "rogue_martial_1_04": {
-   "name": "Truy Vân Thích",
+   "name": "Mũi Gió Xuyên",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1648,7 +1648,7 @@
    ]
   },
   "rogue_martial_1_05": {
-   "name": "Phong Quyển Đao",
+   "name": "Lốc Lưỡi Kiếm",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1674,7 +1674,7 @@
    ]
   },
   "rogue_martial_1_07": {
-   "name": "Lưu Vân Liên Kích",
+   "name": "Chuỗi Chém Gió Bạc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1703,7 +1703,7 @@
    ]
   },
   "rogue_martial_1_08": {
-   "name": "Tán Vân Phi Đao",
+   "name": "Quạt Phi Kiếm",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1745,7 +1745,7 @@
    ]
   },
   "rogue_martial_1_11": {
-   "name": "Phi Thân Trảm · Liệt Phong",
+   "name": "Bổ Nhào · Gió Xé",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1770,7 +1770,7 @@
    ]
   },
   "rogue_martial_1_12": {
-   "name": "Truy Vân Thích · Song Ảnh",
+   "name": "Mũi Gió Xuyên · Tàn Ảnh",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1798,7 +1798,7 @@
    ]
   },
   "rogue_martial_1_13": {
-   "name": "Thiên Vân Quy Nhất",
+   "name": "Bão Kiếm Bạc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_1",
@@ -1829,7 +1829,7 @@
    ]
   },
   "rogue_martial_2_01": {
-   "name": "Ám Ảnh Thích",
+   "name": "Nhát Đâm Bóng Tối",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1852,7 +1852,7 @@
    ]
   },
   "rogue_martial_2_02": {
-   "name": "Hắc Vụ Tán",
+   "name": "Màn Khói Đen",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1870,7 +1870,7 @@
    ]
   },
   "rogue_martial_2_04": {
-   "name": "Quỷ Bộ",
+   "name": "Bước Ma",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1894,7 +1894,7 @@
    ]
   },
   "rogue_martial_2_05": {
-   "name": "Ám Liên Tỏa",
+   "name": "Xích Bóng Đêm",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1917,7 +1917,7 @@
    ]
   },
   "rogue_martial_2_07": {
-   "name": "Ảnh Sát Liên Hoàn",
+   "name": "Vũ Điệu Ám Sát",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1951,7 +1951,7 @@
    ]
   },
   "rogue_martial_2_08": {
-   "name": "Hồn Ảnh Phân Thân",
+   "name": "Ảo Ảnh Song Sinh",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -1975,7 +1975,7 @@
    ]
   },
   "rogue_martial_2_10": {
-   "name": "Vạn Ảnh Quy Tịch",
+   "name": "Nghìn Lưỡi Bóng Đêm",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -2012,7 +2012,7 @@
    ]
   },
   "rogue_martial_2_11": {
-   "name": "Ám Ảnh Thích · Độc Nha",
+   "name": "Nhát Đâm Bóng Tối · Nanh Độc",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -2036,7 +2036,7 @@
    ]
   },
   "rogue_martial_2_12": {
-   "name": "Quỷ Bộ · Tam Thiểm",
+   "name": "Bước Ma · Ba Lần Chớp",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -2065,7 +2065,7 @@
    ]
   },
   "rogue_martial_2_13": {
-   "name": "Tịch Diệt Nguyệt Thực",
+   "name": "Nhật Thực Đen",
    "element": "dark",
    "gen": "martial",
    "school": "rogue_martial_2",
@@ -2096,7 +2096,7 @@
    ]
   },
   "rogue_martial_3_01": {
-   "name": "Thanh Xà Tiêu",
+   "name": "Phi Tiêu Rắn Lục",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2124,7 +2124,7 @@
    ]
   },
   "rogue_martial_3_02": {
-   "name": "Lam Chướng",
+   "name": "Sương Độc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2141,7 +2141,7 @@
    ]
   },
   "rogue_martial_3_04": {
-   "name": "Xà Hành Bộ",
+   "name": "Bước Trườn Rắn",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2165,7 +2165,7 @@
    ]
   },
   "rogue_martial_3_05": {
-   "name": "Độc Đằng Phọc",
+   "name": "Dây Leo Độc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2188,7 +2188,7 @@
    ]
   },
   "rogue_martial_3_07": {
-   "name": "Độc Bạo",
+   "name": "Kích Nổ Nọc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2210,7 +2210,7 @@
    ]
   },
   "rogue_martial_3_08": {
-   "name": "Linh Hồ Độc Nha",
+   "name": "Cáo Nọc Độc",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2230,7 +2230,7 @@
    ]
   },
   "rogue_martial_3_10": {
-   "name": "Lam Vụ Thiên La",
+   "name": "Mưa Axit",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2254,7 +2254,7 @@
    ]
   },
   "rogue_martial_3_11": {
-   "name": "Thanh Xà Tiêu · Truy Hồn",
+   "name": "Phi Tiêu Rắn Lục · Tự Dẫn",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2280,7 +2280,7 @@
    ]
   },
   "rogue_martial_3_12": {
-   "name": "Xà Hành Bộ · Lục Xà",
+   "name": "Bước Trườn Rắn · Ổ Rắn",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2316,7 +2316,7 @@
    ]
   },
   "rogue_martial_3_13": {
-   "name": "Vạn Độc Thiên Hoa",
+   "name": "Đoá Hoa Dịch Bệnh",
    "element": "wood",
    "gen": "martial",
    "school": "rogue_martial_3",
@@ -2346,7 +2346,7 @@
    ]
   },
   "knight_martial_1_04": {
-   "name": "Thiết Kỵ Xung Phong",
+   "name": "Xung Phong Khiên Thép",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2369,7 +2369,7 @@
    ]
   },
   "knight_martial_1_05": {
-   "name": "Trấn Sơn Thuẫn",
+   "name": "Khiên Thách Đấu",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2392,7 +2392,7 @@
    ]
   },
   "knight_martial_1_07": {
-   "name": "Phản Thuẫn Kích",
+   "name": "Đỡ Đòn Phản Công",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2415,7 +2415,7 @@
    ]
   },
   "knight_martial_1_08": {
-   "name": "Kim Cương Thuẫn Trận",
+   "name": "Bốn Bức Tường Khiên",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2466,7 +2466,7 @@
    ]
   },
   "knight_martial_1_11": {
-   "name": "Thiết Thuẫn Tinh Hà",
+   "name": "Đập Khiên · Ba Sóng Chấn",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2494,7 +2494,7 @@
    ]
   },
   "knight_martial_1_12": {
-   "name": "Thiết Kỵ Xung Phong · Thiên Mã",
+   "name": "Xung Phong · Chiến Mã Ánh Sáng",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2518,7 +2518,7 @@
    ]
   },
   "knight_martial_1_13": {
-   "name": "Vạn Thuẫn Thành Trì",
+   "name": "Pháo Đài Bất Khả Xâm",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_1",
@@ -2549,7 +2549,7 @@
    ]
   },
   "knight_martial_2_01": {
-   "name": "Xuyên Vân Thương",
+   "name": "Mũi Giáo Xuyên Thấu",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2574,7 +2574,7 @@
    ]
   },
   "knight_martial_2_02": {
-   "name": "Hoành Tảo Thiên Quân",
+   "name": "Quét Giáo Lốc Xoáy",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2597,7 +2597,7 @@
    ]
   },
   "knight_martial_2_04": {
-   "name": "Long Đằng Thương",
+   "name": "Giáo Lao Vút",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2621,7 +2621,7 @@
    ]
   },
   "knight_martial_2_05": {
-   "name": "Trận Phong Toàn",
+   "name": "Cột Lốc Giáo",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2645,7 +2645,7 @@
    ]
   },
   "knight_martial_2_07": {
-   "name": "Bách Điểu Triều Phượng",
+   "name": "Trăm Mũi Giáo",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2681,7 +2681,7 @@
    ]
   },
   "knight_martial_2_08": {
-   "name": "Phi Thương Truy Nguyệt",
+   "name": "Giáo Ném Hồi Quy",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2704,7 +2704,7 @@
    ]
   },
   "knight_martial_2_10": {
-   "name": "Long Ngâm Phá Trận",
+   "name": "Rồng Gió Xé Trận",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2735,7 +2735,7 @@
    ]
   },
   "knight_martial_2_11": {
-   "name": "Xuyên Vân Thương · Lôi Tiêm",
+   "name": "Mũi Giáo Xuyên Thấu · Sét Dây Chuyền",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2759,7 +2759,7 @@
    ]
   },
   "knight_martial_2_12": {
-   "name": "Long Đằng Thương · Song Long",
+   "name": "Giáo Lao Vút · Đường Chữ V",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2785,7 +2785,7 @@
    ]
   },
   "knight_martial_2_13": {
-   "name": "Thiên Thương Trấn Quốc",
+   "name": "Mưa Giáo Ánh Sáng",
    "element": "metal",
    "gen": "martial",
    "school": "knight_martial_2",
@@ -2816,7 +2816,7 @@
    ]
   },
   "knight_martial_3_01": {
-   "name": "Thánh Chuỳ Phán Xét",
+   "name": "Chuỳ Phán Xử",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2840,7 +2840,7 @@
    ]
   },
   "knight_martial_3_02": {
-   "name": "Quang Minh Hộ Thể",
+   "name": "Khiên Bình Minh",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2858,7 +2858,7 @@
    ]
   },
   "knight_martial_3_04": {
-   "name": "Thiên Sứ Giáng Lâm",
+   "name": "Cánh Thiên Thần Giáng",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2881,7 +2881,7 @@
    ]
   },
   "knight_martial_3_05": {
-   "name": "Thánh Vực Trấn Áp",
+   "name": "Vùng Đất Thánh",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2899,7 +2899,7 @@
    ]
   },
   "knight_martial_3_07": {
-   "name": "Thánh Chuỳ Liên Kích",
+   "name": "Ba Nhát Chuỳ Thánh",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2927,7 +2927,7 @@
    ]
   },
   "knight_martial_3_08": {
-   "name": "Thánh Linh Hộ Vệ",
+   "name": "Linh Thể Hộ Vệ",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2952,7 +2952,7 @@
    ]
   },
   "knight_martial_3_10": {
-   "name": "Thiên Quang Phán Quyết",
+   "name": "Cột Sáng Phán Quyết",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -2982,7 +2982,7 @@
    ]
   },
   "knight_martial_3_11": {
-   "name": "Thánh Chuỳ Phán Xét · Diệu Quang",
+   "name": "Chuỳ Phán Xử · Vòng Chữa Lành",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -3005,7 +3005,7 @@
    ]
   },
   "knight_martial_3_12": {
-   "name": "Thiên Sứ Giáng Lâm · Lục Dực",
+   "name": "Cánh Thiên Thần · Sáu Lông Vũ",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -3054,7 +3054,7 @@
    ]
   },
   "knight_martial_3_13": {
-   "name": "Thánh Quang Phổ Chiếu",
+   "name": "Mặt Trời Thánh",
    "element": "light",
    "gen": "martial",
    "school": "knight_martial_3",
@@ -3086,7 +3086,7 @@
    ]
   },
   "mage_martial_1_04": {
-   "name": "Hỏa Độn",
+   "name": "Dịch Chuyển Lửa",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3114,7 +3114,7 @@
    ]
   },
   "mage_martial_1_05": {
-   "name": "Liệt Diễm Hoàn",
+   "name": "Vòng Lửa Cháy",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3137,7 +3137,7 @@
    ]
   },
   "mage_martial_1_07": {
-   "name": "Phượng Hoàng Liệt Hỏa",
+   "name": "Ba Cầu Lửa Phượng",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3170,7 +3170,7 @@
    ]
   },
   "mage_martial_1_08": {
-   "name": "Hỏa Linh Tinh Hồn",
+   "name": "Tinh Linh Lửa",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3204,7 +3204,7 @@
    ]
   },
   "mage_martial_1_11": {
-   "name": "Hỏa Cầu · Tam Muội Chân Hỏa",
+   "name": "Cầu Lửa · Tách Ba",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3228,7 +3228,7 @@
    ]
   },
   "mage_martial_1_12": {
-   "name": "Hỏa Độn · Phượng Vũ",
+   "name": "Dịch Chuyển Lửa · Lông Vũ Phượng",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3251,7 +3251,7 @@
    ]
   },
   "mage_martial_1_13": {
-   "name": "Thiên Hỏa Phần Thế",
+   "name": "Mưa Thiên Thạch Lửa",
    "element": "fire",
    "gen": "martial",
    "school": "mage_martial_1",
@@ -3297,7 +3297,7 @@
    ]
   },
   "mage_martial_2_01": {
-   "name": "Băng Trùy",
+   "name": "Mũi Băng",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3314,7 +3314,7 @@
    ]
   },
   "mage_martial_2_02": {
-   "name": "Hàn Băng Địa",
+   "name": "Mặt Đất Đóng Băng",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3333,7 +3333,7 @@
    ]
   },
   "mage_martial_2_04": {
-   "name": "Băng Kính Thiểm",
+   "name": "Tượng Băng Thế Thân",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3356,7 +3356,7 @@
    ]
   },
   "mage_martial_2_05": {
-   "name": "Băng Lao Phong Tỏa",
+   "name": "Lồng Băng",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3376,7 +3376,7 @@
    ]
   },
   "mage_martial_2_07": {
-   "name": "Băng Liên Thiên Trảm",
+   "name": "Ba Lưỡi Trăng Băng",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3400,7 +3400,7 @@
    ]
   },
   "mage_martial_2_08": {
-   "name": "Băng Phách Linh Hồ",
+   "name": "Cáo Tuyết",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3421,7 +3421,7 @@
    ]
   },
   "mage_martial_2_10": {
-   "name": "Vạn Lý Băng Phong",
+   "name": "Bão Tuyết",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3452,7 +3452,7 @@
    ]
   },
   "mage_martial_2_11": {
-   "name": "Băng Trùy · Liên Hoa",
+   "name": "Mũi Băng · Hoa Tuyết",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3477,7 +3477,7 @@
    ]
   },
   "mage_martial_2_12": {
-   "name": "Băng Kính Thiểm · Kính Hoa",
+   "name": "Tượng Băng · Ba Bản Sao",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3522,7 +3522,7 @@
    ]
   },
   "mage_martial_2_13": {
-   "name": "Cửu U Hàn Ngục",
+   "name": "Ngục Băng Vĩnh Cửu",
    "element": "water",
    "gen": "martial",
    "school": "mage_martial_2",
@@ -3554,7 +3554,7 @@
    ]
   },
   "mage_martial_3_01": {
-   "name": "Tinh Quang Đạn",
+   "name": "Đạn Sao",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3584,7 +3584,7 @@
    ]
   },
   "mage_martial_3_02": {
-   "name": "Lôi Tinh Trận",
+   "name": "Vòng Sét",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3606,7 +3606,7 @@
    ]
   },
   "mage_martial_3_04": {
-   "name": "Tinh Môn",
+   "name": "Cổng Sao",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3630,7 +3630,7 @@
    ]
   },
   "mage_martial_3_05": {
-   "name": "Trọng Lực Hãm",
+   "name": "Hố Trọng Lực",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3654,7 +3654,7 @@
    ]
   },
   "mage_martial_3_07": {
-   "name": "Liên Tinh Lôi Kích",
+   "name": "Sét Dây Chuyền",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3691,7 +3691,7 @@
    ]
   },
   "mage_martial_3_08": {
-   "name": "Tinh Linh Triệu Hoán",
+   "name": "Triệu Tinh Linh Sao",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3716,7 +3716,7 @@
    ]
   },
   "mage_martial_3_10": {
-   "name": "Tinh Vẫn Thiên Giáng",
+   "name": "Sao Băng Rơi",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3747,7 +3747,7 @@
    ]
   },
   "mage_martial_3_11": {
-   "name": "Tinh Quang Đạn · Thất Tinh",
+   "name": "Đạn Sao · Bảy Ngôi",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3795,7 +3795,7 @@
    ]
   },
   "mage_martial_3_12": {
-   "name": "Tinh Môn · Song Giới",
+   "name": "Cổng Sao · Đôi Cổng",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3823,7 +3823,7 @@
    ]
   },
   "mage_martial_3_13": {
-   "name": "Chu Thiên Tinh Đấu",
+   "name": "Ngưng Đọng Thời Gian",
    "element": "light",
    "gen": "martial",
    "school": "mage_martial_3",
@@ -3856,7 +3856,7 @@
    ]
   },
   "ranger_martial_1_04": {
-   "name": "Lùi Bắn",
+   "name": "Nhảy Lùi Bắn",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -3880,7 +3880,7 @@
    ]
   },
   "ranger_martial_1_05": {
-   "name": "Liệp Võng",
+   "name": "Lưới Săn",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -3904,7 +3904,7 @@
    ]
   },
   "ranger_martial_1_07": {
-   "name": "Xuyên Lâm Tam Tiễn",
+   "name": "Ba Mũi Xuyên Rừng",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -3930,7 +3930,7 @@
    ]
   },
   "ranger_martial_1_08": {
-   "name": "Ưng Hồn",
+   "name": "Đại Bàng Linh Hồn",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -3954,7 +3954,7 @@
    ]
   },
   "ranger_martial_1_11": {
-   "name": "Xung Thiên Tiễn · Phá Không",
+   "name": "Mũi Tên Nạp Lực · Gió Cắt",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -3978,7 +3978,7 @@
    ]
   },
   "ranger_martial_1_12": {
-   "name": "Lùi Bắn · Ảnh Tiễn",
+   "name": "Nhảy Lùi Bắn · Bóng Cung Thủ",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -4012,7 +4012,7 @@
    ]
   },
   "ranger_martial_1_13": {
-   "name": "Vạn Tiễn Lâm Thiên",
+   "name": "Mưa Tên Gai Rừng",
    "element": "wood",
    "gen": "martial",
    "school": "ranger_martial_1",
@@ -4043,7 +4043,7 @@
    ]
   },
   "ranger_martial_2_01": {
-   "name": "Độc Tiễn",
+   "name": "Mũi Nỏ Độc",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4060,7 +4060,7 @@
    ]
   },
   "ranger_martial_2_02": {
-   "name": "Phù Lôi Trận",
+   "name": "Bẫy Rune Nổ",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4092,7 +4092,7 @@
    ]
   },
   "ranger_martial_2_04": {
-   "name": "Ảnh Lăn",
+   "name": "Lăn Né",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4112,7 +4112,7 @@
    ]
   },
   "ranger_martial_2_05": {
-   "name": "Độc Vụ Tiễn",
+   "name": "Mũi Tên Mây Độc",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4135,7 +4135,7 @@
    ]
   },
   "ranger_martial_2_07": {
-   "name": "Liên Nỏ Bạo Phát",
+   "name": "Loạt Nỏ Liên Hoàn",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4178,7 +4178,7 @@
    ]
   },
   "ranger_martial_2_08": {
-   "name": "Độc Thiềm Triệu",
+   "name": "Cóc Độc Khổng Lồ",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4204,7 +4204,7 @@
    ]
   },
   "ranger_martial_2_10": {
-   "name": "Hắc Vũ Diệt Hồn",
+   "name": "Mưa Tên Đen",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4235,7 +4235,7 @@
    ]
   },
   "ranger_martial_2_11": {
-   "name": "Độc Tiễn · Phệ Hồn",
+   "name": "Mũi Nỏ Độc · Hút Máu",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4259,7 +4259,7 @@
    ]
   },
   "ranger_martial_2_12": {
-   "name": "Ảnh Lăn · Phù Ảnh",
+   "name": "Lăn Né · Rải Bẫy",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4294,7 +4294,7 @@
    ]
   },
   "ranger_martial_2_13": {
-   "name": "Thiên La Độc Võng",
+   "name": "Lưới Rune Dây Chuyền",
    "element": "dark",
    "gen": "martial",
    "school": "ranger_martial_2",
@@ -4326,7 +4326,7 @@
    ]
   },
   "ranger_martial_3_01": {
-   "name": "Linh Quang Tiễn",
+   "name": "Mũi Tên Ánh Sáng",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4343,7 +4343,7 @@
    ]
   },
   "ranger_martial_3_02": {
-   "name": "Lang Hồn Triệu",
+   "name": "Gọi Sói Linh Hồn",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4362,7 +4362,7 @@
    ]
   },
   "ranger_martial_3_04": {
-   "name": "Lộc Bộ",
+   "name": "Bước Nai Rừng",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4386,7 +4386,7 @@
    ]
   },
   "ranger_martial_3_05": {
-   "name": "Linh Thú Vây Săn",
+   "name": "Bầy Sói Vây Săn",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4423,7 +4423,7 @@
    ]
   },
   "ranger_martial_3_07": {
-   "name": "Thiên Quang Liên Tiễn",
+   "name": "Bốn Mũi Tên Sáng",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4454,7 +4454,7 @@
    ]
   },
   "ranger_martial_3_08": {
-   "name": "Lộc Vương Giáng",
+   "name": "Vua Nai Giáng Thế",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4479,7 +4479,7 @@
    ]
   },
   "ranger_martial_3_10": {
-   "name": "Bách Thú Triều Thánh",
+   "name": "Cuộc Săn Của Muông Thú",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4522,7 +4522,7 @@
    ]
   },
   "ranger_martial_3_11": {
-   "name": "Linh Quang Tiễn · Thanh Tẩy",
+   "name": "Mũi Tên Ánh Sáng · Thanh Tẩy",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4545,7 +4545,7 @@
    ]
   },
   "ranger_martial_3_12": {
-   "name": "Lộc Bộ · Thiên Lộc",
+   "name": "Bước Nai Rừng · Cưỡi Nai Thần",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4568,7 +4568,7 @@
    ]
   },
   "ranger_martial_3_13": {
-   "name": "Linh Hồn Thánh Thú",
+   "name": "Hợp Thể Thú Thần",
    "element": "light",
    "gen": "martial",
    "school": "ranger_martial_3",
@@ -4600,7 +4600,7 @@
    ]
   },
   "barbarian_martial_1_04": {
-   "name": "Huyết Xung",
+   "name": "Lao Khát Máu",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4625,7 +4625,7 @@
    ]
   },
   "barbarian_martial_1_05": {
-   "name": "Cuồng Phủ Toàn",
+   "name": "Lốc Rìu",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4656,7 +4656,7 @@
    ]
   },
   "barbarian_martial_1_07": {
-   "name": "Bạo Phủ Tam Trảm",
+   "name": "Ba Nhát Rìu Nặng",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4688,7 +4688,7 @@
    ]
   },
   "barbarian_martial_1_08": {
-   "name": "Chiến Hống Huyết Thệ",
+   "name": "Tiếng Gầm Chiến Trận",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4710,7 +4710,7 @@
    ]
   },
   "barbarian_martial_1_11": {
-   "name": "Trọng Trảm · Phá Thiên",
+   "name": "Bổ Mạnh · Lưỡi Rìu Lửa",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4734,7 +4734,7 @@
    ]
   },
   "barbarian_martial_1_12": {
-   "name": "Huyết Xung · Bất Diệt",
+   "name": "Lao Khát Máu · Không Gục Ngã",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4758,7 +4758,7 @@
    ]
   },
   "barbarian_martial_1_13": {
-   "name": "Huyết Nguyệt Cuồng Đồ",
+   "name": "Cuồng Thần Trăng Máu",
    "element": "fire",
    "gen": "martial",
    "school": "barbarian_martial_1",
@@ -4789,7 +4789,7 @@
    ]
   },
   "barbarian_martial_2_01": {
-   "name": "Sơn Băng Chuỳ",
+   "name": "Búa Lở Núi",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4812,7 +4812,7 @@
    ]
   },
   "barbarian_martial_2_02": {
-   "name": "Địa Liệt Chấn",
+   "name": "Khe Nứt Địa Chấn",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4854,7 +4854,7 @@
    ]
   },
   "barbarian_martial_2_04": {
-   "name": "Sơn Lở",
+   "name": "Tảng Đá Lăn",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4877,7 +4877,7 @@
    ]
   },
   "barbarian_martial_2_05": {
-   "name": "Thạch Lâm Trận",
+   "name": "Rừng Cột Đá",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4912,7 +4912,7 @@
    ]
   },
   "barbarian_martial_2_07": {
-   "name": "Bách Chuỳ Chấn Địa",
+   "name": "Năm Nhát Búa Chấn",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4947,7 +4947,7 @@
    ]
   },
   "barbarian_martial_2_08": {
-   "name": "Thạch Nhân Hộ Pháp",
+   "name": "Golem Đá Hộ Vệ",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -4970,7 +4970,7 @@
    ]
   },
   "barbarian_martial_2_10": {
-   "name": "Thiên Băng Địa Liệt",
+   "name": "Động Đất",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -5001,7 +5001,7 @@
    ]
   },
   "barbarian_martial_2_11": {
-   "name": "Sơn Băng Chuỳ · Hoả Sơn",
+   "name": "Búa Lở Núi · Dung Nham",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -5025,7 +5025,7 @@
    ]
   },
   "barbarian_martial_2_12": {
-   "name": "Sơn Lở · Thiên Thạch",
+   "name": "Tảng Đá Lăn · Thiên Thạch",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -5050,7 +5050,7 @@
    ]
   },
   "barbarian_martial_2_13": {
-   "name": "Bàn Cổ Khai Thiên",
+   "name": "Núi Sụp",
    "element": "earth",
    "gen": "martial",
    "school": "barbarian_martial_2",
@@ -5081,7 +5081,7 @@
    ]
   },
   "barbarian_martial_3_01": {
-   "name": "Lang Trảo",
+   "name": "Vuốt Sói",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5106,7 +5106,7 @@
    ]
   },
   "barbarian_martial_3_02": {
-   "name": "Ngưu Ma Xung",
+   "name": "Bò Rừng Húc",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5130,7 +5130,7 @@
    ]
   },
   "barbarian_martial_3_04": {
-   "name": "Lang Bộ",
+   "name": "Bước Sói",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5149,7 +5149,7 @@
    ]
   },
   "barbarian_martial_3_05": {
-   "name": "Thú Hống",
+   "name": "Tiếng Gầm Dã Thú",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5172,7 +5172,7 @@
    ]
   },
   "barbarian_martial_3_07": {
-   "name": "Hổ Xé Liên Hoàn",
+   "name": "Chuỗi Cào Xé",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5206,7 +5206,7 @@
    ]
   },
   "barbarian_martial_3_08": {
-   "name": "Hồn Lang Quần Kích",
+   "name": "Bầy Sói Hồn",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5244,7 +5244,7 @@
    ]
   },
   "barbarian_martial_3_10": {
-   "name": "Vạn Thú Cuồng Triều",
+   "name": "Đàn Bò Rừng Giẫm Đạp",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5288,7 +5288,7 @@
    ]
   },
   "barbarian_martial_3_11": {
-   "name": "Lang Trảo · Huyết Nguyệt",
+   "name": "Vuốt Sói · Trăng Máu",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5313,7 +5313,7 @@
    ]
   },
   "barbarian_martial_3_12": {
-   "name": "Lang Bộ · Ảnh Lang",
+   "name": "Bước Sói · Sói Ảo",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",
@@ -5343,7 +5343,7 @@
    ]
   },
   "barbarian_martial_3_13": {
-   "name": "Thú Vương Giáng Thế",
+   "name": "Vua Dã Thú",
    "element": "dark",
    "gen": "martial",
    "school": "barbarian_martial_3",

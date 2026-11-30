@@ -447,6 +447,15 @@ func _in_weapon_arc(target: Node3D, reach: float, arc: float, direction: Vector3
     return offset.is_zero_approx() or facing.dot(offset.normalized()) >= cos(deg_to_rad(arc * 0.5)) - 0.001
 
 
+## Kiểm tra thuần dùng chung cho vòng báo tầm đánh và đòn đánh cơ bản.
+func basic_attack_would_hit(enemy: Node3D) -> bool:
+    if not is_instance_valid(enemy) or (enemy is PrototypeEnemy and enemy.dead):
+        return false
+    var weapon_class: String = stats.active_weapon_class() if stats != null else "one_hand"
+    var profile: Dictionary = weapon_profile(weapon_class)
+    return _in_weapon_arc(enemy, float(profile["reach"]), float(profile["arc"]))
+
+
 func _weapon_hit(serial: int, delay: float, weapon_class: String, finisher: bool, mult: float,
         reach: float, arc: float, element: String, forward: Vector3) -> void:
     await get_tree().create_timer(delay).timeout
@@ -565,7 +574,7 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     if Elements.is_stunned(element_state) or float(cooldowns.get(node_id, 0.0)) > 0.0:
         return true
     if energy < cost:
-        skill_failed.emit("Không đủ nội lực")
+        skill_failed.emit("Không đủ mana")
         return true
     energy -= cost
     energy_changed.emit(energy, max_energy)

@@ -46,10 +46,10 @@ const DEFS := [
 	["ore_copper", "Quặng Đồng", "R", "material", "", {}, {}, K + "resources/models/Copper_Nugget_Large.gltf", "Nguyên liệu rèn."],
 	["ore_silver", "Quặng Bạc", "SR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Nguyên liệu rèn quý."],
 	["ore_gold", "Quặng Vàng", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Nguyên liệu rèn hiếm."],
-	["realm_seed", "Mầm Cảnh Giới", "SR", "material", "", {}, {}, K + "resources/models/Iron_Nugget_Large.gltf", "Tinh chất dùng trong thử thách đột phá đầu kỳ."],
-	["realm_crystal", "Tinh Thể Cảnh Giới", "SSR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Tinh thể cô đặc rơi ở các vùng trung kỳ."],
-	["aether_core", "Lõi Aether", "UR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Lõi Aether cần cho đột phá hậu kỳ."],
-	["martial_tome_fragment", "Bí Kíp Tàn Quyển", "SR", "material", "", {}, {}, K + "adventurers/props/spellbook_closed.gltf", "Mảnh bí kíp mở nút Võ Học."],
+	["realm_seed", "Mầm Thức Tỉnh", "SR", "material", "", {}, {}, K + "resources/models/Iron_Nugget_Large.gltf", "Tinh chất dùng cho thử thách thức tỉnh bậc đầu."],
+	["realm_crystal", "Tinh Thể Thức Tỉnh", "SSR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Tinh thể cô đặc rơi ở các vùng trung cấp."],
+	["aether_core", "Lõi Aether", "UR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Lõi Aether cần cho thức tỉnh bậc cao."],
+	["martial_tome_fragment", "Trang Sách Cổ", "SR", "material", "", {}, {}, K + "adventurers/props/spellbook_closed.gltf", "Trang sách cổ dùng nâng Chiến Kỹ lên cấp cao."],
 ]
 
 static var _cache: Dictionary = {}

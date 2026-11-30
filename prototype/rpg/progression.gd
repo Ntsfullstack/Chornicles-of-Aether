@@ -4,8 +4,8 @@ class_name ProgressionSystem
 const MAX_LEVEL: int = 100
 const REALM_CAPS: Array[int] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 const REALM_NAMES: Array[String] = [
-	"Phàm Thể", "Ngưng Khí", "Trúc Cơ", "Kết Đan", "Nguyên Anh",
-	"Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Aether Thánh Cảnh"
+	"Tân Binh", "Lữ Khách", "Mạo Hiểm Giả", "Hiệp Sĩ Đồng", "Hiệp Sĩ Bạc",
+	"Hiệp Sĩ Vàng", "Anh Hùng", "Huyền Thoại", "Bán Thần", "Sứ Giả Aether"
 ]
 const REALM_ITEMS: Array[String] = [
 	"realm_seed", "realm_seed", "realm_seed", "realm_crystal", "realm_crystal",
@@ -42,7 +42,7 @@ static func challenge_for(index: int, character_id: String) -> Dictionary:
 	var target: int = cap_for_realm(index)
 	return {
 		"id": "heart_demon_%02d" % target,
-		"title": "Tâm Ma · %s" % realm_name(index),
+		"title": "Bóng Phản Chiếu · %s" % realm_name(index),
 		"realm": index,
 		"level": target,
 		"enemy_rank": "champion" if index < 8 else "boss",

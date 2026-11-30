@@ -3,7 +3,7 @@
  "martial_arts": [
   {
    "id": "mage_martial_1",
-   "name_vi": "Hỏa Linh",
+   "name_vi": "Lửa Hồng",
    "element": "fire",
    "weapon": "trượng lửa",
    "colors": [
@@ -17,7 +17,7 @@
    "nodes": [
     {
      "id": "fire_bolt",
-     "name_vi": "Hỏa Cầu",
+     "name_vi": "Quả Cầu Lửa",
      "kind": "active",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -157,7 +157,7 @@
     },
     {
      "id": "mage_martial_1_04",
-     "name_vi": "Hỏa Độn",
+     "name_vi": "Dịch Chuyển Lửa",
      "kind": "active",
      "description": "Hoá thành ngọn lửa dịch chuyển 7 m, để lại vệt lửa cháy 3 giây.",
      "requires": [
@@ -227,7 +227,7 @@
     },
     {
      "id": "mage_martial_1_05",
-     "name_vi": "Liệt Diễm Hoàn",
+     "name_vi": "Vòng Lửa Cháy",
      "kind": "active",
      "description": "Vòng lửa 5 m bùng cháy 4 giây, địch đứng trong cộng tầng Bỏng.",
      "requires": [
@@ -361,7 +361,7 @@
     },
     {
      "id": "mage_martial_1_07",
-     "name_vi": "Phượng Hoàng Liệt Hỏa",
+     "name_vi": "Ba Cầu Lửa Phượng",
      "kind": "active",
      "description": "Ba quả cầu lửa liên tiếp; quả thứ 3 nổ lan 4 m.",
      "requires": [
@@ -431,9 +431,9 @@
     },
     {
      "id": "mage_martial_1_08",
-     "name_vi": "Hỏa Linh Tinh Hồn",
+     "name_vi": "Tinh Linh Lửa",
      "kind": "active",
-     "description": "Gọi 3 linh hoả bay quanh, tự bắn vào địch gần nhất trong 10 giây.",
+     "description": "Gọi 3 tinh linh lửa bay quanh, tự bắn vào địch gần nhất trong 10 giây.",
      "requires": [
       {
        "skill": "mage_martial_1_05",
@@ -505,7 +505,7 @@
     },
     {
      "id": "mage_martial_1_09",
-     "name_vi": "Liệt Hỏa Tâm",
+     "name_vi": "Trái Tim Lửa",
      "kind": "passive",
      "description": "Mỗi tầng Bỏng trên địch tăng 2% sát thương kỹ năng lửa lên mục tiêu đó.",
      "requires": [
@@ -593,9 +593,9 @@
     },
     {
      "id": "mage_martial_1_11",
-     "name_vi": "Hỏa Cầu · Tam Muội Chân Hỏa",
+     "name_vi": "Cầu Lửa · Tách Ba",
      "kind": "variant",
-     "description": "Biến thức: cầu lửa chia ba khi trúng, mỗi mảnh cộng 1 tầng Bỏng.",
+     "description": "Biến thể: cầu lửa chia ba khi trúng, mỗi mảnh cộng 1 tầng Bỏng.",
      "requires": [
       {
        "skill": "fire_bolt",
@@ -664,9 +664,9 @@
     },
     {
      "id": "mage_martial_1_12",
-     "name_vi": "Hỏa Độn · Phượng Vũ",
+     "name_vi": "Dịch Chuyển Lửa · Lông Vũ Phượng",
      "kind": "variant",
-     "description": "Biến thức: mỗi lần dịch chuyển phóng một vòng lông vũ lửa.",
+     "description": "Biến thể: mỗi lần dịch chuyển phóng một vòng lông vũ lửa.",
      "requires": [
       {
        "skill": "mage_martial_1_04",
@@ -738,9 +738,9 @@
     },
     {
      "id": "mage_martial_1_13",
-     "name_vi": "Thiên Hỏa Phần Thế",
+     "name_vi": "Mưa Thiên Thạch Lửa",
      "kind": "ultimate",
-     "description": "Chung cực: trận pháp lửa 14 m, thiên thạch rơi liên tục 6 giây.",
+     "description": "Huyền thoại: vòng phép lửa 14 m, thiên thạch rơi liên tục 6 giây.",
      "requires": [
       {
        "skill": "lighthouse_fall",
@@ -817,21 +817,21 @@
   },
   {
    "id": "mage_martial_2",
-   "name_vi": "Băng Tinh",
+   "name_vi": "Băng Giá",
    "element": "water",
-   "weapon": "pháp ngọc",
+   "weapon": "ngọc phép",
    "colors": [
     "#8FE3FF",
     "#F0FCFF",
     "#2F7FBF"
    ],
-   "description": "Băng pháp: làm chậm, đóng băng rồi đập vỡ để nhân sát thương.",
+   "description": "Pháp sư băng: làm chậm, đóng băng rồi đập vỡ để nhân sát thương.",
    "mastery_max": 30,
    "switch_attack": "mage_switch_2",
    "nodes": [
     {
      "id": "mage_martial_2_01",
-     "name_vi": "Băng Trùy",
+     "name_vi": "Mũi Băng",
      "kind": "active",
      "description": "Phóng băng trùy xuyên thấu, làm chậm 20% mỗi lần trúng (cộng dồn tới đóng băng).",
      "requires": [],
@@ -896,7 +896,7 @@
     },
     {
      "id": "mage_martial_2_02",
-     "name_vi": "Hàn Băng Địa",
+     "name_vi": "Mặt Đất Đóng Băng",
      "kind": "active",
      "description": "Mặt đất đóng băng 5 m trong 5 giây, địch trượt chân và chậm dần.",
      "requires": [],
@@ -961,7 +961,7 @@
     },
     {
      "id": "mage_martial_2_03",
-     "name_vi": "Băng Tâm",
+     "name_vi": "Trái Tim Băng",
      "kind": "passive",
      "description": "Đánh trúng địch bị đóng băng gây thêm chí mạng.",
      "requires": [],
@@ -977,7 +977,7 @@
     },
     {
      "id": "mage_martial_2_04",
-     "name_vi": "Băng Kính Thiểm",
+     "name_vi": "Tượng Băng Thế Thân",
      "kind": "active",
      "description": "Để lại tượng băng tại chỗ rồi dịch chuyển 8 m; tượng nổ sau 2 giây.",
      "requires": [
@@ -1047,7 +1047,7 @@
     },
     {
      "id": "mage_martial_2_05",
-     "name_vi": "Băng Lao Phong Tỏa",
+     "name_vi": "Lồng Băng",
      "kind": "active",
      "description": "Nhốt mục tiêu trong lồng băng 2 giây.",
      "requires": [
@@ -1117,7 +1117,7 @@
     },
     {
      "id": "mage_martial_2_06",
-     "name_vi": "Hàn Khí Nhập Thể",
+     "name_vi": "Hơi Lạnh Thấu Xương",
      "kind": "passive",
      "description": "Kẻ địch bị làm chậm nhận thêm sát thương từ bạn.",
      "requires": [
@@ -1142,7 +1142,7 @@
     },
     {
      "id": "mage_martial_2_07",
-     "name_vi": "Băng Liên Thiên Trảm",
+     "name_vi": "Ba Lưỡi Trăng Băng",
      "kind": "active",
      "description": "Ba lưỡi băng hình trăng khuyết bay theo hình quạt.",
      "requires": [
@@ -1212,9 +1212,9 @@
     },
     {
      "id": "mage_martial_2_08",
-     "name_vi": "Băng Phách Linh Hồ",
+     "name_vi": "Cáo Tuyết",
      "kind": "active",
-     "description": "Gọi linh hồ băng chạy theo, đóng băng địch nó cắn.",
+     "description": "Gọi cáo linh hồn băng chạy theo, đóng băng địch nó cắn.",
      "requires": [
       {
        "skill": "mage_martial_2_05",
@@ -1286,7 +1286,7 @@
     },
     {
      "id": "mage_martial_2_09",
-     "name_vi": "Băng Hồn Bất Hoại",
+     "name_vi": "Giáp Băng Cứu Mạng",
      "kind": "passive",
      "description": "Khi máu dưới 30%, tự bọc băng miễn sát thương 2 giây (hồi 90 giây).",
      "requires": [
@@ -1310,9 +1310,9 @@
     },
     {
      "id": "mage_martial_2_10",
-     "name_vi": "Vạn Lý Băng Phong",
+     "name_vi": "Bão Tuyết",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: bão tuyết 12 m trong 6 giây, cuối bão đóng băng mọi địch.",
+     "description": "Tối thượng: bão tuyết 12 m trong 6 giây, cuối bão đóng băng mọi địch.",
      "requires": [
       {
        "skill": "mage_martial_2_07",
@@ -1387,9 +1387,9 @@
     },
     {
      "id": "mage_martial_2_11",
-     "name_vi": "Băng Trùy · Liên Hoa",
+     "name_vi": "Mũi Băng · Hoa Tuyết",
      "kind": "variant",
-     "description": "Biến thức: băng trùy nở thành hoa băng khi trúng, đóng băng vùng 3 m.",
+     "description": "Biến thể: băng trùy nở thành hoa băng khi trúng, đóng băng vùng 3 m.",
      "requires": [
       {
        "skill": "mage_martial_2_01",
@@ -1458,9 +1458,9 @@
     },
     {
      "id": "mage_martial_2_12",
-     "name_vi": "Băng Kính Thiểm · Kính Hoa",
+     "name_vi": "Tượng Băng · Ba Bản Sao",
      "kind": "variant",
-     "description": "Biến thức: để lại 3 tượng băng gây nhầm lẫn, địch tấn công tượng trước.",
+     "description": "Biến thể: để lại 3 tượng băng gây nhầm lẫn, địch tấn công tượng trước.",
      "requires": [
       {
        "skill": "mage_martial_2_04",
@@ -1532,9 +1532,9 @@
     },
     {
      "id": "mage_martial_2_13",
-     "name_vi": "Cửu U Hàn Ngục",
+     "name_vi": "Ngục Băng Vĩnh Cửu",
      "kind": "ultimate",
-     "description": "Chung cực: băng ngục khổng lồ 14 m giam toàn bộ địch 4 giây rồi vỡ vụn.",
+     "description": "Huyền thoại: băng ngục khổng lồ 14 m giam toàn bộ địch 4 giây rồi vỡ vụn.",
      "requires": [
       {
        "skill": "mage_martial_2_10",
@@ -1611,9 +1611,9 @@
   },
   {
    "id": "mage_martial_3",
-   "name_vi": "Tinh Tú",
+   "name_vi": "Sao Trời",
    "element": "light",
-   "weapon": "tinh bàn",
+   "weapon": "quả cầu sao",
    "colors": [
     "#C9B6FF",
     "#FFF2A8",
@@ -1625,7 +1625,7 @@
    "nodes": [
     {
      "id": "mage_martial_3_01",
-     "name_vi": "Tinh Quang Đạn",
+     "name_vi": "Đạn Sao",
      "kind": "active",
      "description": "Ba ngôi sao nhỏ bay xoắn ốc về phía mục tiêu.",
      "requires": [],
@@ -1690,7 +1690,7 @@
     },
     {
      "id": "mage_martial_3_02",
-     "name_vi": "Lôi Tinh Trận",
+     "name_vi": "Vòng Sét",
      "kind": "active",
      "description": "Trận sét 5 m: mỗi giây sét đánh ngẫu nhiên một địch.",
      "requires": [],
@@ -1755,7 +1755,7 @@
     },
     {
      "id": "mage_martial_3_03",
-     "name_vi": "Tinh Thần Chiếu Mệnh",
+     "name_vi": "Chòm Sao Định Mệnh",
      "kind": "passive",
      "description": "Mỗi kỹ năng dùng tích 1 sao; đủ 5 sao kỹ năng kế tiếp không tốn mana.",
      "requires": [],
@@ -1771,7 +1771,7 @@
     },
     {
      "id": "mage_martial_3_04",
-     "name_vi": "Tinh Môn",
+     "name_vi": "Cổng Sao",
      "kind": "active",
      "description": "Mở cổng sao dịch chuyển 10 m.",
      "requires": [
@@ -1841,7 +1841,7 @@
     },
     {
      "id": "mage_martial_3_05",
-     "name_vi": "Trọng Lực Hãm",
+     "name_vi": "Hố Trọng Lực",
      "kind": "active",
      "description": "Hố trọng lực 4 m hút địch vào tâm trong 2 giây.",
      "requires": [
@@ -1911,7 +1911,7 @@
     },
     {
      "id": "mage_martial_3_06",
-     "name_vi": "Tinh Hà Lưu Chuyển",
+     "name_vi": "Dòng Ngân Hà",
      "kind": "passive",
      "description": "Hồi chiêu mọi kỹ năng giảm 0,3 giây mỗi khi chí mạng.",
      "requires": [
@@ -1936,7 +1936,7 @@
     },
     {
      "id": "mage_martial_3_07",
-     "name_vi": "Liên Tinh Lôi Kích",
+     "name_vi": "Sét Dây Chuyền",
      "kind": "active",
      "description": "Sét dây chuyền nảy giữa 6 địch.",
      "requires": [
@@ -2006,7 +2006,7 @@
     },
     {
      "id": "mage_martial_3_08",
-     "name_vi": "Tinh Linh Triệu Hoán",
+     "name_vi": "Triệu Tinh Linh Sao",
      "kind": "active",
      "description": "Gọi tinh linh sao bắn tia sáng liên tục trong 12 giây.",
      "requires": [
@@ -2080,7 +2080,7 @@
     },
     {
      "id": "mage_martial_3_09",
-     "name_vi": "Thiên Cơ Bất Lộ",
+     "name_vi": "Sao Né Tránh",
      "kind": "passive",
      "description": "Né đòn thành công để lại một ngôi sao nổ sau 1 giây.",
      "requires": [
@@ -2104,9 +2104,9 @@
     },
     {
      "id": "mage_martial_3_10",
-     "name_vi": "Tinh Vẫn Thiên Giáng",
+     "name_vi": "Sao Băng Rơi",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: kéo một thiên thạch sao rơi xuống, nổ 12 m và để lại trọng lực hãm.",
+     "description": "Tối thượng: kéo một thiên thạch sao rơi xuống, nổ 12 m và để lại trọng lực hãm.",
      "requires": [
       {
        "skill": "mage_martial_3_07",
@@ -2181,9 +2181,9 @@
     },
     {
      "id": "mage_martial_3_11",
-     "name_vi": "Tinh Quang Đạn · Thất Tinh",
+     "name_vi": "Đạn Sao · Bảy Ngôi",
      "kind": "variant",
-     "description": "Biến thức: bảy sao xếp hình Bắc Đẩu, mỗi sao nổ riêng.",
+     "description": "Biến thể: bảy sao xếp thành chòm sao, mỗi sao nổ riêng.",
      "requires": [
       {
        "skill": "mage_martial_3_01",
@@ -2252,9 +2252,9 @@
     },
     {
      "id": "mage_martial_3_12",
-     "name_vi": "Tinh Môn · Song Giới",
+     "name_vi": "Cổng Sao · Đôi Cổng",
      "kind": "variant",
-     "description": "Biến thức: hai cổng sao nối nhau, đi qua lại tuỳ ý trong 6 giây.",
+     "description": "Biến thể: hai cổng sao nối nhau, đi qua lại tuỳ ý trong 6 giây.",
      "requires": [
       {
        "skill": "mage_martial_3_04",
@@ -2326,9 +2326,9 @@
     },
     {
      "id": "mage_martial_3_13",
-     "name_vi": "Chu Thiên Tinh Đấu",
+     "name_vi": "Ngưng Đọng Thời Gian",
      "kind": "ultimate",
-     "description": "Chung cực: dừng thời gian 2 giây, mọi kỹ năng của bạn hồi lại ngay.",
+     "description": "Huyền thoại: dừng thời gian 2 giây, mọi kỹ năng của bạn hồi lại ngay.",
      "requires": [
       {
        "skill": "mage_martial_3_10",

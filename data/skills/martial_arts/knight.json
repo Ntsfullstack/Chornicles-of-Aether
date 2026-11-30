@@ -3,7 +3,7 @@
  "martial_arts": [
   {
    "id": "knight_martial_1",
-   "name_vi": "Thiết Vệ",
+   "name_vi": "Tường Thép",
    "element": "metal",
    "weapon": "kiếm khiên",
    "colors": [
@@ -157,7 +157,7 @@
     },
     {
      "id": "knight_martial_1_04",
-     "name_vi": "Thiết Kỵ Xung Phong",
+     "name_vi": "Xung Phong Khiên Thép",
      "kind": "active",
      "description": "Giơ khiên xung phong 8 m, húc ngã mọi địch trên đường và miễn đẩy lùi.",
      "requires": [
@@ -227,7 +227,7 @@
     },
     {
      "id": "knight_martial_1_05",
-     "name_vi": "Trấn Sơn Thuẫn",
+     "name_vi": "Khiên Thách Đấu",
      "kind": "active",
      "description": "Nện khiên xuống đất, khiêu khích địch trong 6 m về phía bạn trong 3 giây.",
      "requires": [
@@ -309,7 +309,7 @@
     },
     {
      "id": "knight_martial_1_07",
-     "name_vi": "Phản Thuẫn Kích",
+     "name_vi": "Đỡ Đòn Phản Công",
      "kind": "active",
      "description": "Thế đỡ 0,8 giây; đỡ trúng đòn sẽ phản lại 200% sát thương và làm choáng.",
      "requires": [
@@ -379,7 +379,7 @@
     },
     {
      "id": "knight_martial_1_08",
-     "name_vi": "Kim Cương Thuẫn Trận",
+     "name_vi": "Bốn Bức Tường Khiên",
      "kind": "active",
      "description": "Dựng 4 tấm khiên quanh thân, mỗi tấm chặn 1 đòn đánh từ hướng đó.",
      "requires": [
@@ -453,9 +453,9 @@
     },
     {
      "id": "knight_martial_1_09",
-     "name_vi": "Bất Động Như Sơn",
+     "name_vi": "Ý Chí Sắt Đá",
      "kind": "passive",
-     "description": "Mỗi đòn chặn thành công cộng 1 tầng Kiên Cố (+3% giáp, tối đa 10).",
+     "description": "Mỗi đòn chặn thành công cộng 1 tầng Kiên Cường (+3% giáp, tối đa 10).",
      "requires": [
       {
        "skill": "knight_martial_1_07",
@@ -541,9 +541,9 @@
     },
     {
      "id": "knight_martial_1_11",
-     "name_vi": "Thiết Thuẫn Tinh Hà",
+     "name_vi": "Đập Khiên · Ba Sóng Chấn",
      "kind": "variant",
-     "description": "Biến thức: cú đập khiên tạo sóng chấn 3 đợt, mỗi đợt rộng hơn.",
+     "description": "Biến thể: cú đập khiên tạo sóng chấn 3 đợt, mỗi đợt rộng hơn.",
      "requires": [
       {
        "skill": "shield_bash",
@@ -612,9 +612,9 @@
     },
     {
      "id": "knight_martial_1_12",
-     "name_vi": "Thiết Kỵ Xung Phong · Thiên Mã",
+     "name_vi": "Xung Phong · Chiến Mã Ánh Sáng",
      "kind": "variant",
-     "description": "Biến thức: một chiến mã linh quang lao cùng bạn, gấp đôi quãng xung phong.",
+     "description": "Biến thể: một chiến mã ánh sáng lao cùng bạn, gấp đôi quãng xung phong.",
      "requires": [
       {
        "skill": "knight_martial_1_04",
@@ -686,9 +686,9 @@
     },
     {
      "id": "knight_martial_1_13",
-     "name_vi": "Vạn Thuẫn Thành Trì",
+     "name_vi": "Pháo Đài Bất Khả Xâm",
      "kind": "ultimate",
-     "description": "Chung cực: dựng thành trì 10 m trong 8 giây, đồng đội bên trong giảm 40% sát thương nhận vào và phản đòn.",
+     "description": "Huyền thoại: dựng thành trì 10 m trong 8 giây, đồng đội bên trong giảm 40% sát thương nhận vào và phản đòn.",
      "requires": [
       {
        "skill": "aether_citadel",
@@ -765,21 +765,21 @@
   },
   {
    "id": "knight_martial_2",
-   "name_vi": "Phá Trận",
+   "name_vi": "Giáo Bão",
    "element": "metal",
-   "weapon": "trường thương",
+   "weapon": "giáo dài",
    "colors": [
     "#9FD3FF",
     "#E8F6FF",
     "#3C6EA8"
    ],
-   "description": "Thương thuật phá trận: tầm xa, đâm xuyên hàng địch, mũi thương cuốn gió.",
+   "description": "Giáo binh xé trận: tầm xa, đâm xuyên hàng địch, mũi thương cuốn gió.",
    "mastery_max": 30,
    "switch_attack": "knight_switch_2",
    "nodes": [
     {
      "id": "knight_martial_2_01",
-     "name_vi": "Xuyên Vân Thương",
+     "name_vi": "Mũi Giáo Xuyên Thấu",
      "kind": "active",
      "description": "Đâm thẳng 5 m xuyên mọi địch, đâm 3 lần liên tiếp.",
      "requires": [],
@@ -844,7 +844,7 @@
     },
     {
      "id": "knight_martial_2_02",
-     "name_vi": "Hoành Tảo Thiên Quân",
+     "name_vi": "Quét Giáo Lốc Xoáy",
      "kind": "active",
      "description": "Quét thương 360°, hất tung địch trong 4 m.",
      "requires": [],
@@ -909,7 +909,7 @@
     },
     {
      "id": "knight_martial_2_03",
-     "name_vi": "Thương Ý",
+     "name_vi": "Tầm Giáo Hoàn Hảo",
      "kind": "passive",
      "description": "Đòn đánh ở tầm xa nhất của thương tăng sát thương.",
      "requires": [],
@@ -925,7 +925,7 @@
     },
     {
      "id": "knight_martial_2_04",
-     "name_vi": "Long Đằng Thương",
+     "name_vi": "Giáo Lao Vút",
      "kind": "active",
      "description": "Phóng thân theo mũi thương 9 m, kết thúc bằng cú hất lên.",
      "requires": [
@@ -995,7 +995,7 @@
     },
     {
      "id": "knight_martial_2_05",
-     "name_vi": "Trận Phong Toàn",
+     "name_vi": "Cột Lốc Giáo",
      "kind": "active",
      "description": "Cắm thương tạo lốc 3 giây, kéo địch quanh vào và cắt liên tục.",
      "requires": [
@@ -1065,7 +1065,7 @@
     },
     {
      "id": "knight_martial_2_06",
-     "name_vi": "Phá Giáp Thương Pháp",
+     "name_vi": "Mũi Giáo Phá Giáp",
      "kind": "passive",
      "description": "Mỗi lần đâm trúng giảm 3% giáp mục tiêu trong 5 giây (tối đa 5 tầng).",
      "requires": [
@@ -1090,7 +1090,7 @@
     },
     {
      "id": "knight_martial_2_07",
-     "name_vi": "Bách Điểu Triều Phượng",
+     "name_vi": "Trăm Mũi Giáo",
      "kind": "active",
      "description": "Liên hoàn trăm mũi thương trong 1,5 giây phía trước.",
      "requires": [
@@ -1160,9 +1160,9 @@
     },
     {
      "id": "knight_martial_2_08",
-     "name_vi": "Phi Thương Truy Nguyệt",
+     "name_vi": "Giáo Ném Hồi Quy",
      "kind": "active",
-     "description": "Ném thương linh quang bay xa 20 m, xuyên qua và quay về tay.",
+     "description": "Ném thương ánh sáng bay xa 20 m, xuyên qua và quay về tay.",
      "requires": [
       {
        "skill": "knight_martial_2_05",
@@ -1234,9 +1234,9 @@
     },
     {
      "id": "knight_martial_2_09",
-     "name_vi": "Thương Tâm Như Nhất",
+     "name_vi": "Nhịp Đâm Liên Hoàn",
      "kind": "passive",
-     "description": "Ba đòn đánh trúng cùng một mục tiêu liên tiếp làm mới Long Đằng Thương.",
+     "description": "Ba đòn đánh trúng cùng một mục tiêu liên tiếp làm mới Giáo Lao Vút.",
      "requires": [
       {
        "skill": "knight_martial_2_07",
@@ -1258,9 +1258,9 @@
     },
     {
      "id": "knight_martial_2_10",
-     "name_vi": "Long Ngâm Phá Trận",
+     "name_vi": "Rồng Gió Xé Trận",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: rồng gió từ mũi thương lao qua trận địa 15 m, phá khiên và hất tung tất cả.",
+     "description": "Tối thượng: rồng gió từ mũi thương lao qua trận địa 15 m, phá khiên và hất tung tất cả.",
      "requires": [
       {
        "skill": "knight_martial_2_07",
@@ -1335,9 +1335,9 @@
     },
     {
      "id": "knight_martial_2_11",
-     "name_vi": "Xuyên Vân Thương · Lôi Tiêm",
+     "name_vi": "Mũi Giáo Xuyên Thấu · Sét Dây Chuyền",
      "kind": "variant",
-     "description": "Biến thức: mũi đâm thứ 3 phóng sét dây chuyền tới 4 địch.",
+     "description": "Biến thể: mũi đâm thứ 3 phóng sét dây chuyền tới 4 địch.",
      "requires": [
       {
        "skill": "knight_martial_2_01",
@@ -1406,9 +1406,9 @@
     },
     {
      "id": "knight_martial_2_12",
-     "name_vi": "Long Đằng Thương · Song Long",
+     "name_vi": "Giáo Lao Vút · Đường Chữ V",
      "kind": "variant",
-     "description": "Biến thức: phóng thân hai lần theo đường chữ V.",
+     "description": "Biến thể: phóng thân hai lần theo đường chữ V.",
      "requires": [
       {
        "skill": "knight_martial_2_04",
@@ -1480,9 +1480,9 @@
     },
     {
      "id": "knight_martial_2_13",
-     "name_vi": "Thiên Thương Trấn Quốc",
+     "name_vi": "Mưa Giáo Ánh Sáng",
      "kind": "ultimate",
-     "description": "Chung cực: ngàn ngọn thương ánh sáng rơi xuống vùng 14 m.",
+     "description": "Huyền thoại: ngàn ngọn thương ánh sáng rơi xuống vùng 14 m.",
      "requires": [
       {
        "skill": "knight_martial_2_10",
@@ -1559,23 +1559,23 @@
   },
   {
    "id": "knight_martial_3",
-   "name_vi": "Thánh Thuẫn",
+   "name_vi": "Rạng Đông",
    "element": "light",
-   "weapon": "chuỳ thánh",
+   "weapon": "chuỳ ánh sáng",
    "colors": [
     "#FFE58A",
     "#FFFFFF",
     "#F2A93B"
    ],
-   "description": "Thánh kỵ sĩ: hồi phục, che chở và trừng phạt bằng ánh sáng.",
+   "description": "Hiệp sĩ ánh sáng: hồi phục, che chở và trừng phạt bằng ánh sáng.",
    "mastery_max": 30,
    "switch_attack": "knight_switch_3",
    "nodes": [
     {
      "id": "knight_martial_3_01",
-     "name_vi": "Thánh Chuỳ Phán Xét",
+     "name_vi": "Chuỳ Phán Xử",
      "kind": "active",
-     "description": "Nện chuỳ hai nhát; nhát 2 để lại Thánh Ấn giảm sát thương địch 10%.",
+     "description": "Nện chuỳ hai nhát; nhát 2 để lại Dấu Thánh giảm sát thương địch 10%.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -1638,7 +1638,7 @@
     },
     {
      "id": "knight_martial_3_02",
-     "name_vi": "Quang Minh Hộ Thể",
+     "name_vi": "Khiên Bình Minh",
      "kind": "active",
      "description": "Khiên ánh sáng hấp thụ sát thương bằng 15% máu tối đa trong 6 giây.",
      "requires": [],
@@ -1703,7 +1703,7 @@
     },
     {
      "id": "knight_martial_3_03",
-     "name_vi": "Thánh Quang Phúc Lành",
+     "name_vi": "Phúc Lành Ánh Sáng",
      "kind": "passive",
      "description": "Mỗi lần hồi máu cho bản thân cũng tạo khiên nhỏ.",
      "requires": [],
@@ -1719,7 +1719,7 @@
     },
     {
      "id": "knight_martial_3_04",
-     "name_vi": "Thiên Sứ Giáng Lâm",
+     "name_vi": "Cánh Thiên Thần Giáng",
      "kind": "active",
      "description": "Bay lên rồi giáng xuống vị trí chọn trong 8 m, hồi máu khi tiếp đất.",
      "requires": [
@@ -1789,7 +1789,7 @@
     },
     {
      "id": "knight_martial_3_05",
-     "name_vi": "Thánh Vực Trấn Áp",
+     "name_vi": "Vùng Đất Thánh",
      "kind": "active",
      "description": "Vùng thánh 5 m trong 5 giây: địch bị làm chậm, đồng minh hồi máu.",
      "requires": [
@@ -1859,7 +1859,7 @@
     },
     {
      "id": "knight_martial_3_06",
-     "name_vi": "Từ Bi Tâm",
+     "name_vi": "Lòng Nhân Từ",
      "kind": "passive",
      "description": "Hồi máu vượt quá máu tối đa chuyển thành khiên.",
      "requires": [
@@ -1884,7 +1884,7 @@
     },
     {
      "id": "knight_martial_3_07",
-     "name_vi": "Thánh Chuỳ Liên Kích",
+     "name_vi": "Ba Nhát Chuỳ Thánh",
      "kind": "active",
      "description": "Ba cú nện chuỳ, cú cuối gọi cột sáng trừng phạt.",
      "requires": [
@@ -1954,7 +1954,7 @@
     },
     {
      "id": "knight_martial_3_08",
-     "name_vi": "Thánh Linh Hộ Vệ",
+     "name_vi": "Linh Thể Hộ Vệ",
      "kind": "active",
      "description": "Triệu linh thể thánh bảo vệ 10 giây, tự hồi máu cho bạn khi dưới 50%.",
      "requires": [
@@ -2028,7 +2028,7 @@
     },
     {
      "id": "knight_martial_3_09",
-     "name_vi": "Thánh Tâm Bất Diệt",
+     "name_vi": "Trái Tim Bất Tử",
      "kind": "passive",
      "description": "Một lần mỗi 120 giây: nhận đòn chí tử sẽ sống lại với 30% máu.",
      "requires": [
@@ -2052,9 +2052,9 @@
     },
     {
      "id": "knight_martial_3_10",
-     "name_vi": "Thiên Quang Phán Quyết",
+     "name_vi": "Cột Sáng Phán Quyết",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: cột sáng khổng lồ phán xét vùng 10 m, hồi máu toàn đội theo sát thương gây ra.",
+     "description": "Tối thượng: cột sáng khổng lồ phán xét vùng 10 m, hồi máu toàn đội theo sát thương gây ra.",
      "requires": [
       {
        "skill": "knight_martial_3_07",
@@ -2129,9 +2129,9 @@
     },
     {
      "id": "knight_martial_3_11",
-     "name_vi": "Thánh Chuỳ Phán Xét · Diệu Quang",
+     "name_vi": "Chuỳ Phán Xử · Vòng Chữa Lành",
      "kind": "variant",
-     "description": "Biến thức: mỗi nhát nện phát ra vòng sáng hồi máu cho đồng minh quanh 4 m.",
+     "description": "Biến thể: mỗi nhát nện phát ra vòng sáng hồi máu cho đồng minh quanh 4 m.",
      "requires": [
       {
        "skill": "knight_martial_3_01",
@@ -2200,9 +2200,9 @@
     },
     {
      "id": "knight_martial_3_12",
-     "name_vi": "Thiên Sứ Giáng Lâm · Lục Dực",
+     "name_vi": "Cánh Thiên Thần · Sáu Lông Vũ",
      "kind": "variant",
-     "description": "Biến thức: sáu lông vũ ánh sáng rơi quanh điểm đáp, mỗi cái gây sát thương.",
+     "description": "Biến thể: sáu lông vũ ánh sáng rơi quanh điểm đáp, mỗi cái gây sát thương.",
      "requires": [
       {
        "skill": "knight_martial_3_04",
@@ -2274,9 +2274,9 @@
     },
     {
      "id": "knight_martial_3_13",
-     "name_vi": "Thánh Quang Phổ Chiếu",
+     "name_vi": "Mặt Trời Thánh",
      "kind": "ultimate",
-     "description": "Chung cực: mặt trời thánh treo trên đầu 10 giây, toàn đội bất tử 3 giây đầu.",
+     "description": "Huyền thoại: mặt trời thánh treo trên đầu 10 giây, toàn đội bất tử 3 giây đầu.",
      "requires": [
       {
        "skill": "knight_martial_3_10",

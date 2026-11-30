@@ -3,9 +3,9 @@
  "martial_arts": [
   {
    "id": "ranger_martial_1",
-   "name_vi": "Liệp Ảnh",
+   "name_vi": "Thợ Săn",
    "element": "wood",
-   "weapon": "trường cung",
+   "weapon": "cung dài",
    "colors": [
     "#A6E36A",
     "#F3FFD0",
@@ -17,7 +17,7 @@
    "nodes": [
     {
      "id": "charged_shot",
-     "name_vi": "Xạ Kích",
+     "name_vi": "Phát Bắn Nạp Lực",
      "kind": "active",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -81,7 +81,7 @@
     },
     {
      "id": "multi_shot",
-     "name_vi": "Loạn Tiễn",
+     "name_vi": "Bắn Loạt",
      "kind": "active",
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
@@ -157,7 +157,7 @@
     },
     {
      "id": "ranger_martial_1_04",
-     "name_vi": "Lùi Bắn",
+     "name_vi": "Nhảy Lùi Bắn",
      "kind": "active",
      "description": "Nhảy lùi 6 m và bắn một mũi tên làm chậm vào vị trí cũ.",
      "requires": [
@@ -227,7 +227,7 @@
     },
     {
      "id": "ranger_martial_1_05",
-     "name_vi": "Liệp Võng",
+     "name_vi": "Lưới Săn",
      "kind": "active",
      "description": "Bắn lưới trói địch 2 giây trong vùng 3 m.",
      "requires": [
@@ -361,7 +361,7 @@
     },
     {
      "id": "ranger_martial_1_07",
-     "name_vi": "Xuyên Lâm Tam Tiễn",
+     "name_vi": "Ba Mũi Xuyên Rừng",
      "kind": "active",
      "description": "Ba mũi tên liên tiếp xuyên thấu, mũi thứ 3 gây chí mạng chắc chắn.",
      "requires": [
@@ -431,7 +431,7 @@
     },
     {
      "id": "ranger_martial_1_08",
-     "name_vi": "Ưng Hồn",
+     "name_vi": "Đại Bàng Linh Hồn",
      "kind": "active",
      "description": "Gọi chim ưng linh hồn đánh dấu và tấn công mục tiêu trong 10 giây.",
      "requires": [
@@ -505,7 +505,7 @@
     },
     {
      "id": "ranger_martial_1_09",
-     "name_vi": "Liệp Giả Bản Năng",
+     "name_vi": "Bản Năng Thợ Săn",
      "kind": "passive",
      "description": "Bắn từ xa trên 10 m tăng sát thương và chí mạng.",
      "requires": [
@@ -593,9 +593,9 @@
     },
     {
      "id": "ranger_martial_1_11",
-     "name_vi": "Xung Thiên Tiễn · Phá Không",
+     "name_vi": "Mũi Tên Nạp Lực · Gió Cắt",
      "kind": "variant",
-     "description": "Biến thức: mũi tên nạp lực xuyên toàn màn hình, để lại vệt gió cắt.",
+     "description": "Biến thể: mũi tên nạp lực xuyên toàn màn hình, để lại vệt gió cắt.",
      "requires": [
       {
        "skill": "charged_shot",
@@ -664,9 +664,9 @@
     },
     {
      "id": "ranger_martial_1_12",
-     "name_vi": "Lùi Bắn · Ảnh Tiễn",
+     "name_vi": "Nhảy Lùi Bắn · Bóng Cung Thủ",
      "kind": "variant",
-     "description": "Biến thức: khi lùi để lại bóng ảo tiếp tục bắn 3 mũi.",
+     "description": "Biến thể: khi lùi để lại bóng ảo tiếp tục bắn 3 mũi.",
      "requires": [
       {
        "skill": "ranger_martial_1_04",
@@ -738,9 +738,9 @@
     },
     {
      "id": "ranger_martial_1_13",
-     "name_vi": "Vạn Tiễn Lâm Thiên",
+     "name_vi": "Mưa Tên Gai Rừng",
      "kind": "ultimate",
-     "description": "Chung cực: mưa tên phủ 15 m trong 5 giây, mỗi mũi gắn hạt mầm nổ gai.",
+     "description": "Huyền thoại: mưa tên phủ 15 m trong 5 giây, mỗi mũi gắn hạt mầm nổ gai.",
      "requires": [
       {
        "skill": "starfall_barrage",
@@ -817,7 +817,7 @@
   },
   {
    "id": "ranger_martial_2",
-   "name_vi": "Độc Vũ",
+   "name_vi": "Nỏ Đêm",
    "element": "dark",
    "weapon": "nỏ độc",
    "colors": [
@@ -825,13 +825,13 @@
     "#E9FF9E",
     "#5B3A8A"
    ],
-   "description": "Nỏ thủ ám sát: mũi tên tẩm độc, gài phù chú và làm suy yếu mục tiêu.",
+   "description": "Nỏ thủ ám sát: mũi tên tẩm độc, gài rune và làm suy yếu mục tiêu.",
    "mastery_max": 30,
    "switch_attack": "ranger_switch_2",
    "nodes": [
     {
      "id": "ranger_martial_2_01",
-     "name_vi": "Độc Tiễn",
+     "name_vi": "Mũi Nỏ Độc",
      "kind": "active",
      "description": "Mũi nỏ độc gây độc 5 giây và giảm 10% giáp.",
      "requires": [],
@@ -896,9 +896,9 @@
     },
     {
      "id": "ranger_martial_2_02",
-     "name_vi": "Phù Lôi Trận",
+     "name_vi": "Bẫy Rune Nổ",
      "kind": "active",
-     "description": "Đặt 3 phù lôi trong 6 m, nổ khi địch giẫm phải.",
+     "description": "Đặt 3 bẫy rune trong 6 m, nổ khi địch giẫm phải.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -961,7 +961,7 @@
     },
     {
      "id": "ranger_martial_2_03",
-     "name_vi": "Ám Tiễn Tâm Pháp",
+     "name_vi": "Mũi Tên Hiểm",
      "kind": "passive",
      "description": "Địch trúng độc nhận thêm sát thương chí mạng.",
      "requires": [],
@@ -977,7 +977,7 @@
     },
     {
      "id": "ranger_martial_2_04",
-     "name_vi": "Ảnh Lăn",
+     "name_vi": "Lăn Né",
      "kind": "active",
      "description": "Lăn tránh 5 m, đòn nỏ kế tiếp nạp sẵn 2 mũi.",
      "requires": [
@@ -1047,7 +1047,7 @@
     },
     {
      "id": "ranger_martial_2_05",
-     "name_vi": "Độc Vụ Tiễn",
+     "name_vi": "Mũi Tên Mây Độc",
      "kind": "active",
      "description": "Bắn mũi tên nổ ra mây độc 4 m trong 5 giây.",
      "requires": [
@@ -1117,9 +1117,9 @@
     },
     {
      "id": "ranger_martial_2_06",
-     "name_vi": "Nỏ Cơ Quan",
+     "name_vi": "Nỏ Cơ Khí",
      "kind": "passive",
-     "description": "Mỗi phù lôi phát nổ giảm 1 giây hồi chiêu Ảnh Lăn.",
+     "description": "Mỗi bẫy rune phát nổ giảm 1 giây hồi chiêu Lăn Né.",
      "requires": [
       {
        "skill": "ranger_martial_2_01",
@@ -1142,7 +1142,7 @@
     },
     {
      "id": "ranger_martial_2_07",
-     "name_vi": "Liên Nỏ Bạo Phát",
+     "name_vi": "Loạt Nỏ Liên Hoàn",
      "kind": "active",
      "description": "Bắn 8 mũi nỏ trong 1 giây hình quạt hẹp.",
      "requires": [
@@ -1212,7 +1212,7 @@
     },
     {
      "id": "ranger_martial_2_08",
-     "name_vi": "Độc Thiềm Triệu",
+     "name_vi": "Cóc Độc Khổng Lồ",
      "kind": "active",
      "description": "Gọi cóc độc khổng lồ phun độc vào địch trong 8 giây.",
      "requires": [
@@ -1286,7 +1286,7 @@
     },
     {
      "id": "ranger_martial_2_09",
-     "name_vi": "Vạn Độc Xuyên Tâm",
+     "name_vi": "Độc Lây Lan",
      "kind": "passive",
      "description": "Đòn chí mạng lên địch trúng độc lan độc sang địch xung quanh.",
      "requires": [
@@ -1310,9 +1310,9 @@
     },
     {
      "id": "ranger_martial_2_10",
-     "name_vi": "Hắc Vũ Diệt Hồn",
+     "name_vi": "Mưa Tên Đen",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: mưa tên đen 10 m, địch chết trong mưa phát nổ độc.",
+     "description": "Tối thượng: mưa tên đen 10 m, địch chết trong mưa phát nổ độc.",
      "requires": [
       {
        "skill": "ranger_martial_2_07",
@@ -1387,9 +1387,9 @@
     },
     {
      "id": "ranger_martial_2_11",
-     "name_vi": "Độc Tiễn · Phệ Hồn",
+     "name_vi": "Mũi Nỏ Độc · Hút Máu",
      "kind": "variant",
-     "description": "Biến thức: mũi nỏ hút máu, hồi 30% sát thương độc gây ra.",
+     "description": "Biến thể: mũi nỏ hút máu, hồi 30% sát thương độc gây ra.",
      "requires": [
       {
        "skill": "ranger_martial_2_01",
@@ -1458,9 +1458,9 @@
     },
     {
      "id": "ranger_martial_2_12",
-     "name_vi": "Ảnh Lăn · Phù Ảnh",
+     "name_vi": "Lăn Né · Rải Bẫy",
      "kind": "variant",
-     "description": "Biến thức: lăn tới đâu gài phù lôi tới đó (tối đa 3).",
+     "description": "Biến thể: lăn tới đâu gài bẫy rune tới đó (tối đa 3).",
      "requires": [
       {
        "skill": "ranger_martial_2_04",
@@ -1532,9 +1532,9 @@
     },
     {
      "id": "ranger_martial_2_13",
-     "name_vi": "Thiên La Độc Võng",
+     "name_vi": "Lưới Rune Dây Chuyền",
      "kind": "ultimate",
-     "description": "Chung cực: lưới phù chú phủ 14 m, mọi phù lôi tự nổ dây chuyền.",
+     "description": "Huyền thoại: lưới rune phủ 14 m, mọi bẫy rune tự nổ dây chuyền.",
      "requires": [
       {
        "skill": "ranger_martial_2_10",
@@ -1611,21 +1611,21 @@
   },
   {
    "id": "ranger_martial_3",
-   "name_vi": "Linh Cung",
+   "name_vi": "Hồn Rừng",
    "element": "light",
-   "weapon": "linh cung",
+   "weapon": "cung linh hồn",
    "colors": [
     "#7FE0FF",
     "#FFFFFF",
     "#3E8FD0"
    ],
-   "description": "Cung thủ linh thú: gọi hồn thú rừng chiến đấu cùng, mũi tên ánh sáng thanh tẩy.",
+   "description": "Cung thủ linh thú: gọi linh hồn muông thú chiến đấu cùng, mũi tên ánh sáng thanh tẩy.",
    "mastery_max": 30,
    "switch_attack": "ranger_switch_3",
    "nodes": [
     {
      "id": "ranger_martial_3_01",
-     "name_vi": "Linh Quang Tiễn",
+     "name_vi": "Mũi Tên Ánh Sáng",
      "kind": "active",
      "description": "Mũi tên ánh sáng nảy giữa 3 địch.",
      "requires": [],
@@ -1690,7 +1690,7 @@
     },
     {
      "id": "ranger_martial_3_02",
-     "name_vi": "Lang Hồn Triệu",
+     "name_vi": "Gọi Sói Linh Hồn",
      "kind": "active",
      "description": "Gọi sói linh hồn lao vào mục tiêu, cắn và kéo địch về.",
      "requires": [],
@@ -1755,7 +1755,7 @@
     },
     {
      "id": "ranger_martial_3_03",
-     "name_vi": "Thú Ngữ",
+     "name_vi": "Tiếng Nói Muông Thú",
      "kind": "passive",
      "description": "Linh thú gây thêm sát thương và sống lâu hơn theo cấp.",
      "requires": [],
@@ -1771,7 +1771,7 @@
     },
     {
      "id": "ranger_martial_3_04",
-     "name_vi": "Lộc Bộ",
+     "name_vi": "Bước Nai Rừng",
      "kind": "active",
      "description": "Phi thân như nai rừng 8 m, để lại đường ánh sáng hồi máu.",
      "requires": [
@@ -1841,7 +1841,7 @@
     },
     {
      "id": "ranger_martial_3_05",
-     "name_vi": "Linh Thú Vây Săn",
+     "name_vi": "Bầy Sói Vây Săn",
      "kind": "active",
      "description": "Hai sói linh hồn vây quanh mục tiêu, khiến nó choáng 1,5 giây.",
      "requires": [
@@ -1911,7 +1911,7 @@
     },
     {
      "id": "ranger_martial_3_06",
-     "name_vi": "Linh Thông",
+     "name_vi": "Gắn Kết Linh Hồn",
      "kind": "passive",
      "description": "Mỗi linh thú đang hoạt động tăng 3% sát thương của bạn.",
      "requires": [
@@ -1936,7 +1936,7 @@
     },
     {
      "id": "ranger_martial_3_07",
-     "name_vi": "Thiên Quang Liên Tiễn",
+     "name_vi": "Bốn Mũi Tên Sáng",
      "kind": "active",
      "description": "Bốn mũi tên ánh sáng; mũi cuối gọi cột sáng.",
      "requires": [
@@ -2006,9 +2006,9 @@
     },
     {
      "id": "ranger_martial_3_08",
-     "name_vi": "Lộc Vương Giáng",
+     "name_vi": "Vua Nai Giáng Thế",
      "kind": "active",
-     "description": "Gọi Lộc Vương linh quang húc tung địch và hồi máu cho bạn.",
+     "description": "Gọi Vua Nai ánh sáng húc tung địch và hồi máu cho bạn.",
      "requires": [
       {
        "skill": "ranger_martial_3_05",
@@ -2080,7 +2080,7 @@
     },
     {
      "id": "ranger_martial_3_09",
-     "name_vi": "Vạn Thú Đồng Tâm",
+     "name_vi": "Bầy Thú Đồng Lòng",
      "kind": "passive",
      "description": "Khi bạn chí mạng, mọi linh thú tấn công ngay lập tức.",
      "requires": [
@@ -2104,9 +2104,9 @@
     },
     {
      "id": "ranger_martial_3_10",
-     "name_vi": "Bách Thú Triều Thánh",
+     "name_vi": "Cuộc Săn Của Muông Thú",
      "kind": "ultimate",
-     "description": "Tuyệt kỹ: đàn linh thú (sói, nai, cáo) càn quét 15 m phía trước.",
+     "description": "Tối thượng: đàn linh thú (sói, nai, cáo) càn quét 15 m phía trước.",
      "requires": [
       {
        "skill": "ranger_martial_3_07",
@@ -2181,9 +2181,9 @@
     },
     {
      "id": "ranger_martial_3_11",
-     "name_vi": "Linh Quang Tiễn · Thanh Tẩy",
+     "name_vi": "Mũi Tên Ánh Sáng · Thanh Tẩy",
      "kind": "variant",
-     "description": "Biến thức: mũi tên xoá một hiệu ứng có lợi của địch mỗi lần nảy.",
+     "description": "Biến thể: mũi tên xoá một hiệu ứng có lợi của địch mỗi lần nảy.",
      "requires": [
       {
        "skill": "ranger_martial_3_01",
@@ -2252,9 +2252,9 @@
     },
     {
      "id": "ranger_martial_3_12",
-     "name_vi": "Lộc Bộ · Thiên Lộc",
+     "name_vi": "Bước Nai Rừng · Cưỡi Nai Thần",
      "kind": "variant",
-     "description": "Biến thức: cưỡi linh lộc 4 giây, miễn khống chế và bắn khi di chuyển.",
+     "description": "Biến thể: cưỡi nai thần 4 giây, miễn khống chế và bắn khi di chuyển.",
      "requires": [
       {
        "skill": "ranger_martial_3_04",
@@ -2326,9 +2326,9 @@
     },
     {
      "id": "ranger_martial_3_13",
-     "name_vi": "Linh Hồn Thánh Thú",
+     "name_vi": "Hợp Thể Thú Thần",
      "kind": "ultimate",
-     "description": "Chung cực: hợp thể cùng thánh thú 10 giây, mọi mũi tên gọi một linh thú.",
+     "description": "Huyền thoại: hợp thể cùng thánh thú 10 giây, mọi mũi tên gọi một linh thú.",
      "requires": [
       {
        "skill": "ranger_martial_3_10",

@@ -463,7 +463,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
     # Người Elf đầm lầy: nhân vật KayKit Druid có trang phục (bản Fantasy Races là mẫu trần, không anim).
     for id: String in ["swamp_elf_guide", "swamp_elf_trader"]:
         var at: Vector3 = _world.poi_position(id)
-        var message: String = "Theo lối ván gỗ để tránh nước sâu." if id.ends_with("guide") else "Dây leo niêm phong rương sẽ cháy bằng Hỏa Ấn."
+        var message: String = "Theo lối ván gỗ để tránh nước sâu." if id.ends_with("guide") else "Dây leo niêm phong rương sẽ cháy bằng Ấn Lửa."
         var elf: Resident = Resident.new()
         elf.name = id
         elf.position = _grounded(Vector2(at.x, at.z))

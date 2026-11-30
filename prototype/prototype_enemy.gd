@@ -36,6 +36,7 @@ var nameplate: Label3D
 var visual: KayKitCharacter
 var body_scale: float = 1.0
 var visual_height: float = 1.9
+var body_radius: float = 0.55
 var role: String = "melee"
 var family: String = "bone"
 var ai: Dictionary = {}
@@ -103,6 +104,7 @@ func build_body() -> void:
         var radius := minf(float(dimensions[0]) * 0.5, height * 0.5)
         capsule.shape = _capsule(radius, height)
         capsule.position.y = height * body_scale * 0.5
+    body_radius = (capsule.shape as CapsuleShape3D).radius
     add_child(capsule)
     floor_snap_length = 0.42
 
