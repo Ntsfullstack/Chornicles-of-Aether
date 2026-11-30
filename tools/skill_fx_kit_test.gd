@@ -38,6 +38,9 @@ func _run() -> void:
             if src.begins_with("binbun:"):
                 if not BinbunFX.FX.has(src.substr(7)):
                     failures.append("%s: thiếu BinbunFX key %s" % [id, src])
+            elif src.begins_with("spirit:"):
+                if not SkillFxKit.SPIRITS.has(src.substr(7)):
+                    failures.append("%s: thiếu linh thể %s" % [id, src])
             elif not assets.has(src):
                 failures.append("%s: thiếu asset %s" % [id, src])
         var key := ",".join(sig)

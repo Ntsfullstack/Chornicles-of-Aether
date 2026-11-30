@@ -1624,6 +1624,3755 @@
      "delay": 0.3
     }
    ]
+  },
+  "rogue_martial_1_04": {
+   "name": "Truy Vân Thích",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#9FF2D8"
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#E8FFF7",
+     "delay": 0.12
+    },
+    {
+     "fx": "binbun:short_flash_3",
+     "color": "#3FB894",
+     "delay": 0.18
+    }
+   ]
+  },
+  "rogue_martial_1_05": {
+   "name": "Phong Quyển Đao",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "tornado",
+     "scale": 0.8,
+     "color": "#9FF2D8"
+    },
+    {
+     "fx": "slash_whirl",
+     "color": "#E8FFF7",
+     "tilt": 25.0,
+     "delay": 0.1
+    },
+    {
+     "fx": "slash_whirl",
+     "scale": 1.2,
+     "color": "#3FB894",
+     "tilt": -25.0,
+     "delay": 0.5
+    }
+   ]
+  },
+  "rogue_martial_1_07": {
+   "name": "Lưu Vân Liên Kích",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "slash_crescent",
+     "color": "#9FF2D8",
+     "yaw": -35.0
+    },
+    {
+     "fx": "slash_crescent",
+     "color": "#E8FFF7",
+     "yaw": 35.0,
+     "delay": 0.12
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#9FF2D8",
+     "delay": 0.24
+    },
+    {
+     "fx": "binbun:hit2",
+     "color": "#3FB894",
+     "delay": 0.3
+    }
+   ]
+  },
+  "rogue_martial_1_08": {
+   "name": "Tán Vân Phi Đao",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "spirit_sword",
+     "scale": 0.55,
+     "color": "#9FF2D8",
+     "yaw": -20.0,
+     "travel": 18.0
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 0.55,
+     "color": "#E8FFF7",
+     "yaw": -10.0,
+     "travel": 18.0
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 0.55,
+     "color": "#9FF2D8",
+     "travel": 18.0
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 0.55,
+     "color": "#E8FFF7",
+     "yaw": 10.0,
+     "travel": 18.0
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 0.55,
+     "color": "#9FF2D8",
+     "yaw": 20.0,
+     "travel": 18.0
+    }
+   ]
+  },
+  "rogue_martial_1_11": {
+   "name": "Phi Thân Trảm · Liệt Phong",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#9FF2D8"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.2,
+     "color": "#E8FFF7",
+     "delay": 0.08
+    },
+    {
+     "fx": "aura_wind",
+     "scale": 0.8,
+     "color": "#3FB894",
+     "delay": 0.1,
+     "lifetime": 0.8
+    }
+   ]
+  },
+  "rogue_martial_1_12": {
+   "name": "Truy Vân Thích · Song Ảnh",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#9FF2D8"
+    },
+    {
+     "fx": "dash_streak",
+     "scale": 0.8,
+     "color": "#3FB894",
+     "offset": [
+      0.8,
+      0.0,
+      0.6
+     ],
+     "delay": 0.15
+    },
+    {
+     "fx": "binbun:short_flash_5",
+     "color": "#E8FFF7",
+     "delay": 0.2
+    }
+   ]
+  },
+  "rogue_martial_1_13": {
+   "name": "Thiên Vân Quy Nhất",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_1",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 1.3,
+     "color": "#3FB894"
+    },
+    {
+     "fx": "sword_ring",
+     "scale": 1.3,
+     "color": "#9FF2D8",
+     "delay": 0.2,
+     "spin": 2.5
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 0.8,
+     "color": "#E8FFF7",
+     "delay": 0.6
+    },
+    {
+     "fx": "binbun:wide_flash_4",
+     "color": "#9FF2D8",
+     "delay": 0.7
+    }
+   ]
+  },
+  "rogue_martial_2_01": {
+   "name": "Ám Ảnh Thích",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "color": "#8E6BFF"
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#D9C8FF",
+     "delay": 0.1,
+     "yaw": 8.0
+    },
+    {
+     "fx": "binbun:evil_projectile",
+     "color": "#3B2A6E",
+     "delay": 0.12
+    }
+   ]
+  },
+  "rogue_martial_2_02": {
+   "name": "Hắc Vụ Tán",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "zone_shadow",
+     "scale": 0.9,
+     "color": "#8E6BFF"
+    },
+    {
+     "fx": "binbun:evil_area",
+     "color": "#3B2A6E",
+     "delay": 0.05
+    }
+   ]
+  },
+  "rogue_martial_2_04": {
+   "name": "Quỷ Bộ",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "aura_shadow",
+     "scale": 0.7,
+     "color": "#3B2A6E",
+     "lifetime": 0.5
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#8E6BFF",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:evil_projectile",
+     "color": "#D9C8FF",
+     "delay": 0.15
+    }
+   ]
+  },
+  "rogue_martial_2_05": {
+   "name": "Ám Liên Tỏa",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "chain_hook",
+     "color": "#8E6BFF"
+    },
+    {
+     "fx": "chain_beam_link",
+     "color": "#3B2A6E",
+     "delay": 0.1,
+     "lifetime": 1.2
+    },
+    {
+     "fx": "binbun:hit",
+     "color": "#D9C8FF",
+     "delay": 0.2
+    }
+   ]
+  },
+  "rogue_martial_2_07": {
+   "name": "Ảnh Sát Liên Hoàn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "color": "#8E6BFF"
+    },
+    {
+     "fx": "claw_triple",
+     "color": "#D9C8FF",
+     "yaw": 72.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "slash_cross",
+     "color": "#8E6BFF",
+     "delay": 0.3
+    },
+    {
+     "fx": "claw_triple",
+     "color": "#3B2A6E",
+     "yaw": -72.0,
+     "delay": 0.45
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#D9C8FF",
+     "delay": 0.55
+    }
+   ]
+  },
+  "rogue_martial_2_08": {
+   "name": "Hồn Ảnh Phân Thân",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "scale": 0.8,
+     "color": "#3B2A6E"
+    },
+    {
+     "fx": "aura_shadow",
+     "color": "#8E6BFF",
+     "delay": 0.2,
+     "lifetime": 1.2
+    },
+    {
+     "fx": "binbun:portal",
+     "color": "#D9C8FF",
+     "delay": 0.1
+    }
+   ]
+  },
+  "rogue_martial_2_10": {
+   "name": "Vạn Ảnh Quy Tịch",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "zone_shadow",
+     "scale": 1.4,
+     "color": "#3B2A6E"
+    },
+    {
+     "fx": "claw_triple",
+     "scale": 1.3,
+     "color": "#8E6BFF",
+     "delay": 0.2
+    },
+    {
+     "fx": "claw_triple",
+     "scale": 1.3,
+     "color": "#D9C8FF",
+     "yaw": 90.0,
+     "delay": 0.35
+    },
+    {
+     "fx": "slash_cross",
+     "scale": 1.4,
+     "color": "#8E6BFF",
+     "delay": 0.5
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "color": "#D9C8FF",
+     "delay": 0.6
+    }
+   ]
+  },
+  "rogue_martial_2_11": {
+   "name": "Ám Ảnh Thích · Độc Nha",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "color": "#8E6BFF"
+    },
+    {
+     "fx": "zone_poison",
+     "scale": 0.5,
+     "color": "#3B2A6E",
+     "delay": 0.1,
+     "lifetime": 1.0
+    },
+    {
+     "fx": "binbun:claw",
+     "color": "#D9C8FF",
+     "delay": 0.12
+    }
+   ]
+  },
+  "rogue_martial_2_12": {
+   "name": "Quỷ Bộ · Tam Thiểm",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#D9C8FF"
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#8E6BFF",
+     "yaw": 120.0,
+     "delay": 0.12
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#3B2A6E",
+     "yaw": 240.0,
+     "delay": 0.24
+    },
+    {
+     "fx": "binbun:short_flash_6",
+     "color": "#8E6BFF",
+     "delay": 0.3
+    }
+   ]
+  },
+  "rogue_martial_2_13": {
+   "name": "Tịch Diệt Nguyệt Thực",
+   "element": "dark",
+   "gen": "martial",
+   "school": "rogue_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 1.6,
+     "color": "#3B2A6E"
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "scale": 1.5,
+     "color": "#8E6BFF",
+     "delay": 0.2
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 1.4,
+     "color": "#D9C8FF",
+     "delay": 0.6
+    },
+    {
+     "fx": "zone_shadow",
+     "scale": 1.8,
+     "color": "#8E6BFF",
+     "delay": 0.3
+    }
+   ]
+  },
+  "rogue_martial_3_01": {
+   "name": "Thanh Xà Tiêu",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "crystal_shard",
+     "scale": 0.6,
+     "color": "#7BE36A",
+     "yaw": -8.0,
+     "travel": 16.0
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.6,
+     "color": "#D6FF9E",
+     "travel": 16.0
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.6,
+     "color": "#7BE36A",
+     "yaw": 8.0,
+     "travel": 16.0
+    }
+   ]
+  },
+  "rogue_martial_3_02": {
+   "name": "Lam Chướng",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "zone_poison",
+     "color": "#7BE36A"
+    },
+    {
+     "fx": "binbun:evil_area",
+     "color": "#2F7A3A",
+     "delay": 0.1
+    }
+   ]
+  },
+  "rogue_martial_3_04": {
+   "name": "Xà Hành Bộ",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#D6FF9E"
+    },
+    {
+     "fx": "zone_poison",
+     "scale": 0.45,
+     "color": "#7BE36A",
+     "offset": [
+      0.0,
+      0.0,
+      -3.0
+     ],
+     "delay": 0.1,
+     "lifetime": 2.0
+    }
+   ]
+  },
+  "rogue_martial_3_05": {
+   "name": "Độc Đằng Phọc",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "earth_spikes",
+     "scale": 0.7,
+     "color": "#2F7A3A"
+    },
+    {
+     "fx": "trap_jaws",
+     "color": "#7BE36A",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:claw",
+     "color": "#D6FF9E",
+     "delay": 0.1
+    }
+   ]
+  },
+  "rogue_martial_3_07": {
+   "name": "Độc Bạo",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "burst_rays",
+     "color": "#7BE36A"
+    },
+    {
+     "fx": "binbun:explosion_air",
+     "color": "#D6FF9E",
+     "delay": 0.05
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#2F7A3A",
+     "delay": 0.1
+    }
+   ]
+  },
+  "rogue_martial_3_08": {
+   "name": "Linh Hồ Độc Nha",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:fox",
+     "color": "#7BE36A",
+     "travel": 4.0,
+     "lifetime": 2.2
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 0.6,
+     "color": "#D6FF9E",
+     "delay": 0.1
+    }
+   ]
+  },
+  "rogue_martial_3_10": {
+   "name": "Lam Vụ Thiên La",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "zone_poison",
+     "scale": 2.0,
+     "color": "#7BE36A"
+    },
+    {
+     "fx": "arrow_rain",
+     "color": "#D6FF9E",
+     "delay": 0.2
+    },
+    {
+     "fx": "binbun:evil_area",
+     "scale": 1.6,
+     "color": "#2F7A3A",
+     "delay": 0.4
+    }
+   ]
+  },
+  "rogue_martial_3_11": {
+   "name": "Thanh Xà Tiêu · Truy Hồn",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "crystal_shard",
+     "scale": 0.6,
+     "color": "#2F7A3A",
+     "travel": 14.0
+    },
+    {
+     "fx": "chain_beam_link",
+     "scale": 0.6,
+     "color": "#7BE36A",
+     "delay": 0.2,
+     "lifetime": 0.6
+    },
+    {
+     "fx": "binbun:mproj_basic_2",
+     "color": "#D6FF9E",
+     "delay": 0.05
+    }
+   ]
+  },
+  "rogue_martial_3_12": {
+   "name": "Xà Hành Bộ · Lục Xà",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#2F7A3A"
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.4,
+     "color": "#7BE36A",
+     "yaw": 60.0,
+     "travel": 8.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.4,
+     "color": "#D6FF9E",
+     "yaw": -60.0,
+     "travel": 8.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.4,
+     "color": "#7BE36A",
+     "yaw": 180.0,
+     "travel": 8.0,
+     "delay": 0.15
+    }
+   ]
+  },
+  "rogue_martial_3_13": {
+   "name": "Vạn Độc Thiên Hoa",
+   "element": "wood",
+   "gen": "martial",
+   "school": "rogue_martial_3",
+   "layers": [
+    {
+     "fx": "heal_bloom",
+     "scale": 2.0,
+     "color": "#7BE36A"
+    },
+    {
+     "fx": "zone_poison",
+     "scale": 2.2,
+     "color": "#2F7A3A",
+     "delay": 0.2
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 1.5,
+     "color": "#D6FF9E",
+     "delay": 0.5
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "color": "#7BE36A",
+     "delay": 0.8
+    }
+   ]
+  },
+  "knight_martial_1_04": {
+   "name": "Thiết Kỵ Xung Phong",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "barrier_wall",
+     "scale": 0.7,
+     "color": "#E9CF8E",
+     "travel": 9.0
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FFF4D2"
+    },
+    {
+     "fx": "binbun:impact2",
+     "color": "#9C7A3C",
+     "delay": 0.25
+    }
+   ]
+  },
+  "knight_martial_1_05": {
+   "name": "Trấn Sơn Thuẫn",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "parry_glyph",
+     "color": "#FFF4D2"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.5,
+     "color": "#E9CF8E",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:charge",
+     "color": "#9C7A3C",
+     "delay": 0.1
+    }
+   ]
+  },
+  "knight_martial_1_07": {
+   "name": "Phản Thuẫn Kích",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "parry_glyph",
+     "scale": 1.2,
+     "color": "#E9CF8E"
+    },
+    {
+     "fx": "guard_stance_aura",
+     "color": "#FFF4D2",
+     "lifetime": 0.8
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#9C7A3C",
+     "delay": 0.4
+    }
+   ]
+  },
+  "knight_martial_1_08": {
+   "name": "Kim Cương Thuẫn Trận",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "barrier_wall",
+     "scale": 0.5,
+     "color": "#E9CF8E",
+     "offset": [
+      0.0,
+      0.0,
+      -1.6
+     ]
+    },
+    {
+     "fx": "barrier_wall",
+     "scale": 0.5,
+     "color": "#FFF4D2",
+     "yaw": 90.0,
+     "offset": [
+      1.6,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "fx": "barrier_wall",
+     "scale": 0.5,
+     "color": "#E9CF8E",
+     "yaw": 180.0,
+     "offset": [
+      0.0,
+      0.0,
+      1.6
+     ]
+    },
+    {
+     "fx": "barrier_wall",
+     "scale": 0.5,
+     "color": "#FFF4D2",
+     "yaw": 270.0,
+     "offset": [
+      -1.6,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "knight_martial_1_11": {
+   "name": "Thiết Thuẫn Tinh Hà",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "shockwave_ring",
+     "color": "#E9CF8E"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.4,
+     "color": "#FFF4D2",
+     "delay": 0.2
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.9,
+     "color": "#9C7A3C",
+     "delay": 0.4
+    },
+    {
+     "fx": "binbun:impact",
+     "color": "#E9CF8E"
+    }
+   ]
+  },
+  "knight_martial_1_12": {
+   "name": "Thiết Kỵ Xung Phong · Thiên Mã",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "spirit:horse",
+     "scale": 0.7,
+     "color": "#E9CF8E",
+     "travel": 11.0,
+     "lifetime": 1.2
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FFF4D2"
+    },
+    {
+     "fx": "binbun:big_impact",
+     "color": "#9C7A3C",
+     "delay": 0.6
+    }
+   ]
+  },
+  "knight_martial_1_13": {
+   "name": "Vạn Thuẫn Thành Trì",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_1",
+   "layers": [
+    {
+     "fx": "shield_dome",
+     "scale": 2.2,
+     "color": "#E9CF8E"
+    },
+    {
+     "fx": "barrier_wall",
+     "scale": 1.4,
+     "color": "#FFF4D2",
+     "delay": 0.2
+    },
+    {
+     "fx": "rune_circle",
+     "scale": 2.0,
+     "color": "#9C7A3C",
+     "delay": 0.1
+    },
+    {
+     "fx": "binbun:shield",
+     "scale": 1.6,
+     "color": "#E9CF8E",
+     "delay": 0.3
+    }
+   ]
+  },
+  "knight_martial_2_01": {
+   "name": "Xuyên Vân Thương",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "scale": 1.3,
+     "color": "#9FD3FF"
+    },
+    {
+     "fx": "thrust_streak",
+     "scale": 1.3,
+     "color": "#E8F6FF",
+     "delay": 0.12
+    },
+    {
+     "fx": "thrust_streak",
+     "scale": 1.3,
+     "color": "#9FD3FF",
+     "delay": 0.24
+    }
+   ]
+  },
+  "knight_martial_2_02": {
+   "name": "Hoành Tảo Thiên Quân",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "slash_whirl",
+     "scale": 1.3,
+     "color": "#9FD3FF"
+    },
+    {
+     "fx": "binbun:swing",
+     "color": "#E8F6FF",
+     "delay": 0.05
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#3C6EA8",
+     "delay": 0.1
+    }
+   ]
+  },
+  "knight_martial_2_04": {
+   "name": "Long Đằng Thương",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 1.2,
+     "color": "#E8F6FF"
+    },
+    {
+     "fx": "thrust_streak",
+     "scale": 1.5,
+     "color": "#9FD3FF",
+     "delay": 0.15
+    },
+    {
+     "fx": "binbun:mproj_javelin_1",
+     "color": "#3C6EA8",
+     "delay": 0.05
+    }
+   ]
+  },
+  "knight_martial_2_05": {
+   "name": "Trận Phong Toàn",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "tornado",
+     "color": "#9FD3FF"
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 0.7,
+     "color": "#E8F6FF",
+     "tilt": 90.0
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 0.8,
+     "color": "#3C6EA8",
+     "delay": 0.2
+    }
+   ]
+  },
+  "knight_martial_2_07": {
+   "name": "Bách Điểu Triều Phượng",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "color": "#9FD3FF",
+     "yaw": -12.0
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#E8F6FF",
+     "yaw": 12.0,
+     "delay": 0.08
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#9FD3FF",
+     "yaw": -6.0,
+     "delay": 0.16
+    },
+    {
+     "fx": "thrust_streak",
+     "color": "#E8F6FF",
+     "yaw": 6.0,
+     "delay": 0.24
+    },
+    {
+     "fx": "binbun:wide_flash_2",
+     "color": "#3C6EA8",
+     "delay": 0.3
+    }
+   ]
+  },
+  "knight_martial_2_08": {
+   "name": "Phi Thương Truy Nguyệt",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "binbun:mproj_javelin_3",
+     "color": "#9FD3FF",
+     "travel": 18.0
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 1.1,
+     "color": "#E8F6FF",
+     "travel": 18.0
+    },
+    {
+     "fx": "binbun:muzzle_flash_3",
+     "color": "#3C6EA8"
+    }
+   ]
+  },
+  "knight_martial_2_10": {
+   "name": "Long Ngâm Phá Trận",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "scale": 2.4,
+     "color": "#9FD3FF"
+    },
+    {
+     "fx": "dash_streak",
+     "scale": 2.0,
+     "color": "#E8F6FF",
+     "delay": 0.1
+    },
+    {
+     "fx": "tornado",
+     "scale": 1.2,
+     "color": "#3C6EA8",
+     "travel": 8.0,
+     "delay": 0.2
+    },
+    {
+     "fx": "binbun:mproj_wave_3",
+     "color": "#9FD3FF",
+     "delay": 0.1
+    }
+   ]
+  },
+  "knight_martial_2_11": {
+   "name": "Xuyên Vân Thương · Lôi Tiêm",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "scale": 1.3,
+     "color": "#3C6EA8"
+    },
+    {
+     "fx": "binbun:zap",
+     "color": "#9FD3FF",
+     "delay": 0.24
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "scale": 0.6,
+     "color": "#E8F6FF",
+     "delay": 0.3
+    }
+   ]
+  },
+  "knight_martial_2_12": {
+   "name": "Long Đằng Thương · Song Long",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 1.2,
+     "color": "#9FD3FF",
+     "yaw": -25.0
+    },
+    {
+     "fx": "dash_streak",
+     "scale": 1.2,
+     "color": "#3C6EA8",
+     "yaw": 25.0,
+     "delay": 0.25
+    },
+    {
+     "fx": "binbun:mproj_javelin_4",
+     "color": "#E8F6FF",
+     "delay": 0.3
+    }
+   ]
+  },
+  "knight_martial_2_13": {
+   "name": "Thiên Thương Trấn Quốc",
+   "element": "metal",
+   "gen": "martial",
+   "school": "knight_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 1.8,
+     "color": "#3C6EA8"
+    },
+    {
+     "fx": "arrow_rain",
+     "scale": 1.6,
+     "color": "#9FD3FF",
+     "delay": 0.2
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 1.6,
+     "color": "#E8F6FF",
+     "tilt": 180.0,
+     "delay": 0.4
+    },
+    {
+     "fx": "binbun:big_flash_2",
+     "color": "#9FD3FF",
+     "delay": 0.9
+    }
+   ]
+  },
+  "knight_martial_3_01": {
+   "name": "Thánh Chuỳ Phán Xét",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#FFE58A"
+    },
+    {
+     "fx": "binbun:impact",
+     "color": "#FFFFFF",
+     "delay": 0.15
+    },
+    {
+     "fx": "mark_glyph",
+     "scale": 0.8,
+     "color": "#F2A93B",
+     "delay": 0.2,
+     "lifetime": 1.5
+    }
+   ]
+  },
+  "knight_martial_3_02": {
+   "name": "Quang Minh Hộ Thể",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "shield_dome",
+     "color": "#FFE58A"
+    },
+    {
+     "fx": "aura_holy",
+     "color": "#FFFFFF",
+     "delay": 0.05,
+     "lifetime": 1.5
+    }
+   ]
+  },
+  "knight_martial_3_04": {
+   "name": "Thiên Sứ Giáng Lâm",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "sky_pillar",
+     "scale": 0.6,
+     "color": "#FFFFFF"
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#FFE58A",
+     "delay": 0.25
+    },
+    {
+     "fx": "heal_bloom",
+     "color": "#F2A93B",
+     "delay": 0.3
+    }
+   ]
+  },
+  "knight_martial_3_05": {
+   "name": "Thánh Vực Trấn Áp",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "zone_holy",
+     "scale": 1.2,
+     "color": "#FFE58A"
+    },
+    {
+     "fx": "rune_circle",
+     "color": "#F2A93B",
+     "delay": 0.05
+    }
+   ]
+  },
+  "knight_martial_3_07": {
+   "name": "Thánh Chuỳ Liên Kích",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#FFE58A"
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#FFFFFF",
+     "delay": 0.2
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 0.7,
+     "color": "#FFE58A",
+     "delay": 0.4
+    },
+    {
+     "fx": "binbun:big_flash_1",
+     "color": "#F2A93B",
+     "delay": 0.45
+    }
+   ]
+  },
+  "knight_martial_3_08": {
+   "name": "Thánh Linh Hộ Vệ",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "color": "#F2A93B"
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 1.2,
+     "color": "#FFE58A",
+     "delay": 0.2
+    },
+    {
+     "fx": "aura_holy",
+     "scale": 0.6,
+     "color": "#FFFFFF",
+     "delay": 0.2,
+     "lifetime": 1.2
+    }
+   ]
+  },
+  "knight_martial_3_10": {
+   "name": "Thiên Quang Phán Quyết",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 1.6,
+     "color": "#F2A93B"
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 1.6,
+     "color": "#FFE58A",
+     "delay": 0.3
+    },
+    {
+     "fx": "zone_holy",
+     "scale": 1.6,
+     "color": "#FFFFFF",
+     "delay": 0.4
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "color": "#FFE58A",
+     "delay": 0.5
+    }
+   ]
+  },
+  "knight_martial_3_11": {
+   "name": "Thánh Chuỳ Phán Xét · Diệu Quang",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#FFFFFF"
+    },
+    {
+     "fx": "heal_bloom",
+     "scale": 1.2,
+     "color": "#FFE58A",
+     "delay": 0.1
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#F2A93B",
+     "delay": 0.1
+    }
+   ]
+  },
+  "knight_martial_3_12": {
+   "name": "Thiên Sứ Giáng Lâm · Lục Dực",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "sky_pillar",
+     "scale": 0.6,
+     "color": "#FFE58A"
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.5,
+     "color": "#FFFFFF",
+     "tilt": 180.0,
+     "offset": [
+      1.5,
+      3.0,
+      0.0
+     ],
+     "delay": 0.3
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.5,
+     "color": "#FFFFFF",
+     "tilt": 180.0,
+     "offset": [
+      -1.5,
+      3.0,
+      0.0
+     ],
+     "delay": 0.35
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 0.5,
+     "color": "#F2A93B",
+     "tilt": 180.0,
+     "offset": [
+      0.0,
+      3.0,
+      1.5
+     ],
+     "delay": 0.4
+    }
+   ]
+  },
+  "knight_martial_3_13": {
+   "name": "Thánh Quang Phổ Chiếu",
+   "element": "light",
+   "gen": "martial",
+   "school": "knight_martial_3",
+   "layers": [
+    {
+     "fx": "aura_holy",
+     "scale": 2.0,
+     "color": "#FFE58A",
+     "lifetime": 3.0
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 2.0,
+     "color": "#FFFFFF",
+     "delay": 0.2
+    },
+    {
+     "fx": "zone_holy",
+     "scale": 2.2,
+     "color": "#F2A93B",
+     "delay": 0.3
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 1.4,
+     "color": "#FFE58A",
+     "delay": 0.5
+    }
+   ]
+  },
+  "mage_martial_1_04": {
+   "name": "Hỏa Độn",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#FF7A3C"
+    },
+    {
+     "fx": "zone_fire",
+     "scale": 0.5,
+     "color": "#B8301A",
+     "offset": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "delay": 0.1,
+     "lifetime": 2.0
+    },
+    {
+     "fx": "binbun:short_flash_4",
+     "color": "#FFD27A"
+    }
+   ]
+  },
+  "mage_martial_1_05": {
+   "name": "Liệt Diễm Hoàn",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "zone_fire",
+     "scale": 1.2,
+     "color": "#FF7A3C"
+    },
+    {
+     "fx": "binbun:fire_area",
+     "color": "#FFD27A",
+     "delay": 0.05
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#B8301A",
+     "delay": 0.1
+    }
+   ]
+  },
+  "mage_martial_1_07": {
+   "name": "Phượng Hoàng Liệt Hỏa",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "scale": 0.8,
+     "color": "#FF7A3C",
+     "travel": 16.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.8,
+     "color": "#FFD27A",
+     "travel": 16.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 1.1,
+     "color": "#FF7A3C",
+     "travel": 16.0,
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:fire_projectile",
+     "color": "#B8301A",
+     "delay": 0.3
+    }
+   ]
+  },
+  "mage_martial_1_08": {
+   "name": "Hỏa Linh Tinh Hồn",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "summon_wisp",
+     "color": "#FF7A3C"
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 0.7,
+     "color": "#FFD27A",
+     "offset": [
+      1.0,
+      0.5,
+      0.0
+     ],
+     "delay": 0.1
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 0.7,
+     "color": "#B8301A",
+     "offset": [
+      -1.0,
+      0.5,
+      0.0
+     ],
+     "delay": 0.2
+    }
+   ]
+  },
+  "mage_martial_1_11": {
+   "name": "Hỏa Cầu · Tam Muội Chân Hỏa",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "color": "#FF7A3C",
+     "travel": 16.0
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 0.8,
+     "color": "#FFD27A",
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:explosion_air",
+     "color": "#B8301A",
+     "delay": 0.3
+    }
+   ]
+  },
+  "mage_martial_1_12": {
+   "name": "Hỏa Độn · Phượng Vũ",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#B8301A"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.2,
+     "color": "#FF7A3C",
+     "delay": 0.15
+    },
+    {
+     "fx": "binbun:fire",
+     "color": "#FFD27A",
+     "delay": 0.2
+    }
+   ]
+  },
+  "mage_martial_1_13": {
+   "name": "Thiên Hỏa Phần Thế",
+   "element": "fire",
+   "gen": "martial",
+   "school": "mage_martial_1",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.0,
+     "color": "#FF7A3C"
+    },
+    {
+     "fx": "meteor_rock",
+     "scale": 1.3,
+     "color": "#FFD27A",
+     "delay": 0.3
+    },
+    {
+     "fx": "meteor_rock",
+     "scale": 1.3,
+     "color": "#B8301A",
+     "offset": [
+      3.0,
+      0.0,
+      2.0
+     ],
+     "delay": 0.7
+    },
+    {
+     "fx": "meteor_rock",
+     "scale": 1.3,
+     "color": "#FFD27A",
+     "offset": [
+      -3.0,
+      0.0,
+      -1.0
+     ],
+     "delay": 1.1
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "color": "#FF7A3C",
+     "delay": 1.3
+    }
+   ]
+  },
+  "mage_martial_2_01": {
+   "name": "Băng Trùy",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "crystal_shard",
+     "color": "#8FE3FF",
+     "travel": 18.0
+    },
+    {
+     "fx": "binbun:mproj_basic_1",
+     "color": "#F0FCFF"
+    }
+   ]
+  },
+  "mage_martial_2_02": {
+   "name": "Hàn Băng Địa",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "zone_frost",
+     "scale": 1.2,
+     "color": "#8FE3FF"
+    },
+    {
+     "fx": "rune_circle",
+     "scale": 0.9,
+     "color": "#2F7FBF",
+     "delay": 0.05
+    }
+   ]
+  },
+  "mage_martial_2_04": {
+   "name": "Băng Kính Thiểm",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "ice_spikes",
+     "scale": 0.6,
+     "color": "#F0FCFF"
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#8FE3FF",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:shatter",
+     "color": "#2F7FBF",
+     "delay": 0.1
+    }
+   ]
+  },
+  "mage_martial_2_05": {
+   "name": "Băng Lao Phong Tỏa",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "ice_spikes",
+     "scale": 1.1,
+     "color": "#8FE3FF"
+    },
+    {
+     "fx": "shield_dome",
+     "scale": 0.6,
+     "color": "#F0FCFF",
+     "delay": 0.05,
+     "lifetime": 1.8
+    }
+   ]
+  },
+  "mage_martial_2_07": {
+   "name": "Băng Liên Thiên Trảm",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "slash_wave",
+     "color": "#8FE3FF",
+     "yaw": -20.0
+    },
+    {
+     "fx": "slash_wave",
+     "color": "#F0FCFF",
+     "delay": 0.1
+    },
+    {
+     "fx": "slash_wave",
+     "color": "#8FE3FF",
+     "yaw": 20.0,
+     "delay": 0.2
+    }
+   ]
+  },
+  "mage_martial_2_08": {
+   "name": "Băng Phách Linh Hồ",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "spirit:fox",
+     "color": "#F0FCFF",
+     "travel": 3.0,
+     "lifetime": 2.4
+    },
+    {
+     "fx": "zone_frost",
+     "scale": 0.5,
+     "color": "#8FE3FF",
+     "delay": 0.1,
+     "lifetime": 1.5
+    }
+   ]
+  },
+  "mage_martial_2_10": {
+   "name": "Vạn Lý Băng Phong",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "zone_frost",
+     "scale": 2.2,
+     "color": "#8FE3FF"
+    },
+    {
+     "fx": "tornado",
+     "scale": 1.3,
+     "color": "#F0FCFF",
+     "delay": 0.2
+    },
+    {
+     "fx": "ice_spikes",
+     "scale": 1.8,
+     "color": "#2F7FBF",
+     "delay": 1.0
+    },
+    {
+     "fx": "binbun:shatter",
+     "scale": 1.6,
+     "color": "#8FE3FF",
+     "delay": 1.1
+    }
+   ]
+  },
+  "mage_martial_2_11": {
+   "name": "Băng Trùy · Liên Hoa",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "crystal_shard",
+     "color": "#2F7FBF",
+     "travel": 18.0
+    },
+    {
+     "fx": "zone_frost",
+     "scale": 0.7,
+     "color": "#8FE3FF",
+     "lifetime": 1.2,
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:shatter",
+     "color": "#F0FCFF",
+     "delay": 0.3
+    }
+   ]
+  },
+  "mage_martial_2_12": {
+   "name": "Băng Kính Thiểm · Kính Hoa",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "ice_spikes",
+     "scale": 0.5,
+     "color": "#8FE3FF",
+     "offset": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "fx": "ice_spikes",
+     "scale": 0.5,
+     "color": "#F0FCFF",
+     "offset": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "delay": 0.05
+    },
+    {
+     "fx": "ice_spikes",
+     "scale": 0.5,
+     "color": "#2F7FBF",
+     "offset": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "delay": 0.1
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#8FE3FF",
+     "delay": 0.1
+    }
+   ]
+  },
+  "mage_martial_2_13": {
+   "name": "Cửu U Hàn Ngục",
+   "element": "water",
+   "gen": "martial",
+   "school": "mage_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.0,
+     "color": "#2F7FBF"
+    },
+    {
+     "fx": "ice_spikes",
+     "scale": 2.4,
+     "color": "#8FE3FF",
+     "delay": 0.2
+    },
+    {
+     "fx": "shield_dome",
+     "scale": 2.0,
+     "color": "#F0FCFF",
+     "delay": 0.3,
+     "lifetime": 3.0
+    },
+    {
+     "fx": "binbun:shatter",
+     "scale": 2.0,
+     "color": "#8FE3FF",
+     "delay": 1.6
+    }
+   ]
+  },
+  "mage_martial_3_01": {
+   "name": "Tinh Quang Đạn",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "scale": 0.5,
+     "color": "#C9B6FF",
+     "yaw": -10.0,
+     "travel": 14.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.5,
+     "color": "#FFF2A8",
+     "travel": 14.0,
+     "delay": 0.08
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.5,
+     "color": "#C9B6FF",
+     "yaw": 10.0,
+     "travel": 14.0,
+     "delay": 0.16
+    }
+   ]
+  },
+  "mage_martial_3_02": {
+   "name": "Lôi Tinh Trận",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "zone_storm",
+     "scale": 1.1,
+     "color": "#C9B6FF"
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "color": "#FFF2A8",
+     "delay": 0.3
+    },
+    {
+     "fx": "rune_circle",
+     "color": "#6A4FD9"
+    }
+   ]
+  },
+  "mage_martial_3_04": {
+   "name": "Tinh Môn",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "binbun:portal",
+     "color": "#C9B6FF"
+    },
+    {
+     "fx": "rune_circle",
+     "scale": 0.7,
+     "color": "#FFF2A8",
+     "delay": 0.05
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 0.6,
+     "color": "#6A4FD9",
+     "delay": 0.2
+    }
+   ]
+  },
+  "mage_martial_3_05": {
+   "name": "Trọng Lực Hãm",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "vortex",
+     "scale": 1.2,
+     "color": "#C9B6FF"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 0.8,
+     "color": "#6A4FD9",
+     "delay": 0.6
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "color": "#FFF2A8",
+     "delay": 0.1
+    }
+   ]
+  },
+  "mage_martial_3_07": {
+   "name": "Liên Tinh Lôi Kích",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "binbun:zap",
+     "color": "#C9B6FF"
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "color": "#FFF2A8",
+     "delay": 0.1
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "color": "#C9B6FF",
+     "offset": [
+      2.0,
+      0.0,
+      1.0
+     ],
+     "delay": 0.2
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "color": "#6A4FD9",
+     "offset": [
+      -2.0,
+      0.0,
+      1.0
+     ],
+     "delay": 0.3
+    }
+   ]
+  },
+  "mage_martial_3_08": {
+   "name": "Tinh Linh Triệu Hoán",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "color": "#6A4FD9"
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 1.1,
+     "color": "#C9B6FF",
+     "delay": 0.3
+    },
+    {
+     "fx": "chain_beam_link",
+     "scale": 0.8,
+     "color": "#FFF2A8",
+     "delay": 0.5,
+     "lifetime": 1.5
+    }
+   ]
+  },
+  "mage_martial_3_10": {
+   "name": "Tinh Vẫn Thiên Giáng",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 1.8,
+     "color": "#FFF2A8"
+    },
+    {
+     "fx": "meteor_rock",
+     "scale": 2.0,
+     "color": "#C9B6FF",
+     "delay": 0.4
+    },
+    {
+     "fx": "vortex",
+     "scale": 1.6,
+     "color": "#6A4FD9",
+     "delay": 0.9
+    },
+    {
+     "fx": "binbun:big_flash_4",
+     "scale": 1.4,
+     "color": "#C9B6FF",
+     "delay": 0.9
+    }
+   ]
+  },
+  "mage_martial_3_11": {
+   "name": "Tinh Quang Đạn · Thất Tinh",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "scale": 0.4,
+     "color": "#FFF2A8",
+     "yaw": -30.0,
+     "travel": 12.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.4,
+     "color": "#C9B6FF",
+     "yaw": -15.0,
+     "travel": 12.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.4,
+     "color": "#FFF2A8",
+     "travel": 12.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.4,
+     "color": "#C9B6FF",
+     "yaw": 15.0,
+     "travel": 12.0
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 0.4,
+     "color": "#FFF2A8",
+     "yaw": 30.0,
+     "travel": 12.0
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 0.6,
+     "color": "#6A4FD9",
+     "delay": 0.4
+    }
+   ]
+  },
+  "mage_martial_3_12": {
+   "name": "Tinh Môn · Song Giới",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "binbun:portal",
+     "color": "#6A4FD9"
+    },
+    {
+     "fx": "binbun:portal",
+     "color": "#C9B6FF",
+     "offset": [
+      0.0,
+      0.0,
+      -6.0
+     ],
+     "delay": 0.1
+    },
+    {
+     "fx": "chain_beam_link",
+     "color": "#FFF2A8",
+     "delay": 0.2,
+     "lifetime": 1.2
+    }
+   ]
+  },
+  "mage_martial_3_13": {
+   "name": "Chu Thiên Tinh Đấu",
+   "element": "light",
+   "gen": "martial",
+   "school": "mage_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.4,
+     "color": "#C9B6FF",
+     "spin": 0.6
+    },
+    {
+     "fx": "rune_circle",
+     "scale": 1.6,
+     "color": "#FFF2A8",
+     "spin": -1.2,
+     "delay": 0.1
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 2.2,
+     "color": "#6A4FD9",
+     "delay": 0.4
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 1.6,
+     "color": "#C9B6FF",
+     "delay": 0.6
+    }
+   ]
+  },
+  "ranger_martial_1_04": {
+   "name": "Lùi Bắn",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#F3FFD0",
+     "tilt": 180.0
+    },
+    {
+     "fx": "arrow_spectral",
+     "color": "#A6E36A",
+     "travel": 20.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "binbun:muzzle_flash_1",
+     "color": "#4F8A2A",
+     "delay": 0.15
+    }
+   ]
+  },
+  "ranger_martial_1_05": {
+   "name": "Liệp Võng",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "trap_jaws",
+     "scale": 1.2,
+     "color": "#A6E36A"
+    },
+    {
+     "fx": "rune_circle",
+     "scale": 0.6,
+     "color": "#4F8A2A",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:hit",
+     "color": "#F3FFD0",
+     "delay": 0.05
+    }
+   ]
+  },
+  "ranger_martial_1_07": {
+   "name": "Xuyên Lâm Tam Tiễn",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#A6E36A",
+     "travel": 22.0
+    },
+    {
+     "fx": "arrow_spectral",
+     "color": "#F3FFD0",
+     "travel": 22.0,
+     "delay": 0.12
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.3,
+     "color": "#4F8A2A",
+     "travel": 22.0,
+     "delay": 0.24
+    }
+   ]
+  },
+  "ranger_martial_1_08": {
+   "name": "Ưng Hồn",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "mark_glyph",
+     "color": "#A6E36A",
+     "lifetime": 2.0
+    },
+    {
+     "fx": "summon_wisp",
+     "scale": 0.8,
+     "color": "#F3FFD0",
+     "offset": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "delay": 0.1
+    }
+   ]
+  },
+  "ranger_martial_1_11": {
+   "name": "Xung Thiên Tiễn · Phá Không",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.6,
+     "color": "#A6E36A",
+     "travel": 26.0
+    },
+    {
+     "fx": "slash_wave",
+     "scale": 1.2,
+     "color": "#F3FFD0",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:muzzle_flash_4",
+     "color": "#4F8A2A"
+    }
+   ]
+  },
+  "ranger_martial_1_12": {
+   "name": "Lùi Bắn · Ảnh Tiễn",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#4F8A2A",
+     "tilt": 180.0
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.8,
+     "color": "#A6E36A",
+     "travel": 18.0,
+     "delay": 0.2
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.8,
+     "color": "#F3FFD0",
+     "travel": 18.0,
+     "delay": 0.35
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.8,
+     "color": "#A6E36A",
+     "travel": 18.0,
+     "delay": 0.5
+    }
+   ]
+  },
+  "ranger_martial_1_13": {
+   "name": "Vạn Tiễn Lâm Thiên",
+   "element": "wood",
+   "gen": "martial",
+   "school": "ranger_martial_1",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.0,
+     "color": "#4F8A2A"
+    },
+    {
+     "fx": "arrow_rain",
+     "scale": 2.0,
+     "color": "#A6E36A",
+     "delay": 0.2
+    },
+    {
+     "fx": "arrow_rain",
+     "scale": 2.0,
+     "color": "#F3FFD0",
+     "delay": 0.6
+    },
+    {
+     "fx": "earth_spikes",
+     "scale": 1.6,
+     "color": "#A6E36A",
+     "delay": 1.0
+    }
+   ]
+  },
+  "ranger_martial_2_01": {
+   "name": "Độc Tiễn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#B6F04A",
+     "travel": 24.0
+    },
+    {
+     "fx": "binbun:evil_projectile",
+     "color": "#E9FF9E"
+    }
+   ]
+  },
+  "ranger_martial_2_02": {
+   "name": "Phù Lôi Trận",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "trap_rune",
+     "color": "#B6F04A",
+     "offset": [
+      -1.5,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "fx": "trap_rune",
+     "color": "#E9FF9E",
+     "delay": 0.1
+    },
+    {
+     "fx": "trap_rune",
+     "color": "#B6F04A",
+     "offset": [
+      1.5,
+      0.0,
+      0.0
+     ],
+     "delay": 0.2
+    }
+   ]
+  },
+  "ranger_martial_2_04": {
+   "name": "Ảnh Lăn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 0.8,
+     "color": "#E9FF9E"
+    },
+    {
+     "fx": "aura_shadow",
+     "scale": 0.6,
+     "color": "#5B3A8A",
+     "delay": 0.1,
+     "lifetime": 0.6
+    }
+   ]
+  },
+  "ranger_martial_2_05": {
+   "name": "Độc Vụ Tiễn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#B6F04A",
+     "travel": 14.0
+    },
+    {
+     "fx": "zone_poison",
+     "color": "#E9FF9E",
+     "delay": 0.5
+    },
+    {
+     "fx": "binbun:evil_area",
+     "color": "#5B3A8A",
+     "delay": 0.5
+    }
+   ]
+  },
+  "ranger_martial_2_07": {
+   "name": "Liên Nỏ Bạo Phát",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.7,
+     "color": "#B6F04A",
+     "yaw": -6.0,
+     "travel": 22.0
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.7,
+     "color": "#E9FF9E",
+     "yaw": 6.0,
+     "travel": 22.0,
+     "delay": 0.06
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.7,
+     "color": "#B6F04A",
+     "yaw": -3.0,
+     "travel": 22.0,
+     "delay": 0.12
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 0.7,
+     "color": "#E9FF9E",
+     "yaw": 3.0,
+     "travel": 22.0,
+     "delay": 0.18
+    },
+    {
+     "fx": "binbun:muzzle_flash_5",
+     "color": "#5B3A8A"
+    }
+   ]
+  },
+  "ranger_martial_2_08": {
+   "name": "Độc Thiềm Triệu",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "scale": 0.9,
+     "color": "#E9FF9E"
+    },
+    {
+     "fx": "summon_golem_core",
+     "scale": 0.8,
+     "color": "#B6F04A",
+     "delay": 0.2
+    },
+    {
+     "fx": "zone_poison",
+     "scale": 0.6,
+     "color": "#5B3A8A",
+     "delay": 0.4,
+     "lifetime": 2.0
+    }
+   ]
+  },
+  "ranger_martial_2_10": {
+   "name": "Hắc Vũ Diệt Hồn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "zone_shadow",
+     "scale": 1.6,
+     "color": "#E9FF9E"
+    },
+    {
+     "fx": "arrow_rain",
+     "scale": 1.6,
+     "color": "#B6F04A",
+     "delay": 0.2
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "scale": 1.3,
+     "color": "#5B3A8A",
+     "delay": 0.5
+    },
+    {
+     "fx": "zone_poison",
+     "scale": 1.6,
+     "color": "#B6F04A",
+     "delay": 0.6
+    }
+   ]
+  },
+  "ranger_martial_2_11": {
+   "name": "Độc Tiễn · Phệ Hồn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#5B3A8A",
+     "travel": 24.0
+    },
+    {
+     "fx": "chain_beam_link",
+     "scale": 0.7,
+     "color": "#B6F04A",
+     "delay": 0.3,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "binbun:evil_projectile",
+     "color": "#E9FF9E"
+    }
+   ]
+  },
+  "ranger_martial_2_12": {
+   "name": "Ảnh Lăn · Phù Ảnh",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 0.8,
+     "color": "#B6F04A"
+    },
+    {
+     "fx": "trap_rune",
+     "scale": 0.7,
+     "color": "#E9FF9E",
+     "offset": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "delay": 0.1
+    },
+    {
+     "fx": "trap_rune",
+     "scale": 0.7,
+     "color": "#5B3A8A",
+     "offset": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "delay": 0.25
+    }
+   ]
+  },
+  "ranger_martial_2_13": {
+   "name": "Thiên La Độc Võng",
+   "element": "dark",
+   "gen": "martial",
+   "school": "ranger_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.2,
+     "color": "#B6F04A"
+    },
+    {
+     "fx": "trap_rune",
+     "scale": 1.6,
+     "color": "#E9FF9E",
+     "delay": 0.2
+    },
+    {
+     "fx": "chain_beam_link",
+     "scale": 1.5,
+     "color": "#5B3A8A",
+     "delay": 0.4,
+     "lifetime": 1.5
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "scale": 1.4,
+     "color": "#B6F04A",
+     "delay": 0.9
+    }
+   ]
+  },
+  "ranger_martial_3_01": {
+   "name": "Linh Quang Tiễn",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#7FE0FF",
+     "travel": 22.0
+    },
+    {
+     "fx": "binbun:mproj_basic_3",
+     "color": "#FFFFFF"
+    }
+   ]
+  },
+  "ranger_martial_3_02": {
+   "name": "Lang Hồn Triệu",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "color": "#7FE0FF",
+     "travel": 6.0,
+     "lifetime": 2.2
+    },
+    {
+     "fx": "rune_circle_summon",
+     "scale": 0.7,
+     "color": "#FFFFFF"
+    }
+   ]
+  },
+  "ranger_martial_3_04": {
+   "name": "Lộc Bộ",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:deer",
+     "color": "#FFFFFF",
+     "travel": 8.0,
+     "lifetime": 1.0
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#7FE0FF"
+    },
+    {
+     "fx": "heal_bloom",
+     "scale": 0.6,
+     "color": "#3E8FD0",
+     "delay": 0.2
+    }
+   ]
+  },
+  "ranger_martial_3_05": {
+   "name": "Linh Thú Vây Săn",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "scale": 0.8,
+     "color": "#7FE0FF",
+     "offset": [
+      2.0,
+      0.0,
+      0.0
+     ],
+     "yaw": -90.0,
+     "lifetime": 1.6
+    },
+    {
+     "fx": "spirit:wolf",
+     "scale": 0.8,
+     "color": "#FFFFFF",
+     "offset": [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     "yaw": 90.0,
+     "lifetime": 1.6
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#3E8FD0",
+     "delay": 0.3
+    }
+   ]
+  },
+  "ranger_martial_3_07": {
+   "name": "Thiên Quang Liên Tiễn",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#7FE0FF",
+     "travel": 22.0
+    },
+    {
+     "fx": "arrow_spectral",
+     "color": "#FFFFFF",
+     "travel": 22.0,
+     "delay": 0.1
+    },
+    {
+     "fx": "arrow_spectral",
+     "color": "#7FE0FF",
+     "travel": 22.0,
+     "delay": 0.2
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 0.6,
+     "color": "#3E8FD0",
+     "delay": 0.4
+    }
+   ]
+  },
+  "ranger_martial_3_08": {
+   "name": "Lộc Vương Giáng",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:stag",
+     "scale": 1.3,
+     "color": "#7FE0FF",
+     "travel": 5.0,
+     "lifetime": 2.4
+    },
+    {
+     "fx": "heal_bloom",
+     "color": "#FFFFFF",
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:charge",
+     "color": "#3E8FD0",
+     "delay": 0.1
+    }
+   ]
+  },
+  "ranger_martial_3_10": {
+   "name": "Bách Thú Triều Thánh",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "color": "#7FE0FF",
+     "travel": 10.0,
+     "lifetime": 1.8
+    },
+    {
+     "fx": "spirit:stag",
+     "color": "#FFFFFF",
+     "offset": [
+      2.0,
+      0.0,
+      0.0
+     ],
+     "travel": 10.0,
+     "delay": 0.15,
+     "lifetime": 1.8
+    },
+    {
+     "fx": "spirit:fox",
+     "color": "#3E8FD0",
+     "offset": [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     "travel": 10.0,
+     "delay": 0.3,
+     "lifetime": 1.8
+    },
+    {
+     "fx": "binbun:wide_flash_5",
+     "color": "#7FE0FF",
+     "delay": 0.2
+    }
+   ]
+  },
+  "ranger_martial_3_11": {
+   "name": "Linh Quang Tiễn · Thanh Tẩy",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "color": "#FFFFFF",
+     "travel": 22.0
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 0.6,
+     "color": "#3E8FD0",
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:short_flash_1",
+     "color": "#7FE0FF"
+    }
+   ]
+  },
+  "ranger_martial_3_12": {
+   "name": "Lộc Bộ · Thiên Lộc",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:stag",
+     "color": "#3E8FD0",
+     "lifetime": 4.0
+    },
+    {
+     "fx": "aura_holy",
+     "scale": 0.7,
+     "color": "#7FE0FF",
+     "lifetime": 4.0
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FFFFFF"
+    }
+   ]
+  },
+  "ranger_martial_3_13": {
+   "name": "Linh Hồn Thánh Thú",
+   "element": "light",
+   "gen": "martial",
+   "school": "ranger_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.0,
+     "color": "#3E8FD0"
+    },
+    {
+     "fx": "spirit:horse",
+     "scale": 0.9,
+     "color": "#7FE0FF",
+     "lifetime": 3.0
+    },
+    {
+     "fx": "aura_holy",
+     "scale": 1.6,
+     "color": "#FFFFFF",
+     "delay": 0.2,
+     "lifetime": 3.0
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 1.4,
+     "color": "#7FE0FF",
+     "delay": 0.4
+    }
+   ]
+  },
+  "barbarian_martial_1_04": {
+   "name": "Huyết Xung",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 1.2,
+     "color": "#FF5A3C"
+    },
+    {
+     "fx": "aura_flame",
+     "scale": 0.7,
+     "color": "#FFB27A",
+     "delay": 0.1,
+     "lifetime": 0.6
+    },
+    {
+     "fx": "binbun:big_impact2",
+     "color": "#8A1E12",
+     "delay": 0.3
+    }
+   ]
+  },
+  "barbarian_martial_1_05": {
+   "name": "Cuồng Phủ Toàn",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "slash_whirl",
+     "scale": 1.4,
+     "color": "#FF5A3C"
+    },
+    {
+     "fx": "slash_whirl",
+     "scale": 1.4,
+     "color": "#FFB27A",
+     "tilt": 20.0,
+     "delay": 0.3
+    },
+    {
+     "fx": "slash_whirl",
+     "scale": 1.4,
+     "color": "#FF5A3C",
+     "tilt": -20.0,
+     "delay": 0.6
+    },
+    {
+     "fx": "binbun:swing",
+     "color": "#8A1E12"
+    }
+   ]
+  },
+  "barbarian_martial_1_07": {
+   "name": "Bạo Phủ Tam Trảm",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "slash_crescent",
+     "scale": 1.4,
+     "color": "#FF5A3C",
+     "tilt": -60.0
+    },
+    {
+     "fx": "slash_crescent",
+     "scale": 1.4,
+     "color": "#FFB27A",
+     "tilt": 60.0,
+     "delay": 0.2
+    },
+    {
+     "fx": "downward_smash",
+     "scale": 1.2,
+     "color": "#FF5A3C",
+     "delay": 0.4
+    },
+    {
+     "fx": "earth_plates",
+     "color": "#8A1E12",
+     "delay": 0.45
+    }
+   ]
+  },
+  "barbarian_martial_1_08": {
+   "name": "Chiến Hống Huyết Thệ",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.6,
+     "color": "#FF5A3C"
+    },
+    {
+     "fx": "aura_flame",
+     "color": "#FFB27A",
+     "lifetime": 2.0
+    },
+    {
+     "fx": "binbun:charge",
+     "color": "#8A1E12"
+    }
+   ]
+  },
+  "barbarian_martial_1_11": {
+   "name": "Trọng Trảm · Phá Thiên",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "slash_wave",
+     "scale": 1.4,
+     "color": "#FF5A3C",
+     "tilt": 90.0,
+     "travel": 12.0
+    },
+    {
+     "fx": "binbun:fire",
+     "color": "#FFB27A",
+     "delay": 0.1
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#8A1E12"
+    }
+   ]
+  },
+  "barbarian_martial_1_12": {
+   "name": "Huyết Xung · Bất Diệt",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "scale": 1.2,
+     "color": "#8A1E12"
+    },
+    {
+     "fx": "aura_flame",
+     "scale": 0.9,
+     "color": "#FF5A3C",
+     "lifetime": 0.8
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#FFB27A",
+     "delay": 0.3
+    }
+   ]
+  },
+  "barbarian_martial_1_13": {
+   "name": "Huyết Nguyệt Cuồng Đồ",
+   "element": "fire",
+   "gen": "martial",
+   "school": "barbarian_martial_1",
+   "layers": [
+    {
+     "fx": "aura_flame",
+     "scale": 2.0,
+     "color": "#FF5A3C",
+     "lifetime": 3.0
+    },
+    {
+     "fx": "burst_rays",
+     "scale": 2.0,
+     "color": "#FFB27A",
+     "delay": 0.2
+    },
+    {
+     "fx": "zone_fire",
+     "scale": 1.8,
+     "color": "#8A1E12",
+     "delay": 0.3
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "color": "#FF5A3C",
+     "delay": 0.5
+    }
+   ]
+  },
+  "barbarian_martial_2_01": {
+   "name": "Sơn Băng Chuỳ",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#D9A86A"
+    },
+    {
+     "fx": "earth_plates",
+     "scale": 0.7,
+     "color": "#7A5230",
+     "delay": 0.1
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#FFE2B0",
+     "delay": 0.3
+    }
+   ]
+  },
+  "barbarian_martial_2_02": {
+   "name": "Địa Liệt Chấn",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "earth_plates",
+     "color": "#D9A86A",
+     "offset": [
+      0.0,
+      0.0,
+      -2.0
+     ]
+    },
+    {
+     "fx": "earth_plates",
+     "color": "#FFE2B0",
+     "offset": [
+      0.0,
+      0.0,
+      -4.0
+     ],
+     "delay": 0.12
+    },
+    {
+     "fx": "earth_plates",
+     "color": "#D9A86A",
+     "offset": [
+      0.0,
+      0.0,
+      -6.0
+     ],
+     "delay": 0.24
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "color": "#7A5230",
+     "delay": 0.3
+    }
+   ]
+  },
+  "barbarian_martial_2_04": {
+   "name": "Sơn Lở",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "meteor_rock",
+     "scale": 0.8,
+     "color": "#D9A86A",
+     "travel": 9.0
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FFE2B0"
+    },
+    {
+     "fx": "binbun:big_impact",
+     "color": "#7A5230",
+     "delay": 0.5
+    }
+   ]
+  },
+  "barbarian_martial_2_05": {
+   "name": "Thạch Lâm Trận",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "earth_spikes",
+     "scale": 1.3,
+     "color": "#D9A86A"
+    },
+    {
+     "fx": "earth_spikes",
+     "scale": 0.9,
+     "color": "#FFE2B0",
+     "offset": [
+      1.5,
+      0.0,
+      1.0
+     ],
+     "delay": 0.15
+    },
+    {
+     "fx": "earth_spikes",
+     "scale": 0.9,
+     "color": "#7A5230",
+     "offset": [
+      -1.5,
+      0.0,
+      -1.0
+     ],
+     "delay": 0.3
+    }
+   ]
+  },
+  "barbarian_martial_2_07": {
+   "name": "Bách Chuỳ Chấn Địa",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#D9A86A"
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#FFE2B0",
+     "delay": 0.12
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.3,
+     "color": "#D9A86A",
+     "delay": 0.24
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.6,
+     "color": "#FFE2B0",
+     "delay": 0.36
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.9,
+     "color": "#7A5230",
+     "delay": 0.48
+    }
+   ]
+  },
+  "barbarian_martial_2_08": {
+   "name": "Thạch Nhân Hộ Pháp",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "color": "#7A5230"
+    },
+    {
+     "fx": "summon_golem_core",
+     "scale": 1.3,
+     "color": "#D9A86A",
+     "delay": 0.2
+    },
+    {
+     "fx": "earth_plates",
+     "color": "#FFE2B0",
+     "delay": 0.2
+    }
+   ]
+  },
+  "barbarian_martial_2_10": {
+   "name": "Thiên Băng Địa Liệt",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "earth_plates",
+     "scale": 2.0,
+     "color": "#D9A86A"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 2.2,
+     "color": "#FFE2B0",
+     "delay": 0.2
+    },
+    {
+     "fx": "earth_spikes",
+     "scale": 1.8,
+     "color": "#7A5230",
+     "delay": 0.5
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "scale": 1.6,
+     "color": "#D9A86A",
+     "delay": 0.6
+    }
+   ]
+  },
+  "barbarian_martial_2_11": {
+   "name": "Sơn Băng Chuỳ · Hoả Sơn",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#7A5230"
+    },
+    {
+     "fx": "zone_fire",
+     "scale": 0.7,
+     "color": "#D9A86A",
+     "delay": 0.1,
+     "lifetime": 1.5
+    },
+    {
+     "fx": "binbun:fire_area",
+     "color": "#FFE2B0",
+     "delay": 0.1
+    }
+   ]
+  },
+  "barbarian_martial_2_12": {
+   "name": "Sơn Lở · Thiên Thạch",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "sky_pillar",
+     "scale": 0.5,
+     "color": "#FFE2B0"
+    },
+    {
+     "fx": "meteor_rock",
+     "scale": 1.2,
+     "color": "#D9A86A",
+     "delay": 0.3
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.6,
+     "color": "#7A5230",
+     "delay": 0.6
+    }
+   ]
+  },
+  "barbarian_martial_2_13": {
+   "name": "Bàn Cổ Khai Thiên",
+   "element": "earth",
+   "gen": "martial",
+   "school": "barbarian_martial_2",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.2,
+     "color": "#7A5230"
+    },
+    {
+     "fx": "earth_spikes",
+     "scale": 2.6,
+     "color": "#D9A86A",
+     "delay": 0.2
+    },
+    {
+     "fx": "earth_plates",
+     "scale": 2.4,
+     "color": "#FFE2B0",
+     "delay": 0.6
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "scale": 1.4,
+     "color": "#D9A86A",
+     "delay": 0.9
+    }
+   ]
+  },
+  "barbarian_martial_3_01": {
+   "name": "Lang Trảo",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "scale": 1.2,
+     "color": "#FF8A5A"
+    },
+    {
+     "fx": "claw_triple",
+     "scale": 1.2,
+     "color": "#FFE0C0",
+     "yaw": 30.0,
+     "delay": 0.15
+    },
+    {
+     "fx": "binbun:claw",
+     "color": "#6E2E1E",
+     "delay": 0.2
+    }
+   ]
+  },
+  "barbarian_martial_3_02": {
+   "name": "Ngưu Ma Xung",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:bull",
+     "color": "#FF8A5A",
+     "travel": 10.0,
+     "lifetime": 1.0
+    },
+    {
+     "fx": "dash_streak",
+     "scale": 1.3,
+     "color": "#FFE0C0"
+    },
+    {
+     "fx": "binbun:big_impact2",
+     "color": "#6E2E1E",
+     "delay": 0.4
+    }
+   ]
+  },
+  "barbarian_martial_3_04": {
+   "name": "Lang Bộ",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "scale": 0.9,
+     "color": "#FFE0C0",
+     "travel": 8.0,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FF8A5A"
+    }
+   ]
+  },
+  "barbarian_martial_3_05": {
+   "name": "Thú Hống",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.6,
+     "color": "#FF8A5A"
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#FFE0C0",
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:evil_area",
+     "color": "#6E2E1E",
+     "delay": 0.1
+    }
+   ]
+  },
+  "barbarian_martial_3_07": {
+   "name": "Hổ Xé Liên Hoàn",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "color": "#FF8A5A"
+    },
+    {
+     "fx": "claw_triple",
+     "color": "#FFE0C0",
+     "yaw": -40.0,
+     "delay": 0.12
+    },
+    {
+     "fx": "claw_triple",
+     "color": "#FF8A5A",
+     "yaw": 40.0,
+     "delay": 0.24
+    },
+    {
+     "fx": "slash_cross",
+     "color": "#FFE0C0",
+     "delay": 0.36
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#6E2E1E",
+     "delay": 0.5
+    }
+   ]
+  },
+  "barbarian_martial_3_08": {
+   "name": "Hồn Lang Quần Kích",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "color": "#FF8A5A",
+     "offset": [
+      1.5,
+      0.0,
+      0.0
+     ],
+     "travel": 5.0,
+     "lifetime": 2.2
+    },
+    {
+     "fx": "spirit:wolf",
+     "color": "#FFE0C0",
+     "offset": [
+      -1.5,
+      0.0,
+      0.0
+     ],
+     "travel": 5.0,
+     "delay": 0.15,
+     "lifetime": 2.2
+    },
+    {
+     "fx": "spirit:wolf",
+     "color": "#6E2E1E",
+     "travel": 5.0,
+     "delay": 0.3,
+     "lifetime": 2.2
+    }
+   ]
+  },
+  "barbarian_martial_3_10": {
+   "name": "Vạn Thú Cuồng Triều",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:bull",
+     "color": "#FF8A5A",
+     "travel": 12.0,
+     "lifetime": 1.6
+    },
+    {
+     "fx": "spirit:bull",
+     "color": "#FFE0C0",
+     "offset": [
+      2.5,
+      0.0,
+      0.0
+     ],
+     "travel": 12.0,
+     "delay": 0.15,
+     "lifetime": 1.6
+    },
+    {
+     "fx": "spirit:bull",
+     "color": "#6E2E1E",
+     "offset": [
+      -2.5,
+      0.0,
+      0.0
+     ],
+     "travel": 12.0,
+     "delay": 0.3,
+     "lifetime": 1.6
+    },
+    {
+     "fx": "earth_plates",
+     "scale": 1.6,
+     "color": "#FF8A5A",
+     "delay": 0.4
+    }
+   ]
+  },
+  "barbarian_martial_3_11": {
+   "name": "Lang Trảo · Huyết Nguyệt",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "scale": 1.3,
+     "color": "#6E2E1E"
+    },
+    {
+     "fx": "aura_flame",
+     "scale": 0.6,
+     "color": "#FF8A5A",
+     "delay": 0.1,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "binbun:hit2",
+     "color": "#FFE0C0",
+     "delay": 0.2
+    }
+   ]
+  },
+  "barbarian_martial_3_12": {
+   "name": "Lang Bộ · Ảnh Lang",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "spirit:wolf",
+     "scale": 0.9,
+     "color": "#6E2E1E",
+     "travel": 8.0,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "spirit:wolf",
+     "scale": 0.7,
+     "color": "#FF8A5A",
+     "offset": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "lifetime": 3.0
+    },
+    {
+     "fx": "dash_streak",
+     "color": "#FFE0C0"
+    }
+   ]
+  },
+  "barbarian_martial_3_13": {
+   "name": "Thú Vương Giáng Thế",
+   "element": "dark",
+   "gen": "martial",
+   "school": "barbarian_martial_3",
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "scale": 2.2,
+     "color": "#FF8A5A"
+    },
+    {
+     "fx": "spirit:bull",
+     "scale": 2.4,
+     "color": "#FFE0C0",
+     "lifetime": 3.0
+    },
+    {
+     "fx": "aura_flame",
+     "scale": 2.2,
+     "color": "#6E2E1E",
+     "delay": 0.2,
+     "lifetime": 3.0
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "scale": 1.6,
+     "color": "#FF8A5A",
+     "delay": 0.4
+    }
+   ]
   }
  }
 }

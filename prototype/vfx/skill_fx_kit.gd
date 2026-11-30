@@ -10,6 +10,15 @@ extends RefCounted
 const CATALOG := "res://assets/skill_fx/catalog.json"
 const VARIANTS := "res://data/skills/fx_variants.json"
 const SPIRIT_SHADER := preload("res://assets/skill_fx/shaders/fx_ghost.gdshader")
+## Linh thể dùng được trong lớp biến thể: {"fx": "spirit:wolf"} -> [model, anim gợi ý].
+const SPIRITS := {
+    "wolf": ["res://assets/quaternius/animals/Wolf.gltf", "Gallop"],
+    "stag": ["res://assets/quaternius/animals/Stag.gltf", "Gallop"],
+    "fox": ["res://assets/quaternius/animals/Fox.gltf", "Gallop"],
+    "bull": ["res://assets/quaternius/animals/Bull.gltf", "Gallop"],
+    "horse": ["res://assets/quaternius/animals/Horse_White.gltf", "Gallop"],
+    "deer": ["res://assets/quaternius/animals/Deer.gltf", "Idle"],
+}
 
 static var _catalog: Dictionary = {}
 static var _variants: Dictionary = {}
@@ -105,7 +114,14 @@ static func _play_layer(parent: Node, layer: Dictionary, at: Vector3, yaw: float
     if src.begins_with("binbun:"):
         var colors: Array = [color, color.darkened(0.25), color.darkened(0.6)]
         return BinbunFX.spawn(parent, src.substr(7), at, colors, s, yaw, maxf(life, 0.0), float(layer.get("speed", 1.0)))
-    var node := spawn(parent, src, at, color, yaw, s, life)
+    var node: SkillFxNode
+    if src.begins_with("spirit:"):
+        var spec: Array = SPIRITS.get(src.substr(7), [])
+        if spec.is_empty():
+            return null
+        node = spirit(parent, str(spec[0]), at, color, yaw, s, str(spec[1]), life if life > 0.0 else 1.6)
+    else:
+        node = spawn(parent, src, at, color, yaw, s, life)
     if node != null:
         if layer.has("spin"):
             node.spin_speed = float(layer["spin"])

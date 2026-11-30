@@ -1,358 +1,358 @@
 {
-  "books": [
-    {
-      "id": "inner_art_01",
-      "name_vi": "Tâm Pháp Cương 1",
-      "tier": 1,
-      "system": "Cương",
-      "description": "Quyển tâm pháp hệ Cương, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 2
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.03
-        },
-        "6": {
-          "stat": "resist_cương",
-          "value": 4
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_cương": 0.05
-          }
-        }
-      },
-      "sources": "r1_forest"
+ "books": [
+  {
+   "id": "inner_art_01",
+   "name_vi": "Kim Cương Bất Hoại Công",
+   "tier": 1,
+   "system": "Cương",
+   "description": "Luyện gân cốt như kim cương: tăng giáp, giảm sát thương nhận vào.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 2
     },
-    {
-      "id": "inner_art_02",
-      "name_vi": "Tâm Pháp Nhu 2",
-      "tier": 2,
-      "system": "Nhu",
-      "description": "Quyển tâm pháp hệ Nhu, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 3
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.034999999999999996
-        },
-        "6": {
-          "stat": "resist_nhu",
-          "value": 5
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_nhu": 0.060000000000000005
-          }
-        }
-      },
-      "sources": "r2_coast"
+    "4": {
+     "stat": "skill_power",
+     "value": 0.03
     },
-    {
-      "id": "inner_art_03",
-      "name_vi": "Tâm Pháp Ảo 3",
-      "tier": 3,
-      "system": "Ảo",
-      "description": "Quyển tâm pháp hệ Ảo, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 4
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.04
-        },
-        "6": {
-          "stat": "resist_ảo",
-          "value": 6
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_ảo": 0.07
-          }
-        }
-      },
-      "sources": "r3_swamp"
+    "6": {
+     "stat": "resist_cương",
+     "value": 4
     },
-    {
-      "id": "inner_art_04",
-      "name_vi": "Tâm Pháp Hỏa 4",
-      "tier": 4,
-      "system": "Hỏa",
-      "description": "Quyển tâm pháp hệ Hỏa, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 5
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.045
-        },
-        "6": {
-          "stat": "resist_hỏa",
-          "value": 7
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_hỏa": 0.05
-          }
-        }
-      },
-      "sources": "boss"
-    },
-    {
-      "id": "inner_art_05",
-      "name_vi": "Tâm Pháp Thủy 5",
-      "tier": 5,
-      "system": "Thủy",
-      "description": "Quyển tâm pháp hệ Thủy, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 6
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.05
-        },
-        "6": {
-          "stat": "resist_thủy",
-          "value": 8
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_thủy": 0.060000000000000005
-          }
-        }
-      },
-      "sources": "merchant"
-    },
-    {
-      "id": "inner_art_06",
-      "name_vi": "Tâm Pháp Mộc 6",
-      "tier": 6,
-      "system": "Mộc",
-      "description": "Quyển tâm pháp hệ Mộc, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 7
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.055
-        },
-        "6": {
-          "stat": "resist_mộc",
-          "value": 9
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_mộc": 0.07
-          }
-        }
-      },
-      "sources": "r1_forest"
-    },
-    {
-      "id": "inner_art_07",
-      "name_vi": "Tâm Pháp Cương 7",
-      "tier": 1,
-      "system": "Cương",
-      "description": "Quyển tâm pháp hệ Cương, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 8
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.06
-        },
-        "6": {
-          "stat": "resist_cương",
-          "value": 10
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_cương": 0.05
-          }
-        }
-      },
-      "sources": "r2_coast"
-    },
-    {
-      "id": "inner_art_08",
-      "name_vi": "Tâm Pháp Nhu 8",
-      "tier": 2,
-      "system": "Nhu",
-      "description": "Quyển tâm pháp hệ Nhu, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 9
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.065
-        },
-        "6": {
-          "stat": "resist_nhu",
-          "value": 11
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_nhu": 0.060000000000000005
-          }
-        }
-      },
-      "sources": "r3_swamp"
-    },
-    {
-      "id": "inner_art_09",
-      "name_vi": "Tâm Pháp Ảo 9",
-      "tier": 3,
-      "system": "Ảo",
-      "description": "Quyển tâm pháp hệ Ảo, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 10
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.07
-        },
-        "6": {
-          "stat": "resist_ảo",
-          "value": 12
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_ảo": 0.07
-          }
-        }
-      },
-      "sources": "boss"
-    },
-    {
-      "id": "inner_art_10",
-      "name_vi": "Tâm Pháp Hỏa 10",
-      "tier": 4,
-      "system": "Hỏa",
-      "description": "Quyển tâm pháp hệ Hỏa, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 11
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.075
-        },
-        "6": {
-          "stat": "resist_hỏa",
-          "value": 13
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_hỏa": 0.05
-          }
-        }
-      },
-      "sources": "merchant"
-    },
-    {
-      "id": "inner_art_11",
-      "name_vi": "Tâm Pháp Thủy 11",
-      "tier": 5,
-      "system": "Thủy",
-      "description": "Quyển tâm pháp hệ Thủy, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 12
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.08
-        },
-        "6": {
-          "stat": "resist_thủy",
-          "value": 14
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_thủy": 0.060000000000000005
-          }
-        }
-      },
-      "sources": "r1_forest"
-    },
-    {
-      "id": "inner_art_12",
-      "name_vi": "Tâm Pháp Mộc 12",
-      "tier": 6,
-      "system": "Mộc",
-      "description": "Quyển tâm pháp hệ Mộc, tăng hiệu quả khi ghép cùng đồng hệ.",
-      "effects": {
-        "2": {
-          "stat": "armor",
-          "value": 13
-        },
-        "4": {
-          "stat": "skill_power",
-          "value": 0.08499999999999999
-        },
-        "6": {
-          "stat": "resist_mộc",
-          "value": 15
-        },
-        "resonance": {
-          "count": 2,
-          "bonus": {
-            "damage_mộc": 0.07
-          }
-        }
-      },
-      "sources": "r2_coast"
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_cương": 0.05
+     }
     }
-  ],
-  "slot_rules": {
-    "base": 4,
-    "max": 6,
-    "unlock_every_breakthrough": 1,
-    "milestones": [
-      2,
-      4,
-      6
-    ]
+   },
+   "sources": "r1_forest"
   },
-  "resonance_systems": [
-    "Cương",
-    "Nhu",
-    "Ảo",
-    "Hỏa",
-    "Thủy",
-    "Mộc"
+  {
+   "id": "inner_art_02",
+   "name_vi": "Thái Cực Nhu Vân Quyết",
+   "tier": 2,
+   "system": "Nhu",
+   "description": "Lấy nhu thắng cương: đỡ đòn thành công hồi lại mana.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 3
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.034999999999999996
+    },
+    "6": {
+     "stat": "resist_nhu",
+     "value": 5
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_nhu": 0.060000000000000005
+     }
+    }
+   },
+   "sources": "r2_coast"
+  },
+  {
+   "id": "inner_art_03",
+   "name_vi": "Huyễn Ảnh Mê Tung Bộ",
+   "tier": 3,
+   "system": "Ảo",
+   "description": "Bước chân hư ảo: tăng né tránh, né thành công để lại tàn ảnh.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 4
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.04
+    },
+    "6": {
+     "stat": "resist_ảo",
+     "value": 6
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_ảo": 0.07
+     }
+    }
+   },
+   "sources": "r3_swamp"
+  },
+  {
+   "id": "inner_art_04",
+   "name_vi": "Cửu Dương Liệt Hỏa Kinh",
+   "tier": 4,
+   "system": "Hỏa",
+   "description": "Nội lực dương cương: kỹ năng lửa gây thêm sát thương bỏng.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 5
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.045
+    },
+    "6": {
+     "stat": "resist_hỏa",
+     "value": 7
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_hỏa": 0.05
+     }
+    }
+   },
+   "sources": "r4_volcano"
+  },
+  {
+   "id": "inner_art_05",
+   "name_vi": "Huyền Băng Hàn Thủy Pháp",
+   "tier": 5,
+   "system": "Thủy",
+   "description": "Hàn khí nhập kinh mạch: đòn đánh có tỉ lệ làm chậm.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 6
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.05
+    },
+    "6": {
+     "stat": "resist_thủy",
+     "value": 8
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_thủy": 0.060000000000000005
+     }
+    }
+   },
+   "sources": "r5_glacier"
+  },
+  {
+   "id": "inner_art_06",
+   "name_vi": "Thanh Mộc Trường Sinh Quyết",
+   "tier": 6,
+   "system": "Mộc",
+   "description": "Sinh khí cây cỏ: hồi máu liên tục, tăng hồi phục nhận được.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 7
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.055
+    },
+    "6": {
+     "stat": "resist_mộc",
+     "value": 9
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_mộc": 0.07
+     }
+    }
+   },
+   "sources": "r6_spirit_forest"
+  },
+  {
+   "id": "inner_art_07",
+   "name_vi": "Thiết Bố Sam",
+   "tier": 2,
+   "system": "Cương",
+   "description": "Áo vải sắt: miễn đẩy lùi khi máu trên 50%.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 8
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.06
+    },
+    "6": {
+     "stat": "resist_cương",
+     "value": 10
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_cương": 0.05
+     }
+    }
+   },
+   "sources": "dungeon_lighthouse"
+  },
+  {
+   "id": "inner_art_08",
+   "name_vi": "Lăng Ba Vi Bộ",
+   "tier": 3,
+   "system": "Nhu",
+   "description": "Bước sóng nhẹ nhàng: lướt tốn ít thể lực hơn, tăng tốc độ di chuyển.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 9
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.065
+    },
+    "6": {
+     "stat": "resist_nhu",
+     "value": 11
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_nhu": 0.060000000000000005
+     }
+    }
+   },
+   "sources": "r2_coast"
+  },
+  {
+   "id": "inner_art_09",
+   "name_vi": "Ảo Tâm Thiên Biến",
+   "tier": 4,
+   "system": "Ảo",
+   "description": "Tâm biến vạn hoá: chí mạng có tỉ lệ làm mới hồi chiêu ngắn nhất.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 10
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.07
+    },
+    "6": {
+     "stat": "resist_ảo",
+     "value": 12
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_ảo": 0.07
+     }
+    }
+   },
+   "sources": "r3_swamp"
+  },
+  {
+   "id": "inner_art_10",
+   "name_vi": "Hỏa Long Phần Thiên",
+   "tier": 5,
+   "system": "Hỏa",
+   "description": "Rồng lửa trong đan điền: chuỗi đòn đánh thường tích lửa nổ.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 11
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.075
+    },
+    "6": {
+     "stat": "resist_hỏa",
+     "value": 13
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_hỏa": 0.05
+     }
+    }
+   },
+   "sources": "r4_volcano"
+  },
+  {
+   "id": "inner_art_11",
+   "name_vi": "Bích Hải Triều Sinh",
+   "tier": 6,
+   "system": "Thủy",
+   "description": "Thuỷ triều nội lực: mana đầy tăng sát thương kỹ năng.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 12
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.08
+    },
+    "6": {
+     "stat": "resist_thủy",
+     "value": 14
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_thủy": 0.060000000000000005
+     }
+    }
+   },
+   "sources": "r5_glacier"
+  },
+  {
+   "id": "inner_art_12",
+   "name_vi": "Vạn Mộc Quy Nguyên",
+   "tier": 1,
+   "system": "Mộc",
+   "description": "Rễ cây hút đất: đứng yên hồi máu và mana nhanh.",
+   "effects": {
+    "2": {
+     "stat": "armor",
+     "value": 13
+    },
+    "4": {
+     "stat": "skill_power",
+     "value": 0.08499999999999999
+    },
+    "6": {
+     "stat": "resist_mộc",
+     "value": 15
+    },
+    "resonance": {
+     "count": 2,
+     "bonus": {
+      "damage_mộc": 0.07
+     }
+    }
+   },
+   "sources": "r1_forest"
+  }
+ ],
+ "slot_rules": {
+  "base": 4,
+  "max": 6,
+  "unlock_every_breakthrough": 1,
+  "milestones": [
+   2,
+   4,
+   6
   ]
+ },
+ "resonance_systems": [
+  "Cương",
+  "Nhu",
+  "Ảo",
+  "Hỏa",
+  "Thủy",
+  "Mộc"
+ ]
 }

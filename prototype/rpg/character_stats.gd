@@ -290,7 +290,8 @@ func equip_skill_two(id: String) -> bool:
 
 
 func skill_level(id: String) -> int:
-	return int(skill_levels.get(id, 0))
+	# Điều kiện mở khoá Võ Học có thể trỏ tới kỹ năng gốc hoặc nút Võ Học khác.
+	return maxi(int(skill_levels.get(id, 0)), int(martial_node_levels.get(id, 0)))
 
 
 func can_upgrade_skill(id: String) -> bool:

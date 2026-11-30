@@ -1,1010 +1,2355 @@
 {
-  "class": "rogue",
-  "martial_arts": [
+ "class": "rogue",
+ "martial_arts": [
+  {
+   "id": "rogue_martial_1",
+   "name_vi": "Lưu Vân",
+   "element": "wood",
+   "weapon": "song đao",
+   "colors": [
+    "#9FF2D8",
+    "#E8FFF7",
+    "#3FB894"
+   ],
+   "description": "Thân pháp như mây trôi: lướt liên tục, mỗi lần lướt mài sắc đòn kế tiếp.",
+   "mastery_max": 30,
+   "switch_attack": "rogue_switch_1",
+   "nodes": [
     {
-      "id": "rogue_martial_1",
-      "name_vi": "Lưu Vân",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "jump_slash",
-          "name_vi": "Jump Slash",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_legacy_0",
-          "anim": "attack"
-        },
-        {
-          "id": "whirlwind",
-          "name_vi": "Whirlwind",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_legacy_1",
-          "anim": "attack"
-        },
-        {
-          "id": "sky_dance",
-          "name_vi": "Sky Dance",
-          "kind": "ultimate",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_legacy_2",
-          "anim": "idle"
-        },
-        {
-          "id": "shadow_step",
-          "name_vi": "Shadow Step",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_legacy_3",
-          "anim": "idle"
-        },
-        {
-          "id": "eagle_eye",
-          "name_vi": "Eagle Eye",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_legacy_4",
-          "anim": "idle"
-        },
-        {
-          "id": "rogue_martial_1_1",
-          "name_vi": "Lưu Vân · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Lưu Vân, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "eagle_eye",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "rogue_martial_1_2",
-          "name_vi": "Lưu Vân · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Lưu Vân, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "rogue_martial_1_3",
-          "name_vi": "Lưu Vân · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Lưu Vân, cơ chế control.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "rogue_martial_1_4",
-          "name_vi": "Lưu Vân · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Lưu Vân, cơ chế field.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "rogue_martial_1_5",
-          "name_vi": "Lưu Vân · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Lưu Vân, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "rogue_martial_1_6",
-          "name_vi": "Lưu Vân · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Lưu Vân, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "rogue_martial_1_7",
-          "name_vi": "Lưu Vân · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Lưu Vân, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "rogue_martial_1_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "rogue_martial_1_8",
-          "name_vi": "Lưu Vân · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Lưu Vân, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "jump_slash",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma1_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "rogue_switch_1",
-      "description": "Võ học Lưu Vân với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "jump_slash",
+     "name_vi": "Nhát Chém Sao Rơi",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:jump_slash",
+     "icon": "res://assets/icons/skills/sword_dawn_arc.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "slot": 1
     },
     {
-      "id": "rogue_martial_2",
-      "name_vi": "Dao Ảnh",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "rogue_martial_2_base_1",
-          "name_vi": "Dao Ảnh Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Dao Ảnh.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_2_base_2",
-          "name_vi": "Dao Ảnh Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Dao Ảnh.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_2_base_3",
-          "name_vi": "Dao Ảnh Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Dao Ảnh.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_2_base_4",
-          "name_vi": "Dao Ảnh Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Dao Ảnh.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_2_base_5",
-          "name_vi": "Dao Ảnh Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Dao Ảnh.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_2_1",
-          "name_vi": "Dao Ảnh · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Dao Ảnh, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "rogue_martial_2_2",
-          "name_vi": "Dao Ảnh · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Dao Ảnh, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "rogue_martial_2_3",
-          "name_vi": "Dao Ảnh · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Dao Ảnh, cơ chế control.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "rogue_martial_2_4",
-          "name_vi": "Dao Ảnh · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Dao Ảnh, cơ chế field.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "rogue_martial_2_5",
-          "name_vi": "Dao Ảnh · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Dao Ảnh, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "rogue_martial_2_6",
-          "name_vi": "Dao Ảnh · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Dao Ảnh, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "rogue_martial_2_7",
-          "name_vi": "Dao Ảnh · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Dao Ảnh, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "rogue_martial_2_8",
-          "name_vi": "Dao Ảnh · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Dao Ảnh, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "rogue_martial_2_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma2_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "rogue_switch_2",
-      "description": "Võ học Dao Ảnh với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "whirlwind",
+     "name_vi": "Lốc Xoáy Lưỡi Dao",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:whirlwind",
+     "icon": "res://assets/icons/skills/slash_whirl.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "slot": 2
     },
     {
-      "id": "rogue_martial_3",
-      "name_vi": "Sương Lam",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "rogue_martial_3_base_1",
-          "name_vi": "Sương Lam Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Sương Lam.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_3_base_2",
-          "name_vi": "Sương Lam Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Sương Lam.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_3_base_3",
-          "name_vi": "Sương Lam Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Sương Lam.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_3_base_4",
-          "name_vi": "Sương Lam Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Sương Lam.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_3_base_5",
-          "name_vi": "Sương Lam Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Sương Lam.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "rogue_martial_3_1",
-          "name_vi": "Sương Lam · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Sương Lam, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "rogue_martial_3_2",
-          "name_vi": "Sương Lam · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Sương Lam, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "rogue_martial_3_3",
-          "name_vi": "Sương Lam · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Sương Lam, cơ chế control.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "rogue_martial_3_4",
-          "name_vi": "Sương Lam · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Sương Lam, cơ chế field.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "rogue_martial_3_5",
-          "name_vi": "Sương Lam · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Sương Lam, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "rogue_martial_3_6",
-          "name_vi": "Sương Lam · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Sương Lam, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "rogue_martial_3_7",
-          "name_vi": "Sương Lam · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Sương Lam, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "rogue_martial_3_8",
-          "name_vi": "Sương Lam · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Sương Lam, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "rogue_martial_3_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "rogue_ma3_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "rogue_switch_3",
-      "description": "Võ học Sương Lam với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "shadow_step",
+     "name_vi": "Bước Chân Bóng Tối",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:shadow_step",
+     "icon": "res://assets/icons/skills/aura_shadow.png",
+     "anim": "idle",
+     "slot": 3
+    },
+    {
+     "id": "rogue_martial_1_04",
+     "name_vi": "Truy Vân Thích",
+     "kind": "active",
+     "description": "Lướt 7 m xuyên qua kẻ địch, đâm 2 nhát. Trúng mục tiêu hoàn 40% hồi chiêu.",
+     "requires": [
+      {
+       "skill": "jump_slash",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_04",
+     "icon": "res://assets/icons/skills/rogue_martial_1_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "wood",
+     "slot": 4
+    },
+    {
+     "id": "rogue_martial_1_05",
+     "name_vi": "Phong Quyển Đao",
+     "kind": "active",
+     "description": "Cuộn lốc đao quanh thân 2 giây, hút địch vào tâm và hất tung ở nhát cuối.",
+     "requires": [
+      {
+       "skill": "whirlwind",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_05",
+     "icon": "res://assets/icons/skills/rogue_martial_1_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "wood",
+     "slot": 5
+    },
+    {
+     "id": "eagle_eye",
+     "name_vi": "Mắt Ưng",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:eagle_eye",
+     "icon": "res://assets/icons/skills/ranger_hawk_mark.png",
+     "anim": "idle",
+     "slot": 6
+    },
+    {
+     "id": "rogue_martial_1_07",
+     "name_vi": "Lưu Vân Liên Kích",
+     "kind": "active",
+     "description": "Chuỗi 4 nhát chéo; nhát thứ 4 luôn chí mạng nếu đã lướt trong 2 giây trước.",
+     "requires": [
+      {
+       "skill": "rogue_martial_1_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_07",
+     "icon": "res://assets/icons/skills/rogue_martial_1_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "wood",
+     "slot": 7
+    },
+    {
+     "id": "rogue_martial_1_08",
+     "name_vi": "Tán Vân Phi Đao",
+     "kind": "active",
+     "description": "Phóng 5 phi đao hình quạt, mỗi đao trúng cộng 1 tầng Vân Ấn (tối đa 5).",
+     "requires": [
+      {
+       "skill": "rogue_martial_1_05",
+       "level": 5
+      },
+      {
+       "skill": "shadow_step",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_08",
+     "icon": "res://assets/icons/skills/rogue_martial_1_08.png",
+     "anim": "cast",
+     "mechanic": "projectile",
+     "element": "wood",
+     "slot": 8
+    },
+    {
+     "id": "rogue_martial_1_09",
+     "name_vi": "Vân Ẩn Tâm Quyết",
+     "kind": "passive",
+     "description": "Mỗi tầng Vân Ấn trên địch tăng 2% sát thương chí mạng của bạn lên mục tiêu đó.",
+     "requires": [
+      {
+       "skill": "rogue_martial_1_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "crit_dmg": 0.02,
+      "dodge": 0.4
+     },
+     "vfx_recipe": "passive:rogue_martial_1_09",
+     "icon": "res://assets/icons/skills/aura_wind.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "sky_dance",
+     "name_vi": "Vũ Điệu Thiên Không",
+     "kind": "ultimate",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:sky_dance",
+     "icon": "res://assets/icons/skills/shadow_thousand_cuts.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "slot": 10
+    },
+    {
+     "id": "rogue_martial_1_11",
+     "name_vi": "Phi Thân Trảm · Liệt Phong",
+     "kind": "variant",
+     "description": "Biến thức: cú bổ nhào tạo vòng gió cắt 4 m, đẩy lùi và làm chậm 30%.",
+     "requires": [
+      {
+       "skill": "jump_slash",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_11",
+     "icon": "res://assets/icons/skills/rogue_martial_1_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "wood",
+     "variant_of": "jump_slash",
+     "slot": 11
+    },
+    {
+     "id": "rogue_martial_1_12",
+     "name_vi": "Truy Vân Thích · Song Ảnh",
+     "kind": "variant",
+     "description": "Biến thức: để lại một tàn ảnh lướt theo sau, lặp lại 60% sát thương.",
+     "requires": [
+      {
+       "skill": "rogue_martial_1_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_12",
+     "icon": "res://assets/icons/skills/rogue_martial_1_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "wood",
+     "variant_of": "rogue_martial_1_04",
+     "slot": 12
+    },
+    {
+     "id": "rogue_martial_1_13",
+     "name_vi": "Thiên Vân Quy Nhất",
+     "kind": "ultimate",
+     "description": "Chung cực: triệu vòng kiếm mây, mọi tầng Vân Ấn nổ cùng lúc, mỗi tầng +18% sát thương.",
+     "requires": [
+      {
+       "skill": "sky_dance",
+       "level": 8
+      },
+      {
+       "skill": "rogue_martial_1_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "rogue_martial_1_13",
+     "icon": "res://assets/icons/skills/rogue_martial_1_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "wood",
+     "slot": 13
     }
-  ]
+   ]
+  },
+  {
+   "id": "rogue_martial_2",
+   "name_vi": "Dao Ảnh",
+   "element": "dark",
+   "weapon": "đoản đao",
+   "colors": [
+    "#8E6BFF",
+    "#D9C8FF",
+    "#3B2A6E"
+   ],
+   "description": "Sát thủ bóng tối: ẩn thân, đánh lén từ sau lưng, xử tử mục tiêu yếu máu.",
+   "mastery_max": 30,
+   "switch_attack": "rogue_switch_2",
+   "nodes": [
+    {
+     "id": "rogue_martial_2_01",
+     "name_vi": "Ám Ảnh Thích",
+     "kind": "active",
+     "description": "Hai nhát đâm nhanh; đánh từ sau lưng gây thêm 50% sát thương.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_01",
+     "icon": "res://assets/icons/skills/rogue_martial_2_01.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "dark",
+     "slot": 1
+    },
+    {
+     "id": "rogue_martial_2_02",
+     "name_vi": "Hắc Vụ Tán",
+     "kind": "active",
+     "description": "Tung khói đen 4 m trong 4 giây: địch trong khói mất mục tiêu, bạn tăng 20% né.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_02",
+     "icon": "res://assets/icons/skills/rogue_martial_2_02.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "dark",
+     "slot": 2
+    },
+    {
+     "id": "rogue_martial_2_03",
+     "name_vi": "Ảnh Độn",
+     "kind": "passive",
+     "description": "Đứng yên 1,5 giây ngoài giao tranh thì ẩn thân; đòn đầu tiên khi ẩn tăng chí mạng.",
+     "requires": [],
+     "bonus_per_level": {
+      "crit": 0.6,
+      "dodge": 0.3
+     },
+     "vfx_recipe": "passive:rogue_martial_2_03",
+     "icon": "res://assets/icons/skills/aura_shadow.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "rogue_martial_2_04",
+     "name_vi": "Quỷ Bộ",
+     "kind": "active",
+     "description": "Dịch chuyển ra sau lưng mục tiêu trong 10 m, tự động quay mặt về lưng địch.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_04",
+     "icon": "res://assets/icons/skills/rogue_martial_2_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "dark",
+     "slot": 4
+    },
+    {
+     "id": "rogue_martial_2_05",
+     "name_vi": "Ám Liên Tỏa",
+     "kind": "active",
+     "description": "Xích bóng tối trói tối đa 3 địch trong 1,5 giây, kéo chúng về phía bạn.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_05",
+     "icon": "res://assets/icons/skills/rogue_martial_2_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "dark",
+     "slot": 5
+    },
+    {
+     "id": "rogue_martial_2_06",
+     "name_vi": "Tâm Ma Nhãn",
+     "kind": "passive",
+     "description": "Thấy rõ máu địch; tấn công mục tiêu dưới 30% máu tăng sát thương.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_01",
+       "level": 5
+      },
+      {
+       "skill": "rogue_martial_2_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "atk": 2.0,
+      "crit_dmg": 0.015
+     },
+     "vfx_recipe": "passive:rogue_martial_2_06",
+     "icon": "res://assets/icons/skills/mark_glyph.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "rogue_martial_2_07",
+     "name_vi": "Ảnh Sát Liên Hoàn",
+     "kind": "active",
+     "description": "Năm nhát chém từ năm hướng trong 1 giây, bất khả xâm phạm khi thi triển.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_07",
+     "icon": "res://assets/icons/skills/rogue_martial_2_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "dark",
+     "slot": 7
+    },
+    {
+     "id": "rogue_martial_2_08",
+     "name_vi": "Hồn Ảnh Phân Thân",
+     "kind": "active",
+     "description": "Tạo 2 ảo ảnh bắt chước đòn đánh thường của bạn trong 6 giây (30% sát thương).",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_05",
+       "level": 5
+      },
+      {
+       "skill": "rogue_martial_2_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_08",
+     "icon": "res://assets/icons/skills/rogue_martial_2_08.png",
+     "anim": "cast",
+     "mechanic": "summon",
+     "element": "dark",
+     "slot": 8
+    },
+    {
+     "id": "rogue_martial_2_09",
+     "name_vi": "U Minh Tâm Pháp",
+     "kind": "passive",
+     "description": "Xử tử: hạ gục kẻ địch làm mới hồi chiêu Quỷ Bộ và hồi 3% máu.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "skill_power": 0.012,
+      "hp": 6.0
+     },
+     "vfx_recipe": "passive:rogue_martial_2_09",
+     "icon": "res://assets/icons/skills/aura_shadow.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "rogue_martial_2_10",
+     "name_vi": "Vạn Ảnh Quy Tịch",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: biến vào bóng tối, chém xuyên mọi địch trong 8 m 7 lần rồi hiện ra phía sau.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_07",
+       "level": 8
+      },
+      {
+       "skill": "rogue_martial_2_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_10",
+     "icon": "res://assets/icons/skills/rogue_martial_2_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "dark",
+     "slot": 10
+    },
+    {
+     "id": "rogue_martial_2_11",
+     "name_vi": "Ám Ảnh Thích · Độc Nha",
+     "kind": "variant",
+     "description": "Biến thức: nhát đâm tẩm độc, gây chảy máu 4 giây và giảm hồi máu của địch.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_11",
+     "icon": "res://assets/icons/skills/rogue_martial_2_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "dark",
+     "variant_of": "rogue_martial_2_01",
+     "slot": 11
+    },
+    {
+     "id": "rogue_martial_2_12",
+     "name_vi": "Quỷ Bộ · Tam Thiểm",
+     "kind": "variant",
+     "description": "Biến thức: dùng được 3 lần liên tiếp trong 4 giây, mỗi lần nhảy sang mục tiêu khác.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_12",
+     "icon": "res://assets/icons/skills/rogue_martial_2_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "dark",
+     "variant_of": "rogue_martial_2_04",
+     "slot": 12
+    },
+    {
+     "id": "rogue_martial_2_13",
+     "name_vi": "Tịch Diệt Nguyệt Thực",
+     "kind": "ultimate",
+     "description": "Chung cực: che trời 3 giây, mọi địch trong 12 m bị đánh dấu; kết liễu ngay mục tiêu dưới 20% máu.",
+     "requires": [
+      {
+       "skill": "rogue_martial_2_10",
+       "level": 8
+      },
+      {
+       "skill": "rogue_martial_2_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "rogue_martial_2_13",
+     "icon": "res://assets/icons/skills/rogue_martial_2_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "dark",
+     "slot": 13
+    }
+   ]
+  },
+  {
+   "id": "rogue_martial_3",
+   "name_vi": "Sương Lam",
+   "element": "wood",
+   "weapon": "phi tiêu độc",
+   "colors": [
+    "#7BE36A",
+    "#D6FF9E",
+    "#2F7A3A"
+   ],
+   "description": "Độc sư rừng sâu: rải độc, cộng dồn độc tố rồi kích nổ bằng một đòn duy nhất.",
+   "mastery_max": 30,
+   "switch_attack": "rogue_switch_3",
+   "nodes": [
+    {
+     "id": "rogue_martial_3_01",
+     "name_vi": "Thanh Xà Tiêu",
+     "kind": "active",
+     "description": "Ném 3 phi tiêu độc; mỗi tiêu trúng cộng 1 tầng độc (tối đa 8).",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_01",
+     "icon": "res://assets/icons/skills/rogue_martial_3_01.png",
+     "anim": "cast",
+     "mechanic": "projectile",
+     "element": "wood",
+     "slot": 1
+    },
+    {
+     "id": "rogue_martial_3_02",
+     "name_vi": "Lam Chướng",
+     "kind": "active",
+     "description": "Rải chướng khí 5 m trong 6 giây, mỗi giây cộng 1 tầng độc.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_02",
+     "icon": "res://assets/icons/skills/rogue_martial_3_02.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "wood",
+     "slot": 2
+    },
+    {
+     "id": "rogue_martial_3_03",
+     "name_vi": "Bách Độc Bất Xâm",
+     "kind": "passive",
+     "description": "Kháng độc; mỗi kẻ địch đang trúng độc gần bạn tăng 1% sát thương.",
+     "requires": [],
+     "bonus_per_level": {
+      "skill_power": 0.01,
+      "hp": 4.0
+     },
+     "vfx_recipe": "passive:rogue_martial_3_03",
+     "icon": "res://assets/icons/skills/zone_poison.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "rogue_martial_3_04",
+     "name_vi": "Xà Hành Bộ",
+     "kind": "active",
+     "description": "Trườn lướt 6 m để lại vệt độc, địch đi qua bị làm chậm.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_04",
+     "icon": "res://assets/icons/skills/rogue_martial_3_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "wood",
+     "slot": 4
+    },
+    {
+     "id": "rogue_martial_3_05",
+     "name_vi": "Độc Đằng Phọc",
+     "kind": "active",
+     "description": "Dây leo độc trói địch trong vùng 3 m, độc trói tăng gấp đôi tốc độ cộng tầng.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_05",
+     "icon": "res://assets/icons/skills/rogue_martial_3_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "wood",
+     "slot": 5
+    },
+    {
+     "id": "rogue_martial_3_06",
+     "name_vi": "Vạn Độc Quy Tông",
+     "kind": "passive",
+     "description": "Độc của bạn gây thêm sát thương theo % máu tối đa của mục tiêu.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_01",
+       "level": 5
+      },
+      {
+       "skill": "rogue_martial_3_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "atk": 1.5,
+      "skill_power": 0.008
+     },
+     "vfx_recipe": "passive:rogue_martial_3_06",
+     "icon": "res://assets/icons/skills/heal_bloom.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "rogue_martial_3_07",
+     "name_vi": "Độc Bạo",
+     "kind": "active",
+     "description": "Kích nổ toàn bộ tầng độc trên các địch trong 8 m, mỗi tầng gây sát thương cực lớn.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_07",
+     "icon": "res://assets/icons/skills/rogue_martial_3_07.png",
+     "anim": "attack",
+     "mechanic": "reaction",
+     "element": "wood",
+     "slot": 7
+    },
+    {
+     "id": "rogue_martial_3_08",
+     "name_vi": "Linh Hồ Độc Nha",
+     "kind": "active",
+     "description": "Gọi linh hồ độc chạy quanh cắn địch trong 8 giây, mỗi cú cắn cộng 2 tầng độc.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_05",
+       "level": 5
+      },
+      {
+       "skill": "rogue_martial_3_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_08",
+     "icon": "res://assets/icons/skills/rogue_martial_3_08.png",
+     "anim": "cast",
+     "mechanic": "summon",
+     "element": "wood",
+     "slot": 8
+    },
+    {
+     "id": "rogue_martial_3_09",
+     "name_vi": "Tâm Độc Như Lan",
+     "kind": "passive",
+     "description": "Kích nổ độc hồi lại 2% mana mỗi tầng bị kích nổ.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "mana_regen": 0.25,
+      "mana": 5.0
+     },
+     "vfx_recipe": "passive:rogue_martial_3_09",
+     "icon": "res://assets/icons/skills/aura_holy.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "rogue_martial_3_10",
+     "name_vi": "Lam Vụ Thiên La",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: mưa độc 12 m trong 8 giây; mỗi 2 giây tự động kích nổ một lần.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_07",
+       "level": 8
+      },
+      {
+       "skill": "rogue_martial_3_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_10",
+     "icon": "res://assets/icons/skills/rogue_martial_3_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "wood",
+     "slot": 10
+    },
+    {
+     "id": "rogue_martial_3_11",
+     "name_vi": "Thanh Xà Tiêu · Truy Hồn",
+     "kind": "variant",
+     "description": "Biến thức: phi tiêu tự tìm mục tiêu và nảy sang 2 địch kế bên.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_11",
+     "icon": "res://assets/icons/skills/rogue_martial_3_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "wood",
+     "variant_of": "rogue_martial_3_01",
+     "slot": 11
+    },
+    {
+     "id": "rogue_martial_3_12",
+     "name_vi": "Xà Hành Bộ · Lục Xà",
+     "kind": "variant",
+     "description": "Biến thức: sau khi lướt, 6 rắn độc nhỏ đuổi theo các địch gần nhất.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_12",
+     "icon": "res://assets/icons/skills/rogue_martial_3_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "wood",
+     "variant_of": "rogue_martial_3_04",
+     "slot": 12
+    },
+    {
+     "id": "rogue_martial_3_13",
+     "name_vi": "Vạn Độc Thiên Hoa",
+     "kind": "ultimate",
+     "description": "Chung cực: đóa hoa độc khổng lồ nở rộ, lây độc từ địch này sang địch khác liên tục.",
+     "requires": [
+      {
+       "skill": "rogue_martial_3_10",
+       "level": 8
+      },
+      {
+       "skill": "rogue_martial_3_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "rogue_martial_3_13",
+     "icon": "res://assets/icons/skills/rogue_martial_3_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "wood",
+     "slot": 13
+    }
+   ]
+  }
+ ]
 }

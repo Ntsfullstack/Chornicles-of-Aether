@@ -60,7 +60,12 @@ func _run() -> void:
         ids.append(id)
     for id in SkillFxKit.asset_ids():
         ids.append(id)
+    # Gộp với manifest cũ: render có lọc không được xoá mục của icon khác.
     var manifest: Dictionary = {}
+    if FileAccess.file_exists(OUT + "manifest.json"):
+        var old: Variant = JSON.parse_string(FileAccess.get_file_as_string(OUT + "manifest.json"))
+        if old is Dictionary:
+            manifest = old
     var n := 0
     for id: String in ids:
         if filter != "" and not id.contains(filter):

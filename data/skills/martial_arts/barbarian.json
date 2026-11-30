@@ -1,1010 +1,2355 @@
 {
-  "class": "barbarian",
-  "martial_arts": [
+ "class": "barbarian",
+ "martial_arts": [
+  {
+   "id": "barbarian_martial_1",
+   "name_vi": "Cuồng Nộ",
+   "element": "fire",
+   "weapon": "đại phủ",
+   "colors": [
+    "#FF5A3C",
+    "#FFB27A",
+    "#8A1E12"
+   ],
+   "description": "Chiến binh cuồng nộ: càng mất máu càng mạnh, rìu nặng phá tan đội hình.",
+   "mastery_max": 30,
+   "switch_attack": "barbarian_switch_1",
+   "nodes": [
     {
-      "id": "barbarian_martial_1",
-      "name_vi": "Cuồng Nộ",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "heavy_chop",
-          "name_vi": "Heavy Chop",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_legacy_0",
-          "anim": "attack"
-        },
-        {
-          "id": "leap_slam",
-          "name_vi": "Leap Slam",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_legacy_1",
-          "anim": "attack"
-        },
-        {
-          "id": "rage",
-          "name_vi": "Rage",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_legacy_2",
-          "anim": "attack"
-        },
-        {
-          "id": "iron_skin",
-          "name_vi": "Iron Skin",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_legacy_3",
-          "anim": "idle"
-        },
-        {
-          "id": "earthshatter",
-          "name_vi": "Earthshatter",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_legacy_4",
-          "anim": "idle"
-        },
-        {
-          "id": "barbarian_martial_1_1",
-          "name_vi": "Cuồng Nộ · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Cuồng Nộ, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "earthshatter",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "barbarian_martial_1_2",
-          "name_vi": "Cuồng Nộ · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Cuồng Nộ, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "barbarian_martial_1_3",
-          "name_vi": "Cuồng Nộ · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Cuồng Nộ, cơ chế control.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "barbarian_martial_1_4",
-          "name_vi": "Cuồng Nộ · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Cuồng Nộ, cơ chế field.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "barbarian_martial_1_5",
-          "name_vi": "Cuồng Nộ · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Cuồng Nộ, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "barbarian_martial_1_6",
-          "name_vi": "Cuồng Nộ · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Cuồng Nộ, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "barbarian_martial_1_7",
-          "name_vi": "Cuồng Nộ · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Cuồng Nộ, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_1_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "barbarian_martial_1_8",
-          "name_vi": "Cuồng Nộ · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Cuồng Nộ, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "heavy_chop",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma1_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "barbarian_switch_1",
-      "description": "Võ học Cuồng Nộ với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "heavy_chop",
+     "name_vi": "Trảm Nặng",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:heavy_chop",
+     "icon": "res://assets/icons/skills/axe_cleave_storm.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "slot": 1
     },
     {
-      "id": "barbarian_martial_2",
-      "name_vi": "Sơn Chấn",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "barbarian_martial_2_base_1",
-          "name_vi": "Sơn Chấn Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Sơn Chấn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_2_base_2",
-          "name_vi": "Sơn Chấn Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Sơn Chấn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_2_base_3",
-          "name_vi": "Sơn Chấn Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Sơn Chấn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_2_base_4",
-          "name_vi": "Sơn Chấn Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Sơn Chấn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_2_base_5",
-          "name_vi": "Sơn Chấn Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Sơn Chấn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_2_1",
-          "name_vi": "Sơn Chấn · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Sơn Chấn, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "barbarian_martial_2_2",
-          "name_vi": "Sơn Chấn · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Sơn Chấn, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "barbarian_martial_2_3",
-          "name_vi": "Sơn Chấn · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Sơn Chấn, cơ chế control.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "barbarian_martial_2_4",
-          "name_vi": "Sơn Chấn · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Sơn Chấn, cơ chế field.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "barbarian_martial_2_5",
-          "name_vi": "Sơn Chấn · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Sơn Chấn, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "barbarian_martial_2_6",
-          "name_vi": "Sơn Chấn · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Sơn Chấn, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "barbarian_martial_2_7",
-          "name_vi": "Sơn Chấn · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Sơn Chấn, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "barbarian_martial_2_8",
-          "name_vi": "Sơn Chấn · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Sơn Chấn, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_2_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma2_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "barbarian_switch_2",
-      "description": "Võ học Sơn Chấn với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "leap_slam",
+     "name_vi": "Địa Chấn",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:leap_slam",
+     "icon": "res://assets/icons/skills/leap_meteor_slam.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "slot": 2
     },
     {
-      "id": "barbarian_martial_3",
-      "name_vi": "Chiến Thú",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "barbarian_martial_3_base_1",
-          "name_vi": "Chiến Thú Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Chiến Thú.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_3_base_2",
-          "name_vi": "Chiến Thú Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Chiến Thú.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_3_base_3",
-          "name_vi": "Chiến Thú Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Chiến Thú.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_3_base_4",
-          "name_vi": "Chiến Thú Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Chiến Thú.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_3_base_5",
-          "name_vi": "Chiến Thú Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Chiến Thú.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "barbarian_martial_3_1",
-          "name_vi": "Chiến Thú · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Chiến Thú, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "barbarian_martial_3_2",
-          "name_vi": "Chiến Thú · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Chiến Thú, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "barbarian_martial_3_3",
-          "name_vi": "Chiến Thú · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Chiến Thú, cơ chế control.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "barbarian_martial_3_4",
-          "name_vi": "Chiến Thú · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Chiến Thú, cơ chế field.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "barbarian_martial_3_5",
-          "name_vi": "Chiến Thú · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Chiến Thú, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "barbarian_martial_3_6",
-          "name_vi": "Chiến Thú · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Chiến Thú, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "barbarian_martial_3_7",
-          "name_vi": "Chiến Thú · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Chiến Thú, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "barbarian_martial_3_8",
-          "name_vi": "Chiến Thú · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Chiến Thú, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "barbarian_martial_3_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "barbarian_ma3_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "barbarian_switch_3",
-      "description": "Võ học Chiến Thú với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "iron_skin",
+     "name_vi": "Da Thép",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:iron_skin",
+     "icon": "res://assets/icons/skills/iron_skin_guard.png",
+     "anim": "idle",
+     "slot": 3
+    },
+    {
+     "id": "barbarian_martial_1_04",
+     "name_vi": "Huyết Xung",
+     "kind": "active",
+     "description": "Lao tới 7 m, mỗi địch bị húc hồi cho bạn 2% máu.",
+     "requires": [
+      {
+       "skill": "heavy_chop",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_04",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "fire",
+     "slot": 4
+    },
+    {
+     "id": "barbarian_martial_1_05",
+     "name_vi": "Cuồng Phủ Toàn",
+     "kind": "active",
+     "description": "Xoay rìu 2,5 giây, kéo và chém mọi địch xung quanh.",
+     "requires": [
+      {
+       "skill": "leap_slam",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_05",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "fire",
+     "slot": 5
+    },
+    {
+     "id": "rage",
+     "name_vi": "Cuồng Nộ",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:rage",
+     "icon": "res://assets/icons/skills/berserk_blood_rage.png",
+     "anim": "idle",
+     "slot": 6
+    },
+    {
+     "id": "barbarian_martial_1_07",
+     "name_vi": "Bạo Phủ Tam Trảm",
+     "kind": "active",
+     "description": "Ba nhát rìu nặng, nhát cuối chẻ đất tạo khe nứt.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_1_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_07",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "fire",
+     "slot": 7
+    },
+    {
+     "id": "barbarian_martial_1_08",
+     "name_vi": "Chiến Hống Huyết Thệ",
+     "kind": "active",
+     "description": "Gầm lên: tăng 25% sát thương, giảm phòng thủ địch trong 6 m.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_1_05",
+       "level": 5
+      },
+      {
+       "skill": "iron_skin",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_08",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_08.png",
+     "anim": "cast",
+     "mechanic": "buff",
+     "element": "fire",
+     "slot": 8
+    },
+    {
+     "id": "barbarian_martial_1_09",
+     "name_vi": "Huyết Chiến Bất Khuất",
+     "kind": "passive",
+     "description": "Mỗi 10% máu đã mất tăng 3% sát thương.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_1_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "atk": 2.2,
+      "hp": 6.0
+     },
+     "vfx_recipe": "passive:barbarian_martial_1_09",
+     "icon": "res://assets/icons/skills/aura_flame.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "earthshatter",
+     "name_vi": "Phá Địa",
+     "kind": "ultimate",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:earthshatter",
+     "icon": "res://assets/icons/skills/axe_earth_split.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "slot": 10
+    },
+    {
+     "id": "barbarian_martial_1_11",
+     "name_vi": "Trọng Trảm · Phá Thiên",
+     "kind": "variant",
+     "description": "Biến thức: nhát chém dọc phóng lưỡi rìu lửa bay 10 m.",
+     "requires": [
+      {
+       "skill": "heavy_chop",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_11",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "fire",
+     "variant_of": "heavy_chop",
+     "slot": 11
+    },
+    {
+     "id": "barbarian_martial_1_12",
+     "name_vi": "Huyết Xung · Bất Diệt",
+     "kind": "variant",
+     "description": "Biến thức: trong lúc lao không thể bị hạ gục, hồi máu gấp đôi.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_1_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_12",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "fire",
+     "variant_of": "barbarian_martial_1_04",
+     "slot": 12
+    },
+    {
+     "id": "barbarian_martial_1_13",
+     "name_vi": "Huyết Nguyệt Cuồng Đồ",
+     "kind": "ultimate",
+     "description": "Chung cực: hoá cuồng thần 12 giây, mọi đòn đánh tạo vụ nổ lửa và hút máu.",
+     "requires": [
+      {
+       "skill": "earthshatter",
+       "level": 8
+      },
+      {
+       "skill": "barbarian_martial_1_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "barbarian_martial_1_13",
+     "icon": "res://assets/icons/skills/barbarian_martial_1_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "fire",
+     "slot": 13
     }
-  ]
+   ]
+  },
+  {
+   "id": "barbarian_martial_2",
+   "name_vi": "Sơn Chấn",
+   "element": "earth",
+   "weapon": "chiến chuỳ",
+   "colors": [
+    "#D9A86A",
+    "#FFE2B0",
+    "#7A5230"
+   ],
+   "description": "Chấn sơn quyền: dậm đất, dựng đá, biến chiến trường thành của mình.",
+   "mastery_max": 30,
+   "switch_attack": "barbarian_switch_2",
+   "nodes": [
+    {
+     "id": "barbarian_martial_2_01",
+     "name_vi": "Sơn Băng Chuỳ",
+     "kind": "active",
+     "description": "Hai cú nện chuỳ làm rung đất 3 m.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_01",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_01.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "earth",
+     "slot": 1
+    },
+    {
+     "id": "barbarian_martial_2_02",
+     "name_vi": "Địa Liệt Chấn",
+     "kind": "active",
+     "description": "Dậm chân làm đất nứt theo đường thẳng 8 m, hất tung địch.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_02",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_02.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "earth",
+     "slot": 2
+    },
+    {
+     "id": "barbarian_martial_2_03",
+     "name_vi": "Thạch Bì",
+     "kind": "passive",
+     "description": "Đứng yên tăng giáp mỗi giây (tối đa 5 tầng).",
+     "requires": [],
+     "bonus_per_level": {
+      "armor": 3.0,
+      "hp": 5.0
+     },
+     "vfx_recipe": "passive:barbarian_martial_2_03",
+     "icon": "res://assets/icons/skills/guard_stance_aura.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "barbarian_martial_2_04",
+     "name_vi": "Sơn Lở",
+     "kind": "active",
+     "description": "Lăn như tảng đá 8 m, đè bẹp địch.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_04",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "earth",
+     "slot": 4
+    },
+    {
+     "id": "barbarian_martial_2_05",
+     "name_vi": "Thạch Lâm Trận",
+     "kind": "active",
+     "description": "Dựng rừng cột đá 5 m chặn đường và làm chậm.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_05",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_05.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "earth",
+     "slot": 5
+    },
+    {
+     "id": "barbarian_martial_2_06",
+     "name_vi": "Địa Mạch Tương Thông",
+     "kind": "passive",
+     "description": "Đứng trên đất, kỹ năng thổ hồi chiêu nhanh hơn.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_01",
+       "level": 5
+      },
+      {
+       "skill": "barbarian_martial_2_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "skill_power": 0.01,
+      "damage_reduction": 0.3
+     },
+     "vfx_recipe": "passive:barbarian_martial_2_06",
+     "icon": "res://assets/icons/skills/earth_plates.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "barbarian_martial_2_07",
+     "name_vi": "Bách Chuỳ Chấn Địa",
+     "kind": "active",
+     "description": "Nện chuỳ liên tục 5 lần, mỗi lần lan sóng chấn xa hơn.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_07",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "earth",
+     "slot": 7
+    },
+    {
+     "id": "barbarian_martial_2_08",
+     "name_vi": "Thạch Nhân Hộ Pháp",
+     "kind": "active",
+     "description": "Triệu thạch nhân 15 giây khiêu khích và đỡ đòn thay bạn.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_05",
+       "level": 5
+      },
+      {
+       "skill": "barbarian_martial_2_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_08",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_08.png",
+     "anim": "cast",
+     "mechanic": "summon",
+     "element": "earth",
+     "slot": 8
+    },
+    {
+     "id": "barbarian_martial_2_09",
+     "name_vi": "Bàn Thạch Chi Tâm",
+     "kind": "passive",
+     "description": "Giảm hiệu lực khống chế lên bạn 30%.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "armor": 2.0,
+      "hp": 6.0
+     },
+     "vfx_recipe": "passive:barbarian_martial_2_09",
+     "icon": "res://assets/icons/skills/totem_ward.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "barbarian_martial_2_10",
+     "name_vi": "Thiên Băng Địa Liệt",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: đập chuỳ xuống tạo động đất 12 m trong 4 giây.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_07",
+       "level": 8
+      },
+      {
+       "skill": "barbarian_martial_2_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_10",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "earth",
+     "slot": 10
+    },
+    {
+     "id": "barbarian_martial_2_11",
+     "name_vi": "Sơn Băng Chuỳ · Hoả Sơn",
+     "kind": "variant",
+     "description": "Biến thức: mỗi cú nện phun dung nham đốt cháy 3 giây.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_11",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "earth",
+     "variant_of": "barbarian_martial_2_01",
+     "slot": 11
+    },
+    {
+     "id": "barbarian_martial_2_12",
+     "name_vi": "Sơn Lở · Thiên Thạch",
+     "kind": "variant",
+     "description": "Biến thức: nhảy lên cao rồi rơi xuống như thiên thạch.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_12",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "earth",
+     "variant_of": "barbarian_martial_2_04",
+     "slot": 12
+    },
+    {
+     "id": "barbarian_martial_2_13",
+     "name_vi": "Bàn Cổ Khai Thiên",
+     "kind": "ultimate",
+     "description": "Chung cực: dựng núi đá khổng lồ rồi đập vỡ, nghiền nát vùng 15 m.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_2_10",
+       "level": 8
+      },
+      {
+       "skill": "barbarian_martial_2_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "barbarian_martial_2_13",
+     "icon": "res://assets/icons/skills/barbarian_martial_2_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "earth",
+     "slot": 13
+    }
+   ]
+  },
+  {
+   "id": "barbarian_martial_3",
+   "name_vi": "Chiến Thú",
+   "element": "dark",
+   "weapon": "song phủ",
+   "colors": [
+    "#FF8A5A",
+    "#FFE0C0",
+    "#6E2E1E"
+   ],
+   "description": "Thú chiến sĩ: mang hồn thú vào thân, lao như bò rừng, xé như sói đói.",
+   "mastery_max": 30,
+   "switch_attack": "barbarian_switch_3",
+   "nodes": [
+    {
+     "id": "barbarian_martial_3_01",
+     "name_vi": "Lang Trảo",
+     "kind": "active",
+     "description": "Ba vết cào sói xé toạc, gây chảy máu.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_01",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_01.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "dark",
+     "slot": 1
+    },
+    {
+     "id": "barbarian_martial_3_02",
+     "name_vi": "Ngưu Ma Xung",
+     "kind": "active",
+     "description": "Hồn bò rừng lao cùng bạn 9 m, hất tung mọi thứ.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_02",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_02.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "dark",
+     "slot": 2
+    },
+    {
+     "id": "barbarian_martial_3_03",
+     "name_vi": "Thú Huyết",
+     "kind": "passive",
+     "description": "Mỗi đòn cận chiến hồi 0,5% máu.",
+     "requires": [],
+     "bonus_per_level": {
+      "hp": 6.0,
+      "atk": 1.5
+     },
+     "vfx_recipe": "passive:barbarian_martial_3_03",
+     "icon": "res://assets/icons/skills/aura_flame.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "barbarian_martial_3_04",
+     "name_vi": "Lang Bộ",
+     "kind": "active",
+     "description": "Phóng như sói 6 m tới sau lưng địch.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_04",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "dark",
+     "slot": 4
+    },
+    {
+     "id": "barbarian_martial_3_05",
+     "name_vi": "Thú Hống",
+     "kind": "active",
+     "description": "Gầm như mãnh thú khiến địch trong 6 m hoảng sợ 2 giây.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_05",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "dark",
+     "slot": 5
+    },
+    {
+     "id": "barbarian_martial_3_06",
+     "name_vi": "Bầy Đàn",
+     "kind": "passive",
+     "description": "Mỗi địch quanh bạn tăng 2% tốc độ đánh và sát thương.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_01",
+       "level": 5
+      },
+      {
+       "skill": "barbarian_martial_3_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "atk": 1.8,
+      "crit": 0.3
+     },
+     "vfx_recipe": "passive:barbarian_martial_3_06",
+     "icon": "res://assets/icons/skills/aura_shadow.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "barbarian_martial_3_07",
+     "name_vi": "Hổ Xé Liên Hoàn",
+     "kind": "active",
+     "description": "Năm nhát xé liên tiếp, nhát cuối nhảy bổ xuống.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_07",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "dark",
+     "slot": 7
+    },
+    {
+     "id": "barbarian_martial_3_08",
+     "name_vi": "Hồn Lang Quần Kích",
+     "kind": "active",
+     "description": "Gọi bầy 3 sói hồn tấn công trong 8 giây.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_05",
+       "level": 5
+      },
+      {
+       "skill": "barbarian_martial_3_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_08",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_08.png",
+     "anim": "cast",
+     "mechanic": "summon",
+     "element": "dark",
+     "slot": 8
+    },
+    {
+     "id": "barbarian_martial_3_09",
+     "name_vi": "Thú Thần Phụ Thể",
+     "kind": "passive",
+     "description": "Máu dưới 40% tự hoá thú 6 giây (hồi 60 giây).",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "damage_reduction": 0.5,
+      "atk": 1.0
+     },
+     "vfx_recipe": "passive:barbarian_martial_3_09",
+     "icon": "res://assets/icons/skills/burst_rays.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "barbarian_martial_3_10",
+     "name_vi": "Vạn Thú Cuồng Triều",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: đàn bò rừng hồn giẫm nát vùng 14 m phía trước.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_07",
+       "level": 8
+      },
+      {
+       "skill": "barbarian_martial_3_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_10",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "dark",
+     "slot": 10
+    },
+    {
+     "id": "barbarian_martial_3_11",
+     "name_vi": "Lang Trảo · Huyết Nguyệt",
+     "kind": "variant",
+     "description": "Biến thức: vết cào hút máu, chí mạng làm mới hồi chiêu.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_11",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "dark",
+     "variant_of": "barbarian_martial_3_01",
+     "slot": 11
+    },
+    {
+     "id": "barbarian_martial_3_12",
+     "name_vi": "Lang Bộ · Ảnh Lang",
+     "kind": "variant",
+     "description": "Biến thức: để lại sói ảo tiếp tục cắn mục tiêu 4 giây.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_12",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "dark",
+     "variant_of": "barbarian_martial_3_04",
+     "slot": 12
+    },
+    {
+     "id": "barbarian_martial_3_13",
+     "name_vi": "Thú Vương Giáng Thế",
+     "kind": "ultimate",
+     "description": "Chung cực: hoá thú vương khổng lồ 10 giây, mọi đòn tạo sóng xung kích.",
+     "requires": [
+      {
+       "skill": "barbarian_martial_3_10",
+       "level": 8
+      },
+      {
+       "skill": "barbarian_martial_3_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "barbarian_martial_3_13",
+     "icon": "res://assets/icons/skills/barbarian_martial_3_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "dark",
+     "slot": 13
+    }
+   ]
+  }
+ ]
 }

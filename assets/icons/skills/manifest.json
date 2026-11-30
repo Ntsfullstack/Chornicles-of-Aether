@@ -1,482 +1,1022 @@
 {
   "aether_gate_blink": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/aether_gate_blink.png"
   },
   "aether_prism_beam": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/aether_prism_beam.png"
   },
   "aether_starfall": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/aether_starfall.png"
   },
   "aqua_heal_rain": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/aqua_heal_rain.png"
   },
   "arrow_rain": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/arrow_rain.png"
   },
   "arrow_spectral": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/arrow_spectral.png"
   },
   "aura_flame": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/aura_flame.png"
   },
   "aura_holy": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/aura_holy.png"
   },
   "aura_shadow": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/aura_shadow.png"
   },
   "aura_wind": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/aura_wind.png"
   },
   "axe_cleave_storm": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/axe_cleave_storm.png"
   },
   "axe_earth_split": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/axe_earth_split.png"
   },
+  "barbarian_martial_1_04": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_04.png"
+  },
+  "barbarian_martial_1_05": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_05.png"
+  },
+  "barbarian_martial_1_07": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_07.png"
+  },
+  "barbarian_martial_1_08": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_08.png"
+  },
+  "barbarian_martial_1_11": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_11.png"
+  },
+  "barbarian_martial_1_12": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_12.png"
+  },
+  "barbarian_martial_1_13": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/barbarian_martial_1_13.png"
+  },
+  "barbarian_martial_2_01": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_01.png"
+  },
+  "barbarian_martial_2_02": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_02.png"
+  },
+  "barbarian_martial_2_04": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_04.png"
+  },
+  "barbarian_martial_2_05": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_05.png"
+  },
+  "barbarian_martial_2_07": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_07.png"
+  },
+  "barbarian_martial_2_08": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_08.png"
+  },
+  "barbarian_martial_2_10": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_10.png"
+  },
+  "barbarian_martial_2_11": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_11.png"
+  },
+  "barbarian_martial_2_12": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_12.png"
+  },
+  "barbarian_martial_2_13": {
+    "element": "earth",
+    "icon": "res://assets/icons/skills/barbarian_martial_2_13.png"
+  },
+  "barbarian_martial_3_01": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_01.png"
+  },
+  "barbarian_martial_3_02": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_02.png"
+  },
+  "barbarian_martial_3_04": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_04.png"
+  },
+  "barbarian_martial_3_05": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_05.png"
+  },
+  "barbarian_martial_3_07": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_07.png"
+  },
+  "barbarian_martial_3_08": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_08.png"
+  },
+  "barbarian_martial_3_10": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_10.png"
+  },
+  "barbarian_martial_3_11": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_11.png"
+  },
+  "barbarian_martial_3_12": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_12.png"
+  },
+  "barbarian_martial_3_13": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/barbarian_martial_3_13.png"
+  },
   "barrier_wall": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/barrier_wall.png"
   },
   "berserk_blood_rage": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/berserk_blood_rage.png"
   },
   "bow_pierce_comet": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/bow_pierce_comet.png"
   },
   "bow_rain_storm": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/bow_rain_storm.png"
   },
   "bow_scatter_fan": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/bow_scatter_fan.png"
   },
   "buff_rise": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/buff_rise.png"
   },
   "burst_rays": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/burst_rays.png"
   },
   "chain_beam_link": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/chain_beam_link.png"
   },
   "chain_grapple": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/chain_grapple.png"
   },
   "chain_hook": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/chain_hook.png"
   },
   "claw_triple": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/claw_triple.png"
   },
   "crystal_shard": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/crystal_shard.png"
   },
   "cyclone_lift": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/cyclone_lift.png"
   },
   "dark_curse_field": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/dark_curse_field.png"
   },
   "dark_soul_tether": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/dark_soul_tether.png"
   },
   "dash_streak": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/dash_streak.png"
   },
   "downward_smash": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/downward_smash.png"
   },
   "earth_fissure": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/earth_fissure.png"
   },
   "earth_golem_call": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/earth_golem_call.png"
   },
   "earth_plates": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/earth_plates.png"
   },
   "earth_spikes": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/earth_spikes.png"
   },
   "fire_ember_dash": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/fire_ember_dash.png"
   },
   "fire_flame_pillar": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/fire_flame_pillar.png"
   },
   "fire_inferno_ring": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/fire_inferno_ring.png"
   },
   "fire_meteor_rain": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/fire_meteor_rain.png"
   },
   "fire_phoenix_bolt": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/fire_phoenix_bolt.png"
   },
   "frost_lotus": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/frost_lotus.png"
   },
   "frost_shard_volley": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/frost_shard_volley.png"
   },
   "gravity_well": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/gravity_well.png"
   },
   "guard_stance_aura": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/guard_stance_aura.png"
   },
   "heal_bloom": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/heal_bloom.png"
   },
   "ice_spikes": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/ice_spikes.png"
   },
   "inner_demon_spawn": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/inner_demon_spawn.png"
   },
   "iron_skin_guard": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/iron_skin_guard.png"
   },
   "knight_judgement": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/knight_judgement.png"
   },
-  "knight_oath_aura": {
+  "knight_martial_1_04": {
     "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_04.png"
+  },
+  "knight_martial_1_05": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_05.png"
+  },
+  "knight_martial_1_07": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_07.png"
+  },
+  "knight_martial_1_08": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_08.png"
+  },
+  "knight_martial_1_11": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_11.png"
+  },
+  "knight_martial_1_12": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_12.png"
+  },
+  "knight_martial_1_13": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_1_13.png"
+  },
+  "knight_martial_2_01": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_01.png"
+  },
+  "knight_martial_2_02": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_02.png"
+  },
+  "knight_martial_2_04": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_04.png"
+  },
+  "knight_martial_2_05": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_05.png"
+  },
+  "knight_martial_2_07": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_07.png"
+  },
+  "knight_martial_2_08": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_08.png"
+  },
+  "knight_martial_2_10": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_10.png"
+  },
+  "knight_martial_2_11": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_11.png"
+  },
+  "knight_martial_2_12": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_12.png"
+  },
+  "knight_martial_2_13": {
+    "element": "metal",
+    "icon": "res://assets/icons/skills/knight_martial_2_13.png"
+  },
+  "knight_martial_3_01": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_01.png"
+  },
+  "knight_martial_3_02": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_02.png"
+  },
+  "knight_martial_3_04": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_04.png"
+  },
+  "knight_martial_3_05": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_05.png"
+  },
+  "knight_martial_3_07": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_07.png"
+  },
+  "knight_martial_3_08": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_08.png"
+  },
+  "knight_martial_3_10": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_10.png"
+  },
+  "knight_martial_3_11": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_11.png"
+  },
+  "knight_martial_3_12": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_12.png"
+  },
+  "knight_martial_3_13": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/knight_martial_3_13.png"
+  },
+  "knight_oath_aura": {
+    "element": "",
     "icon": "res://assets/icons/skills/knight_oath_aura.png"
   },
   "leap_meteor_slam": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/leap_meteor_slam.png"
   },
   "light_sanctuary": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/light_sanctuary.png"
   },
   "lightning_strike_ground": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/lightning_strike_ground.png"
   },
   "mace_sanctify": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/mace_sanctify.png"
   },
+  "mage_martial_1_04": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_04.png"
+  },
+  "mage_martial_1_05": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_05.png"
+  },
+  "mage_martial_1_07": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_07.png"
+  },
+  "mage_martial_1_08": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_08.png"
+  },
+  "mage_martial_1_11": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_11.png"
+  },
+  "mage_martial_1_12": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_12.png"
+  },
+  "mage_martial_1_13": {
+    "element": "fire",
+    "icon": "res://assets/icons/skills/mage_martial_1_13.png"
+  },
+  "mage_martial_2_01": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_01.png"
+  },
+  "mage_martial_2_02": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_02.png"
+  },
+  "mage_martial_2_04": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_04.png"
+  },
+  "mage_martial_2_05": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_05.png"
+  },
+  "mage_martial_2_07": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_07.png"
+  },
+  "mage_martial_2_08": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_08.png"
+  },
+  "mage_martial_2_10": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_10.png"
+  },
+  "mage_martial_2_11": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_11.png"
+  },
+  "mage_martial_2_12": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_12.png"
+  },
+  "mage_martial_2_13": {
+    "element": "water",
+    "icon": "res://assets/icons/skills/mage_martial_2_13.png"
+  },
+  "mage_martial_3_01": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_01.png"
+  },
+  "mage_martial_3_02": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_02.png"
+  },
+  "mage_martial_3_04": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_04.png"
+  },
+  "mage_martial_3_05": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_05.png"
+  },
+  "mage_martial_3_07": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_07.png"
+  },
+  "mage_martial_3_08": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_08.png"
+  },
+  "mage_martial_3_10": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_10.png"
+  },
+  "mage_martial_3_11": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_11.png"
+  },
+  "mage_martial_3_12": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_12.png"
+  },
+  "mage_martial_3_13": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/mage_martial_3_13.png"
+  },
   "mark_glyph": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/mark_glyph.png"
   },
   "meteor_rock": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/meteor_rock.png"
   },
   "orb_energy": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/orb_energy.png"
   },
   "parry_glyph": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/parry_glyph.png"
   },
   "perfect_parry": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/perfect_parry.png"
   },
   "poison_mist": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/poison_mist.png"
   },
   "ranger_hawk_mark": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/ranger_hawk_mark.png"
   },
-  "ranger_root_trap": {
+  "ranger_martial_1_04": {
     "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_04.png"
+  },
+  "ranger_martial_1_05": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_05.png"
+  },
+  "ranger_martial_1_07": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_07.png"
+  },
+  "ranger_martial_1_08": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_08.png"
+  },
+  "ranger_martial_1_11": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_11.png"
+  },
+  "ranger_martial_1_12": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_12.png"
+  },
+  "ranger_martial_1_13": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/ranger_martial_1_13.png"
+  },
+  "ranger_martial_2_01": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_01.png"
+  },
+  "ranger_martial_2_02": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_02.png"
+  },
+  "ranger_martial_2_04": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_04.png"
+  },
+  "ranger_martial_2_05": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_05.png"
+  },
+  "ranger_martial_2_07": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_07.png"
+  },
+  "ranger_martial_2_08": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_08.png"
+  },
+  "ranger_martial_2_10": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_10.png"
+  },
+  "ranger_martial_2_11": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_11.png"
+  },
+  "ranger_martial_2_12": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_12.png"
+  },
+  "ranger_martial_2_13": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/ranger_martial_2_13.png"
+  },
+  "ranger_martial_3_01": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_01.png"
+  },
+  "ranger_martial_3_02": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_02.png"
+  },
+  "ranger_martial_3_04": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_04.png"
+  },
+  "ranger_martial_3_05": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_05.png"
+  },
+  "ranger_martial_3_07": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_07.png"
+  },
+  "ranger_martial_3_08": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_08.png"
+  },
+  "ranger_martial_3_10": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_10.png"
+  },
+  "ranger_martial_3_11": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_11.png"
+  },
+  "ranger_martial_3_12": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_12.png"
+  },
+  "ranger_martial_3_13": {
+    "element": "light",
+    "icon": "res://assets/icons/skills/ranger_martial_3_13.png"
+  },
+  "ranger_root_trap": {
+    "element": "",
     "icon": "res://assets/icons/skills/ranger_root_trap.png"
   },
   "ranger_rune_mine": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/ranger_rune_mine.png"
   },
   "ranger_spirit_wolf": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/ranger_spirit_wolf.png"
   },
   "ranger_wind_step": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/ranger_wind_step.png"
   },
   "reaction_eclipse": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_eclipse.png"
   },
   "reaction_frozen": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_frozen.png"
   },
   "reaction_overload": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_overload.png"
   },
   "reaction_quicksand": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_quicksand.png"
   },
   "reaction_steam": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_steam.png"
   },
   "reaction_wildfire": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/reaction_wildfire.png"
   },
   "realm_breakthrough": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/realm_breakthrough.png"
   },
+  "rogue_martial_1_04": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_04.png"
+  },
+  "rogue_martial_1_05": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_05.png"
+  },
+  "rogue_martial_1_07": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_07.png"
+  },
+  "rogue_martial_1_08": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_08.png"
+  },
+  "rogue_martial_1_11": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_11.png"
+  },
+  "rogue_martial_1_12": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_12.png"
+  },
+  "rogue_martial_1_13": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_1_13.png"
+  },
+  "rogue_martial_2_01": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_01.png"
+  },
+  "rogue_martial_2_02": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_02.png"
+  },
+  "rogue_martial_2_04": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_04.png"
+  },
+  "rogue_martial_2_05": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_05.png"
+  },
+  "rogue_martial_2_07": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_07.png"
+  },
+  "rogue_martial_2_08": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_08.png"
+  },
+  "rogue_martial_2_10": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_10.png"
+  },
+  "rogue_martial_2_11": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_11.png"
+  },
+  "rogue_martial_2_12": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_12.png"
+  },
+  "rogue_martial_2_13": {
+    "element": "dark",
+    "icon": "res://assets/icons/skills/rogue_martial_2_13.png"
+  },
+  "rogue_martial_3_01": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_01.png"
+  },
+  "rogue_martial_3_02": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_02.png"
+  },
+  "rogue_martial_3_04": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_04.png"
+  },
+  "rogue_martial_3_05": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_05.png"
+  },
+  "rogue_martial_3_07": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_07.png"
+  },
+  "rogue_martial_3_08": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_08.png"
+  },
+  "rogue_martial_3_10": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_10.png"
+  },
+  "rogue_martial_3_11": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_11.png"
+  },
+  "rogue_martial_3_12": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_12.png"
+  },
+  "rogue_martial_3_13": {
+    "element": "wood",
+    "icon": "res://assets/icons/skills/rogue_martial_3_13.png"
+  },
   "rune_circle": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/rune_circle.png"
   },
   "rune_circle_summon": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/rune_circle_summon.png"
   },
   "shadow_backstab": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/shadow_backstab.png"
   },
   "shadow_thousand_cuts": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/shadow_thousand_cuts.png"
   },
   "shadow_veil": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/shadow_veil.png"
   },
   "shield_bash_quake": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/shield_bash_quake.png"
   },
   "shield_bulwark": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/shield_bulwark.png"
   },
   "shield_dome": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/shield_dome.png"
   },
   "shockwave_ring": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/shockwave_ring.png"
   },
   "sky_pillar": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sky_pillar.png"
   },
   "slash_crescent": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/slash_crescent.png"
   },
   "slash_cross": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/slash_cross.png"
   },
   "slash_wave": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/slash_wave.png"
   },
   "slash_whirl": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/slash_whirl.png"
   },
   "spear_piercing_dragon": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/spear_piercing_dragon.png"
   },
   "spear_sweep_moon": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/spear_sweep_moon.png"
   },
   "spirit_sword": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/spirit_sword.png"
   },
   "storm_chain_bolt": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/storm_chain_bolt.png"
   },
   "storm_judgement": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/storm_judgement.png"
   },
   "storm_orb_field": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/storm_orb_field.png"
   },
   "storm_step": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/storm_step.png"
   },
   "summon_golem_core": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/summon_golem_core.png"
   },
   "summon_wisp": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/summon_wisp.png"
   },
   "sword_dawn_arc": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sword_dawn_arc.png"
   },
   "sword_phantom_volley": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sword_phantom_volley.png"
   },
   "sword_ring": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sword_ring.png"
   },
   "sword_triple_form": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sword_triple_form.png"
   },
   "sword_wave_qi": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/sword_wave_qi.png"
   },
   "thrust_streak": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/thrust_streak.png"
   },
   "tidal_wave_crash": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/tidal_wave_crash.png"
   },
   "tide_vortex": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/tide_vortex.png"
   },
   "tornado": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/tornado.png"
   },
   "totem_of_flame": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/totem_of_flame.png"
   },
   "totem_of_ward": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/totem_of_ward.png"
   },
   "totem_ward": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/totem_ward.png"
   },
   "trap_jaws": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/trap_jaws.png"
   },
   "trap_rune": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/trap_rune.png"
   },
   "vortex": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/vortex.png"
   },
   "war_cry_quake": {
-    "element": "earth",
+    "element": "",
     "icon": "res://assets/icons/skills/war_cry_quake.png"
   },
   "water_mirror_shield": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/water_mirror_shield.png"
   },
   "weapon_switch_strike": {
-    "element": "metal",
+    "element": "",
     "icon": "res://assets/icons/skills/weapon_switch_strike.png"
   },
   "wisp_companion": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/wisp_companion.png"
   },
   "wood_bloom_heal": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/wood_bloom_heal.png"
   },
   "wood_thorn_burst": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/wood_thorn_burst.png"
   },
   "zone_fire": {
-    "element": "fire",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_fire.png"
   },
   "zone_frost": {
-    "element": "water",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_frost.png"
   },
   "zone_holy": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_holy.png"
   },
   "zone_poison": {
-    "element": "wood",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_poison.png"
   },
   "zone_shadow": {
-    "element": "dark",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_shadow.png"
   },
   "zone_storm": {
-    "element": "light",
+    "element": "",
     "icon": "res://assets/icons/skills/zone_storm.png"
   }
 }

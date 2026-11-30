@@ -1,1010 +1,2355 @@
 {
-  "class": "knight",
-  "martial_arts": [
+ "class": "knight",
+ "martial_arts": [
+  {
+   "id": "knight_martial_1",
+   "name_vi": "Thiết Vệ",
+   "element": "metal",
+   "weapon": "kiếm khiên",
+   "colors": [
+    "#E9CF8E",
+    "#FFF4D2",
+    "#9C7A3C"
+   ],
+   "description": "Tường thép di động: chặn đòn, phản đòn và giữ địch quanh mình.",
+   "mastery_max": 30,
+   "switch_attack": "knight_switch_1",
+   "nodes": [
     {
-      "id": "knight_martial_1",
-      "name_vi": "Thiết Vệ",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "shield_bash",
-          "name_vi": "Shield Bash",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_legacy_0",
-          "anim": "attack"
-        },
-        {
-          "id": "guard_wall",
-          "name_vi": "Guard Wall",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_legacy_1",
-          "anim": "attack"
-        },
-        {
-          "id": "armor_break",
-          "name_vi": "Armor Break",
-          "kind": "active",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_legacy_2",
-          "anim": "attack"
-        },
-        {
-          "id": "aether_oath",
-          "name_vi": "Aether Oath",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_legacy_3",
-          "anim": "idle"
-        },
-        {
-          "id": "aether_citadel",
-          "name_vi": "Aether Citadel",
-          "kind": "passive",
-          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_legacy_4",
-          "anim": "idle"
-        },
-        {
-          "id": "knight_martial_1_1",
-          "name_vi": "Thiết Vệ · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Thiết Vệ, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "aether_citadel",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "knight_martial_1_2",
-          "name_vi": "Thiết Vệ · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Thiết Vệ, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "knight_martial_1_3",
-          "name_vi": "Thiết Vệ · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Thiết Vệ, cơ chế control.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "knight_martial_1_4",
-          "name_vi": "Thiết Vệ · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Thiết Vệ, cơ chế field.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "knight_martial_1_5",
-          "name_vi": "Thiết Vệ · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Thiết Vệ, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "knight_martial_1_6",
-          "name_vi": "Thiết Vệ · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Thiết Vệ, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "knight_martial_1_7",
-          "name_vi": "Thiết Vệ · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Thiết Vệ, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "knight_martial_1_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "knight_martial_1_8",
-          "name_vi": "Thiết Vệ · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Thiết Vệ, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "shield_bash",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma1_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "knight_switch_1",
-      "description": "Võ học Thiết Vệ với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "shield_bash",
+     "name_vi": "Khiên Chấn",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:shield_bash",
+     "icon": "res://assets/icons/skills/shield_bash_quake.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "slot": 1
     },
     {
-      "id": "knight_martial_2",
-      "name_vi": "Phá Trận",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "knight_martial_2_base_1",
-          "name_vi": "Phá Trận Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Phá Trận.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_2_base_2",
-          "name_vi": "Phá Trận Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Phá Trận.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_2_base_3",
-          "name_vi": "Phá Trận Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Phá Trận.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_2_base_4",
-          "name_vi": "Phá Trận Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Phá Trận.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_2_base_5",
-          "name_vi": "Phá Trận Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Phá Trận.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_2_1",
-          "name_vi": "Phá Trận · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Phá Trận, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "knight_martial_2_2",
-          "name_vi": "Phá Trận · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Phá Trận, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "knight_martial_2_3",
-          "name_vi": "Phá Trận · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Phá Trận, cơ chế control.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "knight_martial_2_4",
-          "name_vi": "Phá Trận · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Phá Trận, cơ chế field.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "knight_martial_2_5",
-          "name_vi": "Phá Trận · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Phá Trận, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "knight_martial_2_6",
-          "name_vi": "Phá Trận · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Phá Trận, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "knight_martial_2_7",
-          "name_vi": "Phá Trận · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Phá Trận, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "knight_martial_2_8",
-          "name_vi": "Phá Trận · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Phá Trận, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "knight_martial_2_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma2_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "knight_switch_2",
-      "description": "Võ học Phá Trận với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "armor_break",
+     "name_vi": "Phá Giáp",
+     "kind": "active",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:armor_break",
+     "icon": "res://assets/icons/skills/slash_cross.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "slot": 2
     },
     {
-      "id": "knight_martial_3",
-      "name_vi": "Thánh Thuẫn",
-      "mastery_max": 30,
-      "nodes": [
-        {
-          "id": "knight_martial_3_base_1",
-          "name_vi": "Thánh Thuẫn Khai Môn 1",
-          "kind": "active",
-          "description": "Nút nền của Thánh Thuẫn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_base_1",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_3_base_2",
-          "name_vi": "Thánh Thuẫn Khai Môn 2",
-          "kind": "passive",
-          "description": "Nút nền của Thánh Thuẫn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_base_2",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_3_base_3",
-          "name_vi": "Thánh Thuẫn Khai Môn 3",
-          "kind": "active",
-          "description": "Nút nền của Thánh Thuẫn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_base_3",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_3_base_4",
-          "name_vi": "Thánh Thuẫn Khai Môn 4",
-          "kind": "passive",
-          "description": "Nút nền của Thánh Thuẫn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_base_4",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_3_base_5",
-          "name_vi": "Thánh Thuẫn Khai Môn 5",
-          "kind": "active",
-          "description": "Nút nền của Thánh Thuẫn.",
-          "requires": [],
-          "stats_by_level": {
-            "1": {
-              "power": 1.0
-            },
-            "10": {
-              "power": 2.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_base_5",
-          "anim": "attack"
-        },
-        {
-          "id": "knight_martial_3_1",
-          "name_vi": "Thánh Thuẫn · Lướt Kích",
-          "kind": "active",
-          "description": "Lướt Kích của Thánh Thuẫn, cơ chế dash.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_base_5",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.2,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.8,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.4,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_1",
-          "anim": "attack",
-          "mechanic": "dash"
-        },
-        {
-          "id": "knight_martial_3_2",
-          "name_vi": "Thánh Thuẫn · Liên Hoàn",
-          "kind": "active",
-          "description": "Liên Hoàn của Thánh Thuẫn, cơ chế combo.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_1",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.3,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 1.9000000000000001,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.5,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_2",
-          "anim": "attack",
-          "mechanic": "combo"
-        },
-        {
-          "id": "knight_martial_3_3",
-          "name_vi": "Thánh Thuẫn · Kéo Hất",
-          "kind": "active",
-          "description": "Kéo Hất của Thánh Thuẫn, cơ chế control.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_2",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.4,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.0,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.6,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_3",
-          "anim": "attack",
-          "mechanic": "control"
-        },
-        {
-          "id": "knight_martial_3_4",
-          "name_vi": "Thánh Thuẫn · Totem Duy Trì",
-          "kind": "active",
-          "description": "Totem Duy Trì của Thánh Thuẫn, cơ chế field.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_3",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.5,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.1,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.7,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_4",
-          "anim": "attack",
-          "mechanic": "field"
-        },
-        {
-          "id": "knight_martial_3_5",
-          "name_vi": "Thánh Thuẫn · Phản Đòn",
-          "kind": "active",
-          "description": "Phản Đòn của Thánh Thuẫn, cơ chế counter.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_4",
-              "level": 5
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.6,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.2,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.8,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_5",
-          "anim": "attack",
-          "mechanic": "counter"
-        },
-        {
-          "id": "knight_martial_3_6",
-          "name_vi": "Thánh Thuẫn · Triệu Hồi",
-          "kind": "active",
-          "description": "Triệu Hồi của Thánh Thuẫn, cơ chế summon.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_5",
-              "level": 5
-            },
-            {
-              "tome": "martial_tome_fragment"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.7,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.3,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 2.9,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_6",
-          "anim": "attack",
-          "mechanic": "summon"
-        },
-        {
-          "id": "knight_martial_3_7",
-          "name_vi": "Thánh Thuẫn · Bí Kỹ Tối Thượng",
-          "kind": "ultimate",
-          "description": "Bí Kỹ Tối Thượng của Thánh Thuẫn, cơ chế reaction.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_6",
-              "level": 8
-            },
-            {
-              "realm": 40
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.8,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.4000000000000004,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.0,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_7",
-          "anim": "attack",
-          "mechanic": "reaction"
-        },
-        {
-          "id": "knight_martial_3_8",
-          "name_vi": "Thánh Thuẫn · Biến Thức",
-          "kind": "variant",
-          "description": "Biến Thức của Thánh Thuẫn, cơ chế variant.",
-          "requires": [
-            {
-              "skill": "knight_martial_3_base_1",
-              "level": 10
-            },
-            {
-              "variant": "choose_one"
-            }
-          ],
-          "stats_by_level": {
-            "1": {
-              "power": 1.9,
-              "cooldown": 6.0
-            },
-            "6": {
-              "power": 2.5,
-              "cooldown": 5.0
-            },
-            "10": {
-              "power": 3.1,
-              "cooldown": 4.0
-            }
-          },
-          "vfx_recipe": "knight_ma3_vfx_8",
-          "anim": "attack",
-          "mechanic": "variant"
-        }
-      ],
-      "switch_attack": "knight_switch_3",
-      "description": "Võ học Thánh Thuẫn với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+     "id": "guard_wall",
+     "name_vi": "Thành Lũy",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:guard_wall",
+     "icon": "res://assets/icons/skills/shield_bulwark.png",
+     "anim": "idle",
+     "slot": 3
+    },
+    {
+     "id": "knight_martial_1_04",
+     "name_vi": "Thiết Kỵ Xung Phong",
+     "kind": "active",
+     "description": "Giơ khiên xung phong 8 m, húc ngã mọi địch trên đường và miễn đẩy lùi.",
+     "requires": [
+      {
+       "skill": "shield_bash",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "knight_martial_1_04",
+     "icon": "res://assets/icons/skills/knight_martial_1_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "metal",
+     "slot": 4
+    },
+    {
+     "id": "knight_martial_1_05",
+     "name_vi": "Trấn Sơn Thuẫn",
+     "kind": "active",
+     "description": "Nện khiên xuống đất, khiêu khích địch trong 6 m về phía bạn trong 3 giây.",
+     "requires": [
+      {
+       "skill": "armor_break",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "knight_martial_1_05",
+     "icon": "res://assets/icons/skills/knight_martial_1_05.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "metal",
+     "slot": 5
+    },
+    {
+     "id": "aether_oath",
+     "name_vi": "Lời Thề Aether",
+     "kind": "passive",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:aether_oath",
+     "icon": "res://assets/icons/skills/knight_oath_aura.png",
+     "anim": "idle",
+     "slot": 6
+    },
+    {
+     "id": "knight_martial_1_07",
+     "name_vi": "Phản Thuẫn Kích",
+     "kind": "active",
+     "description": "Thế đỡ 0,8 giây; đỡ trúng đòn sẽ phản lại 200% sát thương và làm choáng.",
+     "requires": [
+      {
+       "skill": "knight_martial_1_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "knight_martial_1_07",
+     "icon": "res://assets/icons/skills/knight_martial_1_07.png",
+     "anim": "attack",
+     "mechanic": "counter",
+     "element": "metal",
+     "slot": 7
+    },
+    {
+     "id": "knight_martial_1_08",
+     "name_vi": "Kim Cương Thuẫn Trận",
+     "kind": "active",
+     "description": "Dựng 4 tấm khiên quanh thân, mỗi tấm chặn 1 đòn đánh từ hướng đó.",
+     "requires": [
+      {
+       "skill": "knight_martial_1_05",
+       "level": 5
+      },
+      {
+       "skill": "guard_wall",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "knight_martial_1_08",
+     "icon": "res://assets/icons/skills/knight_martial_1_08.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "metal",
+     "slot": 8
+    },
+    {
+     "id": "knight_martial_1_09",
+     "name_vi": "Bất Động Như Sơn",
+     "kind": "passive",
+     "description": "Mỗi đòn chặn thành công cộng 1 tầng Kiên Cố (+3% giáp, tối đa 10).",
+     "requires": [
+      {
+       "skill": "knight_martial_1_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "armor": 2.5,
+      "damage_reduction": 0.4
+     },
+     "vfx_recipe": "passive:knight_martial_1_09",
+     "icon": "res://assets/icons/skills/guard_stance_aura.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "aether_citadel",
+     "name_vi": "Thành Trì Aether",
+     "kind": "ultimate",
+     "legacy": true,
+     "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
+     "requires": [],
+     "vfx_recipe": "legacy:aether_citadel",
+     "icon": "res://assets/icons/skills/shield_dome.png",
+     "anim": "attack",
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "slot": 10
+    },
+    {
+     "id": "knight_martial_1_11",
+     "name_vi": "Thiết Thuẫn Tinh Hà",
+     "kind": "variant",
+     "description": "Biến thức: cú đập khiên tạo sóng chấn 3 đợt, mỗi đợt rộng hơn.",
+     "requires": [
+      {
+       "skill": "shield_bash",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "knight_martial_1_11",
+     "icon": "res://assets/icons/skills/knight_martial_1_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "metal",
+     "variant_of": "shield_bash",
+     "slot": 11
+    },
+    {
+     "id": "knight_martial_1_12",
+     "name_vi": "Thiết Kỵ Xung Phong · Thiên Mã",
+     "kind": "variant",
+     "description": "Biến thức: một chiến mã linh quang lao cùng bạn, gấp đôi quãng xung phong.",
+     "requires": [
+      {
+       "skill": "knight_martial_1_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "knight_martial_1_12",
+     "icon": "res://assets/icons/skills/knight_martial_1_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "metal",
+     "variant_of": "knight_martial_1_04",
+     "slot": 12
+    },
+    {
+     "id": "knight_martial_1_13",
+     "name_vi": "Vạn Thuẫn Thành Trì",
+     "kind": "ultimate",
+     "description": "Chung cực: dựng thành trì 10 m trong 8 giây, đồng đội bên trong giảm 40% sát thương nhận vào và phản đòn.",
+     "requires": [
+      {
+       "skill": "aether_citadel",
+       "level": 8
+      },
+      {
+       "skill": "knight_martial_1_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "knight_martial_1_13",
+     "icon": "res://assets/icons/skills/knight_martial_1_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "metal",
+     "slot": 13
     }
-  ]
+   ]
+  },
+  {
+   "id": "knight_martial_2",
+   "name_vi": "Phá Trận",
+   "element": "metal",
+   "weapon": "trường thương",
+   "colors": [
+    "#9FD3FF",
+    "#E8F6FF",
+    "#3C6EA8"
+   ],
+   "description": "Thương thuật phá trận: tầm xa, đâm xuyên hàng địch, mũi thương cuốn gió.",
+   "mastery_max": 30,
+   "switch_attack": "knight_switch_2",
+   "nodes": [
+    {
+     "id": "knight_martial_2_01",
+     "name_vi": "Xuyên Vân Thương",
+     "kind": "active",
+     "description": "Đâm thẳng 5 m xuyên mọi địch, đâm 3 lần liên tiếp.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "knight_martial_2_01",
+     "icon": "res://assets/icons/skills/knight_martial_2_01.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "metal",
+     "slot": 1
+    },
+    {
+     "id": "knight_martial_2_02",
+     "name_vi": "Hoành Tảo Thiên Quân",
+     "kind": "active",
+     "description": "Quét thương 360°, hất tung địch trong 4 m.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "knight_martial_2_02",
+     "icon": "res://assets/icons/skills/knight_martial_2_02.png",
+     "anim": "attack",
+     "mechanic": "control",
+     "element": "metal",
+     "slot": 2
+    },
+    {
+     "id": "knight_martial_2_03",
+     "name_vi": "Thương Ý",
+     "kind": "passive",
+     "description": "Đòn đánh ở tầm xa nhất của thương tăng sát thương.",
+     "requires": [],
+     "bonus_per_level": {
+      "atk": 1.8,
+      "crit": 0.4
+     },
+     "vfx_recipe": "passive:knight_martial_2_03",
+     "icon": "res://assets/icons/skills/mark_glyph.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "knight_martial_2_04",
+     "name_vi": "Long Đằng Thương",
+     "kind": "active",
+     "description": "Phóng thân theo mũi thương 9 m, kết thúc bằng cú hất lên.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "knight_martial_2_04",
+     "icon": "res://assets/icons/skills/knight_martial_2_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "metal",
+     "slot": 4
+    },
+    {
+     "id": "knight_martial_2_05",
+     "name_vi": "Trận Phong Toàn",
+     "kind": "active",
+     "description": "Cắm thương tạo lốc 3 giây, kéo địch quanh vào và cắt liên tục.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "knight_martial_2_05",
+     "icon": "res://assets/icons/skills/knight_martial_2_05.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "metal",
+     "slot": 5
+    },
+    {
+     "id": "knight_martial_2_06",
+     "name_vi": "Phá Giáp Thương Pháp",
+     "kind": "passive",
+     "description": "Mỗi lần đâm trúng giảm 3% giáp mục tiêu trong 5 giây (tối đa 5 tầng).",
+     "requires": [
+      {
+       "skill": "knight_martial_2_01",
+       "level": 5
+      },
+      {
+       "skill": "knight_martial_2_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "atk": 1.2,
+      "crit_dmg": 0.012
+     },
+     "vfx_recipe": "passive:knight_martial_2_06",
+     "icon": "res://assets/icons/skills/burst_rays.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "knight_martial_2_07",
+     "name_vi": "Bách Điểu Triều Phượng",
+     "kind": "active",
+     "description": "Liên hoàn trăm mũi thương trong 1,5 giây phía trước.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "knight_martial_2_07",
+     "icon": "res://assets/icons/skills/knight_martial_2_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "metal",
+     "slot": 7
+    },
+    {
+     "id": "knight_martial_2_08",
+     "name_vi": "Phi Thương Truy Nguyệt",
+     "kind": "active",
+     "description": "Ném thương linh quang bay xa 20 m, xuyên qua và quay về tay.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_05",
+       "level": 5
+      },
+      {
+       "skill": "knight_martial_2_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "knight_martial_2_08",
+     "icon": "res://assets/icons/skills/knight_martial_2_08.png",
+     "anim": "cast",
+     "mechanic": "projectile",
+     "element": "metal",
+     "slot": 8
+    },
+    {
+     "id": "knight_martial_2_09",
+     "name_vi": "Thương Tâm Như Nhất",
+     "kind": "passive",
+     "description": "Ba đòn đánh trúng cùng một mục tiêu liên tiếp làm mới Long Đằng Thương.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "skill_power": 0.012,
+      "atk": 1.0
+     },
+     "vfx_recipe": "passive:knight_martial_2_09",
+     "icon": "res://assets/icons/skills/aura_wind.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "knight_martial_2_10",
+     "name_vi": "Long Ngâm Phá Trận",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: rồng gió từ mũi thương lao qua trận địa 15 m, phá khiên và hất tung tất cả.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_07",
+       "level": 8
+      },
+      {
+       "skill": "knight_martial_2_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "knight_martial_2_10",
+     "icon": "res://assets/icons/skills/knight_martial_2_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "metal",
+     "slot": 10
+    },
+    {
+     "id": "knight_martial_2_11",
+     "name_vi": "Xuyên Vân Thương · Lôi Tiêm",
+     "kind": "variant",
+     "description": "Biến thức: mũi đâm thứ 3 phóng sét dây chuyền tới 4 địch.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "knight_martial_2_11",
+     "icon": "res://assets/icons/skills/knight_martial_2_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "metal",
+     "variant_of": "knight_martial_2_01",
+     "slot": 11
+    },
+    {
+     "id": "knight_martial_2_12",
+     "name_vi": "Long Đằng Thương · Song Long",
+     "kind": "variant",
+     "description": "Biến thức: phóng thân hai lần theo đường chữ V.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "knight_martial_2_12",
+     "icon": "res://assets/icons/skills/knight_martial_2_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "metal",
+     "variant_of": "knight_martial_2_04",
+     "slot": 12
+    },
+    {
+     "id": "knight_martial_2_13",
+     "name_vi": "Thiên Thương Trấn Quốc",
+     "kind": "ultimate",
+     "description": "Chung cực: ngàn ngọn thương ánh sáng rơi xuống vùng 14 m.",
+     "requires": [
+      {
+       "skill": "knight_martial_2_10",
+       "level": 8
+      },
+      {
+       "skill": "knight_martial_2_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "knight_martial_2_13",
+     "icon": "res://assets/icons/skills/knight_martial_2_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "metal",
+     "slot": 13
+    }
+   ]
+  },
+  {
+   "id": "knight_martial_3",
+   "name_vi": "Thánh Thuẫn",
+   "element": "light",
+   "weapon": "chuỳ thánh",
+   "colors": [
+    "#FFE58A",
+    "#FFFFFF",
+    "#F2A93B"
+   ],
+   "description": "Thánh kỵ sĩ: hồi phục, che chở và trừng phạt bằng ánh sáng.",
+   "mastery_max": 30,
+   "switch_attack": "knight_switch_3",
+   "nodes": [
+    {
+     "id": "knight_martial_3_01",
+     "name_vi": "Thánh Chuỳ Phán Xét",
+     "kind": "active",
+     "description": "Nện chuỳ hai nhát; nhát 2 để lại Thánh Ấn giảm sát thương địch 10%.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.0,
+       "cooldown": 4.0,
+       "mana": 11
+      },
+      "2": {
+       "power": 1.1,
+       "cooldown": 3.88,
+       "mana": 12
+      },
+      "3": {
+       "power": 1.2,
+       "cooldown": 3.76,
+       "mana": 13
+      },
+      "4": {
+       "power": 1.3,
+       "cooldown": 3.64,
+       "mana": 14
+      },
+      "5": {
+       "power": 1.4,
+       "cooldown": 3.52,
+       "mana": 15
+      },
+      "6": {
+       "power": 1.5,
+       "cooldown": 3.4,
+       "mana": 16
+      },
+      "7": {
+       "power": 1.6,
+       "cooldown": 3.28,
+       "mana": 17
+      },
+      "8": {
+       "power": 1.7,
+       "cooldown": 3.16,
+       "mana": 18
+      },
+      "9": {
+       "power": 1.8,
+       "cooldown": 3.04,
+       "mana": 19
+      },
+      "10": {
+       "power": 1.9,
+       "cooldown": 2.92,
+       "mana": 20
+      }
+     },
+     "vfx_recipe": "knight_martial_3_01",
+     "icon": "res://assets/icons/skills/knight_martial_3_01.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "light",
+     "slot": 1
+    },
+    {
+     "id": "knight_martial_3_02",
+     "name_vi": "Quang Minh Hộ Thể",
+     "kind": "active",
+     "description": "Khiên ánh sáng hấp thụ sát thương bằng 15% máu tối đa trong 6 giây.",
+     "requires": [],
+     "stats_by_level": {
+      "1": {
+       "power": 1.1,
+       "cooldown": 7.0,
+       "mana": 13
+      },
+      "2": {
+       "power": 1.21,
+       "cooldown": 6.79,
+       "mana": 14
+      },
+      "3": {
+       "power": 1.32,
+       "cooldown": 6.58,
+       "mana": 15
+      },
+      "4": {
+       "power": 1.43,
+       "cooldown": 6.37,
+       "mana": 16
+      },
+      "5": {
+       "power": 1.54,
+       "cooldown": 6.16,
+       "mana": 17
+      },
+      "6": {
+       "power": 1.65,
+       "cooldown": 5.95,
+       "mana": 18
+      },
+      "7": {
+       "power": 1.76,
+       "cooldown": 5.74,
+       "mana": 19
+      },
+      "8": {
+       "power": 1.87,
+       "cooldown": 5.53,
+       "mana": 20
+      },
+      "9": {
+       "power": 1.98,
+       "cooldown": 5.32,
+       "mana": 21
+      },
+      "10": {
+       "power": 2.09,
+       "cooldown": 5.11,
+       "mana": 22
+      }
+     },
+     "vfx_recipe": "knight_martial_3_02",
+     "icon": "res://assets/icons/skills/knight_martial_3_02.png",
+     "anim": "cast",
+     "mechanic": "buff",
+     "element": "light",
+     "slot": 2
+    },
+    {
+     "id": "knight_martial_3_03",
+     "name_vi": "Thánh Quang Phúc Lành",
+     "kind": "passive",
+     "description": "Mỗi lần hồi máu cho bản thân cũng tạo khiên nhỏ.",
+     "requires": [],
+     "bonus_per_level": {
+      "hp": 7.0,
+      "mana_regen": 0.15
+     },
+     "vfx_recipe": "passive:knight_martial_3_03",
+     "icon": "res://assets/icons/skills/aura_holy.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 3
+    },
+    {
+     "id": "knight_martial_3_04",
+     "name_vi": "Thiên Sứ Giáng Lâm",
+     "kind": "active",
+     "description": "Bay lên rồi giáng xuống vị trí chọn trong 8 m, hồi máu khi tiếp đất.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_01",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.3,
+       "cooldown": 6.0,
+       "mana": 17
+      },
+      "2": {
+       "power": 1.43,
+       "cooldown": 5.82,
+       "mana": 18
+      },
+      "3": {
+       "power": 1.56,
+       "cooldown": 5.64,
+       "mana": 19
+      },
+      "4": {
+       "power": 1.69,
+       "cooldown": 5.46,
+       "mana": 20
+      },
+      "5": {
+       "power": 1.82,
+       "cooldown": 5.28,
+       "mana": 21
+      },
+      "6": {
+       "power": 1.95,
+       "cooldown": 5.1,
+       "mana": 22
+      },
+      "7": {
+       "power": 2.08,
+       "cooldown": 4.92,
+       "mana": 23
+      },
+      "8": {
+       "power": 2.21,
+       "cooldown": 4.74,
+       "mana": 24
+      },
+      "9": {
+       "power": 2.34,
+       "cooldown": 4.56,
+       "mana": 25
+      },
+      "10": {
+       "power": 2.47,
+       "cooldown": 4.38,
+       "mana": 26
+      }
+     },
+     "vfx_recipe": "knight_martial_3_04",
+     "icon": "res://assets/icons/skills/knight_martial_3_04.png",
+     "anim": "dash",
+     "mechanic": "dash",
+     "element": "light",
+     "slot": 4
+    },
+    {
+     "id": "knight_martial_3_05",
+     "name_vi": "Thánh Vực Trấn Áp",
+     "kind": "active",
+     "description": "Vùng thánh 5 m trong 5 giây: địch bị làm chậm, đồng minh hồi máu.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_02",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.35,
+       "cooldown": 9.0,
+       "mana": 19
+      },
+      "2": {
+       "power": 1.485,
+       "cooldown": 8.73,
+       "mana": 20
+      },
+      "3": {
+       "power": 1.62,
+       "cooldown": 8.46,
+       "mana": 21
+      },
+      "4": {
+       "power": 1.755,
+       "cooldown": 8.19,
+       "mana": 22
+      },
+      "5": {
+       "power": 1.89,
+       "cooldown": 7.92,
+       "mana": 23
+      },
+      "6": {
+       "power": 2.025,
+       "cooldown": 7.65,
+       "mana": 24
+      },
+      "7": {
+       "power": 2.16,
+       "cooldown": 7.38,
+       "mana": 25
+      },
+      "8": {
+       "power": 2.295,
+       "cooldown": 7.11,
+       "mana": 26
+      },
+      "9": {
+       "power": 2.43,
+       "cooldown": 6.84,
+       "mana": 27
+      },
+      "10": {
+       "power": 2.565,
+       "cooldown": 6.57,
+       "mana": 28
+      }
+     },
+     "vfx_recipe": "knight_martial_3_05",
+     "icon": "res://assets/icons/skills/knight_martial_3_05.png",
+     "anim": "cast",
+     "mechanic": "field",
+     "element": "light",
+     "slot": 5
+    },
+    {
+     "id": "knight_martial_3_06",
+     "name_vi": "Từ Bi Tâm",
+     "kind": "passive",
+     "description": "Hồi máu vượt quá máu tối đa chuyển thành khiên.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_01",
+       "level": 5
+      },
+      {
+       "skill": "knight_martial_3_02",
+       "level": 3
+      }
+     ],
+     "bonus_per_level": {
+      "hp": 5.0,
+      "armor": 1.5
+     },
+     "vfx_recipe": "passive:knight_martial_3_06",
+     "icon": "res://assets/icons/skills/heal_bloom.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 6
+    },
+    {
+     "id": "knight_martial_3_07",
+     "name_vi": "Thánh Chuỳ Liên Kích",
+     "kind": "active",
+     "description": "Ba cú nện chuỳ, cú cuối gọi cột sáng trừng phạt.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_04",
+       "level": 5
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 8.0,
+       "mana": 23
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 7.76,
+       "mana": 24
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 7.52,
+       "mana": 25
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 7.28,
+       "mana": 26
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 7.04,
+       "mana": 27
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 6.8,
+       "mana": 28
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 6.56,
+       "mana": 29
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 6.32,
+       "mana": 30
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 6.08,
+       "mana": 31
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 5.84,
+       "mana": 32
+      }
+     },
+     "vfx_recipe": "knight_martial_3_07",
+     "icon": "res://assets/icons/skills/knight_martial_3_07.png",
+     "anim": "attack",
+     "mechanic": "combo",
+     "element": "light",
+     "slot": 7
+    },
+    {
+     "id": "knight_martial_3_08",
+     "name_vi": "Thánh Linh Hộ Vệ",
+     "kind": "active",
+     "description": "Triệu linh thể thánh bảo vệ 10 giây, tự hồi máu cho bạn khi dưới 50%.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_05",
+       "level": 5
+      },
+      {
+       "skill": "knight_martial_3_03",
+       "level": 3
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.6,
+       "cooldown": 12.0,
+       "mana": 25
+      },
+      "2": {
+       "power": 1.76,
+       "cooldown": 11.64,
+       "mana": 26
+      },
+      "3": {
+       "power": 1.92,
+       "cooldown": 11.28,
+       "mana": 27
+      },
+      "4": {
+       "power": 2.08,
+       "cooldown": 10.92,
+       "mana": 28
+      },
+      "5": {
+       "power": 2.24,
+       "cooldown": 10.56,
+       "mana": 29
+      },
+      "6": {
+       "power": 2.4,
+       "cooldown": 10.2,
+       "mana": 30
+      },
+      "7": {
+       "power": 2.56,
+       "cooldown": 9.84,
+       "mana": 31
+      },
+      "8": {
+       "power": 2.72,
+       "cooldown": 9.48,
+       "mana": 32
+      },
+      "9": {
+       "power": 2.88,
+       "cooldown": 9.12,
+       "mana": 33
+      },
+      "10": {
+       "power": 3.04,
+       "cooldown": 8.76,
+       "mana": 34
+      }
+     },
+     "vfx_recipe": "knight_martial_3_08",
+     "icon": "res://assets/icons/skills/knight_martial_3_08.png",
+     "anim": "cast",
+     "mechanic": "summon",
+     "element": "light",
+     "slot": 8
+    },
+    {
+     "id": "knight_martial_3_09",
+     "name_vi": "Thánh Tâm Bất Diệt",
+     "kind": "passive",
+     "description": "Một lần mỗi 120 giây: nhận đòn chí tử sẽ sống lại với 30% máu.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_07",
+       "level": 6
+      },
+      {
+       "realm": 30
+      }
+     ],
+     "bonus_per_level": {
+      "damage_reduction": 0.5,
+      "hp": 4.0
+     },
+     "vfx_recipe": "passive:knight_martial_3_09",
+     "icon": "res://assets/icons/skills/buff_rise.png",
+     "anim": "idle",
+     "mechanic": "passive",
+     "slot": 9
+    },
+    {
+     "id": "knight_martial_3_10",
+     "name_vi": "Thiên Quang Phán Quyết",
+     "kind": "ultimate",
+     "description": "Tuyệt kỹ: cột sáng khổng lồ phán xét vùng 10 m, hồi máu toàn đội theo sát thương gây ra.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_07",
+       "level": 8
+      },
+      {
+       "skill": "knight_martial_3_08",
+       "level": 8
+      },
+      {
+       "realm": 40
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 2.6,
+       "cooldown": 28.0,
+       "mana": 29
+      },
+      "2": {
+       "power": 2.86,
+       "cooldown": 27.16,
+       "mana": 30
+      },
+      "3": {
+       "power": 3.12,
+       "cooldown": 26.32,
+       "mana": 31
+      },
+      "4": {
+       "power": 3.38,
+       "cooldown": 25.48,
+       "mana": 32
+      },
+      "5": {
+       "power": 3.64,
+       "cooldown": 24.64,
+       "mana": 33
+      },
+      "6": {
+       "power": 3.9,
+       "cooldown": 23.8,
+       "mana": 34
+      },
+      "7": {
+       "power": 4.16,
+       "cooldown": 22.96,
+       "mana": 35
+      },
+      "8": {
+       "power": 4.42,
+       "cooldown": 22.12,
+       "mana": 36
+      },
+      "9": {
+       "power": 4.68,
+       "cooldown": 21.28,
+       "mana": 37
+      },
+      "10": {
+       "power": 4.94,
+       "cooldown": 20.44,
+       "mana": 38
+      }
+     },
+     "vfx_recipe": "knight_martial_3_10",
+     "icon": "res://assets/icons/skills/knight_martial_3_10.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "light",
+     "slot": 10
+    },
+    {
+     "id": "knight_martial_3_11",
+     "name_vi": "Thánh Chuỳ Phán Xét · Diệu Quang",
+     "kind": "variant",
+     "description": "Biến thức: mỗi nhát nện phát ra vòng sáng hồi máu cho đồng minh quanh 4 m.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_01",
+       "level": 10
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.5,
+       "cooldown": 4.0,
+       "mana": 31
+      },
+      "2": {
+       "power": 1.65,
+       "cooldown": 3.88,
+       "mana": 32
+      },
+      "3": {
+       "power": 1.8,
+       "cooldown": 3.76,
+       "mana": 33
+      },
+      "4": {
+       "power": 1.95,
+       "cooldown": 3.64,
+       "mana": 34
+      },
+      "5": {
+       "power": 2.1,
+       "cooldown": 3.52,
+       "mana": 35
+      },
+      "6": {
+       "power": 2.25,
+       "cooldown": 3.4,
+       "mana": 36
+      },
+      "7": {
+       "power": 2.4,
+       "cooldown": 3.28,
+       "mana": 37
+      },
+      "8": {
+       "power": 2.55,
+       "cooldown": 3.16,
+       "mana": 38
+      },
+      "9": {
+       "power": 2.7,
+       "cooldown": 3.04,
+       "mana": 39
+      },
+      "10": {
+       "power": 2.85,
+       "cooldown": 2.92,
+       "mana": 40
+      }
+     },
+     "vfx_recipe": "knight_martial_3_11",
+     "icon": "res://assets/icons/skills/knight_martial_3_11.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "light",
+     "variant_of": "knight_martial_3_01",
+     "slot": 11
+    },
+    {
+     "id": "knight_martial_3_12",
+     "name_vi": "Thiên Sứ Giáng Lâm · Lục Dực",
+     "kind": "variant",
+     "description": "Biến thức: sáu lông vũ ánh sáng rơi quanh điểm đáp, mỗi cái gây sát thương.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_04",
+       "level": 10
+      },
+      {
+       "realm": 50
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 1.7,
+       "cooldown": 6.0,
+       "mana": 33
+      },
+      "2": {
+       "power": 1.87,
+       "cooldown": 5.82,
+       "mana": 34
+      },
+      "3": {
+       "power": 2.04,
+       "cooldown": 5.64,
+       "mana": 35
+      },
+      "4": {
+       "power": 2.21,
+       "cooldown": 5.46,
+       "mana": 36
+      },
+      "5": {
+       "power": 2.38,
+       "cooldown": 5.28,
+       "mana": 37
+      },
+      "6": {
+       "power": 2.55,
+       "cooldown": 5.1,
+       "mana": 38
+      },
+      "7": {
+       "power": 2.72,
+       "cooldown": 4.92,
+       "mana": 39
+      },
+      "8": {
+       "power": 2.89,
+       "cooldown": 4.74,
+       "mana": 40
+      },
+      "9": {
+       "power": 3.06,
+       "cooldown": 4.56,
+       "mana": 41
+      },
+      "10": {
+       "power": 3.23,
+       "cooldown": 4.38,
+       "mana": 42
+      }
+     },
+     "vfx_recipe": "knight_martial_3_12",
+     "icon": "res://assets/icons/skills/knight_martial_3_12.png",
+     "anim": "attack",
+     "mechanic": "variant",
+     "element": "light",
+     "variant_of": "knight_martial_3_04",
+     "slot": 12
+    },
+    {
+     "id": "knight_martial_3_13",
+     "name_vi": "Thánh Quang Phổ Chiếu",
+     "kind": "ultimate",
+     "description": "Chung cực: mặt trời thánh treo trên đầu 10 giây, toàn đội bất tử 3 giây đầu.",
+     "requires": [
+      {
+       "skill": "knight_martial_3_10",
+       "level": 8
+      },
+      {
+       "skill": "knight_martial_3_07",
+       "level": 8
+      },
+      {
+       "realm": 70
+      }
+     ],
+     "stats_by_level": {
+      "1": {
+       "power": 3.4,
+       "cooldown": 45.0,
+       "mana": 35
+      },
+      "2": {
+       "power": 3.74,
+       "cooldown": 43.65,
+       "mana": 36
+      },
+      "3": {
+       "power": 4.08,
+       "cooldown": 42.3,
+       "mana": 37
+      },
+      "4": {
+       "power": 4.42,
+       "cooldown": 40.95,
+       "mana": 38
+      },
+      "5": {
+       "power": 4.76,
+       "cooldown": 39.6,
+       "mana": 39
+      },
+      "6": {
+       "power": 5.1,
+       "cooldown": 38.25,
+       "mana": 40
+      },
+      "7": {
+       "power": 5.44,
+       "cooldown": 36.9,
+       "mana": 41
+      },
+      "8": {
+       "power": 5.78,
+       "cooldown": 35.55,
+       "mana": 42
+      },
+      "9": {
+       "power": 6.12,
+       "cooldown": 34.2,
+       "mana": 43
+      },
+      "10": {
+       "power": 6.46,
+       "cooldown": 32.85,
+       "mana": 44
+      }
+     },
+     "vfx_recipe": "knight_martial_3_13",
+     "icon": "res://assets/icons/skills/knight_martial_3_13.png",
+     "anim": "attack",
+     "mechanic": "ultimate",
+     "element": "light",
+     "slot": 13
+    }
+   ]
+  }
+ ]
 }
