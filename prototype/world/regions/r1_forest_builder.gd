@@ -432,6 +432,9 @@ func _piece_multimesh(path: String, transforms: Array, label: String) -> void:
         instance.name = label
         instance.multimesh = multi
         instance.material_override = mesh_node.material_override
+        # Cọc/tay vịn mảnh: bóng gần như không thấy nhưng tốn 2 pass bóng (2 split) khi nhìn từ làng.
+        if label in ["Cọc cầu", "Cọc lan can", "Tay vịn"]:
+            instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(instance)
     piece.free()
 

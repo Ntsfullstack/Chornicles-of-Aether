@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dhr22c4v313ps"
+path="res://.godot/imported/Stairs_Newel_Base.obj-aed94e9c2756cc3780ff104b0c15ddd5.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Stairs_Newel_Base.obj-aed94e9c2756cc3780ff104b0c15ddd5.mesh"]
+
+source_file="res://assets/quaternius/modular_temple/Stairs_Newel_Base.obj"
+dest_files=["res://.godot/imported/Stairs_Newel_Base.obj-aed94e9c2756cc3780ff104b0c15ddd5.mesh", "res://.godot/imported/Stairs_Newel_Base.obj-aed94e9c2756cc3780ff104b0c15ddd5.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

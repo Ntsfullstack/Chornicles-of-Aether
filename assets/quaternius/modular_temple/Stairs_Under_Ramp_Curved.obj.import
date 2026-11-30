@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dlm0ng0u3804u"
+path="res://.godot/imported/Stairs_Under_Ramp_Curved.obj-62810d3ad06d7d432d92b64644628fbf.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Stairs_Under_Ramp_Curved.obj-62810d3ad06d7d432d92b64644628fbf.mesh"]
+
+source_file="res://assets/quaternius/modular_temple/Stairs_Under_Ramp_Curved.obj"
+dest_files=["res://.godot/imported/Stairs_Under_Ramp_Curved.obj-62810d3ad06d7d432d92b64644628fbf.mesh", "res://.godot/imported/Stairs_Under_Ramp_Curved.obj-62810d3ad06d7d432d92b64644628fbf.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

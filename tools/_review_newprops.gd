@@ -24,13 +24,19 @@ func _run() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-45, -30, 0)
     world.add_child(sun)
-    var cols := 12
+    var cols := 12 if files.size() <= 96 else 18
     var spacing := 1.1
     for i in files.size():
-        var packed := load(files[i]) as PackedScene
-        if packed == null:
+        var res: Resource = load(files[i])
+        var node: Node3D = null
+        if res is PackedScene:
+            node = (res as PackedScene).instantiate() as Node3D
+        elif res is Mesh:
+            var mi := MeshInstance3D.new()
+            mi.mesh = res as Mesh
+            node = mi
+        if node == null:
             continue
-        var node := packed.instantiate() as Node3D
         world.add_child(node)
         var aabb := _aabb(node)
         var longest := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
@@ -59,7 +65,7 @@ func _collect(path: String, files: Array[String]) -> void:
     for sub in DirAccess.get_directories_at(path):
         _collect(path.path_join(sub), files)
     for f in DirAccess.get_files_at(path):
-        if f.ends_with(".glb"):
+        if f.get_extension().to_lower() in ["glb", "gltf", "fbx", "dae", "obj"]:
             files.append(path.path_join(f))
 
 func _aabb(node: Node3D) -> AABB:

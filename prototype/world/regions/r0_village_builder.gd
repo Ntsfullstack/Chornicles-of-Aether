@@ -27,7 +27,7 @@ func build(host: Node3D) -> void:
     _world_data = host.world_data
     _add_ground()
     # Viền rừng (cây lớn) quanh bản đồ.
-    for pos in [Vector3(-20.0, 0.0, -16.0), Vector3(24.0, 0.0, -17.0), Vector3(27.0, 0.0, 15.0), Vector3(-20.0, 0.0, 20.0), Vector3(10.0, 0.0, 24.0), Vector3(-25.0, 0.0, 2.0), Vector3(25.0, 0.0, -2.0), Vector3(-26.0, 0.0, -25.0), Vector3(-13.0, 0.0, -27.0), Vector3(26.0, 0.0, -25.0), Vector3(-26.0, 0.0, 25.0), Vector3(-13.0, 0.0, 27.0), Vector3(0.0, 0.0, 28.0), Vector3(13.0, 0.0, 28.0), Vector3(26.0, 0.0, 25.0), Vector3(-27.0, 0.0, -10.0), Vector3(27.0, 0.0, 10.0)]:
+    for pos in [Vector3(-20.0, 0.0, -16.0), Vector3(24.0, 0.0, -17.0), Vector3(27.0, 0.0, 15.0), Vector3(-20.0, 0.0, 20.0), Vector3(10.0, 0.0, 24.0), Vector3(-25.0, 0.0, 2.0), Vector3(25.0, 0.0, -2.0), Vector3(-26.0, 0.0, -25.0), Vector3(-13.0, 0.0, -27.0), Vector3(26.0, 0.0, -25.0), Vector3(-26.0, 0.0, 25.0), Vector3(-13.0, 0.0, 27.0), Vector3(-8.5, 0.0, 28.0), Vector3(13.0, 0.0, 28.0), Vector3(26.0, 0.0, 25.0), Vector3(-27.0, 0.0, -10.0), Vector3(27.0, 0.0, 10.0)]:
         _add_tree(pos)
     for pos in [Vector3(12.0, 0.0, 22.0), Vector3(18.0, 0.0, -7.0), Vector3(-17.0, 0.0, -7.0), Vector3(8.0, 0.0, -9.0), Vector3(-5.0, 0.0, -18.0), Vector3(-22.0, 0.0, 9.0)]:
         _add_rock(pos)
@@ -106,7 +106,7 @@ func _build_village() -> void:
         ["bucket_water.gltf", Vector3(-8.4, 0.0, 11.4), 0.0],
         ["crate_long_A.gltf", Vector3(8.4, 0.0, -6.5), 90.0],
     ]:
-        _add_env(P + item[0], item[1], item[2], HEX_SCALE, false)
+        _add_env(P + item[0], item[1], item[2], HEX_SCALE, item[0] != "bucket_water.gltf")
     for pos in [Vector3(-7.4, 0.0, -2.4), Vector3(4.6, 0.0, -2.4), Vector3(-12.6, 0.0, 12.4)]:
         _add_env(P + "flag_red.gltf", pos, 90.0, 8.0, false)
     # Hàng rào gỗ hai bên đường phía nam làng.
@@ -144,8 +144,8 @@ func _build_graveyard() -> void:
         ["gravestone.gltf", Vector3(13.2, 0, -14.0)], ["gravemarker_A.gltf", Vector3(17.0, 0, -14.2)], ["gravemarker_B.gltf", Vector3(11.0, 0, -20.8)],
         ["gravestone.gltf", Vector3(19.2, 0, -21.0)],
     ]:
-        _add_env(H + item[0], item[1], 0.0, 1.0, false)
-    _add_env(H + "crypt.gltf", Vector3(15.0, 0.0, -27.5), 0.0, 0.8, true)
+        _add_env(H + item[0], item[1], 0.0, 1.0, true)
+    _add_env(H + "crypt.gltf", Vector3(15.0, 0.0, -27.5), 0.0, 0.8, true, true)
     _add_env(H + "tree_dead_large.gltf", Vector3(10.5, 0.0, -13.5), 40.0, 1.2, false)
     _add_env(H + "tree_dead_medium.gltf", Vector3(20.0, 0.0, -22.0), -20.0, 1.2, false)
     for item in [["lantern_standing.gltf", Vector3(13.0, 0, -11.2)], ["lantern_standing.gltf", Vector3(17.0, 0, -11.2)], ["skull_candle.gltf", Vector3(12.6, 0, -18.4)], ["candle_triple.gltf", Vector3(17.4, 0, -18.4)], ["bone_A.gltf", Vector3(14.2, 0, -16.5)], ["bone_B.gltf", Vector3(16.3, 0, -15.6)], ["ribcage.gltf", Vector3(19.8, 0, -14.0)], ["skull.gltf", Vector3(10.2, 0, -18.8)], ["shrine_candles.gltf", Vector3(15.0, 0, -22.3)]]:
@@ -157,11 +157,11 @@ func _decorate_village_extras() -> void:
     var F := K + "furniture/models/"
     var RS := K + "resources/models/"
     # Lò rèn: đe, đá mài, bàn bày vũ khí, đống thỏi sắt.
-    _add_env(T + "anvil.gltf", Vector3(-15.6, 0.0, 4.2), 90.0, 1.0, false)
+    _add_env(T + "anvil.gltf", Vector3(-15.6, 0.0, 4.2), 90.0, 1.0, true)
     _add_env(T + "hammer.gltf", Vector3(-15.6, 0.82, 4.0), 20.0, 1.0, false)
-    _add_env(T + "grindstone.gltf", Vector3(-16.4, 0.0, 9.0), 0.0, 0.8, false)
+    _add_env(T + "grindstone.gltf", Vector3(-16.4, 0.0, 9.0), 0.0, 0.8, true)
     _add_env(RS + "Iron_Bars_Stack_Medium.gltf", Vector3(-17.4, 0.0, 0.0), 15.0, 1.0, false)
-    _add_env(F + "table_medium.gltf", Vector3(-14.8, 0.0, 11.6), 0.0, 0.8, false)
+    _add_env(F + "table_medium.gltf", Vector3(-14.8, 0.0, 11.6), 0.0, 0.8, true)
     var sword := _add_env(W + "sword_B.gltf", Vector3(-15.1, 0.95, 11.6), 0.0, 0.7, false)
     if sword != null:
         sword.rotation_degrees = Vector3(90.0, 30.0, 0.0)
@@ -169,10 +169,10 @@ func _decorate_village_extras() -> void:
     if shield != null:
         shield.rotation_degrees = Vector3(80.0, -20.0, 0.0)
     # Quán rượu: bàn ghế ngoài trời.
-    _add_env(F + "table_medium.gltf", Vector3(8.4, 0.0, 7.2), 0.0, 0.8, false)
+    _add_env(F + "table_medium.gltf", Vector3(8.4, 0.0, 7.2), 0.0, 0.8, true)
     for c in [[Vector3(8.4, 0.0, 5.9), 0.0], [Vector3(8.4, 0.0, 8.5), 180.0], [Vector3(7.1, 0.0, 7.2), 90.0]]:
-        _add_env(F + "chair_A_wood.gltf", c[0], c[1], 0.9, false)
-    _add_env(K + "halloween/models/bench.gltf", Vector3(-1.0, 0.0, -1.0), 0.0, 1.0, false)
+        _add_env(F + "chair_A_wood.gltf", c[0], c[1], 0.9, true)
+    _add_env(K + "halloween/models/bench.gltf", Vector3(-8.6, 0.0, -1.0), 0.0, 1.0, true)
     # Nguyên liệu.
     _add_env(RS + "Wood_Log_Stack.gltf", Vector3(-15.2, 0.0, 19.4), 90.0, 1.1, false)
     _add_env(RS + "Stone_Bricks_Stack_Large.gltf", Vector3(20.5, 0.0, -9.0), 0.0, 1.0, false)
@@ -205,11 +205,11 @@ func _build_village_extra_landmarks() -> void:
         var horse := _add_env(HEX_EXTRA + str(item[0]), item[1], float(item[2]), 3.5, false)
         if horse != null:
             _horses.append(horse)
-    _add_env(HEX_EXTRA + "cart_merchant_blue_accent.gltf", Vector3(9.6, 0.0, -5.6), 0.0, 3.1, true)
+    _add_env(HEX_EXTRA + "cart_merchant_blue_accent.gltf", Vector3(9.6, 0.0, -5.6), 0.0, 3.1, true, true)
     _add_env(HEX_EXTRA + "weaponrack.gltf", Vector3(-16.5, 0.0, 7.2), 90.0, 3.9, false)
     _add_env(HEX_EXTRA + "target.gltf", Vector3(-19.0, 0.0, 0.0), 167.0, 4.5, false)
-    _add_env(HEX_EXTRA + "trough_long.gltf", Vector3(22.1, 0.0, 12.0), 0.0, 5.0, false)
-    _add_env(HEX_EXTRA + "wheelbarrow.gltf", Vector3(-23.7, 0.0, -9.1), -20.0, 4.3, false)
+    _add_env(HEX_EXTRA + "trough_long.gltf", Vector3(22.1, 0.0, 12.0), 0.0, 5.0, true)
+    _add_env(HEX_EXTRA + "wheelbarrow.gltf", Vector3(-23.7, 0.0, -9.1), -20.0, 4.3, true)
     _add_fence_line(Vector3(17.5, 0.0, 12.7), Vector3(17.5, 0.0, 7.8))
     _add_fence_line(Vector3(26.8, 0.0, 14.0), Vector3(26.8, 0.0, 8.2))
     for x: float in [-29.0, -27.5, -26.0]:
@@ -222,11 +222,11 @@ func _build_village_extra_landmarks() -> void:
         row.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(row)
     _add_prop_multimesh(HEX_EXTRA + "haybale.gltf",
-        [Vector3(-25, 0, -9), Vector3(-26.5, 0, -8), Vector3(24.4, 0, 14.0)], 4.1, "VillageHay")
+        [Vector3(-25, 0, -9), Vector3(-26.5, 0, -8), Vector3(24.4, 0, 14.0)], 4.1, "VillageHay", true)
     _add_prop_multimesh(HEX_EXTRA + "barrel.gltf",
-        [Vector3(-17.0, 0, 1.0), Vector3(-16.2, 0, 1.6), Vector3(9.4, 0, 5.1)], 3.5, "VillageBarrels")
+        [Vector3(-17.0, 0, 1.0), Vector3(-16.2, 0, 1.6), Vector3(9.4, 0, 5.1)], 3.5, "VillageBarrels", true)
     _add_prop_multimesh(HEX_EXTRA + "crate_A_big.gltf",
-        [Vector3(15.8, 0, 2), Vector3(16.6, 0, 2.4), Vector3(17.5, 0, 2)], 3.8, "VillageCrates")
+        [Vector3(15.8, 0, 2), Vector3(16.6, 0, 2.4), Vector3(17.5, 0, 2)], 3.8, "VillageCrates", true)
     _add_prop_multimesh(HEX_EXTRA + "sack.gltf",
         [Vector3(10.0, 0, 9.2), Vector3(11.0, 0, -5.8), Vector3(-24.6, 0, -9.8)], 5.4, "VillageSacks")
 
@@ -246,7 +246,7 @@ func _add_village_ambient_audio() -> void:
 
 func _add_food_decor() -> void:
     var counter: Vector3 = Vector3(11.0, 0, -3.5)
-    _add_env(K + "furniture/models/table_medium.gltf", counter, 0.0, 0.8, false)
+    _add_env(K + "furniture/models/table_medium.gltf", counter, 0.0, 0.8, true)
     ItemModels.food_display_batch(self, [[counter + Vector3.UP * 0.91, [
         ["Bread/Loaf/Loaf_01", Vector3(-0.50, 0, 0), 0.48],
         ["Cheese/Hole_Cheese/Hole_Cheese_01", Vector3(-0.02, 0, 0.12), 0.31],
@@ -281,7 +281,8 @@ func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech
     for i in _horses.size():
         _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
 
-func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String) -> void:
+func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String,
+        collide: bool = false) -> void:
     var packed := load(path) as PackedScene
     if packed == null:
         return
@@ -295,8 +296,13 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     multi.mesh = mesh_node.mesh
     multi.instance_count = positions.size()
     for index in positions.size():
-        var basis := Basis(Vector3.UP, index * 0.83).scaled(Vector3.ONE * scale_value)
-        multi.set_instance_transform(index, Transform3D(basis, positions[index]) * mesh_node.transform)
+        var yaw := index * 0.83
+        var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value)
+        var placement := Transform3D(basis, positions[index])
+        multi.set_instance_transform(index, placement * mesh_node.transform)
+        if collide:
+            var box := mesh_node.transform * mesh_node.get_aabb()
+            _box_collision(placement * box.get_center(), box.size * scale_value, yaw)
     var batch := MultiMeshInstance3D.new()
     batch.name = label
     batch.multimesh = multi
@@ -357,8 +363,10 @@ func _add_piece_line(path: String, from: Vector3, to: Vector3, piece_len: float,
     var yaw := rad_to_deg(atan2(-dir.z, dir.x))
     for i in count:
         _add_env(path, from + dir * ((float(i) + 0.5) / float(count)), yaw, scale_value, false)
+    _add_fence_collision(from, to)
 
-func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value: float, collide: bool) -> Node3D:
+func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value: float,
+        collide: bool, cast_shadow: bool = false) -> Node3D:
     var packed := load(path) as PackedScene
     if packed == null:
         push_warning("Thiếu model: %s" % path)
@@ -369,7 +377,7 @@ func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value:
     instance.scale = Vector3.ONE * scale_value
     add_child(instance)
     KayKitCharacter.apply_toon(instance)
-    if not collide:
+    if not cast_shadow:
         for mesh_node: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
             mesh_node.visibility_range_end = 58.0
             mesh_node.visibility_range_end_margin = 6.0
@@ -409,7 +417,7 @@ func _add_env_collision(instance: Node3D, moving: bool = false) -> void:
     body.add_child(cs)
 
 func _add_building(path: String, position: Vector3, rotation_deg: float) -> Node3D:
-    return _add_env(path, position, rotation_deg, HEX_SCALE, true)
+    return _add_env(path, position, rotation_deg, HEX_SCALE, true, true)
 
 func _add_fence_line(from: Vector3, to: Vector3) -> void:
     const FENCE_SCALE := 3.0
@@ -422,6 +430,12 @@ func _add_fence_line(from: Vector3, to: Vector3) -> void:
         var basis := Basis(Vector3.UP, yaw)
         var offset := basis * (Vector3(-1.0, 0.0, 0.0) * FENCE_SCALE)
         _add_env(HEX + "buildings/neutral/fence_wood_straight.gltf", center - offset, rad_to_deg(yaw), FENCE_SCALE, false)
+    _add_fence_collision(from, to)
+
+func _add_fence_collision(from: Vector3, to: Vector3) -> void:
+    var direction := to - from
+    _box_collision(from.lerp(to, 0.5) + Vector3.UP * 0.7,
+        Vector3(0.32, 1.4, direction.length()), atan2(direction.x, direction.z))
 
 func _add_tree(position: Vector3) -> void:
     var variants := ["Tree_1_A_Color1", "Tree_2_A_Color1", "Tree_3_A_Color1", "Tree_1_B_Color1", "Tree_2_B_Color1"]
@@ -433,9 +447,18 @@ func _add_tree(position: Vector3) -> void:
     if tree != null:
         fade_occluders.append(tree)
         KayKitCharacter.set_wind(tree, 0.012)
+        var trunk := CylinderShape3D.new()
+        trunk.radius = tree.scale.x * 0.33
+        trunk.height = 2.2
+        var body := StaticBody3D.new()
+        body.position = position + Vector3.UP * trunk.height * 0.5
+        var collider := CollisionShape3D.new()
+        collider.shape = trunk
+        body.add_child(collider)
+        add_child(body)
 
 func _add_rock(position: Vector3) -> void:
-    _add_env("res://assets/kaykit/forest/models/Rock_1_D_Color1.gltf", position, fmod(position.x * 53.0, 360.0), 1.5, false)
+    _add_env("res://assets/kaykit/forest/models/Rock_1_D_Color1.gltf", position, fmod(position.x * 53.0, 360.0), 1.5, true)
 
 func _build_north_gate() -> void:
     var at := _world_data.poi_position("village_north")
@@ -448,9 +471,9 @@ func _build_boundary() -> void:
     var rock := K + "forest/models/Rock_1_D_Color1.gltf"
     for side: float in [-1.0, 1.0]:
         if side < 0.0:
-            _boundary_collision(Vector3(-35, 1.7, 0), Vector3(2, 6, 70))
+            _box_collision(Vector3(-35, 1.7, 0), Vector3(2, 6, 70))
         # The R2 builder closes the east seam except for the gate.
-        _boundary_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
+        _box_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
         var bank: Array[Vector3] = []
         for i in 9:
             var z: float = (i - 4) * 7.7
@@ -461,15 +484,16 @@ func _build_boundary() -> void:
         for i in 4:
             north.append(Vector3(side * (11 + i * 7.0), -0.36, -35))
         _add_prop_multimesh(rock, north, 3.8, "NorthRocks")
-    _boundary_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
+    _box_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
     var south: Array[Vector3] = []
     for i in 10:
         south.append(Vector3((i - 4.5) * 7, -0.36, 34))
     _add_prop_multimesh(rock, south, 3.5, "SouthRocks")
 
-func _boundary_collision(at: Vector3, size: Vector3) -> void:
+func _box_collision(at: Vector3, size: Vector3, yaw: float = 0.0) -> void:
     var body := StaticBody3D.new()
     body.position = at
+    body.rotation.y = yaw
     var shape := CollisionShape3D.new()
     var box := BoxShape3D.new()
     box.size = size

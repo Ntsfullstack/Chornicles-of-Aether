@@ -95,6 +95,7 @@ func _set_pressed_offset(v: float) -> void:
 			(c as Control).position.y += v - float(c.get_meta("press_y", 0.0))
 			c.set_meta("press_y", v)
 	queue_redraw()
+	_overlay.queue_redraw()
 
 func set_ready(value: bool) -> void:
 	if _is_ready == value:
@@ -115,11 +116,12 @@ func set_locked(value: bool) -> void:
 	_overlay.queue_redraw()
 
 func set_cooldown(seconds: float, maximum: float) -> void:
-	var changed := absf(cooldown - seconds) > 0.05 or (seconds <= 0.0) != (cooldown <= 0.0)
-	cooldown = maxf(0.0, seconds)
+	var remaining := maxf(0.0, seconds)
+	if cooldown == remaining and cooldown_max == maximum:
+		return
+	cooldown = remaining
 	cooldown_max = maximum
-	if changed:
-		_overlay.queue_redraw()
+	_overlay.queue_redraw()
 
 func _process(_delta: float) -> void:
 	if _is_ready and not _locked and cooldown <= 0.0:
@@ -146,15 +148,17 @@ func _draw_overlay() -> void:
 		return
 	if cooldown > 0.0 and cooldown_max > 0.0:
 		var progress := clampf(cooldown / cooldown_max, 0.0, 1.0)
-		_overlay.draw_circle(c, r, Color(0.12, 0.08, 0.05, 0.5))
-		# Quạt tối quét theo thời gian hồi còn lại
-		var pts := PackedVector2Array([c])
-		var steps := 32
-		for i in steps:
-			pts.append(c + Vector2.from_angle(-PI * 0.5 + TAU * progress * float(i) / steps) * r)
-		if progress > 0.01 and pts.size() >= 3:
-			_overlay.draw_colored_polygon(pts, Color(0.2, 0.13, 0.08, 0.62))
-		_overlay.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * progress, 40, Color(0.95, 0.84, 0.46, 0.9), 5.0, true)
+		var shade := Color(0.16, 0.1, 0.06, 0.72)
+		var start := -PI * 0.5
+		var sweep := TAU * progress
+		if progress >= 1.0:
+			_overlay.draw_circle(c, r, shade)
+		elif progress > 0.01:
+			var points := PackedVector2Array([c])
+			for i in range(33):
+				points.append(c + Vector2.from_angle(start + sweep * float(i) / 32.0) * r)
+			_overlay.draw_colored_polygon(points, shade)
+		_overlay.draw_arc(c, r, start, start + sweep, 40, Color(0.95, 0.84, 0.46, 0.9), 5.0, true)
 		var f := CozyTheme.font(true, 800)
 		var txt := "%d" % ceili(cooldown)
 		var fs := 40 if large else 30

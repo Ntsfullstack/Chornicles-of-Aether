@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bnqt3nna3qwog"
+path="res://.godot/imported/Puzzle_Sliding_Pillar.obj-d9c58f571fda9a08710d69c9331241d9.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Puzzle_Sliding_Pillar.obj-d9c58f571fda9a08710d69c9331241d9.mesh"]
+
+source_file="res://assets/quaternius/modular_temple/Puzzle_Sliding_Pillar.obj"
+dest_files=["res://.godot/imported/Puzzle_Sliding_Pillar.obj-d9c58f571fda9a08710d69c9331241d9.mesh", "res://.godot/imported/Puzzle_Sliding_Pillar.obj-d9c58f571fda9a08710d69c9331241d9.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
