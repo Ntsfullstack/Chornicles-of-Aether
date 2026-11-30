@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n31t0jesm73x"
-path="res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.ctex"
+path.s3tc="res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.s3tc.ctex"
+path.etc2="res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Gems/Diamond/Diamond_02_Texture.png"
-dest_files=["res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.ctex"]
+dest_files=["res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.s3tc.ctex", "res://.godot/imported/Diamond_02_Texture.png-94070f6b66ac581cb4f2041ae5e3e78b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

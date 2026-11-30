@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bv8k0em10otn0"
-path="res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.ctex"
+path.s3tc="res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.s3tc.ctex"
+path.etc2="res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Jewelry/Silver_Ring/Silver_Ring_01_Texture.png"
-dest_files=["res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.ctex"]
+dest_files=["res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.s3tc.ctex", "res://.godot/imported/Silver_Ring_01_Texture.png-124d9e15804c7a113fcf1e5f09ffc355.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqopch8pm5ke0"
-path="res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.ctex"
+path.s3tc="res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.s3tc.ctex"
+path.etc2="res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "182acb973c946e0ad32e2601c261c257"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Orc_Male_T_Orc_Male_Roughness.png"
-dest_files=["res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.ctex"]
+dest_files=["res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.s3tc.ctex", "res://.godot/imported/Orc_Male_T_Orc_Male_Roughness.png-79565247304a0e6f230af3f02553bc0f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

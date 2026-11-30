@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbi7hu6q8lofw"
-path="res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.ctex"
+path.s3tc="res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.s3tc.ctex"
+path.etc2="res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4e0766a235cf3ee8d262bda31e0911db"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/lowpoly_packs/TreesPack/TreesPack_ColorPalette2.png"
-dest_files=["res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.ctex"]
+dest_files=["res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.s3tc.ctex", "res://.godot/imported/TreesPack_ColorPalette2.png-1aa5e46bcbd5d43f09e4b7ede6cb508d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

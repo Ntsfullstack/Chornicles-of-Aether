@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ftadqoj8huif"
-path="res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.ctex"
+path.s3tc="res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.s3tc.ctex"
+path.etc2="res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4e0766a235cf3ee8d262bda31e0911db"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/lowpoly_packs/RocksPack/RocksPack_ColorPalette2.png"
-dest_files=["res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.ctex"]
+dest_files=["res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.s3tc.ctex", "res://.godot/imported/RocksPack_ColorPalette2.png-07c1fbbabb5019e8fd3550062ec4991e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -65,6 +65,7 @@ func _add_ground() -> void:
     material.set_shader_parameter("square_rect", Vector4(
         VILLAGE_PLAZA.position.x, VILLAGE_PLAZA.position.y, VILLAGE_PLAZA.end.x, VILLAGE_PLAZA.end.y))
     material.set_shader_parameter("east_road", Vector3(19.0, CoastLayout.GATE_Z, 2.5))
+    NaturePalette.apply(material)  # chỉ đặt các màu shader làng có (grass/dirt); rock/sand bị bỏ qua
     mesh.material_override = material
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     body.add_child(mesh)

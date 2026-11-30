@@ -7,6 +7,18 @@ uniform bool textured = false;
 uniform bool alpha_cutout = false;
 uniform float wind = 0.0;
 uniform float fade_distance = 0.0;
+// Cỏ/hoa: gốc hoà vào màu nền, ngọn sáng hơn (kiểu cỏ vẽ tay).
+uniform float ground_blend = 0.0;
+uniform float blend_height = 0.9;
+uniform vec4 ground_color : source_color = vec4(0.42, 0.56, 0.24, 1.0);
+varying float local_height;
+// Đổi màu lá (vd. lá thu cam) giữ sáng tối của texture.
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float tint_amount = 0.0;
+// Cây sát camera mờ dần (dither) để camera không chui vào tán.
+uniform bool occlude = true;  // tắt cho cỏ/hoa: bỏ qua đục lỗ quanh nhân vật + mờ sát camera
+const float NEAR_FADE_START = 7.5;
+const float NEAR_FADE_END = 3.5;
 varying flat float distance_to_camera;
 varying vec3 world_pos;
 // Vị trí ngực người chơi (cập nhật mỗi khung từ prototype_main). Cây nằm giữa camera và
@@ -18,6 +30,7 @@ void vertex() {
     vec3 at = MODEL_MATRIX[3].xyz;
     distance_to_camera = distance(at, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     float height = max(VERTEX.y, 0.0);
+    local_height = VERTEX.y;
     float sway = sin(at.x * 0.39 + at.z * 0.17 + TIME * 1.6) * wind * height * height;
     VERTEX.xz += vec2(sway, sway * 0.45);
     world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -35,6 +48,7 @@ void fragment() {
             discard;
         }
     }
+    if (occlude) {
     vec3 cam = CAMERA_POSITION_WORLD;
     vec3 seg = occlusion_target - cam;
     float seg_len2 = max(dot(seg, seg), 0.0001);
@@ -47,7 +61,26 @@ void fragment() {
             discard;
         }
     }
-    ALBEDO = sample_color.rgb;
+    float near = distance(world_pos, CAMERA_POSITION_WORLD);
+    if (near < NEAR_FADE_START) {
+        float keep = smoothstep(NEAR_FADE_END, NEAR_FADE_START, near);
+        float dn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+        if (dn > keep) {
+            discard;
+        }
+    }
+    }
+    vec3 albedo_rgb = sample_color.rgb;
+    if (tint_amount > 0.0) {
+        float lum = dot(albedo_rgb, vec3(0.299, 0.587, 0.114));
+        albedo_rgb = mix(albedo_rgb, tint.rgb * (0.55 + lum * 1.1), tint_amount);
+    }
+    if (ground_blend > 0.0) {
+        float t = smoothstep(0.0, blend_height, local_height);
+        albedo_rgb = mix(ground_color.rgb, albedo_rgb, mix(1.0 - ground_blend, 1.0, t));
+        albedo_rgb *= mix(0.92, 1.12, t);
+    }
+    ALBEDO = albedo_rgb;
     ROUGHNESS = 0.92;
 }
 

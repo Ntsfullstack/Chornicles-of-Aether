@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddbkq7f1jex5j"
-path="res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.ctex"
+path.s3tc="res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.s3tc.ctex"
+path.etc2="res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Dessert/Jelly/Jelly_Slice_01_Texture.png"
-dest_files=["res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.ctex"]
+dest_files=["res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.s3tc.ctex", "res://.godot/imported/Jelly_Slice_01_Texture.png-d803f10116fc2ddcd0c56bbd7e0314df.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

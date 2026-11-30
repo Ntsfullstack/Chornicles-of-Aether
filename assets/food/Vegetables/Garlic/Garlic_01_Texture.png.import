@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bs5qhdhs65xjp"
-path="res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.ctex"
+path.s3tc="res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.s3tc.ctex"
+path.etc2="res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Vegetables/Garlic/Garlic_01_Texture.png"
-dest_files=["res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.ctex"]
+dest_files=["res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.s3tc.ctex", "res://.godot/imported/Garlic_01_Texture.png-86f78f8c591b18511c717c42d6f8b570.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

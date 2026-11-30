@@ -18,7 +18,7 @@ const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
 const FOG_VILLAGE := Vector3(0.55, 45.0, 150.0)
-const FOG_FOREST := Vector3(0.8, 26.0, 88.0)
+const FOG_FOREST := Vector3(0.55, 34.0, 110.0)
 # Biển: sương dày hơn ở xa để che mép mặt nước ngoài ranh giới vùng.
 const FOG_COAST := Vector3(0.9, 40.0, 120.0)
 const FOG_DUNGEON := Vector3(0.85, 10.0, 42.0)
@@ -123,7 +123,14 @@ var _dungeon_puzzle_feedback: Label
 var _dungeon_puzzle_feedback_tween: Tween
 var boss_frame: PanelContainer
 var boss_name_label: Label
+var _sky_day: float = -1.0
 var sun_light: DirectionalLight3D
+var sky_shader: ShaderMaterial
+# Trời làng (chạng vạng ấm) → trời ngày MegaKit (rừng/biển).
+const SKY_DUSK := {"top_color": Color("#2E3E6E"), "horizon_color": Color("#D7AFA6"), "ground_color": Color("#5A4E66"),
+    "cloud_light": Color("#F6D8C8"), "cloud_shadow": Color("#9C8AA6"), "cloud_cover": 0.56}
+const SKY_DAY := {"top_color": Color("#3A86D6"), "horizon_color": Color("#B9DDF2"), "ground_color": Color("#9DB27A"),
+    "cloud_light": Color("#FFFFFF"), "cloud_shadow": Color("#B4C4D8"), "cloud_cover": 0.5}
 var world_environment: Environment
 var _hit_stop_active := false
 var _camera_shake_time := 0.0
@@ -332,14 +339,12 @@ func _setup_environment() -> void:
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color("#26335C")
-    sky_material.sky_horizon_color = Color("#C9A0A0")
-    sky_material.ground_bottom_color = Color("#2F294E")
-    sky_material.ground_horizon_color = Color("#9C7B7D")
-    sky_material.sun_angle_max = 18.0
-    sky_material.sun_curve = 0.08
-    sky.sky_material = sky_material
+    # Trời vẽ tay có mây; màu đổi theo vùng trong _update_forest_mood().
+    sky_shader = ShaderMaterial.new()
+    sky_shader.shader = preload("res://world/shared/stylized_sky.gdshader")
+    sky.sky_material = sky_shader
+    sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+    _apply_sky(0.0)
     sky.radiance_size = Sky.RADIANCE_SIZE_256
     environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -2402,15 +2407,30 @@ func _set_dungeon_mood(inside: bool) -> void:
         world_environment.fog_depth_begin = fog.y
         world_environment.fog_depth_end = fog.z
 
+func _apply_sky(day: float) -> void:
+    if sky_shader == null:
+        return
+    for key: String in SKY_DAY:
+        var a: Variant = SKY_DUSK[key]
+        var b: Variant = SKY_DAY[key]
+        sky_shader.set_shader_parameter(key, (a as Color).lerp(b, day) if a is Color else lerpf(float(a), float(b), day))
+
 func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false) -> void:
     Sfx.area(&"swamp" if in_swamp else (&"coast" if in_coast else (&"forest" if in_forest else &"village")))
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
     _coast_light = move_toward(_coast_light, float(in_coast), delta * 1.4)
-    sun_light.light_color = Color("#FFF0D6").lerp(Color("#C1DBF6"), _forest_light).lerp(Color("#D5F4FF"), _coast_light)
-    sun_light.light_energy = lerpf(1.0, 0.83, _forest_light)
-    world_environment.ambient_light_color = Color("#8C91B8").lerp(Color("#8DBBDB"), _forest_light)
-    world_environment.ambient_light_energy = lerpf(0.32, 0.44, _forest_light)
-    world_environment.fog_light_color = Color("#6E5C86").lerp(Color("#7999B4"), _forest_light).lerp(Color("#A9D4DE"), _coast_light)
+    # Rừng: nắng vàng ấm, bóng xanh trời, sương sáng (kiểu Stylized Nature MegaKit).
+    var day: float = maxf(_forest_light, _coast_light)
+    var day_before: float = _sky_day
+    _sky_day = day
+    if not is_equal_approx(day, day_before):
+        _apply_sky(day)
+    sun_light.light_color = Color("#FFF0D6").lerp(Color("#FFE6BE"), _forest_light).lerp(Color("#D5F4FF"), _coast_light)
+    sun_light.light_energy = lerpf(1.0, 1.28, _forest_light)
+    world_environment.ambient_light_color = Color("#8C91B8").lerp(Color("#A9C6E0"), _forest_light)
+    world_environment.ambient_light_energy = lerpf(0.32, 0.5, _forest_light)
+    world_environment.adjustment_saturation = lerpf(0.95, 1.04, _forest_light)
+    world_environment.fog_light_color = Color("#6E5C86").lerp(Color("#C6DDEA"), _forest_light).lerp(Color("#A9D4DE"), _coast_light)
     var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light).lerp(FOG_COAST, _coast_light)
     if in_swamp:
         fog = Vector3(0.92, 15.0, 65.0)

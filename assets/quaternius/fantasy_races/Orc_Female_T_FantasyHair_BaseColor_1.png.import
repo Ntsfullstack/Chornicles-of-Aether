@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdoaffe80rhuh"
-path="res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.ctex"
+path.s3tc="res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.s3tc.ctex"
+path.etc2="res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6d7eacb5448d9083d3ed08ef00b523a1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Orc_Female_T_FantasyHair_BaseColor_1.png"
-dest_files=["res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.ctex"]
+dest_files=["res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.s3tc.ctex", "res://.godot/imported/Orc_Female_T_FantasyHair_BaseColor_1.png-7401ec3573b76a18943bf1b5eaf414a1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dg2bxnohjxyhl"
-path="res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.ctex"
+path.s3tc="res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.s3tc.ctex"
+path.etc2="res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eace5342180ff3b4ade868a09d1897d7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Elf_Male_T_Elf_Male_Normal.png"
-dest_files=["res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.ctex"]
+dest_files=["res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.s3tc.ctex", "res://.godot/imported/Elf_Male_T_Elf_Male_Normal.png-e40cd0ff74029bd838187983aed4d469.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7uu8temllrtk"
-path="res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.ctex"
+path.s3tc="res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.s3tc.ctex"
+path.etc2="res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Meat/Ham/Ham_Slice_01_Texture.png"
-dest_files=["res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.ctex"]
+dest_files=["res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.s3tc.ctex", "res://.godot/imported/Ham_Slice_01_Texture.png-516e2c6228e9d6be298512103bb7212c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

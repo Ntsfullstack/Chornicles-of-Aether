@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfnge7uk1lu15"
-path="res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.ctex"
+path.s3tc="res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.s3tc.ctex"
+path.etc2="res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b1207aa319eb415e8237eb1997986ef5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/kaykit/adventurers/characters/Mage_mage_texture.png"
-dest_files=["res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.ctex"]
+dest_files=["res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.s3tc.ctex", "res://.godot/imported/Mage_mage_texture.png-96a0b0b87bef9354fb1b2eb7e4d9b230.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://diyh64f2p15x"
-path="res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.ctex"
+path.s3tc="res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.s3tc.ctex"
+path.etc2="res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Scroll/Sealed_Scroll/Sealed_Scroll_03_Texture.png"
-dest_files=["res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.ctex"]
+dest_files=["res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.s3tc.ctex", "res://.godot/imported/Sealed_Scroll_03_Texture.png-c7e9d55197c3fa8daee88df6d365d81c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drjlqq2rao7o4"
-path="res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.ctex"
+path.s3tc="res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.s3tc.ctex"
+path.etc2="res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7ed2e7955e0e1302999bb8b15f56ecf6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Elf_Female_T_Eye_Normal.png"
-dest_files=["res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.ctex"]
+dest_files=["res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.s3tc.ctex", "res://.godot/imported/Elf_Female_T_Eye_Normal.png-daa45b944f26598a4163f46fbd970af6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

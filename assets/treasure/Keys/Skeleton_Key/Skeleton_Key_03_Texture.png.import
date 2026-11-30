@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyo6h18yy6o7f"
-path="res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.ctex"
+path.s3tc="res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.s3tc.ctex"
+path.etc2="res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Keys/Skeleton_Key/Skeleton_Key_03_Texture.png"
-dest_files=["res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.ctex"]
+dest_files=["res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.s3tc.ctex", "res://.godot/imported/Skeleton_Key_03_Texture.png-718956f117af8c9d9a4f3aa95b9172cf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

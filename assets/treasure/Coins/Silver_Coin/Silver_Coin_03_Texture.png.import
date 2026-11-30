@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3g57o1o11mlc"
-path="res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.ctex"
+path.s3tc="res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.s3tc.ctex"
+path.etc2="res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Coins/Silver_Coin/Silver_Coin_03_Texture.png"
-dest_files=["res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.ctex"]
+dest_files=["res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.s3tc.ctex", "res://.godot/imported/Silver_Coin_03_Texture.png-59a15f55ca80e5999a726729e1073997.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

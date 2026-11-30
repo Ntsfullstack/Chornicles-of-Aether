@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4evfu7vt547p"
-path="res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.ctex"
+path.s3tc="res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.s3tc.ctex"
+path.etc2="res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5b963b13c392e553abdb4cd50f0dc585"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/kaykit/skeletons_extra/Skeleton_Golem_skeleton_texture_A.png"
-dest_files=["res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.ctex"]
+dest_files=["res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.s3tc.ctex", "res://.godot/imported/Skeleton_Golem_skeleton_texture_A.png-4ce8c85d13966e5b3ed7f64dcefac660.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

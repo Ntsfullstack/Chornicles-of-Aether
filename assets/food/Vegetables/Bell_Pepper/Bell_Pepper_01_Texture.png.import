@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8rv2oyr2nirq"
-path="res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.ctex"
+path.s3tc="res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.s3tc.ctex"
+path.etc2="res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Vegetables/Bell_Pepper/Bell_Pepper_01_Texture.png"
-dest_files=["res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.ctex"]
+dest_files=["res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.s3tc.ctex", "res://.godot/imported/Bell_Pepper_01_Texture.png-6933839ed7d4049c66da9ee281cf9e6b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

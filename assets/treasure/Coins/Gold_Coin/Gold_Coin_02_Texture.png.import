@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbs0s371u8hlu"
-path="res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.ctex"
+path.s3tc="res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.s3tc.ctex"
+path.etc2="res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Coins/Gold_Coin/Gold_Coin_02_Texture.png"
-dest_files=["res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.ctex"]
+dest_files=["res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.s3tc.ctex", "res://.godot/imported/Gold_Coin_02_Texture.png-10b0fe5aa1597ebffaa09261f58202fa.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

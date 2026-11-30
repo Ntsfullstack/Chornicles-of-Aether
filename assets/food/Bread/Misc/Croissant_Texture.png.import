@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6qm7krd5w2w8"
-path="res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.ctex"
+path.s3tc="res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.s3tc.ctex"
+path.etc2="res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Bread/Misc/Croissant_Texture.png"
-dest_files=["res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.ctex"]
+dest_files=["res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.s3tc.ctex", "res://.godot/imported/Croissant_Texture.png-f4e18bff8b5a48a8ff0428d2909c0324.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

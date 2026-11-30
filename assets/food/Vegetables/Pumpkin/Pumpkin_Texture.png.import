@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://iybgcapj7830"
-path="res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.ctex"
+path.s3tc="res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.s3tc.ctex"
+path.etc2="res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Vegetables/Pumpkin/Pumpkin_Texture.png"
-dest_files=["res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.ctex"]
+dest_files=["res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.s3tc.ctex", "res://.godot/imported/Pumpkin_Texture.png-f4a4db381a72e3b11e4a3d9cc8bb6142.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

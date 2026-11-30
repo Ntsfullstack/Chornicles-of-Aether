@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy3q7u7jik0eo"
-path="res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.ctex"
+path.s3tc="res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.s3tc.ctex"
+path.etc2="res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d48793ccb22465159128b9f56e5110c0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Orc_Female_T_Eye_Orc.png"
-dest_files=["res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.ctex"]
+dest_files=["res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.s3tc.ctex", "res://.godot/imported/Orc_Female_T_Eye_Orc.png-7321e01af6ed81277807c532c36ae9b3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

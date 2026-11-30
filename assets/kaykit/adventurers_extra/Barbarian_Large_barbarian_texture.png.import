@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmmob4f0epmmt"
-path="res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.ctex"
+path.s3tc="res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.s3tc.ctex"
+path.etc2="res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7e5fe19d7f7dc17d0a426dc28321729d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/kaykit/adventurers_extra/Barbarian_Large_barbarian_texture.png"
-dest_files=["res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.ctex"]
+dest_files=["res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.s3tc.ctex", "res://.godot/imported/Barbarian_Large_barbarian_texture.png-d0324bb4547ea1d3e1c10e35ba46f273.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfvyyx6r5o2o1"
-path="res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.ctex"
+path.s3tc="res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.s3tc.ctex"
+path.etc2="res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Cheese/Cheddar_Cheese/Cheddar_Cheese_Slice_Texture.png"
-dest_files=["res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.ctex"]
+dest_files=["res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.s3tc.ctex", "res://.godot/imported/Cheddar_Cheese_Slice_Texture.png-cfb0071621c23b245faa7ada93e8ae5b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

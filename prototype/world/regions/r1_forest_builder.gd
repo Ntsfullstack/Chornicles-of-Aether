@@ -35,6 +35,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _scatter = Scatter.load_points()
     _ground_material.shader = GROUNDS
     _ground_material.set_shader_parameter("splat", load(Layout.DIR + "splat.png"))
+    NaturePalette.apply(_ground_material)
     _wood = _material(Color("#8D6543"))
     streamer.name = "WorldStreamer"
     streamer.configure(_bounds, _chunk_size, Layout.chunk_path, _make_chunk)
@@ -192,6 +193,14 @@ func _vegetation_mesh(species: Dictionary) -> Mesh:
         material.shader = VEGETATION
         material.set_shader_parameter("fade_distance", float(species.get("range", 0.0)))
         material.set_shader_parameter("wind", float(species.wind))
+        if species.has("leaf_tint") and original != null and original.resource_name.begins_with("Lea"):
+            material.set_shader_parameter("tint", Color(str(species.leaf_tint)))
+            material.set_shader_parameter("tint_amount", 0.9)
+        if str(species.group) == "ground":
+            material.set_shader_parameter("occlude", false)
+        if str(species.get("cover", "")) == "grass":
+            material.set_shader_parameter("ground_blend", 0.75)
+            material.set_shader_parameter("ground_color", NaturePalette.GRASS_A)
         if original != null:
             material.set_shader_parameter("color", original.albedo_color)
             material.set_shader_parameter("textured", original.albedo_texture != null)

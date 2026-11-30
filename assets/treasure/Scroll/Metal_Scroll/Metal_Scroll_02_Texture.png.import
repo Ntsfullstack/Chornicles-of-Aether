@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgy7p3eq1qdf1"
-path="res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.ctex"
+path.s3tc="res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.s3tc.ctex"
+path.etc2="res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "040c3ef3baebb405ab91d129effc2e18"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/treasure/Scroll/Metal_Scroll/Metal_Scroll_02_Texture.png"
-dest_files=["res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.ctex"]
+dest_files=["res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.s3tc.ctex", "res://.godot/imported/Metal_Scroll_02_Texture.png-ca6ac99c048aca7b287b3f59ceaceeed.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

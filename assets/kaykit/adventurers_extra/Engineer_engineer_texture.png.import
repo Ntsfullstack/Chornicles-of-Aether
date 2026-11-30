@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nbap0hot4ang"
-path="res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.ctex"
+path.s3tc="res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.s3tc.ctex"
+path.etc2="res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e88ece3f92f416d64c4be396d8d12e2b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/kaykit/adventurers_extra/Engineer_engineer_texture.png"
-dest_files=["res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.ctex"]
+dest_files=["res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.s3tc.ctex", "res://.godot/imported/Engineer_engineer_texture.png-e7949dd0ebbbb0a46d6f2f0f9efebc5b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0sgt6khp3vhq"
-path="res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.ctex"
+path.s3tc="res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.s3tc.ctex"
+path.etc2="res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4da638f1ef5e115e24a09339ecfd0500"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/quaternius/fantasy_races/Orc_Male_T_FantasyHair_Normal.png"
-dest_files=["res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.ctex"]
+dest_files=["res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.s3tc.ctex", "res://.godot/imported/Orc_Male_T_FantasyHair_Normal.png-b963b9303714ccf503d16a1472a1a07b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

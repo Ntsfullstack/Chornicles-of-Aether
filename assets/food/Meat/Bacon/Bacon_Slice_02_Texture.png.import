@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d66y7heox37r"
-path="res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.ctex"
+path.s3tc="res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.s3tc.ctex"
+path.etc2="res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Meat/Bacon/Bacon_Slice_02_Texture.png"
-dest_files=["res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.ctex"]
+dest_files=["res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.s3tc.ctex", "res://.godot/imported/Bacon_Slice_02_Texture.png-55a0367f022d12b97a827d9ef6c281a9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

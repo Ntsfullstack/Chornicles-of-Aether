@@ -9,6 +9,7 @@ func _initialize() -> void:
     var bounds := world.region_bounds(Layout.ID)
     var chunk_size := world.chunk_size(Layout.ID)
     var density := Image.load_from_file(Layout.DIR + "density.png")
+    var splat := Image.load_from_file(Layout.DIR + "splat.png")
     var heights := Image.load_from_file(Layout.DIR + "heightmap.png")
     if density == null or heights == null:
         push_error("Run gen_r1_maps.gd before scattering vegetation")
@@ -25,10 +26,15 @@ func _initialize() -> void:
         var spacing: float = species.spacing
         var rarity := float(species.get("rarity", 1.0))
         var attempts := roundi(bounds.get_area() / (spacing * spacing) * 2.6 * rarity)
+        var kept := 0
         for attempt in attempts:
             var local := Vector2(rng.randf_range(0.8, bounds.size.x - 0.8), rng.randf_range(0.8, bounds.size.y - 0.8))
             var pixel := Vector2i((local / Layout.PIXEL).round())
             var weight := density.get_pixelv(pixel).r
+            if str(species.get("cover", "")) == "grass":
+                # Cỏ/hoa phủ mọi vùng cỏ của splat (cả bãi trống), thưa dần ở mép đường.
+                var sp := splat.get_pixelv(pixel.clamp(Vector2i.ZERO, splat.get_size() - Vector2i.ONE))
+                weight = clampf((sp.r - 0.35) * 1.6, 0.0, 1.0)
             if weight < 0.03 or rng.randf() > weight:
                 continue
             var cell := Vector2i((local / spacing).floor())
@@ -40,6 +46,10 @@ func _initialize() -> void:
             var cell_points: Array = grid.get(cell, [])
             cell_points.append(local)
             grid[cell] = cell_points
+            # Mật độ 2/3 (tối ưu FPS cho MegaKit): ô vẫn được giữ chỗ để khoảng cách tự nhiên, chỉ bỏ 1/3 cây.
+            kept += 1
+            if kept % 3 == 0:
+                continue
             var chunk := Vector2i((local / float(chunk_size)).floor())
             var chunk_key := Scatter.key(chunk)
             var per_species: Dictionary = chunks.get(chunk_key, {})

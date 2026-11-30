@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qc1yrryn20c8"
-path="res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.ctex"
+path.s3tc="res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.s3tc.ctex"
+path.etc2="res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Fruits/Pineapple/Pineapple_Slice_02_Texture.png"
-dest_files=["res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.ctex"]
+dest_files=["res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.s3tc.ctex", "res://.godot/imported/Pineapple_Slice_02_Texture.png-c8d2a9b5d7b2ccc40332e5eb99c950bb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqu78ym0s5nj0"
-path="res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.ctex"
+path.s3tc="res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.s3tc.ctex"
+path.etc2="res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7156ef9059e933c26cf36eb4fcb8503"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/food/Fish/Halibut/Halibut_01_Texture.png"
-dest_files=["res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.ctex"]
+dest_files=["res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.s3tc.ctex", "res://.godot/imported/Halibut_01_Texture.png-59b3aba3417055ffb3a98645b0efcb05.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
