@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var expected := [144, 222, 324, 450]
+	var expected := [196, 254, 324, 407]
 	for i in expected.size():
 		var actual := CharacterStats.exp_to_next(i + 1)
 		print("[xp_curve] lv=%d need=%d" % [i + 1, actual])

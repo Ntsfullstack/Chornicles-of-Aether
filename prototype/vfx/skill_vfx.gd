@@ -401,6 +401,17 @@ const ENEMY_FX: Dictionary = {
     "evil_area": {"hit": "evil_area", "accent": "poison"},
     "boss_aether_ray": {"beam": 0.3, "cast": "evil_ball", "hit": "zap", "accent": "wave"},
     "heavy_strike": {"hit": "impact", "accent": "wave"},
+    "root_grasp": {"hit": "earth_spikes", "flash": "short_flash_2", "accent": "roots"},
+    "rotting_pulse": {"hit": "evil_area", "flash": "wide_flash_4", "accent": "poison"},
+    "poison_leap": {"hit": "explosion_ground", "flash": "short_flash_4", "accent": "poison"},
+    "swamp_cataclysm": {"hit": "big_impact", "flash": "big_flash_5", "accent": "vortex"},
+    "bat_dive": {"hit": "claw", "flash": "short_flash_1", "accent": "wind"},
+    "slime_spit": {"shot": "evil_projectile", "hit": "evil_ball", "accent": "poison"},
+    "swamp_bone_sweep": {"hit": "slash", "flash": "wide_flash_2", "accent": "mist"},
+    "cultist_dark_bolt": {"shot": "evil_projectile", "hit": "evil_ball", "accent": "vortex"},
+    "orc_axe_combo": {"hit": "slash", "flash": "wide_flash_2", "accent": "metal"},
+    "root_mother_grasp": {"hit": "earth_spikes", "flash": "wide_flash_4", "accent": "roots"},
+    "root_mother_cataclysm": {"hit": "big_impact", "flash": "big_flash_5", "accent": "vortex"},
 }
 const ENEMY_DAGGER: PackedScene = preload("res://assets/kaykit/adventurers/props/dagger.gltf")
 const ENEMY_ANCHOR: PackedScene = preload("res://assets/kaykit/hexagon_extra/anchor.gltf")

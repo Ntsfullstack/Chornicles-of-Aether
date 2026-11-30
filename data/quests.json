@@ -419,6 +419,43 @@
       "dialogue_complete": [
         "Đồn Hải Quân ghi nhận chiến công của bạn."
       ]
+    },
+    {
+      "id": "ch3_swamp_opening",
+      "chapter": 3,
+      "title": "Sương Mực trỗi dậy",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "swamp_gate"
+        },
+        {
+          "type": "talk",
+          "npc": "Tinh Linh Elf Dẫn Đường",
+          "count": 1,
+          "target": "swamp_elf_guide"
+        }
+      ],
+      "rewards": {
+        "exp": 600,
+        "gold": 240,
+        "items": [
+          "ore_silver"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Đầm lầy phía tây đang nuốt ánh sáng. Hãy theo lối mòn qua cổng mực."
+      ],
+      "dialogue_complete": [
+        "Mẫu Thụ Mục Rữa đang gọi quái vật từ dưới bùn."
+      ]
     }
   ]
 }

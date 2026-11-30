@@ -11,11 +11,13 @@ signal dodge_success
 signal skill_failed(reason: String)
 signal statuses_changed(statuses: Array[String])
 signal element_hit_number(amount: int, at: Vector3, crit: bool, hit: Dictionary)
+signal mystic_skill_used(skill_id: String)
 
 const COMBO_MULT: Array[float] = [1.0, 1.1, 1.4, 1.55, 1.7]
 const BUTTON_NAMES := ["skill_one", "skill_two", "ultimate"]
 const R2Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
+const R3Layout := preload("res://prototype/world/regions/r3_layout.gd")
 const VFX: GDScript = preload("res://prototype/vfx.gd")
 
 
@@ -62,7 +64,9 @@ var _recovery_check_time: float = 0.0
 var _check_loaded_position := false
 var forest_bounds: Rect2
 var coast_bounds: Rect2
+var swamp_bounds: Rect2
 var body_collision: CollisionShape3D
+var air_jumps_used: int = 0
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
 var skill_cooldowns: Array:
@@ -90,8 +94,12 @@ func skill_id_for_button(button_name: String) -> String:
 
 ## Cập nhật HP/Mana tối đa khi đổi trang bị / cộng điểm / lên cấp.
 func refresh_stats(fill := false) -> void:
-    var ids: Array = stats.character_def()["skills"]
-    active_skill_ids = [str(ids[0]), stats.equipped_skill_two(), str(ids.back())]
+    var ids: Array[String] = stats.active_skill_ids()
+    var ult_ids: Array[String] = stats.ultimate_skill_ids()
+    var first: String = ids[0] if not ids.is_empty() else ""
+    var second: String = stats.equipped_skill_two()
+    var ultimate_id: String = ult_ids[0] if not ult_ids.is_empty() else (ids.back() if not ids.is_empty() else "")
+    active_skill_ids = [first, second, ultimate_id]
     var d := stats.derived()
     var hp_ratio := health / max_health if max_health > 0.0 else 1.0
     max_health = d.hp
@@ -181,6 +189,8 @@ func _physics_process(delta: float) -> void:
             visual.play("Idle_A")
     if not is_on_floor():
         velocity.y -= 20.0 * delta
+    else:
+        air_jumps_used = 0
     var impulse: Vector3 = _skill_impulse
     velocity += impulse
     move_and_slide()
@@ -215,6 +225,27 @@ func _physics_process(delta: float) -> void:
         if since_hit > 4.0 and health < max_health:
             heal(delta * max_health * 0.02)
 
+func can_use_mystic(skill_id: String) -> bool:
+    return stats != null and bool(stats.mystic_skills.get(skill_id, false))
+
+func activate_mystic_skill(skill_id: String) -> bool:
+    if not can_use_mystic(skill_id):
+        return false
+    if skill_id == "double_jump":
+        if is_on_floor():
+            velocity.y = 8.5
+            return true
+        if air_jumps_used >= 1:
+            return false
+        air_jumps_used += 1
+        velocity.y = 8.5
+        mystic_skill_used.emit(skill_id)
+        return true
+    if skill_id == "fire_seal":
+        mystic_skill_used.emit(skill_id)
+        return true
+    return false
+
 
 func validate_loaded_position() -> void:
     _check_loaded_position = true
@@ -235,6 +266,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var planar := Vector2(at.x, at.z)
     var in_forest := forest_bounds.has_point(planar)
     var in_coast := coast_bounds.has_point(planar)
+    var in_swamp := swamp_bounds.has_point(planar)
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -252,14 +284,14 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or ((in_forest or in_coast) and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest or in_coast)
+    if _check_loaded_position or ((in_forest or in_coast or in_swamp) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast or in_swamp)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
         invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
     if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
-        var terrain_bounds: Rect2 = coast_bounds if in_coast else (forest_bounds if in_forest else Rect2())
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (forest_bounds if in_forest else Rect2()))
         _recover_to_walkable_ground(terrain_bounds)
 
 func _is_coast_water(at: Vector3) -> bool:

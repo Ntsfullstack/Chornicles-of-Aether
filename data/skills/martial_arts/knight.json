@@ -1,0 +1,1010 @@
+{
+  "class": "knight",
+  "martial_arts": [
+    {
+      "id": "knight_martial_1",
+      "name_vi": "Thiết Vệ",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "shield_bash",
+          "name_vi": "Shield Bash",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_legacy_0",
+          "anim": "attack"
+        },
+        {
+          "id": "guard_wall",
+          "name_vi": "Guard Wall",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_legacy_1",
+          "anim": "attack"
+        },
+        {
+          "id": "armor_break",
+          "name_vi": "Armor Break",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_legacy_2",
+          "anim": "attack"
+        },
+        {
+          "id": "aether_oath",
+          "name_vi": "Aether Oath",
+          "kind": "passive",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_legacy_3",
+          "anim": "idle"
+        },
+        {
+          "id": "aether_citadel",
+          "name_vi": "Aether Citadel",
+          "kind": "passive",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_legacy_4",
+          "anim": "idle"
+        },
+        {
+          "id": "knight_martial_1_1",
+          "name_vi": "Thiết Vệ · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Thiết Vệ, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "aether_citadel",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_1",
+          "anim": "attack",
+          "mechanic": "dash"
+        },
+        {
+          "id": "knight_martial_1_2",
+          "name_vi": "Thiết Vệ · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Thiết Vệ, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_2",
+          "anim": "attack",
+          "mechanic": "combo"
+        },
+        {
+          "id": "knight_martial_1_3",
+          "name_vi": "Thiết Vệ · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Thiết Vệ, cơ chế control.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_3",
+          "anim": "attack",
+          "mechanic": "control"
+        },
+        {
+          "id": "knight_martial_1_4",
+          "name_vi": "Thiết Vệ · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Thiết Vệ, cơ chế field.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_4",
+          "anim": "attack",
+          "mechanic": "field"
+        },
+        {
+          "id": "knight_martial_1_5",
+          "name_vi": "Thiết Vệ · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Thiết Vệ, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_5",
+          "anim": "attack",
+          "mechanic": "counter"
+        },
+        {
+          "id": "knight_martial_1_6",
+          "name_vi": "Thiết Vệ · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Thiết Vệ, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_6",
+          "anim": "attack",
+          "mechanic": "summon"
+        },
+        {
+          "id": "knight_martial_1_7",
+          "name_vi": "Thiết Vệ · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Thiết Vệ, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "knight_martial_1_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_7",
+          "anim": "attack",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "knight_martial_1_8",
+          "name_vi": "Thiết Vệ · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Thiết Vệ, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "shield_bash",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma1_vfx_8",
+          "anim": "attack",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "knight_switch_1",
+      "description": "Võ học Thiết Vệ với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    },
+    {
+      "id": "knight_martial_2",
+      "name_vi": "Phá Trận",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "knight_martial_2_base_1",
+          "name_vi": "Phá Trận Khai Môn 1",
+          "kind": "active",
+          "description": "Nút nền của Phá Trận.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_base_1",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_2_base_2",
+          "name_vi": "Phá Trận Khai Môn 2",
+          "kind": "passive",
+          "description": "Nút nền của Phá Trận.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_base_2",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_2_base_3",
+          "name_vi": "Phá Trận Khai Môn 3",
+          "kind": "active",
+          "description": "Nút nền của Phá Trận.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_base_3",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_2_base_4",
+          "name_vi": "Phá Trận Khai Môn 4",
+          "kind": "passive",
+          "description": "Nút nền của Phá Trận.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_base_4",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_2_base_5",
+          "name_vi": "Phá Trận Khai Môn 5",
+          "kind": "active",
+          "description": "Nút nền của Phá Trận.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_base_5",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_2_1",
+          "name_vi": "Phá Trận · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Phá Trận, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_base_5",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_1",
+          "anim": "attack",
+          "mechanic": "dash"
+        },
+        {
+          "id": "knight_martial_2_2",
+          "name_vi": "Phá Trận · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Phá Trận, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_2",
+          "anim": "attack",
+          "mechanic": "combo"
+        },
+        {
+          "id": "knight_martial_2_3",
+          "name_vi": "Phá Trận · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Phá Trận, cơ chế control.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_3",
+          "anim": "attack",
+          "mechanic": "control"
+        },
+        {
+          "id": "knight_martial_2_4",
+          "name_vi": "Phá Trận · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Phá Trận, cơ chế field.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_4",
+          "anim": "attack",
+          "mechanic": "field"
+        },
+        {
+          "id": "knight_martial_2_5",
+          "name_vi": "Phá Trận · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Phá Trận, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_5",
+          "anim": "attack",
+          "mechanic": "counter"
+        },
+        {
+          "id": "knight_martial_2_6",
+          "name_vi": "Phá Trận · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Phá Trận, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_6",
+          "anim": "attack",
+          "mechanic": "summon"
+        },
+        {
+          "id": "knight_martial_2_7",
+          "name_vi": "Phá Trận · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Phá Trận, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_7",
+          "anim": "attack",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "knight_martial_2_8",
+          "name_vi": "Phá Trận · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Phá Trận, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "knight_martial_2_base_1",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma2_vfx_8",
+          "anim": "attack",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "knight_switch_2",
+      "description": "Võ học Phá Trận với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    },
+    {
+      "id": "knight_martial_3",
+      "name_vi": "Thánh Thuẫn",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "knight_martial_3_base_1",
+          "name_vi": "Thánh Thuẫn Khai Môn 1",
+          "kind": "active",
+          "description": "Nút nền của Thánh Thuẫn.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_base_1",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_3_base_2",
+          "name_vi": "Thánh Thuẫn Khai Môn 2",
+          "kind": "passive",
+          "description": "Nút nền của Thánh Thuẫn.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_base_2",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_3_base_3",
+          "name_vi": "Thánh Thuẫn Khai Môn 3",
+          "kind": "active",
+          "description": "Nút nền của Thánh Thuẫn.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_base_3",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_3_base_4",
+          "name_vi": "Thánh Thuẫn Khai Môn 4",
+          "kind": "passive",
+          "description": "Nút nền của Thánh Thuẫn.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_base_4",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_3_base_5",
+          "name_vi": "Thánh Thuẫn Khai Môn 5",
+          "kind": "active",
+          "description": "Nút nền của Thánh Thuẫn.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_base_5",
+          "anim": "attack"
+        },
+        {
+          "id": "knight_martial_3_1",
+          "name_vi": "Thánh Thuẫn · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Thánh Thuẫn, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_base_5",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_1",
+          "anim": "attack",
+          "mechanic": "dash"
+        },
+        {
+          "id": "knight_martial_3_2",
+          "name_vi": "Thánh Thuẫn · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Thánh Thuẫn, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_2",
+          "anim": "attack",
+          "mechanic": "combo"
+        },
+        {
+          "id": "knight_martial_3_3",
+          "name_vi": "Thánh Thuẫn · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Thánh Thuẫn, cơ chế control.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_3",
+          "anim": "attack",
+          "mechanic": "control"
+        },
+        {
+          "id": "knight_martial_3_4",
+          "name_vi": "Thánh Thuẫn · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Thánh Thuẫn, cơ chế field.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_4",
+          "anim": "attack",
+          "mechanic": "field"
+        },
+        {
+          "id": "knight_martial_3_5",
+          "name_vi": "Thánh Thuẫn · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Thánh Thuẫn, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_5",
+          "anim": "attack",
+          "mechanic": "counter"
+        },
+        {
+          "id": "knight_martial_3_6",
+          "name_vi": "Thánh Thuẫn · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Thánh Thuẫn, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_6",
+          "anim": "attack",
+          "mechanic": "summon"
+        },
+        {
+          "id": "knight_martial_3_7",
+          "name_vi": "Thánh Thuẫn · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Thánh Thuẫn, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_7",
+          "anim": "attack",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "knight_martial_3_8",
+          "name_vi": "Thánh Thuẫn · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Thánh Thuẫn, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "knight_martial_3_base_1",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "knight_ma3_vfx_8",
+          "anim": "attack",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "knight_switch_3",
+      "description": "Võ học Thánh Thuẫn với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    }
+  ]
+}

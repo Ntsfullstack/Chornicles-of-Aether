@@ -32,6 +32,20 @@ static func get_def(id: String) -> Dictionary:
 	_ensure_data()
 	return _defs.get(id, _defs.get("bone_grunt", {}))
 
+static func level_for(id: String, fallback: int = 1) -> int:
+	return maxi(1, int(get_def(id).get("level", fallback)))
+
+static func scaled_stats(id: String, level: int, rank: String = "normal") -> Dictionary:
+	var definition := get_def(id)
+	var base_level: int = level_for(id, 1)
+	var delta: float = maxf(0.0, float(level - base_level))
+	var rank_data := get_rank(rank)
+	return {
+		"hp": float(definition.get("base_hp", 1.0)) * (1.0 + delta * 0.045) * float(rank_data.get("hp", 1.0)),
+		"attack": float(definition.get("base_attack", 1.0)) * (1.0 + delta * 0.018) * float(rank_data.get("attack", 1.0)),
+		"exp": float(definition.get("base_exp", 1.0)) * float(rank_data.get("exp", 1.0))
+	}
+
 static func element_for(id: String) -> String:
 	return str(get_def(id).get("element", "none"))
 

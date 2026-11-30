@@ -1,0 +1,63 @@
+{
+  "max_level": 100,
+  "exp_formula": "round(150 + 40*level + 6*level^2 + 0.0021*level^4.2)",
+  "targets_hours": {
+    "30": 20.0,
+    "60": 70.0,
+    "90": 150.0,
+    "100": 220.0
+  },
+  "low_level_exp_penalty": {
+    "delta_0": 1.0,
+    "delta_1": 0.9,
+    "delta_2": 0.75,
+    "delta_3": 0.55,
+    "delta_4": 0.35,
+    "delta_5": 0.2,
+    "delta_6_plus": 0.1
+  },
+  "soft_stat_formula": {
+    "hp_per_level": 7.0,
+    "attack_per_level": 0.65,
+    "armor_per_level": 0.22
+  },
+  "weapon_tier_levels": [
+    1,
+    15,
+    29,
+    43,
+    57,
+    71,
+    85
+  ],
+  "regions": {
+    "r1_forest": [
+      1,
+      15
+    ],
+    "r2_coast": [
+      15,
+      28
+    ],
+    "r3_swamp": [
+      28,
+      42
+    ],
+    "r4_starry_summit": [
+      42,
+      56
+    ],
+    "r5_pirate_isles": [
+      56,
+      70
+    ],
+    "r6_sun_moon_temple": [
+      70,
+      85
+    ],
+    "r7_eastern_highlands": [
+      85,
+      100
+    ]
+  }
+}

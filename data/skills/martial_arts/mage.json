@@ -1,0 +1,1010 @@
+{
+  "class": "mage",
+  "martial_arts": [
+    {
+      "id": "mage_martial_1",
+      "name_vi": "Hỏa Linh",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "fire_bolt",
+          "name_vi": "Fire Bolt",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_legacy_0",
+          "anim": "attack"
+        },
+        {
+          "id": "frost_ring",
+          "name_vi": "Frost Ring",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_legacy_1",
+          "anim": "attack"
+        },
+        {
+          "id": "aether_beam",
+          "name_vi": "Aether Beam",
+          "kind": "active",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_legacy_2",
+          "anim": "attack"
+        },
+        {
+          "id": "mana_shield",
+          "name_vi": "Mana Shield",
+          "kind": "passive",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_legacy_3",
+          "anim": "idle"
+        },
+        {
+          "id": "lighthouse_fall",
+          "name_vi": "Lighthouse Fall",
+          "kind": "passive",
+          "description": "Kỹ năng gốc được giữ tương thích save cũ.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_legacy_4",
+          "anim": "idle"
+        },
+        {
+          "id": "mage_martial_1_1",
+          "name_vi": "Hỏa Linh · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Hỏa Linh, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "lighthouse_fall",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_1",
+          "anim": "cast",
+          "mechanic": "dash"
+        },
+        {
+          "id": "mage_martial_1_2",
+          "name_vi": "Hỏa Linh · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Hỏa Linh, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_2",
+          "anim": "cast",
+          "mechanic": "combo"
+        },
+        {
+          "id": "mage_martial_1_3",
+          "name_vi": "Hỏa Linh · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Hỏa Linh, cơ chế control.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_3",
+          "anim": "cast",
+          "mechanic": "control"
+        },
+        {
+          "id": "mage_martial_1_4",
+          "name_vi": "Hỏa Linh · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Hỏa Linh, cơ chế field.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_4",
+          "anim": "cast",
+          "mechanic": "field"
+        },
+        {
+          "id": "mage_martial_1_5",
+          "name_vi": "Hỏa Linh · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Hỏa Linh, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_5",
+          "anim": "cast",
+          "mechanic": "counter"
+        },
+        {
+          "id": "mage_martial_1_6",
+          "name_vi": "Hỏa Linh · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Hỏa Linh, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_6",
+          "anim": "cast",
+          "mechanic": "summon"
+        },
+        {
+          "id": "mage_martial_1_7",
+          "name_vi": "Hỏa Linh · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Hỏa Linh, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "mage_martial_1_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_7",
+          "anim": "cast",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "mage_martial_1_8",
+          "name_vi": "Hỏa Linh · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Hỏa Linh, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "fire_bolt",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma1_vfx_8",
+          "anim": "cast",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "mage_switch_1",
+      "description": "Võ học Hỏa Linh với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    },
+    {
+      "id": "mage_martial_2",
+      "name_vi": "Băng Tinh",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "mage_martial_2_base_1",
+          "name_vi": "Băng Tinh Khai Môn 1",
+          "kind": "active",
+          "description": "Nút nền của Băng Tinh.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_base_1",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_2_base_2",
+          "name_vi": "Băng Tinh Khai Môn 2",
+          "kind": "passive",
+          "description": "Nút nền của Băng Tinh.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_base_2",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_2_base_3",
+          "name_vi": "Băng Tinh Khai Môn 3",
+          "kind": "active",
+          "description": "Nút nền của Băng Tinh.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_base_3",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_2_base_4",
+          "name_vi": "Băng Tinh Khai Môn 4",
+          "kind": "passive",
+          "description": "Nút nền của Băng Tinh.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_base_4",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_2_base_5",
+          "name_vi": "Băng Tinh Khai Môn 5",
+          "kind": "active",
+          "description": "Nút nền của Băng Tinh.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_base_5",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_2_1",
+          "name_vi": "Băng Tinh · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Băng Tinh, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_base_5",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_1",
+          "anim": "cast",
+          "mechanic": "dash"
+        },
+        {
+          "id": "mage_martial_2_2",
+          "name_vi": "Băng Tinh · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Băng Tinh, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_2",
+          "anim": "cast",
+          "mechanic": "combo"
+        },
+        {
+          "id": "mage_martial_2_3",
+          "name_vi": "Băng Tinh · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Băng Tinh, cơ chế control.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_3",
+          "anim": "cast",
+          "mechanic": "control"
+        },
+        {
+          "id": "mage_martial_2_4",
+          "name_vi": "Băng Tinh · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Băng Tinh, cơ chế field.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_4",
+          "anim": "cast",
+          "mechanic": "field"
+        },
+        {
+          "id": "mage_martial_2_5",
+          "name_vi": "Băng Tinh · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Băng Tinh, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_5",
+          "anim": "cast",
+          "mechanic": "counter"
+        },
+        {
+          "id": "mage_martial_2_6",
+          "name_vi": "Băng Tinh · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Băng Tinh, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_6",
+          "anim": "cast",
+          "mechanic": "summon"
+        },
+        {
+          "id": "mage_martial_2_7",
+          "name_vi": "Băng Tinh · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Băng Tinh, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_7",
+          "anim": "cast",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "mage_martial_2_8",
+          "name_vi": "Băng Tinh · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Băng Tinh, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "mage_martial_2_base_1",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma2_vfx_8",
+          "anim": "cast",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "mage_switch_2",
+      "description": "Võ học Băng Tinh với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    },
+    {
+      "id": "mage_martial_3",
+      "name_vi": "Tinh Tú",
+      "mastery_max": 30,
+      "nodes": [
+        {
+          "id": "mage_martial_3_base_1",
+          "name_vi": "Tinh Tú Khai Môn 1",
+          "kind": "active",
+          "description": "Nút nền của Tinh Tú.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_base_1",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_3_base_2",
+          "name_vi": "Tinh Tú Khai Môn 2",
+          "kind": "passive",
+          "description": "Nút nền của Tinh Tú.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_base_2",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_3_base_3",
+          "name_vi": "Tinh Tú Khai Môn 3",
+          "kind": "active",
+          "description": "Nút nền của Tinh Tú.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_base_3",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_3_base_4",
+          "name_vi": "Tinh Tú Khai Môn 4",
+          "kind": "passive",
+          "description": "Nút nền của Tinh Tú.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_base_4",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_3_base_5",
+          "name_vi": "Tinh Tú Khai Môn 5",
+          "kind": "active",
+          "description": "Nút nền của Tinh Tú.",
+          "requires": [],
+          "stats_by_level": {
+            "1": {
+              "power": 1.0
+            },
+            "10": {
+              "power": 2.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_base_5",
+          "anim": "attack"
+        },
+        {
+          "id": "mage_martial_3_1",
+          "name_vi": "Tinh Tú · Lướt Kích",
+          "kind": "active",
+          "description": "Lướt Kích của Tinh Tú, cơ chế dash.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_base_5",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.2,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.8,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.4,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_1",
+          "anim": "cast",
+          "mechanic": "dash"
+        },
+        {
+          "id": "mage_martial_3_2",
+          "name_vi": "Tinh Tú · Liên Hoàn",
+          "kind": "active",
+          "description": "Liên Hoàn của Tinh Tú, cơ chế combo.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_1",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.3,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 1.9000000000000001,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.5,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_2",
+          "anim": "cast",
+          "mechanic": "combo"
+        },
+        {
+          "id": "mage_martial_3_3",
+          "name_vi": "Tinh Tú · Kéo Hất",
+          "kind": "active",
+          "description": "Kéo Hất của Tinh Tú, cơ chế control.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_2",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.4,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.0,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.6,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_3",
+          "anim": "cast",
+          "mechanic": "control"
+        },
+        {
+          "id": "mage_martial_3_4",
+          "name_vi": "Tinh Tú · Totem Duy Trì",
+          "kind": "active",
+          "description": "Totem Duy Trì của Tinh Tú, cơ chế field.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_3",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.5,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.1,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.7,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_4",
+          "anim": "cast",
+          "mechanic": "field"
+        },
+        {
+          "id": "mage_martial_3_5",
+          "name_vi": "Tinh Tú · Phản Đòn",
+          "kind": "active",
+          "description": "Phản Đòn của Tinh Tú, cơ chế counter.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_4",
+              "level": 5
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.6,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.2,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.8,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_5",
+          "anim": "cast",
+          "mechanic": "counter"
+        },
+        {
+          "id": "mage_martial_3_6",
+          "name_vi": "Tinh Tú · Triệu Hồi",
+          "kind": "active",
+          "description": "Triệu Hồi của Tinh Tú, cơ chế summon.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_5",
+              "level": 5
+            },
+            {
+              "tome": "martial_tome_fragment"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.7,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.3,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 2.9,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_6",
+          "anim": "cast",
+          "mechanic": "summon"
+        },
+        {
+          "id": "mage_martial_3_7",
+          "name_vi": "Tinh Tú · Bí Kỹ Tối Thượng",
+          "kind": "ultimate",
+          "description": "Bí Kỹ Tối Thượng của Tinh Tú, cơ chế reaction.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_6",
+              "level": 8
+            },
+            {
+              "realm": 40
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.8,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.4000000000000004,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.0,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_7",
+          "anim": "cast",
+          "mechanic": "reaction"
+        },
+        {
+          "id": "mage_martial_3_8",
+          "name_vi": "Tinh Tú · Biến Thức",
+          "kind": "variant",
+          "description": "Biến Thức của Tinh Tú, cơ chế variant.",
+          "requires": [
+            {
+              "skill": "mage_martial_3_base_1",
+              "level": 10
+            },
+            {
+              "variant": "choose_one"
+            }
+          ],
+          "stats_by_level": {
+            "1": {
+              "power": 1.9,
+              "cooldown": 6.0
+            },
+            "6": {
+              "power": 2.5,
+              "cooldown": 5.0
+            },
+            "10": {
+              "power": 3.1,
+              "cooldown": 4.0
+            }
+          },
+          "vfx_recipe": "mage_ma3_vfx_8",
+          "anim": "cast",
+          "mechanic": "variant"
+        }
+      ],
+      "switch_attack": "mage_switch_3",
+      "description": "Võ học Tinh Tú với nhánh mở khóa theo cấp kỹ năng, cảnh giới và bí kíp."
+    }
+  ]
+}

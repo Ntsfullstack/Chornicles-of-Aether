@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb" id="2"]
+
+[node name="stone_sentinel" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+proportions = {"head": [Vector3(1.0, 1.0, 1.0), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.14, 1, 1.14), Vector3(-5, 0, 0), Vector3(0, 0, 0)]}
+generated_body = "stone_sentinel"

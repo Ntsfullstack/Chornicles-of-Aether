@@ -817,6 +817,186 @@
         "axe",
         "shield"
       ]
+    },
+    "swamp_bat": {
+      "name": "Dơi Sương Mực",
+      "family": "beast",
+      "role": "ranged",
+      "element": "dark",
+      "base_hp": 180,
+      "base_attack": 22,
+      "base_exp": 90,
+      "move_speed": 3.5,
+      "scale": 0.8,
+      "skills": [
+        "bat_dive"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_bat.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 28,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_slime": {
+      "name": "Slime Đầm Lầy",
+      "family": "slime",
+      "role": "caster",
+      "element": "wood",
+      "base_hp": 260,
+      "base_attack": 26,
+      "base_exp": 110,
+      "move_speed": 1.6,
+      "scale": 1.0,
+      "skills": [
+        "slime_spit"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_slime.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 31,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_skeleton": {
+      "name": "Xương Đầm Lầy",
+      "family": "bone",
+      "role": "melee",
+      "element": "dark",
+      "base_hp": 360,
+      "base_attack": 30,
+      "base_exp": 120,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "swamp_bone_sweep"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_skeleton.tscn",
+      "weapon_kind": [
+        "blade"
+      ],
+      "level": 34,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_cultist": {
+      "name": "Giáo Đồ Sương Mực",
+      "family": "cultist",
+      "role": "ranged",
+      "element": "dark",
+      "base_hp": 300,
+      "base_attack": 34,
+      "base_exp": 135,
+      "move_speed": 2.1,
+      "scale": 1.0,
+      "skills": [
+        "cultist_dark_bolt"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_cultist.tscn",
+      "weapon_kind": [
+        "staff"
+      ],
+      "level": 34,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_orc_female": {
+      "name": "Nữ Orc Giáo Mục",
+      "family": "orc",
+      "role": "tank",
+      "element": "earth",
+      "base_hp": 520,
+      "base_attack": 40,
+      "base_exp": 180,
+      "move_speed": 1.7,
+      "scale": 1.25,
+      "skills": [
+        "orc_axe_combo",
+        "orc_shield_bash"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_orc_female.tscn",
+      "weapon_kind": [
+        "axe",
+        "shield"
+      ],
+      "level": 37,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_rotten_tree": {
+      "name": "Người Cây Mục",
+      "family": "plant",
+      "role": "tank",
+      "element": "wood",
+      "base_hp": 680,
+      "base_attack": 45,
+      "base_exp": 230,
+      "move_speed": 1.25,
+      "scale": 1.6,
+      "skills": [
+        "root_grasp",
+        "rotting_pulse"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_rotten_tree.tscn",
+      "weapon_kind": [
+        "mace"
+      ],
+      "level": 39,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_toxic_frog": {
+      "name": "Ếch Độc Đầm Lầy",
+      "family": "beast",
+      "role": "melee",
+      "element": "wood",
+      "base_hp": 240,
+      "base_attack": 37,
+      "base_exp": 125,
+      "move_speed": 2.8,
+      "scale": 0.75,
+      "skills": [
+        "poison_leap"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_toxic_frog.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 30,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
+    },
+    "swamp_root_mother": {
+      "name": "Mẫu Thụ Mục Rữa",
+      "family": "plant",
+      "role": "boss",
+      "element": "dark",
+      "base_hp": 4200,
+      "base_attack": 68,
+      "base_exp": 1200,
+      "move_speed": 1.1,
+      "scale": 2.5,
+      "skills": [
+        "root_mother_grasp",
+        "root_mother_cataclysm"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/swamp_root_mother.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 42,
+      "region": "r3_swamp",
+      "source_pack": "quaternius/monsters_animated"
     }
   }
 }

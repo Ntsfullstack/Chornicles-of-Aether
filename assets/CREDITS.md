@@ -1,8 +1,5 @@
+# Asset credits
 
-## Đợt 14 (nhập 2026-11-30)
-- quaternius/medieval_village — Medieval Village MegaKit [Standard], Quaternius, CC0.
-- quaternius/fantasy_props — Fantasy Props MegaKit [Standard], Quaternius, CC0.
-- quaternius/pirate — Pirate Kit (Nov 2023), Quaternius, CC0.
-- quaternius/monsters_animated — Animated Monster Pack, Quaternius, CC0 (License.txt kèm theo).
-- quaternius/modular_temple — Modular Temple collection (OBJ) — nguồn/giấy phép cần xác nhận.
-- lowpoly_packs/* (VillagePack, Fishing village, Fantasy Stylized: Asian/Cementery/Trees/Rocks/Medieval) — nguồn/giấy phép cần xác nhận trước khi phát hành.
+- Quaternius Medieval Village MegaKit, Fantasy Props, Pirate, Animated Monster Pack, Fantasy Races, Modular Character Outfits and Stylized Nature. CC0 / Quaternius terms included with each pack.
+- lowpoly_packs (VillagePack, Fishing village, Cementery, Trees, Rocks, Asian, Medieval). Source and license require confirmation. Originals are kept unchanged. Split catalog is generated at `assets/lowpoly_packs/catalog.json`.
+- KayKit, BinbunFX and Kenney assets retain their original license files in their source directories.

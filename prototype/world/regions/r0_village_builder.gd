@@ -10,6 +10,8 @@ const K := "res://assets/kaykit/"
 const HEX_SCALE := 4.5
 const VILLAGE_PLAZA := Rect2(-13.0, -2.5, 18.0, 15.0)
 const VILLAGE_ROAD_HALF := 6.0
+const MEGA_VILLAGE := "res://assets/quaternius/medieval_village/"
+const FANTASY_PROPS := "res://assets/quaternius/fantasy_props/"
 
 var village_map: MapAreaScript
 var fade_occluders: Array[Node3D] = []
@@ -32,6 +34,7 @@ func build(host: Node3D) -> void:
     for pos in [Vector3(12.0, 0.0, 22.0), Vector3(18.0, 0.0, -7.0), Vector3(-17.0, 0.0, -7.0), Vector3(8.0, 0.0, -9.0), Vector3(-5.0, 0.0, -18.0), Vector3(-22.0, 0.0, 9.0)]:
         _add_rock(pos)
     _build_village()
+    _add_pack_showcase()
     _build_graveyard()
     _decorate_village_extras()
     _build_village_extra_landmarks()
@@ -74,6 +77,17 @@ func _add_ground() -> void:
     shape.size = box.size
     collision.shape = shape
     body.add_child(collision)
+
+func _add_pack_showcase() -> void:
+    for item: Array in [
+        [MEGA_VILLAGE + "Wall_Plaster_WoodGrid.gltf", Vector3(-8.5, 0.2, 5.8), 1.6],
+        [MEGA_VILLAGE + "Roof_RoundTiles_4x8.gltf", Vector3(-8.5, 3.0, 5.8), 1.3],
+        [FANTASY_PROPS + "Anvil.gltf", Vector3(-17.0, 0.35, 5.4), 1.4],
+        [FANTASY_PROPS + "Candle_1.gltf", Vector3(11.0, 1.1, 0.8), 0.8],
+        [FANTASY_PROPS + "BookGroup_Small_3.gltf", Vector3(10.5, 1.0, 1.2), 0.8],
+    ]:
+        if ResourceLoader.exists(str(item[0])):
+            _add_env(str(item[0]), item[1], 0.0, float(item[2]), false)
 
 func update_occluder_fade(delta: float, camera_rig: Camera3D, player: Node3D) -> void:
     if camera_rig == null:

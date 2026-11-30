@@ -4,7 +4,7 @@ extends Control
 
 signal closed
 
-const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng"]
+const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Võ Học", "Tâm Pháp"]
 const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
     ["hp", "HP", "attr_vit"], ["mana", "Mana", "stat_mana"], ["atk", "Tấn công", "stat_atk"],
@@ -149,6 +149,8 @@ func _refresh() -> void:
         0: _build_bag()
         1: _build_equipment()
         2: _build_skills()
+        3: _build_martial_arts()
+        4: _build_inner_arts()
 
 
 # =====================================================================
@@ -683,6 +685,16 @@ func _build_skills() -> void:
     pts.add_theme_color_override("font_color", CozyTheme.GOOD if stats.skill_points > 0 else CozyTheme.INK)
     pts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     head.add_child(pts)
+    var realm := Label.new()
+    realm.text = "%s · Trần %d" % [stats.realm_name(), stats.realm_cap()]
+    realm.theme_type_variation = &"MutedLabel"
+    head.add_child(realm)
+    if stats.level >= stats.realm_cap() and stats.level < CharacterStats.MAX_LEVEL:
+        var breakthrough := Button.new()
+        breakthrough.text = "Đột phá"
+        breakthrough.disabled = not stats.can_breakthrough()
+        breakthrough.pressed.connect(func(): stats.breakthrough())
+        head.add_child(breakthrough)
     var note := Label.new()
     note.text = "Hành %s  ·  Mỗi cấp +1 điểm kỹ năng, +5 điểm nội tại" % Elements.display_name(str(stats.character_def()["element"]))
     note.theme_type_variation = &"MutedLabel"
@@ -818,6 +830,82 @@ func _skill_row(id: String) -> Control:
         assign.pressed.connect(func(): stats.equip_skill_two(id))
         actions.add_child(assign)
     return row
+
+## Võ Học dùng cùng khung menu ngang trên mobile. Mỗi trường phái hiển thị nút,
+## đường điều kiện và trạng thái mastery, còn hành vi cast dùng SkillDB/combat hiện có.
+func _build_martial_arts() -> void:
+    var root := VBoxContainer.new()
+    root.add_theme_constant_override("separation", 10)
+    _content.add_child(root)
+    var intro := CozyTheme.label_style(Label.new(), 22, CozyTheme.AMBER, true, 0)
+    intro.text = "VÕ HỌC · Trang bị tối đa 2 trường phái · Thông thạo 1–30"
+    root.add_child(intro)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    root.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.add_theme_constant_override("separation", 12)
+    scroll.add_child(list)
+    for school_value: Variant in MartialArtsDB.schools(stats.character_id):
+        var school: Dictionary = school_value if school_value is Dictionary else {}
+        var panel := PanelContainer.new()
+        panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(14))
+        list.add_child(panel)
+        var box := VBoxContainer.new()
+        box.add_theme_constant_override("separation", 6)
+        panel.add_child(box)
+        var head := HBoxContainer.new()
+        box.add_child(head)
+        var title := CozyTheme.label_style(Label.new(), 27, CozyTheme.WOOD, true, 0)
+        var school_id: String = str(school.get("id", ""))
+        title.text = "%s · Thông thạo %d/30" % [str(school.get("name_vi", school_id)), stats.martial_mastery_level(school_id)]
+        title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        head.add_child(title)
+        var equip := Button.new()
+        equip.text = "Đang trang bị" if school_id in stats.equipped_martial_arts else "Trang bị"
+        equip.disabled = school_id in stats.equipped_martial_arts or stats.equipped_martial_arts.size() >= 2
+        equip.pressed.connect(func(): stats.equip_martial_art(school_id))
+        head.add_child(equip)
+        var graph := GridContainer.new()
+        graph.columns = 3
+        graph.add_theme_constant_override("h_separation", 8)
+        graph.add_theme_constant_override("v_separation", 8)
+        box.add_child(graph)
+        for node_value: Variant in school.get("nodes", []):
+            var node: Dictionary = node_value if node_value is Dictionary else {}
+            var node_label := Label.new()
+            node_label.custom_minimum_size = Vector2(210, 68)
+            node_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            node_label.text = "%s\n%s" % [str(node.get("name_vi", node.get("id", ""))), str(node.get("kind", "active"))]
+            node_label.tooltip_text = str(node.get("description", ""))
+            node_label.add_theme_color_override("font_color", CozyTheme.GOOD if school_id in stats.equipped_martial_arts else CozyTheme.INK)
+            graph.add_child(node_label)
+
+func _build_inner_arts() -> void:
+    var root := VBoxContainer.new()
+    root.add_theme_constant_override("separation", 10)
+    _content.add_child(root)
+    var title := CozyTheme.label_style(Label.new(), 27, CozyTheme.WOOD, true, 0)
+    title.text = "TÂM PHÁP · Ô %d/%d · Mốc hiệu ứng 2 / 4 / 6" % [stats.inner_arts.size(), stats.inner_art_slots]
+    root.add_child(title)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    root.add_child(scroll)
+    var grid := GridContainer.new()
+    grid.columns = 2
+    grid.add_theme_constant_override("h_separation", 12)
+    grid.add_theme_constant_override("v_separation", 12)
+    scroll.add_child(grid)
+    for value: Variant in InnerArtsDB.books():
+        var book: Dictionary = value if value is Dictionary else {}
+        var card := PanelContainer.new()
+        card.custom_minimum_size = Vector2(360, 120)
+        card.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(12))
+        var label := CozyTheme.label_style(Label.new(), 21, CozyTheme.INK, false, 0)
+        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        label.text = "%s · Bậc %d\n%s" % [str(book.get("name_vi", book.get("id", ""))), int(book.get("tier", 1)), str(book.get("description", ""))]
+        card.add_child(label)
+        grid.add_child(card)
 
 # =====================================================================
 func _svg_icon(name: String, px: int, tint: Color) -> TextureRect:

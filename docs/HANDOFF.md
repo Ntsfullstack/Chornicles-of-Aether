@@ -279,3 +279,12 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - Hai cụm đồ ăn làng dùng chung một surface MultiMesh, batch prop nhỏ tắt bóng đổ và có tầm hiển thị ngắn hơn. Kiểm đếm hình học ở góc quảng trường giảm từ 51 xuống 50 surface. Ước tính riêng phần gộp đồ ăn cho khoảng 153 draw call từ mốc 154. Mục tiêu ≤140 còn mở cho lượt đo cửa sổ bằng `tools/_review_village.gd`.
 - Đổi tên hiển thị 70 recipe RPG theo bậc chất liệu và giữ nguyên ID để tương thích save cũ. Biển R2 có dải chuyển màu xanh ngọc vùng nông và sương xanh hơn. Góc `08_bai_nong_tay_bac` trong `tools/_review_coast.gd` dùng để xác nhận màu từ Hải Đăng.
 - 19 kiểm tra headless đạt exit 0. Chi tiết ở `.plans/codex-result-wave13.md`. Còn review cửa sổ cho màu nước, khung hình chiêu Orc và ngân sách draw call.
+
+## Codex đợt 14b — tiến trình dài hạn (2026-11-30)
+
+- Đường cong EXP cấp 1–100 dùng `round(150 + 40L + 6L² + 0.0021L^4.2)`, có mô phỏng mốc 20/70/150/220 giờ trong `tools/progression_sim.gd`. EXP quái thấp cấp giữ penalty tối thiểu 10% từ `EnemyDB.exp_penalty`.
+- `ProgressionSystem` bổ sung 10 cảnh giới, trần cấp 10/20/…/100, vật phẩm đột phá, thử thách Tâm Ma, phần thưởng điểm/ô Tâm Pháp/bậc Võ Học và Tu Vi sau cấp 100. `CharacterStats` lưu/tải các trường mới và migrate save cũ theo cấp hiện có.
+- `data/skills/martial_arts/<class>.json` có 3 Võ Học × 13 nút cho rogue, knight, mage, ranger và barbarian. `MartialArtsDB` kiểm tra điều kiện, mô tả, mastery 1–30, recipe VFX duy nhất. Menu nhân vật có tab Võ Học và Tâm Pháp.
+- `data/skills/inner_arts/books.json` có 12 quyển với hiệu ứng mốc 2/4/6 và cộng hưởng hệ. `data/skills/mystic/skills.json` khai báo Khinh Công và Hỏa Ấn. Player có API kích hoạt và hai nút mobile trong HUD.
+- R3 dùng profile loot riêng, vật phẩm cảnh giới, 8 archetype R3 có skill/VFX runtime riêng, scene riêng và test asset. `region_report` đã chờ streamer R3 nạp xong trước khi raycast.
+- Test headless chính và test mới đều đạt mã thoát 0. `tools/world/stream_escape_test.gd` vẫn báo lỗi ngân hàng suối tại x=-76 trong kiểm tra cũ. Đây là điểm còn mở của pipeline R1. Renderer dummy vẫn in cảnh báo RID/material/leak môi trường.

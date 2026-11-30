@@ -1284,6 +1284,358 @@
           "name": "Vệ Binh Aether"
         }
       ]
+    },
+    {
+      "id": "r3_swamp",
+      "name": "Đầm Lầy Sương Mực",
+      "bounds": [
+        -220,
+        -145,
+        140,
+        140
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        28,
+        42
+      ],
+      "elements": [
+        "dark",
+        "wood",
+        "earth"
+      ],
+      "trail": [
+        "swamp_gate",
+        "swamp_road",
+        "swamp_cemetery",
+        "swamp_temple",
+        "swamp_boss"
+      ],
+      "routes": [
+        [
+          "swamp_gate",
+          "swamp_road",
+          "swamp_cemetery",
+          "swamp_temple",
+          "swamp_boss"
+        ],
+        [
+          "swamp_road",
+          "swamp_camp_1",
+          "swamp_camp_2",
+          "swamp_camp_3"
+        ],
+        [
+          "swamp_cemetery",
+          "swamp_shrine_1"
+        ],
+        [
+          "swamp_temple",
+          "swamp_shrine_2"
+        ],
+        [
+          "swamp_boss",
+          "swamp_elf_guide"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "swamp_gate",
+          "type": "landmark",
+          "pos": [
+            -82,
+            0,
+            -80
+          ],
+          "name": "Lối vào Đầm Lầy"
+        },
+        {
+          "id": "swamp_road",
+          "type": "landmark",
+          "pos": [
+            -150,
+            0,
+            -77
+          ],
+          "name": "Đường Mực Tím"
+        },
+        {
+          "id": "swamp_cemetery",
+          "type": "landmark",
+          "pos": [
+            -171,
+            0,
+            -69
+          ],
+          "name": "Nghĩa địa Sương Mực"
+        },
+        {
+          "id": "swamp_temple",
+          "type": "landmark",
+          "pos": [
+            -128,
+            0,
+            -36
+          ],
+          "name": "Tàn tích Đền Mực"
+        },
+        {
+          "id": "swamp_boss",
+          "type": "camp",
+          "pos": [
+            -190,
+            0,
+            -120
+          ],
+          "name": "Mẫu Thụ Mục Rữa"
+        },
+        {
+          "id": "swamp_camp_1",
+          "type": "camp",
+          "pos": [
+            -156,
+            0,
+            -54
+          ],
+          "name": "Trại Giáo Đồ 1",
+          "max_alive": 3
+        },
+        {
+          "id": "swamp_camp_2",
+          "type": "camp",
+          "pos": [
+            -128,
+            0,
+            -92
+          ],
+          "name": "Trại Giáo Đồ 2",
+          "max_alive": 3
+        },
+        {
+          "id": "swamp_camp_3",
+          "type": "camp",
+          "pos": [
+            -192,
+            0,
+            -45
+          ],
+          "name": "Trại Giáo Đồ 3",
+          "max_alive": 3
+        },
+        {
+          "id": "swamp_shrine_1",
+          "type": "shrine",
+          "pos": [
+            -182,
+            0,
+            -71
+          ],
+          "name": "Điểm Lưu Đầm Lầy 1"
+        },
+        {
+          "id": "swamp_shrine_2",
+          "type": "shrine",
+          "pos": [
+            -133,
+            0,
+            -51
+          ],
+          "name": "Điểm Lưu Đầm Lầy 2"
+        },
+        {
+          "id": "swamp_elf_guide",
+          "type": "npc",
+          "pos": [
+            -154,
+            0,
+            -48
+          ],
+          "name": "Tinh Linh Elf Dẫn Đường"
+        },
+        {
+          "id": "swamp_elf_trader",
+          "type": "npc",
+          "pos": [
+            -117,
+            0,
+            -67
+          ],
+          "name": "Thương Nhân Elf"
+        },
+        {
+          "id": "swamp_chest_01",
+          "type": "landmark",
+          "pos": [
+            -188,
+            0,
+            -106
+          ],
+          "name": "Rương Đầm Lầy 1"
+        },
+        {
+          "id": "swamp_chest_02",
+          "type": "landmark",
+          "pos": [
+            -171,
+            0,
+            -77
+          ],
+          "name": "Rương Đầm Lầy 2"
+        },
+        {
+          "id": "swamp_chest_03",
+          "type": "landmark",
+          "pos": [
+            -154,
+            0,
+            -48
+          ],
+          "name": "Rương Đầm Lầy 3"
+        },
+        {
+          "id": "swamp_chest_04",
+          "type": "landmark",
+          "pos": [
+            -137,
+            0,
+            -129
+          ],
+          "name": "Rương Đầm Lầy 4"
+        },
+        {
+          "id": "swamp_chest_05",
+          "type": "landmark",
+          "pos": [
+            -120,
+            0,
+            -100
+          ],
+          "name": "Rương Đầm Lầy 5"
+        },
+        {
+          "id": "swamp_chest_06",
+          "type": "landmark",
+          "pos": [
+            -203,
+            0,
+            -71
+          ],
+          "name": "Rương Đầm Lầy 6"
+        },
+        {
+          "id": "swamp_chest_07",
+          "type": "landmark",
+          "pos": [
+            -186,
+            0,
+            -42
+          ],
+          "name": "Rương Đầm Lầy 7"
+        },
+        {
+          "id": "swamp_chest_08",
+          "type": "landmark",
+          "pos": [
+            -169,
+            0,
+            -123
+          ],
+          "name": "Rương Đầm Lầy 8"
+        },
+        {
+          "id": "swamp_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            -180,
+            0,
+            -40
+          ],
+          "name": "Bầy quái đầm 1",
+          "max_alive": 3,
+          "level": 31,
+          "radius": 4.5,
+          "enemy_table": [
+            "swamp_bat",
+            "swamp_slime",
+            "swamp_skeleton",
+            "swamp_cultist"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "swamp_marsh"
+        },
+        {
+          "id": "swamp_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            -150,
+            0,
+            -82
+          ],
+          "name": "Bầy quái đầm 2",
+          "max_alive": 3,
+          "level": 34,
+          "radius": 4.5,
+          "enemy_table": [
+            "swamp_bat",
+            "swamp_slime",
+            "swamp_skeleton",
+            "swamp_cultist"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "swamp_marsh"
+        },
+        {
+          "id": "swamp_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            -116,
+            0,
+            -116
+          ],
+          "name": "Bầy quái đầm 3",
+          "max_alive": 3,
+          "level": 37,
+          "radius": 4.5,
+          "enemy_table": [
+            "swamp_bat",
+            "swamp_slime",
+            "swamp_skeleton",
+            "swamp_cultist"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "swamp_marsh"
+        },
+        {
+          "id": "swamp_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            -202,
+            0,
+            -102
+          ],
+          "name": "Bầy quái đầm 4",
+          "max_alive": 3,
+          "level": 40,
+          "radius": 4.5,
+          "enemy_table": [
+            "swamp_bat",
+            "swamp_slime",
+            "swamp_skeleton",
+            "swamp_cultist"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "swamp_marsh"
+        }
+      ]
     }
   ]
 }

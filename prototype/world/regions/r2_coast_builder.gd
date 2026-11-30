@@ -10,6 +10,7 @@ const Resident := preload("res://prototype/world/village_resident.gd")
 const EXTRA: String = "res://assets/kaykit/hexagon_extra/"
 const NATURE: String = "res://assets/quaternius/stylized_nature/glTF/"
 const SEA_EXTENT: float = 5000.0
+const PIRATE: String = "res://assets/quaternius/pirate/"
 
 var streamer: WorldStreamer = WorldStreamer.new()
 var _world: WorldData
@@ -44,6 +45,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     add_child(streamer)
     _water()
     _build_landmarks(capture)
+    _add_pirate_pack(capture)
     _add_food_decor()
     _add_scatter()
     if not capture:
@@ -125,6 +127,23 @@ func _water() -> void:
         pane.material_override = material
         pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         water.add_child(pane)
+
+func _add_pirate_pack(capture: bool) -> void:
+    for item: Array in [
+        [PIRATE + "Ship_Small.gltf", Vector3(161.0, 0.0, 8.0), 4.8, -0.4],
+        [PIRATE + "Environment_PalmTree_1.gltf", Vector3(133.0, 0.0, 35.0), 3.2, 0.1],
+        [PIRATE + "Environment_PalmTree_3.gltf", Vector3(143.0, 0.0, 39.0), 3.5, -0.2],
+        [PIRATE + "Prop_Chest_Closed.gltf", Vector3(146.0, 0.0, 44.0), 1.3, 0.0],
+    ]:
+        if ResourceLoader.exists(str(item[0])):
+            _prop("PiratePack", str(item[0]), _grounded(item[1]), float(item[2]), float(item[3]), true)
+    if not capture and ResourceLoader.exists(PIRATE + "Characters_Anne.gltf"):
+        var anne := load(PIRATE + "Characters_Anne.gltf") as PackedScene
+        var npc := anne.instantiate() as Node3D
+        npc.name = "Anne"
+        npc.position = _grounded(Vector3(139.0, 0.0, 2.0))
+        npc.scale = Vector3.ONE * 1.1
+        add_child(npc)
 
 func _build_landmarks(capture: bool) -> void:
     _district("Harbor", "blue", [

@@ -1,0 +1,4750 @@
+{
+  "packs": {
+    "Asian_Pack": {
+      "source": "res://assets/lowpoly_packs/Asian_Pack/AsianPack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_7",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_7.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_5",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_6",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_6.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_9",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_9.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pot_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pot_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pot_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pot_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stonewall_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stonewall_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stonewall_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stonewall_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/fence_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/fence_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/fence_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "statue_frog",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/statue_frog.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "statue_monk",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/statue_monk.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/building_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/building_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/gravel_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/gravel_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/gravel_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "hive",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/hive.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bridge.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "post_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/post_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "well",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/well.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gong",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/gong.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/building_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_8",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bamboo_8.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cart",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/cart.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "lamp",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/lamp.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "drum",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/drum.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "urn_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/urn_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "brazier",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/brazier.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shop",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/shop.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shrine",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/shrine.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "graves_group",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/graves_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_bush_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_bush_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_bush_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_bush_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_tree_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_tree_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_tree_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_tree_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/ancient_tree_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/ancient_tree_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/root_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/root_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/root_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_big_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_big_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_medium_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_big_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_medium_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_medium_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_small_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_5",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_small_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_small_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_small_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_medium_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_small_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_block_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_block_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/rock_block_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wood_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wood_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wood_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wood_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "door_right",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/door_right.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "frame",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/frame.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "door_left",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/door_left.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "granary",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/granary.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "urn_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/urn_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "barrel_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/barrel_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "barrel_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/barrel_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tower",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/tower.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stand",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stand.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "nest",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/nest.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "egg",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/egg.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wall_decor_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "forge",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/forge.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wall_decor_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wall_decor_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wall_decor_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bell",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bell.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shrine_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/shrine_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "net",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/net.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "snow_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/snow_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "snow_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/snow_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "snow_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/snow_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "snow_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/snow_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_5",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/stonewall_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_8",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_8.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_6",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_6.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_winter",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_winter.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_5",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_winter_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_winter_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/garden_plant_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/clover.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover_winter",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/clover_winter.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover_fall",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/clover_fall.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "arch_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/arch_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "post_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/post_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "arch",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/arch.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_winter_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/ancient_tree_winter_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_winter_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/ancient_tree_winter_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_winter_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_winter_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_winter_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/branch_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_4",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/grave_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_3",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/grave_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/grave_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_1",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/grave_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "graves_group2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/graves_group_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wheel",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/wheel.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fighting_post",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/fighting_post.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "roof",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/roof.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "altar2",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/altar_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "platform",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/platform.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "altar",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/altar.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_4_long",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_4_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_3_long",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_3_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_2_long",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/pillar_2_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge_stone",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/bridge_stone.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "mineral_ore",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/mineral_ore.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "steps",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/steps.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "mineral_ore_jade",
+          "scene": "res://assets/lowpoly_packs/Asian_Pack/split/mineral_ore_jade.tscn"
+        }
+      ]
+    },
+    "CementeryPack": {
+      "source": "res://assets/lowpoly_packs/CementeryPack/CementeryPack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "arch_001",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/arch_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "block",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/block.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bones_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/bones_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bones_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/bones_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bones_group",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/bones_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "coffin",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/coffin.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "coffin_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/coffin_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "column_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/column_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "column_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/column_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "column_3",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/column_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "crate",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/crate.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_fragment",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_fragment.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_large",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_large.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_medium",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_medium.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_pillar_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_pillar_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_pillar_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_pillar_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_pillar_3",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_pillar_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_short",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/fence_short.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "lamp_001",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/lamp_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "metal_fence",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/metal_fence.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "outside_fence",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/outside_fence.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "prop_tomb_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/prop_tomb_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "prop_tomb_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/prop_tomb_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "prop_tomb_3",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/prop_tomb_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "prop_tomb_4",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/prop_tomb_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "prop_tomb_5",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/prop_tomb_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tile_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tile_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tile_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tile_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tile_3",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tile_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tile_4",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tile_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tile_5",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tile_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tomb_1",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tomb_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tomb_2",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tomb_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tomb_3",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tomb_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tomb_statue",
+          "scene": "res://assets/lowpoly_packs/CementeryPack/split/tomb_statue.tscn"
+        }
+      ]
+    },
+    "Fishing_village_pack": {
+      "source": "res://assets/lowpoly_packs/Fishing_village_pack/fishing_village_pack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "net",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/net.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence2",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_post",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence_post.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_rope",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence_rope.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_rope3",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence_rope_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_rope2",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fence_rope_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "platform2",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/platform_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "platform",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/platform.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "platfrom3",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/platfrom_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fishing_cabin",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/fishing_cabin.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "boat3",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/boat_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "boat2",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/boat_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "boat",
+          "scene": "res://assets/lowpoly_packs/Fishing_village_pack/split/boat.tscn"
+        }
+      ]
+    },
+    "RocksPack": {
+      "source": "res://assets/lowpoly_packs/RocksPack/RocksPack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_4",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_medium_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_medium_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_medium_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_4",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_small_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_5",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_small_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_small_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_small_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_medium_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_medium_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_small_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_small_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_block_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_block_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_block_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_block_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "Cube_010",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/cube_010.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_4",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_5",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_dark_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_dark_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_dark_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_dark_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_dark_4",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_dark_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_dark_5",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_dark_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_gray_1",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_gray_2",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_gray_3",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_gray_4",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "rock_big_B_gray_5",
+          "scene": "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_5.tscn"
+        }
+      ]
+    },
+    "TreesPack": {
+      "source": "res://assets/lowpoly_packs/TreesPack/TreesPack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_4",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_8",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_8.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_6",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_6.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_winter",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_winter.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_5",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_winter_2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_winter_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_plant_3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_plant_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_pink_1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_pink_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_pink_2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_pink_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_winter_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_winter_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_winter_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_winter_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_yellow_1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_yellow_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "ancient_tree_yellow_2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/ancient_tree_yellow_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_3_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_3_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_4_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_4_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_5_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_5_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_6_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_6_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_7_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_7_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_8_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_8_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bamboo_9_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/bamboo_9_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "banana1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/banana_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "banana2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/banana_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "banana3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/banana_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch4",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch5",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch6",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_6.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch7",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_7.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch8",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_8.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "birch9",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/birch_9.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_3_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_3_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_pink_1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_pink_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_pink_2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_pink_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_pink_3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_pink_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_winter_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_winter_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_winter_3_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_winter_3_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_yellow_1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_yellow_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_yellow_2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_yellow_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "branch_yellow_3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/branch_yellow_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cactus1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/cactus_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cactus2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/cactus_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cactus3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/cactus_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cactus4",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/cactus_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/clover_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover_fall_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/clover_fall_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "clover_winter_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/clover_winter_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "coconut1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/coconut_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "coconut2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/coconut_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "coconut3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/coconut_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "creepy_tree1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/creepy_tree_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "creepy_tree2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/creepy_tree_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_tree_green",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_tree_green.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_tree_pink",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_tree_pink.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_tree_yellow",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/garden_tree_yellow.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass__blue_group",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass__blue_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_blue",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_blue.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_green",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_green.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_green_group",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_green_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_purple",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_purple.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_purple_group",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_purple_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_yellow",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_yellow.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grass_yellow_group2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/grass_yellow_group_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "palm2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/palm_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine10",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_10.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine3",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine4",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine5",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine6",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_6.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine7",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_7.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine8",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_8.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pine9",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/pine_9.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "plant1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/plant_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_1_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/root_1_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_2_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/root_2_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "root_3_001",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/root_3_001.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_pink1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_pink_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_pink2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_pink_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_pink_group",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_pink_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_yellow1",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_yellow_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_yellow2",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_yellow_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "waterlily_yellow_group",
+          "scene": "res://assets/lowpoly_packs/TreesPack/split/waterlily_yellow_group.tscn"
+        }
+      ]
+    },
+    "VillagePack": {
+      "source": "res://assets/lowpoly_packs/VillagePack/VillagePack.glb",
+      "split": [
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "altar",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/altar.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "altar2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/altar_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "arch",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/arch.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "arch_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/arch_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "barrel_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/barrel_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "barrel_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/barrel_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bell",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/bell.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "brazier",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/brazier.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/bridge.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge_stone",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/bridge_stone.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/building_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/building_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "cart",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/cart.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "door_left",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/door_left.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "door_right",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/door_right.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "drum",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/drum.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "egg",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/egg.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/fence_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/fence_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fence_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/fence_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "fighting_post",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/fighting_post.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "forge",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/forge.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "frame",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/frame.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/garden_bush_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "garden_bush_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/garden_bush_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gong",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/gong.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "granary",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/granary.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/grave_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/grave_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/grave_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "grave_4",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/grave_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/gravel_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/gravel_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "gravel_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/gravel_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "graves_group",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/graves_group.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "graves_group2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/graves_group_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "hive",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/hive.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "lamp",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/lamp.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "mineral_ore",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/mineral_ore.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "mineral_ore_jade",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/mineral_ore_jade.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "nest",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/nest.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "net",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/net.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_2_long",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_2_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_3_long",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_3_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_4",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pillar_4_long",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pillar_4_long.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "platform",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/platform.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "post_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/post_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "post_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/post_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pot_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pot_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "pot_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/pot_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shop",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/shop.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shrine",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/shrine.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "shrine_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/shrine_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stand",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stand.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "statue_frog",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/statue_frog.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "statue_monk",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/statue_monk.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "steps",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/steps.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stonewall_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stonewall_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stonewall_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_4",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stonewall_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "stonewall_5",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/stonewall_5.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "tower",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/tower.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "urn_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/urn_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "urn_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/urn_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wall_decor_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wall_decor_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wall_decor_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wall_decor_4",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wall_decor_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "well",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/well.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wood_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wood_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wood_3.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wood_4",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wood_4.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "building_1",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/building_1.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "roof",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/roof.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "granary_big",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/granary_big.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "wheel",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/wheel.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge2",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/bridge_2.tscn"
+        },
+        {
+          "aabb": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "bridge3",
+          "scene": "res://assets/lowpoly_packs/VillagePack/split/bridge_3.tscn"
+        }
+      ]
+    }
+  }
+}

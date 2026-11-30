@@ -1,0 +1,22 @@
+{
+  "skills": [
+    {
+      "id": "double_jump",
+      "name_vi": "Khinh Công",
+      "description": "Nhảy đôi và lướt ngắn trên không, mở đường tới các bệ cao.",
+      "type": "movement",
+      "unlock": "quest_mystic_wind",
+      "mobile_button": "jump_air",
+      "cooldown": 0.4
+    },
+    {
+      "id": "fire_seal",
+      "name_vi": "Hỏa Ấn",
+      "description": "Đốt bụi gai chặn đường và mở rương bị niêm phong.",
+      "type": "world_interaction",
+      "unlock": "quest_mystic_flame",
+      "mobile_button": "fire_seal",
+      "cooldown": 1.0
+    }
+  ]
+}

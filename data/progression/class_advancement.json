@@ -1,0 +1,9 @@
+{
+  "milestones": [
+    {"level": 20, "title_suffix": "Kẻ Khai Mở", "branch": "foundation", "aura": "BinbunFX:charge", "quest": "class_awakening_20"},
+    {"level": 40, "title_suffix": "Người Thức Tỉnh", "branch": "specialist", "aura": "BinbunFX:element", "quest": "class_awakening_40"},
+    {"level": 60, "title_suffix": "Bậc Thầy Vùng Đất", "branch": "mastery", "aura": "BinbunFX:portal", "quest": "class_awakening_60"},
+    {"level": 80, "title_suffix": "Hộ Vệ Aether", "branch": "ascendant", "aura": "BinbunFX:beam", "quest": "class_awakening_80"},
+    {"level": 100, "title_suffix": "Huyền Thoại", "branch": "legend", "aura": "BinbunFX:big_impact", "quest": "class_awakening_100"}
+  ]
+}

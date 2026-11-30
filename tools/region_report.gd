@@ -3,6 +3,7 @@ extends SceneTree
 const MainScene := preload("res://prototype/prototype_main.tscn")
 const FOREST := "r1_forest"
 const COAST := "r2_coast"
+const SWAMP := "r3_swamp"
 const MAX_GAP := 40.0
 
 var _errors: Array[String] = []
@@ -22,6 +23,9 @@ func _run() -> void:
         root.add_child(game)
         await physics_frame
         await physics_frame
+        if id == SWAMP:
+            for _frame: int in 8:
+                await physics_frame
         for poi in data.region_pois(id):
             var poi_id := str(poi.get("id", ""))
             var at := data.poi_position(poi_id)
@@ -32,7 +36,7 @@ func _run() -> void:
             if not at.is_finite() or not bounds.has_point(Vector2(at.x, at.z)):
                 _errors.append("POI outside bounds: %s" % poi_id)
                 continue
-            var terrain: bool = id in [FOREST, COAST]
+            var terrain: bool = id in [FOREST, COAST, SWAMP]
             var physics_mask: int = 8 if terrain else 1
             var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
                 at + Vector3.UP * (24.0 if terrain else 1.1), at - Vector3.UP * (24.0 if terrain else 1.2),

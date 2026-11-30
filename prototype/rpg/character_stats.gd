@@ -20,11 +20,24 @@ const ATTRIBUTE_HINTS := {
 }
 const POINTS_PER_LEVEL := 5
 const SKILL_POINTS_PER_LEVEL := 1
+const MAX_LEVEL := 100
 const DODGE_CAP := 40.0
 const CRIT_CAP := 60.0
 
 var level: int = 1
 var xp: int = 0
+var realm_index: int = 0
+var breakthrough_ready: bool = false
+var breakthrough_trial_active: bool = false
+var breakthrough_trial: Dictionary = {}
+var tu_vi: int = 0
+var total_exp_earned: int = 0
+var martial_mastery: Dictionary = {}
+var martial_node_levels: Dictionary = {}
+var equipped_martial_arts: Array[String] = []
+var inner_art_slots: int = 4
+var inner_arts: Array[String] = []
+var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false}
 var character_id: String = "rogue"
 var weapon_element: String = ""
 var attributes: Dictionary = {"str": 5, "vit": 5, "int": 5, "agi": 5}
@@ -48,6 +61,18 @@ func configure_character(id: String) -> void:
 	_equipped_skill_two = ""
 	attributes = CharacterDB.base_attributes(character_id)
 	skill_levels.clear()
+	martial_mastery.clear()
+	martial_node_levels.clear()
+	equipped_martial_arts.clear()
+	inner_arts.clear()
+	inner_art_slots = 4
+	realm_index = 0
+	breakthrough_ready = false
+	breakthrough_trial_active = false
+	breakthrough_trial = {}
+	tu_vi = 0
+	total_exp_earned = 0
+	mystic_skills = {"double_jump": false, "fire_seal": false}
 	for skill_id in SkillDB.skill_ids(character_id):
 		skill_levels[skill_id] = int(SkillDB.get_for(skill_id, character_id).get("start_level", 0))
 
@@ -93,25 +118,135 @@ func can_equip_weapon(entry: Dictionary) -> bool:
 func skill_ids() -> Array:
 	return SkillDB.skill_ids(character_id)
 
+func active_skill_ids() -> Array[String]:
+	return SkillDB.active_ids(character_id)
+
+func ultimate_skill_ids() -> Array[String]:
+	return SkillDB.ultimate_ids(character_id)
+
 func skill_definition(id: String) -> Dictionary:
 	return SkillDB.get_for(id, character_id)
 
 
 # ---------- Cấp độ ----------
 static func exp_to_next(lv: int) -> int:
-	return roundi(90.0 + 42.0 * float(lv) + 12.0 * float(lv * lv))
+	return ProgressionSystem.exp_to_next(lv)
+
+func realm_cap() -> int:
+	return ProgressionSystem.cap_for_realm(realm_index)
+
+func realm_name() -> String:
+	return ProgressionSystem.realm_name(realm_index)
+
+func breakthrough_item() -> String:
+	return ProgressionSystem.breakthrough_item(realm_index)
+
+func breakthrough_cost() -> int:
+	return ProgressionSystem.breakthrough_cost(realm_index)
+
+func can_breakthrough() -> bool:
+	if level < realm_cap() or realm_index >= ProgressionSystem.REALM_CAPS.size() - 1:
+		return false
+	return count_of(breakthrough_item()) >= breakthrough_cost()
+
+func start_breakthrough_trial() -> Dictionary:
+	if not can_breakthrough():
+		return {}
+	breakthrough_trial = ProgressionSystem.challenge_for(realm_index, character_id)
+	breakthrough_trial_active = true
+	changed.emit()
+	return breakthrough_trial.duplicate(true)
+
+func complete_breakthrough_trial(victory: bool) -> bool:
+	if not breakthrough_trial_active or not victory:
+		return false
+	breakthrough_trial_active = false
+	breakthrough_trial = {}
+	return breakthrough()
+
+func breakthrough() -> bool:
+	if not can_breakthrough():
+		return false
+	consume(breakthrough_item(), breakthrough_cost())
+	realm_index = ProgressionSystem.next_realm_index(realm_index)
+	breakthrough_ready = false
+	var rewards: Dictionary = ProgressionSystem.challenge_for(realm_index, character_id).get("rewards", {})
+	inner_art_slots = mini(6, inner_art_slots + int(rewards.get("inner_slot", 0)))
+	skill_points += int(rewards.get("skill_points", 0))
+	changed.emit()
+	return true
+
+func record_martial_mastery(art_id: String, amount: int = 1) -> void:
+	martial_mastery[art_id] = clampi(int(martial_mastery.get(art_id, 0)) + maxi(0, amount), 0, 30)
+	changed.emit()
+
+func martial_mastery_level(art_id: String) -> int:
+	return int(martial_mastery.get(art_id, 0))
+
+func martial_node_level(node_id: String) -> int:
+	return int(martial_node_levels.get(node_id, 0))
+
+func can_learn_martial_node(school_id: String, node_id: String) -> bool:
+	var node: Dictionary = MartialArtsDB.node(character_id, school_id, node_id)
+	if node.is_empty() or martial_node_level(node_id) >= SkillDB.MAX_LEVEL:
+		return false
+	var target_level: int = martial_node_level(node_id) + 1
+	if target_level > 5 and count_of("martial_tome_fragment") <= 0:
+		return false
+	for requirement_value: Variant in node.get("requires", []):
+		var requirement: Dictionary = requirement_value if requirement_value is Dictionary else {}
+		if requirement.has("skill") and skill_level(str(requirement["skill"])) < int(requirement.get("level", 1)):
+			return false
+		if requirement.has("realm") and realm_cap() < int(requirement["realm"]):
+			return false
+	return skill_points > 0
+
+func learn_martial_node(school_id: String, node_id: String) -> bool:
+	if not can_learn_martial_node(school_id, node_id):
+		return false
+	var next: int = martial_node_level(node_id) + 1
+	if next > 5:
+		consume("martial_tome_fragment", 1)
+	martial_node_levels[node_id] = next
+	skill_points -= 1
+	changed.emit()
+	return true
+
+func equip_martial_art(art_id: String) -> bool:
+	if art_id.is_empty() or art_id in equipped_martial_arts or equipped_martial_arts.size() >= 2:
+		return false
+	equipped_martial_arts.append(art_id)
+	changed.emit()
+	return true
+
+func learn_mystic_skill(skill_id: String) -> bool:
+	if not mystic_skills.has(skill_id) or bool(mystic_skills[skill_id]):
+		return false
+	mystic_skills[skill_id] = true
+	changed.emit()
+	return true
 
 
 func add_exp(amount: int) -> int:
 	var gained_levels := 0
-	xp += amount
-	while xp >= exp_to_next(level):
+	var gained: int = maxi(0, amount)
+	total_exp_earned += gained
+	if level >= MAX_LEVEL:
+		tu_vi = ProgressionSystem.target_tu_vi(total_exp_earned)
+		changed.emit()
+		return 0
+	xp += gained
+	while level < MAX_LEVEL and level < realm_cap() and xp >= exp_to_next(level):
 		xp -= exp_to_next(level)
 		level += 1
 		attribute_points += POINTS_PER_LEVEL
 		skill_points += SKILL_POINTS_PER_LEVEL
 		gained_levels += 1
 		leveled_up.emit(level)
+	if level >= realm_cap() and level < MAX_LEVEL:
+		breakthrough_ready = true
+	if level >= MAX_LEVEL:
+		tu_vi = ProgressionSystem.target_tu_vi(total_exp_earned)
 	changed.emit()
 	return gained_levels
 
@@ -132,17 +267,18 @@ func add_attribute(attr: String) -> bool:
 
 # ---------- Kỹ năng ----------
 func skill_two_options() -> Array[String]:
-	var skills: Array = character_def()["skills"]
+	var skills: Array[String] = skill_ids()
 	var options: Array[String] = []
-	for i in range(1, skills.size() - 1):
-		var id := str(skills[i])
-		if skill_definition(id).get("kind") == "active":
+	for i in range(1, skills.size()):
+		var id: String = skills[i]
+		if skill_definition(id).get("kind") == "active" and not bool(skill_definition(id).get("ultimate", false)):
 			options.append(id)
 	return options
 
 
 func equipped_skill_two() -> String:
-	return _equipped_skill_two if not _equipped_skill_two.is_empty() else skill_two_options()[0]
+	var options := skill_two_options()
+	return _equipped_skill_two if not _equipped_skill_two.is_empty() else (options[0] if not options.is_empty() else "")
 
 
 func equip_skill_two(id: String) -> bool:
@@ -577,19 +713,48 @@ func to_dict() -> Dictionary:
 		var e = equipped[slot]
 		eq[slot] = {"id": e.item.id, "plus": e.get("plus", 0), "weapon_class": e.get("weapon_class", e.item.weapon_class), "material": e.get("material", e.item.material), "weapon_element": e.get("weapon_element", e.item.weapon_element)} if e != null else null
 	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "attributes": attributes, "attribute_points": attribute_points,
-		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold}
+		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold,
+		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
+		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
+		"martial_mastery": martial_mastery, "equipped_martial_arts": equipped_martial_arts, "inner_art_slots": inner_art_slots,
+		"martial_node_levels": martial_node_levels,
+		"inner_arts": inner_arts, "mystic_skills": mystic_skills}
 
 
 func from_dict(d: Dictionary) -> void:
 	configure_character(str(d.get("character_id", "rogue")))
-	level = int(d.get("level", 1))
+	level = clampi(int(d.get("level", 1)), 1, MAX_LEVEL)
+	var legacy_realm: int = ProgressionSystem.realm_index_for_level(level)
+	realm_index = clampi(int(d.get("realm_index", legacy_realm)), 0, ProgressionSystem.REALM_CAPS.size() - 1)
+	if level >= ProgressionSystem.cap_for_realm(realm_index) and level > 1:
+		realm_index = legacy_realm
+	breakthrough_ready = bool(d.get("breakthrough_ready", level >= realm_cap() and level < MAX_LEVEL))
+	breakthrough_trial_active = bool(d.get("breakthrough_trial_active", false))
+	var saved_trial: Variant = d.get("breakthrough_trial", {})
+	breakthrough_trial = saved_trial.duplicate(true) if saved_trial is Dictionary else {}
+	tu_vi = maxi(0, int(d.get("tu_vi", 0)))
+	total_exp_earned = maxi(0, int(d.get("total_exp_earned", 0)))
+	var saved_mastery: Variant = d.get("martial_mastery", {})
+	martial_mastery = saved_mastery.duplicate() if saved_mastery is Dictionary else {}
+	var saved_nodes: Variant = d.get("martial_node_levels", {})
+	martial_node_levels = saved_nodes.duplicate() if saved_nodes is Dictionary else {}
+	var saved_loadout: Variant = d.get("equipped_martial_arts", [])
+	equipped_martial_arts.assign(saved_loadout if saved_loadout is Array else [])
+	inner_art_slots = clampi(int(d.get("inner_art_slots", 4)), 4, 6)
+	var saved_inner: Variant = d.get("inner_arts", [])
+	inner_arts.assign(saved_inner if saved_inner is Array else [])
+	var saved_mystic: Variant = d.get("mystic_skills", {})
+	if saved_mystic is Dictionary:
+		for key: String in saved_mystic:
+			if mystic_skills.has(key):
+				mystic_skills[key] = bool(saved_mystic[key])
 	var saved_element := str(d.get("weapon_element", ""))
 	weapon_element = saved_element if Elements.valid(saved_element) else ""
 	xp = int(d.get("xp", 0))
 	for k in d.get("attributes", {}):
 		attributes[k] = int(d.attributes[k])
 	attribute_points = int(d.get("attribute_points", 0))
-	skill_points = int(d.get("skill_points", 0))
+	skill_points = int(d.get("skill_points", maxi(0, level - 1)))
 	for k in d.get("skill_levels", {}):
 		skill_levels[k] = int(d.skill_levels[k])
 	var saved_skill := str(d.get("skill_two", ""))
