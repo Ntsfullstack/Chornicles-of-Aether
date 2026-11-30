@@ -5,80 +5,81 @@ const ROOT: String = "res://data/skills/martial_arts/"
 static var _cache: Dictionary = {}
 
 static func _load_class(character_id: String) -> Dictionary:
-	if _cache.has(character_id):
-		return _cache[character_id]
-	var path: String = ROOT + character_id + ".json"
-	if not FileAccess.file_exists(path):
-		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var data: Dictionary = parsed if parsed is Dictionary else {}
-	_cache[character_id] = data
-	return data
+    if _cache.has(character_id):
+        return _cache[character_id]
+    var path: String = ROOT + character_id + ".json"
+    if not FileAccess.file_exists(path):
+        return {}
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+    var data: Dictionary = parsed if parsed is Dictionary else {}
+    _cache[character_id] = data
+    return data
 
 static func classes() -> Array[String]:
-	return ["rogue", "knight", "mage", "ranger", "barbarian"]
+    return ["rogue", "knight", "mage", "ranger", "barbarian"]
 
 static func schools(character_id: String) -> Array:
-	return _load_class(character_id).get("martial_arts", [])
+    return _load_class(character_id).get("martial_arts", [])
 
 static func school(character_id: String, school_id: String) -> Dictionary:
-	for value: Variant in schools(character_id):
-		var entry: Dictionary = value if value is Dictionary else {}
-		if str(entry.get("id", "")) == school_id:
-			return entry
-	return {}
+    for value: Variant in schools(character_id):
+        var entry: Dictionary = value if value is Dictionary else {}
+        if str(entry.get("id", "")) == school_id:
+            return entry
+    return {}
 
 static func nodes(character_id: String, school_id: String) -> Array:
-	return school(character_id, school_id).get("nodes", [])
+    return school(character_id, school_id).get("nodes", [])
 
 static func all_node_ids(character_id: String) -> Array[String]:
-	var result: Array[String] = []
-	for value: Variant in schools(character_id):
-		var entry: Dictionary = value if value is Dictionary else {}
-		for node_value: Variant in entry.get("nodes", []):
-			var node: Dictionary = node_value if node_value is Dictionary else {}
-			result.append(str(node.get("id", "")))
-	return result
+    var result: Array[String] = []
+    for value: Variant in schools(character_id):
+        var entry: Dictionary = value if value is Dictionary else {}
+        for node_value: Variant in entry.get("nodes", []):
+            var node: Dictionary = node_value if node_value is Dictionary else {}
+            result.append(str(node.get("id", "")))
+    return result
 
 static func active_nodes(character_id: String, school_id: String) -> Array:
-	var result: Array = []
-	for value: Variant in nodes(character_id, school_id):
-		var node: Dictionary = value if value is Dictionary else {}
-		if str(node.get("kind", "")) in ["active", "ultimate", "variant"]:
-			result.append(node)
-	return result
+    var result: Array = []
+    for value: Variant in nodes(character_id, school_id):
+        var node: Dictionary = value if value is Dictionary else {}
+        if str(node.get("kind", "")) in ["active", "ultimate", "variant"]:
+            result.append(node)
+    return result
 
 static func node(character_id: String, school_id: String, node_id: String) -> Dictionary:
-	for value: Variant in nodes(character_id, school_id):
-		var entry: Dictionary = value if value is Dictionary else {}
-		if str(entry.get("id", "")) == node_id:
-			return entry
-	return {}
+    for value: Variant in nodes(character_id, school_id):
+        var entry: Dictionary = value if value is Dictionary else {}
+        if str(entry.get("id", "")) == node_id:
+            return entry
+    return {}
 
 static func cast_profile(character_id: String, school_id: String, node_id: String, level: int = 1) -> Dictionary:
-	var entry: Dictionary = node(character_id, school_id, node_id)
-	if entry.is_empty() or str(entry.get("kind", "")) not in ["active", "ultimate", "variant"]:
-		return {}
-	var levels: Dictionary = entry.get("stats_by_level", {})
-	var selected: Dictionary = levels.get(str(clampi(level, 1, 10)), levels.get("1", {}))
-	return {"id": node_id, "kind": entry.get("kind", "active"), "mechanic": entry.get("mechanic", "combo"), "stats": selected, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack")}
+    var entry: Dictionary = node(character_id, school_id, node_id)
+    if entry.is_empty() or str(entry.get("kind", "")) not in ["active", "ultimate", "variant"]:
+        return {}
+    var levels: Dictionary = entry.get("stats_by_level", {})
+    var selected: Dictionary = levels.get(str(clampi(level, 1, 10)), levels.get("1", {}))
+    var school_data: Dictionary = school(character_id, school_id)
+    return {"id": node_id, "school": school_id, "kind": entry.get("kind", "active"), "mechanic": entry.get("mechanic", "combo"), "stats": selected, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack"), "element": school_data.get("element", "none"), "range": float(entry.get("range", 5.0)), "name_vi": entry.get("name_vi", ""), "icon": entry.get("icon", "")}
 
 static func validate(character_id: String) -> Array[String]:
-	var errors: Array[String] = []
-	var recipes: Dictionary = {}
-	for school_value: Variant in schools(character_id):
-		var school_data: Dictionary = school_value if school_value is Dictionary else {}
-		var nodes_data: Array = school_data.get("nodes", [])
-		if nodes_data.size() < 12 or nodes_data.size() > 14:
-			errors.append("%s node count %d" % [str(school_data.get("id", "")), nodes_data.size()])
-		for node_value: Variant in nodes_data:
-			var node: Dictionary = node_value if node_value is Dictionary else {}
-			var node_id: String = str(node.get("id", ""))
-			if node_id.is_empty() or str(node.get("description", "")).is_empty():
-				errors.append("missing id/description")
-			var recipe: String = str(node.get("vfx_recipe", ""))
-			if recipe.is_empty() or recipes.has(recipe):
-				errors.append("duplicate VFX recipe %s" % recipe)
-			recipes[recipe] = true
-	return errors
+    var errors: Array[String] = []
+    var recipes: Dictionary = {}
+    for school_value: Variant in schools(character_id):
+        var school_data: Dictionary = school_value if school_value is Dictionary else {}
+        var nodes_data: Array = school_data.get("nodes", [])
+        if nodes_data.size() < 12 or nodes_data.size() > 14:
+            errors.append("%s node count %d" % [str(school_data.get("id", "")), nodes_data.size()])
+        for node_value: Variant in nodes_data:
+            var node: Dictionary = node_value if node_value is Dictionary else {}
+            var node_id: String = str(node.get("id", ""))
+            if node_id.is_empty() or str(node.get("description", "")).is_empty():
+                errors.append("missing id/description")
+            var recipe: String = str(node.get("vfx_recipe", ""))
+            if recipe.is_empty() or recipes.has(recipe):
+                errors.append("duplicate VFX recipe %s" % recipe)
+            recipes[recipe] = true
+    return errors
 

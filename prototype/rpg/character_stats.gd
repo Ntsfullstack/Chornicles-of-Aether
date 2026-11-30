@@ -35,6 +35,7 @@ var total_exp_earned: int = 0
 var martial_mastery: Dictionary = {}
 var martial_node_levels: Dictionary = {}
 var equipped_martial_arts: Array[String] = []
+var martial_bindings: Dictionary = {"skill_one": "", "skill_two": "", "ultimate": ""}
 var inner_art_slots: int = 4
 var inner_arts: Array[String] = []
 var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false}
@@ -64,6 +65,7 @@ func configure_character(id: String) -> void:
 	martial_mastery.clear()
 	martial_node_levels.clear()
 	equipped_martial_arts.clear()
+	martial_bindings = {"skill_one": "", "skill_two": "", "ultimate": ""}
 	inner_arts.clear()
 	inner_art_slots = 4
 	realm_index = 0
@@ -125,7 +127,21 @@ func ultimate_skill_ids() -> Array[String]:
 	return SkillDB.ultimate_ids(character_id)
 
 func skill_definition(id: String) -> Dictionary:
-	return SkillDB.get_for(id, character_id)
+	var legacy: Dictionary = SkillDB.get_for(id, character_id)
+	if not legacy.is_empty():
+		return legacy
+	var school_id: String = martial_node_school(id)
+	if school_id.is_empty():
+		return {}
+	var node: Dictionary = MartialArtsDB.node(character_id, school_id, id)
+	var school: Dictionary = MartialArtsDB.school(character_id, school_id)
+	var result: Dictionary = node.duplicate(true)
+	result["name"] = str(node.get("name_vi", id))
+	result["desc"] = str(node.get("description", ""))
+	result["element"] = str(school.get("element", "none"))
+	result["martial"] = true
+	result["school"] = school_id
+	return result
 
 
 # ---------- Cấp độ ----------
@@ -150,7 +166,7 @@ func can_breakthrough() -> bool:
 	return count_of(breakthrough_item()) >= breakthrough_cost()
 
 func start_breakthrough_trial() -> Dictionary:
-	if not can_breakthrough():
+	if breakthrough_trial_active or not can_breakthrough():
 		return {}
 	breakthrough_trial = ProgressionSystem.challenge_for(realm_index, character_id)
 	breakthrough_trial_active = true
@@ -158,11 +174,14 @@ func start_breakthrough_trial() -> Dictionary:
 	return breakthrough_trial.duplicate(true)
 
 func complete_breakthrough_trial(victory: bool) -> bool:
-	if not breakthrough_trial_active or not victory:
+	if not breakthrough_trial_active:
 		return false
 	breakthrough_trial_active = false
 	breakthrough_trial = {}
-	return breakthrough()
+	if victory:
+		return breakthrough()
+	changed.emit()
+	return false
 
 func breakthrough() -> bool:
 	if not can_breakthrough():
@@ -206,16 +225,79 @@ func learn_martial_node(school_id: String, node_id: String) -> bool:
 		return false
 	var next: int = martial_node_level(node_id) + 1
 	if next > 5:
-		consume("martial_tome_fragment", 1)
+		_pay({"martial_tome_fragment": 1})
 	martial_node_levels[node_id] = next
 	skill_points -= 1
 	changed.emit()
 	return true
 
 func equip_martial_art(art_id: String) -> bool:
-	if art_id.is_empty() or art_id in equipped_martial_arts or equipped_martial_arts.size() >= 2:
+	if MartialArtsDB.school(character_id, art_id).is_empty() or art_id in equipped_martial_arts or equipped_martial_arts.size() >= 2:
 		return false
 	equipped_martial_arts.append(art_id)
+	changed.emit()
+	return true
+
+func unequip_martial_art(art_id: String) -> bool:
+	var index: int = equipped_martial_arts.find(art_id)
+	if index < 0:
+		return false
+	equipped_martial_arts.remove_at(index)
+	for slot: String in martial_bindings:
+		var bound: String = str(martial_bindings[slot])
+		if not bound.is_empty() and not MartialArtsDB.node(character_id, art_id, bound).is_empty():
+			martial_bindings[slot] = ""
+	changed.emit()
+	return true
+
+func equip_martial_node(school_id: String, node_id: String, slot: String) -> bool:
+	if slot not in ["skill_one", "skill_two", "ultimate"] or martial_node_level(node_id) <= 0:
+		return false
+	var node: Dictionary = MartialArtsDB.node(character_id, school_id, node_id)
+	if node.is_empty() or str(node.get("kind", "")) == "passive":
+		return false
+	if (slot == "ultimate") != (str(node.get("kind", "")) == "ultimate"):
+		return false
+	if not equipped_martial_arts.has(school_id):
+		if equipped_martial_arts.size() >= 2:
+			return false
+		equipped_martial_arts.append(school_id)
+	martial_bindings[slot] = node_id
+	changed.emit()
+	return true
+
+func equipped_martial_node(slot: String) -> String:
+	return str(martial_bindings.get(slot, ""))
+
+func martial_node_school(node_id: String) -> String:
+	for school_value: Variant in MartialArtsDB.schools(character_id):
+		var school: Dictionary = school_value if school_value is Dictionary else {}
+		if not MartialArtsDB.node(character_id, str(school.get("id", "")), node_id).is_empty():
+			return str(school.get("id", ""))
+	return ""
+
+func martial_cast_profile(slot: String) -> Dictionary:
+	var node_id: String = equipped_martial_node(slot)
+	if node_id.is_empty():
+		return {}
+	var school_id: String = martial_node_school(node_id)
+	return MartialArtsDB.cast_profile(character_id, school_id, node_id, martial_node_level(node_id))
+
+func can_equip_inner_art(book_id: String) -> bool:
+	return not InnerArtsDB.get_book(book_id).is_empty() and book_id not in inner_arts and inner_arts.size() < inner_art_slots
+
+func equip_inner_art(book_id: String) -> bool:
+	if not can_equip_inner_art(book_id):
+		return false
+	inner_arts.append(book_id)
+	changed.emit()
+	return true
+
+func unequip_inner_art(book_id: String) -> bool:
+	var index: int = inner_arts.find(book_id)
+	if index < 0:
+		return false
+	inner_arts.remove_at(index)
 	changed.emit()
 	return true
 
@@ -343,7 +425,21 @@ func _equip_bonus(key: String) -> float:
 
 
 func elemental_bonus(element: String, resistance: bool = false) -> float:
-	return _equip_bonus(("resist_" if resistance else "damage_") + element)
+	var key: String = ("resist_" if resistance else "damage_") + element
+	var total: float = _equip_bonus(key)
+	if inner_arts.is_empty():
+		return total
+	var system_key: String = str({"metal": "cương", "water": "thủy", "dark": "ảo", "fire": "hỏa", "wood": "mộc", "earth": "nhu"}.get(element, element))
+	var inner_key: String = ("resist_" if resistance else "damage_") + system_key
+	var derived_stats: Dictionary = derived()
+	if resistance:
+		total += float((derived_stats.get("inner_resistances", {}) as Dictionary).get(inner_key, 0.0)) * 0.01
+	else:
+		for value: Variant in (derived_stats.get("inner_resonance", {}) as Dictionary).values():
+			var resonance: Dictionary = value if value is Dictionary else {}
+			var bonus: Dictionary = resonance.get("bonus", {})
+			total += float(bonus.get(inner_key, 0.0))
+	return total
 
 
 func equipped_item(slot: String) -> ItemData:
@@ -362,20 +458,77 @@ func derived() -> Dictionary:
 	var atk := 8.0 + 2.0 * s + 1.0 * lv_bonus + _equip_bonus("atk")
 	var armor := 0.5 * v + _equip_bonus("armor")
 	# Giảm dần hiệu quả: chỉ số càng cao, mỗi điểm thêm càng ít tác dụng.
-	var dodge := 40.0 * a / (a + 60.0) + _equip_bonus("dodge") + float(skill_level("shadow_step")) * float(SkillDB.get_def("shadow_step").dodge_per_level)
-	var crit := 5.0 + 30.0 * a / (a + 80.0) + _equip_bonus("crit") + float(skill_level("eagle_eye")) * float(SkillDB.get_def("eagle_eye").crit_per_level)
-	var crit_dmg := 1.5 + float(skill_level("eagle_eye")) * float(SkillDB.get_def("eagle_eye").crit_dmg_per_level)
+	var dodge := 40.0 * a / (a + 60.0) + _equip_bonus("dodge") + float(skill_levels.get("shadow_step", 0)) * float(SkillDB.get_def("shadow_step").dodge_per_level)
+	var crit := 5.0 + 30.0 * a / (a + 80.0) + _equip_bonus("crit") + float(skill_levels.get("eagle_eye", 0)) * float(SkillDB.get_def("eagle_eye").crit_per_level)
+	var crit_dmg := 1.5 + float(skill_levels.get("eagle_eye", 0)) * float(SkillDB.get_def("eagle_eye").crit_dmg_per_level)
+	var bonuses: Dictionary = {}
+	for school_id: String in equipped_martial_arts:
+		for node: Dictionary in MartialArtsDB.nodes(character_id, school_id):
+			if node.get("kind") != "passive":
+				continue
+			var node_level: int = martial_node_level(str(node.get("id", "")))
+			var values: Dictionary = node.get("bonus_per_level", {})
+			for key: String in values:
+				bonuses[key] = float(bonuses.get(key, 0.0)) + float(values[key]) * node_level
+	var intellect_bonus: float = float(bonuses.get("int", 0.0))
+	hp += float(bonuses.get("hp", 0.0))
+	mana += float(bonuses.get("mana", 0.0)) + 8.0 * intellect_bonus
+	atk += float(bonuses.get("atk", 0.0))
+	armor += float(bonuses.get("armor", 0.0))
+	crit += float(bonuses.get("crit", 0.0))
+	crit_dmg += float(bonuses.get("crit_dmg", 0.0))
+	dodge += float(bonuses.get("dodge", 0.0))
+	var inner_skill_power := 0.0
+	var inner_resist := {}
+	var inner_resonance := {}
+	var inner_count: int = inner_arts.size()
+	for book_id: String in inner_arts:
+		for tier: int in [6, 4, 2]:
+			if tier > inner_count:
+				continue
+			var effect: Dictionary = InnerArtsDB.milestone_effect(book_id, tier)
+			if effect.is_empty():
+				continue
+			var stat: String = str(effect.get("stat", ""))
+			if stat == "skill_power":
+				inner_skill_power += float(effect.get("value", 0.0))
+			elif stat.begins_with("resist_"):
+				inner_resist[stat] = float(inner_resist.get(stat, 0.0)) + float(effect.get("value", 0.0))
+			else:
+				armor += float(effect.get("value", 0.0))
+	var systems: Dictionary = {}
+	for book_id: String in inner_arts:
+		var book: Dictionary = InnerArtsDB.get_book(book_id)
+		var system: String = str(book.get("system", ""))
+		systems[system] = int(systems.get(system, 0)) + 1
+	for system: String in systems:
+		if int(systems[system]) >= 2:
+			var resonance: Dictionary = InnerArtsDB.resonance(system, int(systems[system]))
+			var resonance_bonus: Dictionary = {}
+			for book_id: String in inner_arts:
+				var book: Dictionary = InnerArtsDB.get_book(book_id)
+				if str(book.get("system", "")) != system:
+					continue
+				var effect_data: Dictionary = book.get("effects", {})
+				var bonus_data: Dictionary = effect_data.get("resonance", {}).get("bonus", {})
+				for bonus_key: String in bonus_data:
+					resonance_bonus[bonus_key] = float(resonance_bonus.get(bonus_key, 0.0)) + float(bonus_data[bonus_key])
+			resonance["bonus"] = resonance_bonus
+			inner_resonance[system] = resonance
+	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
 		"mana": roundf(mana),
 		"atk": roundf(atk),
 		"armor": armor,
-		"damage_reduction": armor / (armor + 100.0),
+		"damage_reduction": reduction,
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
 		"crit": clampf(crit, 0.0, CRIT_CAP),
 		"crit_dmg": crit_dmg,
-		"skill_power": 1.0 + 0.02 * i,
-		"mana_regen": 3.0 + 0.2 * i,
+		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power,
+		"mana_regen": 3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0)),
+		"inner_resistances": inner_resist,
+		"inner_resonance": inner_resonance,
 	}
 
 
@@ -396,7 +549,8 @@ func incoming_damage(raw: float, armor_scale: float = 1.0, roll_dodge: bool = tr
 	if roll_dodge and randf() * 100.0 < d.dodge:
 		return -1.0
 	var armor := float(d.armor) * armor_scale
-	return maxf(1.0, roundf(raw * 100.0 / (armor + 100.0)))
+	var extra: float = float(d.damage_reduction) - float(d.armor) / (float(d.armor) + 100.0)
+	return maxf(1.0, roundf(raw * (1.0 - clampf(armor / (armor + 100.0) + extra, 0.0, 0.95))))
 
 
 # ---------- Túi đồ & trang bị ----------
@@ -719,6 +873,7 @@ func to_dict() -> Dictionary:
 		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
 		"martial_mastery": martial_mastery, "equipped_martial_arts": equipped_martial_arts, "inner_art_slots": inner_art_slots,
 		"martial_node_levels": martial_node_levels,
+		"martial_bindings": martial_bindings,
 		"inner_arts": inner_arts, "mystic_skills": mystic_skills}
 
 
@@ -740,10 +895,26 @@ func from_dict(d: Dictionary) -> void:
 	var saved_nodes: Variant = d.get("martial_node_levels", {})
 	martial_node_levels = saved_nodes.duplicate() if saved_nodes is Dictionary else {}
 	var saved_loadout: Variant = d.get("equipped_martial_arts", [])
-	equipped_martial_arts.assign(saved_loadout if saved_loadout is Array else [])
+	if saved_loadout is Array:
+		for art: Variant in saved_loadout:
+			if equipped_martial_arts.size() < 2 and art is String and art not in equipped_martial_arts and not MartialArtsDB.school(character_id, art).is_empty():
+				equipped_martial_arts.append(art)
+	var saved_bindings: Variant = d.get("martial_bindings", {})
+	if saved_bindings is Dictionary:
+		for slot: String in martial_bindings:
+			var id: String = str(saved_bindings.get(slot, ""))
+			var school_id: String = martial_node_school(id)
+			if id.is_empty() or school_id not in equipped_martial_arts or martial_node_level(id) <= 0:
+				continue
+			var kind: String = str(MartialArtsDB.node(character_id, school_id, id).get("kind", ""))
+			if kind in ["active", "variant", "ultimate"] and (slot == "ultimate") == (kind == "ultimate"):
+				martial_bindings[slot] = id
 	inner_art_slots = clampi(int(d.get("inner_art_slots", 4)), 4, 6)
 	var saved_inner: Variant = d.get("inner_arts", [])
-	inner_arts.assign(saved_inner if saved_inner is Array else [])
+	if saved_inner is Array:
+		for book: Variant in saved_inner:
+			if book is String and can_equip_inner_art(book):
+				inner_arts.append(book)
 	var saved_mystic: Variant = d.get("mystic_skills", {})
 	if saved_mystic is Dictionary:
 		for key: String in saved_mystic:

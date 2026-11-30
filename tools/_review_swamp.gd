@@ -34,6 +34,7 @@ func _run() -> void:
     game.set_process(false)
     game.player.set_physics_process(false)
     game._set_hud_visible(false)
+    var peak_calls: int = 0
     for shot: Array in SHOTS:
         var at: Vector3 = game.world_data.poi_position(shot[1])
         game.player.global_position = at + Vector3.UP
@@ -49,8 +50,11 @@ func _run() -> void:
             await RenderingServer.frame_post_draw
         var image: Image = root.get_texture().get_image()
         image.save_png(out.path_join(str(shot[0]) + ".png"))
+        var draw_calls: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+        peak_calls = maxi(peak_calls, draw_calls)
         print("[review_swamp] %s at=%s draw_calls=%.0f triangles=%.0f" % [shot[0], at,
-            Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+            draw_calls,
             Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
     game.free()
-    quit(0)
+    print("[review_swamp] peak=%d limit=150" % peak_calls)
+    quit(1 if peak_calls > 150 else 0)

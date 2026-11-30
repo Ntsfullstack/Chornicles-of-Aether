@@ -7,6 +7,7 @@ signal health_changed(current: float, maximum: float)
 signal energy_changed(current: float, maximum: float)  # = Mana
 signal action_fired(action_name: String)
 signal element_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String)
+signal defeated
 signal dodge_success
 signal skill_failed(reason: String)
 signal statuses_changed(statuses: Array[String])
@@ -19,6 +20,7 @@ const R2Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R3Layout := preload("res://prototype/world/regions/r3_layout.gd")
 const VFX: GDScript = preload("res://prototype/vfx.gd")
+const SkillFxKitScript: GDScript = preload("res://prototype/vfx/skill_fx_kit.gd")
 
 
 var element_state: Dictionary = {}
@@ -35,6 +37,11 @@ var speed: float = 6.0
 var attack_cooldown: float = 0.0
 var dodge_cooldown: float = 0.0
 var cooldowns: Dictionary = {"jump_slash": 0.0, "whirlwind": 0.0, "sky_dance": 0.0}
+var _martial_buff_time: float = 0.0
+var _martial_parry_time: float = 0.0
+var _martial_dash: Dictionary = {}
+var _martial_hits: Dictionary = {}
+var _martial_effects: Array[Node3D] = []
 var invulnerable_time: float = 0.0
 var combo_step: int = 0
 var combo_time: float = 0.0
@@ -67,6 +74,7 @@ var coast_bounds: Rect2
 var swamp_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
+var _fire_seal_cooldown: float = 0.0
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
 var skill_cooldowns: Array:
@@ -99,7 +107,10 @@ func refresh_stats(fill := false) -> void:
     var first: String = ids[0] if not ids.is_empty() else ""
     var second: String = stats.equipped_skill_two()
     var ultimate_id: String = ult_ids[0] if not ult_ids.is_empty() else (ids.back() if not ids.is_empty() else "")
-    active_skill_ids = [first, second, ultimate_id]
+    var martial_one: String = stats.equipped_martial_node("skill_one")
+    var martial_two: String = stats.equipped_martial_node("skill_two")
+    var martial_ultimate: String = stats.equipped_martial_node("ultimate")
+    active_skill_ids = [martial_one if not martial_one.is_empty() else first, martial_two if not martial_two.is_empty() else second, martial_ultimate if not martial_ultimate.is_empty() else ultimate_id]
     var d := stats.derived()
     var hp_ratio := health / max_health if max_health > 0.0 else 1.0
     max_health = d.hp
@@ -136,6 +147,7 @@ func combat_element() -> String:
 
 func _physics_process(delta: float) -> void:
     _tick_food(delta)
+    _fire_seal_cooldown = maxf(0.0, _fire_seal_cooldown - delta)
     Elements.tick(self, delta)
     _update_statuses(delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -148,10 +160,12 @@ func _physics_process(delta: float) -> void:
     since_hit += delta
     for k in cooldowns:
         cooldowns[k] = maxf(0.0, float(cooldowns[k]) - delta)
+    _martial_buff_time = maxf(0.0, _martial_buff_time - delta)
+    _martial_parry_time = maxf(0.0, _martial_parry_time - delta)
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
-    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)))
+    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)))
     var movement := Elements.movement_scale(self) * (0.6 if in_stream else 1.0)
     if movement <= 0.0:
         velocity.x = 0.0
@@ -193,7 +207,9 @@ func _physics_process(delta: float) -> void:
         air_jumps_used = 0
     var impulse: Vector3 = _skill_impulse
     velocity += impulse
+    var previous: Vector3 = global_position
     move_and_slide()
+    _resolve_martial_dash(previous)
     velocity -= impulse
     _skill_impulse = _skill_impulse.move_toward(Vector3.ZERO, delta * 24.0)
     _update_position_recovery(delta, input_dir)
@@ -241,7 +257,8 @@ func activate_mystic_skill(skill_id: String) -> bool:
         velocity.y = 8.5
         mystic_skill_used.emit(skill_id)
         return true
-    if skill_id == "fire_seal":
+    if skill_id == "fire_seal" and _fire_seal_cooldown <= 0.0:
+        _fire_seal_cooldown = 1.0
         mystic_skill_used.emit(skill_id)
         return true
     return false
@@ -275,7 +292,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
             _water_last_position = at
             _water_ripple_time -= delta
             if _water_ripple_time <= 0.0 and is_on_floor():
-                var surface: float = R2Layout.WATER_Y if in_coast else R1Layout.WATER_Y
+                var surface: float = R2Layout.WATER_Y if in_coast else (R3Layout.WATER_Y if in_swamp else R1Layout.WATER_Y)
                 VFX.water_ripple(get_parent(), Vector3(at.x, surface, at.z))
                 _water_ripple_time = 0.22
     else:
@@ -337,7 +354,7 @@ func _recover_to_walkable_ground(terrain_bounds: Rect2) -> void:
             var point: Vector3 = hit.position
             var candidate := point + (at - _feet_at(at)) + Vector3.UP * 0.22
             var coast_water: bool = _is_coast_water(point)
-            if R1Layout.is_wading(point) or coast_water or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
+            if R1Layout.is_wading(point) or R3Layout.is_wading(point) or coast_water or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
                 continue
             var distance := absf(at.y - point.y)
             if distance < best_distance:
@@ -515,6 +532,7 @@ func dodge() -> void:
     if direction.length() < 0.1:
         direction = -global_transform.basis.z
     dash_direction = direction.normalized()
+    _martial_dash.clear()
     dash_windup = 0.12
     dash_time = 0.34
     velocity = Vector3.ZERO
@@ -525,16 +543,206 @@ func dodge() -> void:
 
 func skill(index: int) -> void:
     var safe_index := clampi(index, 0, 1)
-    _cast(active_skill_ids[safe_index], "skill_%d" % (safe_index + 1))
+    var slot: String = "skill_one" if safe_index == 0 else "skill_two"
+    if not _cast_martial(slot, "skill_%d" % (safe_index + 1)):
+        _cast(active_skill_ids[safe_index], "skill_%d" % (safe_index + 1))
 
 
 func ultimate() -> void:
-    _cast(active_skill_ids[2], "ultimate")
+    if not _cast_martial("ultimate", "ultimate"):
+        _cast(active_skill_ids[2], "ultimate")
 
+func martial_profile_for_button(button: String) -> Dictionary:
+    return stats.martial_cast_profile(button) if stats != null else {}
+
+func _cast_martial(slot: String, action_name: String) -> bool:
+    var profile := martial_profile_for_button(slot)
+    if profile.is_empty():
+        return false
+    var node_id: String = str(profile.get("id", ""))
+    var values: Dictionary = profile.get("stats", {})
+    var cost: float = float(values.get("mana", 0.0))
+    if Elements.is_stunned(element_state) or float(cooldowns.get(node_id, 0.0)) > 0.0:
+        return true
+    if energy < cost:
+        skill_failed.emit("Không đủ nội lực")
+        return true
+    energy -= cost
+    energy_changed.emit(energy, max_energy)
+    cooldowns[node_id] = float(values.get("cooldown", 0.0))
+    attack_serial += 1
+    attack_cooldown = maxf(attack_cooldown, 0.45)
+    var animation: String = str(profile.get("anim", "attack"))
+    if visual != null:
+        match animation:
+            "dash": visual.play_once("Dodge_Forward")
+            "cast": visual.play_once("Spellcast_Shoot")
+            _: visual.play_once(attack_animation(stats.active_weapon_class(), 1))
+    action_fired.emit(action_name)
+    var mechanic: String = str(profile.get("mechanic", "combo"))
+    var origin: Vector3 = global_position
+    var facing: Vector3 = -global_basis.z
+    var reach: float = float(profile.get("range", 5.0))
+    var recipe: String = str(profile.get("vfx_recipe", ""))
+    var element: String = str(profile.get("element", "none"))
+    var power: float = float(values.get("power", 1.0))
+    var school: String = str(profile.get("school", ""))
+    var target: Node3D = target_provider.call() if target_provider.is_valid() else null
+    var aimed: Vector3 = origin + facing * minf(reach, 3.0)
+    if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach:
+        aimed = target.global_position
+    var effects_parent: Node = get_parent()
+    if recipe.begins_with("legacy:"):
+        var legacy: Dictionary = SkillDB.get_for(recipe.substr(7), stats.character_id)
+        SkillVFX.class_skill(effects_parent, self, recipe.substr(7), aimed, visual)
+        var legacy_reach: float = float(legacy.get("range", reach))
+        var multi: bool = bool(legacy.get("aoe", false))
+        _martial_burst(0.25, origin, facing, legacy_reach, 360.0 if multi else 105.0, power, school, element, 0 if multi else 1)
+        return true
+    match mechanic:
+        "dash":
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            dash_direction = facing
+            dash_windup = 0.0
+            dash_time = 0.34
+            _martial_dash = {"power": power, "element": element, "school": school, "hits": {}}
+        "projectile":
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))))
+        "field", "trap", "summon":
+            _martial_zone(recipe, aimed, power, school, element, mechanic, float(values.get("duration", 5.0 if mechanic == "summon" else 3.5)))
+        "buff", "counter":
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            if mechanic == "counter":
+                _martial_parry_time = float(values.get("duration", 1.25))
+            else:
+                _martial_buff_time = float(values.get("duration", 4.0))
+        _:
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            var impact: float = 0.2
+            var layers: Array = SkillFxKitScript.info(recipe).get("layers", [])
+            for layer: Dictionary in layers:
+                impact = maxf(impact, float(layer.get("delay", 0.0)))
+            var arc: float = 360.0 if mechanic in ["ultimate", "control", "reaction"] else 140.0
+            _martial_burst(impact, origin, facing, reach, arc, power, school, element, 0, mechanic == "control")
+    return true
+
+func _martial_enemies() -> Array:
+    return enemies_provider.call() if enemies_provider.is_valid() else get_tree().get_nodes_in_group("prototype_enemies")
+
+func _martial_hit(enemy: PrototypeEnemy, power: float, origin: Vector3, element: String, school: String) -> void:
+    var before: float = enemy.health
+    var roll: Array = stats.roll_damage(power, true)
+    enemy.take_damage(float(roll[0]) * _damage_bonus(element), origin, bool(roll[1]), element, self)
+    if enemy.health >= before:
+        return
+    var hits: int = int(_martial_hits.get(school, 0)) + 1
+    _martial_hits[school] = hits % 10
+    if hits == 10:
+        stats.record_martial_mastery(school, 1)
+
+func _resolve_martial_dash(from: Vector3) -> void:
+    if _martial_dash.is_empty():
+        return
+    var hit_ids: Dictionary = _martial_dash["hits"]
+    for enemy: PrototypeEnemy in _martial_enemies():
+        if not is_instance_valid(enemy) or enemy.dead or hit_ids.has(enemy.get_instance_id()):
+            continue
+        var foot: Vector3 = Geometry3D.get_closest_point_to_segment(enemy.global_position, from, global_position)
+        if enemy.global_position.distance_to(foot) > 1.25:
+            continue
+        hit_ids[enemy.get_instance_id()] = true
+        _martial_hit(enemy, float(_martial_dash.power), foot, str(_martial_dash.element), str(_martial_dash.school))
+    if dash_time <= 0.0:
+        _martial_dash.clear()
+
+func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: float, element: String, school: String, count: int) -> void:
+    await get_tree().create_timer(0.16, false, true).timeout
+    if not is_inside_tree() or global_position.distance_to(origin) > 12.0:
+        return
+    var start: Vector3 = origin + Vector3.UP
+    var exclusions: Array[RID] = [get_rid()]
+    var enemies: Array = _martial_enemies()
+    for enemy: PrototypeEnemy in enemies:
+        if is_instance_valid(enemy):
+            exclusions.append(enemy.get_rid())
+    var query := PhysicsRayQueryParameters3D.create(start, start + facing * reach, 1, exclusions)
+    var wall: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+    if not wall.is_empty():
+        reach = start.distance_to(wall.position)
+    var targets: Array[PrototypeEnemy] = []
+    for enemy: PrototypeEnemy in enemies:
+        if not is_instance_valid(enemy) or enemy.dead:
+            continue
+        var offset: Vector3 = enemy.global_position - origin
+        var ahead: float = offset.dot(facing)
+        if ahead > 0.0 and ahead <= reach and offset.slide(facing).length() <= 0.9:
+            targets.append(enemy)
+    targets.sort_custom(func(first: PrototypeEnemy, second: PrototypeEnemy) -> bool:
+        return facing.dot(first.global_position - second.global_position) < 0.0)
+    for i in mini(count, targets.size()):
+        _martial_hit(targets[i], power, origin, element, school)
+
+func _martial_burst(delay: float, origin: Vector3, facing: Vector3, reach: float, arc: float, power: float,
+        school: String, element: String, limit: int, control: bool = false) -> void:
+    var serial: int = attack_serial
+    await get_tree().create_timer(delay, false, true).timeout
+    if not is_inside_tree() or serial != attack_serial or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
+        return
+    element_strike.emit(origin, facing, reach, arc >= 360.0, element)
+    var targets: Array[PrototypeEnemy] = []
+    for enemy: PrototypeEnemy in _martial_enemies():
+        if not is_instance_valid(enemy) or enemy.dead:
+            continue
+        var offset: Vector3 = enemy.global_position - origin
+        if absf(offset.y) > 2.0 or offset.length() > reach:
+            continue
+        offset.y = 0.0
+        if arc < 360.0 and facing.dot(offset.normalized()) < cos(deg_to_rad(arc * 0.5)):
+            continue
+        targets.append(enemy)
+    targets.sort_custom(func(first: PrototypeEnemy, second: PrototypeEnemy) -> bool:
+        return origin.distance_squared_to(first.global_position) < origin.distance_squared_to(second.global_position))
+    for i in (mini(limit, targets.size()) if limit > 0 else targets.size()):
+        var enemy: PrototypeEnemy = targets[i]
+        _martial_hit(enemy, power, origin, element, school)
+        if control and not enemy.dead:
+            Elements.stun(enemy.element_state, 1.1)
+
+func _martial_zone(recipe: String, at: Vector3, power: float, school: String, element: String, mechanic: String, duration: float) -> void:
+    var field := Node3D.new()
+    field.name = "MartialSpirit" if mechanic == "summon" else "MartialField"
+    get_parent().add_child(field, true)
+    field.global_position = at
+    _martial_effects.append(field)
+    SkillFxKitScript.play(field, recipe, at, rotation.y, element, 1.0, duration)
+    var interval: float = 0.8 if mechanic == "summon" else 0.5
+    var elapsed: float = 0.0
+    while elapsed < duration:
+        var step: float = minf(interval, duration - elapsed)
+        await get_tree().create_timer(step, false, true).timeout
+        if not is_instance_valid(field) or field.is_queued_for_deletion() or not is_inside_tree():
+            return
+        elapsed += step
+        for enemy: PrototypeEnemy in _martial_enemies():
+            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= 3.0:
+                _martial_hit(enemy, power * 0.35, at, element, school)
+                if mechanic == "trap" and not enemy.dead:
+                    Elements.apply_skill_status(enemy, "slow", 0.65)
+    for effect: Node in field.get_children():
+        if effect is SkillFxNode:
+            effect.dismiss()
+    _martial_effects.erase(field)
+    get_tree().create_timer(0.45, false).timeout.connect(field.queue_free)
 
 func can_cast(id: String) -> bool:
-    return stats != null and not Elements.is_stunned(element_state) and SkillDB.get_for(id, stats.character_id).get("kind") == "active" and stats.skill_level(id) > 0 and float(cooldowns.get(id, 0.0)) <= 0.0 and energy >= SkillDB.mana_cost_for(id, stats.character_id)
-
+    if stats == null or Elements.is_stunned(element_state) or float(cooldowns.get(id, 0.0)) > 0.0:
+        return false
+    for slot: String in BUTTON_NAMES:
+        if stats.equipped_martial_node(slot) == id and not id.is_empty():
+            var p: Dictionary = stats.martial_cast_profile(slot)
+            return not p.is_empty() and energy >= float(p.get("stats", {}).get("mana", 0.0))
+    return SkillDB.get_for(id, stats.character_id).get("kind") == "active" and stats.skill_level(id) > 0 and energy >= SkillDB.mana_cost_for(id, stats.character_id)
 
 func _cast(id: String, action_name: String) -> void:
     if stats == null or Elements.is_stunned(element_state):
@@ -615,7 +823,7 @@ func _damage_bonus(element: String) -> float:
     var best: float = 0.0
     for buff: Dictionary in food_buffs.values():
         best = maxf(best, float(buff["effect"].get("attack", 0.0)))
-    return 1.0 + best + stats.elemental_bonus(element)
+    return 1.0 + best + stats.elemental_bonus(element) + (0.18 if _martial_buff_time > 0.0 else 0.0)
 
 
 func heal(amount: float) -> void:
@@ -624,6 +832,12 @@ func heal(amount: float) -> void:
 
 
 func take_damage(amount: float, source: Vector3, element: String = "", attacker: Node3D = null) -> float:
+    if _martial_parry_time > 0.0:
+        _martial_parry_time = 0.0
+        if is_instance_valid(attacker) and attacker is PrototypeEnemy:
+            Elements.stun(attacker.element_state, 1.1)
+        dodge_success.emit()
+        return 0.0
     if invulnerable_time > 0.0:
         dodge_success.emit()
         return 0.0
@@ -654,6 +868,13 @@ func receive_element_damage(amount: float) -> bool:
     if health > 0.0:
         return false
     element_state.clear()
+    _martial_dash.clear()
+    _martial_buff_time = 0.0
+    _martial_parry_time = 0.0
+    for field: Node3D in _martial_effects:
+        if is_instance_valid(field):
+            field.queue_free()
+    _martial_effects.clear()
     _skill_impulse = Vector3.ZERO
     _update_statuses(0.0)
     attack_serial += 1
@@ -662,6 +883,7 @@ func receive_element_damage(amount: float) -> bool:
     global_position = respawn_point
     health_changed.emit(health, max_health)
     energy_changed.emit(energy, max_energy)
+    defeated.emit()
     return true
 
 func apply_skill_impulse(impulse: Vector3) -> void:

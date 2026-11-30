@@ -79,17 +79,22 @@ static func spawn(parent: Node, id: String, pos: Vector3, color: Color, yaw: flo
 
 ## Phát một biến thể (hoặc asset riêng nếu id là asset). element: tên hành để lấy màu khi lớp không ghi màu.
 static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, element: String = "none",
-        scale: float = 1.0) -> Array[Node3D]:
+        scale: float = 1.0, zone_lifetime: float = -1.0) -> Array[Node3D]:
     _load()
     var out: Array[Node3D] = []
     var base_color := Elements.color(element) if Elements.valid(element) else Color(0.9, 0.9, 1.0)
     if not _variants.has(id):
-        var single := spawn(parent, id, pos, base_color, yaw, scale)
+        var single := spawn(parent, id, pos, base_color, yaw, scale, zone_lifetime)
         if single != null:
             out.append(single)
         return out
     var v: Dictionary = _variants[id]
-    for layer: Dictionary in v.get("layers", []):
+    for original: Dictionary in v.get("layers", []):
+        var layer: Dictionary = original
+        var src: String = str(layer.get("fx", ""))
+        if zone_lifetime > 0.0 and (src.begins_with("spirit:") or src.begins_with("zone_") or src.begins_with("summon_") or src in ["trap_jaws", "trap_rune"]):
+            layer = original.duplicate()
+            layer["lifetime"] = maxf(0.1, zone_lifetime - float(layer.get("delay", 0.0)))
         var color := Color(str(layer["color"])) if layer.has("color") else base_color
         if layer.has("shift"):
             color = color.lerp(Color(str(layer["shift"])), 0.5)

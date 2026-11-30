@@ -31,6 +31,7 @@ const CharacterSelectScript: GDScript = preload("res://prototype/ui/character_se
 const WorldMapScript: GDScript = preload("res://prototype/world_map.gd")
 const MapAreaScript := preload("res://prototype/map_area.gd")
 const QuestManagerScript: GDScript = preload("res://prototype/rpg/quest_manager.gd")
+const BurnableGrowth := preload("res://prototype/world/burnable_growth.gd")
 const ForagingScript: GDScript = preload("res://prototype/world/foraging.gd")
 
 var player: PrototypePlayer
@@ -62,6 +63,12 @@ var name_label: Label
 var exp_bar: ProgressBar
 var realm_label: Label
 var breakthrough_button: Button
+var _trial_arena: Node3D
+var _trial_enemy: PrototypeEnemy
+var _trial_return: Vector3
+var _trial_respawn: Vector3
+var _trial_bounds: Rect2
+const TRIAL_ORIGIN := Vector3(-350, 10, -110)
 var status_row: HBoxContainer
 var key_row: HBoxContainer
 var bag_badge: Control
@@ -169,6 +176,7 @@ func _ready() -> void:
     if not capture_region.is_empty():
         return
     _build_player(saved)
+    _build_fire_seals()
     _load_forest_floor()
     if saved.has("world_position"):
         player.validate_loaded_position()
@@ -262,9 +270,12 @@ func _process(_delta: float) -> void:
         var sid: String = player.skill_id_for_button(button_name)
         var lv := char_stats.skill_level(sid)
         var btn = action_buttons[button_name]
-        btn.tooltip_text = str(char_stats.skill_definition(sid).get("name", ""))
         btn.set_locked(lv <= 0)
-        btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), SkillDB.cooldown_for(sid, maxi(lv, 1), char_stats.character_id))
+        var martial_profile: Dictionary = player.martial_profile_for_button(button_name)
+        btn.tooltip_text = str(martial_profile.get("name_vi", char_stats.skill_definition(sid).get("name", "")))
+        var max_cooldown: float = float(martial_profile.get("stats", {}).get("cooldown", 0.0)) if not martial_profile.is_empty() else SkillDB.cooldown_for(sid, maxi(lv, 1), char_stats.character_id)
+        btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), max_cooldown)
+        btn.set_skill_icon(str(martial_profile.get("icon", "")))
         btn.set_ready(player.can_cast(sid))
     if action_buttons.has("dodge"):
         action_buttons["dodge"].set_cooldown(player.dodge_cooldown, 1.2)
@@ -417,6 +428,7 @@ func _build_player(saved: Dictionary) -> void:
     player.statuses_changed.connect(_on_player_statuses)
     player.dodge_success.connect(_on_dodge_success)
     player.mystic_skill_used.connect(_on_mystic_skill_used)
+    player.defeated.connect(_on_trial_player_defeated)
     player.element_strike.connect(_on_dungeon_strike)
     player.setup(_nearest_enemy, func(): return enemies)
 
@@ -488,7 +500,7 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     return at
 
 func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: bool) -> bool:
-    if in_dungeon or _coast_claims.has(str(zone.id)):
+    if in_dungeon or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
     if zone.region not in [FOREST, COAST, SWAMP]:
@@ -1117,6 +1129,11 @@ func _on_player_action(action_name: String) -> void:
         "skill_1", "skill_2", "ultimate":
             var button: String = {"skill_1": "skill_one", "skill_2": "skill_two", "ultimate": "ultimate"}[action_name]
             var id := player.skill_id_for_button(button)
+            var martial_profile: Dictionary = player.martial_profile_for_button(button)
+            if not martial_profile.is_empty():
+                if action_name == "ultimate":
+                    _show_ultimate_banner(str(char_stats.skill_definition(id).get("name", "Tuyệt kỹ")))
+                return
             var definition := char_stats.skill_definition(id)
             var reach := float(definition.get("range", 3.0))
             var target := _nearest_enemy() as Node3D
@@ -1180,6 +1197,9 @@ func _show_ultimate_banner(caption: String) -> void:
     )
 
 func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    if enemy == _trial_enemy:
+        _finish_breakthrough_trial.call_deferred(true)
+        return
     Sfx.at(&"enemy_death", enemy.global_position)
     if enemy.rank == "boss":
         Sfx.stinger(&"victory")
@@ -1539,6 +1559,8 @@ func _nearest_enemy() -> Node:
     return nearest
 
 func _open_inventory() -> void:
+    if is_instance_valid(_trial_arena):
+        return
     Sfx.ui(&"ui_open")
     if dialogue_overlay != null:
         return
@@ -1546,7 +1568,7 @@ func _open_inventory() -> void:
         return
     _set_hud_visible(false)
     get_tree().paused = true
-    character_menu = CharacterMenu.open(popup_layer, char_stats, _use_item, 1 if char_stats.has_unspent_points() else 0)
+    character_menu = CharacterMenu.open(popup_layer, char_stats, _use_item, 1 if char_stats.has_unspent_points() else 0, _on_breakthrough_pressed)
     character_menu.tree_exiting.connect(func():
         character_menu = null
         _set_hud_visible(true)
@@ -1667,6 +1689,9 @@ var _save_pending := false
 var _shrine_activated: bool
 var _coast_shrine: String = ""
 var _coast_claims: Dictionary = {}
+var _swamp_claims: Dictionary = {}
+var _burned_growth: Dictionary = {}
+var _growth_by_chest: Dictionary = {}
 
 func _load_game(data: Dictionary) -> void:
     var exploration: Variant = data.get("map_exploration", {})
@@ -1674,11 +1699,13 @@ func _load_game(data: Dictionary) -> void:
         village_map.restore(str(exploration.get("village", "")))
         r1_map.restore(str(exploration.get("r1_forest", "")))
         r2_map.restore(str(exploration.get("r2_coast", "")))
+        r3_map.restore(str(exploration.get("r3_swamp", "")))
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
         return
     char_stats.from_dict(data.get("stats", {}))
+    char_stats.complete_breakthrough_trial(false)
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
     if int(data.get("coast_quest_version", 0)) < COAST_QUEST_VERSION \
             and quest_manager.get_status("ch2_opening") in [QuestManager.ACTIVE, QuestManager.COMPLETED]:
@@ -1691,6 +1718,13 @@ func _load_game(data: Dictionary) -> void:
     var claims: Variant = data.get("coast_claims", {})
     if claims is Dictionary:
         _coast_claims = claims.duplicate()
+    var swamp_claims: Variant = data.get("swamp_claims", {})
+    _swamp_claims = swamp_claims.duplicate() if swamp_claims is Dictionary else {}
+    var ash: Variant = data.get("burned_growth", {})
+    _burned_growth = ash.duplicate() if ash is Dictionary else {}
+    for id: String in r3_root.chests:
+        if _swamp_claims.has(id):
+            r3_root.chests[id].set_open(true)
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -1706,6 +1740,8 @@ func _load_game(data: Dictionary) -> void:
         elif at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at
+        elif at.is_finite() and r3_map.bounds.has_point(ground):
+            player.position = Vector3(at.x, R3Layout.height(ground) + 1.0, at.z)
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
@@ -1730,6 +1766,8 @@ func _save_game() -> void:
     if not SaveSystem.enabled:
         return
     var at := dungeon_gate_position + Vector3(0, 1.0, 4.0) if in_dungeon else player.global_position
+    if is_instance_valid(_trial_arena):
+        at = _trial_return
     _last_saved_position = at
     SaveSystem.save({
         "world_position": [at.x, at.y, at.z],
@@ -1738,6 +1776,7 @@ func _save_game() -> void:
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
         "village_shrine": _shrine_activated,
         "coast_shrine": _coast_shrine, "coast_claims": _coast_claims,
+        "swamp_claims": _swamp_claims, "burned_growth": _burned_growth,
         "coast_quest_version": COAST_QUEST_VERSION,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
@@ -1745,7 +1784,7 @@ func _save_game() -> void:
         "pending_treasure": _pending_treasure,
         "boss_gate_unlocked": _boss_gate_unlocked,
         "foraging": foraging.snapshot() if foraging != null else {},
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
@@ -1937,7 +1976,7 @@ func _update_progress_hud() -> void:
         realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.realm_cap()]
     if breakthrough_button != null:
         breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.MAX_LEVEL
-        breakthrough_button.disabled = not char_stats.can_breakthrough()
+        breakthrough_button.disabled = is_instance_valid(_trial_arena) or in_dungeon or not char_stats.can_breakthrough()
     if quest_progress != null:
         var tracked := quest_manager.tracked_quest()
         var objectives: Array = tracked.get("objectives", [])
@@ -1982,26 +2021,151 @@ func _on_level_up(new_level: int) -> void:
     tw.tween_property(banner, "modulate:a", 0.0, 0.5)
     tw.tween_callback(banner.queue_free)
 
+func _build_fire_seals() -> void:
+    for spec: Array in [
+        ["R1PathThorns", r1_root, Vector3(-40, 0, -81), false, ""],
+        ["R1ChestVines", r1_root, foraging.nodes["forest_chest_02"].global_position, true, "forest_chest_02"],
+        ["R3PathThorns", r3_root, Vector3(-147, 0, -75), false, ""],
+        ["R3ChestVines", r3_root, r3_root.chests["swamp_chest_02"].global_position, true, "swamp_chest_02"],
+    ]:
+        var id: String = spec[0]
+        var region: Node3D = spec[1]
+        var at: Vector3 = spec[2]
+        var vines: bool = spec[3]
+        var chest_id: String = spec[4]
+        if _burned_growth.has(id):
+            continue
+        if chest_id.is_empty():
+            var planar := Vector2(at.x, at.z)
+            if region == r1_root:
+                var image: Image = (load(R1Layout.DIR + "heightmap.png") as Texture2D).get_image()
+                at.y = R1Layout.baked_height(image, planar - r1_map.bounds.position)
+            else:
+                at.y = R3Layout.height(planar) + 0.22
+        var growth := BurnableGrowth.new()
+        growth.build(id, vines, chest_id)
+        region.add_child(growth)
+        growth.global_position = at + Vector3(0, 0, 0.48 if vines else 0.0)
+        if not chest_id.is_empty():
+            _growth_by_chest[chest_id] = growth
+
 func _on_mystic_skill_used(skill_id: String) -> void:
     if skill_id == "fire_seal":
-        _show_combat_text("Hỏa Ấn · Bụi gai đã cháy")
+        var burned: int = 0
+        for growth in get_tree().get_nodes_in_group("burnable_growth"):
+            if not is_instance_valid(growth) or growth.is_queued_for_deletion():
+                continue
+            if player.global_position.distance_to(growth.global_position) > 5.5:
+                continue
+            _burned_growth[growth.growth_id] = true
+            _growth_by_chest.erase(growth.chest_id)
+            growth.burn()
+            burned += 1
+        if burned > 0:
+            _queue_save()
+        _show_combat_text("Hỏa Ấn · Đã dọn đường" if burned > 0 else "Hỏa Ấn · Tiến lại gần bụi gai hoặc dây leo")
     elif skill_id == "double_jump":
         _show_combat_text("Khinh Công")
 
 func _on_breakthrough_pressed() -> void:
-    if not char_stats.breakthrough_trial_active:
-        var trial: Dictionary = char_stats.start_breakthrough_trial()
-        if not trial.is_empty():
-            _show_combat_text("Thử thách %s · Đánh bại Tâm Ma rồi bấm Đột phá" % str(trial.get("title", "")))
-            _update_progress_hud()
+    if is_instance_valid(_trial_arena) or in_dungeon:
         return
-    if not char_stats.can_breakthrough():
-        _show_combat_text("Cần %d · %s" % [char_stats.breakthrough_cost(), ItemDB.get_item(char_stats.breakthrough_item()).item_name])
-        return
-    if char_stats.complete_breakthrough_trial(true):
-        _show_combat_text("Đột phá thành công · %s" % char_stats.realm_name())
+    var trial: Dictionary = char_stats.start_breakthrough_trial()
+    if not trial.is_empty():
+        _spawn_breakthrough_trial()
+        _show_combat_text("Thử thách %s · Đánh bại Tâm Ma" % str(trial.get("title", "")))
         _update_progress_hud()
-        _queue_save()
+
+func _spawn_breakthrough_trial() -> void:
+    _trial_return = player.global_position
+    _trial_respawn = player.respawn_point
+    _trial_bounds = player.move_bounds
+    _trial_arena = Node3D.new()
+    _trial_arena.name = "TamMaArena"
+    add_child(_trial_arena)
+    _trial_arena.position = TRIAL_ORIGIN
+    var floor_mesh := BoxMesh.new()
+    floor_mesh.size = Vector3(16, 0.3, 16)
+    var floor_piece := MeshInstance3D.new()
+    floor_piece.mesh = floor_mesh
+    floor_piece.position.y = -0.15
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color("#48434D")
+    floor_piece.material_override = material
+    _trial_arena.add_child(floor_piece)
+    var floor_body := StaticBody3D.new()
+    var floor_shape := CollisionShape3D.new()
+    var floor_box := BoxShape3D.new()
+    floor_box.size = floor_mesh.size
+    floor_shape.shape = floor_box
+    floor_body.add_child(floor_shape)
+    _trial_arena.add_child(floor_body)
+    floor_body.position = floor_piece.position
+    var ring := MeshInstance3D.new()
+    var torus := TorusMesh.new()
+    torus.inner_radius = 6.7
+    torus.outer_radius = 6.95
+    ring.mesh = torus
+    ring.material_override = material
+    _trial_arena.add_child(ring)
+    player.open_world = false
+    player.move_bounds = Rect2(TRIAL_ORIGIN.x - 7, TRIAL_ORIGIN.z - 7, 14, 14)
+    player.respawn_point = _trial_return
+    player.velocity = Vector3.ZERO
+    player.global_position = TRIAL_ORIGIN + Vector3(0, 0.2, 4.0)
+    _sync_overworld_spawns()
+    var at := TRIAL_ORIGIN + Vector3(0, 0.2, -4.0)
+    _trial_enemy = _create_enemy("bone_grunt", at, char_stats.level, "TamMa", "inner_demon", "elite")
+    if not is_instance_valid(_trial_enemy):
+        _finish_breakthrough_trial(false)
+        return
+    var profile: Dictionary = char_stats.character_def()
+    var build: Dictionary = char_stats.derived()
+    _trial_enemy.enemy_name = "Tâm Ma · " + str(profile.get("name", "Ảo ảnh"))
+    _trial_enemy.maximum_health = build.hp * 1.25
+    _trial_enemy.health = _trial_enemy.maximum_health
+    _trial_enemy.attack_damage = maxf(10.0, build.atk * 0.7)
+    _trial_enemy.health_bar.max_value = _trial_enemy.maximum_health
+    _trial_enemy.health_bar.value = _trial_enemy.health
+    if is_instance_valid(_trial_enemy.visual):
+        _trial_enemy.visual.hide()
+    var mirror: KayKitCharacter = KayKitCharacterScript.new()
+    _trial_enemy.add_child(mirror)
+    mirror.configure(profile.model, profile.texture, "tools")
+    mirror.rotation.y = PI
+    var weapon: Variant = char_stats.equipped.get("weapon")
+    if weapon is Dictionary:
+        var weapon_data: Dictionary = WeaponForgeScript.for_entry(weapon)
+        weapon_data["element"] = char_stats.weapon_element_override()
+        var item: ItemData = weapon["item"]
+        mirror.equip_forged_weapon(weapon_data, item.hold_scale)
+    _trial_enemy.family = "mirror"
+    _trial_enemy.set_visual(mirror)
+    _trial_enemy._build_nameplate()
+    SkillFxKit.play(_trial_arena, "inner_demon_spawn", at, PI, player.combat_element(), 1.2)
+
+func _on_trial_player_defeated() -> void:
+    if is_instance_valid(_trial_arena):
+        _finish_breakthrough_trial.call_deferred(false)
+
+func _finish_breakthrough_trial(victory: bool) -> void:
+    if not is_instance_valid(_trial_arena):
+        return
+    var advanced: bool = char_stats.complete_breakthrough_trial(victory)
+    if is_instance_valid(_trial_enemy):
+        _remove_enemy(_trial_enemy)
+    _trial_enemy = null
+    _trial_arena.queue_free()
+    _trial_arena = null
+    player.global_position = _trial_return
+    player.respawn_point = _trial_respawn
+    player.open_world = true
+    player.move_bounds = _trial_bounds
+    player.velocity = Vector3.ZERO
+    _load_forest_floor()
+    _show_combat_text("Đột phá thành công · " + char_stats.realm_name() if advanced else "Thử thách thất bại · Có thể thử lại")
+    _update_progress_hud()
+    _queue_save()
 
 ## Dùng vật phẩm tiêu hao từ túi đồ.
 func _use_item(item: ItemData) -> void:
@@ -2168,8 +2332,12 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
     world_environment.fog_light_color = Color("#6E5C86").lerp(Color("#7999B4"), _forest_light).lerp(Color("#A9D4DE"), _coast_light)
     var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light).lerp(FOG_COAST, _coast_light)
     if in_swamp:
-        fog = Vector3(0.92, 18.0, 64.0)
-        world_environment.fog_light_color = Color("#5A4B72")
+        fog = Vector3(0.92, 15.0, 65.0)
+        sun_light.light_energy = 0.53
+        sun_light.light_color = Color("#BABFA6")
+        world_environment.ambient_light_color = Color("#788D7E")
+        world_environment.ambient_light_energy = 0.37
+        world_environment.fog_light_color = Color("#637A70")
     world_environment.fog_density = fog.x
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
@@ -2539,6 +2707,9 @@ func _claim_forest_chest(id: String) -> void:
     var node: Node3D = foraging.nodes.get(id)
     if node == null or player.global_position.distance_to(node.global_position) > 4.5:
         return
+    if _growth_by_chest.has(id):
+        _show_combat_text("Dùng Hỏa Ấn để đốt dây leo")
+        return
     var spec: Array = foraging.chest_spec(id)
     if spec.is_empty() or not _use_chest_key("key_basic"):
         return
@@ -2549,6 +2720,33 @@ func _claim_forest_chest(id: String) -> void:
     _treasure_reward(id, node.global_position, int(spec[4]), str(spec[3]))
     _treasure_reward(id + "_extra", node.global_position, 0, "scroll_note" if id == "forest_chest_01" else "ring_silver")
     Sfx.at(&"chest_open", node.global_position)
+    _save_game()
+
+func _talk_swamp_elf(id: String, message: String) -> void:
+    _show_combat_text(message)
+    if id == "swamp_elf_guide":
+        quest_manager.record_reach("swamp_road")
+    elif not bool(char_stats.mystic_skills.get("fire_seal", false)):
+        char_stats.learn_mystic_skill("fire_seal")
+        _show_combat_text("Đã học Hỏa Ấn · Dùng để đốt dây leo và bụi gai")
+
+func _claim_swamp_chest(id: String) -> void:
+    if r3_root == null or not r3_root.chests.has(id):
+        return
+    var chest: TreasureChest = r3_root.chests[id]
+    if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
+        return
+    if _growth_by_chest.has(id):
+        _show_combat_text("Dùng Hỏa Ấn để đốt dây leo")
+        return
+    if not _use_chest_key("key_basic"):
+        return
+    _swamp_claims[id] = true
+    chest.set_open(true, true)
+    var reward_id: String = ["gem_wood", "gem_earth", "scroll_map", "food_mushroom"][int(id.trim_prefix("swamp_chest_").to_int()) % 4]
+    char_stats.add_item(ItemDB.get_item(reward_id))
+    _treasure_reward(id, chest.global_position, 18, "gem_wood" if reward_id.begins_with("gem_") else "scroll_note")
+    _show_combat_text("Rương đầm lầy · " + ItemDB.get_item(reward_id).item_name)
     _save_game()
 
 

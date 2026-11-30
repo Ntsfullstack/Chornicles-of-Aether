@@ -1,6 +1,7 @@
 extends SceneTree
 ## Generates the terrain, material weights, vegetation density, and a top-down map.
 
+const Swamp := preload("res://prototype/world/regions/r3_layout.gd")
 const Layout := preload("res://prototype/world/regions/r1_layout.gd")
 
 var world := WorldData.new()
@@ -56,12 +57,20 @@ func _initialize() -> void:
             height = maxf(height, apron)
             height *= smoothstep(0.0, 7.0, south)
             var road := 1.0 - smoothstep(path_half - 0.4, path_half + 0.6, trail_info.x + blend * 0.55)
+            # Cut a gradual pass through the west escarpment at the swamp gate.
+            var gate_edge: float = 1.0 - smoothstep(0.0, 23.0, p.x - bounds.position.x)
+            var gate_width: float = 1.0 - smoothstep(3.0, 12.0, absf(p.y - Swamp.GATE_Z))
+            var gate: float = gate_edge * gate_width
+            var pass_height: float = Swamp.GATE_HEIGHT + maxf(0.0, p.x - bounds.position.x) * 0.05
+            height = lerpf(height, pass_height, gate)
+            road = maxf(road, gate_width * (1.0 - smoothstep(22.0, 29.0, p.x - bounds.position.x)))
             var sand := (1.0 - smoothstep(2.4, 5.4, stream)) * (1.0 - road * 0.65)
             var rock := cliff * (1.0 - road) * (1.0 - sand)
             var grass := maxf(0.0, (1.0 - road) * (1.0 - sand) * (1.0 - rock))
             var grown := smoothstep(path_half + 0.7, path_half + 5.0, trail_info.x)
             var forest := lerpf(0.4, 0.94, maxf(smoothstep(0.0, 24.0, absf(p.x)), cliff))
             forest *= grown * (1.0 - clearing) * smoothstep(4.5, 7.0, stream)
+            forest *= 1.0 - smoothstep(0.05, 0.45, gate)
             heightmap.set_pixel(px, py, Layout.encode_height(height))
             splat.set_pixel(px, py, Color(grass, road, rock, sand))
             density.set_pixel(px, py, Color(forest, 0, 0))

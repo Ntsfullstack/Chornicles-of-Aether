@@ -54,8 +54,10 @@ func build(host: Node3D, capture: bool = false) -> void:
     _viewpoint()
     _gate(capture)
     _flush_props()
-    for x in [-78.5, 78.5]:
-        _box_collision(Vector3(x, 10, -115), Vector3(1.5, 38, 160))
+    # Mở khe cổng đầm lầy ở tường tây. Hai đoạn tường vẫn chặn mép rừng còn cổng có lối đi.
+    _box_collision(Vector3(-78.5, 10, -140), Vector3(1.5, 38, 110))
+    _box_collision(Vector3(-78.5, 10, -55), Vector3(1.5, 38, 40))
+    _box_collision(Vector3(78.5, 10, -115), Vector3(1.5, 38, 160))
     _box_collision(Vector3(0, 10, -193.5), Vector3(160, 38, 2))
     for x in [-44.5, 44.5]:
         _box_collision(Vector3(x, 7, -36), Vector3(71, 32, 1.2))
