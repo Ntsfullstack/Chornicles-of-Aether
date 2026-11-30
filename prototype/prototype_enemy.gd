@@ -738,8 +738,13 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
         hit = Elements.apply_hit(self, element, amount, attacker)
         amount = float(hit["damage"])
     if amount > 0.0:
+        var damage_done: float = minf(amount, health)
         _nameplate_alert_time = 2.5
         _apply_damage(amount, crit)
+        if is_instance_valid(attacker) and attacker is PrototypePlayer and attacker.stats != null:
+            var stolen: float = damage_done * attacker.stats.affix_bonus("lifesteal") * 0.01
+            if stolen > 0.0 and attacker.health > 0.0:
+                attacker.heal(stolen)
         var knockback := global_position - source
         knockback.y = 0.0
         velocity += knockback.normalized() * 5.0

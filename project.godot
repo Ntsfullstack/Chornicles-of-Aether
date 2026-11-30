@@ -79,6 +79,14 @@ ultimate={
 "deadzone": 0.3,
 "events": [Object(InputEventKey,"physical_keycode":32)]
 }
+potion_health={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":81), Object(InputEventJoypadButton,"button_index":9)]
+}
+potion_mana={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"physical_keycode":70), Object(InputEventJoypadButton,"button_index":10)]
+}
 
 [rendering]
 

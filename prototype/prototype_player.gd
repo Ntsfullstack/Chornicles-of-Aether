@@ -36,6 +36,8 @@ var max_energy: float = 80.0
 var speed: float = 6.0
 var attack_cooldown: float = 0.0
 var dodge_cooldown: float = 0.0
+const QUICK_POTION_COOLDOWN: float = 1.3
+var quick_potion_cooldown: float = 0.0
 var cooldowns: Dictionary = {"jump_slash": 0.0, "whirlwind": 0.0, "sky_dance": 0.0}
 var _martial_buff_time: float = 0.0
 var _martial_parry_time: float = 0.0
@@ -147,6 +149,7 @@ func combat_element() -> String:
 
 func _physics_process(delta: float) -> void:
     _tick_food(delta)
+    quick_potion_cooldown = maxf(0.0, quick_potion_cooldown - delta)
     _fire_seal_cooldown = maxf(0.0, _fire_seal_cooldown - delta)
     Elements.tick(self, delta)
     _update_statuses(delta)
@@ -578,7 +581,7 @@ func _cast_martial(slot: String, action_name: String) -> bool:
         return true
     energy -= cost
     energy_changed.emit(energy, max_energy)
-    cooldowns[node_id] = float(values.get("cooldown", 0.0))
+    cooldowns[node_id] = stats.skill_cooldown(float(values.get("cooldown", 0.0)))
     attack_serial += 1
     attack_cooldown = maxf(attack_cooldown, 0.45)
     var animation: String = str(profile.get("anim", "attack"))
@@ -779,7 +782,7 @@ func _cast(id: String, action_name: String) -> void:
                 look_at(facing)
     energy -= cost
     energy_changed.emit(energy, max_energy)
-    cooldowns[id] = SkillDB.cooldown_for(id, lv, stats.character_id)
+    cooldowns[id] = stats.skill_cooldown(SkillDB.cooldown_for(id, lv, stats.character_id))
     action_fired.emit(action_name)
     var anim := {"jump_slash": "Melee_1H_Attack_Jump_Chop", "whirlwind": "Melee_2H_Attack_Spin", "sky_dance": "Melee_2H_Attack_Spinning"}
     if visual != null:
@@ -794,6 +797,23 @@ func _cast(id: String, action_name: String) -> void:
 
 
 var food_buffs: Dictionary = {}
+
+
+func use_quick_potion(slot: String) -> String:
+    if stats == null or health <= 0.0 or not CharacterStats.QUICK_ITEM_EFFECTS.has(slot):
+        return ""
+    if slot == "health" and health >= max_health:
+        return "HP đã đầy"
+    if slot == "mana" and energy >= max_energy:
+        return "Mana đã đầy"
+    if quick_potion_cooldown > 0.0:
+        return ""
+    var item: ItemData = stats.consume_quick_item(slot)
+    if item == null:
+        return "Đã hết vật phẩm trong ô bình"
+    quick_potion_cooldown = QUICK_POTION_COOLDOWN
+    apply_food_effect(item)
+    return ""
 
 
 func apply_food_effect(item: ItemData) -> void:
@@ -836,7 +856,8 @@ func _damage_bonus(element: String) -> float:
 
 
 func heal(amount: float) -> void:
-    health = minf(max_health, health + amount * Elements.healing_scale(element_state))
+    var power: float = stats.affix_bonus("healing_power") * 0.01 if stats != null else 0.0
+    health = minf(max_health, health + amount * (1.0 + power) * Elements.healing_scale(element_state))
     health_changed.emit(health, max_health)
 
 

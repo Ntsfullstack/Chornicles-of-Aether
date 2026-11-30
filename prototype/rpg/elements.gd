@@ -222,28 +222,36 @@ static func _mud(target: Node3D, reaction: Dictionary) -> void:
 
 static func _react(target: Node3D, reaction: Dictionary, damage: float, source: Node3D) -> float:
     var state: Dictionary = target.element_state
+    var power: float = 1.0 + _source_affix(source, "reaction_power")
     match str(reaction["id"]):
         "chain_lightning":
-            _spread(target, reaction, damage, true)
+            _spread(target, reaction, damage * power, true)
         "wildfire":
             _mark(target, "fire")
-            _spread(target, reaction, damage, false)
+            _spread(target, reaction, damage * power, false)
         "steam":
-            state["blind"] = float(reaction["duration"])
+            state["blind"] = float(reaction["duration"]) * power
             state["blind_miss"] = float(reaction["miss"])
         "mud":
-            _mud(target, reaction)
+            var scaled: Dictionary = reaction.duplicate()
+            scaled["duration"] = float(reaction["duration"]) * power
+            _mud(target, scaled)
         "shatter":
             _marks(state).erase("earth")
-            damage *= float(reaction["damage"])
+            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * power
         "growth":
             var player := source if is_instance_valid(source) and source.is_in_group("prototype_players") else target
             if player.is_in_group("prototype_players"):
-                player.heal(float(reaction["heal"]))
+                player.heal(float(reaction["heal"]) * power)
         "purify":
             _marks(state).erase("earth")
-            damage *= float(reaction["damage"])
+            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * power
     return damage
+
+static func _source_affix(source: Node3D, id: String) -> float:
+    if is_instance_valid(source) and source is PrototypePlayer and source.stats != null:
+        return source.stats.affix_bonus(id) * 0.01
+    return 0.0
 
 static func apply_hit(target: Node3D, element: String, damage: float, source: Node3D = null) -> Dictionary:
     _ensure_data()
@@ -258,6 +266,7 @@ static func apply_hit(target: Node3D, element: String, damage: float, source: No
         var shield_def: Dictionary = _data["shield"]
         var counters := relation(element, str(shield["element"])) == "advantage"
         var shield_damage := damage * float(shield_def["advantage"] if counters else shield_def["other"])
+        shield_damage *= 1.0 + _source_affix(source, "shield_break")
         result["damage"] = 0.0
         result["shield_damage"] = minf(shield_damage, float(shield["hp"]))
         result["shield_relation"] = "advantage" if counters else "disadvantage"

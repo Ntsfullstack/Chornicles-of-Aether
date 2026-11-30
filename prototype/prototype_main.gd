@@ -277,11 +277,17 @@ func _process(_delta: float) -> void:
         var martial_profile: Dictionary = player.martial_profile_for_button(button_name)
         btn.tooltip_text = str(martial_profile.get("name_vi", char_stats.skill_definition(sid).get("name", "")))
         var max_cooldown: float = float(martial_profile.get("stats", {}).get("cooldown", 0.0)) if not martial_profile.is_empty() else SkillDB.cooldown_for(sid, maxi(lv, 1), char_stats.character_id)
-        btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), max_cooldown)
+        btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), char_stats.skill_cooldown(max_cooldown))
         btn.set_skill_icon(str(martial_profile.get("icon", "")))
         btn.set_ready(player.can_cast(sid))
     if action_buttons.has("dodge"):
         action_buttons["dodge"].set_cooldown(player.dodge_cooldown, 1.2)
+    for slot: String in CharacterStats.QUICK_ITEM_EFFECTS:
+        var potion_button: PrototypeActionButton = action_buttons.get("potion_" + slot)
+        if potion_button != null:
+            var item: ItemData = char_stats.quick_item(slot)
+            potion_button.set_potion(item, char_stats.count_of(item.id) if item != null else 0)
+            potion_button.set_cooldown(player.quick_potion_cooldown, PrototypePlayer.QUICK_POTION_COOLDOWN)
     for enemy in enemies:
         if not is_instance_valid(enemy) or enemy.dead or not enemy_health_bars.has(enemy):
             continue
@@ -311,6 +317,10 @@ func _physics_process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if is_instance_valid(world_map):
+        return
+    if event.is_action_pressed("potion_health") or event.is_action_pressed("potion_mana"):
+        _press_potion("health" if event.is_action_pressed("potion_health") else "mana")
+        get_viewport().set_input_as_handled()
         return
     if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
         _interact()
@@ -991,12 +1001,25 @@ func _build_ui() -> void:
     air_jump.position = Vector2(300.0, -120.0)
     var fire_seal := _add_action_button(actions, "ẤN LỬA", "fire_seal", func(): player.activate_mystic_skill("fire_seal"), false)
     fire_seal.position = Vector2(420.0, -120.0)
+    var health_potion: Button = _add_action_button(actions, "Bình HP", "potion_health", _press_potion.bind("health"), false)
+    health_potion.position = Vector2(44.0, 152.0)
+    health_potion.tooltip_text = "Bình HP (Q / LB)"
+    var mana_potion: Button = _add_action_button(actions, "Bình Mana", "potion_mana", _press_potion.bind("mana"), false)
+    mana_potion.position = Vector2(44.0, 284.0)
+    mana_potion.tooltip_text = "Bình Mana (F / RB)"
     combat_label = Label.new()
     combat_label.name = "CombatLabel"
     _set_hud_rect(combat_label, 0.5, 0.0, 0.5, 0.0, -260.0, 30.0, 260.0, 100.0)
     combat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     CozyTheme.label_style(combat_label, 34, CozyTheme.CREAM, true, 9)
     hud_root.add_child(combat_label)
+
+func _press_potion(slot: String) -> void:
+    if player == null or hud_root == null or not hud_root.visible or popup_layer.get_child_count() > 0:
+        return
+    var message: String = player.use_quick_potion(slot)
+    if not message.is_empty():
+        _show_combat_text(message)
 
 func _add_action_button(parent: Control, caption: String, action_name: String, callback: Callable, large: bool) -> Button:
     var b: Button = PrototypeActionButton.new()

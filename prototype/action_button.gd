@@ -11,6 +11,8 @@ var _is_ready := false
 var _locked := false
 var _icon: TextureRect
 var _skill_icon_path: String = ""
+var _potion_item: ItemData
+var _potion_count: Label
 
 const ICONS := {
     "attack": "res://assets/icons/game-icons/skill_attack.svg",
@@ -39,6 +41,7 @@ const BASE_TEX: Texture2D = preload("res://assets/ui/cozy/button_circle.png")
 const BASE_COLORS := {
     "attack": Color("#F2B83A"), "dodge": Color("#FFF1D6"),
     "skill_one": Color("#7FD7E8"), "skill_two": Color("#7FD7E8"), "ultimate": Color("#C9A2F2"),
+    "potion_health": Color("#EA9B92"), "potion_mana": Color("#8CC7EF"),
 }
 var _overlay: Control
 var _pressed_offset := 0.0
@@ -85,6 +88,33 @@ func setup(caption: String, callback: Callable, is_large := false) -> void:
     button_down.connect(_press_feedback)
     button_up.connect(_release_feedback)
     queue_redraw()
+
+func set_potion(item: ItemData, count: int) -> void:
+    if _potion_count == null:
+        _potion_count = CozyTheme.label_style(Label.new(), 22, CozyTheme.CREAM, true, 6)
+        _potion_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+        _potion_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _potion_count.position = Vector2(44.0, 8.0)
+        _potion_count.size = Vector2(size.x - 58.0, 30.0)
+        add_child(_potion_count)
+        move_child(_potion_count, _overlay.get_index())
+    if _potion_item != item:
+        _potion_item = item
+        var position_before: Vector2 = _icon.position
+        var size_before: Vector2 = _icon.size
+        var press_y: float = float(_icon.get_meta("press_y", 0.0))
+        _icon.hide()
+        _icon.queue_free()
+        _icon = ItemPortrait.make(item, 0) if item != null else TextureRect.new()
+        _icon.position = position_before
+        _icon.size = size_before
+        _icon.set_meta("press_y", press_y)
+        add_child(_icon)
+        move_child(_icon, 0)
+    _icon.visible = count > 0
+    var count_text: String = str(count)
+    if _potion_count.text != count_text:
+        _potion_count.text = count_text
 
 func set_skill_icon(path: String) -> void:
     if _icon == null or _skill_icon_path == path:

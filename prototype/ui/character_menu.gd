@@ -24,9 +24,6 @@ var _tab_buttons: Array[Button] = []
 var _content: Control
 var _preview: CharacterPreview
 var _gold_label: Label
-var _martial_school_id: String = ""
-var _martial_selected_node: Dictionary = {}
-var _martial_tree_scroll: ScrollContainer
 
 
 static func open(host: Node, character_stats: CharacterStats, use_item: Callable, start_tab := 0, breakthrough: Callable = Callable()) -> CharacterMenu:
@@ -147,8 +144,6 @@ func _refresh() -> void:
         b.text = TAB_NAMES[i]
         _set_tab_badge(b, badge)
     _gold_label.text = "Vàng: %d    " % stats.gold
-    var martial_scroll_y: int = _martial_tree_scroll.scroll_vertical if is_instance_valid(_martial_tree_scroll) else 0
-    _martial_tree_scroll = null
     for c in _content.get_children():
         _content.remove_child(c)
         c.queue_free()
@@ -157,9 +152,7 @@ func _refresh() -> void:
         0: _build_bag()
         1: _build_equipment()
         2: _build_skills()
-        3:
-            _build_martial_arts()
-            _martial_tree_scroll.set_deferred("scroll_vertical", martial_scroll_y)
+        3: _build_martial_arts()
         4: _build_inner_arts()
 
 
@@ -280,6 +273,16 @@ func _item_cell(entry: Dictionary) -> Control:
     tag.add_theme_color_override("font_color", col)
     tag.position = Vector2(10, 4)
     b.add_child(tag)
+    var affixes: Dictionary = entry.get("affixes", {})
+    if not affixes.is_empty():
+        var hidden: Label = CozyTheme.label_style(Label.new(), 16, col, true, 5)
+        hidden.text = "+%d chỉ số ẩn" % affixes.size()
+        hidden.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        hidden.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        hidden.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+        hidden.offset_top = -28.0
+        hidden.offset_bottom = -4.0
+        b.add_child(hidden)
     b.pressed.connect(func():
         _selected = entry
         _refresh())
@@ -290,9 +293,14 @@ func _item_detail() -> Control:
     var panel := PanelContainer.new()
     panel.theme_type_variation = &"DialoguePanel"
     panel.custom_minimum_size = Vector2(520, 0)
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    panel.add_child(scroll)
     var col := VBoxContainer.new()
     col.add_theme_constant_override("separation", 12)
-    panel.add_child(col)
+    col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.add_child(col)
     if _selected.is_empty():
         var l := Label.new()
         l.text = "Chọn một vật phẩm"
@@ -349,6 +357,7 @@ func _item_detail() -> Control:
                 d.text = ("+" if delta > 0 else "−") + _fmt_stat(key, absf(delta), false)
                 d.add_theme_color_override("font_color", CozyTheme.GOOD if delta > 0 else CozyTheme.BAD)
                 line.add_child(d)
+        _add_affix_lines(col, _selected, rarity_col)
         var slot_now = stats.equipped.get(stats.target_slot(item))
         var cmp := Label.new()
         cmp.text = "So với: %s" % (CharacterStats.entry_name(slot_now) if slot_now != null else "(trống)")
@@ -401,7 +410,46 @@ func _item_detail() -> Control:
             if not stats.inventory.has(entry):
                 _selected = {})
         col.add_child(b)
+        var slots: Array[String] = []
+        for slot: String in CharacterStats.QUICK_ITEM_EFFECTS:
+            if CharacterStats.can_assign_quick_item(slot, item):
+                slots.append(slot)
+        if not slots.is_empty():
+            var assigned: Array[String] = []
+            for slot: String in slots:
+                if stats.quick_items[slot] == item.id:
+                    assigned.append("bình HP" if slot == "health" else "bình mana")
+            if not assigned.is_empty():
+                var assignment: Label = Label.new()
+                assignment.text = "Đang gán vào " + " và ".join(assigned)
+                assignment.theme_type_variation = &"MutedLabel"
+                col.add_child(assignment)
+            var assign := Button.new()
+            assign.text = "Gán vào ô bình"
+            assign.custom_minimum_size.y = 60
+            assign.pressed.connect(_assign_potion.bind(item, slots))
+            col.add_child(assign)
     return panel
+
+
+func _assign_potion(item: ItemData, slots: Array[String]) -> void:
+    if slots.size() == 1:
+        stats.assign_quick_item(slots[0], item)
+        return
+    var popup: ModalPopup = ModalPopup.open(self, "Gán vào ô bình", 560)
+    for slot: String in slots:
+        popup.add_action("Bình HP" if slot == "health" else "Bình Mana", stats.assign_quick_item.bind(slot, item))
+
+
+func _add_affix_lines(parent: Control, entry: Dictionary, color: Color) -> void:
+    var affixes: Dictionary = entry.get("affixes", {})
+    for id: String in affixes:
+        var name_vi: String = AffixDB.format_line(id, float(affixes[id]))
+        if not name_vi.is_empty():
+            var line: Label = Label.new()
+            line.text = name_vi
+            line.add_theme_color_override("font_color", color)
+            parent.add_child(line)
 
 
 # =====================================================================
@@ -603,6 +651,7 @@ func _show_equipment_detail(slot: String, label: String, entry: Dictionary) -> v
         stats_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         stats_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         popup.body.add_child(stats_line)
+    _add_affix_lines(popup.body, entry, CozyTheme.RARITY.get(item.rarity, CozyTheme.INK))
     popup.add_action("Đóng", Callable())
     var unequip := func():
         if is_same(stats.equipped.get(slot), entry):
@@ -844,286 +893,8 @@ func _skill_row(id: String) -> Control:
     return row
 
 func _build_martial_arts() -> void:
-    if _martial_school_id.is_empty():
-        var first_school: Array = MartialArtsDB.schools(stats.character_id)
-        if not first_school.is_empty() and first_school[0] is Dictionary:
-            _martial_school_id = str((first_school[0] as Dictionary).get("id", ""))
-    var root := HBoxContainer.new()
-    root.add_theme_constant_override("separation", 18)
-    root.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    _content.add_child(root)
-    var selector_scroll := ScrollContainer.new()
-    selector_scroll.custom_minimum_size = Vector2(250, 0)
-    selector_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    selector_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    root.add_child(selector_scroll)
-    var selector := VBoxContainer.new()
-    selector.add_theme_constant_override("separation", 10)
-    selector_scroll.add_child(selector)
-    var selector_title := CozyTheme.label_style(Label.new(), 24, CozyTheme.WOOD, true, 0)
-    selector_title.text = "TRƯỜNG PHÁI"
-    selector.add_child(selector_title)
-    for school_value: Variant in MartialArtsDB.schools(stats.character_id):
-        var school: Dictionary = school_value if school_value is Dictionary else {}
-        var school_id: String = str(school.get("id", ""))
-        var card := Button.new()
-        card.name = "School_" + school_id
-        card.custom_minimum_size = Vector2(236, 100)
-        card.alignment = HORIZONTAL_ALIGNMENT_LEFT
-        var weapon: String = str(school.get("weapon", ""))
-        card.text = "%s\n%s · %s\nThành thạo %d/30" % [str(school.get("name_vi", school_id)), weapon.left(1).to_upper() + weapon.substr(1), Elements.display_name(str(school.get("element", "none"))), stats.martial_mastery_level(school_id)]
-        card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        card.add_theme_font_size_override("font_size", 20)
-        var card_color: Color = _martial_color(school).darkened(0.55)
-        for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-            card.add_theme_color_override(color_name, card_color)
-        card.theme_type_variation = &"PrimaryButton" if school_id == _martial_school_id else &"GhostButton"
-        card.pressed.connect(func():
-            _martial_school_id = school_id
-            _martial_selected_node = {}
-            _martial_tree_scroll = null
-            _refresh())
-        selector.add_child(card)
-        var equip := Button.new()
-        equip.name = "Equip_" + school_id
-        var school_equipped: bool = school_id in stats.equipped_martial_arts
-        equip.text = "✓ Tháo trường phái" if school_equipped else "Trang bị"
-        equip.custom_minimum_size = Vector2(236, 48)
-        equip.disabled = not school_equipped and stats.equipped_martial_arts.size() >= 2
-        equip.pressed.connect(func():
-            if school_equipped:
-                stats.unequip_martial_art(school_id)
-            else:
-                stats.equip_martial_art(school_id))
-        selector.add_child(equip)
-    var right := VBoxContainer.new()
-    right.custom_minimum_size = Vector2(400, 0)
-    right.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    right.add_theme_constant_override("separation", 8)
-    root.add_child(right)
-    var school := MartialArtsDB.school(stats.character_id, _martial_school_id)
-    var heading := CozyTheme.label_style(Label.new(), 28, CozyTheme.WOOD, true, 0)
-    heading.text = "%s · Cây Chiến Kỹ" % str(school.get("name_vi", _martial_school_id))
-    right.add_child(heading)
-    var tree_scroll := ScrollContainer.new()
-    tree_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    tree_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    _martial_tree_scroll = tree_scroll
-    right.add_child(tree_scroll)
-    var graph := Control.new()
-    graph.name = "MartialSkillTree"
-    graph.custom_minimum_size = Vector2(384, 560)
-    tree_scroll.add_child(graph)
-    var points: Dictionary = {}
-    var nodes: Array = school.get("nodes", [])
-    for value: Variant in nodes:
-        if not value is Dictionary:
-            continue
-        var node: Dictionary = value
-        var slot: int = clampi(int(node.get("slot", 1)), 1, 13) - 1
-        var col: int = slot % 3 if slot < 12 else 1
-        var row: int = floori(float(slot) / 3.0)
-        var point := Vector2(64.0 + col * 128.0, 56.0 + row * 112.0)
-        points[str(node.get("id", ""))] = point
-        var button := _martial_node_button(node, _martial_school_id)
-        button.position = point - Vector2(50, 50)
-        button.size = Vector2(100, 100)
-        graph.add_child(button)
-    graph.draw.connect(func(): _draw_martial_links(graph, nodes, points))
-    var detail_scroll := ScrollContainer.new()
-    detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    root.add_child(detail_scroll)
-    var detail := _martial_detail_panel(_martial_school_id, _martial_selected_node)
-    detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    detail_scroll.add_child(detail)
-
-func _draw_martial_links(graph: Control, nodes: Array, points: Dictionary) -> void:
-    for node: Dictionary in nodes:
-        var to: Vector2 = points.get(str(node.get("id", "")), Vector2.ZERO)
-        for req: Dictionary in node.get("requires", []):
-            var from_id: String = str(req.get("skill", ""))
-            if not points.has(from_id):
-                continue
-            var from: Vector2 = points[from_id]
-            var lit: bool = stats.skill_level(from_id) >= int(req.get("level", 1))
-            graph.draw_line(from, to, CozyTheme.GOOD if lit else Color("#9B8C76"), 4.0, true)
-
-func _martial_color(school: Dictionary) -> Color:
-    var colors: Variant = school.get("colors", [])
-    if colors is Array and not (colors as Array).is_empty():
-        return Color(str((colors as Array)[0]))
-    return CozyTheme.AMBER
-
-func _martial_kind_name(kind: String) -> String:
-    return {"active": "Chủ động", "passive": "Bị động", "ultimate": "Tối thượng", "variant": "Biến thể"}.get(kind, "Kỹ năng")
-
-func _martial_node_button(node: Dictionary, school_id: String) -> Button:
-    var b := Button.new()
-    b.name = "MartialNode_" + str(node.get("id", "empty"))
-    b.custom_minimum_size = Vector2(100, 100)
-    b.tooltip_text = str(node.get("description", ""))
-    var node_id: String = str(node.get("id", ""))
-    var level: int = stats.martial_node_level(node_id)
-    var kind: String = str(node.get("kind", "active"))
-    var frame := CozyTheme.AMBER if kind == "ultimate" else (Color("#B98BE8") if kind == "variant" else (Color("#B9C0C8") if kind == "passive" else _martial_color(MartialArtsDB.school(stats.character_id, school_id))))
-    var icon := TextureRect.new()
-    var path: String = str(node.get("icon", ""))
-    icon.texture = load(path) as Texture2D if ResourceLoader.exists(path) else preload("res://assets/icons/game-icons/ui_skills.svg")
-    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    icon.offset_left = 12
-    icon.offset_top = 8
-    icon.offset_right = -12
-    icon.offset_bottom = -28
-    var open: bool = level > 0 or _martial_requirements_met(node)
-    icon.modulate = Color.WHITE if level > 0 else (Color(0.8, 0.8, 0.8) if open else Color(0.38, 0.4, 0.45))
-    icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    b.add_child(icon)
-    var badge := Label.new()
-    badge.name = "LevelBadge"
-    badge.text = "%d/10" % level
-    badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-    badge.offset_top = -25
-    badge.add_theme_font_size_override("font_size", 16)
-    badge.add_theme_color_override("font_color", CozyTheme.AMBER)
-    badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    b.add_child(badge)
-    var selected: bool = node == _martial_selected_node
-    var style := CozyTheme.slot_box(frame, level > 0 or selected)
-    style.border_color = frame
-    style.set_corner_radius_all(50)
-    for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-        b.add_theme_stylebox_override(state, style)
-    if not open:
-        var lock := _svg_icon("ui_lock", 28, CozyTheme.CREAM)
-        lock.position = Vector2(36, 30)
-        lock.size = Vector2(28, 28)
-        lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        b.add_child(lock)
-    b.pressed.connect(func():
-        _martial_selected_node = node
-        _refresh())
-    return b
-
-func _martial_requirements_met(node: Dictionary) -> bool:
-    for requirement_value: Variant in node.get("requires", []):
-        var req: Dictionary = requirement_value if requirement_value is Dictionary else {}
-        if req.has("skill") and stats.skill_level(str(req.get("skill", ""))) < int(req.get("level", 1)):
-            return false
-        if req.has("realm") and stats.realm_cap() < int(req.get("realm", 1)):
-            return false
-    return true
-
-func _martial_detail_panel(school_id: String, node: Dictionary) -> Control:
-    var panel := PanelContainer.new()
-    panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(12))
-    var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation", 4)
-    panel.add_child(box)
-    if node.is_empty():
-        var hint := Label.new()
-        hint.text = "Chạm một ô Chiến Kỹ để xem chi tiết"
-        hint.theme_type_variation = &"MutedLabel"
-        box.add_child(hint)
-        return panel
-    var node_id: String = str(node.get("id", ""))
-    var level: int = stats.martial_node_level(node_id)
-    var kind: String = str(node.get("kind", "active"))
-    var title := CozyTheme.label_style(Label.new(), 24, CozyTheme.WOOD, true, 0)
-    title.text = "%s · %s · Cấp %d/10" % [str(node.get("name_vi", node_id)), _martial_kind_name(kind), level]
-    box.add_child(title)
-    var description := Label.new()
-    description.text = str(node.get("description", ""))
-    description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    box.add_child(description)
-    for requirement_value: Variant in node.get("requires", []):
-        var req: Dictionary = requirement_value if requirement_value is Dictionary else {}
-        var ok := true
-        var text := "Điều kiện"
-        if req.has("skill"):
-            var required_id := str(req.get("skill", ""))
-            var required_level := int(req.get("level", 1))
-            ok = stats.skill_level(required_id) >= required_level
-            var required_node := MartialArtsDB.node(stats.character_id, school_id, required_id)
-            text = "%s Lv%d" % [str(required_node.get("name_vi", required_id)), required_level]
-        elif req.has("realm"):
-            var realm := int(req.get("realm", 1))
-            ok = stats.realm_cap() >= realm
-            text = "Bậc thức tỉnh ≥ %d" % realm
-        var req_label := Label.new()
-        req_label.text = ("✓ " if ok else "✗ ") + text
-        req_label.add_theme_color_override("font_color", CozyTheme.GOOD if ok else CozyTheme.BAD)
-        box.add_child(req_label)
-    var stats_by_level: Dictionary = node.get("stats_by_level", {})
-    var current: Dictionary = stats_by_level.get(str(maxi(level, 1)), stats_by_level.get("1", {}))
-    var next_level: Dictionary = stats_by_level.get(str(mini(level + 1, 10)), current)
-    var stats_label := Label.new()
-    stats_label.text = "Hiện tại · %s" % _martial_level_text(node, current, level)
-    if level < SkillDB.MAX_LEVEL:
-        stats_label.text += "\nTiếp theo · %s" % _martial_level_text(node, next_level, level + 1)
-    stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    box.add_child(stats_label)
-    var actions := HBoxContainer.new()
-    box.add_child(actions)
-    var learn := Button.new()
-    learn.text = "Tối đa" if level >= SkillDB.MAX_LEVEL else ("Học" if level == 0 else "Nâng cấp")
-    if level >= 5 and level < SkillDB.MAX_LEVEL:
-        learn.text += " · 1 trang sách cổ"
-    learn.name = "LearnMartialNode"
-    learn.custom_minimum_size = Vector2(150, 52)
-    learn.disabled = not stats.can_learn_martial_node(school_id, node_id)
-    learn.pressed.connect(func(): stats.learn_martial_node(school_id, node_id))
-    actions.add_child(learn)
-    if kind in ["active", "ultimate", "variant"] and level > 0 and (school_id in stats.equipped_martial_arts or stats.equipped_martial_arts.size() < 2):
-        var assign := Button.new()
-        assign.text = "Gắn vào ô"
-        assign.custom_minimum_size = Vector2(150, 52)
-        assign.pressed.connect(func(): _show_martial_assign_popup(school_id, node_id, kind))
-        actions.add_child(assign)
-    var points := Label.new()
-    points.text = "Điểm kỹ năng: %d · Trang sách cổ: %d" % [stats.skill_points, stats.count_of("martial_tome_fragment")]
-    if learn.disabled and level < SkillDB.MAX_LEVEL:
-        if not _martial_requirements_met(node):
-            points.text += " · Chưa đủ điều kiện"
-        elif stats.skill_points <= 0:
-            points.text += " · Cần thêm điểm kỹ năng (lên cấp)"
-        elif level >= 5:
-            points.text += " · Cần trang sách cổ"
-    points.theme_type_variation = &"MutedLabel"
-    points.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    box.add_child(points)
-    return panel
-
-func _martial_level_text(node: Dictionary, values: Dictionary, level: int) -> String:
-    if level <= 0:
-        return "Chưa học"
-    if node.get("kind") != "passive":
-        return "Sát thương ×%.2f · Hồi %.1f giây · %d mana" % [float(values.get("power", 0.0)), float(values.get("cooldown", 0.0)), int(values.get("mana", 0))]
-    var labels: Dictionary = {"atk": "Tấn công", "hp": "Máu", "skill_power": "Sức mạnh kỹ năng", "crit": "Chí mạng", "mana_regen": "Hồi mana", "armor": "Giáp", "damage_reduction": "Giảm sát thương", "crit_dmg": "Sát thương chí mạng", "dodge": "Né", "mana": "Nội lực", "int": "Trí tuệ"}
-    var entries := PackedStringArray()
-    var bonuses: Dictionary = node.get("bonus_per_level", {})
-    for key: String in bonuses:
-        entries.append("%s +%.2f" % [str(labels.get(key, "Chỉ số")), float(bonuses[key]) * level])
-    return " · ".join(entries)
-
-func _show_martial_assign_popup(school_id: String, node_id: String, kind: String) -> void:
-    var popup := PopupMenu.new()
-    popup.name = "MartialAssignPopup"
-    if kind == "ultimate":
-        popup.add_item("Tối thượng", 2)
-    else:
-        popup.add_item("Kỹ năng 1", 0)
-        popup.add_item("Kỹ năng 2", 1)
-    popup.popup_hide.connect(popup.queue_free)
-    popup.id_pressed.connect(func(slot: int):
-        stats.equip_martial_node(school_id, node_id, ["skill_one", "skill_two", "ultimate"][slot])
-        popup.queue_free())
-    add_child(popup)
-    popup.popup_centered(Vector2(260, 180))
+    # Cây Chiến Kỹ vẽ tay: prototype/ui/martial_tab.gd (tự giữ trường phái/ô đang chọn).
+    _content.add_child(MartialTab.create(stats))
 
 func _build_inner_arts() -> void:
     var root := VBoxContainer.new()

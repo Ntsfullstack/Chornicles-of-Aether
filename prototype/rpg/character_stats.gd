@@ -23,6 +23,8 @@ const SKILL_POINTS_PER_LEVEL := 1
 const MAX_LEVEL := 100
 const DODGE_CAP := 40.0
 const CRIT_CAP := 60.0
+const DEFAULT_QUICK_ITEMS := {"health": "stone_heal", "mana": "jar_mana"}
+const QUICK_ITEM_EFFECTS := {"health": "heal", "mana": "mana"}
 
 var level: int = 1
 var xp: int = 0
@@ -49,6 +51,8 @@ var _equipped_skill_two := ""
 var equipped: Dictionary = {"weapon": null, "armor": null, "accessory_1": null, "accessory_2": null, "ring": null}
 ## Túi đồ: mảng {"item": ItemData, "count": int}. Trang bị đang mặc KHÔNG nằm trong túi.
 var inventory: Array[Dictionary] = []
+var quick_items: Dictionary = DEFAULT_QUICK_ITEMS.duplicate()
+var _affix_sequence: int = 0
 var gold: int = 0
 
 
@@ -426,7 +430,7 @@ func _equip_bonus(key: String) -> float:
 
 func elemental_bonus(element: String, resistance: bool = false) -> float:
 	var key: String = ("resist_" if resistance else "damage_") + element
-	var total: float = _equip_bonus(key)
+	var total: float = _equip_bonus(key) + affix_bonus(key) * 0.01
 	if inner_arts.is_empty():
 		return total
 	var system_key: String = str({"metal": "cương", "water": "thủy", "dark": "ảo", "fire": "hỏa", "wood": "mộc", "earth": "nhu"}.get(element, element))
@@ -440,6 +444,19 @@ func elemental_bonus(element: String, resistance: bool = false) -> float:
 			var bonus: Dictionary = resonance.get("bonus", {})
 			total += float(bonus.get(inner_key, 0.0))
 	return total
+
+
+func affix_bonus(id: String) -> float:
+	var total: float = 0.0
+	for entry: Variant in equipped.values():
+		if entry != null:
+			var affixes: Dictionary = entry.get("affixes", {})
+			total += float(affixes.get(id, 0.0))
+	return total
+
+
+func skill_cooldown(base: float) -> float:
+	return base * (1.0 - clampf(affix_bonus("cooldown_rate") * 0.01, 0.0, 0.8))
 
 
 func equipped_item(slot: String) -> ItemData:
@@ -515,6 +532,16 @@ func derived() -> Dictionary:
 					resonance_bonus[bonus_key] = float(resonance_bonus.get(bonus_key, 0.0)) + float(bonus_data[bonus_key])
 			resonance["bonus"] = resonance_bonus
 			inner_resonance[system] = resonance
+	var affixes: Dictionary = {}
+	for entry: Variant in equipped.values():
+		if entry != null:
+			var item_affixes: Dictionary = entry.get("affixes", {})
+			for id: String in item_affixes:
+				affixes[id] = float(affixes.get(id, 0.0)) + float(item_affixes[id])
+	hp *= 1.0 + float(affixes.get("hp_percent", 0.0)) * 0.01
+	atk *= 1.0 + float(affixes.get("atk_percent", 0.0)) * 0.01
+	armor *= 1.0 + float(affixes.get("armor_percent", 0.0)) * 0.01
+	crit += float(affixes.get("crit", 0.0))
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -525,7 +552,9 @@ func derived() -> Dictionary:
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
 		"crit": clampf(crit, 0.0, CRIT_CAP),
 		"crit_dmg": crit_dmg,
-		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power,
+		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01,
+		"skill_crit": clampf(crit + float(affixes.get("skill_crit", 0.0)), 0.0, CRIT_CAP),
+		"affixes": affixes,
 		"mana_regen": 3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0)),
 		"inner_resistances": inner_resist,
 		"inner_resonance": inner_resonance,
@@ -537,7 +566,7 @@ func roll_damage(multiplier: float, is_skill: bool) -> Array:
 	var d := derived()
 	var dmg: float = d.atk * multiplier * (d.skill_power if is_skill else 1.0)
 	dmg *= randf_range(0.92, 1.08)
-	var crit: bool = randf() * 100.0 < d.crit
+	var crit: bool = randf() * 100.0 < float(d.skill_crit if is_skill else d.crit)
 	if crit:
 		dmg *= d.crit_dmg
 	return [roundf(dmg), crit]
@@ -555,7 +584,7 @@ func incoming_damage(raw: float, armor_scale: float = 1.0, roll_dodge: bool = tr
 
 # ---------- Túi đồ & trang bị ----------
 func add_item(item: ItemData, count: int = 1) -> void:
-	if item == null:
+	if item == null or count <= 0:
 		return
 	if item.stackable():
 		for entry in inventory:
@@ -563,11 +592,45 @@ func add_item(item: ItemData, count: int = 1) -> void:
 				entry.count += count
 				changed.emit()
 				return
-		inventory.append({"item": item, "count": count, "plus": 0})
+		var entry: Dictionary = _new_item_entry(item)
+		entry["count"] = count
+		inventory.append(entry)
 	else:
 		for n in count:
-			inventory.append({"item": item, "count": 1, "plus": 0})
+			inventory.append(_new_item_entry(item))
 	changed.emit()
+
+
+func _new_item_entry(item: ItemData) -> Dictionary:
+	var entry: Dictionary = {"item": item, "count": 1, "plus": 0, "weapon_class": item.weapon_class, "material": item.material, "weapon_element": item.weapon_element}
+	if item.category == "equipment":
+		_affix_sequence += 1
+		var seed: int = hash("%s:%s:%d" % [character_id, item.id, _affix_sequence])
+		entry["affixes"] = AffixDB.roll(item.rarity, item.slot, seed)
+	return entry
+
+
+func quick_item(slot: String) -> ItemData:
+	return ItemDB.get_item(str(quick_items.get(slot, "")))
+
+
+static func can_assign_quick_item(slot: String, item: ItemData) -> bool:
+	return item != null and item.category == "consumable" and QUICK_ITEM_EFFECTS.has(slot) and float(item.effect.get(QUICK_ITEM_EFFECTS[slot], 0.0)) > 0.0
+
+
+func assign_quick_item(slot: String, item: ItemData) -> bool:
+	if not can_assign_quick_item(slot, item) or count_of(item.id) <= 0:
+		return false
+	quick_items[slot] = item.id
+	changed.emit()
+	return true
+
+
+func consume_quick_item(slot: String) -> ItemData:
+	var item: ItemData = quick_item(slot)
+	if not can_assign_quick_item(slot, item) or not consume(item.id, 1):
+		return null
+	return item
 
 
 func count_of(item_id: String) -> int:
@@ -608,7 +671,7 @@ func target_slot(item: ItemData) -> String:
 
 ## Mặc thẳng một món mới (dùng cho đồ khởi đầu).
 func equip_new(item: ItemData) -> void:
-	equipped[target_slot(item)] = {"item": item, "count": 1, "plus": 0, "weapon_class": item.weapon_class, "material": item.material, "weapon_element": item.weapon_element}
+	equipped[target_slot(item)] = _new_item_entry(item)
 	changed.emit()
 
 
@@ -785,7 +848,10 @@ func owns_entry(entry: Dictionary) -> bool:
 
 
 func add_weapon_drop(item: ItemData, material: String, element: String) -> void:
-	inventory.append({"item": item, "count": 1, "plus": 0, "material": material, "weapon_element": element})
+	var entry: Dictionary = _new_item_entry(item)
+	entry["material"] = material
+	entry["weapon_element"] = element
+	inventory.append(entry)
 	changed.emit()
 
 
@@ -859,14 +925,40 @@ func buy(item: ItemData, price: int) -> bool:
 
 
 # ---------- Lưu / tải ----------
+static func _save_entry(entry: Dictionary) -> Dictionary:
+	var item: ItemData = entry["item"]
+	var affixes: Dictionary = entry.get("affixes", {})
+	return {
+		"id": item.id, "count": entry.get("count", 1), "plus": entry.get("plus", 0),
+		"weapon_class": entry.get("weapon_class", item.weapon_class),
+		"material": entry.get("material", item.material),
+		"weapon_element": entry.get("weapon_element", item.weapon_element),
+		"affixes": affixes.duplicate(),
+	}
+
+
+static func _load_entry(saved: Dictionary) -> Dictionary:
+	var item: ItemData = ItemDB.get_item(str(saved.get("id", "")))
+	if item == null:
+		return {}
+	var affixes: Variant = saved.get("affixes", {})
+	return {
+		"item": item, "count": int(saved.get("count", 1)), "plus": int(saved.get("plus", 0)),
+		"weapon_class": str(saved.get("weapon_class", item.weapon_class)),
+		"material": str(saved.get("material", item.material)),
+		"weapon_element": str(saved.get("weapon_element", item.weapon_element)),
+		"affixes": affixes.duplicate() if affixes is Dictionary else {},
+	}
+
+
 func to_dict() -> Dictionary:
-	var inv := []
-	for e in inventory:
-		inv.append({"id": e.item.id, "count": e.count, "plus": e.get("plus", 0), "weapon_class": e.get("weapon_class", e.item.weapon_class), "material": e.get("material", e.item.material), "weapon_element": e.get("weapon_element", e.item.weapon_element)})
-	var eq := {}
-	for slot in equipped:
-		var e = equipped[slot]
-		eq[slot] = {"id": e.item.id, "plus": e.get("plus", 0), "weapon_class": e.get("weapon_class", e.item.weapon_class), "material": e.get("material", e.item.material), "weapon_element": e.get("weapon_element", e.item.weapon_element)} if e != null else null
+	var inv: Array[Dictionary] = []
+	for entry: Dictionary in inventory:
+		inv.append(_save_entry(entry))
+	var eq: Dictionary = {}
+	for slot: String in equipped:
+		var entry: Variant = equipped[slot]
+		eq[slot] = _save_entry(entry) if entry != null else null
 	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "attributes": attributes, "attribute_points": attribute_points,
 		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold,
 		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
@@ -874,11 +966,20 @@ func to_dict() -> Dictionary:
 		"martial_mastery": martial_mastery, "equipped_martial_arts": equipped_martial_arts, "inner_art_slots": inner_art_slots,
 		"martial_node_levels": martial_node_levels,
 		"martial_bindings": martial_bindings,
-		"inner_arts": inner_arts, "mystic_skills": mystic_skills}
+		"inner_arts": inner_arts, "mystic_skills": mystic_skills, "quick_items": quick_items.duplicate(),
+		"affix_sequence": _affix_sequence}
 
 
 func from_dict(d: Dictionary) -> void:
 	configure_character(str(d.get("character_id", "rogue")))
+	_affix_sequence = maxi(0, int(d.get("affix_sequence", 0)))
+	quick_items = DEFAULT_QUICK_ITEMS.duplicate()
+	var saved_quick: Variant = d.get("quick_items", {})
+	if saved_quick is Dictionary:
+		for slot: String in quick_items:
+			var quick_id: String = str(saved_quick.get(slot, quick_items[slot]))
+			if can_assign_quick_item(slot, ItemDB.get_item(quick_id)):
+				quick_items[slot] = quick_id
 	level = clampi(int(d.get("level", 1)), 1, MAX_LEVEL)
 	var legacy_realm: int = ProgressionSystem.realm_index_for_level(level)
 	realm_index = clampi(int(d.get("realm_index", legacy_realm)), 0, ProgressionSystem.REALM_CAPS.size() - 1)
@@ -934,15 +1035,13 @@ func from_dict(d: Dictionary) -> void:
 		_equipped_skill_two = saved_skill
 	gold = int(d.get("gold", 0))
 	inventory.clear()
-	for e in d.get("inventory", []):
-		var it := ItemDB.get_item(str(e.id))
-		if it != null:
-			inventory.append({"item": it, "count": int(e.count), "plus": int(e.get("plus", 0)), "weapon_class": str(e.get("weapon_class", it.weapon_class)), "material": str(e.get("material", it.material)), "weapon_element": str(e.get("weapon_element", it.weapon_element))})
-	for slot in equipped:
-		equipped[slot] = null
-		var e = d.get("equipped", {}).get(slot)
-		if e != null:
-			var it := ItemDB.get_item(str(e.id))
-			if it != null:
-				equipped[slot] = {"item": it, "count": 1, "plus": int(e.get("plus", 0)), "weapon_class": str(e.get("weapon_class", it.weapon_class)), "material": str(e.get("material", it.material)), "weapon_element": str(e.get("weapon_element", it.weapon_element))}
+	for saved: Dictionary in d.get("inventory", []):
+		var entry: Dictionary = _load_entry(saved)
+		if not entry.is_empty():
+			inventory.append(entry)
+	var saved_equipment: Dictionary = d.get("equipped", {})
+	for slot: String in equipped:
+		var saved: Variant = saved_equipment.get(slot)
+		var entry: Dictionary = _load_entry(saved) if saved is Dictionary else {}
+		equipped[slot] = entry if not entry.is_empty() else null
 	changed.emit()
