@@ -54,7 +54,11 @@ func _run() -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	vp.add_child(cam)
 
+	# Tham số tuỳ chọn sau `--`: chỉ chụp các id này.
+	var only: PackedStringArray = OS.get_cmdline_user_args()
 	for item in ItemDB.all():
+		if not only.is_empty() and not only.has(item.id):
+			continue
 		var packed := load(item.model_path) as PackedScene
 		if packed == null:
 			print("[icon] thiếu model ", item.model_path)

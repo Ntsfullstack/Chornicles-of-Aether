@@ -71,3 +71,44 @@ static func roll(rarity: String, slot: String, seed: int) -> Dictionary:
 static func format_line(id: String, value: float) -> String:
     var def: Dictionary = definition(id)
     return "" if def.is_empty() else str(def["name_vi"]) % roundi(value)
+
+## Lò rèn đổi chỉ số: tung lại đúng một dòng, giữ các dòng khác.
+## Ứng viên: hợp ô trang bị, khác nhóm với các dòng còn lại, chi phí vừa ngân sách còn trống, và khác dòng cũ.
+static func reroll_one(rarity: String, slot: String, current: Dictionary, replace_id: String, seed: int) -> Dictionary:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = seed
+    var budget: int = int(rule(rarity)["budget"])
+    var groups: Dictionary = {}
+    for id: String in current:
+        if id == replace_id:
+            continue
+        var def: Dictionary = definition(id)
+        if def.is_empty():
+            continue
+        budget -= int(def["cost"])
+        groups[str(def["group"])] = true
+    var options: Array[String] = []
+    for id: String in _definitions:
+        var def: Dictionary = _definitions[id]
+        var allowed: Array = def["slots"]
+        if id == replace_id or current.has(id) or not slot in allowed:
+            continue
+        if groups.has(str(def["group"])) or int(def["cost"]) > budget:
+            continue
+        options.append(id)
+    if options.is_empty():
+        # Không còn dòng nào khác vừa ngân sách: chỉ tung lại giá trị.
+        var same: Dictionary = definition(replace_id)
+        if same.is_empty():
+            return {}
+        return {"id": replace_id, "value": rng.randi_range(int(same["min"]), int(same["max"]))}
+    var pick: String = options[rng.randi_range(0, options.size() - 1)]
+    var picked: Dictionary = _definitions[pick]
+    return {"id": pick, "value": rng.randi_range(int(picked["min"]), int(picked["max"]))}
+
+## Chất lượng 0..1 của một dòng (để tô màu: thấp / khá / tuyệt).
+static func quality(id: String, value: float) -> float:
+    var def: Dictionary = definition(id)
+    if def.is_empty() or int(def["max"]) == int(def["min"]):
+        return 1.0
+    return clampf((value - float(def["min"])) / float(int(def["max"]) - int(def["min"])), 0.0, 1.0)

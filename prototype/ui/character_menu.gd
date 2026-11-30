@@ -276,7 +276,7 @@ func _item_cell(entry: Dictionary) -> Control:
     var affixes: Dictionary = entry.get("affixes", {})
     if not affixes.is_empty():
         var hidden: Label = CozyTheme.label_style(Label.new(), 16, col, true, 5)
-        hidden.text = "+%d chỉ số ẩn" % affixes.size()
+        hidden.text = ("%d chỉ số ???" if CharacterStats.needs_appraisal(entry) else "+%d chỉ số ẩn") % affixes.size()
         hidden.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         hidden.mouse_filter = Control.MOUSE_FILTER_IGNORE
         hidden.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -443,6 +443,18 @@ func _assign_potion(item: ItemData, slots: Array[String]) -> void:
 
 func _add_affix_lines(parent: Control, entry: Dictionary, color: Color) -> void:
     var affixes: Dictionary = entry.get("affixes", {})
+    if CharacterStats.needs_appraisal(entry):
+        for i in affixes.size():
+            var unknown: Label = Label.new()
+            unknown.text = "???  Chưa giám định"
+            unknown.add_theme_color_override("font_color", color)
+            parent.add_child(unknown)
+        var hint: Label = Label.new()
+        hint.text = "Mang tới lò rèn hoặc dùng Cuộn Giám Định để lộ chỉ số. Chưa giám định thì chưa có hiệu lực."
+        hint.theme_type_variation = &"MutedLabel"
+        hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        parent.add_child(hint)
+        return
     for id: String in affixes:
         var name_vi: String = AffixDB.format_line(id, float(affixes[id]))
         if not name_vi.is_empty():

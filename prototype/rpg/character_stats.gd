@@ -450,7 +450,7 @@ func affix_bonus(id: String) -> float:
 	var total: float = 0.0
 	for entry: Variant in equipped.values():
 		if entry != null:
-			var affixes: Dictionary = entry.get("affixes", {})
+			var affixes: Dictionary = active_affixes(entry)
 			total += float(affixes.get(id, 0.0))
 	return total
 
@@ -535,7 +535,7 @@ func derived() -> Dictionary:
 	var affixes: Dictionary = {}
 	for entry: Variant in equipped.values():
 		if entry != null:
-			var item_affixes: Dictionary = entry.get("affixes", {})
+			var item_affixes: Dictionary = active_affixes(entry)
 			for id: String in item_affixes:
 				affixes[id] = float(affixes.get(id, 0.0)) + float(item_affixes[id])
 	hp *= 1.0 + float(affixes.get("hp_percent", 0.0)) * 0.01
@@ -607,7 +607,85 @@ func _new_item_entry(item: ItemData) -> Dictionary:
 		_affix_sequence += 1
 		var seed: int = hash("%s:%s:%d" % [character_id, item.id, _affix_sequence])
 		entry["affixes"] = AffixDB.roll(item.rarity, item.slot, seed)
+		# Chỉ số ẩn phải giám định mới hiện và có hiệu lực.
+		entry["appraised"] = (entry["affixes"] as Dictionary).is_empty()
 	return entry
+
+
+# ---------- Giám định / đổi chỉ số ----------
+const APPRAISE_GOLD := {"R": 20, "SR": 60, "SSR": 150, "UR": 400}
+const REFORGE_GOLD := {"R": 40, "SR": 100, "SSR": 240, "UR": 600}
+
+
+static func active_affixes(entry: Dictionary) -> Dictionary:
+	if not bool(entry.get("appraised", true)):
+		return {}
+	return entry.get("affixes", {})
+
+
+static func needs_appraisal(entry: Dictionary) -> bool:
+	return not entry.is_empty() and not bool(entry.get("appraised", true)) and not (entry.get("affixes", {}) as Dictionary).is_empty()
+
+
+func appraise_cost(entry: Dictionary) -> Dictionary:
+	if count_of("appraisal_scroll") > 0:
+		return {"appraisal_scroll": 1}
+	return {"gold": int(APPRAISE_GOLD.get((entry["item"] as ItemData).rarity, 20))}
+
+
+func appraise(entry: Dictionary) -> bool:
+	if not needs_appraisal(entry) or not owns_entry(entry):
+		return false
+	var cost: Dictionary = appraise_cost(entry)
+	if not has_cost(cost):
+		return false
+	_pay(cost)
+	entry["appraised"] = true
+	changed.emit()
+	return true
+
+
+func reforge_cost(entry: Dictionary) -> Dictionary:
+	var base: int = int(REFORGE_GOLD.get((entry["item"] as ItemData).rarity, 40))
+	# Mỗi lần đổi trên cùng món tăng 50% vàng, tối đa ×4.
+	var scale: float = minf(1.0 + 0.5 * int(entry.get("reforges", 0)), 4.0)
+	return {"reforge_stone": 1, "gold": roundi(base * scale)}
+
+
+func can_reforge(entry: Dictionary, affix_id: String) -> bool:
+	return owns_entry(entry) and bool(entry.get("appraised", true)) \
+		and (entry.get("affixes", {}) as Dictionary).has(affix_id) and has_cost(reforge_cost(entry))
+
+
+## Tung lại một dòng; trả {id, value} của dòng mới (chưa áp dụng) để người chơi chọn giữ hay bỏ.
+func reforge_affix(entry: Dictionary, affix_id: String) -> Dictionary:
+	if not can_reforge(entry, affix_id):
+		return {}
+	var item: ItemData = entry["item"]
+	_affix_sequence += 1
+	var seed: int = hash("reforge:%s:%s:%s:%d" % [character_id, item.id, affix_id, _affix_sequence])
+	var result: Dictionary = AffixDB.reroll_one(item.rarity, item.slot, entry.get("affixes", {}), affix_id, seed)
+	if result.is_empty():
+		return {}
+	_pay(reforge_cost(entry))
+	entry["reforges"] = int(entry.get("reforges", 0)) + 1
+	changed.emit()
+	return result
+
+
+## Giữ dòng mới: thay đúng vị trí dòng cũ (giữ thứ tự hiển thị).
+func apply_reforge(entry: Dictionary, old_id: String, result: Dictionary) -> void:
+	var affixes: Dictionary = entry.get("affixes", {})
+	if not affixes.has(old_id) or result.is_empty():
+		return
+	var rebuilt: Dictionary = {}
+	for id: String in affixes:
+		if id == old_id:
+			rebuilt[str(result["id"])] = int(result["value"])
+		else:
+			rebuilt[id] = affixes[id]
+	entry["affixes"] = rebuilt
+	changed.emit()
 
 
 func quick_item(slot: String) -> ItemData:
@@ -671,7 +749,10 @@ func target_slot(item: ItemData) -> String:
 
 ## Mặc thẳng một món mới (dùng cho đồ khởi đầu).
 func equip_new(item: ItemData) -> void:
-	equipped[target_slot(item)] = _new_item_entry(item)
+	var entry: Dictionary = _new_item_entry(item)
+	# Đồ khởi đầu đã được giám định sẵn.
+	entry["appraised"] = true
+	equipped[target_slot(item)] = entry
 	changed.emit()
 
 
@@ -934,6 +1015,8 @@ static func _save_entry(entry: Dictionary) -> Dictionary:
 		"material": entry.get("material", item.material),
 		"weapon_element": entry.get("weapon_element", item.weapon_element),
 		"affixes": affixes.duplicate(),
+		"appraised": bool(entry.get("appraised", true)),
+		"reforges": int(entry.get("reforges", 0)),
 	}
 
 
@@ -948,6 +1031,9 @@ static func _load_entry(saved: Dictionary) -> Dictionary:
 		"material": str(saved.get("material", item.material)),
 		"weapon_element": str(saved.get("weapon_element", item.weapon_element)),
 		"affixes": affixes.duplicate() if affixes is Dictionary else {},
+		# Save cũ chưa có trường này: coi như đã giám định để không mất chỉ số đang dùng.
+		"appraised": bool(saved.get("appraised", true)),
+		"reforges": int(saved.get("reforges", 0)),
 	}
 
 

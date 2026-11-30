@@ -11,6 +11,7 @@ const STOCK := [
     ["short_sword_r", 100], ["round_shield_r", 130], ["spear_r", 150],
     ["dagger_r", 95], ["short_bow_r", 110], ["staff_ember_r", 110],
     ["gem_fire", 85], ["gem_earth", 85], ["key_basic", 18],
+    ["appraisal_scroll", 25], ["reforge_stone", 140],
     ["rpg_pickaxe_01", 38], ["rpg_shovel_01", 30],
 ]
 const CRAFT_STOCK: Dictionary = {
@@ -41,6 +42,9 @@ var _forge_option: int = 0
 var _material_choice: String = "silver"
 var _element_choice: String = "fire"
 var _craft_choice: String = "greatsword_ssr"
+var _affix_line: String = ""
+var _reforge_result: Dictionary = {}
+var _reforge_entry: Dictionary = {}
 
 
 static func open(host: Node, character_stats: CharacterStats, menu_mode: String) -> ShopMenu:
@@ -58,7 +62,7 @@ func _build() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _title = {"shop": "Cửa Hàng Của Bram", "forge": "Lò Rèn Của Thợ Hagan",
         "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng"}[mode]
-    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Rèn vũ khí, ghép ngọc và khảm hành.",
+    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Rèn vũ khí, khảm hành, giám định và rèn lại chỉ số ẩn.",
         "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay."}[mode]
     var dim := ColorRect.new()
     dim.color = Color(0.10, 0.06, 0.03, 0.78)
@@ -317,7 +321,7 @@ func _forge_row(entry: Dictionary, where: String) -> Control:
     nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(entry.item.rarity, CozyTheme.INK))
     h.add_child(nm)
     var w := Label.new()
-    w.text = where
+    w.text = where + ("  ·  Chưa giám định" if CharacterStats.needs_appraisal(entry) else "")
     w.theme_type_variation = &"MutedLabel"
     h.add_child(w)
     b.pressed.connect(func():
@@ -341,6 +345,8 @@ func _forge_detail() -> Control:
     operations.add_item("Rèn vũ khí mới")
     operations.add_item("Nâng bậc RPG")
     operations.add_item("Ghép ngọc")
+    operations.add_item("Giám định")
+    operations.add_item("Đổi chỉ số ẩn")
     operations.select(_forge_option)
     operations.item_selected.connect(func(index: int):
         _forge_option = index
@@ -383,6 +389,9 @@ func _forge_detail() -> Control:
         return panel
     else:
         var item: ItemData = entry.item
+        if _forge_option >= 6:
+            _affix_panel(col, entry, _forge_option == 7)
+            return panel
         match _forge_option:
             1:
                 if item.slot != "weapon":
@@ -460,6 +469,167 @@ func _forge_detail() -> Control:
             _show_toast("Thành công · " + CharacterStats.entry_name(after)))
     col.add_child(forge)
     return panel
+
+
+# ---------------- Giám định / đổi chỉ số ẩn ----------------
+func _affix_panel(col: VBoxContainer, entry: Dictionary, reforge: bool) -> void:
+    var item: ItemData = entry.item
+    var color: Color = CozyTheme.RARITY.get(item.rarity, CozyTheme.INK)
+    var head := HBoxContainer.new()
+    head.add_theme_constant_override("separation", 14)
+    col.add_child(head)
+    head.add_child(_icon(item, 88))
+    var titles := VBoxContainer.new()
+    titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    head.add_child(titles)
+    var name_label: Label = _forge_text(CharacterStats.entry_name(entry), &"HeaderLabel")
+    name_label.add_theme_font_size_override("font_size", 26)
+    name_label.add_theme_color_override("font_color", color)
+    titles.add_child(name_label)
+    var rule: Dictionary = AffixDB.rule(item.rarity)
+    titles.add_child(_forge_text("%s · %d chỉ số ẩn · đã rèn lại %d lần" % [item.rarity_name(), int(rule["count"]), int(entry.get("reforges", 0))]))
+    var affixes: Dictionary = entry.get("affixes", {})
+    if affixes.is_empty():
+        col.add_child(_forge_text("Món này không có chỉ số ẩn."))
+        return
+    var hidden: bool = CharacterStats.needs_appraisal(entry)
+    if not is_same(_reforge_entry, entry):
+        _reforge_entry = entry
+        _reforge_result = {}
+        _affix_line = ""
+    if _affix_line.is_empty() or not affixes.has(_affix_line):
+        _affix_line = str(affixes.keys()[0])
+    for id: String in affixes:
+        col.add_child(_affix_row(id, float(affixes[id]), hidden, reforge and not hidden))
+    if not reforge:
+        if not hidden:
+            col.add_child(_forge_text("Đã giám định. Chỉ số ẩn đang có hiệu lực."))
+            return
+        var cost: Dictionary = stats.appraise_cost(entry)
+        _cost_lines(col, cost)
+        var button: Button = Button.new()
+        button.name = "AppraiseButton"
+        button.text = "Giám định"
+        button.custom_minimum_size.y = 56
+        button.theme_type_variation = &"PrimaryButton"
+        button.disabled = not stats.has_cost(cost)
+        button.pressed.connect(func():
+            if stats.appraise(entry):
+                _show_toast("Đã giám định · " + CharacterStats.entry_name(entry)))
+        col.add_child(button)
+        return
+    if hidden:
+        col.add_child(_forge_text("Cần giám định trước khi rèn lại chỉ số ẩn."))
+        return
+    if not _reforge_result.is_empty():
+        _reforge_choice(col, entry)
+        return
+    col.add_child(_forge_text("Chọn một dòng rồi rèn lại. Các dòng khác giữ nguyên; dòng mới khác nhóm và vừa ngân sách độ hiếm."))
+    var reforge_cost: Dictionary = stats.reforge_cost(entry)
+    _cost_lines(col, reforge_cost)
+    var forge: Button = Button.new()
+    forge.name = "ReforgeButton"
+    forge.text = "Rèn lại dòng đã chọn"
+    forge.custom_minimum_size.y = 56
+    forge.theme_type_variation = &"PrimaryButton"
+    forge.disabled = not stats.can_reforge(entry, _affix_line)
+    forge.pressed.connect(func():
+        _reforge_result = stats.reforge_affix(entry, _affix_line)
+        _refresh())
+    col.add_child(forge)
+
+
+func _affix_row(id: String, value: float, hidden: bool, selectable: bool) -> Control:
+    var b: Button = Button.new()
+    b.name = "AffixRow_" + id
+    b.custom_minimum_size = Vector2(0, 52)
+    b.toggle_mode = selectable
+    b.button_pressed = selectable and id == _affix_line
+    b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    var q: float = AffixDB.quality(id, value)
+    if hidden:
+        b.text = "   ???   Chưa giám định"
+    else:
+        b.text = "%s%s      %s" % ["  ▶  " if selectable and id == _affix_line else "      ", AffixDB.format_line(id, value), _quality_name(q)]
+        b.add_theme_color_override("font_color", _quality_color(q))
+        b.add_theme_color_override("font_pressed_color", _quality_color(q))
+        b.add_theme_color_override("font_hover_color", _quality_color(q))
+    if selectable and id == _affix_line:
+        var picked := StyleBoxFlat.new()
+        picked.bg_color = Color("#FFF1CC")
+        picked.border_color = CozyTheme.AMBER
+        picked.set_border_width_all(3)
+        picked.set_corner_radius_all(10)
+        for state in ["normal", "hover", "pressed", "focus"]:
+            b.add_theme_stylebox_override(state, picked)
+    if selectable:
+        b.pressed.connect(func():
+            _affix_line = id
+            _refresh())
+    else:
+        b.focus_mode = Control.FOCUS_NONE
+        b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return b
+
+
+func _reforge_choice(col: VBoxContainer, entry: Dictionary) -> void:
+    var affixes: Dictionary = entry.get("affixes", {})
+    var old_value: float = float(affixes.get(_affix_line, 0.0))
+    var new_id: String = str(_reforge_result["id"])
+    var new_value: float = float(_reforge_result["value"])
+    var card := PanelContainer.new()
+    card.add_theme_stylebox_override("panel", CozyTheme.inset_panel(true, 16))
+    col.add_child(card)
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 6)
+    card.add_child(box)
+    box.add_child(_forge_text("Kết quả rèn lại", &"HeaderLabel"))
+    var old_line: Label = _forge_text("Cũ:   " + AffixDB.format_line(_affix_line, old_value))
+    old_line.add_theme_color_override("font_color", _quality_color(AffixDB.quality(_affix_line, old_value)))
+    box.add_child(old_line)
+    var new_line: Label = _forge_text("Mới:  " + AffixDB.format_line(new_id, new_value) + "   " + _quality_name(AffixDB.quality(new_id, new_value)))
+    new_line.add_theme_font_size_override("font_size", 24)
+    new_line.add_theme_color_override("font_color", _quality_color(AffixDB.quality(new_id, new_value)))
+    box.add_child(new_line)
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 12)
+    box.add_child(row)
+    var keep_new: Button = Button.new()
+    keep_new.name = "KeepNewAffix"
+    keep_new.text = "Giữ dòng mới"
+    keep_new.custom_minimum_size = Vector2(200, 56)
+    keep_new.theme_type_variation = &"PrimaryButton"
+    keep_new.pressed.connect(func():
+        var old_id: String = _affix_line
+        _affix_line = new_id
+        _reforge_result = {}
+        stats.apply_reforge(entry, old_id, {"id": new_id, "value": new_value})
+        _show_toast("Đã đổi · " + AffixDB.format_line(new_id, new_value)))
+    row.add_child(keep_new)
+    var keep_old: Button = Button.new()
+    keep_old.name = "KeepOldAffix"
+    keep_old.text = "Giữ dòng cũ"
+    keep_old.custom_minimum_size = Vector2(200, 56)
+    keep_old.pressed.connect(func():
+        _reforge_result = {}
+        _refresh())
+    row.add_child(keep_old)
+
+
+func _cost_lines(col: VBoxContainer, cost: Dictionary) -> void:
+    for key: String in cost:
+        var have: int = stats.gold if key == "gold" else stats.count_of(key)
+        var label: Label = _forge_text("%s   %d / %d" % ["Vàng" if key == "gold" else ItemDB.get_item(key).item_name, have, int(cost[key])])
+        label.add_theme_color_override("font_color", CozyTheme.GOOD if have >= int(cost[key]) else CozyTheme.BAD)
+        col.add_child(label)
+
+
+func _quality_name(q: float) -> String:
+    return "Tuyệt phẩm" if q >= 0.85 else ("Tốt" if q >= 0.5 else "Thường")
+
+
+func _quality_color(q: float) -> Color:
+    return Color("#C8741F") if q >= 0.85 else (Color("#3E8E3A") if q >= 0.5 else CozyTheme.INK_SOFT)
 
 
 func _element_picker(col: Control) -> void:

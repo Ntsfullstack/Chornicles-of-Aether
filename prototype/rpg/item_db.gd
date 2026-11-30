@@ -50,6 +50,8 @@ const DEFS := [
 	["realm_crystal", "Tinh Thể Thức Tỉnh", "SSR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Tinh thể cô đặc rơi ở các vùng trung cấp."],
 	["aether_core", "Lõi Aether", "UR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Lõi Aether cần cho thức tỉnh bậc cao."],
 	["martial_tome_fragment", "Trang Sách Cổ", "SR", "material", "", {}, {}, K + "adventurers/props/spellbook_closed.gltf", "Trang sách cổ dùng nâng Chiến Kỹ lên cấp cao."],
+	["appraisal_scroll", "Cuộn Giám Định", "R", "material", "", {}, {}, K + "adventurers/props/spellbook_open.gltf", "Đọc to lời chú trên cuộn để lộ chỉ số ẩn của một món trang bị. Dùng tại lò rèn."],
+	["reforge_stone", "Đá Tái Rèn", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Small.gltf", "Đá nung chảy ma lực, dùng ở lò rèn để rèn lại một chỉ số ẩn."],
 ]
 
 static var _cache: Dictionary = {}

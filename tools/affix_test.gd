@@ -67,6 +67,7 @@ func _check_inventory() -> void:
     _expect(restored.inventory[0]["affixes"].is_empty(), "legacy inventory affixes empty")
     var base_attack: float = restored.derived()["atk"]
     restored.equipped["weapon"]["affixes"] = {"atk_percent": 20, "damage_fire": 10}
+    restored.equipped["weapon"]["appraised"] = true  # chỉ số ẩn chỉ có hiệu lực sau giám định
     _expect(float(restored.derived()["atk"]) > base_attack, "equipped affix increases derived attack")
     _expect(is_equal_approx(restored.elemental_bonus("fire"), 0.1), "elemental damage multiplier")
 
