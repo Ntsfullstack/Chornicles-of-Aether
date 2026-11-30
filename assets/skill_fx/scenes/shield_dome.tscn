@@ -1,0 +1,66 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_j65nn"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_xa614"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="3_avsf1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ve2h"]
+render_priority = 0
+shader = ExtResource("2_xa614")
+shader_parameter/core_color = null
+shader_parameter/intensity = 1.6
+shader_parameter/edge_soft = 0.01
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = 10.0
+shader_parameter/head_fade = 0.01
+shader_parameter/sweep = null
+shader_parameter/use_fresnel = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_y463g"]
+radius = 2.0
+height = 2.0
+radial_segments = 24
+rings = 12
+is_hemisphere = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6aoxs"]
+render_priority = 0
+shader = ExtResource("3_avsf1")
+shader_parameter/intensity = 1.4
+shader_parameter/spin = null
+shader_parameter/sides = 6
+shader_parameter/ticks = null
+shader_parameter/glyphs = null
+shader_parameter/fill = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_72iln"]
+_surfaces = [{
+"aabb": AABB(-2.1, 0, -2.1, 4.2, 1e-05, 4.2),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ZmYGQAAAAABmZgZAZmYGwAAAAABmZgZAZmYGQAAAAABmZgbAZmYGwAAAAABmZgbAAID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[node name="ShieldDome" type="Node3D" unique_id=846353215]
+script = ExtResource("1_j65nn")
+lifetime = 0.0
+grow_time = 0.2
+start_scale = 0.4
+fade_time = 0.3
+category = "defense"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1546253531]
+material_override = SubResource("ShaderMaterial_2ve2h")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_y463g")
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=146515355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("ShaderMaterial_6aoxs")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_72iln")

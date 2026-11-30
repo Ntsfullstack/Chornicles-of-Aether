@@ -1,0 +1,682 @@
+{
+  "assets": {
+    "arrow_rain": {
+      "category": "projectile",
+      "desc": "Mưa tên cắm xuống vùng tròn 2.5 m",
+      "lifetime": 1.1,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/arrow_rain.tscn",
+      "tags": [
+        "arrow",
+        "rain",
+        "aoe",
+        "bow"
+      ]
+    },
+    "arrow_spectral": {
+      "category": "projectile",
+      "desc": "Mũi tên ánh sáng có vệt đuôi",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/arrow_spectral.tscn",
+      "tags": [
+        "arrow",
+        "bow",
+        "pierce",
+        "persistent"
+      ]
+    },
+    "aura_flame": {
+      "category": "stance",
+      "desc": "Hào quang lửa (cuồng nộ)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/aura_flame.tscn",
+      "tags": [
+        "stance",
+        "rage",
+        "fire",
+        "berserk",
+        "aura",
+        "persistent"
+      ]
+    },
+    "aura_holy": {
+      "category": "stance",
+      "desc": "Hào quang thánh (thăng cấp/chuyển chức)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/aura_holy.tscn",
+      "tags": [
+        "buff",
+        "holy",
+        "light",
+        "ascend",
+        "aura",
+        "persistent"
+      ]
+    },
+    "aura_shadow": {
+      "category": "stance",
+      "desc": "Hào quang bóng tối (ẩn thân)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/aura_shadow.tscn",
+      "tags": [
+        "stance",
+        "stealth",
+        "dark",
+        "assassin",
+        "aura",
+        "persistent"
+      ]
+    },
+    "aura_wind": {
+      "category": "stance",
+      "desc": "Hào quang gió xoáy (tốc độ)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/aura_wind.tscn",
+      "tags": [
+        "stance",
+        "speed",
+        "wind",
+        "evasion",
+        "aura",
+        "persistent"
+      ]
+    },
+    "barrier_wall": {
+      "category": "defense",
+      "desc": "Tường chắn cong phía trước 100°",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/barrier_wall.tscn",
+      "tags": [
+        "wall",
+        "block",
+        "barrier",
+        "persistent"
+      ]
+    },
+    "buff_rise": {
+      "category": "buff",
+      "desc": "3 vòng sáng bay lên (cường hoá)",
+      "lifetime": 0.9,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/buff_rise.tscn",
+      "tags": [
+        "buff",
+        "empower",
+        "level_up"
+      ]
+    },
+    "burst_rays": {
+      "category": "impact",
+      "desc": "Tia sáng toả tròn (chí mạng/phản đòn)",
+      "lifetime": 0.35,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/burst_rays.tscn",
+      "tags": [
+        "crit",
+        "parry",
+        "burst",
+        "impact"
+      ]
+    },
+    "chain_beam_link": {
+      "category": "link",
+      "desc": "Dây năng lượng dài 1 m theo -Z (scale.z = khoảng cách) — hút máu, liên kết",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/chain_beam_link.tscn",
+      "tags": [
+        "link",
+        "tether",
+        "drain",
+        "chain",
+        "persistent"
+      ]
+    },
+    "chain_hook": {
+      "category": "control",
+      "desc": "Xích phóng 3 m về trước (kéo mục tiêu)",
+      "lifetime": 0.6,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/chain_hook.tscn",
+      "tags": [
+        "chain",
+        "pull",
+        "hook",
+        "grapple"
+      ]
+    },
+    "claw_triple": {
+      "category": "melee",
+      "desc": "Ba vết cào song song",
+      "lifetime": 0.3,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/claw_triple.tscn",
+      "tags": [
+        "claw",
+        "beast",
+        "dagger",
+        "rend"
+      ]
+    },
+    "crystal_shard": {
+      "category": "projectile",
+      "desc": "Mảnh pha lê nhọn bay theo -Z",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/crystal_shard.tscn",
+      "tags": [
+        "shard",
+        "ice",
+        "crystal",
+        "pierce",
+        "persistent"
+      ]
+    },
+    "dash_streak": {
+      "category": "melee",
+      "desc": "Vệt sáng kéo dài sau cú lướt (đặt tại điểm đến, quay về hướng lướt)",
+      "lifetime": 0.45,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/dash_streak.tscn",
+      "tags": [
+        "dash",
+        "movement",
+        "blink"
+      ]
+    },
+    "downward_smash": {
+      "category": "melee",
+      "desc": "Đập xuống: cột sáng + vòng chấn",
+      "lifetime": 0.45,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/downward_smash.tscn",
+      "tags": [
+        "smash",
+        "hammer",
+        "mace",
+        "slam"
+      ]
+    },
+    "earth_plates": {
+      "category": "ground",
+      "desc": "Dãy phiến đá trồi theo đường thẳng 5 m",
+      "lifetime": 1.0,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/earth_plates.tscn",
+      "tags": [
+        "earth",
+        "fissure",
+        "line",
+        "wave"
+      ]
+    },
+    "earth_spikes": {
+      "category": "ground",
+      "desc": "Gai đá trồi lên quanh tâm (hất tung)",
+      "lifetime": 1.2,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/earth_spikes.tscn",
+      "tags": [
+        "earth",
+        "spike",
+        "knockup",
+        "eruption"
+      ]
+    },
+    "guard_stance_aura": {
+      "category": "stance",
+      "desc": "Tư thế thủ: lăng trụ lục giác quanh người",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/guard_stance_aura.tscn",
+      "tags": [
+        "stance",
+        "guard",
+        "tank",
+        "persistent"
+      ]
+    },
+    "heal_bloom": {
+      "category": "buff",
+      "desc": "Đoá hoa ánh sáng nở dưới chân (hồi máu)",
+      "lifetime": 1.1,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/heal_bloom.tscn",
+      "tags": [
+        "heal",
+        "bloom",
+        "wood",
+        "regen"
+      ]
+    },
+    "ice_spikes": {
+      "category": "ground",
+      "desc": "Cụm gai băng (đóng băng/làm chậm)",
+      "lifetime": 1.4,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/ice_spikes.tscn",
+      "tags": [
+        "ice",
+        "frost",
+        "freeze",
+        "spike"
+      ]
+    },
+    "lightning_strike_ground": {
+      "category": "ground",
+      "desc": "Sét đánh thẳng xuống một điểm (dùng SkillFxKit.lightning để có tia gấp khúc)",
+      "lifetime": 0.5,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/lightning_strike_ground.tscn",
+      "tags": [
+        "lightning",
+        "electric",
+        "strike"
+      ]
+    },
+    "mark_glyph": {
+      "category": "status",
+      "desc": "Ấn đánh dấu lơ lửng trên đầu mục tiêu (luôn quay về camera)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/mark_glyph.tscn",
+      "tags": [
+        "mark",
+        "brand",
+        "debuff",
+        "element_mark",
+        "persistent"
+      ]
+    },
+    "meteor_rock": {
+      "category": "projectile",
+      "desc": "Đá thiên thạch có vệt đuôi (cho rơi từ trên xuống)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/meteor_rock.tscn",
+      "tags": [
+        "meteor",
+        "fall",
+        "fire",
+        "earth",
+        "persistent"
+      ]
+    },
+    "orb_energy": {
+      "category": "projectile",
+      "desc": "Cầu năng lượng bay (đạn phép); dismiss() khi trúng",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/orb_energy.tscn",
+      "tags": [
+        "orb",
+        "bolt",
+        "magic",
+        "persistent"
+      ]
+    },
+    "parry_glyph": {
+      "category": "defense",
+      "desc": "Ấn đỡ đòn lục giác dựng trước mặt",
+      "lifetime": 0.35,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/parry_glyph.tscn",
+      "tags": [
+        "parry",
+        "counter",
+        "block",
+        "guard"
+      ]
+    },
+    "rune_circle": {
+      "category": "ground",
+      "desc": "Trận pháp lục giác đường kính 3 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/rune_circle.tscn",
+      "tags": [
+        "rune",
+        "cast",
+        "telegraph",
+        "zone",
+        "persistent"
+      ]
+    },
+    "rune_circle_summon": {
+      "category": "ground",
+      "desc": "Trận triệu hồi 2 tầng + cột sáng",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/rune_circle_summon.tscn",
+      "tags": [
+        "summon",
+        "rune",
+        "ritual",
+        "persistent"
+      ]
+    },
+    "shield_dome": {
+      "category": "defense",
+      "desc": "Vòm khiên bán kính 2 m bảo vệ đồng đội",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/shield_dome.tscn",
+      "tags": [
+        "shield",
+        "dome",
+        "barrier",
+        "party",
+        "persistent"
+      ]
+    },
+    "shockwave_ring": {
+      "category": "ground",
+      "desc": "Sóng chấn lan ra bán kính 3 m",
+      "lifetime": 0.5,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/shockwave_ring.tscn",
+      "tags": [
+        "shockwave",
+        "aoe",
+        "slam",
+        "stomp"
+      ]
+    },
+    "sky_pillar": {
+      "category": "ground",
+      "desc": "Cột sáng giáng từ trời xuống",
+      "lifetime": 0.9,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/sky_pillar.tscn",
+      "tags": [
+        "pillar",
+        "holy",
+        "lightning",
+        "smite",
+        "sky"
+      ]
+    },
+    "slash_crescent": {
+      "category": "melee",
+      "desc": "Vệt chém ngang 150° trước mặt",
+      "lifetime": 0.32,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/slash_crescent.tscn",
+      "tags": [
+        "slash",
+        "arc",
+        "sword",
+        "axe"
+      ]
+    },
+    "slash_cross": {
+      "category": "melee",
+      "desc": "Hai vệt chém chéo hình chữ X",
+      "lifetime": 0.4,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/slash_cross.tscn",
+      "tags": [
+        "slash",
+        "cross",
+        "combo_finisher"
+      ]
+    },
+    "slash_wave": {
+      "category": "melee",
+      "desc": "Kiếm khí hình cung bay thẳng",
+      "lifetime": 0.7,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/slash_wave.tscn",
+      "tags": [
+        "slash",
+        "projectile",
+        "wave",
+        "sword"
+      ]
+    },
+    "slash_whirl": {
+      "category": "melee",
+      "desc": "Vòng chém xoáy quanh người",
+      "lifetime": 0.5,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/slash_whirl.tscn",
+      "tags": [
+        "spin",
+        "aoe",
+        "whirlwind",
+        "axe",
+        "greatsword"
+      ]
+    },
+    "spirit_sword": {
+      "category": "projectile",
+      "desc": "Kiếm linh quang (bay theo -Z hoặc lơ lửng)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/spirit_sword.tscn",
+      "tags": [
+        "sword",
+        "phantom",
+        "summon",
+        "persistent"
+      ]
+    },
+    "summon_golem_core": {
+      "category": "summon",
+      "desc": "Người đá triệu hồi (khiêu khích/chịu đòn)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/summon_golem_core.tscn",
+      "tags": [
+        "golem",
+        "earth",
+        "summon",
+        "taunt",
+        "persistent"
+      ]
+    },
+    "summon_wisp": {
+      "category": "summon",
+      "desc": "Tinh linh nhỏ lơ lửng (đồng hành bắn phép/hồi máu)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/summon_wisp.tscn",
+      "tags": [
+        "wisp",
+        "spirit",
+        "familiar",
+        "heal",
+        "persistent"
+      ]
+    },
+    "sword_ring": {
+      "category": "buff",
+      "desc": "6 kiếm ảo xoay quanh người (aura / phóng lần lượt)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/sword_ring.tscn",
+      "tags": [
+        "sword",
+        "phantom",
+        "orbit",
+        "stance",
+        "persistent"
+      ]
+    },
+    "thrust_streak": {
+      "category": "melee",
+      "desc": "Mũi đâm xuyên thẳng 3 m",
+      "lifetime": 0.28,
+      "persistent": false,
+      "scene": "res://assets/skill_fx/scenes/thrust_streak.tscn",
+      "tags": [
+        "thrust",
+        "pierce",
+        "spear",
+        "rapier"
+      ]
+    },
+    "tornado": {
+      "category": "control",
+      "desc": "Lốc xoáy di chuyển được (hất tung liên tục)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/tornado.tscn",
+      "tags": [
+        "tornado",
+        "wind",
+        "lift",
+        "persistent"
+      ]
+    },
+    "totem_ward": {
+      "category": "summon",
+      "desc": "Cột totem gỗ có ngọc + vùng tác dụng",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/totem_ward.tscn",
+      "tags": [
+        "totem",
+        "ward",
+        "heal",
+        "buff",
+        "taunt",
+        "persistent"
+      ]
+    },
+    "trap_jaws": {
+      "category": "trap",
+      "desc": "Bẫy hàm sắt (giữ chân)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/trap_jaws.tscn",
+      "tags": [
+        "trap",
+        "root",
+        "snare",
+        "persistent"
+      ]
+    },
+    "trap_rune": {
+      "category": "trap",
+      "desc": "Bẫy phù văn tam giác (nổ khi giẫm)",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/trap_rune.tscn",
+      "tags": [
+        "trap",
+        "mine",
+        "explode",
+        "persistent"
+      ]
+    },
+    "vortex": {
+      "category": "control",
+      "desc": "Xoáy hút quái về tâm",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/vortex.tscn",
+      "tags": [
+        "vortex",
+        "pull",
+        "gather",
+        "water",
+        "dark",
+        "persistent"
+      ]
+    },
+    "zone_fire": {
+      "category": "zone",
+      "desc": "Vùng lửa cháy bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_fire.tscn",
+      "tags": [
+        "fire",
+        "burn",
+        "dot",
+        "zone",
+        "persistent"
+      ]
+    },
+    "zone_frost": {
+      "category": "zone",
+      "desc": "Vùng băng giá làm chậm bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_frost.tscn",
+      "tags": [
+        "frost",
+        "slow",
+        "water",
+        "zone",
+        "persistent"
+      ]
+    },
+    "zone_holy": {
+      "category": "zone",
+      "desc": "Vùng thánh quang hồi máu bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_holy.tscn",
+      "tags": [
+        "holy",
+        "heal",
+        "light",
+        "regen",
+        "zone",
+        "persistent"
+      ]
+    },
+    "zone_poison": {
+      "category": "zone",
+      "desc": "Vùng độc sủi bọt bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_poison.tscn",
+      "tags": [
+        "poison",
+        "dot",
+        "wood",
+        "dark",
+        "zone",
+        "persistent"
+      ]
+    },
+    "zone_shadow": {
+      "category": "zone",
+      "desc": "Vùng bóng tối suy yếu bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_shadow.tscn",
+      "tags": [
+        "dark",
+        "curse",
+        "weaken",
+        "zone",
+        "persistent"
+      ]
+    },
+    "zone_storm": {
+      "category": "zone",
+      "desc": "Vùng tĩnh điện chập chờn bán kính 2.4 m",
+      "lifetime": 0.0,
+      "persistent": true,
+      "scene": "res://assets/skill_fx/scenes/zone_storm.tscn",
+      "tags": [
+        "electric",
+        "lightning",
+        "stun",
+        "zone",
+        "persistent"
+      ]
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_nvdgd"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_4rs54"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wxgg4"]
+render_priority = 0
+shader = ExtResource("2_4rs54")
+shader_parameter/core_color = null
+shader_parameter/intensity = 2.4
+shader_parameter/edge_soft = 0.01
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/head_fade = 0.01
+shader_parameter/sweep = null
+shader_parameter/use_fresnel = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_vdjcx"]
+radius = 0.32
+height = 0.64
+radial_segments = 16
+rings = 10
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tuegf"]
+render_priority = 0
+shader = ExtResource("2_4rs54")
+shader_parameter/core_color = null
+shader_parameter/intensity = 4.0
+shader_parameter/edge_soft = 0.01
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/head_fade = 0.01
+shader_parameter/sweep = null
+shader_parameter/use_fresnel = null
+
+[sub_resource type="SphereMesh" id="SphereMesh_ohf6m"]
+radius = 0.14
+height = 0.28
+radial_segments = 10
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_okr3g"]
+render_priority = 0
+shader = ExtResource("2_4rs54")
+shader_parameter/core_color = null
+shader_parameter/intensity = 2.0
+shader_parameter/edge_soft = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/head_fade = 0.01
+shader_parameter/sweep = null
+shader_parameter/use_fresnel = null
+
+[sub_resource type="TorusMesh" id="TorusMesh_llcgu"]
+inner_radius = 0.36
+outer_radius = 0.42
+rings = 24
+ring_segments = 4
+
+[node name="OrbEnergy" type="Node3D" unique_id=1049119200]
+script = ExtResource("1_nvdgd")
+lifetime = 0.0
+grow_time = 0.1
+fade_time = 0.2
+spin_speed = 4.0
+category = "projectile"
+
+[node name="Shell" type="MeshInstance3D" parent="." unique_id=763868146]
+material_override = SubResource("ShaderMaterial_wxgg4")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_vdjcx")
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1949220493]
+material_override = SubResource("ShaderMaterial_tuegf")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ohf6m")
+
+[node name="Orbit" type="MeshInstance3D" parent="." unique_id=263564926]
+transform = Transform3D(1, 0, 0, 0, 0.4535961, -0.8912074, 0, 0.8912074, 0.4535961, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_okr3g")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_llcgu")

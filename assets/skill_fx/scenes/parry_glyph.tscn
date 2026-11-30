@@ -1,0 +1,42 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_varcf"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_0enty"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mb7lw"]
+render_priority = 0
+shader = ExtResource("2_0enty")
+shader_parameter/intensity = 3.0
+shader_parameter/spin = 3.0
+shader_parameter/sides = 6
+shader_parameter/ticks = null
+shader_parameter/glyphs = null
+shader_parameter/fill = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_tj7kc"]
+_surfaces = [{
+"aabb": AABB(-0.9, -0.9, 0, 1.8, 1.8, 1e-05),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ZmZmP2ZmZr8AAAAAZmZmv2ZmZr8AAAAAZmZmP2ZmZj8AAAAAZmZmv2ZmZj8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+
+[node name="ParryGlyph" type="Node3D" unique_id=2036780688]
+script = ExtResource("1_varcf")
+lifetime = 0.35
+grow_time = 0.06
+start_scale = 0.5
+end_scale = 1.15
+fade_start = 0.4
+category = "defense"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1019743578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.7)
+material_override = SubResource("ShaderMaterial_mb7lw")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_tj7kc")

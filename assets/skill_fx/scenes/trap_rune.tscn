@@ -1,0 +1,63 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_r36vr"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_y7o3u"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_crystal.gdshader" id="3_toxi0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ux0ni"]
+render_priority = 0
+shader = ExtResource("2_y7o3u")
+shader_parameter/intensity = 1.6
+shader_parameter/spin = null
+shader_parameter/sides = 3
+shader_parameter/ticks = null
+shader_parameter/glyphs = 9.0
+shader_parameter/fill = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_wc20a"]
+_surfaces = [{
+"aabb": AABB(-0.9, 0, -0.9, 1.8, 1e-05, 1.8),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ZmZmPwAAAABmZmY/ZmZmvwAAAABmZmY/ZmZmPwAAAABmZma/ZmZmvwAAAABmZma/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ob8l"]
+render_priority = 0
+shader = ExtResource("3_toxi0")
+shader_parameter/base_color = Color(0.9, 0.9, 1, 1)
+shader_parameter/glow = 2.5
+shader_parameter/rim_power = null
+shader_parameter/height = 1.0
+shader_parameter/use_vertex_color = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7s5rt"]
+top_radius = 0.0
+bottom_radius = 0.18
+height = 0.35
+radial_segments = 4
+rings = 1
+
+[node name="TrapRune" type="Node3D" unique_id=61785997]
+script = ExtResource("1_r36vr")
+lifetime = 0.0
+grow_time = 0.2
+fade_time = 0.25
+spin_speed = 0.5
+category = "trap"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1443944106]
+material_override = SubResource("ShaderMaterial_ux0ni")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_wc20a")
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1453931601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("ShaderMaterial_1ob8l")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_7s5rt")

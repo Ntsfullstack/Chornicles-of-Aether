@@ -1,0 +1,1629 @@
+{
+ "version": 1,
+ "note": "Biến thể ghép: mỗi lớp = asset riêng (assets/skill_fx) hoặc 'binbun:<key>' (BinbunFX). Khoá: fx, color, shift, scale, offset[x,y,z cục bộ], yaw(độ), delay(s), lifetime, spin, travel, rise, tilt(độ), speed (Binbun).",
+ "variants": {
+  "sword_dawn_arc": {
+   "name": "Bình Minh Kiếm Hồ",
+   "tags": [
+    "sword",
+    "slash",
+    "light"
+   ],
+   "layers": [
+    {
+     "fx": "slash_crescent",
+     "color": "#FFE7A3",
+     "scale": 1.2
+    },
+    {
+     "fx": "binbun:short_flash_2",
+     "offset": [
+      0,
+      1,
+      -1.2
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "sword_triple_form": {
+   "name": "Tam Thức Liên Trảm",
+   "tags": [
+    "sword",
+    "combo"
+   ],
+   "layers": [
+    {
+     "fx": "slash_crescent",
+     "yaw": -25
+    },
+    {
+     "fx": "slash_crescent",
+     "yaw": 25,
+     "delay": 0.12,
+     "tilt": 12
+    },
+    {
+     "fx": "slash_cross",
+     "delay": 0.26,
+     "scale": 1.1
+    },
+    {
+     "fx": "binbun:hit2",
+     "offset": [
+      0,
+      1,
+      -1.4
+     ],
+     "delay": 0.3
+    }
+   ]
+  },
+  "sword_wave_qi": {
+   "name": "Kiếm Khí Phá Không",
+   "tags": [
+    "sword",
+    "projectile"
+   ],
+   "layers": [
+    {
+     "fx": "slash_wave",
+     "scale": 1.1
+    },
+    {
+     "fx": "binbun:wide_flash_3",
+     "offset": [
+      0,
+      1,
+      -0.6
+     ],
+     "scale": 0.7
+    }
+   ]
+  },
+  "sword_phantom_volley": {
+   "name": "Vạn Kiếm Quy Tông",
+   "tags": [
+    "sword",
+    "phantom",
+    "ultimate"
+   ],
+   "layers": [
+    {
+     "fx": "sword_ring",
+     "lifetime": 1.6
+    },
+    {
+     "fx": "rune_circle_summon",
+     "lifetime": 1.6,
+     "scale": 0.8
+    },
+    {
+     "fx": "sky_pillar",
+     "delay": 1.2,
+     "scale": 0.7
+    }
+   ]
+  },
+  "shield_bulwark": {
+   "name": "Thiết Bích",
+   "tags": [
+    "shield",
+    "guard"
+   ],
+   "layers": [
+    {
+     "fx": "barrier_wall",
+     "lifetime": 3.0,
+     "color": "#9FC8FF"
+    },
+    {
+     "fx": "binbun:shield",
+     "offset": [
+      0,
+      1,
+      -1.0
+     ],
+     "scale": 1.2
+    }
+   ]
+  },
+  "shield_bash_quake": {
+   "name": "Khiên Chấn Địa",
+   "tags": [
+    "shield",
+    "stun"
+   ],
+   "layers": [
+    {
+     "fx": "parry_glyph",
+     "scale": 1.3
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 0.6,
+     "offset": [
+      0,
+      0,
+      -1.2
+     ]
+    },
+    {
+     "fx": "binbun:impact2",
+     "offset": [
+      0,
+      1,
+      -1.2
+     ]
+    }
+   ]
+  },
+  "knight_oath_aura": {
+   "name": "Lời Thề Thánh Kỵ",
+   "tags": [
+    "stance",
+    "holy"
+   ],
+   "layers": [
+    {
+     "fx": "aura_holy",
+     "lifetime": 4.0,
+     "color": "#FFE9A8"
+    },
+    {
+     "fx": "buff_rise",
+     "color": "#FFF6D6"
+    }
+   ]
+  },
+  "knight_judgement": {
+   "name": "Phán Quyết Thiên Quang",
+   "tags": [
+    "holy",
+    "ultimate"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "lifetime": 0.9,
+     "scale": 1.4,
+     "color": "#FFE39A"
+    },
+    {
+     "fx": "sky_pillar",
+     "delay": 0.6,
+     "scale": 1.3,
+     "color": "#FFF3C4"
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "delay": 0.75,
+     "scale": 0.6,
+     "color": "#FFD36B"
+    }
+   ]
+  },
+  "spear_piercing_dragon": {
+   "name": "Long Thương Xuyên Tâm",
+   "tags": [
+    "spear",
+    "pierce"
+   ],
+   "layers": [
+    {
+     "fx": "thrust_streak",
+     "scale": 1.3
+    },
+    {
+     "fx": "thrust_streak",
+     "delay": 0.1,
+     "scale": 1.0,
+     "yaw": 6
+    },
+    {
+     "fx": "binbun:mproj_javelin_2",
+     "offset": [
+      0,
+      1,
+      -0.5
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "spear_sweep_moon": {
+   "name": "Nguyệt Lạc Hoành Tảo",
+   "tags": [
+    "spear",
+    "sweep"
+   ],
+   "layers": [
+    {
+     "fx": "slash_whirl",
+     "scale": 0.9,
+     "color": "#C9D8FF"
+    },
+    {
+     "fx": "binbun:swing",
+     "offset": [
+      0,
+      1,
+      0
+     ],
+     "scale": 1.4
+    }
+   ]
+  },
+  "mace_sanctify": {
+   "name": "Thánh Chuỳ Tịnh Hoá",
+   "tags": [
+    "mace",
+    "holy",
+    "smash"
+   ],
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "color": "#FFE6A0"
+    },
+    {
+     "fx": "zone_holy",
+     "delay": 0.15,
+     "lifetime": 3.0,
+     "scale": 0.7
+    }
+   ]
+  },
+  "axe_cleave_storm": {
+   "name": "Cuồng Phủ Bão Trảm",
+   "tags": [
+    "axe",
+    "spin"
+   ],
+   "layers": [
+    {
+     "fx": "slash_whirl",
+     "scale": 1.2,
+     "color": "#FF9A5C",
+     "lifetime": 0.9
+    },
+    {
+     "fx": "slash_whirl",
+     "delay": 0.25,
+     "scale": 1.0,
+     "spin": -18,
+     "color": "#FFD08A"
+    },
+    {
+     "fx": "binbun:big_impact",
+     "delay": 0.5,
+     "offset": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  "axe_earth_split": {
+   "name": "Phá Địa Trảm",
+   "tags": [
+    "axe",
+    "earth",
+    "line"
+   ],
+   "layers": [
+    {
+     "fx": "earth_plates",
+     "scale": 1.1
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "offset": [
+      0,
+      0,
+      -3.5
+     ],
+     "delay": 0.2,
+     "scale": 0.8
+    }
+   ]
+  },
+  "berserk_blood_rage": {
+   "name": "Huyết Nộ",
+   "tags": [
+    "stance",
+    "rage"
+   ],
+   "layers": [
+    {
+     "fx": "aura_flame",
+     "lifetime": 5.0,
+     "color": "#FF4A3A"
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#FF7A5A",
+     "scale": 1.2
+    }
+   ]
+  },
+  "leap_meteor_slam": {
+   "name": "Thiên Thạch Giáng",
+   "tags": [
+    "leap",
+    "slam"
+   ],
+   "layers": [
+    {
+     "fx": "downward_smash",
+     "scale": 1.3,
+     "color": "#FF9F6A"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 0.9,
+     "delay": 0.05
+    },
+    {
+     "fx": "earth_spikes",
+     "delay": 0.1,
+     "scale": 0.8
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "scale": 0.9
+    }
+   ]
+  },
+  "war_cry_quake": {
+   "name": "Chiến Hống",
+   "tags": [
+    "cry",
+    "buff",
+    "fear"
+   ],
+   "layers": [
+    {
+     "fx": "shockwave_ring",
+     "scale": 1.4,
+     "color": "#FFB46A"
+    },
+    {
+     "fx": "buff_rise",
+     "color": "#FFCC80"
+    },
+    {
+     "fx": "binbun:charge",
+     "offset": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "iron_skin_guard": {
+   "name": "Thiết Bì",
+   "tags": [
+    "stance",
+    "guard"
+   ],
+   "layers": [
+    {
+     "fx": "guard_stance_aura",
+     "lifetime": 5.0,
+     "color": "#D9C7A8"
+    }
+   ]
+  },
+  "fire_phoenix_bolt": {
+   "name": "Phượng Hoả Cầu",
+   "tags": [
+    "fire",
+    "projectile"
+   ],
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "color": "#FF7A3A",
+     "lifetime": 0.9,
+     "travel": 12
+    },
+    {
+     "fx": "binbun:fire_projectile",
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "fire_meteor_rain": {
+   "name": "Lưu Tinh Hoả Vũ",
+   "tags": [
+    "fire",
+    "meteor",
+    "ultimate"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "lifetime": 1.6,
+     "scale": 1.8,
+     "color": "#FF8A4A"
+    },
+    {
+     "fx": "meteor_rock",
+     "offset": [
+      0,
+      9,
+      0
+     ],
+     "lifetime": 0.6,
+     "rise": -14,
+     "color": "#FF6A2A"
+    },
+    {
+     "fx": "meteor_rock",
+     "offset": [
+      1.6,
+      10,
+      1
+     ],
+     "lifetime": 0.7,
+     "rise": -14,
+     "delay": 0.3,
+     "scale": 0.7
+    },
+    {
+     "fx": "meteor_rock",
+     "offset": [
+      -1.4,
+      10,
+      -1
+     ],
+     "lifetime": 0.7,
+     "rise": -14,
+     "delay": 0.55,
+     "scale": 0.8
+    },
+    {
+     "fx": "binbun:explosion_nuke",
+     "delay": 0.6,
+     "scale": 0.7
+    }
+   ]
+  },
+  "fire_inferno_ring": {
+   "name": "Liệt Hoả Hoàn",
+   "tags": [
+    "fire",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "zone_fire",
+     "lifetime": 4.0,
+     "color": "#FF6A2A"
+    },
+    {
+     "fx": "binbun:fire_area",
+     "scale": 1.3
+    }
+   ]
+  },
+  "fire_flame_pillar": {
+   "name": "Hoả Trụ",
+   "tags": [
+    "fire",
+    "pillar"
+   ],
+   "layers": [
+    {
+     "fx": "sky_pillar",
+     "color": "#FF7A2A",
+     "scale": 0.8
+    },
+    {
+     "fx": "binbun:fire",
+     "scale": 1.4
+    }
+   ]
+  },
+  "fire_ember_dash": {
+   "name": "Hoả Ảnh Bộ",
+   "tags": [
+    "fire",
+    "dash"
+   ],
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#FF8A4A"
+    },
+    {
+     "fx": "binbun:short_flash_5",
+     "scale": 0.7
+    }
+   ]
+  },
+  "frost_lotus": {
+   "name": "Băng Liên",
+   "tags": [
+    "water",
+    "ice",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "ice_spikes",
+     "scale": 1.1,
+     "color": "#9FE6FF"
+    },
+    {
+     "fx": "zone_frost",
+     "lifetime": 3.0,
+     "delay": 0.1
+    },
+    {
+     "fx": "binbun:shatter",
+     "delay": 0.9,
+     "offset": [
+      0,
+      0.6,
+      0
+     ]
+    }
+   ]
+  },
+  "frost_shard_volley": {
+   "name": "Băng Tiễn Liên Phát",
+   "tags": [
+    "ice",
+    "projectile"
+   ],
+   "layers": [
+    {
+     "fx": "crystal_shard",
+     "lifetime": 0.7,
+     "travel": 16
+    },
+    {
+     "fx": "crystal_shard",
+     "lifetime": 0.7,
+     "travel": 16,
+     "yaw": 10,
+     "delay": 0.08
+    },
+    {
+     "fx": "crystal_shard",
+     "lifetime": 0.7,
+     "travel": 16,
+     "yaw": -10,
+     "delay": 0.16
+    }
+   ]
+  },
+  "tide_vortex": {
+   "name": "Hải Triều Toàn Qua",
+   "tags": [
+    "water",
+    "vortex",
+    "pull"
+   ],
+   "layers": [
+    {
+     "fx": "vortex",
+     "lifetime": 2.5,
+     "color": "#5FD0FF"
+    },
+    {
+     "fx": "binbun:mproj_wave_2",
+     "offset": [
+      0,
+      0.5,
+      0
+     ],
+     "scale": 1.2
+    }
+   ]
+  },
+  "tidal_wave_crash": {
+   "name": "Cuồng Lan",
+   "tags": [
+    "water",
+    "wave"
+   ],
+   "layers": [
+    {
+     "fx": "slash_wave",
+     "scale": 2.0,
+     "color": "#6FE3FF",
+     "tilt": -60
+    },
+    {
+     "fx": "binbun:mproj_wave_4",
+     "offset": [
+      0,
+      0.6,
+      -1
+     ],
+     "scale": 1.5
+    }
+   ]
+  },
+  "water_mirror_shield": {
+   "name": "Thuỷ Kính",
+   "tags": [
+    "water",
+    "shield"
+   ],
+   "layers": [
+    {
+     "fx": "shield_dome",
+     "lifetime": 3.0,
+     "color": "#8FE8FF",
+     "scale": 0.7
+    }
+   ]
+  },
+  "aqua_heal_rain": {
+   "name": "Cam Lộ",
+   "tags": [
+    "water",
+    "heal"
+   ],
+   "layers": [
+    {
+     "fx": "zone_holy",
+     "lifetime": 3.0,
+     "color": "#9FF0FF"
+    },
+    {
+     "fx": "heal_bloom",
+     "color": "#BFF6FF"
+    }
+   ]
+  },
+  "storm_chain_bolt": {
+   "name": "Liên Hoàn Lôi",
+   "tags": [
+    "electric",
+    "chain"
+   ],
+   "layers": [
+    {
+     "fx": "binbun:zap",
+     "offset": [
+      0,
+      1,
+      -1
+     ]
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "offset": [
+      0,
+      0,
+      -4
+     ],
+     "color": "#C9B6FF"
+    }
+   ]
+  },
+  "storm_judgement": {
+   "name": "Cửu Thiên Lôi Phạt",
+   "tags": [
+    "electric",
+    "ultimate"
+   ],
+   "layers": [
+    {
+     "fx": "zone_storm",
+     "lifetime": 2.0,
+     "scale": 1.3,
+     "color": "#B79CFF"
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "delay": 0.3,
+     "offset": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "delay": 0.6,
+     "offset": [
+      -1,
+      0,
+      0.5
+     ]
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "delay": 0.9,
+     "offset": [
+      0,
+      0,
+      -1.2
+     ]
+    },
+    {
+     "fx": "binbun:lightning_ball",
+     "offset": [
+      0,
+      3,
+      0
+     ],
+     "scale": 1.4
+    }
+   ]
+  },
+  "storm_step": {
+   "name": "Lôi Thiểm",
+   "tags": [
+    "electric",
+    "blink"
+   ],
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#C7B8FF"
+    },
+    {
+     "fx": "binbun:zap",
+     "scale": 0.6,
+     "offset": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "storm_orb_field": {
+   "name": "Lôi Cầu Trận",
+   "tags": [
+    "electric",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "orb_energy",
+     "lifetime": 3.0,
+     "color": "#BFA8FF",
+     "offset": [
+      0,
+      1.5,
+      0
+     ],
+     "spin": 6
+    },
+    {
+     "fx": "zone_storm",
+     "lifetime": 3.0
+    }
+   ]
+  },
+  "aether_starfall": {
+   "name": "Tinh Vẫn Aether",
+   "tags": [
+    "light",
+    "meteor"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "lifetime": 1.0,
+     "color": "#9AD8FF",
+     "scale": 1.3
+    },
+    {
+     "fx": "crystal_shard",
+     "offset": [
+      0,
+      7,
+      0
+     ],
+     "lifetime": 0.5,
+     "rise": -14,
+     "tilt": -90,
+     "color": "#CFF0FF"
+    },
+    {
+     "fx": "binbun:big_flash_4",
+     "delay": 0.5,
+     "scale": 0.9
+    }
+   ]
+  },
+  "aether_prism_beam": {
+   "name": "Lăng Kính Aether",
+   "tags": [
+    "light",
+    "beam"
+   ],
+   "layers": [
+    {
+     "fx": "chain_beam_link",
+     "lifetime": 1.0,
+     "scale": 6.0,
+     "color": "#BDEBFF",
+     "offset": [
+      0,
+      1.2,
+      0
+     ]
+    },
+    {
+     "fx": "burst_rays",
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "color": "#E6F8FF"
+    }
+   ]
+  },
+  "aether_gate_blink": {
+   "name": "Aether Môn",
+   "tags": [
+    "light",
+    "teleport"
+   ],
+   "layers": [
+    {
+     "fx": "binbun:portal",
+     "scale": 0.8,
+     "offset": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "fx": "rune_circle",
+     "lifetime": 0.8,
+     "color": "#9FDBFF"
+    }
+   ]
+  },
+  "light_sanctuary": {
+   "name": "Thánh Vực",
+   "tags": [
+    "light",
+    "heal",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "zone_holy",
+     "lifetime": 5.0,
+     "scale": 1.2
+    },
+    {
+     "fx": "sky_pillar",
+     "scale": 0.6,
+     "color": "#FFF5C8"
+    }
+   ]
+  },
+  "bow_pierce_comet": {
+   "name": "Sao Chổi Xuyên Tiễn",
+   "tags": [
+    "bow",
+    "pierce"
+   ],
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "lifetime": 0.8,
+     "travel": 22,
+     "color": "#CFFFD8"
+    },
+    {
+     "fx": "binbun:muzzle_flash_2",
+     "offset": [
+      0,
+      1.2,
+      -0.6
+     ],
+     "scale": 0.6
+    }
+   ]
+  },
+  "bow_rain_storm": {
+   "name": "Tiễn Vũ",
+   "tags": [
+    "bow",
+    "rain"
+   ],
+   "layers": [
+    {
+     "fx": "arrow_rain",
+     "color": "#D8FFE0"
+    },
+    {
+     "fx": "arrow_rain",
+     "delay": 0.35,
+     "offset": [
+      0.8,
+      0,
+      0.6
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "bow_scatter_fan": {
+   "name": "Phân Quang Tiễn",
+   "tags": [
+    "bow",
+    "fan"
+   ],
+   "layers": [
+    {
+     "fx": "arrow_spectral",
+     "lifetime": 0.6,
+     "travel": 18,
+     "yaw": -18
+    },
+    {
+     "fx": "arrow_spectral",
+     "lifetime": 0.6,
+     "travel": 18
+    },
+    {
+     "fx": "arrow_spectral",
+     "lifetime": 0.6,
+     "travel": 18,
+     "yaw": 18
+    }
+   ]
+  },
+  "ranger_root_trap": {
+   "name": "Bẫy Rễ Cổ Thụ",
+   "tags": [
+    "trap",
+    "root",
+    "wood"
+   ],
+   "layers": [
+    {
+     "fx": "trap_jaws",
+     "lifetime": 6.0,
+     "color": "#8FF0A8"
+    },
+    {
+     "fx": "binbun:hit",
+     "scale": 0.5
+    }
+   ]
+  },
+  "ranger_rune_mine": {
+   "name": "Phù Lôi",
+   "tags": [
+    "trap",
+    "mine"
+   ],
+   "layers": [
+    {
+     "fx": "trap_rune",
+     "lifetime": 6.0,
+     "color": "#FFD27A"
+    }
+   ]
+  },
+  "ranger_wind_step": {
+   "name": "Truy Phong Bộ",
+   "tags": [
+    "dash",
+    "wind"
+   ],
+   "layers": [
+    {
+     "fx": "dash_streak",
+     "color": "#C8FFE8"
+    },
+    {
+     "fx": "aura_wind",
+     "lifetime": 2.0,
+     "scale": 0.8
+    }
+   ]
+  },
+  "ranger_spirit_wolf": {
+   "name": "Lang Hồn",
+   "tags": [
+    "summon",
+    "beast"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "lifetime": 1.2,
+     "color": "#9FE8FF",
+     "scale": 0.7
+    }
+   ]
+  },
+  "ranger_hawk_mark": {
+   "name": "Ưng Nhãn Ấn",
+   "tags": [
+    "mark",
+    "debuff"
+   ],
+   "layers": [
+    {
+     "fx": "mark_glyph",
+     "lifetime": 5.0,
+     "color": "#FFE08A",
+     "offset": [
+      0,
+      2.6,
+      0
+     ]
+    }
+   ]
+  },
+  "shadow_backstab": {
+   "name": "Ám Ảnh Bối Thứ",
+   "tags": [
+    "dagger",
+    "dark"
+   ],
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "color": "#B88CFF"
+    },
+    {
+     "fx": "binbun:evil_projectile",
+     "scale": 0.5,
+     "offset": [
+      0,
+      1,
+      -0.8
+     ]
+    }
+   ]
+  },
+  "shadow_veil": {
+   "name": "Ẩn Ảnh",
+   "tags": [
+    "stealth",
+    "stance"
+   ],
+   "layers": [
+    {
+     "fx": "aura_shadow",
+     "lifetime": 4.0,
+     "color": "#8A6CFF"
+    },
+    {
+     "fx": "binbun:evil_area",
+     "scale": 0.7
+    }
+   ]
+  },
+  "shadow_thousand_cuts": {
+   "name": "Thiên Ảnh Trảm",
+   "tags": [
+    "dagger",
+    "ultimate"
+   ],
+   "layers": [
+    {
+     "fx": "claw_triple",
+     "scale": 1.3,
+     "yaw": 0
+    },
+    {
+     "fx": "claw_triple",
+     "delay": 0.1,
+     "yaw": 60,
+     "scale": 1.2
+    },
+    {
+     "fx": "claw_triple",
+     "delay": 0.2,
+     "yaw": -60,
+     "scale": 1.2
+    },
+    {
+     "fx": "slash_cross",
+     "delay": 0.35,
+     "scale": 1.4,
+     "color": "#C9A2FF"
+    },
+    {
+     "fx": "burst_rays",
+     "delay": 0.45,
+     "color": "#D9B8FF"
+    }
+   ]
+  },
+  "dark_curse_field": {
+   "name": "Nguyền Vực",
+   "tags": [
+    "dark",
+    "curse",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "zone_shadow",
+     "lifetime": 4.0
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "offset": [
+      0,
+      1.2,
+      0
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "dark_soul_tether": {
+   "name": "Hồn Liên",
+   "tags": [
+    "dark",
+    "drain"
+   ],
+   "layers": [
+    {
+     "fx": "chain_beam_link",
+     "lifetime": 2.0,
+     "scale": 5.0,
+     "color": "#A07CFF",
+     "offset": [
+      0,
+      1.2,
+      0
+     ]
+    }
+   ]
+  },
+  "poison_mist": {
+   "name": "Độc Vụ",
+   "tags": [
+    "poison",
+    "zone"
+   ],
+   "layers": [
+    {
+     "fx": "zone_poison",
+     "lifetime": 4.0,
+     "color": "#9BF07A"
+    }
+   ]
+  },
+  "wood_bloom_heal": {
+   "name": "Xuân Hoa Hồi Sinh",
+   "tags": [
+    "wood",
+    "heal"
+   ],
+   "layers": [
+    {
+     "fx": "heal_bloom",
+     "color": "#9CFFB8"
+    },
+    {
+     "fx": "buff_rise",
+     "color": "#C8FFD8",
+     "delay": 0.2
+    }
+   ]
+  },
+  "wood_thorn_burst": {
+   "name": "Kinh Cức Bộc",
+   "tags": [
+    "wood",
+    "spike"
+   ],
+   "layers": [
+    {
+     "fx": "earth_spikes",
+     "color": "#7CF2A8",
+     "scale": 0.9
+    },
+    {
+     "fx": "binbun:claw",
+     "scale": 0.8,
+     "offset": [
+      0,
+      0.6,
+      0
+     ]
+    }
+   ]
+  },
+  "earth_golem_call": {
+   "name": "Thạch Nhân Triệu",
+   "tags": [
+    "earth",
+    "summon"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "lifetime": 1.0,
+     "color": "#D9A878"
+    },
+    {
+     "fx": "summon_golem_core",
+     "delay": 0.5,
+     "lifetime": 10.0,
+     "color": "#E8B27A"
+    }
+   ]
+  },
+  "earth_fissure": {
+   "name": "Địa Liệt",
+   "tags": [
+    "earth",
+    "line"
+   ],
+   "layers": [
+    {
+     "fx": "earth_plates",
+     "color": "#E0A070",
+     "scale": 1.3
+    },
+    {
+     "fx": "earth_plates",
+     "delay": 0.2,
+     "offset": [
+      0,
+      0,
+      -3.6
+     ],
+     "scale": 1.1
+    }
+   ]
+  },
+  "totem_of_ward": {
+   "name": "Hộ Linh Đồ Đằng",
+   "tags": [
+    "totem",
+    "buff"
+   ],
+   "layers": [
+    {
+     "fx": "totem_ward",
+     "lifetime": 8.0,
+     "color": "#9CFFB8"
+    }
+   ]
+  },
+  "totem_of_flame": {
+   "name": "Hoả Đồ Đằng",
+   "tags": [
+    "totem",
+    "fire"
+   ],
+   "layers": [
+    {
+     "fx": "totem_ward",
+     "lifetime": 8.0,
+     "color": "#FF8A4A"
+    },
+    {
+     "fx": "zone_fire",
+     "lifetime": 8.0,
+     "scale": 0.6
+    }
+   ]
+  },
+  "wisp_companion": {
+   "name": "Linh Hoả Đồng Hành",
+   "tags": [
+    "summon",
+    "wisp"
+   ],
+   "layers": [
+    {
+     "fx": "summon_wisp",
+     "lifetime": 12.0,
+     "color": "#BFF6FF",
+     "offset": [
+      0.8,
+      0,
+      0.5
+     ]
+    }
+   ]
+  },
+  "gravity_well": {
+   "name": "Trọng Lực Toàn",
+   "tags": [
+    "control",
+    "pull"
+   ],
+   "layers": [
+    {
+     "fx": "vortex",
+     "lifetime": 2.0,
+     "color": "#9C8CFF",
+     "spin": -6
+    },
+    {
+     "fx": "shockwave_ring",
+     "delay": 1.9,
+     "scale": 0.8,
+     "color": "#C8B8FF"
+    }
+   ]
+  },
+  "cyclone_lift": {
+   "name": "Phong Quyển",
+   "tags": [
+    "wind",
+    "control"
+   ],
+   "layers": [
+    {
+     "fx": "tornado",
+     "lifetime": 3.0,
+     "color": "#C8FFF0"
+    }
+   ]
+  },
+  "chain_grapple": {
+   "name": "Câu Liêm Tỏa",
+   "tags": [
+    "chain",
+    "pull"
+   ],
+   "layers": [
+    {
+     "fx": "chain_hook",
+     "color": "#D8D8E0"
+    },
+    {
+     "fx": "binbun:hit",
+     "delay": 0.25,
+     "offset": [
+      0,
+      1,
+      -3
+     ]
+    }
+   ]
+  },
+  "perfect_parry": {
+   "name": "Phản Kích Hoàn Mỹ",
+   "tags": [
+    "parry"
+   ],
+   "layers": [
+    {
+     "fx": "parry_glyph",
+     "color": "#FFFFFF"
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#FFF2C8"
+    },
+    {
+     "fx": "binbun:short_flash_1",
+     "offset": [
+      0,
+      1.1,
+      -0.7
+     ],
+     "scale": 0.6
+    }
+   ]
+  },
+  "weapon_switch_strike": {
+   "name": "Chuyển Thế Kích",
+   "tags": [
+    "switch",
+    "combo"
+   ],
+   "layers": [
+    {
+     "fx": "slash_whirl",
+     "scale": 0.8,
+     "lifetime": 0.35
+    },
+    {
+     "fx": "binbun:wide_flash_1",
+     "offset": [
+      0,
+      1,
+      0
+     ],
+     "scale": 0.8
+    }
+   ]
+  },
+  "realm_breakthrough": {
+   "name": "Đột Phá Cảnh Giới",
+   "tags": [
+    "breakthrough",
+    "levelup"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "lifetime": 2.4,
+     "scale": 1.4,
+     "color": "#FFE7A0"
+    },
+    {
+     "fx": "sky_pillar",
+     "delay": 1.4,
+     "scale": 1.2,
+     "color": "#FFF4C8"
+    },
+    {
+     "fx": "aura_holy",
+     "delay": 1.5,
+     "lifetime": 1.8
+    },
+    {
+     "fx": "burst_rays",
+     "delay": 1.6,
+     "scale": 1.6
+    }
+   ]
+  },
+  "inner_demon_spawn": {
+   "name": "Tâm Ma Hiện",
+   "tags": [
+    "boss",
+    "dark"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle_summon",
+     "lifetime": 1.5,
+     "color": "#7A4CFF"
+    },
+    {
+     "fx": "binbun:evil_area",
+     "scale": 1.2
+    },
+    {
+     "fx": "aura_shadow",
+     "lifetime": 1.5,
+     "delay": 0.5
+    }
+   ]
+  },
+  "reaction_steam": {
+   "name": "Phản ứng: Hơi Nước",
+   "tags": [
+    "reaction",
+    "fire",
+    "water"
+   ],
+   "layers": [
+    {
+     "fx": "binbun:explosion_air",
+     "scale": 0.7,
+     "color": "#E8F6FF"
+    },
+    {
+     "fx": "shockwave_ring",
+     "scale": 0.5,
+     "color": "#DFF3FF"
+    }
+   ]
+  },
+  "reaction_overload": {
+   "name": "Phản ứng: Quá Tải",
+   "tags": [
+    "reaction",
+    "fire",
+    "electric"
+   ],
+   "layers": [
+    {
+     "fx": "binbun:explosion_ground",
+     "scale": 0.9,
+     "color": "#FF9AD0"
+    },
+    {
+     "fx": "lightning_strike_ground",
+     "scale": 0.6,
+     "color": "#D7A8FF"
+    }
+   ]
+  },
+  "reaction_frozen": {
+   "name": "Phản ứng: Đóng Băng",
+   "tags": [
+    "reaction",
+    "water",
+    "ice"
+   ],
+   "layers": [
+    {
+     "fx": "ice_spikes",
+     "scale": 0.6
+    },
+    {
+     "fx": "binbun:shatter",
+     "delay": 0.8
+    }
+   ]
+  },
+  "reaction_wildfire": {
+   "name": "Phản ứng: Cháy Rừng",
+   "tags": [
+    "reaction",
+    "fire",
+    "wood"
+   ],
+   "layers": [
+    {
+     "fx": "zone_fire",
+     "lifetime": 2.5,
+     "scale": 0.7,
+     "color": "#FFB04A"
+    },
+    {
+     "fx": "binbun:fire",
+     "scale": 0.9
+    }
+   ]
+  },
+  "reaction_quicksand": {
+   "name": "Phản ứng: Cát Lún",
+   "tags": [
+    "reaction",
+    "earth",
+    "water"
+   ],
+   "layers": [
+    {
+     "fx": "vortex",
+     "lifetime": 2.0,
+     "scale": 0.6,
+     "color": "#D9B07A"
+    }
+   ]
+  },
+  "reaction_eclipse": {
+   "name": "Phản ứng: Nhật Thực",
+   "tags": [
+    "reaction",
+    "light",
+    "dark"
+   ],
+   "layers": [
+    {
+     "fx": "rune_circle",
+     "lifetime": 1.0,
+     "color": "#FFF0B0"
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "offset": [
+      0,
+      1.2,
+      0
+     ]
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#B89CFF",
+     "delay": 0.3
+    }
+   ]
+  }
+ }
+}
