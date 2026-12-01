@@ -20,6 +20,9 @@ var _bounds: Rect2
 var npcs: Array[Dictionary] = []
 var chests: Dictionary[String, TreasureChest] = {}
 var observatory_ring: Node3D
+## Đống lửa sưởi (chống Gió Lạnh): vị trí thế giới, bán kính ấm WARM_RADIUS.
+var warm_points: Array[Vector3] = []
+const WARM_RADIUS: float = 6.0
 var _snow: GPUParticles3D
 
 
@@ -36,6 +39,8 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_ruins()
     _build_observatory()
     _build_snowfall()
+    _campfire("RuinsFire", Vector2(-17, -258))
+    _campfire("SummitFire", Vector2(15, -283))
     add_child(NatureVegetation.new().setup(Layout.ID))
     _build_chests(host, capture)
     _build_edge_walls()
@@ -183,6 +188,38 @@ func _add_prop(node_name: String, path: String, at: Vector3, yaw: float, scale_v
     return node
 
 
+func _campfire(node_name: String, at2: Vector2) -> void:
+    var at: Vector3 = _grounded(at2)
+    warm_points.append(at)
+    var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
+    if flame != null:
+        var fire := flame.instantiate() as Node3D
+        fire.name = node_name
+        fire.position = at + Vector3.UP * 0.15
+        fire.scale = Vector3.ONE * 0.5
+        add_child(fire)
+    var light := OmniLight3D.new()
+    light.name = node_name + "Light"
+    light.light_color = Color("#FFB066")
+    light.light_energy = 1.4
+    light.omni_range = 7.0
+    light.position = at + Vector3.UP * 1.0
+    add_child(light)
+    var ring: Array[Array] = []
+    for i in 7:
+        var a: float = TAU * float(i) / 7.0
+        ring.append(["Prop_Rubble_1", cos(a) * 0.55, 0.0, sin(a) * 0.55, rad_to_deg(a) * 2.0, 0.0])
+    _merge_parts(node_name + "Stones", ring, 1.0, at, 50.0)
+
+
+## Còn ấm? (gần đống lửa)
+func is_warm(at: Vector3) -> bool:
+    for p: Vector3 in warm_points:
+        if Vector2(p.x - at.x, p.z - at.z).length() < WARM_RADIUS:
+            return true
+    return false
+
+
 # --- 1. Trạm gác bỏ hoang ở chân núi ---------------------------------------------------------
 func _build_guardpost() -> void:
     var center: Vector2 = _poi2("peak_guardpost")
@@ -204,21 +241,7 @@ func _build_guardpost() -> void:
     _collider("PeakGuardpostWallN", _box(Vector3(6.8, 3.0, 0.5)), base + Basis(Vector3.UP, post.rotation.y) * Vector3(0, 1.5, -2.9))
     _collider("PeakGuardpostWallW", _box(Vector3(0.5, 3.0, 5.2)), base + Basis(Vector3.UP, post.rotation.y) * Vector3(-3.3, 1.5, -0.2), post.rotation.y)
     # Lửa trại + đồ của lính gác cũ.
-    var fire_at: Vector3 = _grounded(center + Vector2(2.6, 2.2))
-    var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
-    if flame != null:
-        var fire := flame.instantiate() as Node3D
-        fire.name = "GuardpostFire"
-        fire.position = fire_at + Vector3.UP * 0.15
-        fire.scale = Vector3.ONE * 0.5
-        add_child(fire)
-    var light := OmniLight3D.new()
-    light.name = "GuardpostFireLight"
-    light.light_color = Color("#FFB066")
-    light.light_energy = 1.4
-    light.omni_range = 7.0
-    light.position = fire_at + Vector3.UP * 1.0
-    add_child(light)
+    _campfire("GuardpostFire", center + Vector2(2.6, 2.2))
     _add_prop("GuardBarrel", PROPS + "Barrel.gltf", _grounded(center + Vector2(-1.6, -1.2)), 0.4, 1.0)
     _add_prop("GuardCrate", PROPS + "Crate_Wooden.gltf", _grounded(center + Vector2(-0.2, -1.8)), 0.1, 0.9)
     _add_prop("GuardBanner", PROPS + "Banner_1.gltf", _grounded(center + Vector2(3.6, -1.6)), -0.6, 1.0)
