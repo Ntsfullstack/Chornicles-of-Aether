@@ -77,6 +77,9 @@ var _trial_respawn: Vector3
 var _trial_bounds: Rect2
 const TRIAL_ORIGIN := Vector3(-350, 10, -110)
 var status_row: HBoxContainer
+var _cold_chip: Label
+var _cold_hint: Label
+var _cold_hint_shown: bool = false
 var key_row: HBoxContainer
 var bag_badge: Control
 var character_menu: CharacterMenu
@@ -267,7 +270,8 @@ func _process(_delta: float) -> void:
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
     if not in_dungeon:
-        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map, map_area == r2_map, map_area == r3_map, map_area == r4_map)  # làng cũng trời ngày MegaKit
+        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map, map_area == r2_map, map_area == r3_map, map_area == r4_map)
+    _update_peak_cold(_delta, map_area == r4_map)
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
         _queue_save()
     if camera_rig != null:
@@ -575,7 +579,7 @@ func _load_forest_floor() -> void:
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    for region_id: String in [FOREST, COAST, SWAMP]:
+    for region_id: String in [FOREST, COAST, SWAMP, PEAK]:
         for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
             for slot in int(zone.get("max_alive", 1)):
                 var member: Dictionary = zone.duplicate()
@@ -590,7 +594,7 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
 
 func _spawn_at(zone: Dictionary) -> Vector3:
     var at := world_data.poi_position(str(zone.id))
-    if zone.region not in [FOREST, COAST, SWAMP]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK]:
         return at
     if int(zone.get("max_alive", 1)) > 1:
         var angle := float(zone["member"]) * TAU / int(zone["max_alive"])
@@ -601,6 +605,9 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     if zone.region == SWAMP:
         at.y = R3Layout.height(Vector2(at.x, at.z)) + 0.22
         return at
+    if zone.region == PEAK:
+        at.y = R4Layout.height(Vector2(at.x, at.z)) + 0.22
+        return at
     var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
     at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
     return at
@@ -609,16 +616,25 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if in_dungeon or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
-    if zone.region not in [FOREST, COAST, SWAMP]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK]:
         return current not in [r2_map, r3_map, r4_map]
     if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
         return false
-    if zone.region == FOREST and current == r2_map:
+    if zone.region == FOREST and current in [r2_map, r4_map]:
         return false
     if zone.region == SWAMP and current != r3_map:
         return false
-    var streamer: WorldStreamer = r2_root.streamer if zone.region == COAST else (r3_root.streamer if zone.region == SWAMP else world_streamer)
-    if not streamer.is_spawn_zone_active(at):
+    if zone.region == PEAK and current != r4_map:
+        return false
+    var streamer: WorldStreamer = world_streamer
+    match str(zone.region):
+        COAST:
+            streamer = r2_root.streamer if r2_root != null else null
+        SWAMP:
+            streamer = r3_root.streamer if r3_root != null else null
+        PEAK:
+            streamer = r4_root.streamer if r4_root != null else null
+    if streamer == null or not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
         return true
@@ -636,7 +652,10 @@ func _sync_overworld_spawns() -> void:
             _remove_enemy(_spawn_alive[index])
             _spawn_alive.erase(index)
         elif eligible and not existing and not _spawn_cooldowns.has(index):
-            waiting.append(index)
+            if zone.id == "peak_boss_spawn":
+                waiting.push_front(index)
+            else:
+                waiting.append(index)
     for enemy in enemies.duplicate():
         if enemy.has_meta("forest_minion") and not _overworld_spawn_eligible(
                 spawn_zones[enemy.spawn_index], _spawn_at(spawn_zones[enemy.spawn_index]), true):
@@ -644,7 +663,9 @@ func _sync_overworld_spawns() -> void:
     for index in waiting:
         if enemies.size() >= PrototypeEnemy.MAX_ACTIVE:
             break
-        var zone := spawn_zones[index]
+        var zone: Dictionary = spawn_zones[index]
+        if zone.region == PEAK and zone.id != "peak_boss_spawn" and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - 2:
+            continue
         var table: Array = zone["enemy_table"]
         var enemy := _create_enemy(str(table[int(zone.get("member", 0)) % table.size()]),
             _spawn_at(zone), int(zone.level), "Overworld_%d" % (index + 1), "overworld", str(zone.get("rank", "")))
@@ -684,6 +705,9 @@ func _remove_enemy(enemy: PrototypeEnemy) -> void:
         bar.queue_free()
     enemy_health_bars.erase(enemy)
     enemies.erase(enemy)
+    if enemy.archetype_id == "peak_star_keeper":
+        _remove_peak_wisps(enemy)
+    enemy._cancel_skill()
     enemy.set_physics_process(false)
     enemy.queue_free()
 
@@ -704,6 +728,11 @@ func _create_enemy(archetype: String, at: Vector3, level: int, node_name: String
     enemy.skill_damage_applied.connect(_on_enemy_skill_hit)
     enemy.element_hit_number.connect(_on_damage_number)
     enemy.minions_requested.connect(_summon_enemy_minions)
+    if archetype == "peak_star_keeper":
+        enemy.skill_telegraph_started.connect(func(id: String, _windup: float, _radius: float) -> void:
+            if id == "peak_ice_rain":
+                _show_combat_text("Mưa Sao Băng")
+        )
     enemies.append(enemy)
     _add_enemy_health_bar(enemy)
     return enemy
@@ -729,6 +758,8 @@ func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int
     var context := "dungeon_enemy" if caster.has_meta("dungeon_enemy") else "overworld"
     for i in mini(count, PrototypeEnemy.MAX_ACTIVE - enemies.size()):
         var at := caster.global_position + offset * (-1.0 if i % 2 == 0 else 1.0)
+        if caster.archetype_id == "peak_star_keeper":
+            at.y = R4Layout.height(Vector2(at.x, at.z)) + 0.22
         var minion := _create_enemy(archetype, at, caster.enemy_level, "SummonedMinion", context)
         if minion == null:
             continue
@@ -739,6 +770,12 @@ func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int
             minion.use_terrain_navigation()
         minion.awakened = true
         caster.summoned_minions.append(minion)
+
+func _remove_peak_wisps(boss: PrototypeEnemy) -> void:
+    for wisp: PrototypeEnemy in boss.summoned_minions:
+        if is_instance_valid(wisp):
+            _remove_enemy(wisp)
+
 
 func _cozy_bar(color: String, pos: Vector2, sz: Vector2) -> ProgressBar:
     var bar := ProgressBar.new()
@@ -910,6 +947,23 @@ func _build_ui() -> void:
     status_row.add_theme_constant_override("separation", 6)
     status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
     inset.add_child(status_row)
+    _cold_chip = CozyTheme.label_style(Label.new(), 18, Color("#B9E8FF"), true, 5)
+    _cold_chip.name = "ColdStatus"
+    _cold_chip.position = Vector2(274.0, 0.0)
+    _cold_chip.size = Vector2(116.0, 32.0)
+    _cold_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    _cold_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _cold_chip.hide()
+    health_bar.add_child(_cold_chip)
+    _cold_hint = CozyTheme.label_style(Label.new(), 24, CozyTheme.CREAM, true, 6)
+    _cold_hint.name = "ColdHint"
+    _cold_hint.text = "Gió lạnh trên núi · Đứng gần lửa trại hoặc uống Thuốc Giữ Ấm"
+    _cold_hint.position = Vector2(560.0, 120.0)
+    _cold_hint.size = Vector2(744.0, 36.0)
+    _cold_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _cold_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _cold_hint.hide()
+    hud_root.add_child(_cold_hint)
 
     # ---------- Nhiệm vụ: tấm giấy da ----------
     quest_panel = PanelContainer.new()
@@ -1228,6 +1282,23 @@ func _on_player_energy(current: float, maximum: float) -> void:
     if energy_value_label != null:
         energy_value_label.text = "%d / %d" % [int(current), int(maximum)]
 
+func _update_peak_cold(delta: float, in_peak: bool) -> void:
+    var at: Vector3 = player.global_position
+    var above_threshold: bool = at.y > R4Layout.SNOW_LINE - 3.0
+    var near_fire: bool = in_peak and r4_root != null and r4_root.is_warm(at)
+    player.update_peak_cold(delta, in_peak, above_threshold, near_fire)
+    if _cold_chip == null:
+        return
+    _cold_chip.visible = player.cold_stacks > 0
+    if not _cold_chip.visible:
+        return
+    _cold_chip.text = "❄ Lạnh x%d" % player.cold_stacks
+    if not _cold_hint_shown:
+        _cold_hint_shown = true
+        _cold_hint.show()
+        get_tree().create_timer(5.0).timeout.connect(_cold_hint.hide)
+
+
 func _on_player_statuses(statuses: Array[String]) -> void:
     if status_row == null:
         return
@@ -1327,7 +1398,10 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     Sfx.at(&"enemy_death", enemy.global_position)
     if enemy.rank == "boss":
         Sfx.stinger(&"victory")
-        Sfx.area(&"dungeon")
+        if enemy.archetype_id == "peak_star_keeper":
+            _remove_peak_wisps(enemy)
+        else:
+            Sfx.area(&"dungeon")
     SkillVFXScript.enemy_death(self, enemy.global_position, enemy.rank == "boss")
     if enemy_health_bars.has(enemy):
         var bar: ProgressBar = enemy_health_bars[enemy]
@@ -1406,7 +1480,7 @@ func _spawn_loot(at: Vector3) -> void:
     _spawn_item_drop(at, pick)
 
 func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
-    if not region in ["r1_forest", "r2_coast", "r3_swamp", "dungeon_lighthouse"]:
+    if not region in ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "dungeon_lighthouse"]:
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = enemy.global_position
@@ -1414,6 +1488,10 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     if region == SWAMP and (enemy.rank == "boss" or (elite and randf() < 0.25)):
         if not char_stats.known_recipes.has("book_alchemy_2") and char_stats.count_of("book_alchemy_2") == 0 and not _pending_treasure.has("swamp_alchemy_book_item"):
             _treasure_reward("swamp_alchemy_book", at + Vector3.FORWARD, 0, "book_alchemy_2")
+    var peak_boss: bool = region == PEAK and enemy.rank == "boss"
+    if peak_boss:
+        _spawn_coin_drop(at + Vector3.RIGHT, randi_range(95, 125), true)
+        _spawn_item_drop(at + Vector3(0.15, 0.0, 0.85), "realm_crystal")
     if region == "dungeon_lighthouse":
         _spawn_coin_drop(at, randi_range(10, 27))
     if randf() < (0.34 if elite else 0.075):
@@ -1428,7 +1506,7 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
         var elements: Array = profile["elements"]
         var prefix: String = "gem_" if elite and randf() < 0.28 else "shard_"
         _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), prefix + str(elements.pick_random()))
-    if randf() < (0.22 if elite else 0.06):
+    if not peak_boss and randf() < (0.22 if elite else 0.06):
         var token: String = "realm_seed" if region == "r1_forest" else ("realm_crystal" if region in ["r2_coast", "r3_swamp"] else "aether_core")
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), token)
 

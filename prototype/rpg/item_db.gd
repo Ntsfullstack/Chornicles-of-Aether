@@ -66,6 +66,10 @@ const DEFS := [
 	["mire_amulet", "Bùa Bùn Tối", "SR", "equipment", "accessory", {"armor": 18, "hp": 35}, {}, "res://assets/custom/items/mire_amulet.glb", "Một mảnh của Bộ Bùn Tối."],
 	["mire_charm", "Ấn Bùn Tối", "SSR", "equipment", "accessory", {"armor": 22, "mana": 20}, {}, "res://assets/custom/items/mire_charm.glb", "Một mảnh của Bộ Bùn Tối."],
 	["mire_ring", "Nhẫn Bùn Tối", "SSR", "equipment", "ring", {"armor": 20, "crit": 4}, {}, "res://assets/custom/items/mire_ring.glb", "Một mảnh của Bộ Bùn Tối."],
+	["star_armor", "Giáp Đá Sao", "SSR", "equipment", "armor", {"armor": 52, "hp": 110}, {}, "res://assets/custom/items/star_armor.glb", "Một mảnh của Bộ Đá Sao."],
+	["star_amulet", "Bùa Đá Sao", "SSR", "equipment", "accessory", {"hp": 70, "mana": 30}, {}, "res://assets/custom/items/star_amulet.glb", "Một mảnh của Bộ Đá Sao."],
+	["star_charm", "Ấn Đá Sao", "UR", "equipment", "accessory", {"armor": 24, "crit": 5}, {}, "res://assets/custom/items/star_charm.glb", "Một mảnh của Bộ Đá Sao."],
+	["star_ring", "Nhẫn Đá Sao", "UR", "equipment", "ring", {"hp": 85, "crit": 7}, {}, "res://assets/custom/items/star_ring.glb", "Một mảnh của Bộ Đá Sao."],
 ]
 
 static var _cache: Dictionary = {}

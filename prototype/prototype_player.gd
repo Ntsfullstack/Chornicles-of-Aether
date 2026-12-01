@@ -35,6 +35,9 @@ var max_health: float = 100.0
 var max_energy: float = 80.0
 var speed: float = 6.0
 var _move_speed_scale: float = 1.0
+var cold_stacks: int = 0
+var _cold_elapsed: float = 0.0
+var _cold_direction: int = 0
 var attack_cooldown: float = 0.0
 var dodge_cooldown: float = 0.0
 const QUICK_POTION_COOLDOWN: float = 1.3
@@ -175,7 +178,7 @@ func _physics_process(delta: float) -> void:
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
     in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)))
-    var movement := Elements.movement_scale(self) * (0.6 if in_stream else 1.0)
+    var movement: float = Elements.movement_scale(self) * (0.6 if in_stream else 1.0) * cold_movement_scale()
     if movement <= 0.0:
         velocity.x = 0.0
         velocity.z = 0.0
@@ -591,7 +594,7 @@ func _cast_martial(slot: String, action_name: String) -> bool:
         return false
     var node_id: String = str(profile.get("id", ""))
     var values: Dictionary = profile.get("stats", {})
-    var cost: float = float(values.get("mana", 0.0))
+    var cost: float = stats.skill_mana_cost(float(values.get("mana", 0.0)))
     if Elements.is_stunned(element_state) or float(cooldowns.get(node_id, 0.0)) > 0.0:
         return true
     if energy < cost:
@@ -771,8 +774,8 @@ func can_cast(id: String) -> bool:
     for slot: String in BUTTON_NAMES:
         if stats.equipped_martial_node(slot) == id and not id.is_empty():
             var p: Dictionary = stats.martial_cast_profile(slot)
-            return not p.is_empty() and energy >= float(p.get("stats", {}).get("mana", 0.0))
-    return SkillDB.get_for(id, stats.character_id).get("kind") == "active" and stats.skill_level(id) > 0 and energy >= SkillDB.mana_cost_for(id, stats.character_id)
+            return not p.is_empty() and energy >= stats.skill_mana_cost(float(p.get("stats", {}).get("mana", 0.0)))
+    return SkillDB.get_for(id, stats.character_id).get("kind") == "active" and stats.skill_level(id) > 0 and energy >= stats.skill_mana_cost(SkillDB.mana_cost_for(id, stats.character_id))
 
 func _cast(id: String, action_name: String) -> void:
     if stats == null or Elements.is_stunned(element_state):
@@ -783,7 +786,7 @@ func _cast(id: String, action_name: String) -> void:
         return
     if float(cooldowns.get(id, 0.0)) > 0.0:
         return
-    var cost := SkillDB.mana_cost_for(id, stats.character_id)
+    var cost: float = stats.skill_mana_cost(SkillDB.mana_cost_for(id, stats.character_id))
     if energy < cost:
         skill_failed.emit("Không đủ Mana")
         return
@@ -844,6 +847,8 @@ func apply_food_effect(item: ItemData) -> void:
     var duration: float = float(effect.get("duration", 0.0))
     if duration > 0.0:
         food_buffs[item.id] = {"remaining": duration, "effect": effect}
+        if bool(effect.get("warmth", false)):
+            update_peak_cold(0.0, true, false, false)
 
 
 func _tick_food(delta: float) -> void:
@@ -873,11 +878,37 @@ func has_buff_flag(key: String) -> bool:
     return false
 
 
+func update_peak_cold(delta: float, in_peak: bool, above_threshold: bool, near_fire: bool) -> void:
+    if not in_peak or has_buff_flag("warmth"):
+        cold_stacks = 0
+        _cold_elapsed = 0.0
+        _cold_direction = 0
+        return
+    var direction: int = -1 if near_fire and cold_stacks > 0 else 0
+    if not near_fire and above_threshold and cold_stacks < 5:
+        direction = 1
+    if direction != _cold_direction:
+        _cold_elapsed = 0.0
+        _cold_direction = direction
+    if direction == 0:
+        return
+    var interval: float = 6.0 if direction > 0 else 1.0
+    var remaining: int = 5 - cold_stacks if direction > 0 else cold_stacks
+    _cold_elapsed += delta
+    var steps: int = mini(remaining, int(_cold_elapsed / interval))
+    cold_stacks += steps * direction
+    _cold_elapsed -= steps * interval
+
+
+func cold_movement_scale() -> float:
+    return 1.0 - 0.06 * cold_stacks
+
+
 func _damage_bonus(element: String) -> float:
     var best: float = 0.0
     for buff: Dictionary in food_buffs.values():
         best = maxf(best, float(buff["effect"].get("attack", 0.0)))
-    return 1.0 + best + stats.elemental_bonus(element) + (0.18 if _martial_buff_time > 0.0 else 0.0)
+    return (1.0 + best + stats.elemental_bonus(element) + (0.18 if _martial_buff_time > 0.0 else 0.0)) * (1.0 - 0.05 * cold_stacks)
 
 
 func heal(amount: float) -> void:

@@ -1848,6 +1848,150 @@
             -298
           ],
           "name": "Rương Đỉnh Tinh Tú 8"
+        },
+        {
+          "id": "peak_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            22,
+            0,
+            -208
+          ],
+          "name": "Bầy quái đỉnh 1",
+          "max_alive": 3,
+          "level": 43,
+          "radius": 4.5,
+          "enemy_table": [
+            "peak_golem",
+            "peak_warden",
+            "peak_hunter"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "peak_snow"
+        },
+        {
+          "id": "peak_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            -12,
+            0,
+            -243.75
+          ],
+          "name": "Bầy quái đỉnh 2",
+          "max_alive": 3,
+          "level": 46,
+          "radius": 4.5,
+          "enemy_table": [
+            "peak_golem",
+            "peak_wisp",
+            "peak_hunter"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "peak_snow"
+        },
+        {
+          "id": "peak_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            -52,
+            0,
+            -261
+          ],
+          "name": "Bầy quái đỉnh 3",
+          "max_alive": 3,
+          "level": 49,
+          "radius": 4.5,
+          "enemy_table": [
+            "peak_warden",
+            "peak_wisp",
+            "peak_hunter"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "peak_snow"
+        },
+        {
+          "id": "peak_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            22,
+            0,
+            -267
+          ],
+          "name": "Bầy quái đỉnh 4",
+          "max_alive": 3,
+          "level": 52,
+          "radius": 4.5,
+          "enemy_table": [
+            "peak_golem",
+            "peak_warden",
+            "peak_wisp"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "peak_snow"
+        },
+        {
+          "id": "peak_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            -33.25,
+            0,
+            -292
+          ],
+          "name": "Bầy quái đỉnh 5",
+          "max_alive": 3,
+          "level": 54,
+          "radius": 4.5,
+          "enemy_table": [
+            "peak_warden",
+            "peak_wisp",
+            "peak_hunter"
+          ],
+          "rank": "normal",
+          "local_spawn": true,
+          "camp": "peak_snow"
+        },
+        {
+          "id": "peak_elite",
+          "type": "spawn_zone",
+          "pos": [
+            -28,
+            0,
+            -266
+          ],
+          "name": "Hộ Vệ Đồng",
+          "max_alive": 1,
+          "level": 54,
+          "radius": 8.0,
+          "enemy_table": [
+            "peak_bronze_guard"
+          ],
+          "rank": "elite",
+          "local_spawn": true,
+          "camp": "peak_ruins",
+          "patrol_radius": 6.0
+        },
+        {
+          "id": "peak_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            6,
+            0,
+            -293
+          ],
+          "name": "Người Giữ Sao",
+          "max_alive": 1,
+          "level": 56,
+          "radius": 4.0,
+          "enemy_table": [
+            "peak_star_keeper"
+          ],
+          "rank": "boss",
+          "local_spawn": true,
+          "camp": "peak_boss"
         }
       ]
     }

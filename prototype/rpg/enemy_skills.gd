@@ -24,10 +24,12 @@ static func _ensure_data() -> void:
 static func for_enemy(rank: String, phase: int, archetype: String = "") -> Array:
     _ensure_data()
     var ids: Array
-    if rank == "boss":
+    var definition: Dictionary = EnemyDB.get_def(archetype)
+    if rank == "boss" and definition.has("phase_two_skills"):
+        ids = definition["phase_two_skills"] if phase >= 2 else definition["skills"]
+    elif rank == "boss":
         ids = _profiles.get("boss_%d" % clampi(phase, 1, 3), [])
     else:
-        var definition := EnemyDB.get_def(archetype)
         if archetype.is_empty():
             ids = _profiles.get(rank, _profiles.get("elite", []))
         else:

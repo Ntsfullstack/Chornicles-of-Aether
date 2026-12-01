@@ -355,6 +355,13 @@ const ENEMY_FX: Dictionary = {
     "bone_throw": {"shot": "mproj_javelin_2", "hit": "impact", "flash": "short_flash_5", "launch_flash": true},
     "mote_healing_ray": {"beam": 0.12, "hit": "mproj_basic_2", "flash": "big_flash_1", "accent": "sigil"},
     "mote_light_ray": {"beam": 0.16, "hit": "mproj_basic_3", "flash": "muzzle_flash_6"},
+    "peak_wisp_bolt": {"shot": "mproj_basic_3", "hit": "zap", "flash": "muzzle_flash_6", "launch_flash": true},
+    "peak_spear_thrust": {"hit": "impact", "accent": "sparks"},
+    "peak_star_volley": {"shot": "mproj_basic_3", "hit": "zap", "flash": "muzzle_flash_6", "accent": "sparks", "launch_flash": true},
+    "peak_ice_rain": {"hit": "shatter", "accent": "ice"},
+    "peak_ground_slam": {"hit": "explosion_ground", "accent": "pillars"},
+    "peak_bronze_slam": {"hit": "big_impact", "accent": "metal"},
+    "peak_dash": {"beam": 0.11, "hit": "lightning_ball", "accent": "storm"},
     "sentinel_pillars": {"beam": 0.24, "hit": "shatter", "flash": "big_flash_2", "accent": "pillars"},
     "ember_cleave": {"hit": "slash", "flash": "wide_flash_4", "accent": "fire"},
     "ice_orb": {"shot": "mproj_basic_1", "hit": "shatter", "flash": "muzzle_flash_3", "accent": "ice", "launch_flash": true},
@@ -472,6 +479,16 @@ static func _enemy_launch(warning: Node3D, projectile: String, recipe: Dictionar
                 colors, tail, "trace_05")
         "orb":
             _projectile(warning, tail, from, to, colors, travel, "", [], 0.7)
+
+static func ice_rain_fall(warning: Node3D, at: Vector3, windup: float) -> void:
+    var travel: float = 0.38
+    var landing: Vector3 = at + Vector3.UP * 0.3
+    var colors: Array[Color] = enemy_palette("water")
+    var tween: Tween = warning.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+    tween.tween_interval(windup - travel)
+    tween.tween_callback(_projectile.bind(warning, "mproj_basic_1", landing + Vector3(0.4, 7.0, -0.4),
+        landing, colors, travel, "", [], 0.9))
+
 
 static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: float, yaw: float,
         origin: Vector3, element: String = "none", height: float = 1.15, strike: int = 0,

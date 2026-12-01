@@ -607,6 +607,7 @@ func derived() -> Dictionary:
 		hp *= 1.10
 	if int(set_counts.get("mire", 0)) >= 2:
 		armor *= 1.12
+	var starstone_pieces: int = int(set_counts.get("starstone", 0))
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -616,7 +617,8 @@ func derived() -> Dictionary:
 		"damage_reduction": reduction,
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
 		"crit": clampf(crit, 0.0, CRIT_CAP),
-		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01 + constellation_skill * 0.01,
+		"skill_power": (1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01 + constellation_skill * 0.01) * (1.15 if starstone_pieces >= 4 else 1.0),
+		"skill_mana_scale": _skill_mana_scale(starstone_pieces),
 		"skill_crit": clampf(crit + float(affixes.get("skill_crit", 0.0)), 0.0, CRIT_CAP),
 		"affixes": affixes,
 		"move_speed": 1.0 + float(constellation_bonus.get("move_speed", 0.0)) * 0.01,
@@ -625,10 +627,18 @@ func derived() -> Dictionary:
 		"set_counts": set_counts,
 		"set_regen": 0.01 if int(set_counts.get("grove", 0)) >= 4 else 0.0,
 		"mana_regen": (3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0))) * (1.0 + constellation_mana_regen * 0.01),
-		"crit_dmg": crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01),
+		"crit_dmg": crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01) * (1.15 if starstone_pieces >= 2 else 1.0),
 		"inner_resistances": inner_resist,
 		"inner_resonance": inner_resonance,
 	}
+
+
+func skill_mana_cost(base_cost: float) -> float:
+	return base_cost * _skill_mana_scale(int(SetDB.counts(equipped).get("starstone", 0)))
+
+
+func _skill_mana_scale(starstone_pieces: int) -> float:
+	return 0.90 if starstone_pieces >= 4 else 1.0
 
 
 ## Sát thương một đòn của người chơi. Trả về [sát thương, có chí mạng không].

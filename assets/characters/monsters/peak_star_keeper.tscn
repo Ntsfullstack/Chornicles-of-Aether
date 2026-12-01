@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/sword_2handed.gltf" id="3"]
+
+[node name="peak_star_keeper" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+tint = Color(1, 0.92, 0.71, 1)
+props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "handslot.r", "scale": 0.9, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])

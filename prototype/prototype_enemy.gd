@@ -73,6 +73,8 @@ var skill_target_position := Vector3.ZERO
 var skill_telegraph: MeshInstance3D
 var skill_direction := Vector3.FORWARD
 var skill_origin := Vector3.ZERO
+var _reaction_armor_open: float = 0.0
+var _ice_rain_points: Array[Vector3] = []
 var skill_recovery := 0.0
 var skill_duration := 0.0
 
@@ -237,6 +239,10 @@ func set_visual(character: KayKitCharacter) -> void:
     visual = character
     if visual != null:
         visual.play("Skeletons_Inactive_Floor_Pose" if _is_bone() else "Idle_A")
+        if archetype_id == "peak_wisp":
+            var hover: Tween = visual.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+            hover.tween_property(visual, "position:y", 0.40, 0.85)
+            hover.tween_property(visual, "position:y", 0.15, 0.85)
 
 func combat_element() -> String:
     return EnemySkills.element_for(rank, boss_phase, archetype_id)
@@ -263,6 +269,7 @@ func _physics_process(delta: float) -> void:
     _skirmish_retreat = maxf(0.0, _skirmish_retreat - delta)
     support_buff_time = maxf(support_buff_time - delta, 0.0)
     _skill_guard_time = maxf(_skill_guard_time - delta, 0.0)
+    _reaction_armor_open = maxf(_reaction_armor_open - delta, 0.0)
     _pack_haste_time = maxf(_pack_haste_time - delta, 0.0)
     for key in skill_cooldowns:
         skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
@@ -482,7 +489,10 @@ func _begin_skill(skill: Dictionary) -> bool:
             dimensions.x += length * sin(0.30) * 2.0
     var yaw := atan2(-skill_direction.x, -skill_direction.z)
     var element := EnemySkills.skill_element(skill, combat_element())
-    skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw, element, radius)
+    if skill["id"] == "peak_ice_rain":
+        _prepare_ice_rain(radius)
+    else:
+        skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw, element, radius)
     if visual != null:
         visual.play_once(str(skill["windup_animation"]))
         if skill.get("motion") == "blink":
@@ -495,6 +505,24 @@ func _begin_skill(skill: Dictionary) -> bool:
     skill_telegraph_started.emit(skill["id"], skill_duration, radius)
     return true
 
+func _prepare_ice_rain(radius: float) -> void:
+    var center: Vector3 = _spawn_position
+    var aimed: Vector3 = (_flat(skill_target_position) - _flat(center)).limit_length(8.0)
+    var offsets: Array[Vector3] = [aimed]
+    for index: int in 4:
+        offsets.append(Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 4.0 + PI * 0.25) * 6.0)
+    for offset: Vector3 in offsets:
+        var point: Vector3 = SkillVFX._ground_at(center + offset)
+        _ice_rain_points.append(point)
+        var circle: MeshInstance3D = SkillVFX.telegraph(get_parent(), point, Vector2.ONE * radius * 2.0, "circle", 0.0, "water", radius)
+        if skill_telegraph == null:
+            skill_telegraph = circle
+        else:
+            circle.reparent(skill_telegraph)
+        circle.set_meta("ice_rain_circle", true)
+        SkillVFX.ice_rain_fall(circle, point, skill_duration)
+
+
 func summon_portal_position(index: int) -> Vector3:
     return skill_origin + Vector3(-2.4 if index == 0 else 2.4, 0.0, 1.6)
 
@@ -502,6 +530,7 @@ func _cancel_skill() -> void:
     if is_instance_valid(skill_telegraph):
         skill_telegraph.queue_free()
     skill_telegraph = null
+    _ice_rain_points.clear()
     if visual != null and active_skill.get("motion") == "blink":
         visual.show()
     if active_skill.get("behavior") == "guard":
@@ -532,7 +561,11 @@ func _process_skill(delta: float) -> bool:
             velocity.z = 0.0
             if skill_windup > 0.0:
                 var material := skill_telegraph.material_override as ShaderMaterial
-                material.set_shader_parameter("progress", 1.0 - skill_windup / skill_duration)
+                var progress: float = 1.0 - skill_windup / skill_duration
+                material.set_shader_parameter("progress", progress)
+                for warning: Node in skill_telegraph.get_children():
+                    if warning.has_meta("ice_rain_circle"):
+                        ((warning as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("progress", progress)
                 return true
             combat_state = "active"
             _strikes_left = int(active_skill.get("strikes", 1))
@@ -591,6 +624,11 @@ func _resolve_skill() -> void:
                 var closest: Vector3 = Geometry3D.get_closest_point_to_segment(destination, origin, end)
                 hits = hits or closest.distance_to(destination) <= radius
     hits = hits and absf(target.global_position.y - skill_target_position.y) <= 2.25
+    if id == "peak_ice_rain":
+        hits = false
+        for point: Vector3 in _ice_rain_points:
+            hits = hits or (_flat(point).distance_to(destination) <= radius and absf(point.y - target.global_position.y) <= 2.25)
+            SkillVFX.enemy_skill(get_parent(), id, point, radius, 0.0, skill_origin, "water")
     if strike == 0:
         _skill_motion()
     if active_skill.get("motion") == "shield_dash":
@@ -621,8 +659,9 @@ func _resolve_skill() -> void:
         if id == "mote_healing_ray":
             beam_end = (allies[0].global_position + Vector3.UP if not allies.is_empty()
                 else skill_origin + skill_direction * radius + Vector3.UP * 0.8)
-    SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y, skill_origin, element,
-        visual_height * 0.58, strike, zone_duration, beam_end)
+    if id != "peak_ice_rain":
+        SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y, skill_origin, element,
+            visual_height * 0.58, strike, zone_duration, beam_end)
     if visual != null and id in ["orc_axe_cleave", "orc_triple_slam"]:
         SkillVFX.orc_axe(get_parent(), self, visual, id, element, radius, skill_target_position)
     match behavior:
@@ -737,6 +776,9 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
     if element != "":
         hit = Elements.apply_hit(self, element, amount, attacker)
         amount = float(hit["damage"])
+        if not str(hit.get("reaction_id", "")).is_empty():
+            _reaction_armor_open = float(ai.get("reaction_armor_duration", 0.0))
+    amount *= _reaction_armor_scale()
     if amount > 0.0:
         var damage_done: float = minf(amount, health)
         _nameplate_alert_time = 2.5
@@ -751,9 +793,13 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
     if amount > 0.0 or not hit.is_empty():
         element_hit_number.emit(roundi(amount), global_position + Vector3.UP * (visual_height + 0.2), crit, hit)
 
+func _reaction_armor_scale() -> float:
+    return float(ai.get("reaction_armor_scale", 1.0)) if _reaction_armor_open <= 0.0 else 1.0
+
+
 func receive_element_damage(amount: float) -> bool:
     if not dead and element_shield.is_empty():
-        _apply_damage(amount, false)
+        _apply_damage(amount * _reaction_armor_scale(), false)
     return dead
 
 func _apply_damage(amount: float, crit: bool) -> void:
@@ -761,14 +807,18 @@ func _apply_damage(amount: float, crit: bool) -> void:
     if rank == "boss" and health > 0.0:
         var ratio := health / maximum_health if maximum_health > 0.0 else 0.0
         var next_phase := 1
-        if ratio <= 0.3:
+        if archetype_id == "peak_star_keeper":
+            next_phase = 2 if ratio <= 0.5 else 1
+        elif ratio <= 0.3:
             next_phase = 3
         elif ratio <= 0.65:
             next_phase = 2
         if next_phase > boss_phase:
             _cancel_skill()
             boss_phase = next_phase
-            if boss_phase == 2:
+            if archetype_id == "peak_star_keeper":
+                minions_requested.emit(self, "peak_wisp", 2)
+            elif boss_phase == 2:
                 var shield := Elements.shield_profile("boss")
                 set_element_shield(str(shield["element"]), float(shield["hp"]))
             else:

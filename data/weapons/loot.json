@@ -120,6 +120,18 @@
       "chance": 0.4,
       "elite_weights": {"SR": 28, "SSR": 72},
       "tiers": [4, 5, 6]
+    },
+    "r4_peak": {
+      "set_id": "starstone",
+      "aether_shard_chance": 0.4,
+      "rarities": ["SSR", "UR"],
+      "elements": ["metal", "light"],
+      "materials": ["silver", "gold", "ice"],
+      "weights": {"SSR": 45, "UR": 55},
+      "classes": ["one_hand", "staff", "bow", "two_hand"],
+      "chance": 0.48,
+      "elite_weights": {"SSR": 20, "UR": 80},
+      "tiers": [6, 7]
     }
   },
   "elite_bonus": 0.18,

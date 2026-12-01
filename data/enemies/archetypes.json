@@ -997,6 +997,154 @@
       "level": 42,
       "region": "r3_swamp",
       "source_pack": "quaternius/monsters_animated"
+    },
+    "peak_golem": {
+      "name": "Golem Đá Núi",
+      "family": "peak",
+      "role": "tank",
+      "element": "metal",
+      "base_hp": 950,
+      "base_attack": 38,
+      "base_exp": 320,
+      "move_speed": 1.25,
+      "scale": 1.35,
+      "skills": [
+        "peak_ground_slam"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/peak_golem.tscn",
+      "level": 43,
+      "region": "r4_peak",
+      "weapon_kind": [
+        "unarmed"
+      ]
+    },
+    "peak_warden": {
+      "name": "Hộ Vệ Tàn Tích",
+      "family": "peak",
+      "role": "tank",
+      "element": "metal",
+      "base_hp": 720,
+      "base_attack": 44,
+      "base_exp": 300,
+      "move_speed": 1.9,
+      "scale": 1.1,
+      "skills": [
+        "peak_spear_thrust"
+      ],
+      "ai": {
+        "front_damage_scale": 0.45
+      },
+      "asset": "res://assets/characters/monsters/peak_warden.tscn",
+      "level": 46,
+      "region": "r4_peak",
+      "weapon_kind": [
+        "spear",
+        "shield"
+      ]
+    },
+    "peak_wisp": {
+      "name": "Tinh Linh Ánh Sao",
+      "family": "peak",
+      "role": "ranged",
+      "element": "light",
+      "base_hp": 360,
+      "base_attack": 52,
+      "base_exp": 280,
+      "move_speed": 2.3,
+      "scale": 0.7,
+      "skills": [
+        "peak_wisp_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 7.0,
+        "retreat_distance": 4.5
+      },
+      "asset": "res://assets/characters/monsters/peak_wisp.tscn",
+      "level": 49,
+      "region": "r4_peak",
+      "weapon_kind": [
+        "magic"
+      ]
+    },
+    "peak_hunter": {
+      "name": "Kẻ Săn Sao",
+      "family": "peak",
+      "role": "flank",
+      "element": "light",
+      "base_hp": 500,
+      "base_attack": 58,
+      "base_exp": 310,
+      "move_speed": 3.2,
+      "scale": 1.0,
+      "skills": [
+        "peak_dash"
+      ],
+      "ai": {
+        "flank": true
+      },
+      "asset": "res://assets/characters/monsters/peak_hunter.tscn",
+      "level": 52,
+      "region": "r4_peak",
+      "weapon_kind": [
+        "dagger"
+      ]
+    },
+    "peak_bronze_guard": {
+      "name": "Hộ Vệ Đồng",
+      "family": "peak",
+      "role": "melee",
+      "element": "metal",
+      "base_hp": 1800,
+      "base_attack": 62,
+      "base_exp": 700,
+      "move_speed": 1.5,
+      "scale": 1.25,
+      "skills": [
+        "peak_bronze_slam"
+      ],
+      "ai": {
+        "reaction_armor_scale": 0.5,
+        "reaction_armor_duration": 6.0
+      },
+      "asset": "res://assets/characters/monsters/peak_bronze_guard.tscn",
+      "level": 54,
+      "region": "r4_peak",
+      "rank": "elite",
+      "weapon_kind": [
+        "spear",
+        "shield"
+      ]
+    },
+    "peak_star_keeper": {
+      "name": "Người Giữ Sao",
+      "family": "peak",
+      "role": "boss",
+      "element": "light",
+      "base_hp": 6200,
+      "base_attack": 82,
+      "base_exp": 1800,
+      "move_speed": 1.6,
+      "scale": 2.0,
+      "skills": [
+        "fan_slash",
+        "peak_star_volley"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/peak_star_keeper.tscn",
+      "level": 56,
+      "region": "r4_peak",
+      "rank": "boss",
+      "phase_two_skills": [
+        "peak_ice_rain",
+        "fan_slash",
+        "peak_star_volley"
+      ],
+      "aura": "light",
+      "weapon_kind": [
+        "blade",
+        "magic"
+      ]
     }
   }
 }

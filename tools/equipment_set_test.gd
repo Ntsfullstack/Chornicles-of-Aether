@@ -31,7 +31,7 @@ func _check_set(set_id: String) -> void:
         _expect(item != null and item.set_id == set_id, "thiếu món " + id)
         if item == null:
             return
-        _expect(item.rarity in ["SR", "SSR"] and ResourceLoader.exists(item.model_path), "độ hiếm hoặc model " + id)
+        _expect(item.rarity in ["SR", "SSR", "UR"] and ResourceLoader.exists(item.model_path), "độ hiếm hoặc model " + id)
         stats.add_item(item)
         var entry: Dictionary = stats.inventory.back()
         _expect(CharacterStats.needs_appraisal(entry), "món rơi có chỉ số ẩn " + id)
@@ -54,6 +54,10 @@ func _check_set(set_id: String) -> void:
                 var armor: float = (float(baseline.armor) + equipped_armor) * (1.12 if count >= 2 else 1.0)
                 _expect(is_equal_approx(float(derived.armor), armor), "thưởng giáp Bùn Tối")
                 _expect(is_equal_approx(stats.skill_cooldown(10.0), 9.0 if count == 4 else 10.0), "thưởng hồi kỹ năng Bùn Tối")
+            "starstone":
+                _expect(is_equal_approx(float(derived.crit_dmg), float(baseline.crit_dmg) * (1.15 if count >= 2 else 1.0)), "thưởng chí mạng Đá Sao")
+                _expect(is_equal_approx(float(derived.skill_power), float(baseline.skill_power) * (1.15 if count >= 4 else 1.0)), "thưởng kỹ năng Đá Sao")
+                _expect(is_equal_approx(stats.skill_mana_cost(20.0), 18.0 if count >= 4 else 20.0), "chi phí mana Đá Sao")
     stats.unequip("ring")
     _expect(int(SetDB.counts(stats.equipped).get(set_id, 0)) == 3, "tháo nhẫn")
     _expect(is_equal_approx(float(stats.derived().healing_power), 1.0), "tháo nhẫn bỏ thưởng hồi máu")
@@ -70,7 +74,7 @@ func _check_set(set_id: String) -> void:
 func _check_loot() -> void:
     var rng: RandomNumberGenerator = RandomNumberGenerator.new()
     rng.seed = 22
-    var regions: Dictionary = {"r1_forest": "grove", "r2_coast": "tide", "r3_swamp": "mire"}
+    var regions: Dictionary = {"r1_forest": "grove", "r2_coast": "tide", "r3_swamp": "mire", "r4_peak": "starstone"}
     for region: String in regions:
         _expect(SetDB.roll_loot(region, false, false, rng).is_empty(), "quái thường không rơi bộ")
         for boss: bool in [false, true]:
