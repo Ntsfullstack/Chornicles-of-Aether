@@ -10,7 +10,7 @@ func _run() -> void:
     var files: Array[String] = []
     var only: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
     for f in DirAccess.get_files_at(dir):
-        if f.ends_with(".glb") and (only.is_empty() or only.has(f.get_basename().get_slice("_", 0))):
+        if (f.ends_with(".glb") or f.ends_with(".gltf")) and (only.is_empty() or only.has(f.get_basename().get_slice("_", 0))):
             files.append(f)
     files.sort()
     var scene := Node3D.new()

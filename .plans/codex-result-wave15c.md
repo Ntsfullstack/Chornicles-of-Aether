@@ -1,0 +1,3 @@
+Đã chỉnh Đầm Lầy R3, gồm Đền Cổ, trại Elf, địa hình, viền bọt nước và nhãn **KHINH CÔNG**. Đã bake lại 25 chunk. Độ dốc lớn nhất đo được là 29,42°. Cả 5 test đều thoát mã 0.
+
+Godot không mở được cửa sổ trên macOS, nên chưa xác nhận mảng xám ở cổng đã hết hoặc đạt ngân sách render thực tế. Báo cáo ghi số tam giác ước tính cho cả 8 góc chụp. Góc cổng cao nhất với khoảng 298.315 tam giác. [Kết quả wave 15c](/Users/apple/fantasty/.plans/codex-result-wave15c.md)
