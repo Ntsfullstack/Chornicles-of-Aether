@@ -155,7 +155,7 @@ func _check_coral(enemy: PrototypeEnemy, player: PrototypePlayer) -> void:
             coral_drops += 1 if id in pieces else 0
     _expect(coral_drops >= 50 and coral_drops <= 90, "tỉ lệ rơi San Hô Đỏ khoảng 35%")
     _expect(not FragmentDB.pick(REGION).is_empty(), "mảnh từ R5")
-    _expect(FragmentDB.pick(REGION, rng, "blade") == "frag_rpg_sabre_07", "mảnh vũ khí UR")
+    _expect(FragmentDB.pick(REGION, rng, "blade") == "frag_ember_blade_ur", "mảnh vũ khí UR")
 
 
 func _expect(value: bool, message: String) -> void:

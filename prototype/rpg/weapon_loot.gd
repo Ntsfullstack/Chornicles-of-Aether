@@ -35,7 +35,7 @@ static func choose(region: String, character: String, elite: bool = false, boss:
 	var imported: Array[Dictionary] = []
 	var boss_pool: Array[Dictionary] = []
 	for recipe: Dictionary in WeaponForge.recipes():
-		if recipe.get("tool", false):
+		if recipe.get("tool", false) or recipe.get("signature", false):
 			continue
 		var weapon_class: String = str(recipe["class"])
 		var matches_class: bool = (weapon_class in allowed) == compatible

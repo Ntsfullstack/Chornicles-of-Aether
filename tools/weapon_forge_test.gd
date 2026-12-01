@@ -59,7 +59,7 @@ func _recipes() -> Dictionary:
 		var expected_slot: String = "handslot.l" if data.get("shield", false) or data["class"] == "bow" else "handslot.r"
 		_expect(box.get_meta("handslot", "") == expected_slot, id + " has wrong hand")
 		box.free()
-		if WeaponForge.tier_for_recipe(data) == 0 and (not samples.has(data["class"]) or data.get("shield", false)):
+		if WeaponForge.tier_for_recipe(data) == 0 and not data.get("signature", false) and (not samples.has(data["class"]) or data.get("shield", false)):
 			samples[data["class"]] = data
 	_expect(samples.size() == 11, "expected eleven weapon classes")
 	var weapons: Array[ItemData] = ItemDB.all().filter(func(item: ItemData) -> bool: return not item.recipe_id.is_empty())
@@ -142,7 +142,7 @@ func _mounts() -> void:
 	for recipe: Dictionary in WeaponForge.recipes():
 		var id: String = str(recipe["id"])
 		if not recipe.get("tool", false):
-			items.append(ItemDB.get_item(id if WeaponForge.tier_for_recipe(recipe) > 0 else id + "_ssr"))
+			items.append(ItemDB.get_item(id if WeaponForge.tier_for_recipe(recipe) > 0 else id + ("_ur" if recipe.get("signature", false) else "_ssr")))
 	for item_id: String in ["dagger_traveler", "class_sword", "class_staff", "class_bow", "class_axe"]:
 		items.append(ItemDB.get_item(item_id))
 	for role: String in ["rogue", "knight", "mage", "ranger", "barbarian"]:

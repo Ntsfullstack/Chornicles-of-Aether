@@ -1580,6 +1580,76 @@
       "base_type": "Shovel",
       "hold_scale": 0.52,
       "tool": true
+    },
+    {
+      "id": "grove_staff",
+      "name": "Trượng Ngọc Rừng Sâu",
+      "class": "staff",
+      "model": "staff_C.gltf",
+      "scale": 1.1,
+      "material": "wood",
+      "element": "wood",
+      "hold_scale": 0.5,
+      "description": "Viên ngọc lục bảo giữa những rễ cây xoắn, vẫn còn hơi ấm của Rừng Lam Vụ.",
+      "attack": 15,
+      "signature": true,
+      "keep_material": true
+    },
+    {
+      "id": "tide_trident",
+      "name": "Đinh Ba Sấm Triều",
+      "class": "polearm",
+      "model": "spear_B.gltf",
+      "scale": 1.4,
+      "material": "gold",
+      "element": "water",
+      "hold_scale": 0.43,
+      "description": "Đinh ba vàng của người gác Hải Đăng xưa, ngân lên mỗi khi sóng lớn.",
+      "attack": 16,
+      "signature": true,
+      "keep_material": true
+    },
+    {
+      "id": "mire_fang",
+      "name": "Nanh Độc Đầm Lầy",
+      "class": "dagger",
+      "model": "dagger_C.gltf",
+      "scale": 1.1,
+      "material": "obsidian",
+      "element": "wood",
+      "hold_scale": 0.55,
+      "description": "Lưỡi dao xanh độc mài từ nanh của Mẫu Thụ Mục Rữa.",
+      "attack": 15,
+      "signature": true,
+      "keep_material": true
+    },
+    {
+      "id": "sun_staff",
+      "name": "Trượng Mặt Trời Tinh Tú",
+      "class": "staff",
+      "model": "staff_D.gltf",
+      "scale": 1.1,
+      "material": "gold",
+      "element": "light",
+      "hold_scale": 0.5,
+      "description": "Vòng mặt trời trên đỉnh trượng từng dẫn ánh sao vào đài thiên văn.",
+      "attack": 17,
+      "signature": true,
+      "keep_material": true
+    },
+    {
+      "id": "ember_blade",
+      "name": "Kiếm Lửa San Hô",
+      "class": "two_hand",
+      "model": "sword_F.gltf",
+      "scale": 1.35,
+      "material": "gold",
+      "element": "fire",
+      "hold_scale": 0.49,
+      "description": "Ngọn lửa không tắt dưới nước, rèn từ san hô đỏ của Vịnh Xác Tàu.",
+      "attack": 18,
+      "signature": true,
+      "keep_material": true
     }
   ]
 }

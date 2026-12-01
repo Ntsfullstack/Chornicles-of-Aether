@@ -162,7 +162,7 @@
     ],
     "boss": ""
   },
-  "short_sword_ur": {
+  "grove_staff_ur": {
     "count": 40,
     "shape": "blade",
     "regions": [
@@ -170,7 +170,7 @@
     ],
     "boss": ""
   },
-  "crescent_sword_ur": {
+  "tide_trident_ur": {
     "count": 40,
     "shape": "blade",
     "regions": [
@@ -178,21 +178,21 @@
     ],
     "boss": ""
   },
-  "hand_axe_ur": {
+  "mire_fang_ur": {
     "count": 40,
     "shape": "blade",
     "regions": [
       "r3_swamp"
     ],
-    "boss": ""
+    "boss": "swamp_root_mother"
   },
-  "flame_blade_ur": {
+  "sun_staff_ur": {
     "count": 40,
     "shape": "blade",
     "regions": [
       "r4_peak"
     ],
-    "boss": ""
+    "boss": "peak_star_keeper"
   },
   "halberd_ur": {
     "count": 40,
@@ -234,12 +234,12 @@
     ],
     "boss": "isles_kraken"
   },
-  "rpg_sabre_07": {
+  "ember_blade_ur": {
     "count": 40,
     "shape": "blade",
     "regions": [
       "r5_isles"
     ],
-    "boss": ""
+    "boss": "isles_kraken"
   }
 }

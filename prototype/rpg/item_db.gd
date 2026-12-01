@@ -146,7 +146,11 @@ static func all() -> Array[ItemData]:
 				tier_item.recipe_id = base_id
 				_cache[tier_item.id] = tier_item
 				continue
-			for rarity: String in ["R", "SR", "SSR", "UR"]:
+			# Vũ khí đặc trưng vùng: chỉ có bản UR (ghép từ mảnh / boss), giữ chất liệu gốc của model.
+			var rarities: Array[String] = ["R", "SR", "SSR", "UR"]
+			if recipe.get("signature", false):
+				rarities = ["UR"]
+			for rarity: String in rarities:
 				var id: String = base_id + "_" + rarity.to_lower()
 				var it: ItemData = ItemData.new()
 				it.id = id
@@ -164,7 +168,7 @@ static func all() -> Array[ItemData]:
 				it.generated_icon_path = "res://assets/weapons/icons/" + base_id + ".png"
 				it.hold_scale = float(recipe.get("hold_scale", 0.55))
 				it.weapon_class = str(recipe.get("class", "one_hand"))
-				it.material = {"R": "iron", "SR": "silver", "SSR": "obsidian" if recipe["element"] == "dark" else "gold", "UR": recipe["material"] if recipe["material"] in ["obsidian", "ice", "moss"] else "moss"}.get(rarity, "iron")
+				it.material = str(recipe["material"]) if recipe.get("keep_material", false) else {"R": "iron", "SR": "silver", "SSR": "obsidian" if recipe["element"] == "dark" else "gold", "UR": recipe["material"] if recipe["material"] in ["obsidian", "ice", "moss"] else "moss"}.get(rarity, "iron")
 				it.weapon_element = str(recipe.get("element", "none"))
 				it.recipe_id = base_id
 				_cache[id] = it
