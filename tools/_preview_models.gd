@@ -8,8 +8,9 @@ func _run() -> void:
     var out: String = args[0]
     var dir: String = args[1] if args.size() > 1 else "res://assets/custom/items/"
     var files: Array[String] = []
+    var only: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
     for f in DirAccess.get_files_at(dir):
-        if f.ends_with(".glb"):
+        if f.ends_with(".glb") and (only.is_empty() or only.has(f.get_basename().get_slice("_", 0))):
             files.append(f)
     files.sort()
     var scene := Node3D.new()

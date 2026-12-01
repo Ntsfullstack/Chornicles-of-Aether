@@ -17,6 +17,9 @@ const PEARL := Color("#EAF4FA")
 const MIRE := Color("#3A3328")
 const MIRE_GLOW := Color("#9A5CE0")
 const AMBER := Color("#E08A2A")
+const NAVY := Color("#2B3A6B")
+const STAR := Color("#FFE9A8")
+const RUNE := Color("#7FE3FF")
 
 var _parts: Array[Dictionary] = []
 
@@ -29,6 +32,8 @@ func _initialize() -> void:
         "grove_amulet": _grove_amulet, "tide_amulet": _tide_amulet, "mire_amulet": _mire_amulet,
         "grove_charm": _grove_charm, "tide_charm": _tide_charm, "mire_charm": _mire_charm,
         "grove_armor": _grove_armor, "tide_armor": _tide_armor, "mire_armor": _mire_armor,
+        "star_ring": _star_ring, "star_amulet": _star_amulet, "star_charm": _star_charm, "star_armor": _star_armor,
+        "frag_blade": _frag_blade, "frag_plate": _frag_plate, "frag_jewel": _frag_jewel, "frag_rune": _frag_rune,
     }
     var made := 0
     for id: String in designs:
@@ -135,18 +140,18 @@ static func lathe(profile: Array, segments: int, scale_z: float = 1.0, arc: floa
 
 
 ## Vòng xuyến nằm trong mặt XY (đứng như nhẫn nhìn từ trước).
-static func torus(radius: float, thick: float, seg: int = 20, side: int = 6) -> ArrayMesh:
+static func torus(radius: float, thick: float, seg: int = 20, side: int = 6, arc: float = TAU) -> ArrayMesh:
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in seg:
         for j in side:
             var pts: Array[Vector3] = []
             for k: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i, j + 1), Vector2i(i + 1, j + 1)]:
-                var u: float = TAU * float(k.x) / float(seg)
+                var u: float = arc * float(k.x) / float(seg)
                 var v: float = TAU * float(k.y) / float(side)
                 var r: float = radius + cos(v) * thick
                 pts.append(Vector3(cos(u) * r, sin(u) * r, sin(v) * thick))
-            var um: float = TAU * (float(i) + 0.5) / float(seg)
+            var um: float = arc * (float(i) + 0.5) / float(seg)
             var tube := Vector3(cos(um) * radius, sin(um) * radius, 0)
             _flat_tri(st, pts[0], pts[2], pts[1], tube)
             _flat_tri(st, pts[1], pts[2], pts[3], tube)
@@ -386,3 +391,84 @@ func _mire_armor() -> void:
     _gemp(gem(0.06, 0.08, 6), MIRE_GLOW, xf(Vector3(0.0, 0.05, 0.38), Vector3(90, 0, 0)), 1.0)
     for i in 3:
         _add(box(Vector3(0.5 - i * 0.06, 0.05, 0.03)), Color("#E8E0C8"), xf(Vector3(0, -0.22 - i * 0.1, 0.3)), {"rough": 0.5})
+
+
+# ---------------------------------------------------------------- BỘ ĐÁ SAO (R4)
+static func star_poly(points: int, outer: float, inner: float) -> PackedVector2Array:
+    var poly := PackedVector2Array()
+    for i in points * 2:
+        var a: float = PI * float(i) / float(points) + PI * 0.5
+        var r: float = outer if i % 2 == 0 else inner
+        poly.append(Vector2(cos(a) * r, sin(a) * r))
+    return poly
+
+
+func _star_ring() -> void:
+    _ring_band(NAVY, 0.42, 0.08)
+    _metal(torus(0.42, 0.03, 24, 4), GOLD, xf(Vector3(0, 0, 0.06)))
+    _metal(lathe([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.16, 0.08)], 8), GOLD, xf(Vector3(0, 0.45, 0)))
+    _gemp(extrude(star_poly(4, 0.2, 0.07), 0.08, 0.02), STAR, xf(Vector3(0, 0.66, 0)), 1.2)
+
+
+func _star_amulet() -> void:
+    _chain(GOLD)
+    _metal(extrude(star_poly(5, 0.36, 0.16), 0.06, 0.012), GOLD, xf(Vector3(0, -0.16, 0)))
+    _add(extrude(star_poly(5, 0.26, 0.11), 0.07), NAVY, xf(Vector3(0, -0.16, 0.02)), {"rough": 0.4})
+    _gemp(gem(0.08, 0.1, 6), STAR, xf(Vector3(0, -0.16, 0.08), Vector3(90, 0, 0)), 1.4)
+
+
+func _star_charm() -> void:
+    # quả cầu thiên văn mini: 3 vòng vàng đan chéo quanh lõi sao sáng, chân đế xanh đêm
+    _gemp(sphere(0.13, 10, 6), STAR, xf(Vector3(0, 0.05, 0)), 1.6)
+    for i in 3:
+        _metal(torus(0.27, 0.018, 22, 4), GOLD, xf(Vector3(0, 0.05, 0), Vector3(60.0 * i, 30.0 * i, 0)))
+    _add(lathe([Vector2(0, -0.42), Vector2(0.18, -0.42), Vector2(0.14, -0.36), Vector2(0.05, -0.3), Vector2(0.04, -0.2), Vector2(0, -0.2)], 8), NAVY, xf(Vector3.ZERO), {"rough": 0.4})
+    _metal(lathe([Vector2(0.0, -0.22), Vector2(0.03, -0.22), Vector2(0.03, -0.2)], 6), GOLD)
+
+
+func _star_armor() -> void:
+    var cloth := {"rough": 0.55, "name": "navy"}
+    _torso(NAVY, cloth)
+    _pauldrons(SILVER.darkened(0.05), {"metal": 0.3, "rough": 0.35})
+    for y in [-0.42, 0.42]:
+        _metal(torus(0.5 + (0.02 if y < 0 else -0.06), 0.025, 16, 4), GOLD, xf(Vector3(0, y, 0), Vector3(90, 0, 0), Vector3(1, 0.62, 1)))
+    _metal(extrude(star_poly(4, 0.2, 0.07), 0.04, 0.008), GOLD, xf(Vector3(0, 0.22, 0.33), Vector3(-12, 0, 0)))
+    _gemp(sphere(0.05, 8, 5), STAR, xf(Vector3(0, 0.22, 0.37)), 1.5)
+    for i in 5:
+        var a: float = deg_to_rad(-60.0 + i * 30.0)
+        _gemp(sphere(0.018, 6, 4), STAR, xf(Vector3(sin(a) * 0.36, -0.1 + cos(a) * 0.12, 0.3)), 1.2)
+
+
+# ---------------------------------------------------------------- MẢNH GHÉP (hệ thống ghép đồ)
+func _frag_blade() -> void:
+    # mảnh lưỡi kiếm gãy, mép răng cưa
+    var poly := PackedVector2Array([Vector2(-0.12, -0.45), Vector2(0.12, -0.42), Vector2(0.14, 0.05), Vector2(0.05, 0.12),
+        Vector2(0.1, 0.22), Vector2(0.0, 0.5), Vector2(-0.07, 0.3), Vector2(-0.13, 0.18), Vector2(-0.08, 0.04)])
+    _metal(extrude(poly, 0.05, 0.015), SILVER, xf(Vector3.ZERO, Vector3(0, 0, -20)))
+    _metal(box(Vector3(0.36, 0.08, 0.1)), BRONZE, xf(Vector3(0.12, -0.42, 0), Vector3(0, 0, -20)))
+
+
+func _frag_plate() -> void:
+    # mảnh giáp cong có đinh tán
+    _metal(lathe([Vector2(0.38, -0.25), Vector2(0.42, 0.0), Vector2(0.38, 0.25)], 6, 1.0, deg_to_rad(110.0)), SILVER.darkened(0.15), xf(Vector3(0, 0, -0.3)))
+    for i in 4:
+        var a: float = deg_to_rad(-40.0 + i * 26.0)
+        _metal(sphere(0.035, 6, 4), GOLD, xf(Vector3(sin(a) * 0.43, (0.16 if i % 2 == 0 else -0.16), cos(a) * 0.43 - 0.3)))
+
+
+func _frag_jewel() -> void:
+    # nửa chiếc nhẫn vỡ + mảnh đá quý
+    var band := torus(0.32, 0.06, 16, 6, deg_to_rad(200.0))
+    _metal(band, GOLD, xf(Vector3(0, -0.05, 0), Vector3(0, 0, -10)))
+    _gemp(gem(0.13, 0.18, 6), Color("#E070C8"), xf(Vector3(0.05, 0.32, 0.02), Vector3(0, 0, 25)), 0.8)
+    _gemp(gem(0.06, 0.08, 5), Color("#E070C8"), xf(Vector3(-0.3, 0.3, 0.05), Vector3(30, 0, -40)), 0.8)
+
+
+func _frag_rune() -> void:
+    # mảnh bia đá cổ khắc rune phát sáng
+    var poly := PackedVector2Array([Vector2(-0.32, -0.38), Vector2(0.3, -0.4), Vector2(0.34, 0.1), Vector2(0.18, 0.2),
+        Vector2(0.24, 0.38), Vector2(-0.1, 0.42), Vector2(-0.2, 0.25), Vector2(-0.34, 0.2)])
+    _add(extrude(poly, 0.12, 0.02), Color("#6E7480"), xf(Vector3.ZERO), {"rough": 0.9})
+    _gemp(box(Vector3(0.05, 0.4, 0.03)), RUNE, xf(Vector3(-0.08, 0.0, 0.08)), 1.8)
+    _gemp(box(Vector3(0.28, 0.05, 0.03)), RUNE, xf(Vector3(0.0, 0.12, 0.08)), 1.8)
+    _gemp(box(Vector3(0.05, 0.22, 0.03)), RUNE, xf(Vector3(0.12, -0.12, 0.08), Vector3(0, 0, 35)), 1.8)
