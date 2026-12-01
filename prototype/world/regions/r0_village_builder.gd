@@ -329,8 +329,10 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     source.free()
 
 func _batch_static_scenery() -> void:
-    # Group scenery by atlas, map quadrant and shadow pass so the camera can cull whole batches.
+    # Gộp mọi cảnh tĩnh theo chữ ký vật liệu (toàn bộ tham số shader) + lượt bóng đổ.
+    # Cả làng chỉ ~66 m nên không tách ô: quảng trường nhìn gần hết làng, tách ô chỉ nhân draw call.
     var groups: Dictionary = {}
+    var materials: Dictionary = {}
     var merged: Array[MeshInstance3D] = []
     var local_from_world := global_transform.affine_inverse()
     for node: Node in get_children():
@@ -338,38 +340,52 @@ func _batch_static_scenery() -> void:
         if scenery == null or scenery.scene_file_path.is_empty() or scenery in fade_occluders \
                 or scenery in _horses or (is_instance_valid(_windmill_fan) and scenery.is_ancestor_of(_windmill_fan)):
             continue
-        var cell := Vector2i(int(scenery.position.x >= 0.0), int(scenery.position.z >= 0.0))
         var shadows: bool = scenery.scene_file_path.get_file().begins_with("building_") \
             and _local_aabb(scenery).size.y * scenery.scale.y > 4.0
         for mesh_node: MeshInstance3D in scenery.find_children("*", "MeshInstance3D", true, false):
-            var material := mesh_node.material_override as ShaderMaterial
-            if material == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() != 1:
+            if mesh_node.mesh == null or not mesh_node.is_visible_in_tree() or mesh_node.skin != null:
                 continue
-            var texture := material.get_shader_parameter("albedo_texture") as Texture2D
-            if texture == null:
-                if not shadows:
-                    mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            var surfaces: Array = []
+            for i in mesh_node.mesh.get_surface_count():
+                var material := mesh_node.get_active_material(i)
+                if material == null:
+                    surfaces.clear()
+                    break
+                surfaces.append([i, material])
+            if surfaces.is_empty():
                 continue
-            var key: Array = [cell, texture.get_instance_id(), shadows]
-            if not groups.has(key):
-                var surface := SurfaceTool.new()
-                surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-                surface.set_material(material)
-                groups[key] = surface
-            var surface: SurfaceTool = groups[key]
-            surface.append_from(mesh_node.mesh, 0, local_from_world * mesh_node.global_transform)
+            var xf := local_from_world * mesh_node.global_transform
+            for entry: Array in surfaces:
+                var material: Material = entry[1]
+                var key: String = _material_signature(material) + ("|shadow" if shadows else "")
+                if not groups.has(key):
+                    var tool := SurfaceTool.new()
+                    tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+                    tool.set_material(material)
+                    groups[key] = tool
+                    materials[key] = shadows
+                (groups[key] as SurfaceTool).append_from(mesh_node.mesh, int(entry[0]), xf)
             merged.append(mesh_node)
-    for key: Array in groups:
-        var surface: SurfaceTool = groups[key]
+    for key: String in groups:
         var batch := MeshInstance3D.new()
         batch.name = "VillageScenery"
-        batch.mesh = surface.commit()
-        if not key[2]:
+        batch.mesh = (groups[key] as SurfaceTool).commit()
+        if not materials[key]:
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-            batch.visibility_range_end = 40.0 + batch.get_aabb().size.length() * 0.45
         add_child(batch)
     for mesh_node: MeshInstance3D in merged:
         mesh_node.mesh = null
+
+## Hai vật liệu cùng chữ ký thì gộp chung một lần vẽ được.
+func _material_signature(material: Material) -> String:
+    var shader_material := material as ShaderMaterial
+    if shader_material == null or shader_material.shader == null:
+        return "res:%d" % material.get_instance_id()
+    var parts := PackedStringArray([str(shader_material.shader.get_instance_id())])
+    for uniform: Dictionary in shader_material.shader.get_shader_uniform_list():
+        var value: Variant = shader_material.get_shader_parameter(str(uniform.name))
+        parts.append(str(value.get_instance_id()) if value is Object else str(value))
+    return "|".join(parts)
 
 func _add_piece_line(path: String, from: Vector3, to: Vector3, piece_len: float, scale_value: float) -> void:
     var dir := to - from

@@ -227,6 +227,11 @@ func _process(_delta: float) -> void:
         r2_root.streamer.update_position(player.global_position)
     if r3_root != null:
         r3_root.streamer.update_position(player.global_position)
+        # Đầm lầy ở xa > 75 m chìm hẳn trong sương: không vẽ cả vùng (giảm draw call ở làng/R1).
+        var swamp_rect: Rect2 = r3_map.bounds
+        var near_swamp: bool = swamp_rect.grow(75.0).has_point(Vector2(player.global_position.x, player.global_position.z))
+        if r3_root.visible != near_swamp:
+            r3_root.visible = near_swamp
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))

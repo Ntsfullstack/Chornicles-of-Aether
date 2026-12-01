@@ -42,6 +42,7 @@ func _run() -> void:
         game.player.global_position = shot[1]
         for frame in 24:
             game.world_streamer.update_position(game.player.global_position)
+            game.r3_root.visible = game.r3_map.bounds.grow(75.0).has_point(Vector2(shot[1].x, shot[1].z))
             game.village_root.update_life(1.0 / 60.0, game.player.global_position, false, false)
             await process_frame
             await RenderingServer.frame_post_draw
