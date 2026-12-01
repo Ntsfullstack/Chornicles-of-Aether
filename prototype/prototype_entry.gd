@@ -67,8 +67,14 @@ func _apply_theme(n: Node) -> void:
         (n as Control).theme = CozyTheme.get_theme()
 
 func _begin_onboarding() -> void:
-    story_index = 0
-    _show_story()
+    _clear_overlay()
+    var intro := IntroCinematic.new()
+    layer.add_child(intro)
+    overlay = intro
+    intro.finished.connect(func() -> void:
+        # Trang chữ đầu ("Vì sao rơi xuống") đã có trong phim: vào thẳng trang Lyra.
+        story_index = 1
+        _show_story())
 
 func _show_story() -> void:
     _clear_overlay()
