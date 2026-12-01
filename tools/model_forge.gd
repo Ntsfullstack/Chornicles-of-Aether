@@ -20,6 +20,9 @@ const AMBER := Color("#E08A2A")
 const NAVY := Color("#2B3A6B")
 const STAR := Color("#FFE9A8")
 const RUNE := Color("#7FE3FF")
+const CORAL := Color("#E8574A")
+const CORAL_DARK := Color("#A8323A")
+const DEEP := Color("#1F4F5C")
 
 var _parts: Array[Dictionary] = []
 
@@ -33,6 +36,7 @@ func _initialize() -> void:
         "grove_charm": _grove_charm, "tide_charm": _tide_charm, "mire_charm": _mire_charm,
         "grove_armor": _grove_armor, "tide_armor": _tide_armor, "mire_armor": _mire_armor,
         "star_ring": _star_ring, "star_amulet": _star_amulet, "star_charm": _star_charm, "star_armor": _star_armor,
+        "coral_ring": _coral_ring, "coral_amulet": _coral_amulet, "coral_charm": _coral_charm, "coral_armor": _coral_armor,
         "frag_blade": _frag_blade, "frag_plate": _frag_plate, "frag_jewel": _frag_jewel, "frag_rune": _frag_rune,
     }
     var made := 0
@@ -437,6 +441,64 @@ func _star_armor() -> void:
     for i in 5:
         var a: float = deg_to_rad(-60.0 + i * 30.0)
         _gemp(sphere(0.018, 6, 4), STAR, xf(Vector3(sin(a) * 0.36, -0.1 + cos(a) * 0.12, 0.3)), 1.2)
+
+
+# ---------------------------------------------------------------- BỘ SAN HÔ ĐỎ (R5)
+## Một nhánh san hô: thân nón + 2–3 nhánh con nghiêng, đầu tròn.
+func _coral_branch(base: Vector3, height: float, lean: float, spin: float, color: Color = CORAL) -> void:
+    var opts := {"rough": 0.6, "name": "coral"}
+    var trunk := xf(base, Vector3(lean, spin, 0))
+    _add(cone(height * 0.16, height, 5), color, trunk, opts)
+    for k in 3:
+        var t: float = 0.35 + 0.2 * k
+        var side: float = 1.0 if k % 2 == 0 else -1.0
+        var at: Vector3 = trunk * Vector3(0, height * t, 0)
+        _add(cone(height * 0.09, height * (0.55 - 0.1 * k), 5), color, xf(at, Vector3(lean + side * 38.0, spin + 70.0 * k, 0)), opts)
+    _add(sphere(height * 0.07, 6, 4), color.lightened(0.15), xf(trunk * Vector3(0, height, 0)), opts)
+
+
+func _coral_ring() -> void:
+    _ring_band(GOLD, 0.42, 0.07)
+    _metal(lathe([Vector2(0.0, 0.0), Vector2(0.13, 0.0), Vector2(0.16, 0.07)], 8), GOLD, xf(Vector3(0, 0.44, 0)))
+    _coral_branch(Vector3(-0.06, 0.48, 0), 0.34, -18.0, 0.0)
+    _coral_branch(Vector3(0.07, 0.48, 0.02), 0.28, 22.0, 60.0, CORAL_DARK)
+    _add(sphere(0.085, 10, 6), PEARL, xf(Vector3(0.0, 0.56, 0.08)), {"metal": 0.2, "rough": 0.18, "glow": 0.12})
+
+
+func _coral_amulet() -> void:
+    _chain(GOLD)
+    # mặt vỏ sò hình quạt san hô + ngọc trai giữa
+    _add(extrude(fan_poly(0.4, deg_to_rad(120.0), 6), 0.07, 0.015), CORAL, xf(Vector3(0, -0.24, 0)), {"rough": 0.45})
+    _metal(extrude(fan_poly(0.44, deg_to_rad(124.0), 6), 0.04, 0.01), GOLD, xf(Vector3(0, -0.25, -0.02)))
+    for i in 5:
+        var a: float = deg_to_rad(-48.0 + 24.0 * i)
+        _add(box(Vector3(0.02, 0.3, 0.02)), CORAL_DARK, xf(Vector3(sin(a) * 0.17, -0.24 + cos(a) * 0.17, 0.05), Vector3(0, 0, -rad_to_deg(a))), {"rough": 0.5})
+    _add(sphere(0.07, 10, 6), PEARL, xf(Vector3(0, -0.2, 0.08)), {"metal": 0.2, "rough": 0.18, "glow": 0.15})
+
+
+func _coral_charm() -> void:
+    # cụm san hô mọc trên mỏm đá biển xanh thẫm, vài ngọc trai
+    _add(lathe([Vector2(0, -0.42), Vector2(0.3, -0.42), Vector2(0.27, -0.3), Vector2(0.16, -0.22), Vector2(0, -0.2)], 7), DEEP, xf(Vector3.ZERO), {"rough": 0.7})
+    _coral_branch(Vector3(0.0, -0.24, 0.0), 0.62, 0.0, 0.0)
+    _coral_branch(Vector3(-0.12, -0.26, 0.05), 0.42, -24.0, 40.0, CORAL_DARK)
+    _coral_branch(Vector3(0.13, -0.26, -0.03), 0.38, 26.0, 110.0)
+    for i in 3:
+        var a: float = TAU * i / 3.0 + 0.4
+        _add(sphere(0.045, 8, 5), PEARL, xf(Vector3(cos(a) * 0.2, -0.27, sin(a) * 0.2)), {"metal": 0.2, "rough": 0.18, "glow": 0.15})
+
+
+func _coral_armor() -> void:
+    var leather := {"rough": 0.65, "name": "deep"}
+    _torso(DEEP, leather)
+    _pauldrons(CORAL, {"rough": 0.55}, CORAL_DARK)
+    _add(torus(0.47, 0.035, 16, 4), Color("#5A3A22"), xf(Vector3(0, -0.32, 0), Vector3(90, 0, 0), Vector3(1, 0.62, 1)), {"rough": 0.8})
+    for i in 5:
+        var a: float = deg_to_rad(-50.0 + i * 25.0)
+        _add(sphere(0.035, 8, 5), PEARL, xf(Vector3(sin(a) * 0.4, -0.32, cos(a) * 0.26)), {"metal": 0.2, "rough": 0.18, "glow": 0.12})
+    _add(extrude(fan_poly(0.24, deg_to_rad(120.0), 5), 0.04, 0.008), CORAL, xf(Vector3(0, 0.2, 0.33), Vector3(-12, 0, 0)), {"rough": 0.45})
+    _metal(extrude(fan_poly(0.27, deg_to_rad(124.0), 5), 0.03, 0.006), GOLD, xf(Vector3(0, 0.19, 0.31), Vector3(-12, 0, 0)))
+    _coral_branch(Vector3(0.22, 0.3, 0.26), 0.22, 20.0, 0.0)
+    _coral_branch(Vector3(-0.22, 0.3, 0.26), 0.2, -20.0, 30.0, CORAL_DARK)
 
 
 # ---------------------------------------------------------------- MẢNH GHÉP (hệ thống ghép đồ)

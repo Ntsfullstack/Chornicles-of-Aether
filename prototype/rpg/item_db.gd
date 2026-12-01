@@ -70,6 +70,10 @@ const DEFS := [
 	["star_amulet", "Bùa Đá Sao", "SSR", "equipment", "accessory", {"hp": 70, "mana": 30}, {}, "res://assets/custom/items/star_amulet.glb", "Một mảnh của Bộ Đá Sao."],
 	["star_charm", "Ấn Đá Sao", "UR", "equipment", "accessory", {"armor": 24, "crit": 5}, {}, "res://assets/custom/items/star_charm.glb", "Một mảnh của Bộ Đá Sao."],
 	["star_ring", "Nhẫn Đá Sao", "UR", "equipment", "ring", {"hp": 85, "crit": 7}, {}, "res://assets/custom/items/star_ring.glb", "Một mảnh của Bộ Đá Sao."],
+	["coral_armor", "Giáp San Hô Đỏ", "SSR", "equipment", "armor", {"armor": 62, "hp": 135}, {}, "res://assets/custom/items/coral_armor.glb", "Một mảnh của Bộ San Hô Đỏ."],
+	["coral_amulet", "Bùa San Hô Đỏ", "SSR", "equipment", "accessory", {"hp": 80, "mana": 40}, {}, "res://assets/custom/items/coral_amulet.glb", "Một mảnh của Bộ San Hô Đỏ."],
+	["coral_charm", "Ấn San Hô Đỏ", "UR", "equipment", "accessory", {"armor": 28, "crit": 6}, {}, "res://assets/custom/items/coral_charm.glb", "Một mảnh của Bộ San Hô Đỏ."],
+	["coral_ring", "Nhẫn San Hô Đỏ", "UR", "equipment", "ring", {"hp": 100, "crit": 8}, {}, "res://assets/custom/items/coral_ring.glb", "Một mảnh của Bộ San Hô Đỏ."],
 ]
 
 static var _cache: Dictionary = {}

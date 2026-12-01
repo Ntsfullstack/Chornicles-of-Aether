@@ -466,11 +466,17 @@ func affix_bonus(id: String) -> float:
 	if id == "damage_water" or id == "reaction_damage":
 		var tide: int = int(SetDB.counts(equipped).get("tide", 0))
 		total = 12.0 if id == "damage_water" and tide >= 2 else (20.0 if id == "reaction_damage" and tide >= 4 else 0.0)
+	if id == "damage_fire" and int(SetDB.counts(equipped).get("coral", 0)) >= 2:
+		total = 15.0
 	for entry: Variant in equipped.values():
 		if entry != null:
 			var affixes: Dictionary = active_affixes(entry)
 			total += float(affixes.get(id, 0.0))
 	return total
+
+
+func wading_damage_scale(in_water: bool) -> float:
+	return 1.1 if in_water and int(SetDB.counts(equipped).get("coral", 0)) >= 4 else 1.0
 
 
 func skill_cooldown(base: float) -> float:

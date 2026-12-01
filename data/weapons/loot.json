@@ -132,6 +132,41 @@
       "chance": 0.48,
       "elite_weights": {"SSR": 20, "UR": 80},
       "tiers": [6, 7]
+    },
+    "r5_isles": {
+      "set_id": "coral",
+      "aether_shard_chance": 0.5,
+      "rarities": [
+        "SSR",
+        "UR"
+      ],
+      "elements": [
+        "fire",
+        "water"
+      ],
+      "materials": [
+        "gold",
+        "obsidian",
+        "ice"
+      ],
+      "weights": {
+        "SSR": 35,
+        "UR": 65
+      },
+      "classes": [
+        "one_hand",
+        "staff",
+        "bow",
+        "two_hand"
+      ],
+      "chance": 0.52,
+      "elite_weights": {
+        "SSR": 15,
+        "UR": 85
+      },
+      "tiers": [
+        7
+      ]
     }
   },
   "elite_bonus": 0.18,

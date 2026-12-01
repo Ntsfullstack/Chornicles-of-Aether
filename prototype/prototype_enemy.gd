@@ -13,6 +13,7 @@ signal minions_requested(caster: PrototypeEnemy, archetype: String, count: int)
 const EnemyLook = preload("res://prototype/vfx/enemy_look.gd")
 const MonsterKit = preload("res://prototype/vfx/monster_kit.gd")
 const MAX_ACTIVE := 12
+const R5Layout = preload("res://prototype/world/regions/r5_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 
 @export var enemy_name: String = "Bộ xương"
@@ -75,6 +76,7 @@ var skill_direction := Vector3.FORWARD
 var skill_origin := Vector3.ZERO
 var _reaction_armor_open: float = 0.0
 var _ice_rain_points: Array[Vector3] = []
+var _cannon_strike_points: Array[Vector3] = []
 var skill_recovery := 0.0
 var skill_duration := 0.0
 
@@ -245,6 +247,8 @@ func set_visual(character: KayKitCharacter) -> void:
             hover.tween_property(visual, "position:y", 0.15, 0.85)
 
 func combat_element() -> String:
+    if archetype_id == "isles_kraken":
+        return EnemyDB.element_for(archetype_id)
     return EnemySkills.element_for(rank, boss_phase, archetype_id)
 
 func set_element_shield(element: String, hp: float) -> void:
@@ -273,6 +277,16 @@ func _physics_process(delta: float) -> void:
     _pack_haste_time = maxf(_pack_haste_time - delta, 0.0)
     for key in skill_cooldowns:
         skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
+    if bool(ai.get("stationary", false)):
+        velocity = Vector3.ZERO
+        if Elements.is_stunned(element_state):
+            _cancel_skill()
+            return
+        var distance: float = _flat(global_position).distance_to(_flat(target.global_position))
+        awakened = distance <= float(ai.get("aggro_distance", 8.0))
+        if awakened or combat_state in ["windup", "active", "recover"]:
+            _process_skill(delta)
+        return
     if Elements.is_stunned(element_state):
         _cancel_skill()
         velocity.x = 0.0
@@ -473,10 +487,19 @@ func _begin_skill(skill: Dictionary) -> bool:
     var radius := float(skill["radius"]) * body_scale
     var at := skill_target_position
     var dimensions := Vector2.ONE * (radius * 2.0)
+    if skill["id"] == "isles_tsunami":
+        var beach: Vector2 = R5Layout.BOSS_BEACH
+        var lane_x: float = clampf(destination.x, beach.x - 6.0, beach.x + 6.0)
+        skill_origin = Vector3(lane_x, R5Layout.height(beach), beach.y - 9.0)
+        skill_target_position = Vector3(lane_x, skill_origin.y, beach.y + 9.0)
+        origin = skill_origin
+        destination = skill_target_position
+        skill_direction = Vector3.BACK
     if shape in ["line", "crack", "rays"]:
         var length := _flat(origin).distance_to(_flat(destination))
         if skill.get("motion") == "shield_dash":
-            length = minf(length, float(skill["range"]) * body_scale)
+            var dash_range: float = float(skill["dash_limit"]) if skill["id"] == "isles_shark_charge" else float(skill["range"]) * body_scale
+            length = minf(length, dash_range)
             destination = origin + skill_direction * length
             skill_target_position = destination
         if shape == "rays":
@@ -484,20 +507,30 @@ func _begin_skill(skill: Dictionary) -> bool:
             destination = origin + skill_direction * length
             skill_target_position = destination
         at = origin.lerp(destination, 0.5)
-        dimensions = Vector2(radius * 2.0, maxf(length, 0.2) + radius * 2.0)
+        var cap_length: float = 0.05 if skill["id"] == "isles_tsunami" else radius
+        dimensions = Vector2(radius * 2.0, maxf(length, 0.2) + cap_length * 2.0)
         if shape == "rays":
             dimensions.x += length * sin(0.30) * 2.0
     var yaw := atan2(-skill_direction.x, -skill_direction.z)
     var element := EnemySkills.skill_element(skill, combat_element())
     if skill["id"] == "peak_ice_rain":
         _prepare_ice_rain(radius)
+    elif skill["id"] == "isles_cannon_support":
+        for offset: Vector3 in [Vector3.ZERO, Vector3(2.8, 0.0, 1.6), Vector3(-2.8, 0.0, 1.6)]:
+            var point: Vector3 = SkillVFX._ground_at(destination + offset)
+            _add_ground_strike(point, radius, element)
+            SkillVFX.enemy_windup(skill_telegraph, skill, element, point + Vector3(1.3, 6.0, -2.0), point, radius, yaw, 0.0)
     else:
         skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw, element, radius)
+        if skill["id"] == "isles_tsunami":
+            var warning: ShaderMaterial = skill_telegraph.material_override as ShaderMaterial
+            warning.set_shader_parameter("line_cap", 0.1 / dimensions.y)
     if visual != null:
         visual.play_once(str(skill["windup_animation"]))
         if skill.get("motion") == "blink":
             visual.hide()
-    SkillVFX.enemy_windup(skill_telegraph, skill, element, skill_origin, skill_target_position, radius, yaw, visual_height * 0.58)
+    if skill["id"] != "isles_cannon_support":
+        SkillVFX.enemy_windup(skill_telegraph, skill, element, skill_origin, skill_target_position, radius, yaw, visual_height * 0.58)
     if skill.get("behavior") in ["guards", "summon"]:
         for i in 2:
             SkillVFX.portal(skill_telegraph, SkillVFX._ground_at(summon_portal_position(i)),
@@ -513,14 +546,19 @@ func _prepare_ice_rain(radius: float) -> void:
         offsets.append(Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 4.0 + PI * 0.25) * 6.0)
     for offset: Vector3 in offsets:
         var point: Vector3 = SkillVFX._ground_at(center + offset)
-        _ice_rain_points.append(point)
-        var circle: MeshInstance3D = SkillVFX.telegraph(get_parent(), point, Vector2.ONE * radius * 2.0, "circle", 0.0, "water", radius)
-        if skill_telegraph == null:
-            skill_telegraph = circle
-        else:
-            circle.reparent(skill_telegraph)
-        circle.set_meta("ice_rain_circle", true)
-        SkillVFX.ice_rain_fall(circle, point, skill_duration)
+        _add_ground_strike(point, radius, "water")
+        SkillVFX.ice_rain_fall(skill_telegraph, point, skill_duration)
+
+
+func _add_ground_strike(point: Vector3, radius: float, element: String) -> void:
+    var points: Array[Vector3] = _ice_rain_points if element == "water" else _cannon_strike_points
+    points.append(point)
+    var circle: MeshInstance3D = SkillVFX.telegraph(get_parent(), point, Vector2.ONE * radius * 2.0, "circle", 0.0, element, radius)
+    if skill_telegraph == null:
+        skill_telegraph = circle
+    else:
+        circle.reparent(skill_telegraph)
+    circle.set_meta("ground_strike_circle", true)
 
 
 func summon_portal_position(index: int) -> Vector3:
@@ -530,6 +568,7 @@ func _cancel_skill() -> void:
     if is_instance_valid(skill_telegraph):
         skill_telegraph.queue_free()
     skill_telegraph = null
+    _cannon_strike_points.clear()
     _ice_rain_points.clear()
     if visual != null and active_skill.get("motion") == "blink":
         visual.show()
@@ -564,7 +603,7 @@ func _process_skill(delta: float) -> bool:
                 var progress: float = 1.0 - skill_windup / skill_duration
                 material.set_shader_parameter("progress", progress)
                 for warning: Node in skill_telegraph.get_children():
-                    if warning.has_meta("ice_rain_circle"):
+                    if warning.has_meta("ground_strike_circle"):
                         ((warning as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("progress", progress)
                 return true
             combat_state = "active"
@@ -623,12 +662,16 @@ func _resolve_skill() -> void:
                 var end: Vector3 = origin + (aim - origin).rotated(Vector3.UP, angle)
                 var closest: Vector3 = Geometry3D.get_closest_point_to_segment(destination, origin, end)
                 hits = hits or closest.distance_to(destination) <= radius
+    if id == "isles_tsunami":
+        hits = absf(destination.x - aim.x) <= radius and destination.z >= origin.z and destination.z <= aim.z
     hits = hits and absf(target.global_position.y - skill_target_position.y) <= 2.25
-    if id == "peak_ice_rain":
+    if id in ["peak_ice_rain", "isles_cannon_support"]:
+        var strike_element: String = "water" if id == "peak_ice_rain" else "fire"
         hits = false
-        for point: Vector3 in _ice_rain_points:
+        var points: Array[Vector3] = _ice_rain_points if id == "peak_ice_rain" else _cannon_strike_points
+        for point: Vector3 in points:
             hits = hits or (_flat(point).distance_to(destination) <= radius and absf(point.y - target.global_position.y) <= 2.25)
-            SkillVFX.enemy_skill(get_parent(), id, point, radius, 0.0, skill_origin, "water")
+            SkillVFX.enemy_skill(get_parent(), id, point, radius, 0.0, skill_origin, strike_element)
     if strike == 0:
         _skill_motion()
     if active_skill.get("motion") == "shield_dash":
@@ -659,7 +702,7 @@ func _resolve_skill() -> void:
         if id == "mote_healing_ray":
             beam_end = (allies[0].global_position + Vector3.UP if not allies.is_empty()
                 else skill_origin + skill_direction * radius + Vector3.UP * 0.8)
-    if id != "peak_ice_rain":
+    if id not in ["peak_ice_rain", "isles_cannon_support"]:
         SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y, skill_origin, element,
             visual_height * 0.58, strike, zone_duration, beam_end)
     if visual != null and id in ["orc_axe_cleave", "orc_triple_slam"]:
@@ -772,12 +815,22 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
             amount *= float(active_skill["guard_front_scale"])
     elif _skill_guard_time > 0.0 or (combat_state == "windup" and active_skill.get("guard", false)):
         amount *= 0.65
-    var hit := {}
+    if is_instance_valid(attacker) and attacker is PrototypePlayer and attacker.stats != null:
+        amount *= attacker.stats.wading_damage_scale(attacker.in_stream)
+    var hit: Dictionary = {}
     if element != "":
+        var armor_element: String = str(ai.get("armor_open_element", ""))
+        var was_burning: bool = not armor_element.is_empty() and Elements.marked(element_state, armor_element)
         hit = Elements.apply_hit(self, element, amount, attacker)
         amount = float(hit["damage"])
-        if not str(hit.get("reaction_id", "")).is_empty():
+        var reacted: bool = not str(hit.get("reaction_id", "")).is_empty()
+        if armor_element.is_empty() and reacted:
             _reaction_armor_open = float(ai.get("reaction_armor_duration", 0.0))
+        elif not armor_element.is_empty():
+            var fire_consumed: bool = was_burning and reacted and not Elements.marked(element_state, armor_element)
+            if element == armor_element or hit.get("reaction_element") == armor_element or fire_consumed:
+                _reaction_armor_open = float(ai["reaction_armor_duration"])
+                Elements.apply_skill_status(self, "burn", _reaction_armor_open)
     amount *= _reaction_armor_scale()
     if amount > 0.0:
         var damage_done: float = minf(amount, health)
@@ -789,7 +842,8 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
                 attacker.heal(stolen)
         var knockback := global_position - source
         knockback.y = 0.0
-        velocity += knockback.normalized() * 5.0
+        if not bool(ai.get("stationary", false)):
+            velocity += knockback.normalized() * 5.0
     if amount > 0.0 or not hit.is_empty():
         element_hit_number.emit(roundi(amount), global_position + Vector3.UP * (visual_height + 0.2), crit, hit)
 
@@ -807,7 +861,7 @@ func _apply_damage(amount: float, crit: bool) -> void:
     if rank == "boss" and health > 0.0:
         var ratio := health / maximum_health if maximum_health > 0.0 else 0.0
         var next_phase := 1
-        if archetype_id == "peak_star_keeper":
+        if archetype_id in ["peak_star_keeper", "isles_kraken"]:
             next_phase = 2 if ratio <= 0.5 else 1
         elif ratio <= 0.3:
             next_phase = 3
@@ -818,6 +872,8 @@ func _apply_damage(amount: float, crit: bool) -> void:
             boss_phase = next_phase
             if archetype_id == "peak_star_keeper":
                 minions_requested.emit(self, "peak_wisp", 2)
+            elif archetype_id == "isles_kraken":
+                minions_requested.emit(self, "isles_tentacle", 3)
             elif boss_phase == 2:
                 var shield := Elements.shield_profile("boss")
                 set_element_shield(str(shield["element"]), float(shield["hp"]))

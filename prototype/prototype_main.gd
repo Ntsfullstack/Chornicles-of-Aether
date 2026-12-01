@@ -10,6 +10,8 @@ const R3Builder = preload("res://prototype/world/regions/r3_swamp_builder.gd")
 const R3Layout = preload("res://prototype/world/regions/r3_layout.gd")
 const R4Builder = preload("res://prototype/world/regions/r4_peak_builder.gd")
 const R4Layout = preload("res://prototype/world/regions/r4_layout.gd")
+const R5Builder = preload("res://prototype/world/regions/r5_isles_builder.gd")
+const R5Layout = preload("res://prototype/world/regions/r5_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
@@ -17,6 +19,7 @@ const FOREST := "r1_forest"
 const COAST := "r2_coast"
 const SWAMP := "r3_swamp"
 const PEAK := "r4_peak"
+const ISLES := "r5_isles"
 const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
@@ -118,6 +121,7 @@ var r1_root: R1Builder
 var r2_root: R2Builder
 var r3_root: R3Builder
 var r4_root: R4Builder
+var r5_root: R5Builder
 var world_streamer: WorldStreamer
 ## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
 var DUNGEON_ORIGIN: Vector3:
@@ -127,6 +131,7 @@ var r1_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r1_forest")
 var r2_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r2_coast")
 var r3_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r3_swamp")
 var r4_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r4_peak")
+var r5_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r5_isles")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
 var dungeon_root: DungeonBuilder
 var dungeon_puzzle_hint: PanelContainer
@@ -172,7 +177,7 @@ func _ready() -> void:
         _build_dungeon_arena()
         _set_dungeon_mood(true)
         return
-    if capture_region not in [FOREST, COAST, SWAMP, PEAK]:
+    if capture_region not in [FOREST, COAST, SWAMP, PEAK, ISLES]:
         village_root = VillageBuilder.new()
         village_root.name = "Village"
         village_root.build(self)
@@ -203,6 +208,10 @@ func _ready() -> void:
         r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
         r4_root.build(self, not capture_region.is_empty())
         npcs.append_array(r4_root.npcs)
+    if capture_region.is_empty() or capture_region == ISLES:
+        r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as R5Builder
+        r5_root.build(self, not capture_region.is_empty())
+        npcs.append_array(r5_root.npcs)
     if not capture_region.is_empty():
         return
     _build_player(saved)
@@ -265,6 +274,11 @@ func _process(_delta: float) -> void:
         if r4_root.visible != near_peak:
             r4_root.visible = near_peak
         r4_root.follow(player.global_position)
+    if r5_root != null:
+        r5_root.streamer.update_position(player.global_position)
+        var near_isles: bool = r5_map.bounds.grow(90.0).has_point(Vector2(player.global_position.x, player.global_position.z))
+        if r5_root.visible != near_isles:
+            r5_root.visible = near_isles
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
@@ -275,7 +289,7 @@ func _process(_delta: float) -> void:
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
     if not in_dungeon:
-        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map, map_area == r2_map, map_area == r3_map, map_area == r4_map)
+        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map, map_area == r2_map or map_area == r5_map, map_area == r3_map, map_area == r4_map)
     _update_peak_cold(_delta, map_area == r4_map)
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
         _queue_save()
@@ -461,6 +475,7 @@ func _build_player(saved: Dictionary) -> void:
     player.coast_bounds = r2_map.bounds
     player.swamp_bounds = r3_map.bounds
     player.peak_bounds = r4_map.bounds
+    player.isles_bounds = r5_map.bounds
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
     player.add_child(player.body_collision)
@@ -575,6 +590,8 @@ func _load_forest_floor() -> void:
         streamer = r3_root.streamer
     elif r4_root != null and r4_map.bounds.has_point(r4_map.local(at)):
         streamer = r4_root.streamer
+    elif r5_root != null and r5_map.bounds.has_point(r5_map.local(at)):
+        streamer = r5_root.streamer
     elif r1_map.bounds.has_point(r1_map.local(at)):
         streamer = world_streamer
     if streamer != null:
@@ -585,7 +602,7 @@ func _load_forest_floor() -> void:
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    for region_id: String in [FOREST, COAST, SWAMP, PEAK]:
+    for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES]:
         for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
             for slot in int(zone.get("max_alive", 1)):
                 var member: Dictionary = zone.duplicate()
@@ -600,11 +617,15 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
 
 func _spawn_at(zone: Dictionary) -> Vector3:
     var at := world_data.poi_position(str(zone.id))
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES]:
         return at
     if int(zone.get("max_alive", 1)) > 1:
-        var angle := float(zone["member"]) * TAU / int(zone["max_alive"])
-        at += Vector3(cos(angle), 0.0, sin(angle)) * float(zone["radius"]) * 0.55
+        var member: int = int(zone["member"])
+        var angle: float = float(member) * TAU / int(zone["max_alive"])
+        var offset: Vector2 = Vector2.from_angle(angle) * float(zone["radius"]) * 0.55
+        if zone.region == ISLES and zone["enemy_table"][member] == "isles_tentacle":
+            offset = Vector2(at.x, at.z).direction_to(R5Layout.LAGOON) * 3.5
+        at += Vector3(offset.x, 0.0, offset.y)
     if zone.region == COAST:
         at.y = R2Layout.baked_height(Vector2(at.x, at.z)) + 0.22
         return at
@@ -614,6 +635,12 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     if zone.region == PEAK:
         at.y = R4Layout.height(Vector2(at.x, at.z)) + 0.22
         return at
+    if zone.region == ISLES:
+        var height: float = R5Layout.height(Vector2(at.x, at.z))
+        at.y = maxf(height, R5Layout.WATER_Y - 0.4) + 0.22
+        if zone.id == "isles_boss_spawn":
+            at.y = maxf(height, R5Layout.WATER_Y - 0.2)
+        return at
     var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
     at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
     return at
@@ -622,17 +649,21 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if in_dungeon or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK]:
-        return current not in [r2_map, r3_map, r4_map]
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES]:
+        return current not in [r2_map, r3_map, r4_map, r5_map]
     if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
         return false
-    if zone.region == FOREST and current in [r2_map, r4_map]:
+    if zone.region == FOREST and current in [r2_map, r4_map, r5_map]:
         return false
     if zone.region == SWAMP and current != r3_map:
         return false
     if zone.region == PEAK and current != r4_map:
         return false
+    if zone.region == ISLES and current != r5_map:
+        return false
     if zone.id == "peak_boss_spawn" and not _summit_unlocked():
+        return false
+    if zone.id == "isles_boss_spawn" and not _kraken_unlocked():
         return false
     var streamer: WorldStreamer = world_streamer
     match str(zone.region):
@@ -642,6 +673,8 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
             streamer = r3_root.streamer if r3_root != null else null
         PEAK:
             streamer = r4_root.streamer if r4_root != null else null
+        ISLES:
+            streamer = r5_root.streamer if r5_root != null else null
     if streamer == null or not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
@@ -660,7 +693,7 @@ func _sync_overworld_spawns() -> void:
             _remove_enemy(_spawn_alive[index])
             _spawn_alive.erase(index)
         elif eligible and not existing and not _spawn_cooldowns.has(index):
-            if zone.id == "peak_boss_spawn":
+            if zone.id in ["peak_boss_spawn", "isles_boss_spawn"]:
                 waiting.push_front(index)
             else:
                 waiting.append(index)
@@ -672,7 +705,8 @@ func _sync_overworld_spawns() -> void:
         if enemies.size() >= PrototypeEnemy.MAX_ACTIVE:
             break
         var zone: Dictionary = spawn_zones[index]
-        if zone.region == PEAK and zone.id != "peak_boss_spawn" and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - 2:
+        var reserved: int = 3 if zone.region == ISLES else 2
+        if zone.region in [PEAK, ISLES] and zone.id not in ["peak_boss_spawn", "isles_boss_spawn"] and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - reserved:
             continue
         var table: Array = zone["enemy_table"]
         var enemy := _create_enemy(str(table[int(zone.get("member", 0)) % table.size()]),
@@ -713,8 +747,8 @@ func _remove_enemy(enemy: PrototypeEnemy) -> void:
         bar.queue_free()
     enemy_health_bars.erase(enemy)
     enemies.erase(enemy)
-    if enemy.archetype_id == "peak_star_keeper":
-        _remove_peak_wisps(enemy)
+    if enemy.archetype_id in ["peak_star_keeper", "isles_kraken"]:
+        _remove_boss_minions(enemy)
     enemy._cancel_skill()
     enemy.set_physics_process(false)
     enemy.queue_free()
@@ -736,10 +770,10 @@ func _create_enemy(archetype: String, at: Vector3, level: int, node_name: String
     enemy.skill_damage_applied.connect(_on_enemy_skill_hit)
     enemy.element_hit_number.connect(_on_damage_number)
     enemy.minions_requested.connect(_summon_enemy_minions)
-    if archetype == "peak_star_keeper":
+    if archetype in ["peak_star_keeper", "isles_kraken"]:
         enemy.skill_telegraph_started.connect(func(id: String, _windup: float, _radius: float) -> void:
-            if id == "peak_ice_rain":
-                _show_combat_text("Mưa Sao Băng")
+            if id in ["peak_ice_rain", "isles_tsunami"]:
+                _show_combat_text("Mưa Sao Băng" if id == "peak_ice_rain" else "Sóng Thần")
         )
     enemies.append(enemy)
     _add_enemy_health_bar(enemy)
@@ -768,6 +802,10 @@ func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int
         var at := caster.global_position + offset * (-1.0 if i % 2 == 0 else 1.0)
         if caster.archetype_id == "peak_star_keeper":
             at.y = R4Layout.height(Vector2(at.x, at.z)) + 0.22
+        if caster.archetype_id == "isles_kraken":
+            var beach_offsets: Array[Vector2] = [Vector2(-9, -4), Vector2(9, -4), Vector2(5, -8)]
+            var edge: Vector2 = R5Layout.BOSS_BEACH + beach_offsets[i]
+            at = Vector3(edge.x, maxf(R5Layout.height(edge), R5Layout.WATER_Y - 0.4) + 0.22, edge.y)
         var minion := _create_enemy(archetype, at, caster.enemy_level, "SummonedMinion", context)
         if minion == null:
             continue
@@ -779,10 +817,10 @@ func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int
         minion.awakened = true
         caster.summoned_minions.append(minion)
 
-func _remove_peak_wisps(boss: PrototypeEnemy) -> void:
-    for wisp: PrototypeEnemy in boss.summoned_minions:
-        if is_instance_valid(wisp):
-            _remove_enemy(wisp)
+func _remove_boss_minions(boss: PrototypeEnemy) -> void:
+    for minion: PrototypeEnemy in boss.summoned_minions:
+        if is_instance_valid(minion):
+            _remove_enemy(minion)
 
 
 func _cozy_bar(color: String, pos: Vector2, sz: Vector2) -> ProgressBar:
@@ -1215,7 +1253,7 @@ func _open_world_map() -> void:
     var map_area := _current_map_area()
     _reveal_map_position()
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
-            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, dungeon_map])
+            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, dungeon_map])
     world_map.closed.connect(_close_world_map)
 
 func _current_map_area() -> MapAreaScript:
@@ -1227,12 +1265,19 @@ func _current_map_area() -> MapAreaScript:
         return r3_map
     if r4_map.bounds.has_point(r4_map.local(player.global_position)):
         return r4_map
+    if r5_map.bounds.has_point(r5_map.local(player.global_position)):
+        return r5_map
     var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
 
 func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
     if area.bounds.has_point(area.local(at)):
         return at
+    # Quần đảo chỉ tới bằng thuyền: chỉ về bến đò hai đầu.
+    if area == r5_map:
+        return world_data.poi_position("isles_ferry")
+    if r5_map.bounds.has_point(r5_map.local(at)):
+        return world_data.poi_position("coast_ferry") if area == r2_map else world_data.poi_position("village_east")
     if area == r2_map:
         return world_data.poi_position("coast_entrance")
     if area == r1_map:
@@ -1408,8 +1453,8 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     Sfx.at(&"enemy_death", enemy.global_position)
     if enemy.rank == "boss":
         Sfx.stinger(&"victory")
-        if enemy.archetype_id == "peak_star_keeper":
-            _remove_peak_wisps(enemy)
+        if enemy.archetype_id in ["peak_star_keeper", "isles_kraken"]:
+            _remove_boss_minions(enemy)
         else:
             Sfx.area(&"dungeon")
     SkillVFXScript.enemy_death(self, enemy.global_position, enemy.rank == "boss")
@@ -1437,24 +1482,25 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if enemy.has_meta("summoned_minion"):
         enemies.erase(enemy)
         return
-    _spawn_loot(enemy.global_position)
+    var loot_at: Vector3 = _enemy_loot_position(enemy)
+    _spawn_loot(loot_at)
     var region: String = str(spawn_zones[enemy.spawn_index]["region"]) if enemy.spawn_index >= 0 else FOREST
     if randf() < 0.28:
         var food: Array[String] = ["food_apple_slice", "food_pear_slice", "food_orange_slice"]
         if region == COAST:
             food.append_array(["food_salmon", "food_salmon", "food_halibut"])
-        _spawn_item_drop(enemy.global_position + Vector3.LEFT * 0.65, str(food.pick_random()))
+        _spawn_item_drop(loot_at + Vector3.LEFT * 0.65, str(food.pick_random()))
     if enemy.spawn_index >= 0:
         _roll_regional_loot(enemy, region)
     if randf() < 0.18:
-        _spawn_item_drop(enemy.global_position + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
+        _spawn_item_drop(loot_at + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
     var earned_exp := enemy.experience_for(char_stats.level)
     var gained := char_stats.add_exp(earned_exp)
     _show_combat_text("+%d EXP" % earned_exp)
     if gained == 0:
         _update_progress_hud()
     var idx := enemy.spawn_index
-    if enemy.archetype_id in ["swamp_root_mother", "peak_star_keeper"]:
+    if enemy.archetype_id in ["swamp_root_mother", "peak_star_keeper", "isles_kraken"]:
         quest_manager.record_boss_defeat(enemy.archetype_id)
     enemies.erase(enemy)
     _spawn_alive.erase(idx)
@@ -1493,18 +1539,20 @@ func _spawn_loot(at: Vector3) -> void:
     _spawn_item_drop(at, pick)
 
 func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
-    if not region in ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "dungeon_lighthouse"]:
+    if not region in ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "dungeon_lighthouse"]:
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
-    var at: Vector3 = enemy.global_position
+    var at: Vector3 = _enemy_loot_position(enemy)
     _drop_regional_gear(at, region, elite, enemy.rank == "boss")
     _drop_enemy_fragments(enemy, region)
     if region == SWAMP and (enemy.rank == "boss" or (elite and randf() < 0.25)):
         if not char_stats.known_recipes.has("book_alchemy_2") and char_stats.count_of("book_alchemy_2") == 0 and not _pending_treasure.has("swamp_alchemy_book_item"):
             _treasure_reward("swamp_alchemy_book", at + Vector3.FORWARD, 0, "book_alchemy_2")
     var peak_boss: bool = region == PEAK and enemy.rank == "boss"
-    if peak_boss:
-        _spawn_coin_drop(at + Vector3.RIGHT, randi_range(95, 125), true)
+    var isles_boss: bool = region == ISLES and enemy.rank == "boss"
+    if peak_boss or isles_boss:
+        var gold: int = randi_range(120, 150) if isles_boss else randi_range(95, 125)
+        _spawn_coin_drop(at + Vector3.RIGHT, gold, true)
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.85), "realm_crystal")
     if region == "dungeon_lighthouse":
         _spawn_coin_drop(at, randi_range(10, 27))
@@ -1520,16 +1568,23 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
         var elements: Array = profile["elements"]
         var prefix: String = "gem_" if elite and randf() < 0.28 else "shard_"
         _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), prefix + str(elements.pick_random()))
-    if not peak_boss and randf() < (0.22 if elite else 0.06):
+    if not peak_boss and not isles_boss and randf() < (0.22 if elite else 0.06):
         var token: String = "realm_seed" if region == "r1_forest" else ("realm_crystal" if region in ["r2_coast", "r3_swamp"] else "aether_core")
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), token)
+
+
+func _enemy_loot_position(enemy: PrototypeEnemy) -> Vector3:
+    if enemy.archetype_id == "isles_kraken":
+        var beach: Vector2 = R5Layout.BOSS_BEACH
+        return Vector3(beach.x, R5Layout.height(beach) + 0.22, beach.y - 2.0)
+    return enemy.global_position
 
 
 func _drop_enemy_fragments(enemy: PrototypeEnemy, region: String, durable_id: String = "") -> void:
     var bundle: Dictionary = FragmentDB.roll_enemy(region, enemy.rank, enemy.archetype_id, _fragment_rng)
     if bundle.is_empty():
         return
-    var at: Vector3 = enemy.global_position + Vector3(-0.4, 0.0, 0.6)
+    var at: Vector3 = _enemy_loot_position(enemy) + Vector3(-0.4, 0.0, 0.6)
     if durable_id.is_empty():
         _spawn_item_drop(at, bundle["id"], {}, "", bundle["count"])
     else:
@@ -1967,6 +2022,7 @@ func _load_game(data: Dictionary) -> void:
         r2_map.restore(str(exploration.get("r2_coast", "")))
         r3_map.restore(str(exploration.get("r3_swamp", "")))
         r4_map.restore(str(exploration.get("r4_peak", "")))
+        r5_map.restore(str(exploration.get("r5_isles", "")))
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
@@ -1998,6 +2054,10 @@ func _load_game(data: Dictionary) -> void:
     for id: String in r4_root.chests:
         if _swamp_claims.has(id):
             r4_root.chests[id].set_open(true)
+    if r5_root != null:
+        for id: String in r5_root.chests:
+            if _swamp_claims.has(id):
+                r5_root.chests[id].set_open(true)
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -2017,6 +2077,11 @@ func _load_game(data: Dictionary) -> void:
             player.position = Vector3(at.x, R3Layout.height(ground) + 1.0, at.z)
         elif at.is_finite() and r4_map.bounds.has_point(ground):
             player.position = Vector3(at.x, R4Layout.height(ground) + 1.0, at.z)
+        elif at.is_finite() and r5_map.bounds.has_point(ground):
+            if R5Layout.walkable(ground):
+                player.position = Vector3(at.x, maxf(R5Layout.height(ground), R5Layout.WATER_Y - 0.4) + 1.0, at.z)
+            else:
+                player.position = world_data.poi_position("isles_dock") + Vector3.UP * 1.5
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
@@ -2063,7 +2128,7 @@ func _save_game() -> void:
         "boss_gate_unlocked": _boss_gate_unlocked,
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
@@ -2958,6 +3023,8 @@ func _restore_overworld_respawn() -> void:
     var shrine: Dictionary = world_data.poi(_coast_shrine)
     if _coast_unlocked() and shrine.get("region") == COAST and shrine.get("type") == "shrine":
         player.respawn_point = r2_root.shrine_respawn(_coast_shrine)
+    elif r5_root != null and shrine.get("region") == ISLES and shrine.get("type") == "shrine":
+        player.respawn_point = r5_root.shrine_respawn(_coast_shrine)
     else:
         player.respawn_point = village_root.shrine_respawn_point() if _shrine_activated else world_data.poi_position("village_spawn")
 
@@ -3073,6 +3140,13 @@ func _on_peak_mirrors_solved() -> void:
     quest_manager.record_event("solve", "peak_mirrors")
     _show_combat_text("Ánh sao đã chạm đến pha lê trên cổng.")
     _queue_save()
+
+func _kraken_unlocked() -> bool:
+    var quest: Dictionary = quest_manager.get_quest("ch5_kraken")
+    if quest.is_empty():
+        return true
+    return quest_manager.get_status("ch5_kraken") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
+
 
 func _summit_unlocked() -> bool:
     return quest_manager.get_status("ch4_summit") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
@@ -3262,3 +3336,58 @@ func _on_bridge() -> bool:
     var bridge: Vector3 = world_data.poi_position("forest_bridge")
     var d := player.global_position - bridge
     return absf(d.x) < 2.0 and absf(d.z) < 6.0 and player.global_position.y > bridge.y - 0.2
+
+
+# ---------- Quần Đảo Hải Tặc (R5) ----------
+## Đi đò giữa Bến Hải Phong (R2) và Bến Gió Muối (R5). Mở sau khi hạ Người Giữ Sao (có bản đồ sao).
+func _isles_unlocked() -> bool:
+    return quest_manager.get_status("ch4_summit") == QuestManager.REWARDED or quest_manager.get_status("ch4_epilogue") != QuestManager.LOCKED
+
+func _take_ferry(direction: String) -> void:
+    if direction == "to_isles" and not _isles_unlocked():
+        _show_combat_text("Rook: Không có hải đồ thì ta không dám ra khơi. Hãy tìm bản đồ sao trên Đỉnh Tinh Tú.")
+        return
+    var target: Vector3 = world_data.poi_position("isles_dock" if direction == "to_isles" else "coast_ferry")
+    target.y = (0.75 if direction == "to_isles" else R2Layout.baked_height(Vector2(target.x, target.z)) + 0.3)
+    var fade := ColorRect.new()
+    fade.color = Color(0.02, 0.05, 0.08, 0.0)
+    fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+    fade.mouse_filter = Control.MOUSE_FILTER_STOP
+    hud_layer.add_child(fade)
+    var tween := fade.create_tween()
+    tween.tween_property(fade, "color:a", 1.0, 0.45)
+    tween.tween_callback(func() -> void:
+        player.global_position = target + Vector3.UP * 0.3
+        player.velocity = Vector3.ZERO
+        player.rotation.y = -PI * 0.5 if direction == "to_isles" else PI * 0.5
+        _load_forest_floor()
+        if camera_rig != null:
+            camera_rig.global_position = player.global_position + Vector3(0, 13.8, 16.4)
+        _show_combat_text("Đã cập Bến Gió Muối" if direction == "to_isles" else "Đã về Bến Hải Phong")
+        _queue_save())
+    tween.tween_interval(0.35)
+    tween.tween_property(fade, "color:a", 0.0, 0.45)
+    tween.tween_callback(fade.queue_free)
+
+func _use_isles_shrine(id: String) -> void:
+    _coast_shrine = id
+    player.respawn_point = r5_root.shrine_respawn(id)
+    _heal_at_shrine(str(world_data.poi(id).name))
+
+func _talk_isles_npc(id: String, message: String) -> void:
+    _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
+
+func _claim_isles_chest(id: String) -> void:
+    if r5_root == null or not r5_root.chests.has(id):
+        return
+    var chest: TreasureChest = r5_root.chests[id]
+    if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
+        return
+    if not _use_chest_key("key_basic"):
+        return
+    _swamp_claims[id] = true
+    chest.set_open(true, true)
+    _treasure_reward(id, chest.global_position, 60, "aether_shard")
+    _drop_chest_fragments(id, chest.global_position, ISLES)
+    Sfx.at(&"chest_open", chest.global_position)
+    _save_game()

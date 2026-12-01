@@ -1145,6 +1145,181 @@
         "blade",
         "magic"
       ]
+    },
+    "isles_deckhand": {
+      "name": "Thủy Thủ Xương",
+      "family": "bone",
+      "role": "melee",
+      "element": "water",
+      "base_hp": 1250,
+      "base_attack": 48,
+      "base_exp": 520,
+      "move_speed": 1.7,
+      "scale": 1.0,
+      "skills": [
+        "bone_double_chop"
+      ],
+      "asset": "res://assets/characters/monsters/isles_deckhand.tscn",
+      "level": 57,
+      "region": "r5_isles",
+      "rank": "normal",
+      "weapon_kind": [
+        "blade"
+      ]
+    },
+    "isles_bomber": {
+      "name": "Lính Ném Bom Không Đầu",
+      "family": "bone",
+      "role": "ranged",
+      "element": "fire",
+      "base_hp": 980,
+      "base_attack": 57,
+      "base_exp": 560,
+      "move_speed": 1.25,
+      "scale": 1.0,
+      "skills": [
+        "isles_bomb_lob"
+      ],
+      "asset": "res://assets/characters/monsters/isles_bomber.tscn",
+      "level": 60,
+      "region": "r5_isles",
+      "rank": "normal",
+      "weapon_kind": [
+        "magic"
+      ],
+      "ai": {
+        "preferred_distance": 8.0,
+        "retreat_distance": 3.2
+      }
+    },
+    "isles_sharkman": {
+      "name": "Ngư Nhân Cá Mập",
+      "family": "pirate",
+      "role": "tank",
+      "element": "water",
+      "base_hp": 2200,
+      "base_attack": 64,
+      "base_exp": 650,
+      "move_speed": 1.2,
+      "scale": 1.25,
+      "skills": [
+        "isles_shark_charge"
+      ],
+      "asset": "res://assets/characters/monsters/isles_sharkman.tscn",
+      "level": 63,
+      "region": "r5_isles",
+      "rank": "normal",
+      "weapon_kind": [
+        "blade"
+      ]
+    },
+    "isles_gunner": {
+      "name": "Xạ Thủ Hải Tặc",
+      "family": "pirate",
+      "role": "ranged",
+      "element": "fire",
+      "base_hp": 1050,
+      "base_attack": 60,
+      "base_exp": 600,
+      "move_speed": 1.3,
+      "scale": 1.0,
+      "skills": [
+        "isles_pistol_shot"
+      ],
+      "asset": "res://assets/characters/monsters/isles_gunner.tscn",
+      "level": 63,
+      "region": "r5_isles",
+      "rank": "normal",
+      "weapon_kind": [
+        "one_hand"
+      ],
+      "ai": {
+        "preferred_distance": 8.0,
+        "retreat_distance": 3.2
+      }
+    },
+    "isles_tentacle": {
+      "name": "Xúc Tu Vịnh",
+      "family": "tentacle",
+      "role": "melee",
+      "element": "water",
+      "base_hp": 1800,
+      "base_attack": 68,
+      "base_exp": 700,
+      "move_speed": 0.0,
+      "scale": 1.35,
+      "skills": [
+        "isles_tentacle_slam"
+      ],
+      "asset": "res://assets/characters/monsters/isles_tentacle.tscn",
+      "level": 66,
+      "region": "r5_isles",
+      "rank": "normal",
+      "weapon_kind": [
+        "magic"
+      ],
+      "ai": {
+        "preferred_distance": 2.4,
+        "stationary": true
+      }
+    },
+    "isles_ironbeard": {
+      "name": "Thuyền Phó Râu Sắt",
+      "family": "pirate",
+      "role": "melee",
+      "element": "fire",
+      "base_hp": 4200,
+      "base_attack": 82,
+      "base_exp": 1250,
+      "move_speed": 1.35,
+      "scale": 1.35,
+      "skills": [
+        "isles_cannon_support",
+        "isles_cutlass_combo"
+      ],
+      "asset": "res://assets/characters/monsters/isles_ironbeard.tscn",
+      "level": 66,
+      "region": "r5_isles",
+      "rank": "elite",
+      "weapon_kind": [
+        "blade"
+      ],
+      "ai": {
+        "reaction_armor_scale": 0.6,
+        "reaction_armor_duration": 5.0,
+        "armor_open_element": "fire"
+      }
+    },
+    "isles_kraken": {
+      "name": "Bạch Tuộc Vực Sâu",
+      "family": "tentacle",
+      "role": "boss",
+      "element": "water",
+      "base_hp": 12000,
+      "base_attack": 105,
+      "base_exp": 3000,
+      "move_speed": 0.0,
+      "scale": 3.0,
+      "skills": [
+        "isles_kraken_slam",
+        "isles_ink_spit"
+      ],
+      "phase_two_skills": [
+        "isles_tsunami",
+        "isles_kraken_slam",
+        "isles_ink_spit"
+      ],
+      "asset": "res://assets/characters/monsters/isles_kraken.tscn",
+      "level": 70,
+      "region": "r5_isles",
+      "rank": "boss",
+      "weapon_kind": [
+        "magic"
+      ],
+      "ai": {
+        "stationary": true,
+        "aggro_distance": 22.0
+      }
     }
   }
 }

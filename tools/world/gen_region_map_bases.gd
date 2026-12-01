@@ -5,6 +5,7 @@ extends SceneTree
 
 const R3 := preload("res://prototype/world/regions/r3_layout.gd")
 const R4 := preload("res://prototype/world/regions/r4_layout.gd")
+const R5 := preload("res://prototype/world/regions/r5_layout.gd")
 const PIXEL: float = 0.5
 const LIGHT := Vector3(-0.55, 0.62, -0.55)
 
@@ -12,6 +13,7 @@ const LIGHT := Vector3(-0.55, 0.62, -0.55)
 func _initialize() -> void:
     _paint("r3_swamp", R3.BOUNDS, _swamp_color)
     _paint("r4_peak", R4.BOUNDS, _peak_color)
+    _paint("r5_isles", R5.BOUNDS, _isles_color)
     print("[map_bases] done")
     quit()
 
@@ -20,7 +22,7 @@ func _paint(id: String, bounds: Rect2, colorize: Callable) -> void:
     var extent := Vector2i(bounds.size / PIXEL)
     var image := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGB8)
     var light := LIGHT.normalized()
-    var height: Callable = R3.height if id == "r3_swamp" else R4.height
+    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else R5.height)
     for y in extent.y:
         for x in extent.x:
             var at: Vector2 = bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * PIXEL
@@ -51,3 +53,11 @@ func _peak_color(at: Vector2, h: float, slope: float) -> Color:
     land = land.lerp(Color("#7A7F88"), smoothstep(0.18, 0.4, slope))
     land = land.lerp(Color("#DCE3EC"), smoothstep(R4.SNOW_LINE - 1.5, R4.SNOW_LINE + 1.5, h) * (1.0 - smoothstep(0.35, 0.6, slope) * 0.6))
     return land.lerp(Color("#A68C66"), path * 0.85)
+
+
+func _isles_color(at: Vector2, h: float, _slope: float) -> Color:
+    if h < R5.WATER_Y:
+        return Color("#2E7F97").lerp(Color("#7FCBC6"), clampf((h - R5.SEA_FLOOR) / -R5.SEA_FLOOR, 0.0, 1.0))
+    var path: float = 1.0 - smoothstep(R5.PATH_HALF * 0.6, R5.PATH_HALF + 0.6, R5.path_distance(at))
+    var land: Color = Color("#E2D2A2").lerp(Color("#6E9A4E"), smoothstep(1.1, 1.8, h))
+    return land.lerp(Color("#A0784E"), path * smoothstep(0.6, 1.2, h))

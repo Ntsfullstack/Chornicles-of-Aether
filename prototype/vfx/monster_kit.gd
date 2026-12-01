@@ -75,6 +75,11 @@ func _ready() -> void:
         for clip: StringName in animation_player.get_animation_library(&"motion").get_animation_list():
             aliases[clip] = "motion/" + String(clip)
         set_meta("monster_animation_aliases", aliases)
+    elif rig.begins_with("pirate"):
+        var aliases: Dictionary = {"Idle_A": "Idle", "Running_A": "Run", "Walking_A": "Walk", "Melee_1H_Attack_Chop": "Sword", "Melee_1H_Attack_Stab": "Sword", "Melee_2H_Attack_Spin": "Sword", "Ranged_Magic_Shoot": "Punch", "Ranged_Magic_Spellcasting": "Idle", "Hit_B": "HitReact", "Death_A": "Death", "Melee_Block": "Idle", "Skeletons_Inactive_Floor_Pose": "Idle", "Skeletons_Awaken_Floor": "Wave", "Skeletons_Walking": "Walk", "Skeletons_Death": "Death"}
+        if rig == "pirate_tentacle":
+            aliases = {"Idle_A": "Tentacle_Idle", "Running_A": "Tentacle_Idle", "Walking_A": "Tentacle_Idle", "Melee_1H_Attack_Chop": "Tentacle_Attack", "Melee_1H_Attack_Stab": "Tentacle_Attack2", "Hit_B": "Tentacle_Poke", "Death_A": "Tentacle_Attack2"}
+        set_meta("monster_animation_aliases", aliases)
     elif animation_rig == "Large":
         # Rig_Large của KayKit đặt tên clip khác Rig_Medium → ánh xạ các tên quái đang gọi.
         set_meta("monster_animation_aliases", {

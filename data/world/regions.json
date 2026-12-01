@@ -1185,6 +1185,16 @@
             6.5
           ],
           "name": "Chủ quán Bến Hải Đăng"
+        },
+        {
+          "id": "coast_ferry",
+          "type": "npc",
+          "pos": [
+            151,
+            0,
+            6
+          ],
+          "name": "Thuyền Phu Rook"
         }
       ]
     },
@@ -2041,6 +2051,389 @@
             -266
           ],
           "name": "Gương Ánh Sao"
+        }
+      ]
+    },
+    {
+      "id": "r5_isles",
+      "name": "Quần Đảo Hải Tặc",
+      "bounds": [
+        220,
+        -50,
+        192,
+        160
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        56,
+        70
+      ],
+      "elements": [
+        "water",
+        "fire"
+      ],
+      "trail": [
+        "isles_dock",
+        "isles_port",
+        "isles_skull",
+        "isles_lagoon"
+      ],
+      "routes": [
+        [
+          "isles_dock",
+          "isles_port",
+          "isles_skull"
+        ],
+        [
+          "isles_port",
+          "isles_palm"
+        ],
+        [
+          "isles_skull",
+          "isles_lagoon"
+        ],
+        [
+          "isles_palm",
+          "isles_lagoon"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "isles_dock",
+          "type": "landmark",
+          "pos": [
+            229,
+            0,
+            40
+          ],
+          "name": "Bến Gió Muối"
+        },
+        {
+          "id": "isles_port",
+          "type": "landmark",
+          "pos": [
+            250,
+            0,
+            40
+          ],
+          "name": "Cảng Gió Muối"
+        },
+        {
+          "id": "isles_ferry",
+          "type": "landmark",
+          "pos": [
+            226,
+            0,
+            42
+          ],
+          "name": "Thuyền về Bến Hải Phong"
+        },
+        {
+          "id": "isles_shrine_1",
+          "type": "shrine",
+          "pos": [
+            246,
+            0,
+            47
+          ],
+          "name": "Điểm Lưu Cảng Gió Muối"
+        },
+        {
+          "id": "isles_captain",
+          "type": "npc",
+          "pos": [
+            243,
+            0,
+            35
+          ],
+          "name": "Thuyền Trưởng Mira"
+        },
+        {
+          "id": "isles_cartographer",
+          "type": "npc",
+          "pos": [
+            257,
+            0,
+            45
+          ],
+          "name": "Nhà Vẽ Bản Đồ Tobin"
+        },
+        {
+          "id": "isles_palm",
+          "type": "landmark",
+          "pos": [
+            305,
+            0,
+            76
+          ],
+          "name": "Đảo Dừa Gãy"
+        },
+        {
+          "id": "isles_skull",
+          "type": "landmark",
+          "pos": [
+            302,
+            0,
+            -6
+          ],
+          "name": "Pháo Đài Đầu Lâu"
+        },
+        {
+          "id": "isles_lagoon",
+          "type": "landmark",
+          "pos": [
+            372,
+            0,
+            26
+          ],
+          "name": "Vịnh Xác Tàu"
+        },
+        {
+          "id": "isles_boss",
+          "type": "camp",
+          "pos": [
+            372,
+            0,
+            44
+          ],
+          "name": "Bạch Tuộc Vực Sâu"
+        },
+        {
+          "id": "isles_shrine_2",
+          "type": "shrine",
+          "pos": [
+            310,
+            0,
+            80
+          ],
+          "name": "Điểm Lưu Đảo Dừa"
+        },
+        {
+          "id": "isles_shrine_3",
+          "type": "shrine",
+          "pos": [
+            358,
+            0,
+            46
+          ],
+          "name": "Điểm Lưu Vịnh Xác Tàu"
+        },
+        {
+          "id": "isles_chest_01",
+          "type": "landmark",
+          "pos": [
+            262,
+            0,
+            32
+          ],
+          "name": "Rương Quần Đảo 1"
+        },
+        {
+          "id": "isles_chest_02",
+          "type": "landmark",
+          "pos": [
+            296,
+            0,
+            78
+          ],
+          "name": "Rương Quần Đảo 2"
+        },
+        {
+          "id": "isles_chest_03",
+          "type": "landmark",
+          "pos": [
+            318,
+            0,
+            74
+          ],
+          "name": "Rương Quần Đảo 3"
+        },
+        {
+          "id": "isles_chest_04",
+          "type": "landmark",
+          "pos": [
+            300,
+            0,
+            -16
+          ],
+          "name": "Rương Quần Đảo 4"
+        },
+        {
+          "id": "isles_chest_05",
+          "type": "landmark",
+          "pos": [
+            312,
+            0,
+            -2
+          ],
+          "name": "Rương Quần Đảo 5"
+        },
+        {
+          "id": "isles_chest_06",
+          "type": "landmark",
+          "pos": [
+            378,
+            0,
+            52
+          ],
+          "name": "Rương Quần Đảo 6"
+        },
+        {
+          "id": "isles_chest_07",
+          "type": "landmark",
+          "pos": [
+            346,
+            0,
+            24
+          ],
+          "name": "Rương Quần Đảo 7"
+        },
+        {
+          "id": "isles_chest_08",
+          "type": "landmark",
+          "pos": [
+            392,
+            0,
+            22
+          ],
+          "name": "Rương Quần Đảo 8"
+        },
+        {
+          "id": "isles_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            300,
+            0,
+            82
+          ],
+          "name": "Bầy quái đảo 1",
+          "max_alive": 3,
+          "level": 57,
+          "radius": 5.0,
+          "enemy_table": [
+            "isles_deckhand",
+            "isles_gunner",
+            "isles_sharkman"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "isles_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            314,
+            0,
+            68
+          ],
+          "name": "Bầy quái đảo 2",
+          "max_alive": 3,
+          "level": 60,
+          "radius": 5.0,
+          "enemy_table": [
+            "isles_deckhand",
+            "isles_gunner",
+            "isles_sharkman"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "isles_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            296,
+            0,
+            -10
+          ],
+          "name": "Bầy quái đảo 3",
+          "max_alive": 3,
+          "level": 63,
+          "radius": 5.0,
+          "enemy_table": [
+            "isles_deckhand",
+            "isles_bomber",
+            "isles_gunner"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "isles_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            348,
+            0,
+            36
+          ],
+          "name": "Bầy quái đảo 4",
+          "max_alive": 3,
+          "level": 66,
+          "radius": 5.0,
+          "enemy_table": [
+            "isles_sharkman",
+            "isles_tentacle",
+            "isles_bomber"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "isles_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            394,
+            0,
+            40
+          ],
+          "name": "Bầy quái đảo 5",
+          "max_alive": 3,
+          "level": 69,
+          "radius": 5.0,
+          "enemy_table": [
+            "isles_sharkman",
+            "isles_tentacle",
+            "isles_bomber"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "isles_elite",
+          "type": "spawn_zone",
+          "pos": [
+            306,
+            0,
+            -4
+          ],
+          "name": "Thuyền Phó Râu Sắt",
+          "max_alive": 1,
+          "level": 66,
+          "radius": 3.0,
+          "enemy_table": [
+            "isles_ironbeard"
+          ],
+          "rank": "elite",
+          "local_spawn": true
+        },
+        {
+          "id": "isles_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            372,
+            0,
+            33
+          ],
+          "name": "Bạch Tuộc Vực Sâu",
+          "max_alive": 1,
+          "level": 70,
+          "radius": 3.0,
+          "enemy_table": [
+            "isles_kraken"
+          ],
+          "rank": "boss",
+          "local_spawn": true,
+          "camp": "isles_boss"
         }
       ]
     }

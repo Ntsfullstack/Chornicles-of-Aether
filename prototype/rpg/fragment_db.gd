@@ -23,7 +23,7 @@ static func required(target_id: String) -> int:
     return int(spec.get("count", 0))
 
 
-static func pick(region: String, rng: RandomNumberGenerator, shape: String = "", boss: String = "") -> String:
+static func pick(region: String, rng: RandomNumberGenerator = null, shape: String = "", boss: String = "") -> String:
     var regional: Array[String] = []
     var preferred: Array[String] = []
     for target_id: String in specs():
@@ -34,7 +34,11 @@ static func pick(region: String, rng: RandomNumberGenerator, shape: String = "",
         if not boss.is_empty() and spec["boss"] == boss:
             preferred.append(target_id)
     var candidates: Array[String] = preferred if not preferred.is_empty() else regional
-    return "" if candidates.is_empty() else "frag_" + candidates[rng.randi_range(0, candidates.size() - 1)]
+    if candidates.is_empty():
+        return ""
+    var last: int = candidates.size() - 1
+    var index: int = randi_range(0, last) if rng == null else rng.randi_range(0, last)
+    return "frag_" + candidates[index]
 
 
 static func roll_enemy(region: String, rank: String, archetype: String, rng: RandomNumberGenerator) -> Dictionary:

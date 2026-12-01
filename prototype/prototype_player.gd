@@ -19,6 +19,7 @@ const BUTTON_NAMES := ["skill_one", "skill_two", "ultimate"]
 const R2Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R3Layout := preload("res://prototype/world/regions/r3_layout.gd")
+const R5Layout := preload("res://prototype/world/regions/r5_layout.gd")
 const VFX: GDScript = preload("res://prototype/vfx.gd")
 const SkillFxKitScript: GDScript = preload("res://prototype/vfx/skill_fx_kit.gd")
 
@@ -78,6 +79,7 @@ var _check_loaded_position := false
 var forest_bounds: Rect2
 var coast_bounds: Rect2
 var swamp_bounds: Rect2
+var isles_bounds: Rect2
 var peak_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
@@ -177,7 +179,7 @@ func _physics_process(delta: float) -> void:
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
-    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)))
+    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)) or R5Layout.is_wading(_feet_at(global_position)))
     var movement: float = Elements.movement_scale(self) * (0.6 if in_stream else 1.0) * cold_movement_scale()
     if movement <= 0.0:
         velocity.x = 0.0
@@ -307,6 +309,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var in_coast := coast_bounds.has_point(planar)
     var in_swamp := swamp_bounds.has_point(planar)
     var in_peak := peak_bounds.has_point(planar)
+    var in_isles := isles_bounds.has_point(planar)
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -315,7 +318,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
             _water_last_position = at
             _water_ripple_time -= delta
             if _water_ripple_time <= 0.0 and is_on_floor():
-                var surface: float = R2Layout.WATER_Y if in_coast else (R3Layout.WATER_Y if in_swamp else R1Layout.WATER_Y)
+                var surface: float = R2Layout.WATER_Y if in_coast or in_isles else (R3Layout.WATER_Y if in_swamp else R1Layout.WATER_Y)
                 VFX.water_ripple(get_parent(), Vector3(at.x, surface, at.z))
                 _water_ripple_time = 0.22
     else:
@@ -324,14 +327,14 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak) and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak)
+    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak or in_isles) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak or in_isles)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
         invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
     if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
-        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (forest_bounds if in_forest else Rect2())))
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (isles_bounds if in_isles else (forest_bounds if in_forest else Rect2()))))
         _recover_to_walkable_ground(terrain_bounds)
 
 func _is_coast_water(at: Vector3) -> bool:
@@ -378,6 +381,8 @@ func _recover_to_walkable_ground(terrain_bounds: Rect2) -> void:
             var point: Vector3 = hit.position
             var candidate := point + (at - _feet_at(at)) + Vector3.UP * 0.22
             var coast_water: bool = _is_coast_water(point)
+            if isles_bounds.has_point(planar) and (not R5Layout.walkable(planar) or R5Layout.is_wading(point)):
+                continue
             if R1Layout.is_wading(point) or R3Layout.is_wading(point) or coast_water or R1Layout.under_bridge(candidate) or not _fits_at(candidate):
                 continue
             var distance := absf(at.y - point.y)

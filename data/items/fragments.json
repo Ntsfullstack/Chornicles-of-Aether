@@ -201,5 +201,45 @@
       "dungeon_lighthouse"
     ],
     "boss": ""
+  },
+  "coral_armor": {
+    "count": 25,
+    "shape": "plate",
+    "regions": [
+      "r5_isles"
+    ],
+    "boss": "isles_kraken"
+  },
+  "coral_amulet": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r5_isles"
+    ],
+    "boss": "isles_kraken"
+  },
+  "coral_charm": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r5_isles"
+    ],
+    "boss": "isles_kraken"
+  },
+  "coral_ring": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r5_isles"
+    ],
+    "boss": "isles_kraken"
+  },
+  "rpg_sabre_07": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r5_isles"
+    ],
+    "boss": ""
   }
 }

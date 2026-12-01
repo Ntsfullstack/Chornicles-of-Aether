@@ -18,6 +18,7 @@ const RANGER_ARROW: PackedScene = preload("res://assets/kaykit/adventurers/props
 const BOW_ARROW: PackedScene = preload("res://assets/kaykit/adventurers/props/arrow_bow.gltf")
 const CROSSBOW_BOLT: PackedScene = preload("res://assets/kaykit/adventurers/props/arrow_crossbow.gltf")
 const SKELETON_ARROW: PackedScene = preload("res://assets/kaykit/skeletons/props/Skeleton_Arrow.gltf")
+const PIRATE_BOMB: PackedScene = preload("res://assets/quaternius/pirate/Prop_Bomb.gltf")
 const SMOKE_BOMB: PackedScene = preload("res://assets/kaykit/adventurers/props/smokebomb.gltf")
 const SPELLBOOK: PackedScene = preload("res://assets/kaykit/adventurers/props/spellbook_closed.gltf")
 const SHIELD_MODEL: PackedScene = preload("res://assets/kaykit/adventurers/props/shield_badge_color.gltf")
@@ -349,6 +350,14 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
 
 # One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
 const ENEMY_FX: Dictionary = {
+    "isles_bomb_lob": {"shot": "fire_projectile", "hit": "explosion_air", "accent": "slam"},
+    "isles_pistol_shot": {"shot": "fire_projectile", "flash": "muzzle_flash_2", "hit": "impact2"},
+    "isles_cannon_support": {"shot": "fire_projectile", "hit": "explosion_air", "accent": "slam"},
+    "isles_ink_spit": {"shot": "evil_projectile", "hit": "evil_ball", "accent": "mist"},
+    "isles_shark_charge": {"hit": "big_impact2", "accent": "wave"},
+    "isles_kraken_slam": {"hit": "big_impact2", "accent": "wave"},
+    "isles_tentacle_slam": {"hit": "big_impact2", "accent": "wave"},
+    "isles_tsunami": {"hit": "big_impact2", "accent": "wave"},
     "bone_double_chop": {"hit": "impact2", "flash": "short_flash_1", "accent": "slash"},
     "guard_counter": {"cast": "shield", "hit": "big_impact2", "flash": "wide_flash_1", "accent": "wave"},
     "shadow_backstab": {"cast": "evil_ball", "hit": "claw", "flash": "short_flash_3", "accent": "mist"},
@@ -477,7 +486,10 @@ static func _enemy_launch(warning: Node3D, projectile: String, recipe: Dictionar
                 "anchor": ENEMY_ANCHOR, "bolt": CROSSBOW_BOLT}[projectile]
             _kaykit_projectile(warning, model, from, to, travel, 0.55, 0.65 if projectile == "anchor" else 1.0,
                 colors, tail, "trace_05")
-        "orb":
+        "bomb":
+            _kaykit_projectile(warning, PIRATE_BOMB, from, to, travel, 2.4, 0.72,
+                colors, tail, "trace_05")
+        "orb", "pistol", "cannon":
             _projectile(warning, tail, from, to, colors, travel, "", [], 0.7)
 
 static func ice_rain_fall(warning: Node3D, at: Vector3, windup: float) -> void:

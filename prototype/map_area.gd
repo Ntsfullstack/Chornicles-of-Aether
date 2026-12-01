@@ -123,7 +123,7 @@ func save_mask() -> String:
 func texture() -> Texture2D:
     if base == null:
         var path := IMAGE_DUNGEON if dungeon else (IMAGE_R2 if region_id == "r2_coast" else (IMAGE_R1 if region_id == "r1_forest" else IMAGE_VILLAGE))
-        if not dungeon and region_id in ["r3_swamp", "r4_peak"]:
+        if not dungeon and region_id in ["r3_swamp", "r4_peak", "r5_isles"]:
             path = DIR + region_id + "_map_base.png"
         if ResourceLoader.exists(path, "Texture2D"):
             base = load(path) as Texture2D
