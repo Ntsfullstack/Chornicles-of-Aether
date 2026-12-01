@@ -1914,6 +1914,11 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
     var definition := quest_manager.get_quest(quest_id)
     var status := quest_manager.get_status(quest_id)
     var lines: Array = definition.get("dialogue_complete" if status == QuestManager.COMPLETED else "dialogue_start", [])
+    if status == QuestManager.ACTIVE:
+        for objective: Dictionary in definition.get("objectives", []):
+            if objective.has("dialogue") and quest_manager.talk_target(objective) == npc:
+                lines = objective["dialogue"]
+                break
     var text := "\n\n".join(PackedStringArray(lines))
     var caption := "Nhận thưởng" if status == QuestManager.COMPLETED else ("Nhận nhiệm vụ" if status == QuestManager.AVAILABLE else "Tiếp tục")
     _set_hud_visible(false)
@@ -1936,22 +1941,24 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
         dialogue_overlay = null)
 
 func _npc_quest(npc: String) -> String:
-    for id in quest_manager.definitions:
-        var definition := quest_manager.get_quest(id)
-        if definition.get("giver_npc") != npc:
-            continue
-        var status := quest_manager.get_status(id)
-        if status in [QuestManager.AVAILABLE, QuestManager.COMPLETED]:
-            return id
+    var reminder: String = ""
+    for id: String in quest_manager.definitions:
+        var definition: Dictionary = quest_manager.get_quest(id)
+        var status: String = quest_manager.get_status(id)
         if status == QuestManager.ACTIVE:
             var objectives: Array = definition.get("objectives", [])
             for index in objectives.size():
                 var objective: Dictionary = objectives[index]
                 if objective.get("type") == "talk" and quest_manager.talk_target(objective) == npc and quest_manager.objective_progress(id, index) == 0:
                     return id
-            if id == quest_manager.tracked_id and int(definition.get("chapter", 0)) >= 3:
-                return id
-    return ""
+        if definition.get("giver_npc") != npc:
+            continue
+        if status in [QuestManager.AVAILABLE, QuestManager.COMPLETED]:
+            return id
+        # Rook vẫn đưa khách qua đảo sau khi đã chỉ đường.
+        if status == QuestManager.ACTIVE and id != "ch5_opening" and id == quest_manager.tracked_id and int(definition.get("chapter", 0)) >= 3:
+            reminder = id
+    return reminder
 
 func _grant_quest_reward(id: String) -> void:
     if quest_manager.get_status(id) != QuestManager.COMPLETED:
@@ -2058,6 +2065,9 @@ func _load_game(data: Dictionary) -> void:
         for id: String in r5_root.chests:
             if _swamp_claims.has(id):
                 r5_root.chests[id].set_open(true)
+        for id: String in r5_root.charts:
+            if _swamp_claims.has(id):
+                r5_root.set_chart_taken(id)
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -2157,7 +2167,7 @@ func _quest_text() -> String:
     var objectives: Array = tracked["objectives"]
     for index in objectives.size():
         var objective: Dictionary = objectives[index]
-        objective_lines.append("%s  %d/%d" % [_objective_label(objective), quest_manager.objective_progress(id, index), int(objective.get("count", 1))])
+        objective_lines.append("%s %d/%d" % [_objective_label(objective), quest_manager.objective_progress(id, index), int(objective.get("count", 1))])
     return "\n".join(objective_lines)
 
 func _objective_label(objective: Dictionary) -> String:
@@ -2216,6 +2226,12 @@ func _quest_target() -> Vector3:
                 return dungeon_gate_position
             if str(objective.get("item_id", "")) == "aether_trace" and is_instance_valid(graveyard_trace):
                 return graveyard_trace.global_position
+            if str(objective.get("item_id", "")) == "sea_chart_piece":
+                for piece: int in range(1, 4):
+                    var chart_id: String = "isles_chart_%d" % piece
+                    if not _swamp_claims.has(chart_id):
+                        return world_data.poi_position(chart_id)
+                return Vector3.INF
             if id == "ch1_room_2" and in_dungeon and not dungeon_puzzle_solved:
                 return world_data.poi_position("puzzle")
             var at := quest_manager.objective_position(objective)
@@ -2245,6 +2261,10 @@ func _on_quest_started(id: String) -> void:
     _show_combat_text("Nhiệm vụ mới · %s" % quest["title"])
     if id == "ch4_summit":
         _set_summit_seal()
+    if id == "ch5_charts":
+        var pieces: int = char_stats.count_of("sea_chart_piece")
+        if pieces > 0:
+            quest_manager.record_collect("sea_chart_piece", pieces)
     if peak_mirrors_solved:
         for objective: Dictionary in quest.get("objectives", []):
             if objective.get("type") == "solve" and objective.get("target") == "peak_mirrors":
@@ -3390,4 +3410,15 @@ func _claim_isles_chest(id: String) -> void:
     _treasure_reward(id, chest.global_position, 60, "aether_shard")
     _drop_chest_fragments(id, chest.global_position, ISLES)
     Sfx.at(&"chest_open", chest.global_position)
+    _save_game()
+
+func _pick_sea_chart(id: String) -> void:
+    if r5_root == null or _swamp_claims.has(id):
+        return
+    _swamp_claims[id] = true
+    r5_root.set_chart_taken(id)
+    char_stats.add_item(ItemDB.get_item("sea_chart_piece"))
+    quest_manager.record_collect("sea_chart_piece")
+    Sfx.at(&"item_pickup", player.global_position)
+    _show_combat_text("Mảnh Hải Đồ · %d/3" % char_stats.count_of("sea_chart_piece"))
     _save_game()

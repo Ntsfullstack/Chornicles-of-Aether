@@ -765,7 +765,9 @@
           "frag_star_ring"
         ]
       },
-      "next": [],
+      "next": [
+        "ch5_opening"
+      ],
       "dialogue_start": [
         "Gió đã dịu. Ta tìm thấy một bản đồ sao chỉ về vùng đất kế tiếp.",
         "Đi theo bản đồ này, bạn sẽ tìm được miền đất bên kia chân trời."
@@ -773,12 +775,152 @@
       "dialogue_complete": [
         "Con đường mới đã hiện trên bản đồ. Một chương khác đang chờ phía chân trời."
       ]
+    },
+    {
+      "id": "ch5_opening",
+      "chapter": 5,
+      "title": "Hải Đồ Của Orin",
+      "type": "main",
+      "giver_npc": "Thuyền Phu Rook",
+      "prerequisites": ["ch4_epilogue"],
+      "objectives": [
+        {"type": "talk", "target": "coast_ferry"},
+        {"type": "reach", "target": "isles_port", "radius": 8},
+        {
+          "type": "talk",
+          "target": "isles_captain",
+          "dialogue": ["Rook đã đưa bạn tới đúng bến. Hãy gặp Tobin nếu bạn muốn tìm Sao Chìm."]
+        }
+      ],
+      "rewards": {"exp": 1600, "gold": 600, "items": []},
+      "next": ["ch5_tobin"],
+      "dialogue_start": [
+        "Bản đồ sao của Orin chỉ tới Sao Chìm dưới Vịnh Xác Tàu. Kẻ Rơi Từ Sao hẳn sẽ muốn tận mắt nhìn thấy nó.",
+        "Hãy lên đò tới Bến Gió Muối và gặp Thuyền Trưởng Mira."
+      ],
+      "dialogue_complete": ["Đã cập Bến Gió Muối. Thuyền Trưởng Mira biết ai có thể dẫn đường vào vịnh."]
+    },
+    {
+      "id": "ch5_tobin",
+      "chapter": 5,
+      "title": "Nhà Vẽ Bản Đồ",
+      "type": "main",
+      "giver_npc": "Thuyền Trưởng Mira",
+      "prerequisites": ["ch5_opening"],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "isles_cartographer",
+          "dialogue": [
+            "Bọn Râu Sắt lấy hải đồ của ta để tìm sức mạnh của Sao Chìm.",
+            "Chúng xé hải đồ làm ba rồi giấu ngoài đảo cọ, dưới pháo đài và ở vành san hô phía đông."
+          ]
+        }
+      ],
+      "rewards": {"exp": 1800, "gold": 650, "items": []},
+      "next": ["ch5_charts"],
+      "dialogue_start": ["Hãy tìm Nhà Vẽ Bản Đồ Tobin. Ông ấy biết luồng nước nào dẫn vào Vịnh Xác Tàu."],
+      "dialogue_complete": ["Tobin từng vẽ luồng lạch của cả quần đảo, nhưng hải đồ dẫn vào vịnh đã bị đánh cắp."]
+    },
+    {
+      "id": "ch5_charts",
+      "chapter": 5,
+      "title": "Ba Mảnh Hải Đồ",
+      "type": "main",
+      "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
+      "prerequisites": ["ch5_tobin"],
+      "objectives": [
+        {"type": "collect", "item_id": "sea_chart_piece", "count": 3}
+      ],
+      "rewards": {"exp": 2400, "gold": 950, "items": []},
+      "next": ["ch5_ironbeard"],
+      "dialogue_start": [
+        "Tìm đủ ba mảnh thì ta mới vẽ lại được luồng nước an toàn vào Vịnh Xác Tàu."
+      ],
+      "dialogue_complete": [
+        "Đủ cả ba mảnh rồi. Ta sẽ ghép lại hải đồ, còn bạn hãy chặn Râu Sắt ở pháo đài.",
+        "Giáp của hắn rất dày. Mira từng thấy lửa làm bung các mối nối."
+      ]
+    },
+    {
+      "id": "ch5_ironbeard",
+      "chapter": 5,
+      "title": "Thuyền Phó Râu Sắt",
+      "type": "main",
+      "giver_npc": "Thuyền Trưởng Mira",
+      "prerequisites": ["ch5_charts"],
+      "objectives": [
+        {"type": "kill", "archetype": "isles_ironbeard", "count": 1, "poi": "isles_skull"}
+      ],
+      "rewards": {"exp": 3300, "gold": 1300, "items": []},
+      "next": ["ch5_kraken"],
+      "dialogue_start": ["Râu Sắt cố thủ trong pháo đài. Dùng lửa nung giáp của hắn, các mối nối sẽ bung ra."],
+      "dialogue_complete": [
+        "Râu Sắt đã ngã. Theo hải đồ của Tobin tới bãi cát trong Vịnh Xác Tàu.",
+        "Bạch Tuộc Vực Sâu quấn xúc tu quanh Sao Chìm. Nó kéo bất cứ con tàu nào đến gần xuống đáy vịnh."
+      ]
+    },
+    {
+      "id": "ch5_kraken",
+      "chapter": 5,
+      "title": "Bạch Tuộc Vực Sâu",
+      "type": "main",
+      "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
+      "prerequisites": ["ch5_ironbeard"],
+      "objectives": [
+        {"type": "reach", "target": "isles_boss", "radius": 9},
+        {"type": "defeat_boss", "target": "isles_kraken", "poi": "isles_boss"}
+      ],
+      "rewards": {"exp": 4600, "gold": 1800, "items": []},
+      "next": ["ch5_epilogue"],
+      "dialogue_start": [
+        "Theo luồng ta đánh dấu trên hải đồ, bạn có thể tới bãi cát và đối mặt với nó từ bờ."
+      ],
+      "dialogue_complete": ["Bạch Tuộc Vực Sâu đã chết. Có ánh sao đang dâng lên từ đáy vịnh."]
+    },
+    {
+      "id": "ch5_epilogue",
+      "chapter": 5,
+      "title": "Ngôi Sao Chìm",
+      "type": "main",
+      "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
+      "prerequisites": ["ch5_kraken"],
+      "objectives": [
+        {"type": "talk", "target": "isles_cartographer"}
+      ],
+      "rewards": {
+        "exp": 5600,
+        "gold": 2400,
+        "items": ["aether_shard", "aether_shard", "aether_shard", "frag_ember_blade_ur", "frag_ember_blade_ur", "frag_coral_ring"]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Sao Chìm sáng lên. Trong ánh nước, bạn thấy một ngôi đền với mặt trời và mặt trăng trên cổng.",
+        "Tobin khẽ nói: ‘Ta từng thấy cánh cổng ấy trên một hải đồ cổ. Đó là Thánh Điện Nhật Nguyệt.’"
+      ],
+      "dialogue_complete": ["Tobin ghi lại hình dáng cánh cổng trước khi ánh sao tắt."]
+    },
+    {
+      "id": "side_isles_deckhands",
+      "chapter": 5,
+      "title": "Dọn Bến Gió Muối",
+      "type": "side",
+      "giver_npc": "Thuyền Trưởng Mira",
+      "prerequisites": ["ch5_tobin"],
+      "objectives": [
+        {"type": "kill", "archetype": "isles_deckhand", "count": 6, "poi": "isles_port"}
+      ],
+      "rewards": {"exp": 1500, "gold": 750, "items": ["potion_heal_greater", "potion_heal_greater"]},
+      "next": [],
+      "dialogue_start": ["Sáu tên thủy thủ của Râu Sắt đang lảng vảng quanh bến. Hạ chúng để dân chài có thể ra khơi."],
+      "dialogue_complete": ["Bến đã yên. Các thuyền đánh cá có thể nhổ neo lại rồi."]
     }
   ],
   "chapters": {
     "1": "Lời Gọi Bình Minh",
     "2": "Hải Đăng Tắt Lửa",
     "3": "Sương Mực Trỗi Dậy",
-    "4": "Đỉnh Tinh Tú"
+    "4": "Đỉnh Tinh Tú",
+    "5": "Quần Đảo Hải Tặc"
   }
 }

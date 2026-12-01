@@ -41,6 +41,7 @@ const DEFS := [
 	["jar_mana", "Nến Tinh Chất", "R", "consumable", "", {}, {"mana": 40},
 		K + "halloween/models/candle_triple.gltf", "Thắp lên để hồi 40 Mana."],
 	# --- Nguyên liệu (rơi từ quái) ---
+	["sea_chart_piece", "Mảnh Hải Đồ", "SR", "key", "", {}, {}, "res://assets/quaternius/pirate/UI_Paper.gltf", "Một góc hải đồ cũ của Tobin, vẽ đường tới Vịnh Xác Tàu."],
 	["aether_trace", "Mảnh Aether nứt", "R", "material", "", {}, {}, K + "resources/models/Iron_Nugget_Large.gltf", "Manh mối từ nghĩa địa Lam Vụ."],
 	["ore_iron", "Quặng Sắt", "R", "material", "", {}, {}, K + "resources/models/Iron_Nugget_Large.gltf", "Nguyên liệu rèn cơ bản."],
 	["ore_copper", "Quặng Đồng", "R", "material", "", {}, {}, K + "resources/models/Copper_Nugget_Large.gltf", "Nguyên liệu rèn."],

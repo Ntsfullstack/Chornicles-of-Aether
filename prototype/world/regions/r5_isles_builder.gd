@@ -15,6 +15,8 @@ var _ground := ShaderMaterial.new()
 var _bounds: Rect2
 var npcs: Array[Dictionary] = []
 var chests: Dictionary[String, TreasureChest] = {}
+## Mảnh Hải Đồ (chương 5): id → node nhặt.
+var charts: Dictionary[String, Node3D] = {}
 var _shrines: Dictionary[String, Vector3] = {}
 var _swaying: Array[Node3D] = []
 var _time: float = 0.0
@@ -34,6 +36,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_wreck_lagoon()
     _build_shrines(host, capture)
     _build_chests(host, capture)
+    _build_charts(host, capture)
     _build_npcs(host, capture)
     _build_edge_walls()
     if capture:
@@ -404,3 +407,36 @@ func _build_edge_walls() -> void:
     _collider("IslesEdgeEast", _box(Vector3(1.5, 40, b.size.y)), Vector3(b.end.x - 0.8, 10, b.get_center().y))
     _collider("IslesEdgeNorth", _box(Vector3(b.size.x, 40, 1.5)), Vector3(b.get_center().x, 10, b.position.y + 0.8))
     _collider("IslesEdgeSouth", _box(Vector3(b.size.x, 40, 1.5)), Vector3(b.get_center().x, 10, b.end.y - 0.8))
+
+
+## 3 Mảnh Hải Đồ giấu trên các đảo: cuộn giấy phát sáng, nhặt một lần.
+func _build_charts(host: Node3D, capture: bool) -> void:
+    for i in range(1, 4):
+        var id: String = "isles_chart_%d" % i
+        var node := Node3D.new()
+        node.name = id
+        node.position = _grounded(_poi2(id))
+        add_child(node)
+        var paper := _prop(id + "Paper", PIRATE + "UI_Paper.gltf", Vector3.ZERO, 0.0, 1.6, 60.0)
+        if paper != null:
+            remove_child(paper)
+            node.add_child(paper)
+            paper.position = Vector3.UP * 0.9
+            var spin := paper.create_tween().set_loops()
+            spin.tween_property(paper, "rotation:y", TAU, 4.0).from(0.0)
+        var glow := OmniLight3D.new()
+        glow.light_color = Color("#FFE3A0")
+        glow.light_energy = 1.2
+        glow.omni_range = 4.0
+        glow.position = Vector3.UP * 1.0
+        node.add_child(glow)
+        VFX.fireflies(node, Vector3.UP * 0.9, Vector3(0.8, 0.6, 0.8)).amount = 8
+        charts[id] = node
+        if not capture:
+            npcs.append({"node": node, "prompt": "Nhặt Mảnh Hải Đồ", "action": Callable(host, "_pick_sea_chart").bind(id)})
+
+
+func set_chart_taken(id: String) -> void:
+    if charts.has(id):
+        charts[id].set_meta("claimed", true)
+        charts[id].hide()

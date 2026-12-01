@@ -49,13 +49,9 @@ func _run() -> void:
     for i in 10:
         await process_frame
     var shots := {
-        "dock": [Vector3(232, 0, 40), Vector3(-6, 9, 12)],
-        "port": [Vector3(250, 0, 40), Vector3(0, 13.8, 16.4)],
-        "palm": [Vector3(305, 0, 76), Vector3(0, 13.8, 16.4)],
-        "fort": [Vector3(302, 0, -6), Vector3(0, 13.8, 16.4)],
-        "bar": [Vector3(276, 0, 16), Vector3(0, 13.8, 16.4)],
-        "lagoon": [Vector3(372, 0, 40), Vector3(0, 16, 20)],
-        "overview": [Vector3(316, 0, 30), Vector3(0, 150, 110)],
+        "chart1": [Vector3(296, 0, 90), Vector3(0, 6, 8)],
+        "chart2": [Vector3(314, 0, -8), Vector3(0, 6, 8)],
+        "chart3": [Vector3(398, 0, 30), Vector3(0, 6, 8)],
     }
     for name: String in shots:
         var target: Vector3 = shots[name][0]

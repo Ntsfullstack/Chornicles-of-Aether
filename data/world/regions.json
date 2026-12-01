@@ -2434,6 +2434,36 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "isles_boss"
+        },
+        {
+          "id": "isles_chart_1",
+          "type": "landmark",
+          "pos": [
+            296,
+            0,
+            90
+          ],
+          "name": "Mảnh Hải Đồ ở bãi xương cá voi"
+        },
+        {
+          "id": "isles_chart_2",
+          "type": "landmark",
+          "pos": [
+            314,
+            0,
+            -8
+          ],
+          "name": "Mảnh Hải Đồ dưới pháo đài"
+        },
+        {
+          "id": "isles_chart_3",
+          "type": "landmark",
+          "pos": [
+            398,
+            0,
+            30
+          ],
+          "name": "Mảnh Hải Đồ trên vòng san hô"
         }
       ]
     }
