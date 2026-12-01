@@ -1,6 +1,6 @@
 class_name ShopMenu
 extends Control
-## Cửa hàng (Mua / Bán) và Lò rèn (cường hoá trang bị +1 → +5).
+## Cửa hàng (Mua / Bán) và Lò rèn (+0 → +15).
 
 signal closed
 
@@ -36,6 +36,7 @@ var _selected: Dictionary = {}
 var _content: Control
 var _gold_label: Label
 var _toast: Label
+var _toast_tween: Tween
 var _title := ""
 var _npc_line := ""
 var _forge_option: int = 0
@@ -62,7 +63,7 @@ func _build() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _title = {"shop": "Cửa Hàng Của Bram", "forge": "Lò Rèn Của Thợ Hagan",
         "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng"}[mode]
-    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Rèn vũ khí, khảm hành, giám định và rèn lại chỉ số ẩn.",
+    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Tinh luyện, rèn vũ khí, khảm hành và giám định.",
         "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay."}[mode]
     var dim := ColorRect.new()
     dim.color = Color(0.10, 0.06, 0.03, 0.78)
@@ -74,6 +75,8 @@ func _build() -> void:
         margin.add_theme_constant_override("margin_" + side, 90 if side in ["left", "right"] else 50)
     add_child(margin)
     _toast = Label.new()
+    _toast.z_index = 1
+    _toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _toast.visible = false
     _toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _toast.theme_type_variation = &"GoldLabel"
@@ -299,7 +302,22 @@ func _build_forge() -> void:
         if _selected.is_empty():
             _selected = pair[0]
         list.add_child(_forge_row(pair[0], pair[1]))
-    body.add_child(_forge_detail())
+    const SHARD_PRICE: int = 900
+    var shard: ItemData = ItemDB.get_item("aether_shard")
+    var buy_shard: Button = Button.new()
+    buy_shard.text = "Mua %s · %d vàng" % [shard.item_name, SHARD_PRICE]
+    buy_shard.custom_minimum_size.y = 56
+    buy_shard.theme_type_variation = &"PrimaryButton"
+    buy_shard.disabled = stats.gold < SHARD_PRICE
+    buy_shard.pressed.connect(func():
+        if stats.buy(shard, SHARD_PRICE):
+            _show_toast("Đã mua " + shard.item_name))
+    left.add_child(buy_shard)
+    var detail_scroll: ScrollContainer = ScrollContainer.new()
+    detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    body.add_child(detail_scroll)
+    detail_scroll.add_child(_forge_detail())
 
 
 func _forge_row(entry: Dictionary, where: String) -> Control:
@@ -318,7 +336,8 @@ func _forge_row(entry: Dictionary, where: String) -> Control:
     var nm := Label.new()
     nm.text = CharacterStats.entry_name(entry)
     nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    nm.add_theme_color_override("font_color", CozyTheme.RARITY.get(entry.item.rarity, CozyTheme.INK))
+    var refined_gold: bool = int(entry.get("plus", 0)) >= CharacterStats.SAFE_REFINE_PLUS
+    nm.add_theme_color_override("font_color", CharacterMenu.REFINE_GOLD if refined_gold else CozyTheme.RARITY.get(entry.item.rarity, CozyTheme.INK))
     h.add_child(nm)
     var w := Label.new()
     w.text = where + ("  ·  Chưa giám định" if CharacterStats.needs_appraisal(entry) else "")
@@ -335,11 +354,18 @@ func _forge_detail() -> Control:
     panel.theme_type_variation = &"DialoguePanel"
     panel.custom_minimum_size.x = 690
     panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    # Cuộn dọc: tinh luyện cao cần nhiều dòng (tỉ lệ, 4 loại nguyên liệu) — nút không bị cắt ở 720p.
+    var detail_scroll: ScrollContainer = ScrollContainer.new()
+    detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    panel.add_child(detail_scroll)
     var col: VBoxContainer = VBoxContainer.new()
+    col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     col.add_theme_constant_override("separation", 8)
-    panel.add_child(col)
+    detail_scroll.add_child(col)
     var operations: OptionButton = OptionButton.new()
-    operations.add_item("Cường hóa")
+    operations.add_item("Tinh luyện")
     operations.add_item("Đổi chất liệu")
     operations.add_item("Khảm hành")
     operations.add_item("Rèn vũ khí mới")
@@ -438,7 +464,7 @@ func _forge_detail() -> Control:
     if next.slot == "weapon":
         var data: Dictionary = WeaponForge.for_entry(after)
         var preview: WeaponPreview = WeaponPreview.new()
-        preview.custom_minimum_size.y = 245
+        preview.custom_minimum_size.y = 245 if _forge_option != 0 or int(after.get("plus", 0)) <= 5 else 150
         col.add_child(preview)
         preview.show_weapon(data)
         col.add_child(_forge_text("%s   ·   %s   ·   %s" % [
@@ -453,19 +479,33 @@ func _forge_detail() -> Control:
         if not is_zero_approx(before) or not is_zero_approx(result):
             var name: String = {"atk": "Tấn công", "armor": "Giáp", "hp": "HP", "mana": "Mana", "dodge": "Né", "crit": "Chí mạng"}[key]
             changes.append("%s %.1f → %.1f" % [name, before, result])
-    col.add_child(_forge_text("   ·   ".join(changes)))
-    for key: String in cost:
-        var have: int = stats.gold if key == "gold" else stats.count_of(key)
-        var label: Label = _forge_text("%s   %d / %d" % ["Vàng" if key == "gold" else ItemDB.get_item(key).item_name, have, int(cost[key])])
-        label.add_theme_color_override("font_color", CozyTheme.GOOD if have >= int(cost[key]) else CozyTheme.BAD)
-        col.add_child(label)
+    var stat_line: Label = _forge_text("   ·   ".join(changes))
+    stat_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    col.add_child(stat_line)
+    if _forge_option == 0 and available:
+        var base_rate: float = CharacterStats.refine_base_rate(int(entry.get("plus", 0)))
+        var pity: int = int(entry.get("refine_fails", 0)) * 10
+        var chance: String = "Tỉ lệ %d%%" % roundi(base_rate * 100.0)
+        if pity > 0:
+            chance += " (+%d%% bù) · %d%% thực tế" % [pity, roundi(stats.refine_rate(entry) * 100.0)]
+        col.add_child(_forge_text(chance))
+    _cost_lines(col, cost)
     var forge: Button = Button.new()
+    if _forge_option == 0:
+        forge.name = "RefineButton"
     forge.text = action_title if available else "Đã đạt mức này"
     forge.custom_minimum_size.y = 56
     forge.theme_type_variation = &"PrimaryButton"
     forge.disabled = not available or not stats.has_cost(cost)
+    var refining: bool = _forge_option == 0
     forge.pressed.connect(func():
-        if action.call():
+        if refining and not stats.can_upgrade(entry):
+            return
+        var success: bool = action.call()
+        if refining:
+            var plus: int = int(entry.get("plus", 0))
+            _show_toast(("Tinh luyện thành công +%d" if success else "Thất bại — giữ nguyên +%d") % plus)
+        elif success:
             _show_toast("Thành công · " + CharacterStats.entry_name(after)))
     col.add_child(forge)
     return panel
@@ -692,7 +732,9 @@ func _show_toast(message: String) -> void:
     _toast.text = message
     _toast.visible = true
     _toast.modulate.a = 1.0
-    var tween: Tween = create_tween()
-    tween.tween_interval(1.5)
-    tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
-    tween.tween_callback(func(): _toast.visible = false)
+    if _toast_tween != null:
+        _toast_tween.kill()
+    _toast_tween = create_tween()
+    _toast_tween.tween_interval(1.5)
+    _toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
+    _toast_tween.tween_callback(func(): _toast.visible = false)

@@ -149,6 +149,9 @@ func combat_element() -> String:
     return str(stats.character_def()["element"]) if stats != null else "none"
 
 
+var _set_regen_time: float = 0.0
+
+
 func _physics_process(delta: float) -> void:
     _tick_food(delta)
     quick_potion_cooldown = maxf(0.0, quick_potion_cooldown - delta)
@@ -239,7 +242,17 @@ func _physics_process(delta: float) -> void:
         ultimate()
     # Hồi Mana liên tục; hồi HP chậm khi không bị đánh 4 giây.
     if stats != null:
-        var d := stats.derived()
+        var d: Dictionary = stats.derived()
+        var set_regen: float = float(d.set_regen)
+        if set_regen <= 0.0 or health <= 0.0:
+            _set_regen_time = 0.0
+        else:
+            _set_regen_time += delta
+            while _set_regen_time >= 5.0:
+                _set_regen_time -= 5.0
+                if health < max_health:
+                    health = minf(max_health, health + max_health * set_regen)
+                    health_changed.emit(health, max_health)
         if energy < max_energy:
             energy = minf(max_energy, energy + delta * float(d.mana_regen))
             energy_changed.emit(energy, max_energy)

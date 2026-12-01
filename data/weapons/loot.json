@@ -1,6 +1,7 @@
 {
   "regions": {
     "r1_forest": {
+      "set_id": "grove",
       "rarities": [
         "R",
         "SR"
@@ -71,6 +72,8 @@
       ]
     },
     "r2_coast": {
+      "set_id": "tide",
+      "aether_shard_chance": 0.25,
       "rarities": [
         "SR",
         "SSR"
@@ -107,6 +110,8 @@
       ]
     },
     "r3_swamp": {
+      "set_id": "mire",
+      "aether_shard_chance": 0.25,
       "rarities": ["SR", "SSR"],
       "elements": ["dark", "wood", "earth"],
       "materials": ["moss", "silver", "obsidian"],

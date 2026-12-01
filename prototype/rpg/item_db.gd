@@ -52,6 +52,20 @@ const DEFS := [
 	["martial_tome_fragment", "Trang Sách Cổ", "SR", "material", "", {}, {}, K + "adventurers/props/spellbook_closed.gltf", "Trang sách cổ dùng nâng Chiến Kỹ lên cấp cao."],
 	["appraisal_scroll", "Cuộn Giám Định", "R", "material", "", {}, {}, K + "adventurers/props/spellbook_open.gltf", "Đọc to lời chú trên cuộn để lộ chỉ số ẩn của một món trang bị. Dùng tại lò rèn."],
 	["reforge_stone", "Đá Tái Rèn", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Small.gltf", "Đá nung chảy ma lực, dùng ở lò rèn để rèn lại một chỉ số ẩn."],
+	["aether_shard", "Mảnh Aether", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Mảnh Aether dùng cho tinh luyện cao cấp."],
+	# --- Bộ trang bị vùng ---
+	["grove_armor", "Giáp Lá Rừng Lam", "SR", "equipment", "armor", {"armor": 30, "hp": 90}, {}, K + "resources/models/Textiles_A.gltf", "Một mảnh của Bộ Lá Rừng Lam."],
+	["grove_amulet", "Bùa Lá Rừng Lam", "SR", "equipment", "accessory", {"hp": 45, "mana": 12}, {}, K + "tools/models/compass_base.gltf", "Một mảnh của Bộ Lá Rừng Lam."],
+	["grove_charm", "Ấn Lá Rừng Lam", "SSR", "equipment", "accessory", {"armor": 12, "dodge": 3}, {}, K + "tools/models/lantern.gltf", "Một mảnh của Bộ Lá Rừng Lam."],
+	["grove_ring", "Nhẫn Lá Rừng Lam", "SSR", "equipment", "ring", {"hp": 55, "crit": 2}, {}, "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb", "Một mảnh của Bộ Lá Rừng Lam."],
+	["tide_armor", "Giáp Sóng Bạc", "SR", "equipment", "armor", {"armor": 34, "hp": 70}, {}, K + "resources/models/Textiles_B.gltf", "Một mảnh của Bộ Sóng Bạc."],
+	["tide_amulet", "Bùa Sóng Bạc", "SR", "equipment", "accessory", {"mana": 35, "crit": 3}, {}, K + "tools/models/drafting_compass.gltf", "Một mảnh của Bộ Sóng Bạc."],
+	["tide_charm", "Ấn Sóng Bạc", "SSR", "equipment", "accessory", {"atk": 8, "dodge": 3}, {}, K + "dungeon/models/candle_lit.gltf", "Một mảnh của Bộ Sóng Bạc."],
+	["tide_ring", "Nhẫn Sóng Bạc", "SSR", "equipment", "ring", {"mana": 40, "crit": 4}, {}, "res://assets/treasure/Jewelry/Silver_Ring/Silver_Ring_03.glb", "Một mảnh của Bộ Sóng Bạc."],
+	["mire_armor", "Giáp Bùn Tối", "SR", "equipment", "armor", {"armor": 42, "hp": 60}, {}, K + "halloween/models/ribcage.gltf", "Một mảnh của Bộ Bùn Tối."],
+	["mire_amulet", "Bùa Bùn Tối", "SR", "equipment", "accessory", {"armor": 18, "hp": 35}, {}, K + "halloween/models/skull_candle.gltf", "Một mảnh của Bộ Bùn Tối."],
+	["mire_charm", "Ấn Bùn Tối", "SSR", "equipment", "accessory", {"armor": 22, "mana": 20}, {}, K + "dungeon/models/candle_thin_lit.gltf", "Một mảnh của Bộ Bùn Tối."],
+	["mire_ring", "Nhẫn Bùn Tối", "SSR", "equipment", "ring", {"armor": 20, "crit": 4}, {}, "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_04.glb", "Một mảnh của Bộ Bùn Tối."],
 ]
 
 static var _cache: Dictionary = {}
@@ -72,6 +86,7 @@ static func all() -> Array[ItemData]:
 			it.effect = d[6]
 			it.model_path = d[7]
 			it.description = d[8]
+			it.set_id = SetDB.set_for_item(it.id)
 			it.icon_path = ICONS + it.id + ".png"
 			if it.id == "class_staff":
 				it.weapon_class = "staff"

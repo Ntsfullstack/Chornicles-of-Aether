@@ -23,6 +23,7 @@ const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu"
 @export var material: String = "iron"
 @export var weapon_element: String = ""
 @export var recipe_id: String = ""
+@export var set_id: String = ""
 ## Tỉ lệ model khi cầm trên tay nhân vật chibi KayKit (gói Fantasy Weapons theo tỉ lệ người thật).
 @export var hold_scale: float = 0.55
 

@@ -295,3 +295,9 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - 45 Tinh Thể Aether (`data/world/aether_crystals.json`, tool `tools/world/place_crystals.gd` flood-fill chỗ đi tới được), `prototype/world/aether_crystals.gd`, lưu `crystals_found`, bản đồ hiện x/15 mỗi vùng. Claude phóng to viên + quầng sáng.
 - Test: `constellation_test`, `aether_crystal_test`. Review cửa sổ: `tools/_review_constellation.gd -- <dir>`.
 - Còn mở: mép đông Đầm Lầy (x≈−80, z≈−35) nhìn sang R1 thấy mảng xám bạc + biển (đường nối R1/R3/biển).
+
+## Codex đợt 17b — Tinh luyện +15 + bộ trang bị vùng (2026-12-01)
+- `MAX_PLUS` 15. +1..+10 luôn thành công; +11..+15 tỉ lệ 70/60/50/40/30%, thất bại giữ đồ + mất nguyên liệu, mỗi lần thất bại +10% (`refine_fails` trong entry, lưu save). Từ +11 mỗi cấp ×1.5 hiệu lực. Nguyên liệu mới `ore_gold` (+5..+9), `aether_shard` (+10..+14, rơi tinh anh/boss R2–R3, Hagan bán 900 vàng).
+- `SetDB`: Bộ Lá Rừng Lam (r1), Bộ Sóng Bạc (r2), Bộ Bùn Tối (r3), mỗi bộ 4 món (giáp, 2 phụ kiện, nhẫn), thưởng 2/4 món; rơi 8% tinh anh / 35% boss vùng.
+- Claude: bake icon 13 vật phẩm mới, tên đồ ≥+10 màu vàng cả ở lò rèn, khung chi tiết lò rèn cuộn được + thu nhỏ ô xem vũ khí khi nhiều dòng nguyên liệu. Review cửa sổ: `tools/_review_refine_set.gd -- <dir>`. Test: `refine_test`, `equipment_set_test`.
+- Model bộ đồ đang mượn model có sẵn (la bàn, đèn lồng, nến, nhẫn bạc) — cần model riêng sau.

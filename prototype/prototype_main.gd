@@ -414,6 +414,7 @@ var _gathering: bool
 var foraging: Foraging
 var aether_crystals: AetherCrystals
 var _pending_boss_weapon: Dictionary = {}
+var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _boss_weapon_node: Node3D
 
 
@@ -1305,7 +1306,8 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         enemy_health_bars.erase(enemy)
         if is_instance_valid(bar):
             bar.queue_free()
-    if enemy.rank == "boss":
+    if enemy.rank == "boss" and enemy.spawn_index < 0:
+        _drop_regional_gear(enemy.global_position, FOREST, false, true)
         _pending_boss_weapon = WeaponLoot.choose("dungeon_lighthouse", char_stats.character_id, false, true)
         _place_boss_weapon(enemy.global_position)
         _treasure_reward("aether_boss", enemy.global_position, 108, "gem_light", true)
@@ -1380,6 +1382,7 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = enemy.global_position
+    _drop_regional_gear(at, region, elite, enemy.rank == "boss")
     if region == "dungeon_lighthouse":
         _spawn_coin_drop(at, randi_range(10, 27))
     if randf() < (0.34 if elite else 0.075):
@@ -1397,6 +1400,12 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     if randf() < (0.22 if elite else 0.06):
         var token: String = "realm_seed" if region == "r1_forest" else ("realm_crystal" if region in ["r2_coast", "r3_swamp"] else "aether_core")
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), token)
+
+
+func _drop_regional_gear(at: Vector3, region: String, elite: bool, boss: bool) -> void:
+    for item_id: String in SetDB.roll_loot(region, elite, boss, _regional_loot_rng):
+        var offset := Vector3(0.65, 0.0, -0.6) if item_id == "aether_shard" else Vector3(-0.7, 0.0, -0.6)
+        _spawn_item_drop(at + offset, item_id)
 
 
 func _spawn_weapon_drop(at: Vector3, region: String, elite: bool) -> void:
@@ -1748,10 +1757,12 @@ func _grant_quest_reward(id: String) -> void:
         return
     if id == "side_forge_ore":
         var weapon: Variant = char_stats.equipped.get("weapon")
-        if weapon == null or int(weapon.get("plus", 0)) >= CharacterStats.MAX_PLUS or not char_stats.consume("ore_iron", 3):
-            _show_combat_text("Cần 3 quặng sắt và một vũ khí còn có thể rèn.")
+        if weapon == null or int(weapon.get("plus", 0)) >= CharacterStats.SAFE_REFINE_PLUS or not char_stats.consume("ore_iron", 3):
+            _show_combat_text("Cần 3 Quặng Sắt và một vũ khí dưới +10.")
             return
         weapon["plus"] = int(weapon.get("plus", 0)) + 1
+        weapon["refine_fails"] = 0
+        char_stats.changed.emit()
     var reward := quest_manager.reward(id)
     char_stats.gold += int(reward.get("gold", 0))
     for item_id in reward.get("items", []):

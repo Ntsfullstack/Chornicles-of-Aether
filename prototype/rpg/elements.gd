@@ -223,7 +223,7 @@ static func _mud(target: Node3D, reaction: Dictionary) -> void:
 static func _react(target: Node3D, reaction: Dictionary, damage: float, source: Node3D) -> float:
     var state: Dictionary = target.element_state
     var power: float = 1.0 + _source_affix(source, "reaction_power")
-    var damage_power: float = power
+    var damage_power: float = power + _source_affix(source, "reaction_damage")
     if is_instance_valid(source) and source is PrototypePlayer and source.stats != null:
         damage_power *= 1.0 + source.stats.constellation_bonus("reaction_power") * 0.01
     match str(reaction["id"]):

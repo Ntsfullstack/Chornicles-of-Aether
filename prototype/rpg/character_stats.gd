@@ -56,6 +56,7 @@ var _affix_sequence: int = 0
 var gold: int = 0
 var star_points: int = 0
 var constellation_stars: Dictionary = {}
+var _refine_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
@@ -405,7 +406,8 @@ func upgrade_skill(id: String) -> bool:
 const PLUS_BONUS := 0.12  # mỗi cấp +12% chỉ số dương của món đồ...
 ## ...cộng thêm một lượng cố định mỗi cấp (để đồ cấp thấp rèn vẫn thấy khác biệt).
 const PLUS_FLAT := {"atk": 2.0, "armor": 2.0, "hp": 15.0, "mana": 8.0, "dodge": 0.5, "crit": 0.5}
-const MAX_PLUS := 5
+const SAFE_REFINE_PLUS := 10
+const MAX_PLUS := 15
 
 
 static func entry_stat(entry: Dictionary, key: String) -> float:
@@ -416,7 +418,8 @@ static func entry_stat(entry: Dictionary, key: String) -> float:
 		v *= {"iron": 1.0, "copper": 1.06, "steel": 1.12, "silver": 1.18, "gold": 1.26, "obsidian": 1.3, "ice": 1.22, "moss": 1.1, "wood": 0.96}.get(material, 1.0)
 	var plus := int(entry.get("plus", 0))
 	if v > 0.0 and plus > 0:
-		v = v * (1.0 + PLUS_BONUS * plus) + float(PLUS_FLAT.get(key, 0.0)) * plus
+		var effective_plus: float = float(mini(plus, SAFE_REFINE_PLUS)) + 1.5 * float(maxi(0, plus - SAFE_REFINE_PLUS))
+		v = v * (1.0 + PLUS_BONUS * effective_plus) + float(PLUS_FLAT.get(key, 0.0)) * effective_plus
 	return v
 
 
@@ -456,6 +459,9 @@ func elemental_bonus(element: String, resistance: bool = false) -> float:
 
 func affix_bonus(id: String) -> float:
 	var total: float = 0.0
+	if id == "damage_water" or id == "reaction_damage":
+		var tide: int = int(SetDB.counts(equipped).get("tide", 0))
+		total = 12.0 if id == "damage_water" and tide >= 2 else (20.0 if id == "reaction_damage" and tide >= 4 else 0.0)
 	for entry: Variant in equipped.values():
 		if entry != null:
 			var affixes: Dictionary = active_affixes(entry)
@@ -464,8 +470,9 @@ func affix_bonus(id: String) -> float:
 
 
 func skill_cooldown(base: float) -> float:
+	var set_scale: float = 0.9 if int(SetDB.counts(equipped).get("mire", 0)) >= 4 else 1.0
 	var affix_scale: float = 1.0 - clampf(affix_bonus("cooldown_rate") * 0.01, 0.0, 0.8)
-	return base * affix_scale * (1.0 - constellation_bonus("cooldown_rate") * 0.01)
+	return base * affix_scale * set_scale * (1.0 - constellation_bonus("cooldown_rate") * 0.01)
 
 
 func constellation_count(id: String) -> int:
@@ -515,6 +522,7 @@ func derived() -> Dictionary:
 	var mana := 40.0 + 8.0 * i + 4.0 * lv_bonus + _equip_bonus("mana")
 	var atk := 8.0 + 2.0 * s + 1.0 * lv_bonus + _equip_bonus("atk")
 	var armor := 0.5 * v + _equip_bonus("armor")
+	var set_counts: Dictionary = SetDB.counts(equipped)
 	# Giảm dần hiệu quả: chỉ số càng cao, mỗi điểm thêm càng ít tác dụng.
 	var dodge := 40.0 * a / (a + 60.0) + _equip_bonus("dodge") + float(skill_levels.get("shadow_step", 0)) * float(SkillDB.get_def("shadow_step").dodge_per_level)
 	var crit := 5.0 + 30.0 * a / (a + 80.0) + _equip_bonus("crit") + float(skill_levels.get("eagle_eye", 0)) * float(SkillDB.get_def("eagle_eye").crit_per_level)
@@ -591,6 +599,10 @@ func derived() -> Dictionary:
 	mana += float(constellation_bonus.get("mana", 0.0))
 	var constellation_skill: float = float(constellation_bonus.get("skill_power", 0.0))
 	var constellation_mana_regen: float = float(constellation_bonus.get("mana_regen_percent", 0.0))
+	if int(set_counts.get("grove", 0)) >= 2:
+		hp *= 1.10
+	if int(set_counts.get("mire", 0)) >= 2:
+		armor *= 1.12
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -605,7 +617,9 @@ func derived() -> Dictionary:
 		"affixes": affixes,
 		"move_speed": 1.0 + float(constellation_bonus.get("move_speed", 0.0)) * 0.01,
 		"damage_taken": 1.0 - float(constellation_bonus.get("damage_taken_percent", 0.0)) * 0.01,
-		"healing_power": (1.0 + (float(affixes.get("healing_power", 0.0)) + float(constellation_bonus.get("healing_power", 0.0))) * 0.01) * (1.0 + float(constellation_bonus.get("healing_percent", 0.0)) * 0.01),
+		"healing_power": (1.0 + (float(affixes.get("healing_power", 0.0)) + float(constellation_bonus.get("healing_power", 0.0)) + (15.0 if int(set_counts.get("grove", 0)) >= 4 else 0.0)) * 0.01) * (1.0 + float(constellation_bonus.get("healing_percent", 0.0)) * 0.01),
+		"set_counts": set_counts,
+		"set_regen": 0.01 if int(set_counts.get("grove", 0)) >= 4 else 0.0,
 		"mana_regen": (3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0))) * (1.0 + constellation_mana_regen * 0.01),
 		"crit_dmg": crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01),
 		"inner_resistances": inner_resist,
@@ -864,10 +878,34 @@ static func upgrade_cost(entry: Dictionary) -> Dictionary:
 		3:
 			cost["ore_copper"] = 3
 			cost["ore_silver"] = 2
-		_:
+		4:
 			cost["ore_silver"] = 3
 			cost["ore_gold"] = 1
+		5, 6, 7, 8, 9:
+			cost["ore_silver"] = 3
+			cost["ore_gold"] = 2 + floori(float(plus - 5) / 3.0)
+		_:
+			cost["ore_silver"] = 3
+			cost["ore_gold"] = 3
+			cost["aether_shard"] = 1 + floori(float(plus - 10) / 3.0)
 	return cost
+
+
+static func refine_base_rate(plus: int) -> float:
+	if plus >= MAX_PLUS:
+		return 0.0
+	return 1.0 if plus < SAFE_REFINE_PLUS else float(17 - plus) / 10.0
+
+
+func refine_rate(entry: Dictionary) -> float:
+	var plus: int = int(entry.get("plus", 0))
+	if plus >= MAX_PLUS:
+		return 0.0
+	return minf(1.0, refine_base_rate(plus) + 0.1 * float(entry.get("refine_fails", 0)))
+
+
+func set_refine_seed(seed: int) -> void:
+	_refine_rng.seed = seed
 
 
 func can_upgrade(entry: Dictionary) -> bool:
@@ -880,7 +918,14 @@ func upgrade(entry: Dictionary) -> bool:
 	if not can_upgrade(entry):
 		return false
 	_pay(upgrade_cost(entry))
-	entry.plus = int(entry.get("plus", 0)) + 1
+	var plus: int = int(entry.get("plus", 0))
+	var rate: float = refine_rate(entry)
+	if rate < 1.0 and _refine_rng.randf() >= rate:
+		entry["refine_fails"] = int(entry.get("refine_fails", 0)) + 1
+		changed.emit()
+		return false
+	entry.plus = plus + 1
+	entry["refine_fails"] = 0
 	changed.emit()
 	return true
 
@@ -1062,7 +1107,7 @@ static func _save_entry(entry: Dictionary) -> Dictionary:
 	var item: ItemData = entry["item"]
 	var affixes: Dictionary = entry.get("affixes", {})
 	return {
-		"id": item.id, "count": entry.get("count", 1), "plus": entry.get("plus", 0),
+		"id": item.id, "count": entry.get("count", 1), "plus": entry.get("plus", 0), "refine_fails": entry.get("refine_fails", 0),
 		"weapon_class": entry.get("weapon_class", item.weapon_class),
 		"material": entry.get("material", item.material),
 		"weapon_element": entry.get("weapon_element", item.weapon_element),
@@ -1078,7 +1123,7 @@ static func _load_entry(saved: Dictionary) -> Dictionary:
 		return {}
 	var affixes: Variant = saved.get("affixes", {})
 	return {
-		"item": item, "count": int(saved.get("count", 1)), "plus": int(saved.get("plus", 0)),
+		"item": item, "count": int(saved.get("count", 1)), "plus": int(saved.get("plus", 0)), "refine_fails": int(saved.get("refine_fails", 0)),
 		"weapon_class": str(saved.get("weapon_class", item.weapon_class)),
 		"material": str(saved.get("material", item.material)),
 		"weapon_element": str(saved.get("weapon_element", item.weapon_element)),

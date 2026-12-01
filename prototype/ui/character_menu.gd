@@ -231,6 +231,8 @@ func _item_cell(entry: Dictionary) -> Control:
     var b := Button.new()
     b.custom_minimum_size = Vector2(148, 148)
     var col: Color = CozyTheme.RARITY.get(item.rarity, CozyTheme.INK)
+    b.tooltip_text = CharacterStats.entry_name(entry)
+    b.accessibility_name = b.tooltip_text
     var selected := entry == _selected
     var sb := CozyTheme.slot_box(col, selected)
     if selected:
@@ -263,7 +265,7 @@ func _item_cell(entry: Dictionary) -> Control:
         var plus := Label.new()
         plus.text = "+%d" % int(entry.plus)
         plus.add_theme_font_size_override("font_size", 22)
-        plus.add_theme_color_override("font_color", CozyTheme.GOOD)
+        plus.add_theme_color_override("font_color", _item_name_color(entry, CozyTheme.GOOD))
         plus.add_theme_constant_override("outline_size", 6)
         plus.add_theme_color_override("font_outline_color", Color.BLACK)
         plus.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -279,15 +281,28 @@ func _item_cell(entry: Dictionary) -> Control:
     tag.position = Vector2(10, 4)
     b.add_child(tag)
     var affixes: Dictionary = entry.get("affixes", {})
+    var gold_name: bool = int(entry.get("plus", 0)) >= CharacterStats.SAFE_REFINE_PLUS
     if not affixes.is_empty():
         var hidden: Label = CozyTheme.label_style(Label.new(), 16, col, true, 5)
         hidden.text = ("%d chỉ số ???" if CharacterStats.needs_appraisal(entry) else "+%d chỉ số ẩn") % affixes.size()
         hidden.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         hidden.mouse_filter = Control.MOUSE_FILTER_IGNORE
         hidden.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-        hidden.offset_top = -28.0
-        hidden.offset_bottom = -4.0
+        hidden.offset_top = -46.0 if gold_name else -28.0
+        hidden.offset_bottom = -22.0 if gold_name else -4.0
         b.add_child(hidden)
+    if gold_name:
+        var caption: Label = CozyTheme.label_style(Label.new(), 15, REFINE_GOLD, true, 4)
+        caption.text = CharacterStats.entry_name(entry)
+        caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+        caption.offset_left = 5
+        caption.offset_right = -5
+        caption.offset_top = -23
+        caption.offset_bottom = -2
+        b.add_child(caption)
     b.pressed.connect(func():
         _selected = entry
         _refresh())
@@ -327,12 +342,14 @@ func _item_detail() -> Control:
     icon_bg.add_child(icon)
     var name_col := VBoxContainer.new()
     name_col.alignment = BoxContainer.ALIGNMENT_CENTER
+    name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(name_col)
     var nm := Label.new()
     nm.text = CharacterStats.entry_name(_selected)
     nm.theme_type_variation = &"HeaderLabel"
     nm.add_theme_font_size_override("font_size", 34)
-    nm.add_theme_color_override("font_color", rarity_col)
+    nm.add_theme_color_override("font_color", _item_name_color(_selected, rarity_col))
+    nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     name_col.add_child(nm)
     var sub := Label.new()
     sub.text = "%s  ·  %s" % [item.rarity_name(), item.slot_name()]
@@ -363,6 +380,8 @@ func _item_detail() -> Control:
                 d.add_theme_color_override("font_color", CozyTheme.GOOD if delta > 0 else CozyTheme.BAD)
                 line.add_child(d)
         _add_affix_lines(col, _selected, rarity_col)
+        var set_id: String = item.set_id
+        _add_set_lines(col, set_id, int(SetDB.counts(stats.equipped).get(set_id, 0)))
         var slot_now = stats.equipped.get(stats.target_slot(item))
         var cmp := Label.new()
         cmp.text = "So với: %s" % (CharacterStats.entry_name(slot_now) if slot_now != null else "(trống)")
@@ -472,6 +491,30 @@ func _add_affix_lines(parent: Control, entry: Dictionary, color: Color) -> void:
 # =====================================================================
 # Tab Trang bị
 # =====================================================================
+const REFINE_GOLD: Color = Color("#D0901C")
+
+
+func _item_name_color(entry: Dictionary, rarity_color: Color) -> Color:
+    return REFINE_GOLD if int(entry.get("plus", 0)) >= CharacterStats.SAFE_REFINE_PLUS else rarity_color
+
+
+func _add_set_lines(parent: Control, set_id: String, count: int, only_active: bool = false) -> void:
+    var definition: Dictionary = SetDB.definition(set_id)
+    if definition.is_empty() or (only_active and count < 2):
+        return
+    var title: Label = CozyTheme.label_style(Label.new(), 20, CozyTheme.INK)
+    title.text = "%s · %d/4" % [definition["name"], count]
+    parent.add_child(title)
+    for tier: int in [2, 4]:
+        if only_active and count < tier:
+            continue
+        var color: Color = CozyTheme.GOOD if count >= tier else Color(CozyTheme.INK_SOFT, 0.75)
+        var line: Label = CozyTheme.label_style(Label.new(), 18, color, false)
+        line.text = "%d món · %s" % [tier, definition["two" if tier == 2 else "four"]]
+        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        parent.add_child(line)
+
+
 const EMPTY_SLOT_ICONS := {
     "weapon": preload("res://assets/icons/game-icons/skill_attack.svg"),
     "armor": preload("res://assets/icons/game-icons/stat_armor.svg"),
@@ -532,6 +575,9 @@ func _build_equipment() -> void:
     hint.text = "Kéo để xoay · Chạm ô để xem chi tiết"
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     center.add_child(hint)
+    var set_counts: Dictionary = SetDB.counts(stats.equipped)
+    for set_id: String in set_counts:
+        _add_set_lines(center, set_id, int(set_counts[set_id]), true)
 
     var stats_scroll := ScrollContainer.new()
     stats_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -618,7 +664,9 @@ func _equip_slot(slot: String, label: String) -> Control:
             _switch(0))
 
     var name_label := CozyTheme.label_style(Label.new(), 18, name_ink, false)
-    name_label.text = item.item_name if item != null else "Chưa trang bị"
+    name_label.text = CharacterStats.entry_name(entry) if item != null else "Chưa trang bị"
+    if item != null:
+        name_label.add_theme_color_override("font_color", _item_name_color(entry, name_ink))
     name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     name_label.custom_minimum_size.y = 43
@@ -650,6 +698,7 @@ func _show_equipment_detail(slot: String, label: String, entry: Dictionary) -> v
     var item: ItemData = entry.item
     var popup := ModalPopup.open(self, CharacterStats.entry_name(entry), 700)
     popup.theme = CozyTheme.get_theme()
+    popup.title_label.add_theme_color_override("font_color", _item_name_color(entry, CozyTheme.CREAM))
     var desc := Label.new()
     desc.text = "%s · %s\n\n%s" % [label, item.rarity_name(), item.description]
     if item.slot == "weapon":
@@ -669,6 +718,8 @@ func _show_equipment_detail(slot: String, label: String, entry: Dictionary) -> v
         stats_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         popup.body.add_child(stats_line)
     _add_affix_lines(popup.body, entry, CozyTheme.RARITY.get(item.rarity, CozyTheme.INK))
+    var set_id: String = item.set_id
+    _add_set_lines(popup.body, set_id, int(SetDB.counts(stats.equipped).get(set_id, 0)))
     popup.add_action("Đóng", Callable())
     var unequip := func():
         if is_same(stats.equipped.get(slot), entry):
