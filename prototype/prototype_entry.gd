@@ -7,6 +7,7 @@ const STORY_PAGES := [
     ["DẤU VẾT TRONG NGHĨA ĐỊA", "Bộ xương đang trồi lên từ lòng đất.", "Hãy tìm hiểu chuyện gì đang kéo chúng dậy, rồi quyết định con đường của riêng bạn."],
 ]
 
+const KEY_ART := "res://assets/ui/menu/key_art.png"
 var layer: CanvasLayer
 var overlay: Control
 var story_index := 0
@@ -162,9 +163,27 @@ func _base_overlay() -> Control:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
-    var backdrop := EntryBackdrop.new()
-    backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.add_child(backdrop)
+    if ResourceLoader.exists(KEY_ART):
+        # Ảnh key art phủ kín màn (cắt mép theo tỉ lệ máy), phóng to chầm chậm.
+        var art := TextureRect.new()
+        art.texture = load(KEY_ART)
+        art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        root.add_child(art)
+        art.resized.connect(func() -> void: art.pivot_offset = art.size * 0.5)
+        var zoom := art.create_tween()
+        zoom.tween_property(art, "scale", Vector2.ONE * 1.06, 8.0).from(Vector2.ONE).set_trans(Tween.TRANS_SINE)
+        var shade := ColorRect.new()
+        shade.color = Color(0.06, 0.03, 0.1, 0.18)
+        shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        root.add_child(shade)
+    else:
+        var backdrop := EntryBackdrop.new()
+        backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        root.add_child(backdrop)
     layer.add_child(root)
     return root
 
