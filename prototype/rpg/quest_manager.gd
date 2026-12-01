@@ -21,6 +21,7 @@ var progress: Dictionary = {}
 var tracked_id := ""
 var current_chapter: int = 1
 var _chapter_titles: Dictionary = {}
+var player_level: int = 1
 
 func _init(world_data: WorldData = null) -> void:
     _world_data = world_data if world_data != null else WorldData.new()
@@ -45,6 +46,10 @@ func reset() -> void:
     for id in definitions:
         states[id] = LOCKED
         progress[id] = []
+    _refresh_availability()
+
+func set_player_level(value: int) -> void:
+    player_level = maxi(1, value)
     _refresh_availability()
 
 func get_quest(id: String) -> Dictionary:
@@ -73,6 +78,8 @@ func start(id: String) -> bool:
     for prerequisite in quest.get("prerequisites", []):
         if get_status(str(prerequisite)) != REWARDED:
             return false
+    if player_level < int(quest.get("min_level", 1)):
+        return false
     states[id] = ACTIVE
     progress[id] = []
     if quest.get("type") == "main" or not get_status(tracked_id) in [ACTIVE, COMPLETED]:
@@ -93,9 +100,11 @@ func record_event(kind: String, target: String, amount: int = 1) -> void:
         var quest := get_quest(id)
         var objectives: Array = quest.get("objectives", [])
         var requires_reach := kind == "talk" and int(quest.get("chapter", 1)) >= 3
+        var requires_kill: bool = kind == "talk" and quest.get("type") == "awakening"
         for index in objectives.size():
             var objective: Dictionary = objectives[index]
-            if requires_reach and objective.get("type") == "reach" and objective_progress(id, index) < _objective_need(objective):
+            var required: bool = (requires_reach and objective.get("type") == "reach") or (requires_kill and objective.get("type") == "kill")
+            if required and objective_progress(id, index) < _objective_need(objective):
                 break
             if _matches(objective, kind, target):
                 _add_progress(id, index, amount)
@@ -204,6 +213,8 @@ func _refresh_availability() -> void:
             if get_status(str(prerequisite)) != REWARDED:
                 allowed = false
                 break
+        if allowed and player_level < int(quest.get("min_level", 1)):
+            allowed = false
         states[id] = AVAILABLE if allowed else LOCKED
     if tracked_id == "" and definitions.has("ch1_intro"):
         start("ch1_intro")
@@ -233,7 +244,7 @@ func from_dict(data: Dictionary) -> void:
         _from_legacy(data)
     _refresh_availability()
     # Các bản lưu cũ có thể đã dừng ở một chương chưa có nhiệm vụ kế tiếp.
-    for id: String in ["ch3_swamp_opening", "ch3_swamp_boss", "ch5_opening"]:
+    for id: String in ["ch3_swamp_opening", "ch3_swamp_boss", "ch5_opening", "ch6_opening"]:
         if get_status(id) == AVAILABLE:
             start(id)
     if tracked_id == "":

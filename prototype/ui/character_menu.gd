@@ -779,6 +779,21 @@ func _stats_panel() -> Control:
     h.text = "CHỈ SỐ"
     h.theme_type_variation = &"GoldLabel"
     col.add_child(h)
+    var tier: int = stats.awakening_tier
+    var awakening := Label.new()
+    awakening.theme_type_variation = &"GoldLabel"
+    awakening.text = "Chuyển Chức · Bậc %d/%d" % [tier, CharacterStats.MAX_AWAKENING_TIER]
+    col.add_child(awakening)
+    var next_milestone: Dictionary = CharacterStats.awakening_milestone(tier + 1)
+    var milestone_label := Label.new()
+    milestone_label.text = "Mốc tiếp theo · Cấp %d" % int(next_milestone["level"]) if not next_milestone.is_empty() else "Đã đạt bậc cao nhất"
+    col.add_child(milestone_label)
+    var bonus := Label.new()
+    var hp_atk: int = tier * CharacterStats.AWAKENING_HP_ATK_PER_TIER
+    var crit: int = tier * CharacterStats.AWAKENING_CRIT_PER_TIER
+    bonus.text = "+%d%% HP tối đa · +%d%% Tấn công\n+%d điểm %% Chí mạng" % [hp_atk, hp_atk, crit]
+    col.add_child(bonus)
+    col.add_child(HSeparator.new())
     var d := stats.derived()
     for row in STAT_ROWS:
         var line := HBoxContainer.new()

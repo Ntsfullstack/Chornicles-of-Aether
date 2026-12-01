@@ -21,11 +21,18 @@ const ATTRIBUTE_HINTS := {
 const POINTS_PER_LEVEL := 5
 const SKILL_POINTS_PER_LEVEL := 1
 const MAX_LEVEL := 100
+const MAX_AWAKENING_TIER: int = 4
+const AWAKENING_HP_ATK_PER_TIER: int = 4
+const AWAKENING_CRIT_PER_TIER: int = 2
+const CLASS_ADVANCEMENT_PATH: String = "res://data/progression/class_advancement.json"
+
+static var _awakening_milestones: Array = []
 const DODGE_CAP := 40.0
 const CRIT_CAP := 60.0
 const DEFAULT_QUICK_ITEMS := {"health": "stone_heal", "mana": "jar_mana"}
 const QUICK_ITEM_EFFECTS := {"health": "heal", "mana": "mana"}
 
+var awakening_tier: int = 0
 var level: int = 1
 var xp: int = 0
 var realm_index: int = 0
@@ -77,6 +84,7 @@ func configure_character(id: String) -> void:
 	martial_bindings = {"skill_one": "", "skill_two": "", "ultimate": ""}
 	inner_arts.clear()
 	inner_art_slots = 4
+	awakening_tier = 0
 	realm_index = 0
 	star_points = 0
 	constellation_stars.clear()
@@ -90,6 +98,33 @@ func configure_character(id: String) -> void:
 	mystic_skills = {"double_jump": false, "fire_seal": false}
 	for skill_id in SkillDB.skill_ids(character_id):
 		skill_levels[skill_id] = int(SkillDB.get_for(skill_id, character_id).get("start_level", 0))
+
+
+static func awakening_milestone(tier: int) -> Dictionary:
+	if tier < 1 or tier > MAX_AWAKENING_TIER:
+		return {}
+	if _awakening_milestones.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CLASS_ADVANCEMENT_PATH))
+		if parsed is Dictionary:
+			_awakening_milestones = parsed.get("milestones", [])
+	return _awakening_milestones[tier - 1].duplicate() if tier <= _awakening_milestones.size() else {}
+
+
+func awakening_title() -> String:
+	return str(awakening_milestone(awakening_tier).get("title_suffix", ""))
+
+
+func can_awaken(tier: int) -> bool:
+	var milestone: Dictionary = awakening_milestone(tier)
+	return not milestone.is_empty() and tier == awakening_tier + 1 and level >= int(milestone["level"])
+
+
+func awaken(tier: int) -> bool:
+	if not can_awaken(tier):
+		return false
+	awakening_tier = tier
+	changed.emit()
+	return true
 
 
 func character_def() -> Dictionary:
@@ -619,6 +654,10 @@ func derived() -> Dictionary:
 	var eclipse_active: bool = int(set_counts.get("eclipse", 0)) >= 4
 	if eclipse_active:
 		crit += 10.0
+	var awakening_multiplier: float = 1.0 + awakening_tier * AWAKENING_HP_ATK_PER_TIER * 0.01
+	hp *= awakening_multiplier
+	atk *= awakening_multiplier
+	crit += awakening_tier * AWAKENING_CRIT_PER_TIER
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -1234,7 +1273,7 @@ func to_dict() -> Dictionary:
 	for slot: String in equipped:
 		var entry: Variant = equipped[slot]
 		eq[slot] = _save_entry(entry) if entry != null else null
-	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "attributes": attributes, "attribute_points": attribute_points,
+	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "awakening_tier": awakening_tier, "attributes": attributes, "attribute_points": attribute_points,
 		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold,
 		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
 		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
@@ -1265,6 +1304,7 @@ func from_dict(d: Dictionary) -> void:
 			if can_assign_quick_item(slot, ItemDB.get_item(quick_id)):
 				quick_items[slot] = quick_id
 	level = clampi(int(d.get("level", 1)), 1, MAX_LEVEL)
+	awakening_tier = clampi(int(d.get("awakening_tier", 0)), 0, MAX_AWAKENING_TIER)
 	var legacy_realm: int = ProgressionSystem.realm_index_for_level(level)
 	realm_index = clampi(int(d.get("realm_index", legacy_realm)), 0, ProgressionSystem.REALM_CAPS.size() - 1)
 	if level >= ProgressionSystem.cap_for_realm(realm_index) and level > 1:

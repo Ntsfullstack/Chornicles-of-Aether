@@ -73,6 +73,8 @@ var paused_overlay: Control
 var char_stats: CharacterStats
 var player_visual: KayKitCharacter
 var name_label: Label
+var _awakening_aura: SkillFxNode
+var _shown_awakening_tier: int = 0
 var exp_bar: ProgressBar
 var realm_label: Label
 var breakthrough_button: Button
@@ -245,9 +247,11 @@ func _ready() -> void:
     world_streamer.chunk_unloaded.connect(_on_forest_chunk_changed)
     _build_enemies()
     player.refresh_stats(true)
+    _sync_awakening_aura()
     _update_progress_hud()
     quest_manager.quest_updated.connect(_on_quest_updated)
     quest_manager.quest_started.connect(_on_quest_started)
+    quest_manager.quest_completed.connect(_on_quest_completed)
     quest_manager.chapter_started.connect(_on_chapter_started)
     if r4_root != null:
         r4_root.mirrors_solved.connect(_on_peak_mirrors_solved)
@@ -630,6 +634,13 @@ func _build_enemies() -> void:
                 var member: Dictionary = zone.duplicate()
                 member["member"] = slot
                 spawn_zones.append(member)
+    # The swamp's regular packs stay intact while the awakening challenge is active.
+    spawn_zones.append({
+        "id": "awakening_swamp_elite", "region": SWAMP, "anchor": "swamp_spawn_4",
+        "offset": Vector3(7.0, 0.0, 0.0), "level": 40, "rank": "elite",
+        "enemy_table": ["orc_chief"], "quest_tags": ["awakening_swamp_elite"],
+        "local_spawn": true,
+    })
     _wildlife_points = world_data.pois_of_type(FOREST, "wildlife")
     _forest_heights = (load(R1Layout.DIR + "heightmap.png") as Texture2D).get_image()
     _sync_overworld_spawns()
@@ -638,7 +649,8 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
     _sync_overworld_spawns()
 
 func _spawn_at(zone: Dictionary) -> Vector3:
-    var at := world_data.poi_position(str(zone.id))
+    var offset_from_anchor: Vector3 = zone.get("offset", Vector3.ZERO)
+    var at: Vector3 = world_data.poi_position(str(zone.get("anchor", zone.id))) + offset_from_anchor
     if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY]:
         return at
     if int(zone.get("max_alive", 1)) > 1:
@@ -691,6 +703,9 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if zone.region == SANCTUARY and (current != r6_map or not R6Layout.walkable(Vector2(at.x, at.z))):
         return false
     if zone.id == "temple_boss_spawn" and not _twin_gods_unlocked():
+        return false
+    if zone.id == "awakening_swamp_elite" and (quest_manager.get_status("class_awakening_40") != QuestManager.ACTIVE
+            or quest_manager.objective_progress("class_awakening_40", 0) > 0):
         return false
     if zone.id == "peak_boss_spawn" and not _summit_unlocked():
         return false
@@ -1001,7 +1016,7 @@ func _build_ui() -> void:
     level_label.size = Vector2(54.0, 50.0)
     badge.add_child(level_label)
     name_label = CozyTheme.label_style(Label.new(), 32, CozyTheme.WOOD_DARK, true, 0)
-    name_label.text = "Lữ Khách"
+    name_label.clip_text = true
     name_label.position = Vector2(16.0, 0.0)
     name_label.size = Vector2(400.0, 44.0)
     inset.add_child(name_label)
@@ -1322,7 +1337,7 @@ func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
     # Thánh Điện chỉ tới bằng Cổng Sao ở Vịnh Xác Tàu.
     if area == r6_map:
         return world_data.poi_position("temple_gate")
-    if r6_map.bounds.has_point(r6_map.local(at)) and at.y > R6Layout.BASE - 40.0:
+    if r6_map.bounds.has_point(r6_map.local(at)):
         if area == r5_map:
             return world_data.poi_position("isles_star_gate")
         return world_data.poi_position("coast_ferry") if area == r2_map else world_data.poi_position("village_east")
@@ -1555,6 +1570,10 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     var idx := enemy.spawn_index
     if enemy.archetype_id in ["swamp_root_mother", "peak_star_keeper", "isles_kraken", "temple_twin_gods"]:
         quest_manager.record_boss_defeat(enemy.archetype_id)
+    if enemy.archetype_id == "temple_twin_gods":
+        var beam_start: Vector3 = loot_at + Vector3.UP
+        BinbunFX.beam(self, beam_start, beam_start + Vector3(12.0, 33.0, 0.0),
+            [Color("#fff1a6"), Color("#ffc75c"), Color("#a6cfff")], 0.55, 2.8)
     enemies.erase(enemy)
     _spawn_alive.erase(idx)
     if bool(spawn_zones[idx].get("unique", false)):
@@ -2005,23 +2024,33 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
 
 func _npc_quest(npc: String) -> String:
     var reminder: String = ""
+    var awakening_offer: String = ""
     for id: String in quest_manager.definitions:
         var definition: Dictionary = quest_manager.get_quest(id)
         var status: String = quest_manager.get_status(id)
+        var type: String = str(definition.get("type", "main"))
         if status == QuestManager.ACTIVE:
             var objectives: Array = definition.get("objectives", [])
             for index in objectives.size():
                 var objective: Dictionary = objectives[index]
+                if type == "awakening" and objective.get("type") == "kill" and quest_manager.objective_progress(id, index) < int(objective.get("count", 1)):
+                    break
                 if objective.get("type") == "talk" and quest_manager.talk_target(objective) == npc and quest_manager.objective_progress(id, index) == 0:
+                    if type == "awakening":
+                        awakening_offer = id
+                        break
                     return id
         if definition.get("giver_npc") != npc:
             continue
         if status in [QuestManager.AVAILABLE, QuestManager.COMPLETED]:
-            return id
+            if type != "awakening":
+                return id
+            if awakening_offer.is_empty():
+                awakening_offer = id
         # Rook vẫn đưa khách qua đảo sau khi đã chỉ đường.
         if status == QuestManager.ACTIVE and id != "ch5_opening" and id == quest_manager.tracked_id and int(definition.get("chapter", 0)) >= 3:
             reminder = id
-    return reminder
+    return awakening_offer if not awakening_offer.is_empty() else reminder
 
 func _grant_quest_reward(id: String) -> void:
     if quest_manager.get_status(id) != QuestManager.COMPLETED:
@@ -2072,6 +2101,7 @@ var _shown_weapon_signature: Array = []
 
 func _on_stats_changed() -> void:
     _sync_weapon_visual()
+    _sync_awakening_aura()
     _update_progress_hud()
     _queue_save()
 
@@ -2100,6 +2130,7 @@ func _load_game(data: Dictionary) -> void:
         return
     char_stats.from_dict(data.get("stats", {}))
     char_stats.complete_breakthrough_trial(false)
+    quest_manager.set_player_level(char_stats.level)
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
     peak_mirrors_solved = bool(data.get("peak_mirrors_solved", false))
     if peak_mirrors_solved:
@@ -2138,6 +2169,8 @@ func _load_game(data: Dictionary) -> void:
                 r6_root.chests[id].set_open(true)
         for altar: String in ["sun", "moon"]:
             r6_root.set_altar_lit(altar, _swamp_claims.has("temple_altar_" + altar), true)
+        if r6_root.both_altars_lit():
+            quest_manager.record_event("solve", "temple_altars")
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -2254,10 +2287,15 @@ func _objective_label(objective: Dictionary) -> String:
             return "Đến %s" % labels.get(target, world_data.poi(target).get("name", "điểm đánh dấu"))
         "kill":
             var archetype := str(objective.get("archetype", ""))
+            if objective.has("enemy_name"):
+                return "Hạ %s" % str(objective["enemy_name"])
             if not archetype.is_empty():
                 return "Hạ %s" % EnemyDB.get_def(archetype).get("name", archetype)
             return "Hạ quái Vũng Xương Trắng" if objective.get("tag") == "coast_training" else "Hạ bộ xương"
-        "solve": return "Giải câu đố %s" % world_data.poi(str(objective.get("target", ""))).get("name", "")
+        "solve":
+            if objective.get("target") == "temple_altars":
+                return "Thắp hai Bàn Thờ"
+            return "Giải câu đố %s" % world_data.poi(str(objective.get("target", ""))).get("name", "")
         "collect":
             var item: ItemData = ItemDB.get_item(objective["item_id"])
             var poi: Dictionary = world_data.poi(str(objective.get("target", "")))
@@ -2309,6 +2347,10 @@ func _quest_target() -> Vector3:
                 return Vector3.INF
             if id == "ch1_room_2" and in_dungeon and not dungeon_puzzle_solved:
                 return world_data.poi_position("puzzle")
+            if kind == "solve" and objective.get("target") == "temple_altars":
+                for altar: String in ["sun", "moon"]:
+                    if not _swamp_claims.has("temple_altar_" + altar):
+                        return world_data.poi_position("temple_" + altar + "_altar")
             var at := quest_manager.objective_position(objective)
             if at.is_finite():
                 return at
@@ -2341,13 +2383,42 @@ func _on_quest_started(id: String) -> void:
         var pieces: int = char_stats.count_of("sea_chart_piece")
         if pieces > 0:
             quest_manager.record_collect("sea_chart_piece", pieces)
+    if id == "ch6_altars" and r6_root != null and r6_root.both_altars_lit():
+        quest_manager.record_event("solve", "temple_altars")
     if peak_mirrors_solved:
         for objective: Dictionary in quest.get("objectives", []):
             if objective.get("type") == "solve" and objective.get("target") == "peak_mirrors":
                 quest_manager.record_event("solve", "peak_mirrors")
                 break
 
+func _on_quest_completed(id: String) -> void:
+    if quest_manager.get_quest(id).get("type") != "awakening":
+        return
+    var tier: int = char_stats.awakening_tier + 1
+    if CharacterStats.awakening_milestone(tier).get("quest") == id and char_stats.awaken(tier):
+        _show_progress_banner("Chuyển Chức · %s" % char_stats.awakening_title())
+        Sfx.stinger(&"victory")
+
+func _sync_awakening_aura() -> void:
+    var tier: int = char_stats.awakening_tier
+    if tier == _shown_awakening_tier:
+        return
+    if is_instance_valid(_awakening_aura):
+        _awakening_aura.queue_free()
+        _awakening_aura = null
+    _shown_awakening_tier = tier
+    if tier > 0:
+        var colors: Array[Color] = [Color("#91e896"), Color("#80cbff"), Color("#c998ff"), Color("#ffe184")]
+        var feet: Vector3 = player.global_position + Vector3.UP * 0.08
+        _awakening_aura = SkillFxKit.spawn(player, "aura_holy", feet, colors[tier - 1], 0.0, 0.65, 0.0)
+        if _awakening_aura != null:
+            var body: MeshInstance3D = _awakening_aura.get_node("Body")
+            body.hide()
+
 func _on_chapter_started(chapter: int) -> void:
+    _show_progress_banner("Chương %d · %s" % [chapter, quest_manager.chapter_title(chapter)])
+
+func _show_progress_banner(message: String) -> void:
     var banner := PanelContainer.new()
     banner.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(28))
     banner.set_anchors_preset(Control.PRESET_CENTER)
@@ -2357,7 +2428,7 @@ func _on_chapter_started(chapter: int) -> void:
     banner.offset_bottom = 72
     banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var title := CozyTheme.label_style(Label.new(), 58, CozyTheme.INK)
-    title.text = "Chương %d · %s" % [chapter, quest_manager.chapter_title(chapter)]
+    title.text = message
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.mouse_filter = Control.MOUSE_FILTER_IGNORE
     banner.add_child(title)
@@ -2426,6 +2497,10 @@ func _open_journal() -> void:
 
 func _update_progress_hud() -> void:
     _update_key_hud()
+    if name_label != null:
+        var title: String = char_stats.awakening_title()
+        name_label.text = "Lữ Khách · " + title if not title.is_empty() else "Lữ Khách"
+        name_label.add_theme_font_size_override("font_size", 24 if not title.is_empty() else 32)
     if level_label != null:
         level_label.text = str(char_stats.level)
     if exp_bar != null:
@@ -2453,6 +2528,7 @@ func _update_progress_hud() -> void:
         bag_badge.visible = char_stats.has_unspent_points()
 
 func _on_level_up(new_level: int) -> void:
+    quest_manager.set_player_level(new_level)
     Sfx.ui(&"level_up")
     player.refresh_stats(true)  # lên cấp: hồi đầy HP/Mana
     VFX.level_up(player)

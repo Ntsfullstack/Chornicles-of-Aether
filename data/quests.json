@@ -782,23 +782,42 @@
       "title": "Hải Đồ Của Orin",
       "type": "main",
       "giver_npc": "Thuyền Phu Rook",
-      "prerequisites": ["ch4_epilogue"],
+      "prerequisites": [
+        "ch4_epilogue"
+      ],
       "objectives": [
-        {"type": "talk", "target": "coast_ferry"},
-        {"type": "reach", "target": "isles_port", "radius": 8},
+        {
+          "type": "talk",
+          "target": "coast_ferry"
+        },
+        {
+          "type": "reach",
+          "target": "isles_port",
+          "radius": 8
+        },
         {
           "type": "talk",
           "target": "isles_captain",
-          "dialogue": ["Rook đã đưa bạn tới đúng bến. Hãy gặp Tobin nếu bạn muốn tìm Sao Chìm."]
+          "dialogue": [
+            "Rook đã đưa bạn tới đúng bến. Hãy gặp Tobin nếu bạn muốn tìm Sao Chìm."
+          ]
         }
       ],
-      "rewards": {"exp": 1600, "gold": 600, "items": []},
-      "next": ["ch5_tobin"],
+      "rewards": {
+        "exp": 1600,
+        "gold": 600,
+        "items": []
+      },
+      "next": [
+        "ch5_tobin"
+      ],
       "dialogue_start": [
         "Bản đồ sao của Orin chỉ tới Sao Chìm dưới Vịnh Xác Tàu. Kẻ Rơi Từ Sao hẳn sẽ muốn tận mắt nhìn thấy nó.",
         "Hãy lên đò tới Bến Gió Muối và gặp Thuyền Trưởng Mira."
       ],
-      "dialogue_complete": ["Đã cập Bến Gió Muối. Thuyền Trưởng Mira biết ai có thể dẫn đường vào vịnh."]
+      "dialogue_complete": [
+        "Đã cập Bến Gió Muối. Thuyền Trưởng Mira biết ai có thể dẫn đường vào vịnh."
+      ]
     },
     {
       "id": "ch5_tobin",
@@ -806,7 +825,9 @@
       "title": "Nhà Vẽ Bản Đồ",
       "type": "main",
       "giver_npc": "Thuyền Trưởng Mira",
-      "prerequisites": ["ch5_opening"],
+      "prerequisites": [
+        "ch5_opening"
+      ],
       "objectives": [
         {
           "type": "talk",
@@ -817,10 +838,20 @@
           ]
         }
       ],
-      "rewards": {"exp": 1800, "gold": 650, "items": []},
-      "next": ["ch5_charts"],
-      "dialogue_start": ["Hãy tìm Nhà Vẽ Bản Đồ Tobin. Ông ấy biết luồng nước nào dẫn vào Vịnh Xác Tàu."],
-      "dialogue_complete": ["Tobin từng vẽ luồng lạch của cả quần đảo, nhưng hải đồ dẫn vào vịnh đã bị đánh cắp."]
+      "rewards": {
+        "exp": 1800,
+        "gold": 650,
+        "items": []
+      },
+      "next": [
+        "ch5_charts"
+      ],
+      "dialogue_start": [
+        "Hãy tìm Nhà Vẽ Bản Đồ Tobin. Ông ấy biết luồng nước nào dẫn vào Vịnh Xác Tàu."
+      ],
+      "dialogue_complete": [
+        "Tobin từng vẽ luồng lạch của cả quần đảo, nhưng hải đồ dẫn vào vịnh đã bị đánh cắp."
+      ]
     },
     {
       "id": "ch5_charts",
@@ -828,12 +859,24 @@
       "title": "Ba Mảnh Hải Đồ",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
-      "prerequisites": ["ch5_tobin"],
-      "objectives": [
-        {"type": "collect", "item_id": "sea_chart_piece", "count": 3}
+      "prerequisites": [
+        "ch5_tobin"
       ],
-      "rewards": {"exp": 2400, "gold": 950, "items": []},
-      "next": ["ch5_ironbeard"],
+      "objectives": [
+        {
+          "type": "collect",
+          "item_id": "sea_chart_piece",
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "exp": 2400,
+        "gold": 950,
+        "items": []
+      },
+      "next": [
+        "ch5_ironbeard"
+      ],
       "dialogue_start": [
         "Tìm đủ ba mảnh thì ta mới vẽ lại được luồng nước an toàn vào Vịnh Xác Tàu."
       ],
@@ -848,13 +891,28 @@
       "title": "Thuyền Phó Râu Sắt",
       "type": "main",
       "giver_npc": "Thuyền Trưởng Mira",
-      "prerequisites": ["ch5_charts"],
-      "objectives": [
-        {"type": "kill", "archetype": "isles_ironbeard", "count": 1, "poi": "isles_skull"}
+      "prerequisites": [
+        "ch5_charts"
       ],
-      "rewards": {"exp": 3300, "gold": 1300, "items": []},
-      "next": ["ch5_kraken"],
-      "dialogue_start": ["Râu Sắt cố thủ trong pháo đài. Dùng lửa nung giáp của hắn, các mối nối sẽ bung ra."],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_ironbeard",
+          "count": 1,
+          "poi": "isles_skull"
+        }
+      ],
+      "rewards": {
+        "exp": 3300,
+        "gold": 1300,
+        "items": []
+      },
+      "next": [
+        "ch5_kraken"
+      ],
+      "dialogue_start": [
+        "Râu Sắt cố thủ trong pháo đài. Dùng lửa nung giáp của hắn, các mối nối sẽ bung ra."
+      ],
       "dialogue_complete": [
         "Râu Sắt đã ngã. Theo hải đồ của Tobin tới bãi cát trong Vịnh Xác Tàu.",
         "Bạch Tuộc Vực Sâu quấn xúc tu quanh Sao Chìm. Nó kéo bất cứ con tàu nào đến gần xuống đáy vịnh."
@@ -866,17 +924,35 @@
       "title": "Bạch Tuộc Vực Sâu",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
-      "prerequisites": ["ch5_ironbeard"],
-      "objectives": [
-        {"type": "reach", "target": "isles_boss", "radius": 9},
-        {"type": "defeat_boss", "target": "isles_kraken", "poi": "isles_boss"}
+      "prerequisites": [
+        "ch5_ironbeard"
       ],
-      "rewards": {"exp": 4600, "gold": 1800, "items": []},
-      "next": ["ch5_epilogue"],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "isles_boss",
+          "radius": 9
+        },
+        {
+          "type": "defeat_boss",
+          "target": "isles_kraken",
+          "poi": "isles_boss"
+        }
+      ],
+      "rewards": {
+        "exp": 4600,
+        "gold": 1800,
+        "items": []
+      },
+      "next": [
+        "ch5_epilogue"
+      ],
       "dialogue_start": [
         "Theo luồng ta đánh dấu trên hải đồ, bạn có thể tới bãi cát và đối mặt với nó từ bờ."
       ],
-      "dialogue_complete": ["Bạch Tuộc Vực Sâu đã chết. Có ánh sao đang dâng lên từ đáy vịnh."]
+      "dialogue_complete": [
+        "Bạch Tuộc Vực Sâu đã chết. Có ánh sao đang dâng lên từ đáy vịnh."
+      ]
     },
     {
       "id": "ch5_epilogue",
@@ -884,21 +960,37 @@
       "title": "Ngôi Sao Chìm",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
-      "prerequisites": ["ch5_kraken"],
+      "prerequisites": [
+        "ch5_kraken"
+      ],
       "objectives": [
-        {"type": "talk", "target": "isles_cartographer"}
+        {
+          "type": "talk",
+          "target": "isles_cartographer"
+        }
       ],
       "rewards": {
         "exp": 5600,
         "gold": 2400,
-        "items": ["aether_shard", "aether_shard", "aether_shard", "frag_ember_blade_ur", "frag_ember_blade_ur", "frag_coral_ring"]
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "frag_ember_blade_ur",
+          "frag_ember_blade_ur",
+          "frag_coral_ring"
+        ]
       },
-      "next": [],
+      "next": [
+        "ch6_opening"
+      ],
       "dialogue_start": [
         "Sao Chìm sáng lên. Trong ánh nước, bạn thấy một ngôi đền với mặt trời và mặt trăng trên cổng.",
         "Tobin khẽ nói: ‘Ta từng thấy cánh cổng ấy trên một hải đồ cổ. Đó là Thánh Điện Nhật Nguyệt.’"
       ],
-      "dialogue_complete": ["Tobin ghi lại hình dáng cánh cổng trước khi ánh sao tắt."]
+      "dialogue_complete": [
+        "Tobin ghi lại hình dáng cánh cổng trước khi ánh sao tắt."
+      ]
     },
     {
       "id": "side_isles_deckhands",
@@ -906,14 +998,349 @@
       "title": "Dọn Bến Gió Muối",
       "type": "side",
       "giver_npc": "Thuyền Trưởng Mira",
-      "prerequisites": ["ch5_tobin"],
-      "objectives": [
-        {"type": "kill", "archetype": "isles_deckhand", "count": 6, "poi": "isles_port"}
+      "prerequisites": [
+        "ch5_tobin"
       ],
-      "rewards": {"exp": 1500, "gold": 750, "items": ["potion_heal_greater", "potion_heal_greater"]},
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_deckhand",
+          "count": 6,
+          "poi": "isles_port"
+        }
+      ],
+      "rewards": {
+        "exp": 1500,
+        "gold": 750,
+        "items": [
+          "potion_heal_greater",
+          "potion_heal_greater"
+        ]
+      },
       "next": [],
-      "dialogue_start": ["Sáu tên thủy thủ của Râu Sắt đang lảng vảng quanh bến. Hạ chúng để dân chài có thể ra khơi."],
-      "dialogue_complete": ["Bến đã yên. Các thuyền đánh cá có thể nhổ neo lại rồi."]
+      "dialogue_start": [
+        "Sáu tên thủy thủ của Râu Sắt đang lảng vảng quanh bến. Hạ chúng để dân chài có thể ra khơi."
+      ],
+      "dialogue_complete": [
+        "Bến đã yên. Các thuyền đánh cá có thể nhổ neo lại rồi."
+      ]
+    },
+    {
+      "id": "ch6_opening",
+      "chapter": 6,
+      "title": "Cổng Sao",
+      "type": "main",
+      "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
+      "prerequisites": [
+        "ch5_epilogue"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "isles_star_gate",
+          "radius": 6
+        },
+        {
+          "type": "reach",
+          "target": "temple_dock",
+          "radius": 8
+        },
+        {
+          "type": "talk",
+          "target": "temple_priest",
+          "dialogue": [
+            "Ta là Aurel, tư tế cuối cùng của Nhật và Nguyệt. Hai hộ thần song sinh từng cùng giữ lửa cho Hải Đăng Trên Trời.",
+            "Khi hải đăng lụi dần, bóng tối xâm chiếm họ và hợp nhất họ thành Song Thần Nhật Nguyệt. Ta đã phong ấn họ trong Nội Điện.",
+            "Kẻ Rơi Từ Sao, chỉ ngươi mang mảnh ánh sáng của hải đăng để thắp lại cả hai bàn thờ."
+          ]
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch6_altars"
+      ],
+      "dialogue_start": [
+        "Cổng Sao đã thức tỉnh. Hãy bước qua và tìm Thánh Điện Nhật Nguyệt."
+      ],
+      "dialogue_complete": [
+        "Tư Tế Aurel đang chờ trong đại điện."
+      ]
+    },
+    {
+      "id": "ch6_altars",
+      "chapter": 6,
+      "title": "Nhật và Nguyệt",
+      "type": "main",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_opening"
+      ],
+      "objectives": [
+        {
+          "type": "solve",
+          "target": "temple_altars"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch6_knight"
+      ],
+      "dialogue_start": [
+        "Mảnh sáng trong tay ngươi có thể thắp cả hai bàn thờ."
+      ],
+      "dialogue_complete": [
+        "Hai ngọn lửa đã hòa chung. Hiệp sĩ canh đại điện luân phiên dùng thế Nhật và thế Nguyệt.",
+        "Dùng Bóng tối đánh thế Nhật, dùng Ánh sáng đánh thế Nguyệt."
+      ]
+    },
+    {
+      "id": "ch6_knight",
+      "chapter": 6,
+      "title": "Hiệp Sĩ Nhật Thực",
+      "type": "main",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_altars"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "temple_eclipse_knight",
+          "count": 1,
+          "poi": "temple_hall"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch6_boss"
+      ],
+      "dialogue_start": [
+        "Hiệp sĩ đổi thế Nhật và Nguyệt. Dùng bóng tối đánh thế Nhật, dùng ánh sáng đánh thế Nguyệt."
+      ],
+      "dialogue_complete": [
+        "Lối vào Nội Điện đã rộng mở."
+      ]
+    },
+    {
+      "id": "ch6_boss",
+      "chapter": 6,
+      "title": "Song Thần Nhật Nguyệt",
+      "type": "main",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_knight"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "temple_sanctum",
+          "radius": 10
+        },
+        {
+          "type": "defeat_boss",
+          "target": "temple_twin_gods",
+          "poi": "temple_sanctum"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch6_epilogue"
+      ],
+      "dialogue_start": [
+        "Hai hộ thần đã hóa thành một Song Thần Nhật Nguyệt. Hãy giải thoát họ."
+      ],
+      "dialogue_complete": [
+        "Ánh sáng đã trở lại. Hai hộ thần tách khỏi nhau, Mặt Trời và Mặt Trăng cúi đầu cảm tạ trước khi tan vào bầu trời."
+      ]
+    },
+    {
+      "id": "ch6_epilogue",
+      "chapter": 6,
+      "title": "Lời Tiên Tri Phương Đông",
+      "type": "main",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "temple_priest"
+        }
+      ],
+      "rewards": {
+        "exp": 7600,
+        "gold": 3200,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "frag_eclipse_wand_ur",
+          "frag_eclipse_wand_ur",
+          "frag_eclipse_ring"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Ánh sáng của hai hộ thần đã bay về Hải Đăng Thiên Không, nhưng vẫn chưa đủ để thắp lại nó.",
+        "Người giữ đèn cuối cùng chờ ngươi trên Cao Nguyên Rồng Ngủ ở phương Đông, nơi con rồng cổ đang say giấc."
+      ],
+      "dialogue_complete": [
+        "Tia sáng đã chỉ đường về phương Đông."
+      ]
+    },
+    {
+      "id": "side_temple_wraiths",
+      "chapter": 6,
+      "title": "Hồn Ma Nguyệt Quang",
+      "type": "side",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "temple_moon_wraith",
+          "count": 6,
+          "poi": "temple_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 1800,
+        "gold": 900
+      },
+      "next": [],
+      "dialogue_start": [
+        "Sáu hồn ma vẫn lang thang dưới ánh trăng."
+      ],
+      "dialogue_complete": [
+        "Đại điện đã yên tĩnh."
+      ]
+    },
+    {
+      "id": "class_awakening_20",
+      "title": "Thức Tỉnh: Kẻ Khai Mở",
+      "type": "awakening",
+      "giver_npc": "Eira",
+      "min_level": 20,
+      "prerequisites": [],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "bandit_captain",
+          "count": 1,
+          "poi": "coast_roaming_elite"
+        },
+        {
+          "type": "talk",
+          "target": "npc_eira"
+        }
+      ],
+      "rewards": {},
+      "next": [],
+      "dialogue_start": [
+        "Aether trong ngươi đã đủ mạnh để mở cánh cửa đầu tiên.",
+        "Hãy hạ Kẻ Cướp Ven Bờ để chứng tỏ sức mình, rồi trở lại gặp ta."
+      ],
+      "dialogue_complete": [
+        "Ngươi đã mở cánh cửa đầu tiên. Từ nay, người ta sẽ gọi ngươi là Kẻ Khai Mở."
+      ]
+    },
+    {
+      "id": "class_awakening_40",
+      "title": "Thức Tỉnh: Người Thức Tỉnh",
+      "type": "awakening",
+      "giver_npc": "Eira",
+      "min_level": 40,
+      "prerequisites": [
+        "class_awakening_20"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "count": 1,
+          "poi": "swamp_spawn_4",
+          "tag": "awakening_swamp_elite",
+          "enemy_name": "Đầu Lĩnh Orc"
+        },
+        {
+          "type": "talk",
+          "target": "npc_eira"
+        }
+      ],
+      "rewards": {},
+      "next": [],
+      "dialogue_start": [
+        "Ánh sáng trong ngươi bắt đầu mang màu của nguyên tố.",
+        "Đầu Lĩnh Orc đang lộng hành ở đầm lầy. Hạ hắn, rồi trở lại gặp ta."
+      ],
+      "dialogue_complete": [
+        "Ngươi đã thức tỉnh. Hãy để nguyên tố dẫn đường cho từng đòn đánh."
+      ]
+    },
+    {
+      "id": "class_awakening_60",
+      "title": "Thức Tỉnh: Bậc Thầy Vùng Đất",
+      "type": "awakening",
+      "giver_npc": "Học Giả Orin",
+      "min_level": 60,
+      "prerequisites": [
+        "class_awakening_40"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_ironbeard",
+          "count": 1,
+          "poi": "isles_elite"
+        },
+        {
+          "type": "talk",
+          "target": "peak_scholar"
+        }
+      ],
+      "rewards": {},
+      "next": [],
+      "dialogue_start": [
+        "Ta đọc thấy tên ngươi giữa các vì sao, cạnh những bậc thầy xưa.",
+        "Hạ Thuyền Phó Râu Sắt trên quần đảo, rồi trở lại gặp ta."
+      ],
+      "dialogue_complete": [
+        "Các vì sao đã ghi nhận ngươi là Bậc Thầy Vùng Đất."
+      ]
+    },
+    {
+      "id": "class_awakening_80",
+      "title": "Thức Tỉnh: Hộ Vệ Aether",
+      "type": "awakening",
+      "giver_npc": "Tư Tế Aurel",
+      "min_level": 80,
+      "prerequisites": [
+        "class_awakening_60"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "temple_eclipse_knight",
+          "count": 1,
+          "poi": "temple_hall"
+        },
+        {
+          "type": "talk",
+          "target": "temple_priest"
+        }
+      ],
+      "rewards": {},
+      "next": [],
+      "dialogue_start": [
+        "Chỉ người được Aether chọn mới đứng vững trước Hiệp Sĩ Nhật Thực.",
+        "Hạ hắn, rồi trở lại đại điện."
+      ],
+      "dialogue_complete": [
+        "Aether đã chọn ngươi làm hộ vệ. Hãy giữ lấy ánh sáng này."
+      ]
     }
   ],
   "chapters": {
@@ -921,6 +1348,7 @@
     "2": "Hải Đăng Tắt Lửa",
     "3": "Sương Mực Trỗi Dậy",
     "4": "Đỉnh Tinh Tú",
-    "5": "Quần Đảo Hải Tặc"
+    "5": "Quần Đảo Hải Tặc",
+    "6": "Thánh Điện Nhật Nguyệt"
   }
 }
