@@ -26,9 +26,10 @@ func _build() -> void:
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-    var image_path := "res://assets/ui/menu/key_art.png"
-    if not ResourceLoader.exists(image_path):
-        image_path = "res://assets/ui/menu/menu_background.png"
+    var image_path := "res://assets/ui/menu/menu_art.png"
+    for fallback_path: String in ["res://assets/ui/menu/key_art.png", "res://assets/ui/menu/menu_background.png"]:
+        if not ResourceLoader.exists(image_path):
+            image_path = fallback_path
     if ResourceLoader.exists(image_path):
         background.texture = load(image_path)
     else:
