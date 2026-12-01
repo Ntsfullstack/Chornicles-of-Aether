@@ -8,12 +8,15 @@ const R2Builder = preload("res://prototype/world/regions/r2_coast_builder.gd")
 const R2Layout = preload("res://prototype/world/regions/r2_layout.gd")
 const R3Builder = preload("res://prototype/world/regions/r3_swamp_builder.gd")
 const R3Layout = preload("res://prototype/world/regions/r3_layout.gd")
+const R4Builder = preload("res://prototype/world/regions/r4_peak_builder.gd")
+const R4Layout = preload("res://prototype/world/regions/r4_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
 const FOREST := "r1_forest"
 const COAST := "r2_coast"
 const SWAMP := "r3_swamp"
+const PEAK := "r4_peak"
 const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
@@ -110,6 +113,7 @@ var village_root: VillageBuilder
 var r1_root: R1Builder
 var r2_root: R2Builder
 var r3_root: R3Builder
+var r4_root: R4Builder
 var world_streamer: WorldStreamer
 ## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
 var DUNGEON_ORIGIN: Vector3:
@@ -118,6 +122,7 @@ var village_map := MapAreaScript.new(false, Vector3.ZERO, world_data)
 var r1_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r1_forest")
 var r2_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r2_coast")
 var r3_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r3_swamp")
+var r4_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r4_peak")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
 var dungeon_root: DungeonBuilder
 var dungeon_puzzle_hint: PanelContainer
@@ -163,7 +168,7 @@ func _ready() -> void:
         _build_dungeon_arena()
         _set_dungeon_mood(true)
         return
-    if capture_region not in [FOREST, COAST, SWAMP]:
+    if capture_region not in [FOREST, COAST, SWAMP, PEAK]:
         village_root = VillageBuilder.new()
         village_root.name = "Village"
         village_root.build(self)
@@ -190,6 +195,10 @@ func _ready() -> void:
         r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as R3Builder
         r3_root.build(self, not capture_region.is_empty())
         npcs.append_array(r3_root.npcs)
+    if capture_region.is_empty() or capture_region == PEAK:
+        r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
+        r4_root.build(self, not capture_region.is_empty())
+        npcs.append_array(r4_root.npcs)
     if not capture_region.is_empty():
         return
     _build_player(saved)
@@ -241,6 +250,13 @@ func _process(_delta: float) -> void:
         var near_swamp: bool = swamp_rect.grow(75.0).has_point(Vector2(player.global_position.x, player.global_position.z))
         if r3_root.visible != near_swamp:
             r3_root.visible = near_swamp
+    if r4_root != null:
+        r4_root.streamer.update_position(player.global_position)
+        # Núi cao: vẫn thấy từ xa (đài thiên văn là mốc), chỉ ẩn khi ở hẳn phía nam/đông.
+        var near_peak: bool = r4_map.bounds.grow(110.0).has_point(Vector2(player.global_position.x, player.global_position.z))
+        if r4_root.visible != near_peak:
+            r4_root.visible = near_peak
+        r4_root.follow(player.global_position)
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
@@ -251,7 +267,7 @@ func _process(_delta: float) -> void:
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
     if not in_dungeon:
-        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map, map_area == r2_map, map_area == r3_map)  # làng cũng trời ngày MegaKit
+        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map, map_area == r2_map, map_area == r3_map, map_area == r4_map)  # làng cũng trời ngày MegaKit
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
         _queue_save()
     if camera_rig != null:
@@ -434,6 +450,7 @@ func _build_player(saved: Dictionary) -> void:
     player.forest_bounds = r1_map.bounds
     player.coast_bounds = r2_map.bounds
     player.swamp_bounds = r3_map.bounds
+    player.peak_bounds = r4_map.bounds
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
     player.add_child(player.body_collision)
@@ -546,6 +563,8 @@ func _load_forest_floor() -> void:
         streamer = r2_root.streamer
     elif r3_map.bounds.has_point(r3_map.local(at)):
         streamer = r3_root.streamer
+    elif r4_root != null and r4_map.bounds.has_point(r4_map.local(at)):
+        streamer = r4_root.streamer
     elif r1_map.bounds.has_point(r1_map.local(at)):
         streamer = world_streamer
     if streamer != null:
@@ -591,7 +610,7 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
         return false
     var current: MapAreaScript = _current_map_area()
     if zone.region not in [FOREST, COAST, SWAMP]:
-        return current not in [r2_map, r3_map]
+        return current not in [r2_map, r3_map, r4_map]
     if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
         return false
     if zone.region == FOREST and current == r2_map:
@@ -1134,7 +1153,7 @@ func _open_world_map() -> void:
     var map_area := _current_map_area()
     _reveal_map_position()
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
-            player.rotation.y, [village_map, r1_map, r2_map, r3_map, dungeon_map])
+            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, dungeon_map])
     world_map.closed.connect(_close_world_map)
 
 func _current_map_area() -> MapAreaScript:
@@ -1144,6 +1163,8 @@ func _current_map_area() -> MapAreaScript:
         return r2_map
     if r3_map.bounds.has_point(r3_map.local(player.global_position)):
         return r3_map
+    if r4_map.bounds.has_point(r4_map.local(player.global_position)):
+        return r4_map
     var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
 
@@ -1156,6 +1177,8 @@ func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
         return world_data.poi_position("forest_entrance")
     if area == r3_map:
         return world_data.poi_position("swamp_gate")
+    if area == r4_map:
+        return world_data.poi_position("peak_gate")
     if r2_map.bounds.has_point(r2_map.local(at)):
         return world_data.poi_position("village_east")
     if r1_map.bounds.has_point(r1_map.local(at)):
@@ -1828,6 +1851,7 @@ func _load_game(data: Dictionary) -> void:
         r1_map.restore(str(exploration.get("r1_forest", "")))
         r2_map.restore(str(exploration.get("r2_coast", "")))
         r3_map.restore(str(exploration.get("r3_swamp", "")))
+        r4_map.restore(str(exploration.get("r4_peak", "")))
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
@@ -1853,6 +1877,9 @@ func _load_game(data: Dictionary) -> void:
     for id: String in r3_root.chests:
         if _swamp_claims.has(id):
             r3_root.chests[id].set_open(true)
+    for id: String in r4_root.chests:
+        if _swamp_claims.has(id):
+            r4_root.chests[id].set_open(true)
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -1870,6 +1897,8 @@ func _load_game(data: Dictionary) -> void:
             player.position = at
         elif at.is_finite() and r3_map.bounds.has_point(ground):
             player.position = Vector3(at.x, R3Layout.height(ground) + 1.0, at.z)
+        elif at.is_finite() and r4_map.bounds.has_point(ground):
+            player.position = Vector3(at.x, R4Layout.height(ground) + 1.0, at.z)
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
@@ -1915,7 +1944,7 @@ func _save_game() -> void:
         "boss_gate_unlocked": _boss_gate_unlocked,
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
@@ -2462,7 +2491,7 @@ func _apply_sky(day: float) -> void:
         var b: Variant = SKY_DAY[key]
         sky_shader.set_shader_parameter(key, (a as Color).lerp(b, day) if a is Color else lerpf(float(a), float(b), day))
 
-func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false) -> void:
+func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false, in_peak: bool = false) -> void:
     Sfx.area(&"swamp" if in_swamp else (&"coast" if in_coast else (&"forest" if in_forest else &"village")))
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
     _coast_light = move_toward(_coast_light, float(in_coast), delta * 1.4)
@@ -2486,6 +2515,13 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
         world_environment.ambient_light_color = Color("#788D7E")
         world_environment.ambient_light_energy = 0.37
         world_environment.fog_light_color = Color("#637A70")
+    _peak_light = move_toward(_peak_light, float(in_peak), delta * 1.2)
+    if _peak_light > 0.0:
+        # Núi: nắng trắng lạnh, bóng xanh lam, sương xa (nhìn xuống thung lũng).
+        sun_light.light_color = sun_light.light_color.lerp(Color("#F2F6FF"), _peak_light)
+        world_environment.ambient_light_color = world_environment.ambient_light_color.lerp(Color("#B4C8E6"), _peak_light)
+        world_environment.fog_light_color = world_environment.fog_light_color.lerp(Color("#D3E2F2"), _peak_light)
+        fog = fog.lerp(Vector3(0.6, 48.0, 150.0), _peak_light)
     world_environment.fog_density = fog.x
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
@@ -2888,6 +2924,28 @@ func _talk_swamp_elf(id: String, message: String) -> void:
     elif not bool(char_stats.mystic_skills.get("fire_seal", false)):
         char_stats.learn_mystic_skill("fire_seal")
         _show_combat_text("Đã học Ấn Lửa · Dùng để đốt dây leo và bụi gai")
+
+var _peak_light: float = 0.0
+
+
+func _claim_peak_chest(id: String) -> void:
+    if r4_root == null or not r4_root.chests.has(id):
+        return
+    var chest: TreasureChest = r4_root.chests[id]
+    if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
+        return
+    if not _use_chest_key("key_basic"):
+        return
+    _swamp_claims[id] = true
+    chest.set_open(true, true)
+    var reward_id: String = ["ore_gold", "aether_shard", "scroll_map", "potion_warmth"][int(id.trim_prefix("peak_chest_").to_int()) % 4]
+    if ItemDB.get_item(reward_id) == null:
+        reward_id = "ore_gold"
+    char_stats.add_item(ItemDB.get_item(reward_id))
+    _treasure_reward(id, chest.global_position, 26, "scroll_note")
+    _show_combat_text("Rương trên núi · " + ItemDB.get_item(reward_id).item_name)
+    _save_game()
+
 
 func _claim_swamp_chest(id: String) -> void:
     if r3_root == null or not r3_root.chests.has(id):

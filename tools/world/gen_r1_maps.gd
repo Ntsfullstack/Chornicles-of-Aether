@@ -64,6 +64,12 @@ func _initialize() -> void:
             var pass_height: float = Swamp.GATE_HEIGHT + maxf(0.0, p.x - bounds.position.x) * 0.05
             height = lerpf(height, pass_height, gate)
             road = maxf(road, (1.0 - smoothstep(4.0, 7.0, absf(p.y - Swamp.GATE_Z))) * (1.0 - smoothstep(26.0, 33.0, p.x - bounds.position.x)))
+            # Đèo lên Đỉnh Tinh Tú (R4): từ Cổng Hầm Hải Đăng vòng sang đông bắc, xẻ sống núi phía bắc.
+            var peak_info: Vector2 = _peak_pass(p)
+            var peak_cut: float = 1.0 - smoothstep(4.0, 11.0, peak_info.x + blend * 1.5)
+            height = lerpf(height, peak_info.y, peak_cut)
+            gate = maxf(gate, peak_cut)
+            road = maxf(road, 1.0 - smoothstep(2.2, 3.4, peak_info.x + blend * 0.55))
             var sand := (1.0 - smoothstep(2.4, 5.4, stream)) * (1.0 - road * 0.65)
             var rock := cliff * (1.0 - road) * (1.0 - sand)
             var grass := maxf(0.0, (1.0 - road) * (1.0 - sand) * (1.0 - rock))
@@ -94,6 +100,21 @@ func _initialize() -> void:
             return
     print("[r1_maps] %s samples, %.1f m per sample" % [size, Layout.PIXEL])
     quit(0)
+
+const PEAK_PASS: Array[Vector3] = [Vector3(10, 2.0, -180), Vector3(33, 4.6, -186), Vector3(42, 8.0, -195.5)]
+
+## Khoảng cách tới đèo R4 (x) và độ cao mặt đèo ở điểm gần nhất (y).
+func _peak_pass(p: Vector2) -> Vector2:
+    var best := Vector2(INF, 0.0)
+    for i in range(1, PEAK_PASS.size()):
+        var a := Vector2(PEAK_PASS[i - 1].x, PEAK_PASS[i - 1].z)
+        var b := Vector2(PEAK_PASS[i].x, PEAK_PASS[i].z)
+        var segment := b - a
+        var along := clampf((p - a).dot(segment) / segment.length_squared(), 0.0, 1.0)
+        var distance := p.distance_to(a + segment * along)
+        if distance < best.x:
+            best = Vector2(distance, lerpf(PEAK_PASS[i - 1].y, PEAK_PASS[i].y, along))
+    return best
 
 func _trail_sample(p: Vector2) -> Vector2:
     var closest := Vector2(INF, 0.0)

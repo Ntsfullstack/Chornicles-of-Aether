@@ -7,6 +7,7 @@ extends SceneTree
 const Species := preload("res://prototype/world/nature_species.gd")
 const R2Layout := preload("res://prototype/world/regions/r2_layout.gd")
 const R3Layout := preload("res://prototype/world/regions/r3_layout.gd")
+const R4Layout := preload("res://prototype/world/regions/r4_layout.gd")
 const TILE := 48.0
 
 var region: String
@@ -44,6 +45,9 @@ func _run() -> void:
         "r3_swamp":
             bounds = R3Layout.BOUNDS
             game.r3_root.streamer.load_all()
+        "r4_peak":
+            bounds = R4Layout.BOUNDS
+            game.r4_root.streamer.load_all()
     for poi: Dictionary in game.world_data.region_pois(region):
         var p: Array = poi.pos
         pois.append(Vector2(p[0], p[2]))
@@ -105,6 +109,8 @@ func _ground(at: Vector2) -> float:
             return R2Layout.baked_height(at)
         "r3_swamp":
             return R3Layout.height(at)
+        "r4_peak":
+            return R4Layout.height(at)
     return 0.0
 
 
@@ -153,7 +159,35 @@ func _weight(at: Vector2, cover: String, group: String) -> float:
                 if at.distance_to(Vector2(zone.x, zone.y)) < zone.z:
                     return 0.0
             return 0.75 if cover == "forest" else 0.9
+        "r4_peak":
+            return _peak_weight(at, cover, group)
     return 0.0
+
+
+## Đỉnh Tinh Tú: thông dày ở chân núi, thưa dần lên cao; trên tuyết chỉ còn thông lùn; đá trên vách.
+func _peak_weight(at: Vector2, cover: String, group: String) -> float:
+    var path := R4Layout.path_distance(at)
+    if path < (6.0 if group == "canopy" else (3.5 if group == "shrub" else 1.6)):
+        return 0.0
+    for zone: Vector3 in [Vector3(R4Layout.PLATEAU.x, R4Layout.PLATEAU.y, 17.0), Vector3(R4Layout.SUMMIT.x, R4Layout.SUMMIT.y, 15.0),
+            Vector3(49, -214, 8.0)]:
+        if at.distance_to(Vector2(zone.x, zone.y)) < zone.z:
+            return 0.0
+    var h := R4Layout.height(at)
+    var e := 0.8
+    var slope := maxf(absf(R4Layout.height(at + Vector2(e, 0)) - R4Layout.height(at - Vector2(e, 0))),
+        absf(R4Layout.height(at + Vector2(0, e)) - R4Layout.height(at - Vector2(0, e)))) / (2.0 * e)
+    var snow := R4Layout.snow(at, h)
+    var steep := slope > 0.9
+    match cover:
+        "rock":
+            return 0.0 if steep and slope > 2.5 else clampf(slope * 0.6, 0.15, 0.8)
+        "snow":
+            return 0.0 if steep else 0.55 * snow
+        "forest":
+            return 0.0 if steep else 0.85 * (1.0 - snow) * (1.0 - smoothstep(14.0, 22.0, h) * 0.6)
+        _:
+            return 0.0 if steep else 0.8 * (1.0 - snow)
 
 
 ## Viền rừng quanh làng (giữ vị trí cây cũ), chia đều cho 2 loài sồi.

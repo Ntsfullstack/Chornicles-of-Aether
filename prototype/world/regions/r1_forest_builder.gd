@@ -64,7 +64,9 @@ func build(host: Node3D, capture: bool = false) -> void:
     _box_collision(Vector3(-78.5, 10, -140), Vector3(1.5, 38, 110))
     _box_collision(Vector3(-78.5, 10, -55), Vector3(1.5, 38, 40))
     _box_collision(Vector3(78.5, 10, -115), Vector3(1.5, 38, 160))
-    _box_collision(Vector3(0, 10, -193.5), Vector3(160, 38, 2))
+    # Tường biên bắc chừa khe đèo lên Đỉnh Tinh Tú (R4), x 30..54.
+    _box_collision(Vector3(-25, 10, -193.5), Vector3(110, 38, 2))
+    _box_collision(Vector3(67, 10, -193.5), Vector3(26, 38, 2))
     for x in [-44.5, 44.5]:
         _box_collision(Vector3(x, 7, -36), Vector3(71, 32, 1.2))
     if capture:

@@ -1,5 +1,5 @@
 extends RefCounted
-## Bộ loài cây cỏ Stylized Nature MegaKit cho làng (r0), Bờ Biển (r2) và Đầm Lầy (r3).
+## Bộ loài cây cỏ Stylized Nature MegaKit cho làng (r0), Bờ Biển (r2), Đầm Lầy (r3) và Đỉnh Tinh Tú (r4).
 ## Cùng định dạng với r1_scatter.gd: group canopy/shrub/ground, "cover" chọn vùng mọc,
 ## "leaf_tint" nhuộm lá (giữ sáng tối texture), "trunk" = bán kính thân có va chạm.
 
@@ -61,5 +61,25 @@ const R3 := [
 ]
 
 
+const R4 := [
+    {"id": "pine_a", "path": N + "Pine_1.gltf", "spacing": 5.5, "cover": "forest",
+        "group": "canopy", "scale": 1.0, "trunk": 0.32, "wind": 0.004, "range": 85.0, "rarity": 0.5},
+    {"id": "pine_b", "path": N + "Pine_3.gltf", "spacing": 5.5, "cover": "forest",
+        "group": "canopy", "scale": 0.95, "trunk": 0.32, "wind": 0.004, "range": 85.0, "rarity": 0.45},
+    {"id": "pine_c", "path": N + "Pine_5.gltf", "spacing": 6.0, "cover": "snow",
+        "group": "canopy", "scale": 0.8, "trunk": 0.3, "wind": 0.003, "range": 85.0, "rarity": 0.3},
+    {"id": "rock_a", "path": N + "Rock_Medium_1.gltf", "spacing": 7.0, "cover": "rock",
+        "group": "shrub", "scale": 1.6, "wind": 0.0, "range": 70.0, "rarity": 0.18},
+    {"id": "rock_b", "path": N + "Rock_Medium_3.gltf", "spacing": 7.0, "cover": "rock",
+        "group": "shrub", "scale": 1.3, "wind": 0.0, "range": 70.0, "rarity": 0.16},
+    {"id": "bush", "path": N + "Bush_Common.gltf", "spacing": 3.6, "cover": "grass",
+        "group": "shrub", "scale": 0.85, "wind": 0.012, "range": 50.0, "rarity": 0.12, "leaf_tint": "#5C7F3A"},
+    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.85, "wind": 0.12, "range": 30.0, "rarity": 0.45, "leaf_tint": "#8C9455"},
+    {"id": "flowers", "path": N + "Flower_4_Group.gltf", "spacing": 1.8, "cover": "grass",
+        "group": "ground", "scale": 0.45, "wind": 0.06, "range": 28.0, "rarity": 0.06},
+]
+
+
 static func for_region(region: String) -> Array:
-    return {"r0_village": R0, "r2_coast": R2, "r3_swamp": R3}.get(region, [])
+    return {"r0_village": R0, "r2_coast": R2, "r3_swamp": R3, "r4_peak": R4}.get(region, [])

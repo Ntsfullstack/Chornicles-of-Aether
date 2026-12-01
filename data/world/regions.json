@@ -1636,6 +1636,220 @@
           "camp": "swamp_marsh"
         }
       ]
+    },
+    {
+      "id": "r4_peak",
+      "name": "Đỉnh Tinh Tú",
+      "bounds": [
+        -70,
+        -315,
+        140,
+        120
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        42,
+        56
+      ],
+      "elements": [
+        "metal",
+        "light"
+      ],
+      "trail": [
+        "peak_gate",
+        "peak_guardpost",
+        "peak_pass",
+        "peak_ruins",
+        "peak_observatory"
+      ],
+      "routes": [
+        [
+          "peak_gate",
+          "peak_guardpost",
+          "peak_pass",
+          "peak_ruins",
+          "peak_observatory"
+        ],
+        [
+          "peak_guardpost",
+          "peak_shrine_1"
+        ],
+        [
+          "peak_ruins",
+          "peak_shrine_2"
+        ],
+        [
+          "peak_observatory",
+          "peak_boss"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "peak_gate",
+          "type": "landmark",
+          "pos": [
+            42,
+            0,
+            -198
+          ],
+          "name": "Đèo vào Đỉnh Tinh Tú"
+        },
+        {
+          "id": "peak_guardpost",
+          "type": "landmark",
+          "pos": [
+            49,
+            0,
+            -214
+          ],
+          "name": "Trạm Gác Bỏ Hoang"
+        },
+        {
+          "id": "peak_pass",
+          "type": "landmark",
+          "pos": [
+            4,
+            0,
+            -229
+          ],
+          "name": "Đèo Gió Bấc"
+        },
+        {
+          "id": "peak_ruins",
+          "type": "landmark",
+          "pos": [
+            -28,
+            0,
+            -266
+          ],
+          "name": "Tàn Tích Thiên Văn"
+        },
+        {
+          "id": "peak_observatory",
+          "type": "landmark",
+          "pos": [
+            6,
+            0,
+            -296
+          ],
+          "name": "Đài Thiên Văn Tinh Tú"
+        },
+        {
+          "id": "peak_boss",
+          "type": "camp",
+          "pos": [
+            6,
+            0,
+            -293
+          ],
+          "name": "Người Giữ Sao"
+        },
+        {
+          "id": "peak_shrine_1",
+          "type": "shrine",
+          "pos": [
+            44,
+            0,
+            -221
+          ],
+          "name": "Điểm Lưu Trạm Gác"
+        },
+        {
+          "id": "peak_shrine_2",
+          "type": "shrine",
+          "pos": [
+            -19,
+            0,
+            -262
+          ],
+          "name": "Điểm Lưu Tàn Tích"
+        },
+        {
+          "id": "peak_chest_01",
+          "type": "landmark",
+          "pos": [
+            52,
+            0,
+            -212
+          ],
+          "name": "Rương Đỉnh Tinh Tú 1"
+        },
+        {
+          "id": "peak_chest_02",
+          "type": "landmark",
+          "pos": [
+            12,
+            0,
+            -214
+          ],
+          "name": "Rương Đỉnh Tinh Tú 2"
+        },
+        {
+          "id": "peak_chest_03",
+          "type": "landmark",
+          "pos": [
+            -15,
+            0,
+            -222
+          ],
+          "name": "Rương Đỉnh Tinh Tú 3"
+        },
+        {
+          "id": "peak_chest_04",
+          "type": "landmark",
+          "pos": [
+            -58,
+            0,
+            -245
+          ],
+          "name": "Rương Đỉnh Tinh Tú 4"
+        },
+        {
+          "id": "peak_chest_05",
+          "type": "landmark",
+          "pos": [
+            30,
+            0,
+            -262
+          ],
+          "name": "Rương Đỉnh Tinh Tú 5"
+        },
+        {
+          "id": "peak_chest_06",
+          "type": "landmark",
+          "pos": [
+            -45,
+            0,
+            -280
+          ],
+          "name": "Rương Đỉnh Tinh Tú 6"
+        },
+        {
+          "id": "peak_chest_07",
+          "type": "landmark",
+          "pos": [
+            40,
+            0,
+            -285
+          ],
+          "name": "Rương Đỉnh Tinh Tú 7"
+        },
+        {
+          "id": "peak_chest_08",
+          "type": "landmark",
+          "pos": [
+            -20,
+            0,
+            -298
+          ],
+          "name": "Rương Đỉnh Tinh Tú 8"
+        }
+      ]
     }
   ]
 }

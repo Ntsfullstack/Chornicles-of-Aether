@@ -75,6 +75,7 @@ var _check_loaded_position := false
 var forest_bounds: Rect2
 var coast_bounds: Rect2
 var swamp_bounds: Rect2
+var peak_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
 var _fire_seal_cooldown: float = 0.0
@@ -302,6 +303,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var in_forest := forest_bounds.has_point(planar)
     var in_coast := coast_bounds.has_point(planar)
     var in_swamp := swamp_bounds.has_point(planar)
+    var in_peak := peak_bounds.has_point(planar)
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -319,14 +321,14 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or ((in_forest or in_coast or in_swamp) and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest or in_coast or in_swamp)
+    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
         invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
     if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
-        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (forest_bounds if in_forest else Rect2()))
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (forest_bounds if in_forest else Rect2())))
         _recover_to_walkable_ground(terrain_bounds)
 
 func _is_coast_water(at: Vector3) -> bool:
@@ -336,7 +338,8 @@ func _is_coast_water(at: Vector3) -> bool:
 
 
 func _ground_hit(at: Vector3, in_terrain: bool) -> Dictionary:
-    var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 27.0, at.z),
+    # Tia từ đủ cao cho núi R4 (mặt đất tới ~50 m).
+    var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, maxf(27.0, at.y + 30.0), at.z),
         Vector3(at.x, -8.0, at.z), R1Layout.TERRAIN_LAYER if in_terrain else 1)
     ray.exclude = [get_rid()]
     return get_world_3d().direct_space_state.intersect_ray(ray)
