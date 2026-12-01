@@ -24,6 +24,10 @@ func _run() -> void:
     await _shot(out, "intro_c")
     await create_timer(7.5).timeout
     await _shot(out, "intro_d")
+    await create_timer(7.0).timeout
+    await _shot(out, "intro_e")
+    await create_timer(7.0).timeout
+    await _shot(out, "intro_f")
     await create_timer(8.0).timeout
     print("[intro] ended=", ended[0])
     quit()
