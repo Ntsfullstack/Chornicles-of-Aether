@@ -4,7 +4,8 @@ extends Control
 
 signal closed
 
-const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký"]
+const ConstellationTabScript: GDScript = preload("res://prototype/ui/constellation_tab.gd")
+const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao"]
 const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
     ["hp", "HP", "attr_vit"], ["mana", "Mana", "stat_mana"], ["atk", "Tấn công", "stat_atk"],
@@ -24,6 +25,7 @@ var _tab_buttons: Array[Button] = []
 var _content: Control
 var _preview: CharacterPreview
 var _gold_label: Label
+var _constellation_id: String = "lion"
 
 
 static func open(host: Node, character_stats: CharacterStats, use_item: Callable, start_tab := 0, breakthrough: Callable = Callable()) -> CharacterMenu:
@@ -48,7 +50,7 @@ func _build() -> void:
     var margin := MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     for side in ["left", "right", "top", "bottom"]:
-        margin.add_theme_constant_override("margin_" + side, 60 if side in ["left", "right"] else 36)
+        margin.add_theme_constant_override("margin_" + side, 40 if side in ["left", "right"] else 24)
     add_child(margin)
     var panel := PanelContainer.new()
     panel.add_theme_stylebox_override("panel", CozyTheme.wood_panel(18))  # khung gỗ ngoài
@@ -62,27 +64,26 @@ func _build() -> void:
 
     # Thanh tab
     var head := HBoxContainer.new()
-    head.add_theme_constant_override("separation", 12)
+    head.add_theme_constant_override("separation", 8)
     root.add_child(head)
     for i in TAB_NAMES.size():
         var b := Button.new()
         b.text = TAB_NAMES[i]
         b.toggle_mode = true
-        b.custom_minimum_size = Vector2(200, 64)
+        b.custom_minimum_size = Vector2(0, 88)
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        b.add_theme_font_size_override("font_size", 24)
         var idx := i
         b.pressed.connect(func(): _switch(idx))
         head.add_child(b)
         _tab_buttons.append(b)
-    var spacer := Control.new()
-    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    head.add_child(spacer)
     _gold_label = Label.new()
     _gold_label.theme_type_variation = &"GoldLabel"
     head.add_child(_gold_label)
     var close := Button.new()
     close.text = "Đóng"
     close.theme_type_variation = &"GhostButton"
-    close.custom_minimum_size = Vector2(150, 64)
+    close.custom_minimum_size = Vector2(108, 88)
     close.pressed.connect(_close_menu)
     head.add_child(close)
     root.add_child(HSeparator.new())
@@ -122,8 +123,9 @@ func _set_tab_badge(b: Button, on: bool) -> void:
         dot.add_theme_stylebox_override("panel", sb)
         dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
         dot.size = Vector2(24, 24)
-        dot.position = Vector2(b.custom_minimum_size.x - 18, -8)
         b.add_child(dot)
+        dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+        dot.position += Vector2(-16, -8)
     dot.visible = on
 
 
@@ -140,11 +142,13 @@ func _refresh() -> void:
         var b := _tab_buttons[i]
         b.set_pressed_no_signal(i == _tab)
         b.theme_type_variation = &"PrimaryButton" if i == _tab else &"GhostButton"
-        var badge := (i == 1 and stats.attribute_points > 0) or (i == 2 and stats.skill_points > 0)
+        var badge := (i == 1 and stats.attribute_points > 0) or (i == 2 and stats.skill_points > 0) or (i == 5 and stats.star_points > 0)
         b.text = TAB_NAMES[i]
         _set_tab_badge(b, badge)
     _gold_label.text = "Vàng: %d    " % stats.gold
     for c in _content.get_children():
+        if c is ConstellationTab:
+            _constellation_id = c.selected_id
         _content.remove_child(c)
         c.queue_free()
     _preview = null
@@ -154,6 +158,7 @@ func _refresh() -> void:
         2: _build_skills()
         3: _build_martial_arts()
         4: _build_inner_arts()
+        5: _content.add_child(ConstellationTabScript.create(stats, _constellation_id))
 
 
 # =====================================================================

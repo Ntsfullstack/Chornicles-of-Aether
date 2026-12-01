@@ -47,6 +47,7 @@ var bounds: Rect2
 var dungeon: bool
 var region_id := "r0_village"
 var region_name: String
+var crystal_progress: String = ""
 var mask: Image
 var fog: ImageTexture
 var landmarks: Array[Dictionary] = []

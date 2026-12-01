@@ -223,12 +223,15 @@ static func _mud(target: Node3D, reaction: Dictionary) -> void:
 static func _react(target: Node3D, reaction: Dictionary, damage: float, source: Node3D) -> float:
     var state: Dictionary = target.element_state
     var power: float = 1.0 + _source_affix(source, "reaction_power")
+    var damage_power: float = power
+    if is_instance_valid(source) and source is PrototypePlayer and source.stats != null:
+        damage_power *= 1.0 + source.stats.constellation_bonus("reaction_power") * 0.01
     match str(reaction["id"]):
         "chain_lightning":
-            _spread(target, reaction, damage * power, true)
+            _spread(target, reaction, damage * damage_power, true)
         "wildfire":
             _mark(target, "fire")
-            _spread(target, reaction, damage * power, false)
+            _spread(target, reaction, damage * damage_power, false)
         "steam":
             state["blind"] = float(reaction["duration"]) * power
             state["blind_miss"] = float(reaction["miss"])
@@ -238,14 +241,14 @@ static func _react(target: Node3D, reaction: Dictionary, damage: float, source: 
             _mud(target, scaled)
         "shatter":
             _marks(state).erase("earth")
-            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * power
+            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * damage_power
         "growth":
             var player := source if is_instance_valid(source) and source.is_in_group("prototype_players") else target
             if player.is_in_group("prototype_players"):
                 player.heal(float(reaction["heal"]) * power)
         "purify":
             _marks(state).erase("earth")
-            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * power
+            damage *= 1.0 + (float(reaction["damage"]) - 1.0) * damage_power
     return damage
 
 static func _source_affix(source: Node3D, id: String) -> float:

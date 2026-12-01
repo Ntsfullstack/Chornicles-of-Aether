@@ -34,6 +34,7 @@ var energy: float = 80.0
 var max_health: float = 100.0
 var max_energy: float = 80.0
 var speed: float = 6.0
+var _move_speed_scale: float = 1.0
 var attack_cooldown: float = 0.0
 var dodge_cooldown: float = 0.0
 const QUICK_POTION_COOLDOWN: float = 1.3
@@ -115,6 +116,7 @@ func refresh_stats(fill := false) -> void:
     active_skill_ids = [martial_one if not martial_one.is_empty() else first, martial_two if not martial_two.is_empty() else second, martial_ultimate if not martial_ultimate.is_empty() else ultimate_id]
     var d := stats.derived()
     var hp_ratio := health / max_health if max_health > 0.0 else 1.0
+    _move_speed_scale = float(d.move_speed)
     max_health = d.hp
     max_energy = d.mana
     if fill:
@@ -194,8 +196,8 @@ func _physics_process(delta: float) -> void:
                 visual.play("Melee_2H_Attack_Spin")
     elif direction.length() > 0.05:
         direction = direction.normalized()
-        velocity.x = move_toward(velocity.x, direction.x * speed * movement, delta * 30.0)
-        velocity.z = move_toward(velocity.z, direction.z * speed * movement, delta * 30.0)
+        velocity.x = move_toward(velocity.x, direction.x * speed * movement * _move_speed_scale, delta * 30.0)
+        velocity.z = move_toward(velocity.z, direction.z * speed * movement * _move_speed_scale, delta * 30.0)
         look_at(global_position + direction, Vector3.UP)
         if visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Running_A")
@@ -856,8 +858,8 @@ func _damage_bonus(element: String) -> float:
 
 
 func heal(amount: float) -> void:
-    var power: float = stats.affix_bonus("healing_power") * 0.01 if stats != null else 0.0
-    health = minf(max_health, health + amount * (1.0 + power) * Elements.healing_scale(element_state))
+    var power: float = float(stats.derived().healing_power) if stats != null else 1.0
+    health = minf(max_health, health + amount * power * Elements.healing_scale(element_state))
     health_changed.emit(health, max_health)
 
 
@@ -887,11 +889,13 @@ func take_damage(amount: float, source: Vector3, element: String = "", attacker:
     var knockback := global_position - source
     knockback.y = 0.0
     velocity += knockback.normalized() * 4.0
-    receive_element_damage(taken)
+    receive_element_damage(taken, true)
     return taken
 
 
-func receive_element_damage(amount: float) -> bool:
+func receive_element_damage(amount: float, mitigated: bool = false) -> bool:
+    if not mitigated and stats != null:
+        amount *= 1.0 - stats.constellation_bonus("damage_taken_percent") * 0.01
     since_hit = 0.0
     health = maxf(0.0, health - amount)
     health_changed.emit(health, max_health)

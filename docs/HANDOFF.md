@@ -288,3 +288,10 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 - `data/skills/inner_arts/books.json` có 12 quyển với hiệu ứng mốc 2/4/6 và cộng hưởng hệ. `data/skills/mystic/skills.json` khai báo Khinh Công và Hỏa Ấn. Player có API kích hoạt và hai nút mobile trong HUD.
 - R3 dùng profile loot riêng, vật phẩm cảnh giới, 8 archetype R3 có skill/VFX runtime riêng, scene riêng và test asset. `region_report` đã chờ streamer R3 nạp xong trước khi raycast.
 - Test headless chính và test mới đều đạt mã thoát 0. `tools/world/stream_escape_test.gd` vẫn báo lỗi ngân hàng suối tại x=-76 trong kiểm tra cũ. Đây là điểm còn mở của pipeline R1. Renderer dummy vẫn in cảnh báo RID/material/leak môi trường.
+
+## Codex đợt 17a — Chòm Sao + Tinh Thể Aether (2026-12-01)
+- `ConstellationDB` (8 chòm × 20 sao nhỏ + 1 sao lớn), `CharacterStats.star_points`/`constellation_stars` (+1 điểm/cấp, +3/đột phá, +1/tinh thể; save cũ được bù `(level-1)+3·realm` một lần). Sao lớn: +12% công, +12% máu, −8% sát thương nhận, +25% hồi mana, +30% sát thương chí mạng, −15% hồi chiêu, +20% phản ứng hành, +20% hồi máu.
+- Tab "Chòm Sao" (`prototype/ui/constellation_tab.gd`). Claude: hình chòm vẽ tay (`ConstellationDB.SHAPES`, rải đều 21 sao theo nét).
+- 45 Tinh Thể Aether (`data/world/aether_crystals.json`, tool `tools/world/place_crystals.gd` flood-fill chỗ đi tới được), `prototype/world/aether_crystals.gd`, lưu `crystals_found`, bản đồ hiện x/15 mỗi vùng. Claude phóng to viên + quầng sáng.
+- Test: `constellation_test`, `aether_crystal_test`. Review cửa sổ: `tools/_review_constellation.gd -- <dir>`.
+- Còn mở: mép đông Đầm Lầy (x≈−80, z≈−35) nhìn sang R1 thấy mảng xám bạc + biển (đường nối R1/R3/biển).

@@ -77,7 +77,7 @@ func _ready() -> void:
     for entry in _areas:
         var tab := Button.new()
         tab.name = entry.region_id
-        tab.text = entry.region_name
+        tab.text = entry.region_name if entry.crystal_progress.is_empty() else "%s · %s" % [entry.region_name, entry.crystal_progress]
         tab.custom_minimum_size = Vector2(0, 56)
         tab.add_theme_font_size_override("font_size", 18)
         tab.toggle_mode = true

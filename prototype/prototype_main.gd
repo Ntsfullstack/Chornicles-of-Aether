@@ -33,6 +33,7 @@ const MapAreaScript := preload("res://prototype/map_area.gd")
 const QuestManagerScript: GDScript = preload("res://prototype/rpg/quest_manager.gd")
 const BurnableGrowth := preload("res://prototype/world/burnable_growth.gd")
 const ForagingScript: GDScript = preload("res://prototype/world/foraging.gd")
+const AetherCrystalsScript: GDScript = preload("res://prototype/world/aether_crystals.gd")
 
 var player: PrototypePlayer
 var enemies: Array[PrototypeEnemy] = []
@@ -170,6 +171,9 @@ func _ready() -> void:
         foraging = ForagingScript.new()
         foraging.build(self)
         npcs.append_array(foraging.interactions)
+        aether_crystals = AetherCrystalsScript.new()
+        aether_crystals.build(self)
+        npcs.append_array(aether_crystals.interactions)
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
@@ -193,6 +197,7 @@ func _ready() -> void:
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     foraging.refresh(Time.get_unix_time_from_system())
     foraging.update_map(r1_map, r2_map)
+    aether_crystals.update_map([r1_map, r2_map, r3_map])
     _register_forest_gate()
     _sync_coast_progress()
     _build_ui()
@@ -407,6 +412,7 @@ var _collect_clock: float = 0.0
 var _boss_gate_unlocked: bool
 var _gathering: bool
 var foraging: Foraging
+var aether_crystals: AetherCrystals
 var _pending_boss_weapon: Dictionary = {}
 var _boss_weapon_node: Node3D
 
@@ -1850,6 +1856,8 @@ func _load_game(data: Dictionary) -> void:
             resume_dungeon_room = maxi(1, resume_dungeon_room)
     if foraging != null and data.get("foraging", {}) is Dictionary:
         foraging.restore(data.get("foraging", {}))
+    if aether_crystals != null:
+        aether_crystals.restore(data.get("crystals_found", []))
     var pending: Variant = data.get("pending_treasure", {})
     if pending is Dictionary:
         _pending_treasure = pending.duplicate(true)
@@ -1887,6 +1895,7 @@ func _save_game() -> void:
         "pending_treasure": _pending_treasure,
         "boss_gate_unlocked": _boss_gate_unlocked,
         "foraging": foraging.snapshot() if foraging != null else {},
+        "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
@@ -2782,6 +2791,17 @@ func _unlock_boss_gate() -> bool:
     _show_combat_text("Đã mở cửa bằng chìa xương")
     _save_game()
     return true
+
+
+func _collect_aether_crystal(id: String) -> void:
+    var crystal: Node3D = aether_crystals.nodes.get(id)
+    if in_dungeon or crystal == null or player.global_position.distance_to(crystal.global_position) > 4.5:
+        return
+    if not aether_crystals.collect(id, char_stats):
+        return
+    aether_crystals.update_map([r1_map, r2_map, r3_map])
+    _show_combat_text("Tinh Thể Aether %d/%d · +1 điểm sao" % [aether_crystals.crystals_found.size(), aether_crystals.nodes.size()])
+    _save_game()
 
 
 func _harvest(id: String) -> void:

@@ -54,6 +54,8 @@ var inventory: Array[Dictionary] = []
 var quick_items: Dictionary = DEFAULT_QUICK_ITEMS.duplicate()
 var _affix_sequence: int = 0
 var gold: int = 0
+var star_points: int = 0
+var constellation_stars: Dictionary = {}
 
 
 func _init() -> void:
@@ -73,6 +75,8 @@ func configure_character(id: String) -> void:
 	inner_arts.clear()
 	inner_art_slots = 4
 	realm_index = 0
+	star_points = 0
+	constellation_stars.clear()
 	breakthrough_ready = false
 	breakthrough_trial_active = false
 	breakthrough_trial = {}
@@ -192,6 +196,7 @@ func breakthrough() -> bool:
 		return false
 	consume(breakthrough_item(), breakthrough_cost())
 	realm_index = ProgressionSystem.next_realm_index(realm_index)
+	star_points += 3
 	breakthrough_ready = false
 	var rewards: Dictionary = ProgressionSystem.challenge_for(realm_index, character_id).get("rewards", {})
 	inner_art_slots = mini(6, inner_art_slots + int(rewards.get("inner_slot", 0)))
@@ -325,6 +330,7 @@ func add_exp(amount: int) -> int:
 	while level < MAX_LEVEL and level < realm_cap() and xp >= exp_to_next(level):
 		xp -= exp_to_next(level)
 		level += 1
+		star_points += 1
 		attribute_points += POINTS_PER_LEVEL
 		skill_points += SKILL_POINTS_PER_LEVEL
 		gained_levels += 1
@@ -431,6 +437,8 @@ func _equip_bonus(key: String) -> float:
 func elemental_bonus(element: String, resistance: bool = false) -> float:
 	var key: String = ("resist_" if resistance else "damage_") + element
 	var total: float = _equip_bonus(key) + affix_bonus(key) * 0.01
+	if not resistance and element != "" and element != "none" and Elements.valid(element):
+		total += constellation_bonus("elemental_damage") * 0.01
 	if inner_arts.is_empty():
 		return total
 	var system_key: String = str({"metal": "cương", "water": "thủy", "dark": "ảo", "fire": "hỏa", "wood": "mộc", "earth": "nhu"}.get(element, element))
@@ -456,7 +464,40 @@ func affix_bonus(id: String) -> float:
 
 
 func skill_cooldown(base: float) -> float:
-	return base * (1.0 - clampf(affix_bonus("cooldown_rate") * 0.01, 0.0, 0.8))
+	var affix_scale: float = 1.0 - clampf(affix_bonus("cooldown_rate") * 0.01, 0.0, 0.8)
+	return base * affix_scale * (1.0 - constellation_bonus("cooldown_rate") * 0.01)
+
+
+func constellation_count(id: String) -> int:
+	return int(constellation_stars.get(id, 0))
+
+
+func constellation_totals() -> Dictionary:
+	var totals: Dictionary = {}
+	for id: String in constellation_stars:
+		var bonuses: Dictionary = ConstellationDB.totals(id, constellation_count(id))
+		for key: String in bonuses:
+			totals[key] = float(totals.get(key, 0.0)) + float(bonuses[key])
+	return totals
+
+
+func constellation_bonus(key: String) -> float:
+	return float(constellation_totals().get(key, 0.0))
+
+
+func can_unlock_star(id: String) -> bool:
+	var count: int = constellation_count(id)
+	return ConstellationDB.DATA.has(id) and count < ConstellationDB.STAR_COUNT and star_points >= ConstellationDB.next_cost(count)
+
+
+func unlock_star(id: String, index: int) -> bool:
+	var count: int = constellation_count(id)
+	if index != count or not can_unlock_star(id):
+		return false
+	star_points -= ConstellationDB.next_cost(count)
+	constellation_stars[id] = count + 1
+	changed.emit()
+	return true
 
 
 func equipped_item(slot: String) -> ItemData:
@@ -542,6 +583,14 @@ func derived() -> Dictionary:
 	atk *= 1.0 + float(affixes.get("atk_percent", 0.0)) * 0.01
 	armor *= 1.0 + float(affixes.get("armor_percent", 0.0)) * 0.01
 	crit += float(affixes.get("crit", 0.0))
+	var constellation_bonus: Dictionary = constellation_totals()
+	hp = (hp + float(constellation_bonus.get("hp", 0.0))) * (1.0 + float(constellation_bonus.get("hp_percent", 0.0)) * 0.01)
+	atk = (atk + float(constellation_bonus.get("atk", 0.0))) * (1.0 + float(constellation_bonus.get("atk_percent", 0.0)) * 0.01)
+	crit += float(constellation_bonus.get("crit", 0.0))
+	armor += float(constellation_bonus.get("armor", 0.0))
+	mana += float(constellation_bonus.get("mana", 0.0))
+	var constellation_skill: float = float(constellation_bonus.get("skill_power", 0.0))
+	var constellation_mana_regen: float = float(constellation_bonus.get("mana_regen_percent", 0.0))
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -551,11 +600,14 @@ func derived() -> Dictionary:
 		"damage_reduction": reduction,
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
 		"crit": clampf(crit, 0.0, CRIT_CAP),
-		"crit_dmg": crit_dmg,
-		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01,
+		"skill_power": 1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01 + constellation_skill * 0.01,
 		"skill_crit": clampf(crit + float(affixes.get("skill_crit", 0.0)), 0.0, CRIT_CAP),
 		"affixes": affixes,
-		"mana_regen": 3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0)),
+		"move_speed": 1.0 + float(constellation_bonus.get("move_speed", 0.0)) * 0.01,
+		"damage_taken": 1.0 - float(constellation_bonus.get("damage_taken_percent", 0.0)) * 0.01,
+		"healing_power": (1.0 + (float(affixes.get("healing_power", 0.0)) + float(constellation_bonus.get("healing_power", 0.0))) * 0.01) * (1.0 + float(constellation_bonus.get("healing_percent", 0.0)) * 0.01),
+		"mana_regen": (3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0))) * (1.0 + constellation_mana_regen * 0.01),
+		"crit_dmg": crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01),
 		"inner_resistances": inner_resist,
 		"inner_resonance": inner_resonance,
 	}
@@ -579,7 +631,7 @@ func incoming_damage(raw: float, armor_scale: float = 1.0, roll_dodge: bool = tr
 		return -1.0
 	var armor := float(d.armor) * armor_scale
 	var extra: float = float(d.damage_reduction) - float(d.armor) / (float(d.armor) + 100.0)
-	return maxf(1.0, roundf(raw * (1.0 - clampf(armor / (armor + 100.0) + extra, 0.0, 0.95))))
+	return maxf(1.0, roundf(raw * (1.0 - clampf(armor / (armor + 100.0) + extra, 0.0, 0.95)) * float(d.damage_taken)))
 
 
 # ---------- Túi đồ & trang bị ----------
@@ -1053,7 +1105,7 @@ func to_dict() -> Dictionary:
 		"martial_node_levels": martial_node_levels,
 		"martial_bindings": martial_bindings,
 		"inner_arts": inner_arts, "mystic_skills": mystic_skills, "quick_items": quick_items.duplicate(),
-		"affix_sequence": _affix_sequence}
+		"affix_sequence": _affix_sequence, "stars": constellation_stars.duplicate(), "star_points": star_points}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -1071,6 +1123,14 @@ func from_dict(d: Dictionary) -> void:
 	realm_index = clampi(int(d.get("realm_index", legacy_realm)), 0, ProgressionSystem.REALM_CAPS.size() - 1)
 	if level >= ProgressionSystem.cap_for_realm(realm_index) and level > 1:
 		realm_index = legacy_realm
+	var legacy_star_points: int = (level - 1) + 3 * realm_index if not d.has("stars") else 0
+	star_points = maxi(0, int(d.get("star_points", legacy_star_points)))
+	var saved_stars: Variant = d.get("stars", {})
+	if saved_stars is Dictionary:
+		for id: String in ConstellationDB.IDS:
+			var unlocked: int = clampi(int(saved_stars.get(id, 0)), 0, ConstellationDB.STAR_COUNT)
+			if unlocked > 0:
+				constellation_stars[id] = unlocked
 	breakthrough_ready = bool(d.get("breakthrough_ready", level >= realm_cap() and level < MAX_LEVEL))
 	breakthrough_trial_active = bool(d.get("breakthrough_trial_active", false))
 	var saved_trial: Variant = d.get("breakthrough_trial", {})
