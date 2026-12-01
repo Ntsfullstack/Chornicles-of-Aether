@@ -20,6 +20,7 @@ var states: Dictionary = {}
 var progress: Dictionary = {}
 var tracked_id := ""
 var current_chapter: int = 1
+var _chapter_titles: Dictionary = {}
 
 func _init(world_data: WorldData = null) -> void:
     _world_data = world_data if world_data != null else WorldData.new()
@@ -30,6 +31,7 @@ func _load_definitions() -> void:
     var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
     if not (parsed is Dictionary):
         return
+    _chapter_titles = parsed.get("chapters", {})
     for raw in parsed.get("quests", []):
         if raw is Dictionary and raw.has("id"):
             var quest: Dictionary = raw.duplicate(true)
@@ -75,6 +77,11 @@ func start(id: String) -> bool:
     progress[id] = []
     if quest.get("type") == "main" or not get_status(tracked_id) in [ACTIVE, COMPLETED]:
         tracked_id = id
+    if quest.get("type") == "main":
+        var chapter := int(quest.get("chapter", current_chapter))
+        if chapter != current_chapter:
+            current_chapter = chapter
+            chapter_started.emit(chapter)
     quest_started.emit(id)
     quest_updated.emit(id)
     return true
@@ -85,8 +92,11 @@ func record_event(kind: String, target: String, amount: int = 1) -> void:
             continue
         var quest := get_quest(id)
         var objectives: Array = quest.get("objectives", [])
+        var requires_reach := kind == "talk" and int(quest.get("chapter", 1)) >= 3
         for index in objectives.size():
             var objective: Dictionary = objectives[index]
+            if requires_reach and objective.get("type") == "reach" and objective_progress(id, index) < _objective_need(objective):
+                break
             if _matches(objective, kind, target):
                 _add_progress(id, index, amount)
         _check_complete(id)
@@ -117,10 +127,6 @@ func reward(id: String) -> Dictionary:
     for next_id in next_ids:
         var next_text := str(next_id)
         if get_status(next_text) == AVAILABLE and bool(get_quest(next_text).get("type", "main") == "main"):
-            var next_chapter := int(get_quest(next_text).get("chapter", current_chapter))
-            if next_chapter != current_chapter:
-                current_chapter = next_chapter
-                chapter_started.emit(current_chapter)
             start(next_text)
     quest_updated.emit(id)
     return get_quest(id).get("rewards", {})
@@ -130,8 +136,7 @@ func _matches(objective: Dictionary, kind: String, target: String) -> bool:
     if type != kind and not (type == "kill" and kind in ["kill_tag", "kill_archetype"]):
         return false
     if type == "talk":
-        var poi := _world_data.poi(str(objective.get("target", "")))
-        return str(poi.get("name", objective.get("npc", ""))) == target
+        return talk_target(objective) == target
     if type == "reach":
         return reach_target(objective) == target
     if type == "kill":
@@ -140,6 +145,8 @@ func _matches(objective: Dictionary, kind: String, target: String) -> bool:
         return (kind == "kill_archetype" and archetype == target) or (kind == "kill_tag" and tag == target)
     if type == "collect":
         return str(objective.get("item_id", "")) == target
+    if type == "solve":
+        return str(objective.get("target", "")) == target
     if type == "clear_dungeon" or type == "defeat_boss":
         return str(objective.get("target", objective.get("id", ""))) == target
     return false
@@ -147,8 +154,12 @@ func _matches(objective: Dictionary, kind: String, target: String) -> bool:
 func reach_target(objective: Dictionary) -> String:
     return str(objective.get("target", objective.get("area_id", "")))
 
+func talk_target(objective: Dictionary) -> String:
+    var poi := _world_data.poi(str(objective.get("target", "")))
+    return str(poi.get("name", objective.get("npc", "")))
+
 func objective_position(objective: Dictionary) -> Vector3:
-    var at := _world_data.poi_position(str(objective.get("target", "")))
+    var at := _world_data.poi_position(str(objective.get("poi", objective.get("target", ""))))
     if at.is_finite():
         return at
     var coords: Array = objective.get("pos", [])
@@ -206,6 +217,9 @@ func to_dict() -> Dictionary:
     var title := str(tracked_quest().get("title", ""))
     return {"states": states.duplicate(true), "progress": progress.duplicate(true), "tracked_id": tracked_id, "current_chapter": chapter, "tracked_title": title}
 
+func chapter_title(chapter: int) -> String:
+    return str(_chapter_titles.get(str(chapter), "Chương %d" % chapter))
+
 func from_dict(data: Dictionary) -> void:
     reset()
     if data.has("states"):
@@ -218,6 +232,10 @@ func from_dict(data: Dictionary) -> void:
     else:
         _from_legacy(data)
     _refresh_availability()
+    # Các bản lưu cũ có thể đã dừng ở một chương chưa có nhiệm vụ kế tiếp.
+    for id: String in ["ch3_swamp_opening", "ch3_swamp_boss"]:
+        if get_status(id) == AVAILABLE:
+            start(id)
     if tracked_id == "":
         var active := active_quests()
         if not active.is_empty():

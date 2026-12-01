@@ -1634,6 +1634,25 @@
           "rank": "normal",
           "local_spawn": true,
           "camp": "swamp_marsh"
+        },
+        {
+          "id": "swamp_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            -190,
+            0,
+            -120
+          ],
+          "name": "Mẫu Thụ Mục Rữa",
+          "max_alive": 1,
+          "level": 42,
+          "radius": 4.0,
+          "enemy_table": [
+            "swamp_root_mother"
+          ],
+          "rank": "boss",
+          "local_spawn": true,
+          "camp": "swamp_boss"
         }
       ]
     },
@@ -1992,6 +2011,36 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "peak_boss"
+        },
+        {
+          "id": "peak_scout",
+          "type": "npc",
+          "pos": [
+            45,
+            0,
+            -210
+          ],
+          "name": "Trinh Sát Bren"
+        },
+        {
+          "id": "peak_scholar",
+          "type": "npc",
+          "pos": [
+            -15,
+            0,
+            -255
+          ],
+          "name": "Học Giả Orin"
+        },
+        {
+          "id": "peak_mirrors",
+          "type": "landmark",
+          "pos": [
+            -28,
+            0,
+            -266
+          ],
+          "name": "Gương Ánh Sao"
         }
       ]
     }

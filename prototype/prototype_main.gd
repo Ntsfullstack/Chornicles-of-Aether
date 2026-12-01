@@ -110,6 +110,7 @@ const DUNGEON_LAYOUT_VERSION := 2
 const COAST_QUEST_VERSION: int = 1
 var dungeon_puzzle_solved := false
 var dungeon_reward_claimed := false
+var peak_mirrors_solved := false
 var world_data := WorldData.new()
 var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
 var village_root: VillageBuilder
@@ -230,6 +231,10 @@ func _ready() -> void:
     quest_manager.quest_updated.connect(_on_quest_updated)
     quest_manager.quest_started.connect(_on_quest_started)
     quest_manager.chapter_started.connect(_on_chapter_started)
+    if r4_root != null:
+        r4_root.mirrors_solved.connect(_on_peak_mirrors_solved)
+        r4_root.set_mirrors_solved(peak_mirrors_solved)
+    _set_summit_seal()
     _sync_graveyard_trace()
     if resume_dungeon_room in [1, 2, 3] and not dungeon_cleared:
         _enter_dungeon()
@@ -626,6 +631,8 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if zone.region == SWAMP and current != r3_map:
         return false
     if zone.region == PEAK and current != r4_map:
+        return false
+    if zone.id == "peak_boss_spawn" and not _summit_unlocked():
         return false
     var streamer: WorldStreamer = world_streamer
     match str(zone.region):
@@ -1229,6 +1236,8 @@ func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
     if area == r2_map:
         return world_data.poi_position("coast_entrance")
     if area == r1_map:
+        if r4_map.bounds.has_point(r4_map.local(at)):
+            return world_data.poi_position("peak_gate")
         return world_data.poi_position("forest_entrance")
     if area == r3_map:
         return world_data.poi_position("swamp_gate")
@@ -1445,6 +1454,8 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if gained == 0:
         _update_progress_hud()
     var idx := enemy.spawn_index
+    if enemy.archetype_id in ["swamp_root_mother", "peak_star_keeper"]:
+        quest_manager.record_boss_defeat(enemy.archetype_id)
     enemies.erase(enemy)
     _spawn_alive.erase(idx)
     if bool(spawn_zones[idx].get("unique", false)):
@@ -1881,8 +1892,10 @@ func _npc_quest(npc: String) -> String:
             var objectives: Array = definition.get("objectives", [])
             for index in objectives.size():
                 var objective: Dictionary = objectives[index]
-                if objective.get("type") == "talk" and objective.get("npc") == npc and quest_manager.objective_progress(id, index) == 0:
+                if objective.get("type") == "talk" and quest_manager.talk_target(objective) == npc and quest_manager.objective_progress(id, index) == 0:
                     return id
+            if id == quest_manager.tracked_id and int(definition.get("chapter", 0)) >= 3:
+                return id
     return ""
 
 func _grant_quest_reward(id: String) -> void:
@@ -1961,6 +1974,9 @@ func _load_game(data: Dictionary) -> void:
     char_stats.from_dict(data.get("stats", {}))
     char_stats.complete_breakthrough_trial(false)
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
+    peak_mirrors_solved = bool(data.get("peak_mirrors_solved", false))
+    if peak_mirrors_solved:
+        quest_manager.record_event("solve", "peak_mirrors")
     if int(data.get("coast_quest_version", 0)) < COAST_QUEST_VERSION \
             and quest_manager.get_status("ch2_opening") in [QuestManager.ACTIVE, QuestManager.COMPLETED]:
         quest_manager.states["ch2_opening"] = QuestManager.ACTIVE
@@ -2040,6 +2056,7 @@ func _save_game() -> void:
         "swamp_claims": _swamp_claims, "burned_growth": _burned_growth,
         "coast_quest_version": COAST_QUEST_VERSION,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
+        "peak_mirrors_solved": peak_mirrors_solved,
         "dungeon_reward_claimed": dungeon_reward_claimed,
         "pending_boss_weapon": _pending_boss_weapon,
         "pending_treasure": _pending_treasure,
@@ -2080,16 +2097,25 @@ func _quest_text() -> String:
 
 func _objective_label(objective: Dictionary) -> String:
     match str(objective.get("type", "")):
-        "talk": return "Nói chuyện với %s" % objective["npc"]
-        "reach": return "Đến %s" % {"graveyard": "nghĩa địa", "lighthouse_gate": "cổng hầm", "lighthouse_cliff": "mỏm đá", "coast_lighthouse": "Hải Đăng"}.get(quest_manager.reach_target(objective), "điểm đánh dấu")
+        "talk": return "Nói chuyện với %s" % quest_manager.talk_target(objective)
+        "reach":
+            var target := quest_manager.reach_target(objective)
+            var labels := {"graveyard": "nghĩa địa", "lighthouse_gate": "cổng hầm", "lighthouse_cliff": "mỏm đá", "coast_lighthouse": "Hải Đăng"}
+            return "Đến %s" % labels.get(target, world_data.poi(target).get("name", "điểm đánh dấu"))
         "kill":
+            var archetype := str(objective.get("archetype", ""))
+            if not archetype.is_empty():
+                return "Hạ %s" % EnemyDB.get_def(archetype).get("name", archetype)
             return "Hạ quái Vũng Xương Trắng" if objective.get("tag") == "coast_training" else "Hạ bộ xương"
+        "solve": return "Giải câu đố %s" % world_data.poi(str(objective.get("target", ""))).get("name", "")
         "collect":
             var item: ItemData = ItemDB.get_item(objective["item_id"])
             var poi: Dictionary = world_data.poi(str(objective.get("target", "")))
             return "Nhặt %s" % str(poi.get("name", item.item_name if item != null else "manh mối"))
         "clear_dungeon": return "Dọn sạch phòng canh"
-        "defeat_boss": return "Hạ Vệ Binh Aether"
+        "defeat_boss":
+            var boss := str(objective.get("target", ""))
+            return "Hạ %s" % ("Vệ Binh Aether" if boss == "aether_guardian" else EnemyDB.get_def(boss).get("name", boss))
     return "Mục tiêu"
 
 func _record_quest_location() -> void:
@@ -2121,7 +2147,7 @@ func _quest_target() -> Vector3:
             if quest_manager.objective_progress(id, index) >= int(objective.get("count", 1)):
                 continue
             var kind := str(objective["type"])
-            if kind in ["clear_dungeon", "defeat_boss"] and not in_dungeon:
+            if int(quest.get("chapter", 1)) == 1 and kind in ["clear_dungeon", "defeat_boss"] and not in_dungeon:
                 return dungeon_gate_position
             if str(objective.get("item_id", "")) == "aether_trace" and is_instance_valid(graveyard_trace):
                 return graveyard_trace.global_position
@@ -2150,7 +2176,15 @@ func _on_quest_updated(id: String) -> void:
 
 func _on_quest_started(id: String) -> void:
     Sfx.ui(&"quest_new")
-    _show_combat_text("Nhiệm vụ mới · %s" % quest_manager.get_quest(id)["title"])
+    var quest := quest_manager.get_quest(id)
+    _show_combat_text("Nhiệm vụ mới · %s" % quest["title"])
+    if id == "ch4_summit":
+        _set_summit_seal()
+    if peak_mirrors_solved:
+        for objective: Dictionary in quest.get("objectives", []):
+            if objective.get("type") == "solve" and objective.get("target") == "peak_mirrors":
+                quest_manager.record_event("solve", "peak_mirrors")
+                break
 
 func _on_chapter_started(chapter: int) -> void:
     var banner := PanelContainer.new()
@@ -2162,7 +2196,7 @@ func _on_chapter_started(chapter: int) -> void:
     banner.offset_bottom = 72
     banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var title := CozyTheme.label_style(Label.new(), 58, CozyTheme.INK)
-    title.text = "Chương %d · Hải Đăng Tắt Lửa" % chapter
+    title.text = "Chương %d · %s" % [chapter, quest_manager.chapter_title(chapter)]
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.mouse_filter = Control.MOUSE_FILTER_IGNORE
     banner.add_child(title)
@@ -3021,12 +3055,31 @@ func _claim_forest_chest(id: String) -> void:
     _save_game()
 
 func _talk_swamp_elf(id: String, message: String) -> void:
-    _show_combat_text(message)
     if id == "swamp_elf_guide":
         quest_manager.record_reach("swamp_road")
-    elif not bool(char_stats.mystic_skills.get("fire_seal", false)):
-        char_stats.learn_mystic_skill("fire_seal")
-        _show_combat_text("Đã học Ấn Lửa · Dùng để đốt dây leo và bụi gai")
+        _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
+    else:
+        _show_combat_text(message)
+        if not bool(char_stats.mystic_skills.get("fire_seal", false)):
+            char_stats.learn_mystic_skill("fire_seal")
+            _show_combat_text("Đã học Ấn Lửa · Dùng để đốt dây leo và bụi gai")
+
+func _talk_peak_npc(id: String) -> void:
+    var message := "Gió trên đèo lạnh thấu xương. Hãy dừng chân bên đống lửa." if id == "peak_scout" else "Khi trời quang, ta vẫn đọc được những vì sao trên đỉnh."
+    _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
+
+func _on_peak_mirrors_solved() -> void:
+    peak_mirrors_solved = true
+    quest_manager.record_event("solve", "peak_mirrors")
+    _show_combat_text("Ánh sao đã chạm đến pha lê trên cổng.")
+    _queue_save()
+
+func _summit_unlocked() -> bool:
+    return quest_manager.get_status("ch4_summit") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
+
+func _set_summit_seal() -> void:
+    if r4_root != null:
+        r4_root.set_summit_seal(_summit_unlocked())
 
 var _peak_light: float = 0.0
 

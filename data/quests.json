@@ -287,7 +287,9 @@
         "gold": 0,
         "items": []
       },
-      "next": [],
+      "next": [
+        "ch3_swamp_opening"
+      ],
       "dialogue_start": [
         "Ngọn đèn tắt khi Vệ Binh Aether gục xuống. Đưa ta mảnh đèn của Eira, rồi ta sẽ thắp lại cho tàu ngoài vịnh."
       ],
@@ -449,13 +451,334 @@
           "ore_silver"
         ]
       },
-      "next": [],
+      "next": [
+        "ch3_swamp_boss"
+      ],
       "dialogue_start": [
         "Đầm lầy phía tây đang nuốt ánh sáng. Hãy theo lối mòn qua cổng mực."
       ],
       "dialogue_complete": [
         "Mẫu Thụ Mục Rữa đang gọi quái vật từ dưới bùn."
       ]
+    },
+    {
+      "id": "ch3_swamp_boss",
+      "chapter": 3,
+      "title": "Mẫu Thụ Mục Rữa",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_swamp_opening"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "swamp_root_mother",
+          "poi": "swamp_boss"
+        }
+      ],
+      "rewards": {
+        "exp": 900,
+        "gold": 360,
+        "items": []
+      },
+      "next": [
+        "ch3_after_boss"
+      ],
+      "dialogue_start": [
+        "Mẫu Thụ Mục Rữa đã trồi lên từ bùn đen. Hãy hạ gục nó trước khi rễ lan tới đường mòn."
+      ],
+      "dialogue_complete": [
+        "Rễ mục đã im tiếng."
+      ]
+    },
+    {
+      "id": "ch3_after_boss",
+      "chapter": 3,
+      "title": "Lời Dẫn Về Phương Bắc",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_swamp_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Tinh Linh Elf Dẫn Đường",
+          "count": 1,
+          "target": "swamp_elf_guide"
+        }
+      ],
+      "rewards": {
+        "exp": 500,
+        "gold": 220,
+        "items": []
+      },
+      "next": [
+        "ch4_opening"
+      ],
+      "dialogue_start": [
+        "Ánh sao sáng lên trên đỉnh núi phía bắc. Tôi nghe tiếng chuông vọng xuống từ bên kia đèo bắc của Rừng Lam Vụ."
+      ],
+      "dialogue_complete": [
+        "Hãy đi về phía bắc, nơi gió lạnh mang theo tiếng chuông."
+      ]
+    },
+    {
+      "id": "ch4_opening",
+      "chapter": 4,
+      "title": "Tiếng Chuông Trên Đỉnh",
+      "type": "main",
+      "giver_npc": "Trinh Sát Bren",
+      "prerequisites": [
+        "ch3_after_boss"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "peak_gate"
+        },
+        {
+          "type": "talk",
+          "npc": "Trinh Sát Bren",
+          "count": 1,
+          "target": "peak_scout"
+        }
+      ],
+      "rewards": {
+        "exp": 1100,
+        "gold": 420,
+        "items": []
+      },
+      "next": [
+        "ch4_guardpost"
+      ],
+      "dialogue_start": [
+        "Người Giữ Sao là hộ vệ cổ xưa của đài thiên văn. Hắn tỉnh giấc khi Vệ Binh Aether ngã xuống.",
+        "Từ đó gương trời tắt lịm và gió lạnh tràn xuống núi."
+      ],
+      "dialogue_complete": [
+        "Bren chỉ về trạm gác bỏ hoang, nơi những kẻ săn mồi đang rình rập."
+      ]
+    },
+    {
+      "id": "ch4_guardpost",
+      "chapter": 4,
+      "title": "Trạm Gác Lạnh Giá",
+      "type": "main",
+      "giver_npc": "Trinh Sát Bren",
+      "prerequisites": [
+        "ch4_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "peak_hunter",
+          "count": 3,
+          "poi": "peak_spawn_1"
+        },
+        {
+          "type": "kill",
+          "archetype": "peak_golem",
+          "count": 2,
+          "poi": "peak_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 1500,
+        "gold": 600,
+        "items": [
+          "potion_warmth",
+          "potion_warmth"
+        ]
+      },
+      "next": [
+        "ch4_ruins"
+      ],
+      "dialogue_start": [
+        "Tôi là Bren, trinh sát của đồn làng. Trạm gác này đã bị bỏ hoang, nhưng bầy săn mồi vẫn chiếm đường."
+      ],
+      "dialogue_complete": [
+        "Trạm gác đã yên. Orin đang đọc những tàn tích phía trước."
+      ]
+    },
+    {
+      "id": "ch4_ruins",
+      "chapter": 4,
+      "title": "Học Giả Ở Tàn Tích",
+      "type": "main",
+      "giver_npc": "Học Giả Orin",
+      "prerequisites": [
+        "ch4_guardpost"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "peak_ruins"
+        },
+        {
+          "type": "talk",
+          "npc": "Học Giả Orin",
+          "count": 1,
+          "target": "peak_scholar"
+        }
+      ],
+      "rewards": {
+        "exp": 1300,
+        "gold": 500,
+        "items": []
+      },
+      "next": [
+        "ch4_mirrors"
+      ],
+      "dialogue_start": [
+        "Ta là Orin, học giả thiên văn. Những tàn tích này ghi lại con đường của các gương trời."
+      ],
+      "dialogue_complete": [
+        "Ánh sáng cần được dẫn qua gương để mở cổng sao."
+      ]
+    },
+    {
+      "id": "ch4_mirrors",
+      "chapter": 4,
+      "title": "Gương Của Người Xưa",
+      "type": "main",
+      "giver_npc": "Học Giả Orin",
+      "prerequisites": [
+        "ch4_ruins"
+      ],
+      "objectives": [
+        {
+          "type": "solve",
+          "target": "peak_mirrors"
+        }
+      ],
+      "rewards": {
+        "exp": 1700,
+        "gold": 650,
+        "items": []
+      },
+      "next": [
+        "ch4_bronze"
+      ],
+      "dialogue_start": [
+        "Hãy xoay gương để dẫn ánh sáng tới viên pha lê trên cổng sao."
+      ],
+      "dialogue_complete": [
+        "Tia sáng đã chạm vào pha lê."
+      ]
+    },
+    {
+      "id": "ch4_bronze",
+      "chapter": 4,
+      "title": "Hộ Vệ Đồng Thức Giấc",
+      "type": "main",
+      "giver_npc": "Học Giả Orin",
+      "prerequisites": [
+        "ch4_mirrors"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "peak_bronze_guard",
+          "count": 1,
+          "poi": "peak_elite"
+        }
+      ],
+      "rewards": {
+        "exp": 1900,
+        "gold": 750,
+        "items": []
+      },
+      "next": [
+        "ch4_summit"
+      ],
+      "dialogue_start": [
+        "Hộ vệ đồng đã thức giấc. Hãy phá giáp của nó bằng một phản ứng nguyên tố."
+      ],
+      "dialogue_complete": [
+        "Hộ vệ đã đổ xuống, để lại lối lên đỉnh."
+      ]
+    },
+    {
+      "id": "ch4_summit",
+      "chapter": 4,
+      "title": "Người Giữ Sao",
+      "type": "main",
+      "giver_npc": "Học Giả Orin",
+      "prerequisites": [
+        "ch4_bronze"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "peak_observatory"
+        },
+        {
+          "type": "defeat_boss",
+          "target": "peak_star_keeper",
+          "poi": "peak_observatory"
+        }
+      ],
+      "rewards": {
+        "exp": 2600,
+        "gold": 1000,
+        "items": []
+      },
+      "next": [
+        "ch4_epilogue"
+      ],
+      "dialogue_start": [
+        "Người Giữ Sao canh đài quan sát. Hãy lên đỉnh và đối mặt với hắn."
+      ],
+      "dialogue_complete": [
+        "Gió lạnh đã lắng xuống trên đỉnh."
+      ]
+    },
+    {
+      "id": "ch4_epilogue",
+      "chapter": 4,
+      "title": "Bản Đồ Sao",
+      "type": "main",
+      "giver_npc": "Học Giả Orin",
+      "prerequisites": [
+        "ch4_summit"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Học Giả Orin",
+          "count": 1,
+          "target": "peak_scholar"
+        }
+      ],
+      "rewards": {
+        "exp": 3200,
+        "gold": 1400,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "frag_star_ring"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Gió đã dịu. Ta tìm thấy một bản đồ sao chỉ về vùng đất kế tiếp.",
+        "Đi theo bản đồ này, bạn sẽ tìm được miền đất bên kia chân trời."
+      ],
+      "dialogue_complete": [
+        "Con đường mới đã hiện trên bản đồ. Một chương khác đang chờ phía chân trời."
+      ]
     }
-  ]
+  ],
+  "chapters": {
+    "1": "Lời Gọi Bình Minh",
+    "2": "Hải Đăng Tắt Lửa",
+    "3": "Sương Mực Trỗi Dậy",
+    "4": "Đỉnh Tinh Tú"
+  }
 }
