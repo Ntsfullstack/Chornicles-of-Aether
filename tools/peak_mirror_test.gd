@@ -61,8 +61,18 @@ func _initialize() -> void:
     if builder.mirror_states[0] != 5:
         print("FAIL mirror rotated after solve")
         fails += 1
-    builder.set_summit_seal(true)
     builder.set_summit_seal(false)
+    var inside: Vector3 = builder.seal_exit_for(builder._seal.position)
+    if not inside.is_finite() or Vector2(inside.x - builder._seal.position.x, inside.z - builder._seal.position.z).length() <= builder.SEAL_RADIUS:
+        print("FAIL seal exit not outside: ", inside)
+        fails += 1
+    if builder._seal_body.process_mode == Node.PROCESS_MODE_DISABLED:
+        print("FAIL seal body disabled while closed")
+        fails += 1
+    builder.set_summit_seal(true)
+    if builder._seal_body.process_mode != Node.PROCESS_MODE_DISABLED or builder.seal_exit_for(builder._seal.position).is_finite():
+        print("FAIL seal still blocks when open")
+        fails += 1
     host.free()
     root_host.free()
     print("[peak_mirror] %s" % ("OK" if fails == 0 else "FAIL %d" % fails))

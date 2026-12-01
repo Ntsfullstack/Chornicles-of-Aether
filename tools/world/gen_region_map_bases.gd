@@ -1,0 +1,53 @@
+@tool
+extends SceneTree
+## Vẽ ảnh nền bản đồ cho R3 (đầm lầy) và R4 (đỉnh núi) từ hàm độ cao: đổ bóng đồi, đường mòn, nước, tuyết.
+## godot --headless --path . --script res://tools/world/gen_region_map_bases.gd
+
+const R3 := preload("res://prototype/world/regions/r3_layout.gd")
+const R4 := preload("res://prototype/world/regions/r4_layout.gd")
+const PIXEL: float = 0.5
+const LIGHT := Vector3(-0.55, 0.62, -0.55)
+
+
+func _initialize() -> void:
+    _paint("r3_swamp", R3.BOUNDS, _swamp_color)
+    _paint("r4_peak", R4.BOUNDS, _peak_color)
+    print("[map_bases] done")
+    quit()
+
+
+func _paint(id: String, bounds: Rect2, colorize: Callable) -> void:
+    var extent := Vector2i(bounds.size / PIXEL)
+    var image := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGB8)
+    var light := LIGHT.normalized()
+    var height: Callable = R3.height if id == "r3_swamp" else R4.height
+    for y in extent.y:
+        for x in extent.x:
+            var at: Vector2 = bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * PIXEL
+            var h: float = height.call(at)
+            var dx: float = float(height.call(at + Vector2(PIXEL, 0))) - float(height.call(at - Vector2(PIXEL, 0)))
+            var dz: float = float(height.call(at + Vector2(0, PIXEL))) - float(height.call(at - Vector2(0, PIXEL)))
+            var normal := Vector3(-dx, 2.0 * PIXEL, -dz).normalized()
+            var slope: float = 1.0 - normal.y
+            var shade: float = lerpf(1.0, clampf(normal.dot(light) * 1.25, 0.35, 1.15), 0.6)
+            var base: Color = colorize.call(at, h, slope)
+            image.set_pixel(x, y, Color(base.r * shade, base.g * shade, base.b * shade))
+    var path := "res://assets/ui/map/%s_map_base.png" % id
+    if image.save_png(path) != OK:
+        push_error("Cannot write " + path)
+
+
+func _swamp_color(at: Vector2, h: float, _slope: float) -> Color:
+    var path: float = 1.0 - smoothstep(1.4, 3.0, R3.path_distance(at))
+    if h < R3.WATER_Y - 0.05:
+        return Color("#3F5B55").lerp(Color("#5C7468"), clampf((h - R3.WATER_Y + 1.2) / 1.2, 0.0, 1.0))
+    var land: Color = Color("#4E5F3E").lerp(Color("#6B6A48"), clampf(h / 4.0, 0.0, 1.0))
+    return land.lerp(Color("#8E7752"), path)
+
+
+func _peak_color(at: Vector2, h: float, slope: float) -> Color:
+    var path: float = 1.0 - smoothstep(R4.PATH_HALF * 0.6, R4.PATH_HALF + 0.6, R4.path_distance(at))
+    var land: Color = Color("#6A8452").lerp(Color("#7C7A5A"), smoothstep(10.0, 22.0, h))
+    land = land.lerp(Color("#7A7F88"), smoothstep(0.18, 0.4, slope))
+    land = land.lerp(Color("#DCE3EC"), smoothstep(R4.SNOW_LINE - 1.5, R4.SNOW_LINE + 1.5, h) * (1.0 - smoothstep(0.35, 0.6, slope) * 0.6))
+    return land.lerp(Color("#A68C66"), path * 0.85)

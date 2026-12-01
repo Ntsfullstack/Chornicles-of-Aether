@@ -45,6 +45,8 @@ var _target_crystal: MeshInstance3D
 var _target_light: OmniLight3D
 var _seal: MeshInstance3D
 var _seal_light: OmniLight3D
+var _seal_body: StaticBody3D
+const SEAL_RADIUS: float = 9.0
 
 
 func build(host: Node3D, capture: bool = false) -> void:
@@ -722,7 +724,7 @@ func _build_summit_seal() -> void:
     _seal = MeshInstance3D.new()
     _seal.name = "SummitSeal"
     var dome := SphereMesh.new()
-    dome.radius = 9.0
+    dome.radius = SEAL_RADIUS
     dome.height = 8.0
     dome.is_hemisphere = true
     dome.radial_segments = 32
@@ -754,6 +756,20 @@ void fragment() {
     _seal_light.omni_range = 14.0
     _seal_light.position = _seal.position + Vector3.UP * 4.0
     add_child(_seal_light)
+    # Vòng tường vô hình theo mép vòm: chặn người chơi vào sân đấu khi phong ấn còn.
+    _seal_body = StaticBody3D.new()
+    _seal_body.name = "SummitSealBody"
+    _seal_body.position = _seal.position
+    add_child(_seal_body)
+    var sides: int = 20
+    for i in sides:
+        var a: float = TAU * (float(i) + 0.5) / float(sides)
+        var col := CollisionShape3D.new()
+        # Cao 16 m, đáy thấp hơn đỉnh 9 m: mép nam (đường mòn) thấp hơn sân đấu vài mét.
+        col.shape = _box(Vector3(TAU * SEAL_RADIUS / float(sides) + 0.4, 16.0, 0.6))
+        col.position = Vector3(cos(a), 0.0, sin(a)) * SEAL_RADIUS + Vector3.DOWN * 1.0
+        col.rotation.y = -a + PI * 0.5
+        _seal_body.add_child(col)
 
 
 ## Phong ấn chỉ là hình ảnh: đóng = vòm sao phát sáng phủ sân đấu, mở = tan dần.
@@ -762,6 +778,7 @@ func set_summit_seal(open: bool) -> void:
         return
     if open == not _seal.visible:
         return
+    _seal_body.process_mode = Node.PROCESS_MODE_DISABLED if open else Node.PROCESS_MODE_INHERIT
     if not open:
         _seal.visible = true
         _seal.scale = Vector3.ONE
@@ -774,3 +791,14 @@ func set_summit_seal(open: bool) -> void:
     var tween := _seal.create_tween()
     tween.tween_property(_seal, "scale", Vector3(1.15, 0.05, 1.15), 1.2).set_trans(Tween.TRANS_SINE)
     tween.tween_callback(_seal.hide)
+
+
+## Người chơi đang kẹt trong vòm phong ấn (vd. tải save)? Trả về điểm ngay ngoài lối vào phía nam, ngược lại INF.
+func seal_exit_for(at: Vector3) -> Vector3:
+    if _seal_body == null or _seal_body.process_mode == Node.PROCESS_MODE_DISABLED:
+        return Vector3.INF
+    var center: Vector2 = Vector2(_seal.position.x, _seal.position.z)
+    if Vector2(at.x, at.z).distance_to(center) > SEAL_RADIUS + 0.5:
+        return Vector3.INF
+    var out: Vector2 = center + Vector2(0.0, SEAL_RADIUS + 2.5)
+    return _grounded(out) + Vector3.UP * 0.3

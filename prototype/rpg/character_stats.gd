@@ -1158,7 +1158,9 @@ static func sell_price(entry: Dictionary) -> int:
 	var item: ItemData = entry.item
 	if MATERIAL_PRICE.has(item.id):
 		return MATERIAL_PRICE[item.id]
-	if item.category in ["key", "fragment"]:
+	if item.category == "fragment":
+		return int({"R": 8, "SR": 15, "SSR": 30, "UR": 60}.get(item.rarity, 8))
+	if item.category == "key":
 		return 0
 	if item.category == "consumable":
 		var food_stock: Dictionary = FoodTreasure.data()["food_stock"]

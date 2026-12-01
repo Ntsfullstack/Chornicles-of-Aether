@@ -3080,6 +3080,9 @@ func _summit_unlocked() -> bool:
 func _set_summit_seal() -> void:
     if r4_root != null:
         r4_root.set_summit_seal(_summit_unlocked())
+        var exit: Vector3 = r4_root.seal_exit_for(player.global_position)
+        if exit.is_finite():
+            player.global_position = exit
 
 var _peak_light: float = 0.0
 
