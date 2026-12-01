@@ -9,7 +9,7 @@ const PROPS := "res://assets/quaternius/fantasy_props/"
 const VFX := preload("res://prototype/vfx.gd")
 ## Đá tàn tích: đá xám lạnh, phủ tuyết nhẹ (thay màu gốc vàng cát của Modular Temple).
 const STONE_TINT: Dictionary = {
-    "dec3a5": "#8E949E", "f1e5d9": "#A3AAB4", "cca070": "#777E88",
+    "dec3a5": "#737A85", "f1e5d9": "#868D98", "cca070": "#777E88",
     "d5b28b": "#858C96", "c28f56": "#5F6670",
 }
 
