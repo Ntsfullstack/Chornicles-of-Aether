@@ -41,13 +41,18 @@ func _run() -> void:
     game._interact()
     _expect(not game.foraging.claims.has("forest_chest_01") and stats.count_of("key_gold") == 1, "forest chest accepted the wrong key")
     stats.add_item(ItemDB.get_item("key_basic"))
+    game._fragment_rng.seed = 0
     game._interact()
     game._interact()
     _expect(game.foraging.claims.has("forest_chest_01") and stats.count_of("key_basic") == 0, "forest chest did not consume one key")
     var chest: TreasureChest = forest_chest.get_child(0) as TreasureChest
     await create_timer(0.62).timeout
     _expect(chest.opened and chest.hinge.rotation.x < -1.0, "hinge tween did not open")
-    _expect(game._pending_treasure.size() == 3, "missing persistent chest rewards")
+    _expect(game._pending_treasure.size() == 4, "missing persistent chest rewards")
+    var fragment_reward: Dictionary = game._pending_treasure.get("forest_chest_01_fragments", {})
+    var fragment_id: String = str(fragment_reward.get("item", ""))
+    _expect(fragment_id.begins_with("frag_") and int(fragment_reward.get("count", 0)) == 2,
+        "forest chest did not queue a stack of two fragments")
     SaveSystem.enabled = true
     game._save_game()
     game.free()
@@ -58,6 +63,7 @@ func _run() -> void:
     game._update_loot_pickup()
     game._update_loot_pickup()
     _expect(game.foraging.claims.has("forest_chest_01") and stats.gold == 24 and stats.count_of("shard_wood") == 1 and stats.count_of("scroll_note") == 1, "save/load lost chest claim or its pending rewards")
+    _expect(stats.count_of(fragment_id) == 2, "save/load lost the chest fragment stack")
     var coast_id: String = "coast_chest_03"
     _place(game.r2_root._claim_nodes[coast_id].global_position)
     game._claim_coast_poi(coast_id)

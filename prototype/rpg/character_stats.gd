@@ -791,6 +791,31 @@ func consume_quick_item(slot: String) -> ItemData:
 	return item
 
 
+func combine_fragment(target_id: String) -> bool:
+	var count: int = FragmentDB.required(target_id)
+	return count > 0 and craft_item(ItemDB.get_item(target_id), {"frag_" + target_id: count})
+
+
+func exchange_fragment(fragment_id: String, rng: RandomNumberGenerator = null) -> ItemData:
+	var cost: Dictionary = {fragment_id: FragmentDB.EXCHANGE_COST}
+	if not has_cost(cost):
+		return null
+	var options: Array[ItemData] = FragmentDB.exchange_options(ItemDB.get_item(fragment_id))
+	if options.is_empty():
+		return null
+	var index: int = rng.randi_range(0, options.size() - 1) if rng != null else randi_range(0, options.size() - 1)
+	var result: ItemData = options[index]
+	return result if craft_item(result, cost) else null
+
+
+func has_ready_fragment() -> bool:
+	for entry: Dictionary in inventory:
+		var item: ItemData = entry.item
+		if item.category == "fragment" and int(entry.count) >= FragmentDB.required(item.id.trim_prefix("frag_")):
+			return true
+	return false
+
+
 func count_of(item_id: String) -> int:
 	for entry in inventory:
 		if entry.item.id == item_id:
@@ -1133,7 +1158,7 @@ static func sell_price(entry: Dictionary) -> int:
 	var item: ItemData = entry.item
 	if MATERIAL_PRICE.has(item.id):
 		return MATERIAL_PRICE[item.id]
-	if item.category == "key":
+	if item.category in ["key", "fragment"]:
 		return 0
 	if item.category == "consumable":
 		var food_stock: Dictionary = FoodTreasure.data()["food_stock"]

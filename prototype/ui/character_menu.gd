@@ -5,7 +5,9 @@ extends Control
 signal closed
 
 const ConstellationTabScript: GDScript = preload("res://prototype/ui/constellation_tab.gd")
-const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao"]
+const FragmentTabScript: GDScript = preload("res://prototype/ui/fragment_tab.gd")
+const FRAGMENT_TAB: int = 6
+const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao", "Ghép Đồ"]
 const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
     ["hp", "HP", "attr_vit"], ["mana", "Mana", "stat_mana"], ["atk", "Tấn công", "stat_atk"],
@@ -22,6 +24,7 @@ var _tab := 0
 var _filter := "all"
 var _selected: Dictionary = {}
 var _tab_buttons: Array[Button] = []
+var _tab_styles: Dictionary = {}
 var _content: Control
 var _preview: CharacterPreview
 var _gold_label: Label
@@ -72,13 +75,14 @@ func _build() -> void:
         b.toggle_mode = true
         b.custom_minimum_size = Vector2(0, 88)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        b.add_theme_font_size_override("font_size", 24)
+        b.add_theme_font_size_override("font_size", 22)
         var idx := i
         b.pressed.connect(func(): _switch(idx))
         head.add_child(b)
         _tab_buttons.append(b)
     _gold_label = Label.new()
     _gold_label.theme_type_variation = &"GoldLabel"
+    _gold_label.add_theme_font_size_override("font_size", 22)
     head.add_child(_gold_label)
     var close := Button.new()
     close.text = "Đóng"
@@ -129,6 +133,22 @@ func _set_tab_badge(b: Button, on: bool) -> void:
     dot.visible = on
 
 
+func _style_tab(button: Button, variation: StringName) -> void:
+    if button.theme_type_variation == variation:
+        return
+    if not _tab_styles.has(variation):
+        var styles: Dictionary = {}
+        for state: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
+            var style: StyleBox = get_theme_stylebox(state, variation).duplicate()
+            style.content_margin_left = 14
+            style.content_margin_right = 14
+            styles[state] = style
+        _tab_styles[variation] = styles
+    button.theme_type_variation = variation
+    for state: String in _tab_styles[variation]:
+        button.add_theme_stylebox_override(state, _tab_styles[variation][state])
+
+
 func _switch(i: int) -> void:
     _tab = i
     _selected = {}
@@ -141,12 +161,15 @@ func _refresh() -> void:
     for i in _tab_buttons.size():
         var b := _tab_buttons[i]
         b.set_pressed_no_signal(i == _tab)
-        b.theme_type_variation = &"PrimaryButton" if i == _tab else &"GhostButton"
-        var badge := (i == 1 and stats.attribute_points > 0) or (i == 2 and stats.skill_points > 0) or (i == 5 and stats.star_points > 0)
+        _style_tab(b, &"PrimaryButton" if i == _tab else &"GhostButton")
+        var badge := (i == 1 and stats.attribute_points > 0) or (i == 2 and stats.skill_points > 0) or (i == 5 and stats.star_points > 0) or (i == FRAGMENT_TAB and stats.has_ready_fragment())
         b.text = TAB_NAMES[i]
         _set_tab_badge(b, badge)
-    _gold_label.text = "Vàng: %d    " % stats.gold
+    _gold_label.text = "Vàng: %d" % stats.gold
     for c in _content.get_children():
+        if c is FragmentTab and _tab == FRAGMENT_TAB:
+            c.refresh()
+            return
         if c is ConstellationTab:
             _constellation_id = c.selected_id
         _content.remove_child(c)
@@ -159,6 +182,7 @@ func _refresh() -> void:
         3: _build_martial_arts()
         4: _build_inner_arts()
         5: _content.add_child(ConstellationTabScript.create(stats, _constellation_id))
+        FRAGMENT_TAB: _content.add_child(FragmentTabScript.create(stats, _fragment_item_detail))
 
 
 # =====================================================================
@@ -223,7 +247,7 @@ func _build_bag() -> void:
         empty.text = "Không có vật phẩm."
         empty.theme_type_variation = &"MutedLabel"
         grid.add_child(empty)
-    body.add_child(_item_detail())
+    body.add_child(_item_detail(_selected))
 
 
 func _item_cell(entry: Dictionary) -> Control:
@@ -309,10 +333,14 @@ func _item_cell(entry: Dictionary) -> Control:
     return b
 
 
-func _item_detail() -> Control:
+func _fragment_item_detail(target: ItemData) -> Control:
+    return _item_detail({"item": target}, true)
+
+
+func _item_detail(entry: Dictionary, preview_only: bool = false) -> Control:
     var panel := PanelContainer.new()
     panel.theme_type_variation = &"DialoguePanel"
-    panel.custom_minimum_size = Vector2(520, 0)
+    panel.custom_minimum_size = Vector2(0 if preview_only else 520, 0)
     var scroll := ScrollContainer.new()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     panel.add_child(scroll)
@@ -321,13 +349,13 @@ func _item_detail() -> Control:
     col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     col.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.add_child(col)
-    if _selected.is_empty():
+    if entry.is_empty():
         var l := Label.new()
         l.text = "Chọn một vật phẩm"
         l.theme_type_variation = &"MutedLabel"
         col.add_child(l)
         return panel
-    var item: ItemData = _selected.item
+    var item: ItemData = entry.item
     var rarity_col: Color = CozyTheme.RARITY.get(item.rarity, CozyTheme.INK)
     var top := HBoxContainer.new()
     top.add_theme_constant_override("separation", 16)
@@ -336,7 +364,7 @@ func _item_detail() -> Control:
     icon_bg.add_theme_stylebox_override("panel", CozyTheme.slot_box(rarity_col))
     top.add_child(icon_bg)
     var icon: ItemPortrait = ItemPortrait.make(item, 0)
-    icon.custom_minimum_size = Vector2(140, 140)
+    icon.custom_minimum_size = Vector2(88, 88) if preview_only else Vector2(140, 140)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     icon_bg.add_child(icon)
@@ -345,26 +373,28 @@ func _item_detail() -> Control:
     name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(name_col)
     var nm := Label.new()
-    nm.text = CharacterStats.entry_name(_selected)
+    nm.text = CharacterStats.entry_name(entry)
     nm.theme_type_variation = &"HeaderLabel"
     nm.add_theme_font_size_override("font_size", 34)
-    nm.add_theme_color_override("font_color", _item_name_color(_selected, rarity_col))
+    nm.add_theme_color_override("font_color", _item_name_color(entry, rarity_col))
     nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     name_col.add_child(nm)
     var sub := Label.new()
     sub.text = "%s  ·  %s" % [item.rarity_name(), item.slot_name()]
     if item.slot == "weapon":
         sub.text += "\n" + WeaponTypes.summary(item.weapon_class)
-        sub.text += "\n" + Elements.display_name(str(_selected.get("weapon_element", item.weapon_element)))
+        sub.text += "\n" + Elements.display_name(str(entry.get("weapon_element", item.weapon_element)))
     sub.theme_type_variation = &"MutedLabel"
+    if preview_only:
+        sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     name_col.add_child(sub)
     col.add_child(HSeparator.new())
     # Chỉ số + so sánh với đồ đang mặc
     if item.category == "equipment":
-        var diff := stats.compare(_selected)
+        var diff := stats.compare(entry)
         for row in STAT_ROWS:
             var key: String = row[0]
-            var base_val: float = CharacterStats.entry_stat(_selected, key)
+            var base_val: float = CharacterStats.entry_stat(entry, key)
             var delta: float = float(diff.get(key, 0.0))
             if base_val == 0.0 and delta == 0.0:
                 continue
@@ -379,7 +409,7 @@ func _item_detail() -> Control:
                 d.text = ("+" if delta > 0 else "−") + _fmt_stat(key, absf(delta), false)
                 d.add_theme_color_override("font_color", CozyTheme.GOOD if delta > 0 else CozyTheme.BAD)
                 line.add_child(d)
-        _add_affix_lines(col, _selected, rarity_col)
+        _add_affix_lines(col, entry, rarity_col)
         var set_id: String = item.set_id
         _add_set_lines(col, set_id, int(SetDB.counts(stats.equipped).get(set_id, 0)))
         var slot_now = stats.equipped.get(stats.target_slot(item))
@@ -405,12 +435,13 @@ func _item_detail() -> Control:
         desc.text += "\nSổ Cá · Đã câu %d" % int(stats.fishing_catches.get(item.id, 0))
     desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     desc.theme_type_variation = &"MutedLabel"
-    desc.custom_minimum_size.x = 460
+    desc.custom_minimum_size.x = 0 if preview_only else 460
     col.add_child(desc)
+    if preview_only:
+        return panel
     var spacer := Control.new()
     spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
     col.add_child(spacer)
-    var entry := _selected
     if item.category == "equipment":
         var b := Button.new()
         var compatible: bool = item.slot != "weapon" or stats.can_equip_weapon(entry)

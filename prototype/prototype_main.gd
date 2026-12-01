@@ -440,6 +440,7 @@ var fishing: Fishing
 var aether_crystals: AetherCrystals
 var _pending_boss_weapon: Dictionary = {}
 var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _fragment_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _boss_weapon_node: Node3D
 
 
@@ -1410,6 +1411,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
             bar.queue_free()
     if enemy.rank == "boss" and enemy.spawn_index < 0:
         _drop_regional_gear(enemy.global_position, FOREST, false, true)
+        _drop_enemy_fragments(enemy, "dungeon_lighthouse", "aether_boss_fragments")
         _pending_boss_weapon = WeaponLoot.choose("dungeon_lighthouse", char_stats.character_id, false, true)
         _place_boss_weapon(enemy.global_position)
         _treasure_reward("aether_boss", enemy.global_position, 108, "gem_light", true)
@@ -1485,6 +1487,7 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = enemy.global_position
     _drop_regional_gear(at, region, elite, enemy.rank == "boss")
+    _drop_enemy_fragments(enemy, region)
     if region == SWAMP and (enemy.rank == "boss" or (elite and randf() < 0.25)):
         if not char_stats.known_recipes.has("book_alchemy_2") and char_stats.count_of("book_alchemy_2") == 0 and not _pending_treasure.has("swamp_alchemy_book_item"):
             _treasure_reward("swamp_alchemy_book", at + Vector3.FORWARD, 0, "book_alchemy_2")
@@ -1509,6 +1512,25 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     if not peak_boss and randf() < (0.22 if elite else 0.06):
         var token: String = "realm_seed" if region == "r1_forest" else ("realm_crystal" if region in ["r2_coast", "r3_swamp"] else "aether_core")
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), token)
+
+
+func _drop_enemy_fragments(enemy: PrototypeEnemy, region: String, durable_id: String = "") -> void:
+    var bundle: Dictionary = FragmentDB.roll_enemy(region, enemy.rank, enemy.archetype_id, _fragment_rng)
+    if bundle.is_empty():
+        return
+    var at: Vector3 = enemy.global_position + Vector3(-0.4, 0.0, 0.6)
+    if durable_id.is_empty():
+        _spawn_item_drop(at, bundle["id"], {}, "", bundle["count"])
+    else:
+        _add_pending_treasure(durable_id, at, 0, bundle["id"], false, bundle["count"])
+
+
+func _drop_chest_fragments(id: String, at: Vector3, region: String) -> void:
+    if _fragment_rng.randf() >= 0.50:
+        return
+    var fragment_id: String = FragmentDB.pick(region, _fragment_rng)
+    if not fragment_id.is_empty():
+        _add_pending_treasure(id + "_fragments", at + Vector3(0.7, 0.0, 0.45), 0, fragment_id, false, 2)
 
 
 func _drop_regional_gear(at: Vector3, region: String, elite: bool, boss: bool) -> void:
@@ -1542,7 +1564,7 @@ func _spawn_coin_drop(at: Vector3, amount: int, boss: bool = false, durable_id: 
     return _register_drop(mesh, at, durable_id)
 
 
-func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}, durable_id: String = "") -> Node3D:
+func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}, durable_id: String = "", count: int = 1) -> Node3D:
     var item: ItemData = ItemDB.get_item(item_id)
     if item == null:
         return null
@@ -1556,6 +1578,7 @@ func _spawn_item_drop(at: Vector3, item_id: String, modifiers: Dictionary = {}, 
         loot = ItemModels.model(item.model_path, 0.54 if item.category != "equipment" else 0.75, item.model_tint)
     loot.set_meta("weapon_modifiers", modifiers)
     loot.set_meta("item_id", item_id)
+    loot.set_meta("item_count", count)
     if item_id == "aether_trace":
         loot.set_meta("quest_drop", true)
     return _register_drop(loot, at, durable_id)
@@ -1634,13 +1657,14 @@ func _collect_drop(loot: Node3D) -> void:
     if item == null:
         return
     var modifiers: Dictionary = loot.get_meta("weapon_modifiers", {})
+    var count: int = int(loot.get_meta("item_count", 1))
     if modifiers.is_empty():
-        char_stats.add_item(item)
+        char_stats.add_item(item, count)
     else:
         char_stats.add_weapon_drop(item, str(modifiers["material"]), str(modifiers["weapon_element"]))
     quest_manager.record_collect(item.id)
     Sfx.at(&"item_pickup", at)
-    _show_combat_text("+1 " + item.item_name)
+    _show_combat_text("+%d %s" % [count, item.item_name])
 
 
 func _treasure_reward(id: String, at: Vector3, gold: int, item_id: String, boss: bool = false) -> void:
@@ -1650,8 +1674,8 @@ func _treasure_reward(id: String, at: Vector3, gold: int, item_id: String, boss:
         _add_pending_treasure(id + "_item", at + Vector3(-0.36, 0.0, 0.34), 0, item_id, false)
 
 
-func _add_pending_treasure(id: String, at: Vector3, gold: int, item_id: String, boss: bool) -> void:
-    _pending_treasure[id] = {"at": [at.x, at.y, at.z], "gold": gold, "item": item_id, "boss": boss}
+func _add_pending_treasure(id: String, at: Vector3, gold: int, item_id: String, boss: bool, count: int = 1) -> void:
+    _pending_treasure[id] = {"at": [at.x, at.y, at.z], "gold": gold, "item": item_id, "boss": boss, "count": count}
     _place_pending_treasure(id, at)
     var drop: Node3D = _treasure_nodes.get(id)
     if is_instance_valid(drop):
@@ -1668,7 +1692,7 @@ func _place_pending_treasure(id: String, at: Vector3) -> void:
     if int(payload["gold"]) > 0:
         _spawn_coin_drop(at, int(payload["gold"]), bool(payload["boss"]), id)
     else:
-        _spawn_item_drop(at, str(payload["item"]), {}, id)
+        _spawn_item_drop(at, str(payload["item"]), {}, id, int(payload.get("count", 1)))
 
 
 func _restore_treasure_near_player() -> void:
@@ -2991,6 +3015,7 @@ func _claim_forest_chest(id: String) -> void:
     var chest: TreasureChest = node.get_child(0) as TreasureChest
     chest.set_open(true, true)
     _treasure_reward(id, node.global_position, int(spec[4]), str(spec[3]))
+    _drop_chest_fragments(id, node.global_position, FOREST)
     _treasure_reward(id + "_extra", node.global_position, 0, "scroll_note" if id == "forest_chest_01" else "ring_silver")
     Sfx.at(&"chest_open", node.global_position)
     _save_game()
@@ -3021,6 +3046,7 @@ func _claim_peak_chest(id: String) -> void:
         reward_id = "ore_gold"
     char_stats.add_item(ItemDB.get_item(reward_id))
     _treasure_reward(id, chest.global_position, 26, "scroll_note")
+    _drop_chest_fragments(id, chest.global_position, PEAK)
     _show_combat_text("Rương trên núi · " + ItemDB.get_item(reward_id).item_name)
     _save_game()
 
@@ -3041,6 +3067,7 @@ func _claim_swamp_chest(id: String) -> void:
     var reward_id: String = ["gem_wood", "gem_earth", "scroll_map", "food_mushroom"][int(id.trim_prefix("swamp_chest_").to_int()) % 4]
     char_stats.add_item(ItemDB.get_item(reward_id))
     _treasure_reward(id, chest.global_position, 18, "gem_wood" if reward_id.begins_with("gem_") else "scroll_note")
+    _drop_chest_fragments(id, chest.global_position, SWAMP)
     _show_combat_text("Rương đầm lầy · " + ItemDB.get_item(reward_id).item_name)
     _save_game()
 
@@ -3061,6 +3088,7 @@ func _claim_coast_poi(id: String) -> void:
     var at: Vector3 = r2_root._claim_nodes[id].global_position
     if poi.type == "chest":
         _treasure_reward(id, at, int(poi.gold), str(poi.item_id))
+        _drop_chest_fragments(id, at, COAST)
         var extra: String = "scroll_map" if id == "coast_chest_01" else ("ring_silver" if id in FoodTreasure.LOCKED_COAST_CHESTS else "shard_water")
         _treasure_reward(id + "_extra", at, 0, extra)
         Sfx.at(&"chest_open", at)
@@ -3104,7 +3132,13 @@ func _start_fishing(region: String) -> void:
     game.finished.connect(func(success: bool) -> void:
         if success:
             char_stats.record_fishing_catch(item_id)
-            _show_combat_text("Đã câu được " + ItemDB.get_item(item_id).item_name)
+            var message: String = "Đã câu được " + ItemDB.get_item(item_id).item_name
+            if _fragment_rng.randf() < 0.03:
+                var fragment: ItemData = ItemDB.get_item(FragmentDB.pick(region, _fragment_rng, "jewel"))
+                if fragment != null:
+                    char_stats.add_item(fragment)
+                    message += " · +1 " + fragment.item_name
+            _show_combat_text(message)
         else:
             _show_combat_text("Cá thoát mất"))
     game.tree_exiting.connect(func() -> void:

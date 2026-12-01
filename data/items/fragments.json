@@ -1,0 +1,205 @@
+{
+  "grove_armor": {
+    "count": 15,
+    "shape": "plate",
+    "regions": [
+      "r1_forest"
+    ],
+    "boss": ""
+  },
+  "grove_amulet": {
+    "count": 15,
+    "shape": "jewel",
+    "regions": [
+      "r1_forest"
+    ],
+    "boss": ""
+  },
+  "grove_charm": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r1_forest"
+    ],
+    "boss": ""
+  },
+  "grove_ring": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r1_forest"
+    ],
+    "boss": ""
+  },
+  "tide_armor": {
+    "count": 15,
+    "shape": "plate",
+    "regions": [
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "tide_amulet": {
+    "count": 15,
+    "shape": "jewel",
+    "regions": [
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "tide_charm": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "tide_ring": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "mire_armor": {
+    "count": 15,
+    "shape": "plate",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "mire_amulet": {
+    "count": 15,
+    "shape": "jewel",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "mire_charm": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "mire_ring": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "star_armor": {
+    "count": 25,
+    "shape": "plate",
+    "regions": [
+      "r4_peak"
+    ],
+    "boss": "peak_star_keeper"
+  },
+  "star_amulet": {
+    "count": 25,
+    "shape": "jewel",
+    "regions": [
+      "r4_peak"
+    ],
+    "boss": "peak_star_keeper"
+  },
+  "star_charm": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r4_peak"
+    ],
+    "boss": "peak_star_keeper"
+  },
+  "star_ring": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r4_peak"
+    ],
+    "boss": "peak_star_keeper"
+  },
+  "sword_ancient": {
+    "count": 25,
+    "shape": "blade",
+    "regions": [
+      "r2_coast",
+      "dungeon_lighthouse"
+    ],
+    "boss": "stone_sentinel"
+  },
+  "cloak_moss": {
+    "count": 8,
+    "shape": "plate",
+    "regions": [
+      "r1_forest",
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "lantern_star": {
+    "count": 8,
+    "shape": "jewel",
+    "regions": [
+      "r1_forest",
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "book_alchemy_2": {
+    "count": 25,
+    "shape": "rune",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "short_sword_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r1_forest"
+    ],
+    "boss": ""
+  },
+  "crescent_sword_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r2_coast"
+    ],
+    "boss": ""
+  },
+  "hand_axe_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r3_swamp"
+    ],
+    "boss": ""
+  },
+  "flame_blade_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r4_peak"
+    ],
+    "boss": ""
+  },
+  "halberd_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "dungeon_lighthouse"
+    ],
+    "boss": ""
+  }
+}

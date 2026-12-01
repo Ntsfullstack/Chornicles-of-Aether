@@ -164,6 +164,22 @@ static func all() -> Array[ItemData]:
 				it.weapon_element = str(recipe.get("element", "none"))
 				it.recipe_id = base_id
 				_cache[id] = it
+		for target_id: String in FragmentDB.specs():
+			var target: ItemData = _cache.get(target_id) as ItemData
+			if target == null:
+				continue
+			var spec: Dictionary = FragmentDB.specs()[target_id]
+			var fragment: ItemData = ItemData.new()
+			fragment.id = "frag_" + target_id
+			fragment.item_name = "Mảnh " + target.item_name
+			fragment.rarity = target.rarity
+			fragment.category = "fragment"
+			fragment.model_path = "res://assets/custom/items/frag_%s.glb" % str(spec["shape"])
+			fragment.model_tint = FragmentDB.TINTS[target.rarity]
+			fragment.icon_path = target.icon_path
+			fragment.generated_icon_path = target.generated_icon_path
+			fragment.description = "Gom đủ %d mảnh để ghép %s." % [int(spec["count"]), target.item_name]
+			_cache[fragment.id] = fragment
 	var out: Array[ItemData] = []
 	for key: String in _cache:
 		out.append(_cache[key] as ItemData)

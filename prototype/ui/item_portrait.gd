@@ -11,8 +11,18 @@ static func make(item: ItemData, pixels: int) -> ItemPortrait:
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    if icon.texture == null and not item.model_path.is_empty():
-        icon.ready.connect(func(): icon._render(item), CONNECT_ONE_SHOT)
+    var source: ItemData = item
+    if item.category == "fragment":
+        source = ItemDB.get_item(item.id.trim_prefix("frag_"))
+        var badge: Label = CozyTheme.label_style(Label.new(), 14, CozyTheme.CREAM, true, 5)
+        badge.text = "Mảnh"
+        badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+        badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        icon.add_child(badge)
+        badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+        badge.offset_right = -3
+    if icon.texture == null and source != null and not source.model_path.is_empty():
+        icon.ready.connect(func(): icon._render(source), CONNECT_ONE_SHOT)
     return icon
 
 

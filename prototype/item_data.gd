@@ -3,7 +3,7 @@ extends Resource
 ## Một loại vật phẩm. Danh sách vật phẩm định nghĩa trong prototype/rpg/item_db.gd.
 
 const SLOT_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "accessory": "Phụ kiện", "ring": "Nhẫn"}
-const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu", "consumable": "Tiêu hao", "key": "Chìa khóa", "tool": "Công cụ"}
+const CATEGORY_NAMES := {"equipment": "Trang bị", "material": "Nguyên liệu", "consumable": "Tiêu hao", "key": "Chìa khóa", "tool": "Công cụ", "fragment": "Mảnh"}
 
 @export var id: String = ""
 @export var item_name: String = ""
