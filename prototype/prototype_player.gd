@@ -862,6 +862,13 @@ func food_resistance(element: String) -> float:
         best = maxf(best, float(resistances.get(element, 0.0)))
     return best
 
+func has_buff_flag(key: String) -> bool:
+    for buff: Dictionary in food_buffs.values():
+        var effect: Dictionary = buff["effect"]
+        if bool(effect.get(key, false)):
+            return true
+    return false
+
 
 func _damage_bonus(element: String) -> float:
     var best: float = 0.0

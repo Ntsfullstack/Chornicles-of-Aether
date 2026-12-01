@@ -792,6 +792,340 @@
       "rarity": "R",
       "slot": "",
       "tint": ""
+    },
+    "food_trout": {
+      "name": "Cá Hồi Suối",
+      "model": "res://assets/food/Fish/Salmon/Salmon_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 62
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#c0cf95"
+    },
+    "food_bass": {
+      "name": "Cá Vược Biển",
+      "model": "res://assets/food/Fish/Halibut/Halibut_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 65
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#b7d3e3"
+    },
+    "food_pike": {
+      "name": "Cá Chó",
+      "model": "res://assets/food/Fish/Salmon/Salmon_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 88
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#8ac596"
+    },
+    "food_moonfish": {
+      "name": "Cá Mặt Trăng",
+      "model": "res://assets/food/Fish/Halibut/Halibut_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 105
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#d1b4ef"
+    },
+    "food_swamp_eel": {
+      "name": "Lươn Đầm Lầy",
+      "model": "res://assets/food/Fish/Salmon/Salmon_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 72
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#8795a3"
+    },
+    "food_mire_carp": {
+      "name": "Cá Chép Bùn",
+      "model": "res://assets/food/Fish/Halibut/Halibut_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 68
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#b59774"
+    },
+    "food_glimmer_koi": {
+      "name": "Cá Chép Lấp Lánh",
+      "model": "res://assets/food/Fish/Salmon/Salmon_01.glb",
+      "description": "Cá tươi có thể dùng, đem nấu hoặc bán cho ngư dân.",
+      "category": "consumable",
+      "effect": {
+        "heal": 140
+      },
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": "#ffcd7f"
+    },
+    "scale_glimmer": {
+      "name": "Vảy Lấp Lánh",
+      "model": "res://assets/treasure/Gems/Emerald/Emerald_01.glb",
+      "description": "Vảy hiếm đôi khi tìm thấy khi câu cá.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#92e9ea"
+    },
+    "tool_fishing_rod": {
+      "name": "Cần Câu Gỗ",
+      "model": "res://prototype/world/fishing_rod.tscn",
+      "description": "Dùng để câu cá ở suối, ven biển và đầm lầy.",
+      "category": "key",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": ""
+    },
+    "herb_silverleaf": {
+      "name": "Lá Bạc",
+      "model": "res://assets/quaternius/stylized_nature/glTF/Flower_3_Single.gltf",
+      "description": "Thảo dược dùng để pha chế thuốc hồi máu.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#c1dfd5"
+    },
+    "herb_emberroot": {
+      "name": "Rễ Than Hồng",
+      "model": "res://assets/quaternius/stylized_nature/glTF/Flower_4_Single.gltf",
+      "description": "Rễ cây dùng để pha chế thuốc mana và dầu.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#e59b61"
+    },
+    "herb_frostbloom": {
+      "name": "Hoa Sương Giá",
+      "model": "res://assets/quaternius/stylized_nature/glTF/Flower_4_Single.gltf",
+      "description": "Hoa lạnh dùng để pha chế thuốc hồi sức.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#b6edff"
+    },
+    "herb_marshcap": {
+      "name": "Nấm Đầm Lầy",
+      "model": "res://assets/quaternius/stylized_nature/glTF/Mushroom_Common.gltf",
+      "description": "Nấm dùng để pha chế thuốc giải độc.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#a6d0a1"
+    },
+    "bottle_empty": {
+      "name": "Bình Rỗng",
+      "model": "res://assets/quaternius/fantasy_props/Bottle_1.gltf",
+      "description": "Bình đựng thuốc mua từ Bà Maren.",
+      "category": "material",
+      "effect": {},
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#c6e2e8"
+    },
+    "book_alchemy_1": {
+      "name": "Sổ Tay Giả Kim I",
+      "model": "res://assets/quaternius/fantasy_props/Book_5.gltf",
+      "description": "Đọc để học cách pha Thuốc Hồi Máu Lớn và Dầu Hoả Công.",
+      "category": "key",
+      "effect": {
+        "recipe_book": true
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#f7d5a7"
+    },
+    "book_alchemy_2": {
+      "name": "Sổ Tay Giả Kim II",
+      "model": "res://assets/quaternius/fantasy_props/Book_5.gltf",
+      "description": "Đọc để học cách pha Thuốc Giữ Ấm.",
+      "category": "key",
+      "effect": {
+        "recipe_book": true
+      },
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": "#a2c8b2"
+    },
+    "potion_heal": {
+      "name": "Thuốc Hồi Máu",
+      "model": "res://assets/quaternius/fantasy_props/Potion_1.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "heal": 120
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#f4797b"
+    },
+    "potion_heal_greater": {
+      "name": "Thuốc Hồi Máu Lớn",
+      "model": "res://assets/quaternius/fantasy_props/Potion_2.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "heal": 300
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#d84a62"
+    },
+    "potion_mana": {
+      "name": "Thuốc Mana",
+      "model": "res://assets/quaternius/fantasy_props/Potion_4.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "mana": 80
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#83b7ff"
+    },
+    "potion_regen": {
+      "name": "Thuốc Hồi Sức",
+      "model": "res://assets/quaternius/fantasy_props/SmallBottle.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "heal_per_second": 8,
+        "duration": 30
+      },
+      "stats": {},
+      "rarity": "R",
+      "slot": "",
+      "tint": "#83dca7"
+    },
+    "potion_antidote": {
+      "name": "Thuốc Giải Độc",
+      "model": "res://assets/quaternius/fantasy_props/Bottle_1.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "resist": {
+          "earth": 0.35,
+          "dark": 0.2
+        },
+        "duration": 120
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#c9dc74"
+    },
+    "potion_fire_oil": {
+      "name": "Dầu Hoả Công",
+      "model": "res://assets/quaternius/fantasy_props/Bottle_1.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "attack": 0.15,
+        "duration": 60
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#ffae73"
+    },
+    "potion_warmth": {
+      "name": "Thuốc Giữ Ấm",
+      "model": "res://assets/quaternius/fantasy_props/SmallBottle.gltf",
+      "description": "Bình thuốc pha chế tại Vạc Giả Kim.",
+      "category": "consumable",
+      "effect": {
+        "warmth": 1,
+        "resist": {
+          "water": 0.2
+        },
+        "duration": 240
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#eace9c"
+    },
+    "food_grilled_trout": {
+      "name": "Cá Hồi Suối Nướng",
+      "model": "res://assets/food/Fish/Salmon/Salmon_Meat_02.glb",
+      "description": "Món cá làm tại Bếp Quán Trọ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 115
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#ffc083"
+    },
+    "food_bass_plate": {
+      "name": "Cá Vược Sốt Hành",
+      "model": "res://assets/food/Fish/Halibut/Halibut_Meat_02.glb",
+      "description": "Món cá làm tại Bếp Quán Trọ.",
+      "category": "consumable",
+      "effect": {
+        "heal": 125
+      },
+      "stats": {},
+      "rarity": "SR",
+      "slot": "",
+      "tint": "#ffe0a8"
+    },
+    "food_silver_herring": {
+      "name": "Cá Trích Bạc",
+      "model": "res://assets/food/Fish/Halibut/Halibut_01.glb",
+      "description": "Cá tươi từ Bến Hải Phong.",
+      "category": "consumable",
+      "effect": {
+        "heal": 92
+      },
+      "stats": {},
+      "rarity": "SSR",
+      "slot": "",
+      "tint": "#d6dce4"
     }
   },
   "food_stock": {
@@ -816,7 +1150,8 @@
   },
   "fisher_stock": {
     "food_salmon": 34,
-    "food_halibut": 30
+    "food_halibut": 30,
+    "tool_fishing_rod": 25
   },
   "cooking": {
     "food_sandwich": {
@@ -850,6 +1185,137 @@
       "food_carrot": 2,
       "food_cabbage": 1,
       "food_onion": 1
+    },
+    "food_grilled_trout": {
+      "food_trout": 1,
+      "food_lemon": 1
+    },
+    "food_bass_plate": {
+      "food_bass": 1,
+      "food_onion": 1
     }
+  },
+  "fishing": {
+    "r1_forest": [
+      [
+        "food_trout",
+        60,
+        1
+      ],
+      [
+        "food_pike",
+        25,
+        2
+      ],
+      [
+        "food_glimmer_koi",
+        5,
+        3
+      ]
+    ],
+    "r2_coast": [
+      [
+        "food_bass",
+        55,
+        1
+      ],
+      [
+        "food_moonfish",
+        28,
+        2
+      ],
+      [
+        "food_silver_herring",
+        7,
+        3
+      ]
+    ],
+    "r3_swamp": [
+      [
+        "food_swamp_eel",
+        60,
+        1
+      ],
+      [
+        "food_mire_carp",
+        30,
+        2
+      ],
+      [
+        "food_glimmer_koi",
+        4,
+        3
+      ]
+    ]
+  },
+  "alchemy": {
+    "potion_heal": {
+      "ingredients": {
+        "herb_silverleaf": 1,
+        "bottle_empty": 1
+      },
+      "gold": 12,
+      "unlock": ""
+    },
+    "potion_heal_greater": {
+      "ingredients": {
+        "herb_silverleaf": 2,
+        "food_mushroom": 2,
+        "bottle_empty": 1
+      },
+      "gold": 40,
+      "unlock": "book_alchemy_1"
+    },
+    "potion_mana": {
+      "ingredients": {
+        "herb_emberroot": 1,
+        "bottle_empty": 1
+      },
+      "gold": 18,
+      "unlock": ""
+    },
+    "potion_regen": {
+      "ingredients": {
+        "herb_frostbloom": 1,
+        "food_mushroom": 1,
+        "bottle_empty": 1
+      },
+      "gold": 25,
+      "unlock": ""
+    },
+    "potion_antidote": {
+      "ingredients": {
+        "herb_marshcap": 2,
+        "bottle_empty": 1
+      },
+      "gold": 28,
+      "unlock": ""
+    },
+    "potion_fire_oil": {
+      "ingredients": {
+        "scale_glimmer": 1,
+        "herb_emberroot": 1,
+        "bottle_empty": 1
+      },
+      "gold": 35,
+      "unlock": "book_alchemy_1"
+    },
+    "potion_warmth": {
+      "ingredients": {
+        "food_swamp_eel": 1,
+        "herb_emberroot": 1,
+        "bottle_empty": 1
+      },
+      "gold": 30,
+      "unlock": "book_alchemy_2"
+    }
+  },
+  "alchemy_stock": {
+    "bottle_empty": 5,
+    "herb_silverleaf": 9,
+    "herb_emberroot": 14,
+    "herb_frostbloom": 18,
+    "herb_marshcap": 12,
+    "book_alchemy_1": 320
   }
 }

@@ -26,7 +26,8 @@ static func coin_model(gold: int, boss: bool = false) -> String:
 
 static func stock(mode: String) -> Array:
     var entries: Array = []
-    var prices: Dictionary = data()["fisher_stock" if mode == "fisher" else "food_stock"]
+    var key: String = {"fisher": "fisher_stock", "alchemy": "alchemy_stock"}.get(mode, "food_stock")
+    var prices: Dictionary = data()[key]
     for id: String in prices:
         entries.append([id, int(prices[id])])
     return entries
@@ -43,6 +44,8 @@ static func effect_text(effect: Dictionary) -> String:
         lines.append("Hồi %d HP/giây trong %d giây" % [int(effect["heal_per_second"]), duration])
     if effect.has("attack"):
         lines.append("+%d%% sát thương trong %d giây" % [roundi(100 * float(effect["attack"])), duration])
+    if effect.get("warmth", 0):
+        lines.append("Giữ ấm trong %d giây" % duration)
     var resist: Dictionary = effect.get("resist", {})
     for element: String in resist:
         lines.append("+%d%% kháng %s trong %d giây" % [roundi(100 * float(resist[element])), Elements.display_name(element), duration])

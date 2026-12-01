@@ -572,6 +572,17 @@ func _add_npcs(host: Node3D) -> void:
         ["Tối nay quán mời một chén.", "Từ rừng về thì ghé ăn nhé."], "Sit_Chair_Idle", "simulation")
     _register_resident(nevan, "Chủ quán trọ", "Nấu ăn", Callable(host, "_open_shop").bind("cook"))
 
+    var maren: VillageResident = _spawn_npc("Bà Maren", _variant("Mage", "C"), Vector3(12.0, 0, 7.0), 180.0,
+        ["Thảo dược đúng lúc sẽ cứu cả đoàn.", "Vạc của ta luôn cần nguyên liệu mới."],
+        ["Hãy thử công thức nâng cao.", "Bình thuốc đã sẵn sàng."], "Working_A", "tools")
+    var cauldron: Node3D = ItemModels.model("res://assets/quaternius/fantasy_props/Cauldron.gltf", 0.9)
+    maren.add_child(cauldron)
+    cauldron.position = Vector3(0.7, 0.0, 0.5)
+    var shelf: Node3D = ItemModels.model("res://assets/quaternius/fantasy_props/Shelf_Small_Bottles.gltf", 0.8)
+    maren.add_child(shelf)
+    shelf.position = Vector3(-0.8, 0.0, 0.6)
+    _register_resident(maren, "Thảo dược và giả kim", "Giả Kim", Callable(host, "_open_shop").bind("alchemy"))
+
     var mila := _spawn_npc("Mila", _variant("Ranger", "C"), Vector3(-25, 0, -7.0), 140.0,
         ["Rơm vụn bám hết vào sân.", "Quét xong mới xay lúa được."],
         ["Mai ta mở cối xay sớm.", "Có gió bắc là xay được rồi."], "Working_A", "tools")

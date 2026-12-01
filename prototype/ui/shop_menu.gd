@@ -31,6 +31,8 @@ const MATERIAL_LABELS: Dictionary = {
 
 var stats: CharacterStats
 var mode := "shop"   # shop | forge
+var _brew_id: String = "potion_heal"
+var _brew_count: int = 1
 var _tab := 0        # shop: 0 Mua, 1 Bán
 var _selected: Dictionary = {}
 var _content: Control
@@ -62,9 +64,9 @@ func _build() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
     process_mode = Node.PROCESS_MODE_ALWAYS
     _title = {"shop": "Cửa Hàng Của Bram", "forge": "Lò Rèn Của Thợ Hagan",
-        "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng"}[mode]
+        "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng", "alchemy": "Vạc Giả Kim Của Bà Maren"}[mode]
     _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Tinh luyện, rèn vũ khí, khảm hành và giám định.",
-        "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay."}[mode]
+        "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay.", "alchemy": "Pha chế bình thuốc từ thảo dược và cá hiếm."}[mode]
     var dim := ColorRect.new()
     dim.color = Color(0.10, 0.06, 0.03, 0.78)
     dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -140,6 +142,7 @@ func _refresh() -> void:
     match mode:
         "forge": _build_forge()
         "cook": _build_cooking()
+        "alchemy": _build_alchemy()
         _: _build_shop()
 
 
@@ -151,9 +154,9 @@ func _build_shop() -> void:
     var tabs := HBoxContainer.new()
     tabs.add_theme_constant_override("separation", 10)
     col.add_child(tabs)
-    for i in (1 if mode == "fisher" else 2):
+    for i: int in 2:
         var b := Button.new()
-        b.text = "Mua" if mode == "fisher" else ["Mua", "Bán"][i]
+        b.text = ["Mua", "Bán"][i]
         b.custom_minimum_size = Vector2(180, 60)
         b.theme_type_variation = &"PrimaryButton" if _tab == i else &"GhostButton"
         var idx := i
@@ -182,6 +185,8 @@ func _build_shop() -> void:
     else:
         var any := false
         for entry in stats.inventory:
+            if mode == "fisher" and not (Fishing.is_catch(entry.item.id) or entry.item.id in ["food_salmon", "food_halibut"]):
+                continue
             if CharacterStats.sell_price(entry) <= 0:
                 continue
             any = true
@@ -194,7 +199,7 @@ func _build_shop() -> void:
                 _show_toast("Đã bán %s" % e.item.item_name)))
         if not any:
             var l := Label.new()
-            l.text = "Túi đồ trống. Đồ đang mặc không bán được."
+            l.text = "Chưa có cá để bán." if mode == "fisher" else "Túi đồ trống. Đồ đang mặc không bán được."
             l.theme_type_variation = &"MutedLabel"
             grid.add_child(l)
 
@@ -227,6 +232,89 @@ func _build_cooking() -> void:
             func():
                 if stats.cook(id):
                     _show_toast("Đã nấu " + item.item_name)))
+
+func _build_alchemy() -> void:
+    var columns: HBoxContainer = HBoxContainer.new()
+    columns.add_theme_constant_override("separation", 32)
+    _content.add_child(columns)
+    var list: VBoxContainer = _alchemy_column(columns)
+    var detail: VBoxContainer = _alchemy_column(columns)
+    var recipes: Dictionary = FoodTreasure.data()["alchemy"]
+    for id: String in recipes:
+        var recipe: Dictionary = recipes[id]
+        var item: ItemData = ItemDB.get_item(id)
+        var choice: Button = Button.new()
+        choice.text = item.item_name
+        choice.custom_minimum_size.y = 72
+        choice.theme_type_variation = &"PrimaryButton" if _brew_id == id else &"GhostButton"
+        if not stats.alchemy_unlocked(recipe):
+            choice.text += " · Cần " + ItemDB.get_item(str(recipe["unlock"])).item_name
+            choice.modulate.a = 0.65
+        choice.pressed.connect(func() -> void:
+            _brew_id = id
+            _refresh())
+        list.add_child(choice)
+    list.add_child(HSeparator.new())
+    list.add_child(_forge_text("Nguyên liệu của Bà Maren", &"HeaderLabel"))
+    for stock: Array in FoodTreasure.stock("alchemy"):
+        var item: ItemData = ItemDB.get_item(stock[0])
+        var price: int = stock[1]
+        var already_known: bool = item.effect.get("recipe_book", false) and (stats.known_recipes.has(item.id) or stats.count_of(item.id) > 0)
+        list.add_child(_row({"item": item, "plus": 0}, "%d vàng" % price, "Mua", stats.gold >= price and not already_known,
+            func() -> void:
+                if stats.buy(item, price):
+                    _show_toast("Đã mua " + item.item_name)))
+    _build_brew_detail(detail, recipes[_brew_id])
+
+
+func _alchemy_column(parent: HBoxContainer) -> VBoxContainer:
+    var scroll: ScrollContainer = ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(scroll)
+    var column: VBoxContainer = VBoxContainer.new()
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation", 12)
+    scroll.add_child(column)
+    return column
+
+
+func _build_brew_detail(detail: VBoxContainer, recipe: Dictionary) -> void:
+    var potion: ItemData = ItemDB.get_item(_brew_id)
+    var portrait: Control = _icon(potion, 104)
+    portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+    detail.add_child(portrait)
+    detail.add_child(_forge_text(potion.item_name, &"HeaderLabel"))
+    detail.add_child(_forge_text(FoodTreasure.effect_text(potion.effect)))
+    var unlocked: bool = stats.alchemy_unlocked(recipe)
+    if not unlocked:
+        detail.add_child(_forge_text("Cần " + ItemDB.get_item(str(recipe["unlock"])).item_name))
+    var picker: HBoxContainer = HBoxContainer.new()
+    detail.add_child(picker)
+    for count: int in [1, 5]:
+        var quantity: Button = Button.new()
+        quantity.text = "×%d" % count
+        quantity.custom_minimum_size = Vector2(100, 88)
+        quantity.theme_type_variation = &"PrimaryButton" if count == _brew_count else &"GhostButton"
+        quantity.pressed.connect(func() -> void:
+            _brew_count = count
+            _refresh())
+        picker.add_child(quantity)
+    var cost: Dictionary = stats.brew_cost(recipe, _brew_count)
+    for key: String in cost:
+        var label: String = "Vàng" if key == "gold" else ItemDB.get_item(key).item_name
+        var have: int = stats.gold if key == "gold" else stats.count_of(key)
+        detail.add_child(_forge_text("%s · %d/%d" % [label, have, int(cost[key])]))
+    var brew: Button = Button.new()
+    brew.text = "Pha chế"
+    brew.theme_type_variation = &"PrimaryButton"
+    brew.custom_minimum_size.y = 96
+    brew.disabled = not unlocked or not stats.has_cost(cost)
+    var count_to_brew: int = _brew_count
+    brew.pressed.connect(func() -> void:
+        if stats.brew(potion.id, count_to_brew):
+            _show_toast("Đã pha chế %s ×%d" % [potion.item_name, count_to_brew]))
+    detail.add_child(brew)
 
 
 func _row(entry: Dictionary, price_text: String, action: String, enabled: bool, cb: Callable) -> Control:

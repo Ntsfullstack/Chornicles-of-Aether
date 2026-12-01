@@ -33,6 +33,7 @@ const MapAreaScript := preload("res://prototype/map_area.gd")
 const QuestManagerScript: GDScript = preload("res://prototype/rpg/quest_manager.gd")
 const BurnableGrowth := preload("res://prototype/world/burnable_growth.gd")
 const ForagingScript: GDScript = preload("res://prototype/world/foraging.gd")
+const FishingScript: GDScript = preload("res://prototype/world/fishing.gd")
 const AetherCrystalsScript: GDScript = preload("res://prototype/world/aether_crystals.gd")
 
 var player: PrototypePlayer
@@ -171,6 +172,9 @@ func _ready() -> void:
         foraging = ForagingScript.new()
         foraging.build(self)
         npcs.append_array(foraging.interactions)
+        fishing = FishingScript.new()
+        fishing.build(self, world_data.region_bounds(FOREST).position)
+        npcs.append_array(fishing.interactions)
         aether_crystals = AetherCrystalsScript.new()
         aether_crystals.build(self)
         npcs.append_array(aether_crystals.interactions)
@@ -412,6 +416,7 @@ var _collect_clock: float = 0.0
 var _boss_gate_unlocked: bool
 var _gathering: bool
 var foraging: Foraging
+var fishing: Fishing
 var aether_crystals: AetherCrystals
 var _pending_boss_weapon: Dictionary = {}
 var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1383,6 +1388,9 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = enemy.global_position
     _drop_regional_gear(at, region, elite, enemy.rank == "boss")
+    if region == SWAMP and (enemy.rank == "boss" or (elite and randf() < 0.25)):
+        if not char_stats.known_recipes.has("book_alchemy_2") and char_stats.count_of("book_alchemy_2") == 0 and not _pending_treasure.has("swamp_alchemy_book_item"):
+            _treasure_reward("swamp_alchemy_book", at + Vector3.FORWARD, 0, "book_alchemy_2")
     if region == "dungeon_lighthouse":
         _spawn_coin_drop(at, randi_range(10, 27))
     if randf() < (0.34 if elite else 0.075):
@@ -2941,6 +2949,33 @@ func _heal_at_shrine(title: String) -> void:
     _show_combat_text(title + " · Đã hồi máu và lưu")
 
 var shop_menu: ShopMenu
+
+func _start_fishing(region: String) -> void:
+    if get_tree().paused or popup_layer.get_child_count() > 0:
+        return
+    if not Fishing.has_rod(char_stats):
+        _show_combat_text("Bạn cần Cần Câu Gỗ")
+        return
+    var catch_row: Array = fishing.roll_fish(region)
+    if catch_row.is_empty():
+        return
+    var item_id: String = str(catch_row[0])
+    var game: FishingMinigame = FishingMinigame.new()
+    _set_hud_visible(false)
+    player.set_move_input(Vector2.ZERO)
+    get_tree().paused = true
+    popup_layer.add_child(game)
+    game.finished.connect(func(success: bool) -> void:
+        if success:
+            char_stats.record_fishing_catch(item_id)
+            _show_combat_text("Đã câu được " + ItemDB.get_item(item_id).item_name)
+        else:
+            _show_combat_text("Cá thoát mất"))
+    game.tree_exiting.connect(func() -> void:
+        _set_hud_visible(true)
+        get_tree().paused = false)
+    game.start(int(catch_row[2]))
+
 
 func _open_shop(mode: String) -> void:
     if shop_menu != null:

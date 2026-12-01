@@ -17,6 +17,17 @@ const POINTS: Array[Array] = [
     ["farm_pear", "r2_coast", 73, 28, "food_pear", 120, "", 0],
     ["farm_orange", "r2_coast", 76, 28, "food_orange", 120, "", 0],
     ["farm_lemon", "r2_coast", 79, 28, "food_lemon", 120, "", 0],
+    ["silverleaf_r1_a", "r1_forest", -8, -58, "herb_silverleaf", 150, "", 0],
+    ["emberroot_r1", "r1_forest", 12, -91, "herb_emberroot", 180, "", 0],
+    ["frostbloom_r1", "r1_forest", 25, -105, "herb_frostbloom", 180, "", 0],
+    ["marshcap_r1", "r1_forest", -28, -77, "herb_marshcap", 180, "", 0],
+    ["silverleaf_r2", "r2_coast", 112, 27, "herb_silverleaf", 150, "", 0],
+    ["emberroot_r2", "r2_coast", 126, 36, "herb_emberroot", 180, "", 0],
+    ["frostbloom_r2", "r2_coast", 142, 21, "herb_frostbloom", 180, "", 0],
+    ["marshcap_r3_a", "r3_swamp", -126, -49, "herb_marshcap", 180, "", 0],
+    ["marshcap_r3_b", "r3_swamp", -184, -101, "herb_marshcap", 180, "", 0],
+    ["emberroot_r3", "r3_swamp", -158, -72, "herb_emberroot", 180, "", 0],
+    ["frostbloom_r3", "r3_swamp", -192, -116, "herb_frostbloom", 180, "", 0],
 ]
 const CHESTS: Array[Array] = [
     ["forest_chest_01", -13, -64, "shard_wood", 24],
@@ -64,9 +75,9 @@ func build(host: Node3D) -> void:
                 plants.append(at_plant - at)
             ItemModels.batch(node, item.model_path, plants, 0.54, 23.0)
         else:
-            var fruit: Node3D = ItemModels.model(item.model_path, 0.43, Color.WHITE, true, 19.0)
+            var fruit: Node3D = ItemModels.model(item.model_path, 0.43, item.model_tint, true, 19.0)
             node.add_child(fruit)
-            if str(point[1]) == "r2_coast":
+            if str(point[0]).begins_with("farm_"):
                 fruit.position = Vector3(0.55, 1.15, 0.08)
                 var tree: Node3D = ItemModels.model("res://assets/kaykit/hexagon_extra/tree_single_A.gltf", 2.6, Color.WHITE, true, 25.0)
                 node.get_parent().add_child(tree)
@@ -95,6 +106,8 @@ func _ground(region: String, x: float, z: float) -> Vector3:
     var height: float
     if region == "r1_forest":
         height = preload("res://prototype/world/regions/r1_layout.gd").baked_height(_heightmap, at - _forest_origin)
+    elif region == "r3_swamp":
+        height = preload("res://prototype/world/regions/r3_layout.gd").height(at)
     else:
         height = preload("res://prototype/world/regions/r2_layout.gd").baked_height(at)
     return Vector3(x, height, z)

@@ -401,6 +401,8 @@ func _item_detail() -> Control:
             eff.free()
     var desc := Label.new()
     desc.text = item.description
+    if Fishing.is_catch(item.id):
+        desc.text += "\nSổ Cá · Đã câu %d" % int(stats.fishing_catches.get(item.id, 0))
     desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     desc.theme_type_variation = &"MutedLabel"
     desc.custom_minimum_size.x = 460
@@ -420,6 +422,14 @@ func _item_detail() -> Control:
             stats.equip(entry)
             _selected = {})
         col.add_child(b)
+    elif item.category == "key" and item.effect.get("recipe_book", false):
+        var read: Button = Button.new()
+        read.text = "Đã học" if stats.known_recipes.has(item.id) else "Đọc"
+        read.disabled = stats.known_recipes.has(item.id)
+        read.theme_type_variation = &"PrimaryButton"
+        read.custom_minimum_size.y = 88
+        read.pressed.connect(func() -> void: stats.learn_recipe(item.id))
+        col.add_child(read)
     elif item.category == "consumable":
         var b := Button.new()
         b.text = "Đọc" if item.id.begins_with("scroll_") else "Dùng"

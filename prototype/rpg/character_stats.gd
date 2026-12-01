@@ -54,6 +54,8 @@ var inventory: Array[Dictionary] = []
 var quick_items: Dictionary = DEFAULT_QUICK_ITEMS.duplicate()
 var _affix_sequence: int = 0
 var gold: int = 0
+var known_recipes: Array[String] = []
+var fishing_catches: Dictionary = {}
 var star_points: int = 0
 var constellation_stars: Dictionary = {}
 var _refine_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -78,6 +80,8 @@ func configure_character(id: String) -> void:
 	realm_index = 0
 	star_points = 0
 	constellation_stars.clear()
+	known_recipes.clear()
+	fishing_catches.clear()
 	breakthrough_ready = false
 	breakthrough_trial_active = false
 	breakthrough_trial = {}
@@ -989,6 +993,46 @@ func cook(id: String) -> bool:
 	var recipes: Dictionary = FoodTreasure.data()["cooking"]
 	return recipes.has(id) and craft_item(ItemDB.get_item(id), recipes[id])
 
+func alchemy_unlocked(recipe: Dictionary) -> bool:
+	var book: String = str(recipe.get("unlock", ""))
+	return book.is_empty() or known_recipes.has(book)
+
+
+func brew_cost(recipe: Dictionary, count: int) -> Dictionary:
+	var total: Dictionary = {"gold": int(recipe.get("gold", 0)) * count}
+	var ingredients: Dictionary = recipe.get("ingredients", {})
+	for key: String in ingredients:
+		total[key] = int(ingredients[key]) * count
+	return total
+
+
+func brew(id: String, count: int = 1) -> bool:
+	var recipes: Dictionary = FoodTreasure.data().get("alchemy", {})
+	var recipe: Dictionary = recipes.get(id, {})
+	if count not in [1, 5] or recipe.is_empty() or not alchemy_unlocked(recipe):
+		return false
+	return craft_item(ItemDB.get_item(id), brew_cost(recipe, count), count)
+
+
+func learn_recipe(book_id: String) -> bool:
+	if book_id not in ["book_alchemy_1", "book_alchemy_2"] or known_recipes.has(book_id):
+		return false
+	if count_of(book_id) < 1:
+		return false
+	known_recipes.append(book_id)
+	consume(book_id, 1)
+	return true
+
+
+func record_fishing_catch(item_id: String) -> void:
+	var item: ItemData = ItemDB.get_item(item_id)
+	if item == null:
+		return
+	fishing_catches[item_id] = int(fishing_catches.get(item_id, 0)) + 1
+	add_item(item)
+	if randf() < 0.1:
+		add_item(ItemDB.get_item("scale_glimmer"))
+
 
 const MATERIAL_COSTS: Dictionary = {
 	"iron": {"gold": 50, "ore_iron": 2},
@@ -1037,11 +1081,11 @@ func craft_weapon(item: ItemData, cost: Dictionary) -> bool:
 	return item != null and item.slot == "weapon" and craft_item(item, cost)
 
 
-func craft_item(item: ItemData, cost: Dictionary) -> bool:
-	if item == null or not has_cost(cost):
+func craft_item(item: ItemData, cost: Dictionary, count: int = 1) -> bool:
+	if item == null or count <= 0 or not has_cost(cost):
 		return false
 	_pay(cost)
-	add_item(item)
+	add_item(item, count)
 	return true
 
 
@@ -1150,13 +1194,22 @@ func to_dict() -> Dictionary:
 		"martial_node_levels": martial_node_levels,
 		"martial_bindings": martial_bindings,
 		"inner_arts": inner_arts, "mystic_skills": mystic_skills, "quick_items": quick_items.duplicate(),
-		"affix_sequence": _affix_sequence, "stars": constellation_stars.duplicate(), "star_points": star_points}
+		"affix_sequence": _affix_sequence, "stars": constellation_stars.duplicate(), "star_points": star_points,
+		"known_recipes": known_recipes.duplicate(), "fishing_catches": fishing_catches.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
 	configure_character(str(d.get("character_id", "rogue")))
 	_affix_sequence = maxi(0, int(d.get("affix_sequence", 0)))
 	quick_items = DEFAULT_QUICK_ITEMS.duplicate()
+	var saved_recipes: Variant = d.get("known_recipes", [])
+	if saved_recipes is Array:
+		for recipe: Variant in saved_recipes:
+			if str(recipe) in ["book_alchemy_1", "book_alchemy_2"]:
+				known_recipes.append(str(recipe))
+	var saved_catches: Variant = d.get("fishing_catches", {})
+	if saved_catches is Dictionary:
+		fishing_catches = saved_catches.duplicate()
 	var saved_quick: Variant = d.get("quick_items", {})
 	if saved_quick is Dictionary:
 		for slot: String in quick_items:
