@@ -17,14 +17,14 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float tint_amount = 0.0;
 // Cây sát camera mờ dần (dither) để camera không chui vào tán.
 uniform bool occlude = true;  // tắt cho cỏ/hoa: bỏ qua đục lỗ quanh nhân vật + mờ sát camera
-const float NEAR_FADE_START = 7.5;
-const float NEAR_FADE_END = 3.5;
+const float NEAR_FADE_START = 10.0;
+const float NEAR_FADE_END = 5.0;
 varying flat float distance_to_camera;
 varying vec3 world_pos;
 // Vị trí ngực người chơi (cập nhật mỗi khung từ prototype_main). Cây nằm giữa camera và
 // người chơi được đục lỗ dither để luôn nhìn thấy nhân vật.
 global uniform vec3 occlusion_target;
-const float OCCLUSION_RADIUS = 2.2;
+const float OCCLUSION_RADIUS = 2.8;
 
 void vertex() {
     vec3 at = MODEL_MATRIX[3].xyz;

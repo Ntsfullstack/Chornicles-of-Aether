@@ -237,7 +237,7 @@ func _process(_delta: float) -> void:
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
     if not in_dungeon:
-        _update_forest_mood(_delta, map_area == r1_map, map_area == r2_map, map_area == r3_map)
+        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map, map_area == r2_map, map_area == r3_map)  # làng cũng trời ngày MegaKit
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
         _queue_save()
     if camera_rig != null:
@@ -1678,6 +1678,8 @@ func apply_graphics(level: String) -> void:
     GraphicsSettings.apply_sun(sun_light, level)
     if r1_root != null:
         r1_root.set_graphics(level)
+    for nature: Node in get_tree().get_nodes_in_group("nature_vegetation"):
+        (nature as NatureVegetation).set_graphics(level)
 
 func _open_dialogue() -> void:
     _talk_to_quest_npc("Eira")

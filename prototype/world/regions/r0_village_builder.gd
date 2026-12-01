@@ -29,8 +29,8 @@ func build(host: Node3D) -> void:
     _world_data = host.world_data
     _add_ground()
     # Viền rừng (cây lớn) quanh bản đồ.
-    for pos in [Vector3(-20.0, 0.0, -16.0), Vector3(24.0, 0.0, -17.0), Vector3(27.0, 0.0, 15.0), Vector3(-20.0, 0.0, 20.0), Vector3(10.0, 0.0, 24.0), Vector3(-25.0, 0.0, 2.0), Vector3(25.0, 0.0, -2.0), Vector3(-26.0, 0.0, -25.0), Vector3(-13.0, 0.0, -27.0), Vector3(26.0, 0.0, -25.0), Vector3(-26.0, 0.0, 25.0), Vector3(-13.0, 0.0, 27.0), Vector3(-8.5, 0.0, 28.0), Vector3(13.0, 0.0, 28.0), Vector3(26.0, 0.0, 25.0), Vector3(-27.0, 0.0, -10.0), Vector3(27.0, 0.0, 10.0)]:
-        _add_tree(pos)
+    # Cây viền + cỏ hoa MegaKit: world/regions/r0_village/nature.json (tools/world/scatter_nature.gd).
+    add_child(NatureVegetation.new().setup("r0_village"))
     for pos in [Vector3(12.0, 0.0, 22.0), Vector3(18.0, 0.0, -7.0), Vector3(-17.0, 0.0, -7.0), Vector3(8.0, 0.0, -9.0), Vector3(-5.0, 0.0, -18.0), Vector3(-22.0, 0.0, 9.0)]:
         _add_rock(pos)
     _build_village()
@@ -46,7 +46,6 @@ func build(host: Node3D) -> void:
     _batch_static_scenery()
     _add_npcs(host)
     _add_shrine_interaction(host)
-    _add_grass_bushes()
     if not host.has_meta("capture_region"):
         VFX.fireflies(self, Vector3(0.0, 1.8, 0.0), Vector3(26.0, 1.4, 26.0))
 

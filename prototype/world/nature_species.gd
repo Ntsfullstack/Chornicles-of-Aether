@@ -1,0 +1,65 @@
+extends RefCounted
+## Bộ loài cây cỏ Stylized Nature MegaKit cho làng (r0), Bờ Biển (r2) và Đầm Lầy (r3).
+## Cùng định dạng với r1_scatter.gd: group canopy/shrub/ground, "cover" chọn vùng mọc,
+## "leaf_tint" nhuộm lá (giữ sáng tối texture), "trunk" = bán kính thân có va chạm.
+
+const N := "res://assets/quaternius/stylized_nature/glTF/"
+
+const R0 := [
+    {"id": "oak_a", "path": N + "CommonTree_1.gltf", "spacing": 6.0, "cover": "border",
+        "group": "canopy", "scale": 1.15, "trunk": 0.38, "wind": 0.006, "range": 70.0, "rarity": 1.0},
+    {"id": "oak_b", "path": N + "CommonTree_5.gltf", "spacing": 6.0, "cover": "border",
+        "group": "canopy", "scale": 1.2, "trunk": 0.38, "wind": 0.006, "range": 70.0, "rarity": 1.0},
+    {"id": "bush", "path": N + "Bush_Common.gltf", "spacing": 3.2, "cover": "grass",
+        "group": "shrub", "scale": 1.0, "wind": 0.012, "range": 50.0, "rarity": 0.18, "leaf_tint": "#5F9230"},
+    {"id": "flowers_a", "path": N + "Flower_3_Group.gltf", "spacing": 1.6, "cover": "grass",
+        "group": "ground", "scale": 0.6, "wind": 0.05, "range": 30.0, "rarity": 0.12},
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.3, "cover": "grass",
+        "group": "ground", "scale": 0.95, "wind": 0.09, "range": 32.0, "rarity": 0.7},
+]
+
+const R2 := [
+    {"id": "oak", "path": N + "CommonTree_2.gltf", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.95, "trunk": 0.36, "wind": 0.008, "range": 80.0, "rarity": 0.5},
+    {"id": "oak_b", "path": N + "CommonTree_3.gltf", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.9, "trunk": 0.34, "wind": 0.008, "range": 80.0, "rarity": 0.4},
+    {"id": "pine", "path": N + "Pine_5.gltf", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.95, "trunk": 0.33, "wind": 0.004, "range": 80.0, "rarity": 0.45},
+    {"id": "bush", "path": N + "Bush_Common.gltf", "spacing": 3.4, "cover": "grass",
+        "group": "shrub", "scale": 1.0, "wind": 0.014, "range": 54.0, "rarity": 0.16, "leaf_tint": "#6A9A34"},
+    {"id": "fern", "path": N + "Fern_1.gltf", "spacing": 3.4, "cover": "forest",
+        "group": "shrub", "scale": 0.75, "wind": 0.03, "range": 46.0, "rarity": 0.4},
+    {"id": "beach_plant", "path": N + "Plant_7_Big.gltf", "spacing": 2.4, "cover": "sand",
+        "group": "ground", "scale": 1.2, "wind": 0.05, "range": 32.0, "rarity": 0.35},
+    {"id": "flowers_a", "path": N + "Flower_3_Group.gltf", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.6, "wind": 0.06, "range": 30.0, "rarity": 0.1},
+    {"id": "flowers_b", "path": N + "Flower_4_Group.gltf", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.5, "wind": 0.06, "range": 30.0, "rarity": 0.07},
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.35, "cover": "grass",
+        "group": "ground", "scale": 1.0, "wind": 0.11, "range": 32.0, "rarity": 0.65},
+    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.35, "cover": "grass",
+        "group": "ground", "scale": 0.85, "wind": 0.1, "range": 30.0, "rarity": 0.2},
+]
+
+const R3 := [
+    {"id": "dead_a", "path": N + "DeadTree_1.gltf", "spacing": 6.0, "cover": "forest",
+        "group": "canopy", "scale": 0.9, "trunk": 0.36, "wind": 0.002, "range": 70.0, "rarity": 0.45},
+    {"id": "dead_b", "path": N + "DeadTree_3.gltf", "spacing": 6.0, "cover": "forest",
+        "group": "canopy", "scale": 0.85, "trunk": 0.34, "wind": 0.002, "range": 70.0, "rarity": 0.4},
+    {"id": "twisted", "path": N + "TwistedTree_3.gltf", "spacing": 8.0, "cover": "forest",
+        "group": "canopy", "scale": 0.42, "trunk": 0.5, "wind": 0.002, "range": 70.0, "rarity": 0.06, "leaf_tint": "#5E6B3A"},
+    {"id": "fern", "path": N + "Fern_1.gltf", "spacing": 3.0, "cover": "grass",
+        "group": "shrub", "scale": 0.85, "wind": 0.025, "range": 46.0, "rarity": 0.4, "leaf_tint": "#56703A"},
+    {"id": "big_plant", "path": N + "Plant_1_Big.gltf", "spacing": 3.0, "cover": "grass",
+        "group": "shrub", "scale": 1.0, "wind": 0.03, "range": 46.0, "rarity": 0.2, "leaf_tint": "#617A3C"},
+    {"id": "mushroom", "path": N + "Mushroom_Laetiporus.gltf", "spacing": 1.8, "cover": "grass",
+        "group": "ground", "scale": 0.6, "wind": 0.0, "range": 26.0, "rarity": 0.02},
+    {"id": "reeds", "path": N + "Grass_Wispy_Tall.gltf", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.9, "wind": 0.07, "range": 30.0, "rarity": 0.4, "leaf_tint": "#7E8C4C"},
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.95, "wind": 0.08, "range": 30.0, "rarity": 0.45, "leaf_tint": "#6F7F45"},
+]
+
+
+static func for_region(region: String) -> Array:
+    return {"r0_village": R0, "r2_coast": R2, "r3_swamp": R3}.get(region, [])

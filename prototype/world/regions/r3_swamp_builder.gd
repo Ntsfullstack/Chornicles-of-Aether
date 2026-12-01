@@ -34,6 +34,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_swamp_landmarks()
     _build_fog_water()
     _build_swamp_props()
+    add_child(NatureVegetation.new().setup("r3_swamp"))
     _build_boardwalks()
     _build_npcs(host, capture)
     if capture:
@@ -247,15 +248,18 @@ func _build_swamp_props() -> void:
     var temple: Vector3 = _world.poi_position("swamp_temple")
     var camp: Vector3 = _world.poi_position("swamp_camp_1")
     var types: Array[Array] = [
-        ["DeadTrees", LOW_DEAD, 70, 5.6, Color("#42493F"), 0.46],
-        ["GnarledTrees", TREES + "creepy_tree_1.tscn", 34, 4.9, Color("#515345"), 0.43],
+        # Cây chết, cỏ, nấm → MegaKit (NatureVegetation). Giữ rễ + đá; i < 2 không còn loài nào.
+        ["Unused0", "", 0, 1.0, Color.WHITE, 0.0],
+        ["Unused1", "", 0, 1.0, Color.WHITE, 0.0],
         ["Roots", TREES + "root_2_001.tscn", 40, 0.8, Color("#555444"), 0.0],
-        ["Grass", NATURE + "Grass_Wispy_Tall.gltf", 120, 1.1, Color("#69714E"), 0.0],
-        ["Mushrooms", NATURE + "Mushroom_Common.gltf", 34, 0.65, Color("#AB9063"), 0.0],
+        ["Unused3", "", 0, 1.0, Color.WHITE, 0.0],
+        ["Unused4", "", 0, 1.0, Color.WHITE, 0.0],
         ["Rocks", ROCKS + "rock_medium_2.tscn", 30, 1.1, Color("#565C50"), 0.0],
     ]
     for i in types.size():
         var spec: Array = types[i]
+        if int(spec[2]) <= 0:
+            continue
         var mesh: Mesh = _scaled_mesh(str(spec[1]), float(spec[3]))
         if mesh == null:
             continue

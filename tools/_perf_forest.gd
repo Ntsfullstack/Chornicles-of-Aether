@@ -5,6 +5,7 @@ const POIS := ["forest_entrance", "meteor_crater", "forest_bridge", "forest_band
 
 var game_noproc: bool = false
 var graphics_level: String = ""
+var region_id: String = ""
 
 func _initialize() -> void:
     SaveSystem.enabled = false
@@ -20,6 +21,7 @@ func _run() -> void:
             "msaa": root.msaa_3d = int(kv[1]) as Viewport.MSAA
             "noproc": game_noproc = true
             "graphics": graphics_level = kv[1]
+            "region": region_id = kv[1]
             "fxaa": root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if kv[1] == "1" else Viewport.SCREEN_SPACE_AA_DISABLED
     Engine.max_fps = 0
     RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
@@ -35,7 +37,13 @@ func _run() -> void:
         game.set_process(false)
     var total: float = 0.0
     var worst: float = 1e9
-    for poi: String in POIS:
+    var pois: Array = POIS
+    if not region_id.is_empty():
+        pois = []
+        for poi: Dictionary in game.world_data.region_pois(region_id):
+            if pois.size() < 5 and not str(poi.id).contains("chest"):
+                pois.append(str(poi.id))
+    for poi: String in pois:
         var at: Vector3 = game.world_data.poi_position(poi)
         game.player.global_position = at + Vector3.UP * 1.5
         await create_timer(2.0).timeout
@@ -64,5 +72,5 @@ func _run() -> void:
         print("[perf] %-20s avg=%.0f fps (%.1f ms)  low1%%=%.0f fps  calls=%d prims=%d" % [poi, 1000.0 / avg_ms, avg_ms, 1000.0 / p99, calls, prims])
         total += 1000.0 / avg_ms
         worst = minf(worst, 1000.0 / p99)
-    print("[perf] TRUNG BÌNH %.0f fps · thấp nhất %.0f fps" % [total / POIS.size(), worst])
+    print("[perf] TRUNG BÌNH %.0f fps · thấp nhất %.0f fps" % [total / pois.size(), worst])
     quit()

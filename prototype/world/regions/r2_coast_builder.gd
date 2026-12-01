@@ -48,6 +48,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _add_pirate_pack(capture)
     _add_food_decor()
     _add_scatter()
+    add_child(NatureVegetation.new().setup("r2_coast"))
     if not capture:
         _build_npcs()
         _build_interactions()
@@ -363,6 +364,8 @@ func _add_scatter() -> void:
         if section == "WaterPlants":
             _prop(section, row[1], Vector3(at.x, Layout.WATER_Y + 0.04, at.y), row[4], row[5])
         else:
+            if section == "Scatter" and str(row[1]).begins_with("tree"):
+                continue  # cây lục giác cũ → cây MegaKit (NatureVegetation)
             if section == "Scatter":
                 section += "_%d_%d" % [floori((at.x - _bounds.position.x) / 48.0), floori((at.y - _bounds.position.y) / 48.0)]
             _place(section, row[1], at, row[4], row[5])
