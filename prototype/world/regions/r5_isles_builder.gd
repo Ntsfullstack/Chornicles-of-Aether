@@ -37,6 +37,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_shrines(host, capture)
     _build_chests(host, capture)
     _build_charts(host, capture)
+    _build_star_gate(host, capture)
     _build_npcs(host, capture)
     _build_edge_walls()
     if capture:
@@ -440,3 +441,48 @@ func set_chart_taken(id: String) -> void:
     if charts.has(id):
         charts[id].set_meta("claimed", true)
         charts[id].hide()
+
+
+# --- Cổng Sao (mở sau chương 5, dẫn tới Thánh Điện Nhật Nguyệt) ---------------------------------
+var _star_gate: Node3D
+
+func _build_star_gate(host: Node3D, capture: bool) -> void:
+    var at2: Vector2 = _poi2("isles_star_gate")
+    _star_gate = Node3D.new()
+    _star_gate.name = "StarGate"
+    _star_gate.position = _grounded(at2)
+    add_child(_star_gate)
+    var ring := MeshInstance3D.new()
+    var torus := TorusMesh.new()
+    torus.inner_radius = 1.45
+    torus.outer_radius = 1.65
+    torus.rings = 32
+    torus.ring_segments = 6
+    ring.mesh = torus
+    ring.rotation.x = PI * 0.5
+    ring.position = Vector3.UP * 2.0
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color("#7FE3FF")
+    mat.emission_enabled = true
+    mat.emission = Color("#7FE3FF")
+    mat.emission_energy_multiplier = 2.6
+    ring.material_override = mat
+    _star_gate.add_child(ring)
+    var spin := ring.create_tween().set_loops()
+    spin.tween_property(ring, "rotation:z", TAU, 6.0).from(0.0)
+    var light := OmniLight3D.new()
+    light.light_color = Color("#7FE3FF")
+    light.light_energy = 1.6
+    light.omni_range = 8.0
+    light.position = Vector3.UP * 2.0
+    _star_gate.add_child(light)
+    VFX.fireflies(_star_gate, Vector3.UP * 2.0, Vector3(1.4, 1.4, 0.5)).amount = 16
+    _label(_star_gate, "Cổng Sao · Thánh Điện Nhật Nguyệt", 3.9, 26).visibility_range_end = 28.0
+    _star_gate.hide()
+    if not capture:
+        npcs.append({"node": _star_gate, "prompt": "Bước qua Cổng Sao", "action": Callable(host, "_take_star_gate").bind("to_temple")})
+
+
+func set_star_gate_open(open: bool) -> void:
+    if _star_gate != null:
+        _star_gate.visible = open

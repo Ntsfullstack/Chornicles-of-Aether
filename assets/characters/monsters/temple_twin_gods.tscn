@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+
+[sub_resource type="TorusMesh" id="halo_mesh"]
+inner_radius = 0.62
+outer_radius = 0.72
+rings = 32
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="halo_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.35, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="PrismMesh" id="ray_mesh"]
+size = Vector3(0.12, 0.35, 0.04)
+
+[node name="temple_twin_gods" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+tint = Color(1, 0.82, 0.47, 1)
+model_scale = 1.6
+
+[node name="SunHalo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 2.05, -0.38)
+mesh = SubResource("halo_mesh")
+surface_material_override/0 = SubResource("halo_mat")
+cast_shadow = 0
+
+[node name="HaloLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -0.3)
+light_color = Color(1, 0.85, 0.5, 1)
+light_energy = 1.4
+omni_range = 5.0

@@ -23,6 +23,9 @@ const RUNE := Color("#7FE3FF")
 const CORAL := Color("#E8574A")
 const CORAL_DARK := Color("#A8323A")
 const DEEP := Color("#1F4F5C")
+const SUN_GOLD := Color("#FFC94D")
+const MOON_SILVER := Color("#B9CFF5")
+const ECLIPSE := Color("#3A2A5C")
 
 var _parts: Array[Dictionary] = []
 
@@ -37,6 +40,7 @@ func _initialize() -> void:
         "grove_armor": _grove_armor, "tide_armor": _tide_armor, "mire_armor": _mire_armor,
         "star_ring": _star_ring, "star_amulet": _star_amulet, "star_charm": _star_charm, "star_armor": _star_armor,
         "coral_ring": _coral_ring, "coral_amulet": _coral_amulet, "coral_charm": _coral_charm, "coral_armor": _coral_armor,
+        "eclipse_ring": _eclipse_ring, "eclipse_amulet": _eclipse_amulet, "eclipse_charm": _eclipse_charm, "eclipse_armor": _eclipse_armor,
         "frag_blade": _frag_blade, "frag_plate": _frag_plate, "frag_jewel": _frag_jewel, "frag_rune": _frag_rune,
     }
     var made := 0
@@ -499,6 +503,58 @@ func _coral_armor() -> void:
     _metal(extrude(fan_poly(0.27, deg_to_rad(124.0), 5), 0.03, 0.006), GOLD, xf(Vector3(0, 0.19, 0.31), Vector3(-12, 0, 0)))
     _coral_branch(Vector3(0.22, 0.3, 0.26), 0.22, 20.0, 0.0)
     _coral_branch(Vector3(-0.22, 0.3, 0.26), 0.2, -20.0, 30.0, CORAL_DARK)
+
+
+# ---------------------------------------------------------------- BỘ NHẬT NGUYỆT (R6)
+## Đĩa nhật nguyệt: nửa trái vàng (mặt trời, tia), nửa phải bạc (lưỡi liềm).
+func _sun_moon_disc(center: Vector3, radius: float, depth: float) -> void:
+    # tia mặt trời phía sau
+    _metal(extrude(star_poly(12, radius * 1.4, radius * 1.05), depth * 0.6, 0.01), SUN_GOLD, xf(center + Vector3(0, 0, -depth * 0.35)))
+    # mặt trời tròn
+    var disc := PackedVector2Array()
+    for i in 24:
+        var a: float = TAU * float(i) / 24.0
+        disc.append(Vector2(cos(a), sin(a)) * radius)
+    _add(extrude(disc, depth, 0.01), SUN_GOLD, xf(center), {"metal": 0.3, "rough": 0.35, "glow": 0.3})
+    # lưỡi liềm trăng bạc che nửa phải (cung ngoài r, cung trong lệch phải)
+    var crescent := PackedVector2Array()
+    for i in 13:
+        var a: float = -PI * 0.5 + PI * float(i) / 12.0
+        crescent.append(Vector2(cos(a), sin(a)) * radius * 1.04)
+    for i in 13:
+        var a: float = PI * 0.5 - PI * float(i) / 12.0
+        crescent.append(Vector2(cos(a) * 0.55, sin(a)) * radius * 0.92 + Vector2(radius * 0.05, 0))
+    _add(extrude(crescent, depth * 0.6, 0.008), MOON_SILVER, xf(center + Vector3(0, 0, depth * 0.55)), {"metal": 0.3, "rough": 0.3, "glow": 0.25})
+    _add(sphere(radius * 0.2, 8, 5), ECLIPSE, xf(center + Vector3(-radius * 0.35, 0, depth * 0.6)), {"rough": 0.3, "glow": 0.5})
+
+
+func _eclipse_ring() -> void:
+    _ring_band(GOLD, 0.42, 0.07)
+    _metal(torus(0.42, 0.03, 24, 4), MOON_SILVER, xf(Vector3(0, 0, 0.06)))
+    _metal(lathe([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.15, 0.07)], 8), GOLD, xf(Vector3(0, 0.45, 0)))
+    _sun_moon_disc(Vector3(0, 0.66, 0), 0.15, 0.08)
+
+
+func _eclipse_amulet() -> void:
+    _chain(GOLD)
+    _sun_moon_disc(Vector3(0, -0.18, 0), 0.26, 0.07)
+
+
+func _eclipse_charm() -> void:
+    # đồng hồ mặt trời mini: đế cẩm thạch, kim vàng, đĩa nhật nguyệt lơ lửng
+    _add(lathe([Vector2(0, -0.42), Vector2(0.3, -0.42), Vector2(0.28, -0.34), Vector2(0.2, -0.3), Vector2(0, -0.3)], 10), Color("#E8E1D4"), xf(Vector3.ZERO), {"rough": 0.6})
+    _metal(cone(0.05, 0.34, 4), GOLD, xf(Vector3(0, -0.14, 0)))
+    _sun_moon_disc(Vector3(0, 0.2, 0), 0.2, 0.06)
+    _metal(torus(0.3, 0.015, 24, 4), MOON_SILVER, xf(Vector3(0, 0.2, 0), Vector3(70, 20, 0)))
+
+
+func _eclipse_armor() -> void:
+    var cloth := {"rough": 0.5, "name": "eclipse"}
+    _torso(ECLIPSE, cloth)
+    _pauldrons(SUN_GOLD.darkened(0.1), {"metal": 0.3, "rough": 0.35})
+    for y in [-0.42, 0.42]:
+        _metal(torus(0.5 + (0.02 if y < 0 else -0.06), 0.025, 16, 4), MOON_SILVER if y < 0 else GOLD, xf(Vector3(0, y, 0), Vector3(90, 0, 0), Vector3(1, 0.62, 1)))
+    _sun_moon_disc(Vector3(0, 0.2, 0.34), 0.14, 0.05)
 
 
 # ---------------------------------------------------------------- MẢNH GHÉP (hệ thống ghép đồ)

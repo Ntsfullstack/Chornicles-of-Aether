@@ -1650,6 +1650,20 @@
       "attack": 18,
       "signature": true,
       "keep_material": true
+    },
+    {
+      "id": "eclipse_wand",
+      "name": "Đũa Nhật Thực",
+      "class": "wand_orb",
+      "model": "wand_B.gltf",
+      "scale": 1.0,
+      "material": "obsidian",
+      "element": "dark",
+      "attack": 20,
+      "signature": true,
+      "keep_material": true,
+      "description": "Đũa cân bằng ánh sáng và bóng tối của thánh điện.",
+      "orb": true
     }
   ]
 }

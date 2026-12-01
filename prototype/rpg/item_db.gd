@@ -75,6 +75,10 @@ const DEFS := [
 	["coral_amulet", "Bùa San Hô Đỏ", "SSR", "equipment", "accessory", {"hp": 80, "mana": 40}, {}, "res://assets/custom/items/coral_amulet.glb", "Một mảnh của Bộ San Hô Đỏ."],
 	["coral_charm", "Ấn San Hô Đỏ", "UR", "equipment", "accessory", {"armor": 28, "crit": 6}, {}, "res://assets/custom/items/coral_charm.glb", "Một mảnh của Bộ San Hô Đỏ."],
 	["coral_ring", "Nhẫn San Hô Đỏ", "UR", "equipment", "ring", {"hp": 100, "crit": 8}, {}, "res://assets/custom/items/coral_ring.glb", "Một mảnh của Bộ San Hô Đỏ."],
+	["eclipse_armor", "Giáp Nhật Nguyệt", "UR", "equipment", "armor", {"armor": 76, "hp": 160}, {}, "res://assets/custom/items/eclipse_armor.glb", "Một mảnh của Bộ Nhật Nguyệt."],
+	["eclipse_amulet", "Bùa Nhật Nguyệt", "UR", "equipment", "accessory", {"hp": 100, "mana": 50}, {}, "res://assets/custom/items/eclipse_amulet.glb", "Một mảnh của Bộ Nhật Nguyệt."],
+	["eclipse_charm", "Ấn Nhật Nguyệt", "UR", "equipment", "accessory", {"armor": 36, "mana": 35}, {}, "res://assets/custom/items/eclipse_charm.glb", "Một mảnh của Bộ Nhật Nguyệt."],
+	["eclipse_ring", "Nhẫn Nhật Nguyệt", "UR", "equipment", "ring", {"hp": 120, "atk": 12}, {}, "res://assets/custom/items/eclipse_ring.glb", "Một mảnh của Bộ Nhật Nguyệt."],
 ]
 
 static var _cache: Dictionary = {}

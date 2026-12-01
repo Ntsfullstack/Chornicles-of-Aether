@@ -1320,6 +1320,153 @@
         "stationary": true,
         "aggro_distance": 22.0
       }
+    },
+    "temple_sentinel": {
+      "name": "Lính Gác Cẩm Thạch",
+      "family": "temple",
+      "role": "tank",
+      "element": "light",
+      "base_hp": 1550,
+      "base_attack": 82,
+      "base_exp": 410,
+      "move_speed": 1.5,
+      "scale": 1.2,
+      "skills": [
+        "temple_guard_slash"
+      ],
+      "ai": {
+        "front_damage_scale": 0.5
+      },
+      "asset": "res://assets/characters/monsters/temple_sentinel.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 72,
+      "region": "r6_temple"
+    },
+    "temple_acolyte": {
+      "name": "Tín Đồ Nhật Thực",
+      "family": "temple",
+      "role": "ranged",
+      "element": "dark",
+      "base_hp": 1070,
+      "base_attack": 85,
+      "base_exp": 410,
+      "move_speed": 1.8,
+      "scale": 1.0,
+      "skills": [
+        "temple_eclipse_bolt",
+        "temple_sun_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 7.0,
+        "retreat_distance": 4.5
+      },
+      "asset": "res://assets/characters/monsters/temple_acolyte.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 72,
+      "region": "r6_temple"
+    },
+    "temple_moon_wraith": {
+      "name": "Hồn Ma Nguyệt Quang",
+      "family": "temple",
+      "role": "ranged",
+      "element": "dark",
+      "base_hp": 1030,
+      "base_attack": 86,
+      "base_exp": 430,
+      "move_speed": 1.6,
+      "scale": 0.8,
+      "skills": [
+        "temple_moon_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 7.0,
+        "retreat_distance": 4.0
+      },
+      "asset": "res://assets/characters/monsters/temple_moon_wraith.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 75,
+      "region": "r6_temple"
+    },
+    "temple_sun_gargoyle": {
+      "name": "Tượng Gác Mặt Trời",
+      "family": "temple",
+      "role": "melee",
+      "element": "light",
+      "base_hp": 1780,
+      "base_attack": 94,
+      "base_exp": 470,
+      "move_speed": 1.4,
+      "scale": 1.3,
+      "skills": [
+        "temple_sun_slam"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/temple_sun_gargoyle.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 72,
+      "region": "r6_temple"
+    },
+    "temple_eclipse_knight": {
+      "name": "Hiệp Sĩ Nhật Thực",
+      "family": "temple",
+      "role": "melee",
+      "element": "dark",
+      "base_hp": 5000,
+      "base_attack": 98,
+      "base_exp": 1500,
+      "move_speed": 1.7,
+      "scale": 1.35,
+      "skills": [
+        "temple_guard_slash"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/temple_eclipse_knight.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "rank": "elite",
+      "level": 80,
+      "region": "r6_temple"
+    },
+    "temple_twin_gods": {
+      "name": "Song Thần Nhật Nguyệt",
+      "family": "temple",
+      "role": "boss",
+      "element": "light",
+      "base_hp": 14500,
+      "base_attack": 119,
+      "base_exp": 3600,
+      "move_speed": 1.2,
+      "scale": 1.7,
+      "skills": [
+        "temple_sun_beam",
+        "temple_sun_orb"
+      ],
+      "ai": {
+        "stationary": true,
+        "aggro_distance": 12.0
+      },
+      "asset": "res://assets/characters/monsters/temple_twin_gods.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "phase_two_skills": [
+        "temple_moon_crescent",
+        "temple_eclipse_circle"
+      ],
+      "rank": "boss",
+      "level": 85,
+      "region": "r6_temple"
     }
   }
 }

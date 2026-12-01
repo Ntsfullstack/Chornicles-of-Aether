@@ -1,0 +1,17 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Rogue.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/spellbook_open.gltf" id="5"]
+
+[node name="temple_acolyte" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Mage_Head", "Mage_Hat", "Mage_Cape")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Skeleton_Mage_Skull", "Skeleton_Mage_Eyes", "Skeleton_Mage_Jaw"]}, {"source": ExtResource("4"), "pieces": ["Skeleton_Rogue_Hood"]}])
+props = Array[Dictionary]([{"source": ExtResource("5"), "bone": "", "scale": 0.73, "position": Vector3(0.92, 1.24, 0), "rotation": Vector3(-23, 0, 0), "orbit": true}])
+proportions = {"head": [Vector3(1.1, 1.1, 1.1), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(0.96, 1, 0.96), Vector3(-13, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.57, 0.36, 0.76, 1)
+glow = Color(0.7373, 0.5137, 1.0000, 1)

@@ -167,6 +167,36 @@
       "tiers": [
         7
       ]
+    },
+    "r6_temple": {
+      "set_id": "eclipse",
+      "aether_shard_chance": 0.65,
+      "rarities": [
+        "UR"
+      ],
+      "elements": [
+        "light",
+        "dark"
+      ],
+      "materials": [
+        "gold",
+        "obsidian"
+      ],
+      "weights": {
+        "UR": 100
+      },
+      "classes": [
+        "wand_orb",
+        "staff",
+        "one_hand"
+      ],
+      "chance": 0.62,
+      "elite_weights": {
+        "UR": 100
+      },
+      "tiers": [
+        7
+      ]
     }
   },
   "elite_bonus": 0.18,

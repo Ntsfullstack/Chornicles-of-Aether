@@ -468,6 +468,8 @@ func affix_bonus(id: String) -> float:
 		total = 12.0 if id == "damage_water" and tide >= 2 else (20.0 if id == "reaction_damage" and tide >= 4 else 0.0)
 	if id == "damage_fire" and int(SetDB.counts(equipped).get("coral", 0)) >= 2:
 		total = 15.0
+	if id in ["damage_light", "damage_dark"] and int(SetDB.counts(equipped).get("eclipse", 0)) >= 2:
+		total = 15.0
 	for entry: Variant in equipped.values():
 		if entry != null:
 			var affixes: Dictionary = active_affixes(entry)
@@ -614,6 +616,9 @@ func derived() -> Dictionary:
 	if int(set_counts.get("mire", 0)) >= 2:
 		armor *= 1.12
 	var starstone_pieces: int = int(set_counts.get("starstone", 0))
+	var eclipse_active: bool = int(set_counts.get("eclipse", 0)) >= 4
+	if eclipse_active:
+		crit += 10.0
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -623,7 +628,7 @@ func derived() -> Dictionary:
 		"damage_reduction": reduction,
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
 		"crit": clampf(crit, 0.0, CRIT_CAP),
-		"skill_power": (1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01 + constellation_skill * 0.01) * (1.15 if starstone_pieces >= 4 else 1.0),
+		"skill_power": (1.0 + 0.02 * (i + intellect_bonus) + float(bonuses.get("skill_power", 0.0)) + inner_skill_power + float(affixes.get("skill_power", 0.0)) * 0.01 + constellation_skill * 0.01) * (1.15 if starstone_pieces >= 4 else 1.0) * (1.12 if eclipse_active else 1.0),
 		"skill_mana_scale": _skill_mana_scale(starstone_pieces),
 		"skill_crit": clampf(crit + float(affixes.get("skill_crit", 0.0)), 0.0, CRIT_CAP),
 		"affixes": affixes,

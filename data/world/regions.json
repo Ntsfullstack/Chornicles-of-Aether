@@ -2464,6 +2464,388 @@
             30
           ],
           "name": "Mảnh Hải Đồ trên vòng san hô"
+        },
+        {
+          "id": "isles_star_gate",
+          "type": "landmark",
+          "pos": [
+            366,
+            0,
+            46
+          ],
+          "name": "Cổng Sao Vịnh Xác Tàu"
+        }
+      ]
+    },
+    {
+      "id": "r6_temple",
+      "name": "Thánh Điện Nhật Nguyệt",
+      "bounds": [
+        -250,
+        80,
+        180,
+        160
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        70,
+        85
+      ],
+      "elements": [
+        "light",
+        "dark"
+      ],
+      "trail": [
+        "temple_dock",
+        "temple_hall",
+        "temple_sanctum"
+      ],
+      "routes": [
+        [
+          "temple_dock",
+          "temple_hall",
+          "temple_sanctum"
+        ],
+        [
+          "temple_hall",
+          "temple_sun"
+        ],
+        [
+          "temple_hall",
+          "temple_moon"
+        ],
+        [
+          "temple_dock",
+          "temple_sun"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "temple_gate",
+          "type": "landmark",
+          "pos": [
+            -84,
+            0,
+            226
+          ],
+          "name": "Cổng Sao"
+        },
+        {
+          "id": "temple_dock",
+          "type": "landmark",
+          "pos": [
+            -92,
+            0,
+            218
+          ],
+          "name": "Bến Cổng Sao"
+        },
+        {
+          "id": "temple_shrine_1",
+          "type": "shrine",
+          "pos": [
+            -96,
+            0,
+            228
+          ],
+          "name": "Điểm Lưu Cổng Sao"
+        },
+        {
+          "id": "temple_shrine_2",
+          "type": "shrine",
+          "pos": [
+            -148,
+            0,
+            186
+          ],
+          "name": "Điểm Lưu Thánh Điện"
+        },
+        {
+          "id": "temple_sun",
+          "type": "landmark",
+          "pos": [
+            -100,
+            0,
+            140
+          ],
+          "name": "Vườn Mặt Trời"
+        },
+        {
+          "id": "temple_moon",
+          "type": "landmark",
+          "pos": [
+            -225,
+            0,
+            205
+          ],
+          "name": "Vườn Mặt Trăng"
+        },
+        {
+          "id": "temple_sun_altar",
+          "type": "landmark",
+          "pos": [
+            -100,
+            0,
+            140
+          ],
+          "name": "Bàn Thờ Mặt Trời"
+        },
+        {
+          "id": "temple_moon_altar",
+          "type": "landmark",
+          "pos": [
+            -225,
+            0,
+            205
+          ],
+          "name": "Bàn Thờ Mặt Trăng"
+        },
+        {
+          "id": "temple_hall",
+          "type": "landmark",
+          "pos": [
+            -160,
+            0,
+            175
+          ],
+          "name": "Thánh Điện Nhật Nguyệt"
+        },
+        {
+          "id": "temple_priest",
+          "type": "npc",
+          "pos": [
+            -150,
+            0,
+            182
+          ],
+          "name": "Tư Tế Aurel"
+        },
+        {
+          "id": "temple_sanctum",
+          "type": "camp",
+          "pos": [
+            -200,
+            0,
+            105
+          ],
+          "name": "Nội Điện Nhật Thực"
+        },
+        {
+          "id": "temple_chest_01",
+          "type": "landmark",
+          "pos": [
+            -80,
+            0,
+            214
+          ],
+          "name": "Rương Thánh Điện 1"
+        },
+        {
+          "id": "temple_chest_02",
+          "type": "landmark",
+          "pos": [
+            -112,
+            0,
+            128
+          ],
+          "name": "Rương Thánh Điện 2"
+        },
+        {
+          "id": "temple_chest_03",
+          "type": "landmark",
+          "pos": [
+            -88,
+            0,
+            146
+          ],
+          "name": "Rương Thánh Điện 3"
+        },
+        {
+          "id": "temple_chest_04",
+          "type": "landmark",
+          "pos": [
+            -236,
+            0,
+            214
+          ],
+          "name": "Rương Thánh Điện 4"
+        },
+        {
+          "id": "temple_chest_05",
+          "type": "landmark",
+          "pos": [
+            -214,
+            0,
+            192
+          ],
+          "name": "Rương Thánh Điện 5"
+        },
+        {
+          "id": "temple_chest_06",
+          "type": "landmark",
+          "pos": [
+            -178,
+            0,
+            168
+          ],
+          "name": "Rương Thánh Điện 6"
+        },
+        {
+          "id": "temple_chest_07",
+          "type": "landmark",
+          "pos": [
+            -140,
+            0,
+            160
+          ],
+          "name": "Rương Thánh Điện 7"
+        },
+        {
+          "id": "temple_chest_08",
+          "type": "landmark",
+          "pos": [
+            -210,
+            0,
+            98
+          ],
+          "name": "Rương Thánh Điện 8"
+        },
+        {
+          "id": "temple_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            -106,
+            0,
+            130
+          ],
+          "name": "Bầy quái thánh điện 1",
+          "max_alive": 3,
+          "level": 72,
+          "radius": 5.0,
+          "enemy_table": [
+            "temple_sentinel",
+            "temple_sun_gargoyle",
+            "temple_acolyte"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "temple_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            -232,
+            0,
+            196
+          ],
+          "name": "Bầy quái thánh điện 2",
+          "max_alive": 3,
+          "level": 75,
+          "radius": 5.0,
+          "enemy_table": [
+            "temple_moon_wraith",
+            "temple_acolyte",
+            "temple_sentinel"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "temple_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            -146,
+            0,
+            162
+          ],
+          "name": "Bầy quái thánh điện 3",
+          "max_alive": 3,
+          "level": 78,
+          "radius": 5.0,
+          "enemy_table": [
+            "temple_sentinel",
+            "temple_acolyte",
+            "temple_moon_wraith"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "temple_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            -218,
+            0,
+            216
+          ],
+          "name": "Bầy quái thánh điện 4",
+          "max_alive": 3,
+          "level": 81,
+          "radius": 5.0,
+          "enemy_table": [
+            "temple_moon_wraith",
+            "temple_acolyte",
+            "temple_sentinel"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "temple_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            -88,
+            0,
+            132
+          ],
+          "name": "Bầy quái thánh điện 5",
+          "max_alive": 3,
+          "level": 83,
+          "radius": 5.0,
+          "enemy_table": [
+            "temple_sentinel",
+            "temple_sun_gargoyle",
+            "temple_acolyte"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "temple_elite",
+          "type": "spawn_zone",
+          "pos": [
+            -170,
+            0,
+            190
+          ],
+          "name": "Hiệp Sĩ Nhật Thực",
+          "max_alive": 1,
+          "level": 80,
+          "radius": 3.0,
+          "enemy_table": [
+            "temple_eclipse_knight"
+          ],
+          "rank": "elite",
+          "local_spawn": true
+        },
+        {
+          "id": "temple_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            -200,
+            0,
+            103
+          ],
+          "name": "Song Thần Nhật Nguyệt",
+          "max_alive": 1,
+          "level": 85,
+          "radius": 3.0,
+          "enemy_table": [
+            "temple_twin_gods"
+          ],
+          "rank": "boss",
+          "local_spawn": true,
+          "camp": "temple_sanctum"
         }
       ]
     }

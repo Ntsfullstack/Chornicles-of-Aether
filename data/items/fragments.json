@@ -241,5 +241,45 @@
       "r5_isles"
     ],
     "boss": "isles_kraken"
+  },
+  "eclipse_armor": {
+    "count": 40,
+    "shape": "plate",
+    "regions": [
+      "r6_temple"
+    ],
+    "boss": "temple_twin_gods"
+  },
+  "eclipse_amulet": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r6_temple"
+    ],
+    "boss": "temple_twin_gods"
+  },
+  "eclipse_charm": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r6_temple"
+    ],
+    "boss": "temple_twin_gods"
+  },
+  "eclipse_ring": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r6_temple"
+    ],
+    "boss": "temple_twin_gods"
+  },
+  "eclipse_wand_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r6_temple"
+    ],
+    "boss": "temple_twin_gods"
   }
 }

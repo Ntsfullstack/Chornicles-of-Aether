@@ -151,12 +151,12 @@ static func _ground_at(pos: Vector3) -> Vector3:
 ## Mặt đất thật dưới `pos`: {position, normal}. Dò tia từ trên cao xuống, bỏ qua nhân vật/quái.
 ## Rừng Lam Vụ có đồi nên không thể giả định y = 0 (hiệu ứng sẽ bị chôn dưới đất).
 static func _ground_hit(pos: Vector3) -> Dictionary:
-    var fallback := {"position": Vector3(pos.x, 0.0, pos.z), "normal": Vector3.UP}
+    var fallback := {"position": Vector3(pos.x, pos.y if pos.y > 60.0 else 0.0, pos.z), "normal": Vector3.UP}
     var tree := Engine.get_main_loop() as SceneTree
     if tree == null or tree.root == null or tree.root.get_world_3d() == null:
         return fallback
     var space := tree.root.get_world_3d().direct_space_state
-    var query := PhysicsRayQueryParameters3D.create(Vector3(pos.x, 60.0, pos.z), Vector3(pos.x, -30.0, pos.z))
+    var query := PhysicsRayQueryParameters3D.create(Vector3(pos.x, maxf(60.0, pos.y + 5.0), pos.z), Vector3(pos.x, -30.0, pos.z))
     query.collide_with_areas = false
     var exclude: Array[RID] = []
     for _attempt in 4:
@@ -350,6 +350,15 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
 
 # One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
 const ENEMY_FX: Dictionary = {
+    "temple_guard_slash": {"hit": "impact2", "accent": "slash"},
+    "temple_sun_bolt": {"shot": "mproj_basic_1", "hit": "impact2"},
+    "temple_eclipse_bolt": {"shot": "evil_projectile", "hit": "evil_ball"},
+    "temple_moon_bolt": {"shot": "mproj_basic_1", "hit": "impact2", "accent": "sparks"},
+    "temple_sun_slam": {"hit": "big_impact", "accent": "slam"},
+    "temple_sun_beam": {"hit": "impact2", "beam": 0.24},
+    "temple_sun_orb": {"shot": "mproj_basic_1", "hit": "explosion_air", "accent": "wave"},
+    "temple_moon_crescent": {"hit": "evil_ball", "accent": "storm"},
+    "temple_eclipse_circle": {"hit": "evil_area", "accent": "vortex"},
     "isles_bomb_lob": {"shot": "fire_projectile", "hit": "explosion_air", "accent": "slam"},
     "isles_pistol_shot": {"shot": "fire_projectile", "flash": "muzzle_flash_2", "hit": "impact2"},
     "isles_cannon_support": {"shot": "fire_projectile", "hit": "explosion_air", "accent": "slam"},
@@ -514,7 +523,7 @@ static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: fl
     var from: Vector3 = origin + Vector3.UP * height
     var hit: Vector3 = at + Vector3.UP * 0.45
     var accent: String = str(recipe.get("accent", ""))
-    if recipe.has("beam") and strike == 0:
+    if recipe.has("beam") and (strike == 0 or skill_id == "temple_sun_beam"):
         var endpoint: Vector3 = beam_end if beam_end.is_finite() else hit
         if from.distance_squared_to(endpoint) > 0.04:
             BinbunFX.beam(parent, from, endpoint, colors, float(recipe["beam"]), 0.7)

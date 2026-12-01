@@ -6,6 +6,7 @@ extends SceneTree
 const R3 := preload("res://prototype/world/regions/r3_layout.gd")
 const R4 := preload("res://prototype/world/regions/r4_layout.gd")
 const R5 := preload("res://prototype/world/regions/r5_layout.gd")
+const R6 := preload("res://prototype/world/regions/r6_layout.gd")
 const PIXEL: float = 0.5
 const LIGHT := Vector3(-0.55, 0.62, -0.55)
 
@@ -14,6 +15,7 @@ func _initialize() -> void:
     _paint("r3_swamp", R3.BOUNDS, _swamp_color)
     _paint("r4_peak", R4.BOUNDS, _peak_color)
     _paint("r5_isles", R5.BOUNDS, _isles_color)
+    _paint("r6_temple", R6.BOUNDS, _temple_color)
     print("[map_bases] done")
     quit()
 
@@ -22,7 +24,7 @@ func _paint(id: String, bounds: Rect2, colorize: Callable) -> void:
     var extent := Vector2i(bounds.size / PIXEL)
     var image := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGB8)
     var light := LIGHT.normalized()
-    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else R5.height)
+    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else (R5.height if id == "r5_isles" else R6.height))
     for y in extent.y:
         for x in extent.x:
             var at: Vector2 = bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * PIXEL
@@ -61,3 +63,13 @@ func _isles_color(at: Vector2, h: float, _slope: float) -> Color:
     var path: float = 1.0 - smoothstep(R5.PATH_HALF * 0.6, R5.PATH_HALF + 0.6, R5.path_distance(at))
     var land: Color = Color("#E2D2A2").lerp(Color("#6E9A4E"), smoothstep(1.1, 1.8, h))
     return land.lerp(Color("#A0784E"), path * smoothstep(0.6, 1.2, h))
+
+
+func _temple_color(at: Vector2, h: float, slope: float) -> Color:
+    if h < R6.EDGE_Y:
+        return Color("#D9D2EA").lerp(Color("#EFE6F0"), 0.5 + 0.5 * sin(at.x * 0.05 + at.y * 0.07))
+    var side: float = clampf((at.x - R6.MOON.x) / (R6.SUN.x - R6.MOON.x), 0.0, 1.0)
+    var land: Color = Color("#6FA394").lerp(Color("#9CB95E"), side)
+    land = land.lerp(Color("#B8AE9E"), smoothstep(0.25, 0.6, slope))
+    var path: float = 1.0 - smoothstep(R6.PATH_HALF * 0.6, R6.PATH_HALF + 0.8, R6.path_distance(at))
+    return land.lerp(Color("#EDE6D8"), path)
