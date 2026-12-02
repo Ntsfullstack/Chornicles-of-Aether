@@ -2,9 +2,9 @@ extends SceneTree
 
 const Main = preload("res://prototype/prototype_main.gd")
 const GameScene = preload("res://prototype/prototype_main.tscn")
-const LEVELS: Array[int] = [20, 40, 60, 80]
-const GIVERS: Array[String] = ["Eira", "Eira", "Học Giả Orin", "Tư Tế Aurel"]
-const TITLES: Array[String] = ["Kẻ Khai Mở", "Người Thức Tỉnh", "Bậc Thầy Vùng Đất", "Hộ Vệ Aether"]
+const LEVELS: Array[int] = [20, 40, 60, 80, 100]
+const GIVERS: Array[String] = ["Eira", "Eira", "Học Giả Orin", "Tư Tế Aurel", "Người Giữ Lửa Brann"]
+const TITLES: Array[String] = ["Kẻ Khai Mở", "Người Thức Tỉnh", "Bậc Thầy Vùng Đất", "Hộ Vệ Aether", "Huyền Thoại"]
 
 var _failures: int = 0
 
@@ -46,6 +46,9 @@ func _run() -> void:
         _expect(quests.get_status(id) == QuestManager.AVAILABLE and stats.can_awaken(tier),
             "Level-up unlocks the quest at level %d" % level)
         _expect(stats.awakening_tier == index and not stats.can_awaken(tier + 1), "No automatic or skipped tiers")
+        if level == 100:
+            quests.record_boss_defeat("highland_ancient_dragon")
+            quests.record_kill("highland_ancient_dragon", [])
         _talk(game, GIVERS[index])
         _expect(quests.get_status(id) == QuestManager.ACTIVE, "NPC offers " + id)
         _expect(quests.current_chapter == 5 and quests.tracked_id == "ch5_kraken", "Main quest remains tracked")
@@ -77,19 +80,27 @@ func _run() -> void:
             "HP, attack and crit bonuses at tier %d" % tier)
         if tier == 2:
             var menu: CharacterMenu = CharacterMenu.open(game.popup_layer, stats, Callable(), 1)
-            _expect(_has_label(menu, "Chuyển Chức · Bậc 2/4") and _has_label(menu, "Mốc tiếp theo · Cấp 60")
+            _expect(_has_label(menu, "Chuyển Chức · Bậc 2/5") and _has_label(menu, "Mốc tiếp theo · Cấp 60")
                 and _has_label(menu, "+8% HP tối đa · +8% Tấn công\n+4 điểm % Chí mạng"), "Equipment menu shows the progression and bonuses")
             menu.free()
-    _expect(CharacterStats.awakening_milestone(5).is_empty() and not stats.can_awaken(5)
-        and quests.get_quest("class_awakening_100").is_empty(), "Level 100 is reserved")
+        if tier == 5:
+            var menu: CharacterMenu = CharacterMenu.open(game.popup_layer, stats, Callable(), 1)
+            _expect(_has_label(menu, "Chuyển Chức · Bậc 5/5") and _has_label(menu, "Đã đạt bậc tối đa"),
+                "Character menu shows the maximum awakening tier")
+            menu.free()
+            var glow: MeshInstance3D = game._awakening_aura.get_node("Floor")
+            var material: ShaderMaterial = glow.material_override as ShaderMaterial
+            _expect(game._awakening_aura.tint == Color("#fff4d2") and float(material.get_shader_parameter("intensity")) > 1.6,
+                "Legendary aura uses a brighter white-gold glow")
+    _expect(CharacterStats.awakening_milestone(6).is_empty() and not stats.can_awaken(6), "Tier five is the maximum")
     SaveSystem.enabled = true
     game._save_game()
     game.queue_free()
     await process_frame
     var reloaded: Main = GameScene.instantiate()
     root.add_child(reloaded)
-    _expect(reloaded.char_stats.awakening_tier == 4 and reloaded.quest_manager.player_level == 80
-        and reloaded.name_label.text == "Lữ Khách · Hộ Vệ Aether" and is_instance_valid(reloaded._awakening_aura),
+    _expect(reloaded.char_stats.awakening_tier == 5 and reloaded.quest_manager.player_level == 100
+        and reloaded.name_label.text == "Lữ Khách · Huyền Thoại" and is_instance_valid(reloaded._awakening_aura),
         "Tier, player level, title and aura survive disk reload")
     var legacy: Dictionary = SaveSystem.load_data()
     legacy["stats"].erase("awakening_tier")

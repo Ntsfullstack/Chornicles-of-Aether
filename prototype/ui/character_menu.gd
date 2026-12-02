@@ -786,7 +786,7 @@ func _stats_panel() -> Control:
     col.add_child(awakening)
     var next_milestone: Dictionary = CharacterStats.awakening_milestone(tier + 1)
     var milestone_label := Label.new()
-    milestone_label.text = "Mốc tiếp theo · Cấp %d" % int(next_milestone["level"]) if not next_milestone.is_empty() else "Đã đạt bậc cao nhất"
+    milestone_label.text = "Mốc tiếp theo · Cấp %d" % int(next_milestone["level"]) if not next_milestone.is_empty() else "Đã đạt bậc tối đa"
     col.add_child(milestone_label)
     var bonus := Label.new()
     var hp_atk: int = tier * CharacterStats.AWAKENING_HP_ATK_PER_TIER

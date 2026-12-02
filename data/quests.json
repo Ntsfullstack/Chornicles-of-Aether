@@ -1181,7 +1181,9 @@
           "frag_eclipse_ring"
         ]
       },
-      "next": [],
+      "next": [
+        "ch7_opening"
+      ],
       "dialogue_start": [
         "Ánh sáng của hai hộ thần đã bay về Hải Đăng Thiên Không, nhưng vẫn chưa đủ để thắp lại nó.",
         "Người giữ đèn cuối cùng chờ ngươi trên Cao Nguyên Rồng Ngủ ở phương Đông, nơi con rồng cổ đang say giấc."
@@ -1217,6 +1219,203 @@
       ],
       "dialogue_complete": [
         "Đại điện đã yên tĩnh."
+      ]
+    },
+    {
+      "id": "ch7_opening",
+      "chapter": 7,
+      "title": "Cổng Bình Minh",
+      "type": "main",
+      "giver_npc": "Tư Tế Aurel",
+      "prerequisites": [
+        "ch6_epilogue"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "temple_dawn_gate",
+          "radius": 6
+        },
+        {
+          "type": "reach",
+          "target": "highland_dock",
+          "radius": 8
+        },
+        {
+          "type": "talk",
+          "target": "highland_keeper",
+          "dialogue": [
+            "Ta là Brann, người giữ lửa cuối cùng của Hải Đăng Thiên Không. Suốt ba trăm năm, ta đã che chở cho hòn than này giữa gió núi.",
+            "Ignaros từng mang ngọn lửa lớn của Hải Đăng ngang trời. Khi ánh đèn lụi, rồng chìm vào giấc ngủ bị nguyền rủa trong lòng núi lửa, và Sương Mực len vào những giấc mơ của nó."
+          ]
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch7_runes"
+      ],
+      "dialogue_start": [
+        "Cổng Bình Minh ở Vườn Mặt Trời đã mở. Hãy qua cổng, tìm bến trên cao nguyên rồi men theo ánh lửa đến trại của Brann."
+      ],
+      "dialogue_complete": [
+        "Kẻ Rơi Từ Sao, ta nhận ra ánh sáng trong mảnh sao ngươi mang. Có lẽ Ignaros cũng sẽ nhận ra nó khi tỉnh giấc."
+      ]
+    },
+    {
+      "id": "ch7_runes",
+      "chapter": 7,
+      "title": "Ba Đá Rune",
+      "type": "main",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "objectives": [
+        {
+          "type": "solve",
+          "target": "highland_runes"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch7_warden"
+      ],
+      "dialogue_start": [
+        "Ba Đá Rune giữ kín lối xuống miệng núi lửa. Hãy xem bích họa trong trại, nơi những người giữ lửa đời trước đã vẽ lại cách đánh thức chúng."
+      ],
+      "dialogue_complete": [
+        "Ta nghe tiếng đá chuyển mình từ tận trong trại. Phong ấn đã mở, nhưng kẻ cầm gươm dưới chân núi vẫn còn đứng gác."
+      ]
+    },
+    {
+      "id": "ch7_warden",
+      "chapter": 7,
+      "title": "Hộ Vệ Lửa Cổ",
+      "type": "main",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "prerequisites": [
+        "ch7_runes"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_flame_warden",
+          "count": 1,
+          "poi": "highland_elite"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch7_boss"
+      ],
+      "dialogue_start": [
+        "Hộ Vệ Lửa Cổ đã đứng gác lâu đến nỗi dung nham khô thành vảy trên áo giáp. Lửa khó làm hắn chùn bước, nên hãy mang theo thứ vũ khí khác."
+      ],
+      "dialogue_complete": [
+        "Tiếng gươm gõ lên đá đã im rồi. Giờ chỉ còn hơi thở của Ignaros vọng lên từ lòng chảo."
+      ]
+    },
+    {
+      "id": "ch7_boss",
+      "chapter": 7,
+      "title": "Rồng Cổ Ignaros",
+      "type": "main",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "prerequisites": [
+        "ch7_warden"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "highland_caldera",
+          "radius": 12
+        },
+        {
+          "type": "defeat_boss",
+          "target": "highland_ancient_dragon",
+          "poi": "highland_caldera"
+        }
+      ],
+      "rewards": {},
+      "next": [
+        "ch7_epilogue"
+      ],
+      "dialogue_start": [
+        "Hãy xuống lòng chảo và để Ignaros thấy ánh sáng từ mảnh sao. Khi rồng vùng dậy, ngươi phải đánh tan Sương Mực đang níu lấy nó."
+      ],
+      "dialogue_complete": [
+        "Màn đen đã rời khỏi đôi mắt Ignaros. Khi nó nghiêng đầu về phía ngọn lửa, ta nhận ra người bạn cũ của mình."
+      ]
+    },
+    {
+      "id": "ch7_epilogue",
+      "chapter": 7,
+      "title": "Hải Đăng Bừng Sáng",
+      "type": "main",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "prerequisites": [
+        "ch7_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "highland_keeper"
+        }
+      ],
+      "rewards": {
+        "exp": 18000,
+        "gold": 7200,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "frag_ignaros_greatsword_ur",
+          "frag_ignaros_greatsword_ur",
+          "frag_dragonscale_ring"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Lại đây, Kẻ Rơi Từ Sao. Ta đã giữ hòn than cuối cùng suốt ba trăm năm, và giờ Ignaros đã sẵn sàng mang nó về Hải Đăng."
+      ],
+      "dialogue_complete": [
+        "Hãy nhìn lên, Ignaros đã vượt qua tầng mây đầu tiên. Những bến tàu dưới kia sắp lại thấy đường về nhà."
+      ]
+    },
+    {
+      "id": "side_highland_forge",
+      "chapter": 7,
+      "title": "Lửa Lò Rèn",
+      "type": "side",
+      "giver_npc": "Thợ Rèn Durgan",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_golem",
+          "count": 8,
+          "poi": "highland_spawn_3"
+        }
+      ],
+      "rewards": {
+        "gold": 2400,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "frag_dragonscale_charm"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Tám Người Đá Dung Nham đang giẫm nát máng nước quanh lò rèn. Dọn chúng đi để ta dẫn nước về máng tôi thép và nhóm lại bếp than."
+      ],
+      "dialogue_complete": [
+        "Nghe tiếng thép reo trong nước chứ? Lò rèn đã sống lại, và mảnh ấn vảy rồng này là phần của ngươi."
       ]
     },
     {
@@ -1341,6 +1540,36 @@
       "dialogue_complete": [
         "Aether đã chọn ngươi làm hộ vệ. Hãy giữ lấy ánh sáng này."
       ]
+    },
+    {
+      "id": "class_awakening_100",
+      "title": "Thức Tỉnh: Huyền Thoại",
+      "type": "awakening",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "min_level": 100,
+      "prerequisites": [
+        "class_awakening_80"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_ancient_dragon",
+          "count": 1,
+          "poi": "highland_caldera"
+        },
+        {
+          "type": "talk",
+          "target": "highland_keeper"
+        }
+      ],
+      "rewards": {},
+      "next": [],
+      "dialogue_start": [
+        "Ta đã thấy ánh Aether trong ngươi sáng ngang với ngọn đèn ta gìn giữ. Hãy thắng Ignaros trong lòng chảo rồi trở về đây, dù đó là lần đầu ngươi đối mặt với rồng hay một lần tái đấu."
+      ],
+      "dialogue_complete": [
+        "Ta sẽ kể cho những người đến sau về Kẻ Rơi Từ Sao và trận chiến dưới miệng núi lửa. Từ hôm nay, họ sẽ biết ngươi là Huyền Thoại."
+      ]
     }
   ],
   "chapters": {
@@ -1349,6 +1578,7 @@
     "3": "Sương Mực Trỗi Dậy",
     "4": "Đỉnh Tinh Tú",
     "5": "Quần Đảo Hải Tặc",
-    "6": "Thánh Điện Nhật Nguyệt"
+    "6": "Thánh Điện Nhật Nguyệt",
+    "7": "Cao Nguyên Rồng Ngủ"
   }
 }

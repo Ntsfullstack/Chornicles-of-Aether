@@ -122,6 +122,7 @@ const COAST_QUEST_VERSION: int = 1
 var dungeon_puzzle_solved := false
 var dungeon_reward_claimed := false
 var peak_mirrors_solved := false
+var story_complete: bool = false
 var world_data := WorldData.new()
 var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
 var village_root: VillageBuilder
@@ -2135,6 +2136,10 @@ func _grant_quest_reward(id: String) -> void:
     for item_id in reward.get("items", []):
         char_stats.add_item(ItemDB.get_item(item_id))
     char_stats.add_exp(int(reward.get("exp", 0)))
+    if id == "ch7_epilogue" and not story_complete:
+        _finish_story()
+        _save_game()
+        return
     _queue_save()
 
 func _set_hud_visible(value: bool) -> void:
@@ -2182,6 +2187,7 @@ var _burned_growth: Dictionary = {}
 var _growth_by_chest: Dictionary = {}
 
 func _load_game(data: Dictionary) -> void:
+    story_complete = bool(data.get("story_complete", false))
     var exploration: Variant = data.get("map_exploration", {})
     if exploration is Dictionary:
         village_map.restore(str(exploration.get("village", "")))
@@ -2322,6 +2328,7 @@ func _save_game() -> void:
         "coast_quest_version": COAST_QUEST_VERSION,
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "peak_mirrors_solved": peak_mirrors_solved,
+        "story_complete": story_complete,
         "dungeon_reward_claimed": dungeon_reward_claimed,
         "pending_boss_weapon": _pending_boss_weapon,
         "pending_treasure": _pending_treasure,
@@ -2377,6 +2384,8 @@ func _objective_label(objective: Dictionary) -> String:
         "solve":
             if objective.get("target") == "temple_altars":
                 return "Thắp hai Bàn Thờ"
+            if objective.get("target") == "highland_runes":
+                return "Đánh thức ba Đá Rune"
             return "Giải câu đố %s" % world_data.poi(str(objective.get("target", ""))).get("name", "")
         "collect":
             var item: ItemData = ItemDB.get_item(objective["item_id"])
@@ -2433,6 +2442,10 @@ func _quest_target() -> Vector3:
                 for altar: String in ["sun", "moon"]:
                     if not _swamp_claims.has("temple_altar_" + altar):
                         return world_data.poi_position("temple_" + altar + "_altar")
+            if kind == "solve" and objective.get("target") == "highland_runes" and r7_root != null:
+                var rune: String = r7_root.next_rune()
+                if not rune.is_empty():
+                    return world_data.poi_position("highland_rune_" + rune)
             var at := quest_manager.objective_position(objective)
             if at.is_finite():
                 return at
@@ -2495,12 +2508,18 @@ func _sync_awakening_aura() -> void:
         _awakening_aura = null
     _shown_awakening_tier = tier
     if tier > 0:
-        var colors: Array[Color] = [Color("#91e896"), Color("#80cbff"), Color("#c998ff"), Color("#ffe184")]
+        var colors: Array[Color] = [Color("#91e896"), Color("#80cbff"), Color("#c998ff"), Color("#ffe184"), Color("#fff4d2")]
         var feet: Vector3 = player.global_position + Vector3.UP * 0.08
-        _awakening_aura = SkillFxKit.spawn(player, "aura_holy", feet, colors[tier - 1], 0.0, 0.65, 0.0)
+        var legendary: bool = tier == CharacterStats.MAX_AWAKENING_TIER
+        _awakening_aura = SkillFxKit.spawn(player, "aura_holy", feet, colors[tier - 1], 0.0, 0.82 if legendary else 0.65, 0.0)
         if _awakening_aura != null:
             var body: MeshInstance3D = _awakening_aura.get_node("Body")
             body.hide()
+            if legendary:
+                var floor_glow: MeshInstance3D = _awakening_aura.get_node("Floor")
+                var material: ShaderMaterial = floor_glow.material_override.duplicate() as ShaderMaterial
+                material.set_shader_parameter("intensity", 2.8)
+                floor_glow.material_override = material
 
 func _on_chapter_started(chapter: int) -> void:
     _show_progress_banner("Chương %d · %s" % [chapter, quest_manager.chapter_title(chapter)])
@@ -2524,6 +2543,29 @@ func _show_progress_banner(message: String) -> void:
     fade.tween_interval(2.7)
     fade.tween_property(banner, "modulate:a", 0.0, 0.3)
     fade.tween_callback(banner.queue_free)
+
+func _finish_story() -> void:
+    story_complete = true
+    _show_progress_banner("Hải Đăng Thiên Không bừng sáng")
+    var toast: Label = CozyTheme.label_style(Label.new(), 34, CozyTheme.CREAM, true, 9)
+    toast.name = "StoryEpilogue"
+    toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud_layer.add_child(toast)
+    _set_hud_rect(toast, 0.12, 0.16, 0.88, 0.28, 0.0, 0.0, 0.0, 0.0)
+    var lines: Array[String] = [
+        "Ignaros mang hòn than của Brann vượt qua biển mây.",
+        "Ánh Hải Đăng lại soi đường qua mọi miền. Sương Mực rút dần khỏi các đảo.",
+        "Dưới trời quang, những con đường cũ lại mở ra.",
+    ]
+    var sequence: Tween = toast.create_tween()
+    sequence.tween_interval(3.0)
+    for line: String in lines:
+        sequence.tween_callback(toast.set.bind("text", line))
+        sequence.tween_interval(3.0)
+    sequence.tween_callback(toast.queue_free)
 
 ## Đổi vũ khí trong túi đồ → đổi model trên tay nhân vật.
 func _sync_weapon_visual() -> void:
@@ -2989,7 +3031,7 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
         world_environment.ambient_light_color = world_environment.ambient_light_color.lerp(Color("#B39AB8"), _highland_light)
         world_environment.fog_light_color = world_environment.fog_light_color.lerp(Color("#E6B7A6"), _highland_light)
         fog = fog.lerp(Vector3(0.55, 50.0, 160.0), _highland_light)
-    world_environment.fog_density = fog.x
+    world_environment.fog_density = fog.x * (0.2 if story_complete else 1.0)
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
 
@@ -3800,6 +3842,8 @@ func _use_highland_shrine(id: String) -> void:
     _heal_at_shrine(str(world_data.poi(id).name))
 
 func _talk_highland_npc(id: String, message: String) -> void:
+    if id == "highland_smith" and quest_manager.get_status("side_highland_forge") == QuestManager.REWARDED:
+        message = "Lửa đã bén lại dưới đe. Nếu đi ngang qua, cứ ghé sưởi tay."
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
 
 func _claim_highland_chest(id: String) -> void:

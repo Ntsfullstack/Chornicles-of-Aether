@@ -60,9 +60,9 @@ func _check_boss(game: Main) -> void:
     _expect(game.r7_root.get_node("SleepingDragon").visible, "Rồng ngủ hiện trước trận")
     for rune: String in ["stone", "wind", "fire"]:
         game._touch_highland_rune(rune)
-    _expect(game._overworld_spawn_eligible(zone, at, false), "Đủ rune mở trận khi chưa có nhiệm vụ")
     var quests: QuestManager = game.quest_manager
-    quests.definitions["ch7_boss"] = {"id": "ch7_boss"}
+    _expect(not quests.get_quest("ch7_boss").is_empty() and not game._overworld_spawn_eligible(zone, at, false),
+        "Đủ rune vẫn phải chờ nhiệm vụ Ignaros")
     for state: String in [QuestManager.LOCKED, QuestManager.AVAILABLE, QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]:
         quests.states["ch7_boss"] = state
         _expect(game._overworld_spawn_eligible(zone, at, false) == (state in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]), "Điều kiện nhiệm vụ " + state)
