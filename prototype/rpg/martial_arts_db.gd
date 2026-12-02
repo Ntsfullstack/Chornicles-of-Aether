@@ -88,7 +88,14 @@ static func cast_profile(character_id: String, school_id: String, node_id: Strin
             }
             element = SkillDB.element_for(node_id, character_id)
             reach = float(skill.get("range", reach))
-    return {"id": node_id, "school": school_id, "kind": entry.get("kind", "active"), "mechanic": entry.get("mechanic", "combo"), "stats": selected, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack"), "element": element, "range": reach, "name_vi": entry.get("name_vi", ""), "icon": entry.get("icon", "")}
+    # params (suy ra từ mô tả: tầm, thời gian, số nhát, trạng thái, hồi máu…) đi kèm số liệu theo cấp.
+    var params: Dictionary = entry.get("params", {})
+    var values: Dictionary = selected.duplicate()
+    values.merge(params)
+    var mechanic: String = str(params.get("run", entry.get("mechanic", "combo")))
+    if mechanic in ["variant", "ultimate", "<null>", ""]:
+        mechanic = "reaction" if str(entry.get("kind", "")) == "ultimate" else "combo"
+    return {"id": node_id, "school": school_id, "kind": entry.get("kind", "active"), "mechanic": mechanic, "stats": values, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack"), "element": element, "range": reach, "name_vi": entry.get("name_vi", ""), "icon": entry.get("icon", "")}
 
 static func validate(character_id: String) -> Array[String]:
     var errors: Array[String] = []

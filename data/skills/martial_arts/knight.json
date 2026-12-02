@@ -223,7 +223,13 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "metal",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 8.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 8.0
     },
     {
      "id": "knight_martial_1_05",
@@ -293,7 +299,12 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "metal",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 6.0,
+      "duration": 3.0
+     },
+     "range": 6.0
     },
     {
      "id": "aether_oath",
@@ -375,13 +386,19 @@
      "anim": "attack",
      "mechanic": "counter",
      "element": "metal",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "duration": 0.8,
+      "status": "stun",
+      "status_time": 1.0,
+      "reflect": 2.0
+     }
     },
     {
      "id": "knight_martial_1_08",
      "name_vi": "Bốn Bức Tường Khiên",
      "kind": "active",
-     "description": "Dựng 4 tấm khiên quanh thân, mỗi tấm chặn 1 đòn đánh từ hướng đó.",
+     "description": "Dựng 4 tấm khiên quanh thân 8 giây, cùng hấp thụ sát thương bằng 12% máu tối đa.",
      "requires": [
       {
        "skill": "knight_martial_1_05",
@@ -449,13 +466,18 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "metal",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "run": "buff",
+      "shield": 0.12,
+      "duration": 8.0
+     }
     },
     {
      "id": "knight_martial_1_09",
      "name_vi": "Ý Chí Sắt Đá",
      "kind": "passive",
-     "description": "Mỗi đòn chặn thành công cộng 1 tầng Kiên Cường (+3% giáp, tối đa 10).",
+     "description": "Ý Chí Sắt Đá: mỗi cấp tăng Giáp và Giảm sát thương nhận.",
      "requires": [
       {
        "skill": "knight_martial_1_07",
@@ -608,7 +630,11 @@
      "mechanic": "variant",
      "element": "metal",
      "variant_of": "shield_bash",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "hits": 3,
+      "run": "combo"
+     }
     },
     {
      "id": "knight_martial_1_12",
@@ -682,7 +708,10 @@
      "mechanic": "variant",
      "element": "metal",
      "variant_of": "knight_martial_1_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "dash"
+     }
     },
     {
      "id": "knight_martial_1_13",
@@ -759,7 +788,14 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "metal",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 10.0,
+      "duration": 8.0,
+      "buff_dr": 0.4,
+      "run": "field"
+     },
+     "range": 10.0
     }
    ]
   },
@@ -840,7 +876,13 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "metal",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "range": 5.0,
+      "hits": 3,
+      "pierce": 4
+     },
+     "range": 5.0
     },
     {
      "id": "knight_martial_2_02",
@@ -905,13 +947,19 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "metal",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 4.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 4.0
     },
     {
      "id": "knight_martial_2_03",
      "name_vi": "Tầm Giáo Hoàn Hảo",
      "kind": "passive",
-     "description": "Đòn đánh ở tầm xa nhất của thương tăng sát thương.",
+     "description": "Tầm Giáo Hoàn Hảo: mỗi cấp tăng Công và Chí mạng.",
      "requires": [],
      "bonus_per_level": {
       "atk": 1.8,
@@ -991,7 +1039,13 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "metal",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 9.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 9.0
     },
     {
      "id": "knight_martial_2_05",
@@ -1061,13 +1115,18 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "metal",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "duration": 3.0,
+      "status": "slow",
+      "status_time": 2.0
+     }
     },
     {
      "id": "knight_martial_2_06",
      "name_vi": "Mũi Giáo Phá Giáp",
      "kind": "passive",
-     "description": "Mỗi lần đâm trúng giảm 3% giáp mục tiêu trong 5 giây (tối đa 5 tầng).",
+     "description": "Mũi Giáo Phá Giáp: mỗi cấp tăng Công và Sát thương chí mạng.",
      "requires": [
       {
        "skill": "knight_martial_2_01",
@@ -1156,7 +1215,11 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "metal",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "duration": 1.5,
+      "hits": 6
+     }
     },
     {
      "id": "knight_martial_2_08",
@@ -1230,13 +1293,18 @@
      "anim": "cast",
      "mechanic": "projectile",
      "element": "metal",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "range": 20.0,
+      "pierce": 4
+     },
+     "range": 20.0
     },
     {
      "id": "knight_martial_2_09",
      "name_vi": "Nhịp Đâm Liên Hoàn",
      "kind": "passive",
-     "description": "Ba đòn đánh trúng cùng một mục tiêu liên tiếp làm mới Giáo Lao Vút.",
+     "description": "Nhịp Đâm Liên Hoàn: mỗi cấp tăng Sức mạnh kỹ năng và Công.",
      "requires": [
       {
        "skill": "knight_martial_2_07",
@@ -1331,7 +1399,14 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "metal",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 15.0,
+      "status": "stun",
+      "status_time": 0.6,
+      "run": "reaction"
+     },
+     "range": 15.0
     },
     {
      "id": "knight_martial_2_11",
@@ -1402,7 +1477,11 @@
      "mechanic": "variant",
      "element": "metal",
      "variant_of": "knight_martial_2_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "targets": 4,
+      "run": "projectile"
+     }
     },
     {
      "id": "knight_martial_2_12",
@@ -1476,7 +1555,11 @@
      "mechanic": "variant",
      "element": "metal",
      "variant_of": "knight_martial_2_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "hits": 2,
+      "run": "dash"
+     }
     },
     {
      "id": "knight_martial_2_13",
@@ -1553,7 +1636,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "metal",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 14.0,
+      "hits": 6,
+      "run": "reaction"
+     },
+     "range": 14.0
     }
    ]
   },
@@ -1575,7 +1664,7 @@
      "id": "knight_martial_3_01",
      "name_vi": "Chuỳ Phán Xử",
      "kind": "active",
-     "description": "Nện chuỳ hai nhát; nhát 2 để lại Dấu Thánh giảm sát thương địch 10%.",
+     "description": "Nện chuỳ hai nhát liên tiếp vào kẻ địch phía trước.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -1634,7 +1723,10 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "light",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "hits": 2
+     }
     },
     {
      "id": "knight_martial_3_02",
@@ -1699,13 +1791,17 @@
      "anim": "cast",
      "mechanic": "buff",
      "element": "light",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "duration": 6.0,
+      "shield": 0.15
+     }
     },
     {
      "id": "knight_martial_3_03",
      "name_vi": "Phúc Lành Ánh Sáng",
      "kind": "passive",
-     "description": "Mỗi lần hồi máu cho bản thân cũng tạo khiên nhỏ.",
+     "description": "Phúc Lành Ánh Sáng: mỗi cấp tăng Máu tối đa và Hồi mana.",
      "requires": [],
      "bonus_per_level": {
       "hp": 7.0,
@@ -1785,7 +1881,12 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "light",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 8.0,
+      "heal": 0.08
+     },
+     "range": 8.0
     },
     {
      "id": "knight_martial_3_05",
@@ -1855,13 +1956,21 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "light",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 5.0,
+      "duration": 5.0,
+      "status": "slow",
+      "status_time": 2.0,
+      "heal": 0.08
+     },
+     "range": 5.0
     },
     {
      "id": "knight_martial_3_06",
      "name_vi": "Lòng Nhân Từ",
      "kind": "passive",
-     "description": "Hồi máu vượt quá máu tối đa chuyển thành khiên.",
+     "description": "Lòng Nhân Từ: mỗi cấp tăng Máu tối đa và Giáp.",
      "requires": [
       {
        "skill": "knight_martial_3_01",
@@ -1950,13 +2059,16 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "light",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 3
+     }
     },
     {
      "id": "knight_martial_3_08",
      "name_vi": "Linh Thể Hộ Vệ",
      "kind": "active",
-     "description": "Triệu linh thể thánh bảo vệ 10 giây, tự hồi máu cho bạn khi dưới 50%.",
+     "description": "Triệu linh thể thánh 10 giây đánh địch quanh bạn; khi triệu hồi hồi cho bạn 10% máu.",
      "requires": [
       {
        "skill": "knight_martial_3_05",
@@ -2024,13 +2136,17 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "light",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 10.0,
+      "heal": 0.1
+     }
     },
     {
      "id": "knight_martial_3_09",
      "name_vi": "Trái Tim Bất Tử",
      "kind": "passive",
-     "description": "Một lần mỗi 120 giây: nhận đòn chí tử sẽ sống lại với 30% máu.",
+     "description": "Một lần mỗi 120 giây: nhận đòn chí tử sẽ sống lại với 30% máu. Mỗi cấp thêm Giảm sát thương nhận và Máu tối đa.",
      "requires": [
       {
        "skill": "knight_martial_3_07",
@@ -2125,7 +2241,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 10.0,
+      "heal": 0.08,
+      "run": "reaction"
+     },
+     "range": 10.0
     },
     {
      "id": "knight_martial_3_11",
@@ -2196,7 +2318,13 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "knight_martial_3_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "range": 4.0,
+      "heal": 0.08,
+      "run": "combo"
+     },
+     "range": 4.0
     },
     {
      "id": "knight_martial_3_12",
@@ -2270,7 +2398,10 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "knight_martial_3_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "combo"
+     }
     },
     {
      "id": "knight_martial_3_13",
@@ -2347,7 +2478,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "duration": 10.0,
+      "invulnerable": 3.0,
+      "run": "buff",
+      "buff_damage": 0.3
+     }
     }
    ]
   }

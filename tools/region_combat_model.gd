@@ -64,7 +64,7 @@ func build_player(character: String, level: int, previous_region: String) -> Cha
     var second: String = player.equipped_skill_two()
     var best_rate: float = 0.0
     for option: String in player.skill_two_options():
-        if option not in player.character_def()["skills"]:
+        if option not in player.character_def()["skills"] or option == player.equipped_skill_one():
             continue
         var definition: Dictionary = player.skill_definition(option)
         if level < int(definition.get("unlock_level", 1)):
@@ -91,9 +91,8 @@ func build_player(character: String, level: int, previous_region: String) -> Cha
     return player
 
 func rotation(player: CharacterStats) -> Array[String]:
-    var skills: Array[String] = player.active_skill_ids()
     var ultimate: Array[String] = player.ultimate_skill_ids()
-    return [skills[0], player.equipped_skill_two(), ultimate[0]]
+    return [player.equipped_skill_one(), player.equipped_skill_two(), ultimate[0]]
 
 func _equip_region(player: CharacterStats, region: String, weapon_class: String) -> void:
     var profile: Dictionary = WeaponLoot.region_profile(region)

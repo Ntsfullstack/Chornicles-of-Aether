@@ -223,7 +223,12 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "fire",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 7.0,
+      "heal_per_hit": 0.02
+     },
+     "range": 7.0
     },
     {
      "id": "barbarian_martial_1_05",
@@ -293,7 +298,13 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "fire",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "duration": 2.5,
+      "status": "slow",
+      "status_time": 2.0,
+      "run": "field"
+     }
     },
     {
      "id": "rage",
@@ -375,13 +386,16 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "fire",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 3
+     }
     },
     {
      "id": "barbarian_martial_1_08",
      "name_vi": "Tiếng Gầm Chiến Trận",
      "kind": "active",
-     "description": "Gầm lên: tăng 25% sát thương, giảm phòng thủ địch trong 6 m.",
+     "description": "Gầm lên: tăng 25% sát thương trong 6 giây, làm chậm địch trong 6 m.",
      "requires": [
       {
        "skill": "barbarian_martial_1_05",
@@ -449,13 +463,23 @@
      "anim": "cast",
      "mechanic": "buff",
      "element": "fire",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "range": 6.0,
+      "buff_damage": 0.25,
+      "aura": true,
+      "run": "buff",
+      "duration": 6.0,
+      "status": "slow",
+      "status_time": 2.0
+     },
+     "range": 6.0
     },
     {
      "id": "barbarian_martial_1_09",
      "name_vi": "Máu Không Khuất Phục",
      "kind": "passive",
-     "description": "Mỗi 10% máu đã mất tăng 3% sát thương.",
+     "description": "Mỗi 10% máu đã mất tăng 3% sát thương. Mỗi cấp thêm Công và Máu tối đa.",
      "requires": [
       {
        "skill": "barbarian_martial_1_07",
@@ -608,7 +632,12 @@
      "mechanic": "variant",
      "element": "fire",
      "variant_of": "heavy_chop",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "range": 10.0,
+      "run": "projectile"
+     },
+     "range": 10.0
     },
     {
      "id": "barbarian_martial_1_12",
@@ -682,7 +711,12 @@
      "mechanic": "variant",
      "element": "fire",
      "variant_of": "barbarian_martial_1_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "heal": 0.08,
+      "invulnerable": 1.0,
+      "run": "dash"
+     }
     },
     {
      "id": "barbarian_martial_1_13",
@@ -759,7 +793,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "fire",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "duration": 12.0,
+      "lifesteal": 0.1,
+      "run": "buff",
+      "buff_damage": 0.3
+     }
     }
    ]
   },
@@ -840,7 +880,12 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "earth",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "range": 3.0,
+      "hits": 2
+     },
+     "range": 3.0
     },
     {
      "id": "barbarian_martial_2_02",
@@ -905,13 +950,19 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "earth",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 8.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 8.0
     },
     {
      "id": "barbarian_martial_2_03",
      "name_vi": "Da Đá",
      "kind": "passive",
-     "description": "Đứng yên tăng giáp mỗi giây (tối đa 5 tầng).",
+     "description": "Da Đá: mỗi cấp tăng Giáp và Máu tối đa.",
      "requires": [],
      "bonus_per_level": {
       "armor": 3.0,
@@ -991,7 +1042,13 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "earth",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 8.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 8.0
     },
     {
      "id": "barbarian_martial_2_05",
@@ -1061,13 +1118,19 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "earth",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 5.0,
+      "status": "slow",
+      "status_time": 2.0
+     },
+     "range": 5.0
     },
     {
      "id": "barbarian_martial_2_06",
      "name_vi": "Mạch Đất Thông Linh",
      "kind": "passive",
-     "description": "Đứng trên đất, kỹ năng thổ hồi chiêu nhanh hơn.",
+     "description": "Mạch Đất Thông Linh: mỗi cấp tăng Sức mạnh kỹ năng và Giảm sát thương nhận.",
      "requires": [
       {
        "skill": "barbarian_martial_2_01",
@@ -1156,13 +1219,16 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "earth",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 6
+     }
     },
     {
      "id": "barbarian_martial_2_08",
      "name_vi": "Golem Đá Hộ Vệ",
      "kind": "active",
-     "description": "Triệu golem đá 15 giây khiêu khích và đỡ đòn thay bạn.",
+     "description": "Triệu golem đá 15 giây đánh địch quanh nó, bạn giảm 20% sát thương nhận vào khi golem còn đứng.",
      "requires": [
       {
        "skill": "barbarian_martial_2_05",
@@ -1230,13 +1296,17 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "earth",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 15.0,
+      "buff_dr": 0.2
+     }
     },
     {
      "id": "barbarian_martial_2_09",
      "name_vi": "Trái Tim Đá",
      "kind": "passive",
-     "description": "Giảm hiệu lực khống chế lên bạn 30%.",
+     "description": "Trái Tim Đá: mỗi cấp tăng Giáp và Máu tối đa.",
      "requires": [
       {
        "skill": "barbarian_martial_2_07",
@@ -1331,7 +1401,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "earth",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 12.0,
+      "duration": 4.0,
+      "run": "field"
+     },
+     "range": 12.0
     },
     {
      "id": "barbarian_martial_2_11",
@@ -1402,7 +1478,13 @@
      "mechanic": "variant",
      "element": "earth",
      "variant_of": "barbarian_martial_2_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "duration": 3.0,
+      "status": "burn",
+      "status_time": 3.0,
+      "run": "combo"
+     }
     },
     {
      "id": "barbarian_martial_2_12",
@@ -1476,7 +1558,10 @@
      "mechanic": "variant",
      "element": "earth",
      "variant_of": "barbarian_martial_2_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "dash"
+     }
     },
     {
      "id": "barbarian_martial_2_13",
@@ -1553,7 +1638,12 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "earth",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 15.0,
+      "run": "reaction"
+     },
+     "range": 15.0
     }
    ]
   },
@@ -1634,7 +1724,12 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "dark",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "hits": 3,
+      "status": "poison",
+      "status_time": 3.0
+     }
     },
     {
      "id": "barbarian_martial_3_02",
@@ -1699,13 +1794,19 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "dark",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 9.0,
+      "status": "stun",
+      "status_time": 0.6
+     },
+     "range": 9.0
     },
     {
      "id": "barbarian_martial_3_03",
      "name_vi": "Máu Dã Thú",
      "kind": "passive",
-     "description": "Mỗi đòn cận chiến hồi 0,5% máu.",
+     "description": "Mỗi đòn đánh thường trúng hồi 0,5% máu. Mỗi cấp thêm Máu tối đa và Công.",
      "requires": [],
      "bonus_per_level": {
       "hp": 6.0,
@@ -1785,7 +1886,11 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "dark",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 6.0
+     },
+     "range": 6.0
     },
     {
      "id": "barbarian_martial_3_05",
@@ -1855,13 +1960,20 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "dark",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 6.0,
+      "duration": 2.0,
+      "status": "stun",
+      "status_time": 2.0
+     },
+     "range": 6.0
     },
     {
      "id": "barbarian_martial_3_06",
      "name_vi": "Sức Mạnh Bầy Đàn",
      "kind": "passive",
-     "description": "Mỗi địch quanh bạn tăng 2% tốc độ đánh và sát thương.",
+     "description": "Sức Mạnh Bầy Đàn: mỗi cấp tăng Công và Chí mạng.",
      "requires": [
       {
        "skill": "barbarian_martial_3_01",
@@ -1950,7 +2062,10 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "dark",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 5
+     }
     },
     {
      "id": "barbarian_martial_3_08",
@@ -2024,13 +2139,16 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "dark",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 8.0
+     }
     },
     {
      "id": "barbarian_martial_3_09",
      "name_vi": "Hoá Thú",
      "kind": "passive",
-     "description": "Máu dưới 40% tự hoá thú 6 giây (hồi 60 giây).",
+     "description": "Máu dưới 40% tự hoá thú 6 giây: +30% sát thương, giảm 30% sát thương nhận (hồi 60 giây). Mỗi cấp thêm Giảm sát thương nhận và Công.",
      "requires": [
       {
        "skill": "barbarian_martial_3_07",
@@ -2125,7 +2243,12 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "dark",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 14.0,
+      "run": "reaction"
+     },
+     "range": 14.0
     },
     {
      "id": "barbarian_martial_3_11",
@@ -2196,7 +2319,11 @@
      "mechanic": "variant",
      "element": "dark",
      "variant_of": "barbarian_martial_3_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "lifesteal": 0.1,
+      "run": "combo"
+     }
     },
     {
      "id": "barbarian_martial_3_12",
@@ -2270,7 +2397,11 @@
      "mechanic": "variant",
      "element": "dark",
      "variant_of": "barbarian_martial_3_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "duration": 4.0,
+      "run": "combo"
+     }
     },
     {
      "id": "barbarian_martial_3_13",
@@ -2347,7 +2478,12 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "dark",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "duration": 10.0,
+      "run": "buff",
+      "buff_damage": 0.3
+     }
     }
    ]
   }

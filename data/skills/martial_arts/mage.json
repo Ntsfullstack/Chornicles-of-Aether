@@ -223,7 +223,14 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "fire",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 7.0,
+      "duration": 3.0,
+      "status": "burn",
+      "status_time": 3.0
+     },
+     "range": 7.0
     },
     {
      "id": "mage_martial_1_05",
@@ -293,7 +300,14 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "fire",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 5.0,
+      "duration": 4.0,
+      "status": "burn",
+      "status_time": 3.0
+     },
+     "range": 5.0
     },
     {
      "id": "aether_beam",
@@ -427,7 +441,12 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "fire",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "range": 4.0,
+      "hits": 3
+     },
+     "range": 4.0
     },
     {
      "id": "mage_martial_1_08",
@@ -501,13 +520,16 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "fire",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 10.0
+     }
     },
     {
      "id": "mage_martial_1_09",
      "name_vi": "Trái Tim Lửa",
      "kind": "passive",
-     "description": "Mỗi tầng Bỏng trên địch tăng 2% sát thương kỹ năng lửa lên mục tiêu đó.",
+     "description": "Trái Tim Lửa: mỗi cấp tăng Sức mạnh kỹ năng.",
      "requires": [
       {
        "skill": "mage_martial_1_07",
@@ -660,7 +682,12 @@
      "mechanic": "variant",
      "element": "fire",
      "variant_of": "fire_bolt",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "status": "burn",
+      "status_time": 3.0,
+      "run": "combo"
+     }
     },
     {
      "id": "mage_martial_1_12",
@@ -734,7 +761,10 @@
      "mechanic": "variant",
      "element": "fire",
      "variant_of": "mage_martial_1_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "dash"
+     }
     },
     {
      "id": "mage_martial_1_13",
@@ -811,7 +841,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "fire",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 14.0,
+      "duration": 6.0,
+      "run": "field"
+     },
+     "range": 14.0
     }
    ]
   },
@@ -892,7 +928,12 @@
      "anim": "cast",
      "mechanic": "projectile",
      "element": "water",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "pierce": 4,
+      "status": "slow",
+      "status_time": 2.0
+     }
     },
     {
      "id": "mage_martial_2_02",
@@ -957,13 +998,20 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "water",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 5.0,
+      "duration": 5.0,
+      "status": "slow",
+      "status_time": 2.0
+     },
+     "range": 5.0
     },
     {
      "id": "mage_martial_2_03",
      "name_vi": "Trái Tim Băng",
      "kind": "passive",
-     "description": "Đánh trúng địch bị đóng băng gây thêm chí mạng.",
+     "description": "Đánh trúng địch đang bị choáng/đóng băng gây thêm 15% sát thương. Mỗi cấp thêm Chí mạng và Mana tối đa.",
      "requires": [],
      "bonus_per_level": {
       "crit": 0.5,
@@ -979,7 +1027,7 @@
      "id": "mage_martial_2_04",
      "name_vi": "Tượng Băng Thế Thân",
      "kind": "active",
-     "description": "Để lại tượng băng tại chỗ rồi dịch chuyển 8 m; tượng nổ sau 2 giây.",
+     "description": "Dịch chuyển 8 m, để lại vệt băng làm chậm địch dọc đường.",
      "requires": [
       {
        "skill": "mage_martial_2_01",
@@ -1043,7 +1091,14 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "water",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 8.0,
+      "duration": 2.0,
+      "status": "slow",
+      "status_time": 2.0
+     },
+     "range": 8.0
     },
     {
      "id": "mage_martial_2_05",
@@ -1113,13 +1168,19 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "water",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "duration": 2.0,
+      "status": "stun",
+      "status_time": 2.0,
+      "run": "field"
+     }
     },
     {
      "id": "mage_martial_2_06",
      "name_vi": "Hơi Lạnh Thấu Xương",
      "kind": "passive",
-     "description": "Kẻ địch bị làm chậm nhận thêm sát thương từ bạn.",
+     "description": "Kẻ địch đang bị làm chậm nhận thêm 10% sát thương từ bạn. Mỗi cấp thêm Sức mạnh kỹ năng và Hồi mana.",
      "requires": [
       {
        "skill": "mage_martial_2_01",
@@ -1208,7 +1269,11 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "water",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 3,
+      "fan": true
+     }
     },
     {
      "id": "mage_martial_2_08",
@@ -1282,13 +1347,17 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "water",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "status": "stun",
+      "status_time": 1.0
+     }
     },
     {
      "id": "mage_martial_2_09",
      "name_vi": "Giáp Băng Cứu Mạng",
      "kind": "passive",
-     "description": "Khi máu dưới 30%, tự bọc băng miễn sát thương 2 giây (hồi 90 giây).",
+     "description": "Khi máu dưới 30%, tự bọc băng miễn sát thương 2 giây (hồi 90 giây). Mỗi cấp thêm Giáp và Máu tối đa.",
      "requires": [
       {
        "skill": "mage_martial_2_07",
@@ -1383,7 +1452,15 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "water",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 12.0,
+      "duration": 6.0,
+      "status": "stun",
+      "status_time": 1.0,
+      "run": "field"
+     },
+     "range": 12.0
     },
     {
      "id": "mage_martial_2_11",
@@ -1454,13 +1531,20 @@
      "mechanic": "variant",
      "element": "water",
      "variant_of": "mage_martial_2_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "range": 3.0,
+      "status": "stun",
+      "status_time": 1.0,
+      "run": "combo"
+     },
+     "range": 3.0
     },
     {
      "id": "mage_martial_2_12",
      "name_vi": "Tượng Băng · Ba Bản Sao",
      "kind": "variant",
-     "description": "Biến thể: để lại 3 tượng băng gây nhầm lẫn, địch tấn công tượng trước.",
+     "description": "Biến thể: dịch chuyển 8 m, vệt băng đóng băng địch dọc đường 1 giây.",
      "requires": [
       {
        "skill": "mage_martial_2_04",
@@ -1528,7 +1612,14 @@
      "mechanic": "variant",
      "element": "water",
      "variant_of": "mage_martial_2_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "dash",
+      "range": 8.0,
+      "status": "stun",
+      "status_time": 1.0
+     },
+     "range": 8.0
     },
     {
      "id": "mage_martial_2_13",
@@ -1605,7 +1696,15 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "water",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 14.0,
+      "duration": 4.0,
+      "status": "stun",
+      "status_time": 2.5,
+      "run": "field"
+     },
+     "range": 14.0
     }
    ]
   },
@@ -1686,7 +1785,10 @@
      "anim": "cast",
      "mechanic": "projectile",
      "element": "light",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "hits": 3
+     }
     },
     {
      "id": "mage_martial_3_02",
@@ -1751,13 +1853,17 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "light",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 5.0
+     },
+     "range": 5.0
     },
     {
      "id": "mage_martial_3_03",
      "name_vi": "Chòm Sao Định Mệnh",
      "kind": "passive",
-     "description": "Mỗi kỹ năng dùng tích 1 sao; đủ 5 sao kỹ năng kế tiếp không tốn mana.",
+     "description": "Chòm Sao Định Mệnh: mỗi cấp tăng Mana tối đa và Hồi mana.",
      "requires": [],
      "bonus_per_level": {
       "mana": 8.0,
@@ -1837,7 +1943,11 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "light",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 10.0
+     },
+     "range": 10.0
     },
     {
      "id": "mage_martial_3_05",
@@ -1907,13 +2017,19 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "light",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 4.0,
+      "duration": 2.0,
+      "run": "field"
+     },
+     "range": 4.0
     },
     {
      "id": "mage_martial_3_06",
      "name_vi": "Dòng Ngân Hà",
      "kind": "passive",
-     "description": "Hồi chiêu mọi kỹ năng giảm 0,3 giây mỗi khi chí mạng.",
+     "description": "Mỗi đòn chí mạng giảm 0,3 giây hồi chiêu mọi kỹ năng. Mỗi cấp thêm Chí mạng và Sức mạnh kỹ năng.",
      "requires": [
       {
        "skill": "mage_martial_3_01",
@@ -2002,7 +2118,10 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "light",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "targets": 6
+     }
     },
     {
      "id": "mage_martial_3_08",
@@ -2076,13 +2195,16 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "light",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 12.0
+     }
     },
     {
      "id": "mage_martial_3_09",
      "name_vi": "Sao Né Tránh",
      "kind": "passive",
-     "description": "Né đòn thành công để lại một ngôi sao nổ sau 1 giây.",
+     "description": "Sao Né Tránh: mỗi cấp tăng Né tránh và Hồi mana.",
      "requires": [
       {
        "skill": "mage_martial_3_07",
@@ -2106,7 +2228,7 @@
      "id": "mage_martial_3_10",
      "name_vi": "Sao Băng Rơi",
      "kind": "ultimate",
-     "description": "Tối thượng: kéo một thiên thạch sao rơi xuống, nổ 12 m và để lại trọng lực hãm.",
+     "description": "Tối thượng: kéo một thiên thạch sao rơi xuống, nổ 12 m và để lại trọng lực hãm chậm địch 4 giây.",
      "requires": [
       {
        "skill": "mage_martial_3_07",
@@ -2177,7 +2299,15 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 12.0,
+      "status": "slow",
+      "status_time": 2.0,
+      "run": "field",
+      "duration": 4.0
+     },
+     "range": 12.0
     },
     {
      "id": "mage_martial_3_11",
@@ -2248,13 +2378,16 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "mage_martial_3_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "run": "combo"
+     }
     },
     {
      "id": "mage_martial_3_12",
      "name_vi": "Cổng Sao · Đôi Cổng",
      "kind": "variant",
-     "description": "Biến thể: hai cổng sao nối nhau, đi qua lại tuỳ ý trong 6 giây.",
+     "description": "Biến thể: mở hai cổng sao, dịch chuyển 10 m và gây sát thương hai lần trên đường đi.",
      "requires": [
       {
        "skill": "mage_martial_3_04",
@@ -2322,13 +2455,20 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "mage_martial_3_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "duration": 6.0,
+      "run": "dash",
+      "range": 10.0,
+      "hits": 2
+     },
+     "range": 10.0
     },
     {
      "id": "mage_martial_3_13",
      "name_vi": "Ngưng Đọng Thời Gian",
      "kind": "ultimate",
-     "description": "Huyền thoại: dừng thời gian 2 giây, mọi kỹ năng của bạn hồi lại ngay.",
+     "description": "Huyền thoại: dừng thời gian 2 giây — địch trong 10 m đứng yên, mọi kỹ năng của bạn hồi lại ngay.",
      "requires": [
       {
        "skill": "mage_martial_3_10",
@@ -2399,7 +2539,17 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "duration": 2.0,
+      "status": "stun",
+      "status_time": 2.0,
+      "reset_cooldowns": true,
+      "run": "reaction",
+      "buff_damage": 0.3,
+      "range": 10.0
+     },
+     "range": 10.0
     }
    ]
   }

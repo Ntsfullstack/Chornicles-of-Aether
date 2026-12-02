@@ -336,6 +336,10 @@ func equip_martial_node(school_id: String, node_id: String, slot: String) -> boo
 func equipped_martial_node(slot: String) -> String:
 	return str(martial_bindings.get(slot, ""))
 
+## Nội tại Chiến Kỹ có hiệu lực khi đã học và trường phái của nó đang được trang bị.
+func martial_passive_active(node_id: String) -> bool:
+	return martial_node_level(node_id) > 0 and martial_node_school(node_id) in equipped_martial_arts
+
 func martial_node_school(node_id: String) -> String:
 	for school_value: Variant in MartialArtsDB.schools(character_id):
 		var school: Dictionary = school_value if school_value is Dictionary else {}

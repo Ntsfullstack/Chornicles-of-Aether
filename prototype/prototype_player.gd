@@ -48,6 +48,12 @@ var quick_potion_cooldown: float = 0.0
 var cooldowns: Dictionary = {"jump_slash": 0.0, "whirlwind": 0.0, "sky_dance": 0.0}
 var _martial_buff_time: float = 0.0
 var _martial_parry_time: float = 0.0
+var _martial_reflect: float = 0.0
+var _martial_buff: Dictionary = {}
+var _martial_shield: float = 0.0
+var _martial_shield_time: float = 0.0
+## Hồi chiêu riêng của các nội tại kích hoạt (hồi sinh, bọc băng, hoá thú).
+var _passive_cooldowns: Dictionary = {}
 var _martial_dash: Dictionary = {}
 var _martial_hits: Dictionary = {}
 var _martial_effects: Array[Node3D] = []
@@ -191,6 +197,11 @@ func _physics_process(delta: float) -> void:
         cooldowns[k] = maxf(0.0, float(cooldowns[k]) - delta)
     _martial_buff_time = maxf(0.0, _martial_buff_time - delta)
     _martial_parry_time = maxf(0.0, _martial_parry_time - delta)
+    _martial_shield_time = maxf(0.0, _martial_shield_time - delta)
+    for key: String in _passive_cooldowns.keys():
+        _passive_cooldowns[key] = maxf(0.0, float(_passive_cooldowns[key]) - delta)
+    if _martial_shield_time <= 0.0:
+        _martial_shield = 0.0
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
@@ -552,7 +563,9 @@ func _weapon_hit(serial: int, delay: float, weapon_class: String, finisher: bool
         if weapon_class == "dagger" and (-target.global_basis.z).dot(forward) > 0.65:
             damage *= 1.5
         var roll: Array = stats.roll_damage(damage, false)
-        target.take_damage(float(roll[0]) * _damage_bonus(element), global_position, bool(roll[1]), element, self)
+        var alive: bool = not target.dead
+        target.take_damage(float(roll[0]) * _damage_bonus(element) * _passive_vs(target, bool(roll[1])), global_position, bool(roll[1]), element, self)
+        _after_hit(target, alive, bool(roll[1]), true)
         if not finisher or target.dead or target.rank == "boss":
             continue
         if weapon_class in ["two_hand", "one_hand_shield", "fist"]:
@@ -594,7 +607,9 @@ func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach:
         look_at(Vector3(targets[0].global_position.x, global_position.y, targets[0].global_position.z), Vector3.UP)
     for t in targets:
         var roll: Array = stats.roll_damage(mult, is_skill)
-        t.take_damage(float(roll[0]) * _damage_bonus(element), hub, bool(roll[1]), element, self)
+        var alive: bool = not t.dead
+        t.take_damage(float(roll[0]) * _damage_bonus(element) * _passive_vs(t, bool(roll[1])), hub, bool(roll[1]), element, self)
+        _after_hit(t, alive, bool(roll[1]), false)
         if t is PrototypeEnemy:
             _apply_hit_status(t, status, status_time)
 
@@ -673,8 +688,13 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     action_fired.emit(action_name)
     var mechanic: String = str(profile.get("mechanic", "combo"))
     var origin: Vector3 = global_position
-    var facing: Vector3 = -global_basis.z
     var reach: float = float(profile.get("range", 5.0))
+    var lock: Node3D = target_provider.call() if target_provider.is_valid() else null
+    if is_instance_valid(lock) and origin.distance_to(lock.global_position) <= reach + 2.0:
+        var look: Vector3 = Vector3(lock.global_position.x, origin.y, lock.global_position.z)
+        if look.distance_squared_to(origin) > 0.0001:
+            look_at(look)
+    var facing: Vector3 = -global_basis.z
     var recipe: String = str(profile.get("vfx_recipe", ""))
     var element: String = str(profile.get("element", "none"))
     var power: float = float(values.get("power", 1.0))
@@ -683,37 +703,47 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     var aimed: Vector3 = origin + facing * minf(reach, 3.0)
     if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach:
         aimed = target.global_position
-    var effects_parent: Node = get_parent()
-    _run_mechanic(mechanic, recipe, element, power, reach, values, school, origin, facing, aimed)
+    var run_values: Dictionary = values.duplicate()
+    run_values["_node"] = node_id
+    _run_mechanic(mechanic, recipe, element, power, reach, run_values, school, origin, facing, aimed)
     return true
 
 ## Bộ xử lý cơ chế dùng chung cho Chiến Kỹ và kỹ năng lớp có trường "mechanic".
-## values: duration, pierce, radius, arc, status ("slow"/"burn"/"poison"/"stun"), status_time.
+## values (từ params của Chiến Kỹ hoặc định nghĩa kỹ năng): duration, radius, hits, targets, pierce, fan,
+## arc, status, status_time, heal, heal_per_hit, shield, buff_damage, buff_dodge, buff_dr, lifesteal,
+## reflect, refund, execute, invulnerable, reset_cooldowns, final_crit, backstab, detonate, aura.
 func _run_mechanic(mechanic: String, recipe: String, element: String, power: float, reach: float,
         values: Dictionary, school: String, origin: Vector3, facing: Vector3, aimed: Vector3) -> void:
     var effects_parent: Node = get_parent()
     var status: String = str(values.get("status", ""))
     var status_time: float = float(values.get("status_time", 1.5))
+    var hits: int = maxi(1, int(values.get("hits", 1)))
+    var fx: Dictionary = values
+    _martial_support(values, mechanic, origin, reach, element, school)
     match mechanic:
         "dash":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
             dash_direction = facing
             dash_windup = 0.0
-            dash_time = 0.34
-            _martial_dash = {"power": power, "element": element, "school": school, "hits": {}, "status": status, "status_time": status_time}
+            dash_time = clampf(reach / 16.0, 0.2, 0.7) if values.has("range") else 0.34
+            _martial_dash = {"power": power / hits, "element": element, "school": school, "hits": {},
+                "status": status, "status_time": status_time, "repeat": hits, "fx": fx}
         "projectile":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
-            _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))), status, status_time)
+            _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))), status, status_time, fx)
         "field", "trap", "summon":
-            _martial_zone(recipe, aimed, power, school, element, mechanic,
-                float(values.get("duration", 5.0 if mechanic == "summon" else 3.5)),
-                float(values.get("radius", 3.0)), status if not status.is_empty() else ("slow" if mechanic == "trap" else ""))
+            var duration: float = float(values.get("duration", 5.0 if mechanic == "summon" else 3.5))
+            var radius: float = float(values.get("radius", minf(reach, 6.0) if values.has("range") and mechanic != "summon" else 3.0))
+            var ticks: float = maxf(1.0, ceilf(duration / (0.8 if mechanic == "summon" else 0.5)))
+            # Tổng sát thương cả vùng ≈ (1,5 + 0,1×thời gian)× hệ số, chia đều cho các nhịp.
+            var per_tick: float = power * (1.5 + 0.1 * duration) / ticks
+            _martial_zone(recipe, aimed if mechanic != "field" or reach <= 6.0 else origin, per_tick, school, element, mechanic,
+                duration, radius, status if not status.is_empty() else ("slow" if mechanic == "trap" else ""), fx)
         "buff", "counter":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
             if mechanic == "counter":
                 _martial_parry_time = float(values.get("duration", 1.25))
-            else:
-                _martial_buff_time = float(values.get("duration", 4.0))
+                _martial_reflect = float(values.get("reflect", 0.0))
         _:
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
             var impact: float = 0.2
@@ -721,7 +751,39 @@ func _run_mechanic(mechanic: String, recipe: String, element: String, power: flo
             for layer: Dictionary in layers:
                 impact = maxf(impact, float(layer.get("delay", 0.0)))
             var arc: float = float(values.get("arc", 360.0 if mechanic in ["ultimate", "control", "reaction"] else 140.0))
-            _martial_burst(impact, origin, facing, reach, arc, power, school, element, 0, mechanic == "control", status, status_time)
+            if bool(values.get("fan", false)):
+                arc = minf(arc, 70.0)
+            for hit: int in hits:
+                var hit_power: float = power / hits
+                if hit == hits - 1 and bool(values.get("final_crit", false)):
+                    hit_power *= 1.5
+                _martial_burst(impact + 0.15 * hit, origin, facing, reach, arc, hit_power, school, element, 0,
+                    mechanic == "control" and hit == 0, status, status_time, fx)
+
+## Hiệu ứng lên bản thân khi tung chiêu: hồi máu, khiên, buff, bất tử, hồi chiêu, và trạng thái vùng quanh người.
+func _martial_support(values: Dictionary, mechanic: String, origin: Vector3, reach: float, element: String, school: String) -> void:
+    if values.has("heal"):
+        heal(max_health * float(values["heal"]))
+    if values.has("shield"):
+        _martial_shield = max_health * float(values["shield"])
+        _martial_shield_time = float(values.get("duration", 6.0))
+    var buff: Dictionary = {}
+    for key: String in ["buff_damage", "buff_dodge", "buff_dr", "lifesteal"]:
+        if values.has(key) and (key != "lifesteal" or mechanic == "buff"):
+            buff[key] = float(values[key])
+    if not buff.is_empty():
+        _martial_buff = buff
+        _martial_buff_time = float(values.get("duration", 4.0))
+    if values.has("invulnerable"):
+        invulnerable_time = maxf(invulnerable_time, float(values["invulnerable"]))
+    if bool(values.get("reset_cooldowns", false)):
+        for key: String in cooldowns.keys():
+            cooldowns[key] = 0.0
+    if mechanic == "buff" and (bool(values.get("aura", false)) or values.has("status")):
+        var status: String = str(values.get("status", ""))
+        for enemy: PrototypeEnemy in _martial_enemies():
+            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(origin) <= maxf(reach, 6.0):
+                _apply_hit_status(enemy, status, float(values.get("status_time", 1.5)))
 
 func _apply_hit_status(enemy: PrototypeEnemy, status: String, duration: float) -> void:
     if status.is_empty() or enemy == null or enemy.dead:
@@ -739,10 +801,31 @@ func _apply_hit_status(enemy: PrototypeEnemy, status: String, duration: float) -
 func _martial_enemies() -> Array:
     return enemies_provider.call() if enemies_provider.is_valid() else get_tree().get_nodes_in_group("prototype_enemies")
 
-func _martial_hit(enemy: PrototypeEnemy, power: float, origin: Vector3, element: String, school: String) -> void:
+func _martial_hit(enemy: PrototypeEnemy, power: float, origin: Vector3, element: String, school: String, fx: Dictionary = {}) -> void:
     var before: float = enemy.health
+    if fx.has("backstab") and (-enemy.global_basis.z).dot((enemy.global_position - origin).normalized()) > 0.3:
+        power *= 1.0 + float(fx["backstab"])
+    if str(fx.get("detonate", "")) == "poison" and Elements.marked(enemy.element_state, "poison"):
+        power *= 1.8
     var roll: Array = stats.roll_damage(power, true)
-    enemy.take_damage(float(roll[0]) * _damage_bonus(element), origin, bool(roll[1]), element, self)
+    var alive: bool = not enemy.dead
+    enemy.take_damage(float(roll[0]) * _damage_bonus(element) * _passive_vs(enemy, bool(roll[1])), origin, bool(roll[1]), element, self)
+    _after_hit(enemy, alive, bool(roll[1]), false)
+    var dealt: float = maxf(0.0, before - enemy.health)
+    if fx.has("execute") and not enemy.dead and enemy.rank != "boss" and enemy.health <= enemy.maximum_health * float(fx["execute"]):
+        enemy.take_damage(enemy.health + 1.0, origin, true, element, self)
+    if dealt > 0.0:
+        if fx.has("heal_per_hit"):
+            heal(max_health * float(fx["heal_per_hit"]))
+        if fx.has("lifesteal") and str(fx.get("run", "")) != "buff":
+            heal(dealt * float(fx["lifesteal"]))
+        if float(_martial_buff.get("lifesteal", 0.0)) > 0.0 and _martial_buff_time > 0.0:
+            heal(dealt * float(_martial_buff["lifesteal"]))
+        if fx.has("refund") and not bool(fx.get("_refunded", false)):
+            fx["_refunded"] = true
+            var node_id: String = str(fx.get("_node", ""))
+            if cooldowns.has(node_id):
+                cooldowns[node_id] = float(cooldowns[node_id]) * (1.0 - float(fx["refund"]))
     if enemy.health >= before or school.is_empty():
         return
     var hits: int = int(_martial_hits.get(school, 0)) + 1
@@ -761,12 +844,17 @@ func _resolve_martial_dash(from: Vector3) -> void:
         if enemy.global_position.distance_to(foot) > 1.25:
             continue
         hit_ids[enemy.get_instance_id()] = true
-        _martial_hit(enemy, float(_martial_dash.power), foot, str(_martial_dash.element), str(_martial_dash.school))
+        var fx: Dictionary = _martial_dash.get("fx", {})
+        for strike: int in int(_martial_dash.get("repeat", 1)):
+            if enemy.dead:
+                break
+            _martial_hit(enemy, float(_martial_dash.power), foot, str(_martial_dash.element), str(_martial_dash.school), fx)
         _apply_hit_status(enemy, str(_martial_dash.get("status", "")), float(_martial_dash.get("status_time", 1.5)))
     if dash_time <= 0.0:
         _martial_dash.clear()
 
-func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: float, element: String, school: String, count: int, status: String = "", status_time: float = 1.5) -> void:
+func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: float, element: String, school: String,
+        count: int, status: String = "", status_time: float = 1.5, fx: Dictionary = {}) -> void:
     await get_tree().create_timer(0.16, false, true).timeout
     if not is_inside_tree() or global_position.distance_to(origin) > 12.0:
         return
@@ -780,22 +868,46 @@ func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: 
     var wall: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
     if not wall.is_empty():
         reach = start.distance_to(wall.position)
+    var fan: bool = bool(fx.get("fan", false))
+    var chain: int = int(fx.get("targets", 0))
     var targets: Array[PrototypeEnemy] = []
     for enemy: PrototypeEnemy in enemies:
         if not is_instance_valid(enemy) or enemy.dead:
             continue
         var offset: Vector3 = enemy.global_position - origin
+        offset.y = 0.0
         var ahead: float = offset.dot(facing)
-        if ahead > 0.0 and ahead <= reach and offset.slide(facing).length() <= 0.9:
+        if chain > 0:
+            # Nảy/dây chuyền: các địch gần nhất trong tầm.
+            if offset.length() <= reach:
+                targets.append(enemy)
+        elif fan:
+            if ahead > 0.0 and offset.length() <= reach and facing.dot(offset.normalized()) >= cos(deg_to_rad(35.0)):
+                targets.append(enemy)
+        elif ahead > 0.0 and ahead <= reach and offset.slide(facing).length() <= 0.9:
             targets.append(enemy)
     targets.sort_custom(func(first: PrototypeEnemy, second: PrototypeEnemy) -> bool:
-        return facing.dot(first.global_position - second.global_position) < 0.0)
-    for i in mini(count, targets.size()):
-        _martial_hit(targets[i], power, origin, element, school)
-        _apply_hit_status(targets[i], status, status_time)
+        return origin.distance_squared_to(first.global_position) < origin.distance_squared_to(second.global_position))
+    var limit: int = count
+    if chain > 0:
+        limit = chain
+    elif fan:
+        limit = maxi(1, int(fx.get("hits", 3)))
+    var volleys: int = 1 if fan or chain > 0 else maxi(1, int(fx.get("hits", 1)))
+    for volley: int in volleys:
+        for i in mini(limit, targets.size()):
+            if targets[i].dead:
+                continue
+            _martial_hit(targets[i], power / volleys, origin, element, school, fx)
+            _apply_hit_status(targets[i], status, status_time)
+        if volley < volleys - 1:
+            await get_tree().create_timer(0.12, false, true).timeout
+            if not is_inside_tree():
+                return
 
 func _martial_burst(delay: float, origin: Vector3, facing: Vector3, reach: float, arc: float, power: float,
-        school: String, element: String, limit: int, control: bool = false, status: String = "", status_time: float = 1.5) -> void:
+        school: String, element: String, limit: int, control: bool = false, status: String = "", status_time: float = 1.5,
+        fx: Dictionary = {}) -> void:
     var serial: int = attack_serial
     await get_tree().create_timer(delay, false, true).timeout
     if not is_inside_tree() or serial != attack_serial or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
@@ -806,28 +918,32 @@ func _martial_burst(delay: float, origin: Vector3, facing: Vector3, reach: float
         if not is_instance_valid(enemy) or enemy.dead:
             continue
         var offset: Vector3 = enemy.global_position - origin
-        if absf(offset.y) > 2.0 or offset.length() > reach:
+        if absf(offset.y) > 2.0 or offset.length() - _body_radius(enemy) > reach:
             continue
         offset.y = 0.0
-        if arc < 360.0 and facing.dot(offset.normalized()) < cos(deg_to_rad(arc * 0.5)):
+        if arc < 360.0 and offset.length() > 0.9 and facing.dot(offset.normalized()) < cos(deg_to_rad(arc * 0.5)):
             continue
         targets.append(enemy)
     targets.sort_custom(func(first: PrototypeEnemy, second: PrototypeEnemy) -> bool:
         return origin.distance_squared_to(first.global_position) < origin.distance_squared_to(second.global_position))
+    var cap: int = int(fx.get("targets", 0))
+    if cap > 0:
+        limit = cap if limit <= 0 else mini(limit, cap)
     for i in (mini(limit, targets.size()) if limit > 0 else targets.size()):
         var enemy: PrototypeEnemy = targets[i]
-        _martial_hit(enemy, power, origin, element, school)
+        _martial_hit(enemy, power, origin, element, school, fx)
         if control and not enemy.dead:
             Elements.stun(enemy.element_state, 1.1)
         _apply_hit_status(enemy, status, status_time)
 
-func _martial_zone(recipe: String, at: Vector3, power: float, school: String, element: String, mechanic: String, duration: float, radius: float = 3.0, status: String = "") -> void:
+func _martial_zone(recipe: String, at: Vector3, power: float, school: String, element: String, mechanic: String,
+        duration: float, radius: float = 3.0, status: String = "", fx: Dictionary = {}) -> void:
     var field := Node3D.new()
     field.name = "MartialSpirit" if mechanic == "summon" else "MartialField"
     get_parent().add_child(field, true)
     field.global_position = at
     _martial_effects.append(field)
-    SkillFxKitScript.play(field, recipe, at, rotation.y, element, 1.0, duration)
+    SkillFxKitScript.play(field, recipe, at, rotation.y, element, maxf(1.0, radius / 3.0), duration)
     var interval: float = 0.8 if mechanic == "summon" else 0.5
     var elapsed: float = 0.0
     while elapsed < duration:
@@ -837,9 +953,9 @@ func _martial_zone(recipe: String, at: Vector3, power: float, school: String, el
             return
         elapsed += step
         for enemy: PrototypeEnemy in _martial_enemies():
-            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= radius:
-                _martial_hit(enemy, power * 0.35, at, element, school)
-                _apply_hit_status(enemy, status, 0.65 if status == "slow" else 1.2)
+            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= radius + _body_radius(enemy):
+                _martial_hit(enemy, power, at, element, school, fx)
+                _apply_hit_status(enemy, status, 0.65 if status == "slow" else minf(1.2, float(fx.get("status_time", 1.2))))
     for effect: Node in field.get_children():
         if effect is SkillFxNode:
             effect.dismiss()
@@ -923,11 +1039,6 @@ func _cast_mechanic_skill(d: Dictionary, multiplier: float, element: String) -> 
     if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach:
         aimed = target.global_position
     var mechanic: String = str(d["mechanic"])
-    if mechanic in ["field", "trap", "summon"]:
-        # Vùng gây sát thương theo nhịp: tổng cả vùng ≈ 1,5× hệ số, không phải mỗi nhịp.
-        var duration: float = float(d.get("duration", 5.0 if mechanic == "summon" else 3.5))
-        var ticks: float = maxf(1.0, ceilf(duration / (0.8 if mechanic == "summon" else 0.5)))
-        multiplier *= 1.5 / (ticks * 0.35)
     if bool(d.get("low_hp_bonus", false)) and max_health > 0.0:
         multiplier *= 1.0 + (1.0 - health / max_health)
     _run_mechanic(mechanic, str(d["vfx_recipe"]), element, multiplier, reach, d, "", origin, facing, aimed)
@@ -1020,11 +1131,64 @@ func cold_movement_scale() -> float:
     return 1.0 - 0.06 * cold_stacks
 
 
+func _low_health_passives() -> void:
+    if stats == null or max_health <= 0.0:
+        return
+    var ratio: float = health / max_health
+    if health <= 0.0 and _passive("knight_martial_3_09") and float(_passive_cooldowns.get("revive", 0.0)) <= 0.0:
+        _passive_cooldowns["revive"] = 120.0
+        health = max_health * 0.3
+        invulnerable_time = maxf(invulnerable_time, 1.0)
+        skill_failed.emit("Hồi sinh!")
+        return
+    if health > 0.0 and ratio < 0.3 and _passive("mage_martial_2_09") and float(_passive_cooldowns.get("ice_shell", 0.0)) <= 0.0:
+        _passive_cooldowns["ice_shell"] = 90.0
+        invulnerable_time = maxf(invulnerable_time, 2.0)
+    if health > 0.0 and ratio < 0.4 and _passive("barbarian_martial_3_09") and float(_passive_cooldowns.get("beast", 0.0)) <= 0.0:
+        _passive_cooldowns["beast"] = 60.0
+        _martial_buff = {"buff_damage": 0.3, "buff_dr": 0.3}
+        _martial_buff_time = 6.0
+
+func _passive(id: String) -> bool:
+    return stats != null and stats.martial_passive_active(id)
+
+## Nội tại Chiến Kỹ phụ thuộc mục tiêu.
+func _passive_vs(enemy: Node3D, crit: bool) -> float:
+    if stats == null or not (enemy is PrototypeEnemy):
+        return 1.0
+    var target: PrototypeEnemy = enemy
+    var scale: float = 1.0
+    if _passive("mage_martial_2_06") and Elements.marked(target.element_state, "water"):
+        scale *= 1.10
+    if _passive("mage_martial_2_03") and Elements.is_stunned(target.element_state):
+        scale *= 1.15
+    if _passive("rogue_martial_2_06") and target.health < target.maximum_health * 0.3:
+        scale *= 1.15
+    if _passive("ranger_martial_2_03") and crit and Elements.marked(target.element_state, "poison"):
+        scale *= 1.10
+    return scale
+
+## Sau mỗi đòn trúng: hút máu cận chiến, hạ địch hồi máu, chí mạng giảm hồi chiêu.
+func _after_hit(enemy: Node3D, was_alive: bool, crit: bool, melee: bool) -> void:
+    if stats == null:
+        return
+    if melee and _passive("barbarian_martial_3_03"):
+        heal(max_health * 0.005)
+    if was_alive and enemy is PrototypeEnemy and (enemy as PrototypeEnemy).dead and _passive("rogue_martial_2_09"):
+        heal(max_health * 0.03)
+    if crit and _passive("mage_martial_3_06"):
+        for key: String in cooldowns.keys():
+            cooldowns[key] = maxf(0.0, float(cooldowns[key]) - 0.3)
+
 func _damage_bonus(element: String) -> float:
     var best: float = 0.0
     for buff: Dictionary in food_buffs.values():
         best = maxf(best, float(buff["effect"].get("attack", 0.0)))
-    return (1.0 + best + stats.elemental_bonus(element) + (0.18 if _martial_buff_time > 0.0 else 0.0)) * (1.0 - 0.05 * cold_stacks)
+    var rage: float = 0.0
+    if _passive("barbarian_martial_1_09") and max_health > 0.0:
+        # Mỗi 10% máu đã mất: +3% sát thương.
+        rage = floorf((1.0 - health / max_health) * 10.0) * 0.03
+    return (1.0 + best + rage + stats.elemental_bonus(element) + (float(_martial_buff.get("buff_damage", 0.0)) if _martial_buff_time > 0.0 else 0.0)) * (1.0 - 0.05 * cold_stacks)
 
 
 func heal(amount: float) -> void:
@@ -1038,8 +1202,15 @@ func take_damage(amount: float, source: Vector3, element: String = "", attacker:
         _martial_parry_time = 0.0
         if is_instance_valid(attacker) and attacker is PrototypeEnemy:
             Elements.stun(attacker.element_state, 1.1)
+            if _martial_reflect > 0.0 and not attacker.dead:
+                attacker.take_damage(amount * _martial_reflect, global_position, false, "", self)
         dodge_success.emit()
         return 0.0
+    if _martial_buff_time > 0.0 and randf() * 100.0 < float(_martial_buff.get("buff_dodge", 0.0)):
+        dodge_success.emit()
+        return 0.0
+    if _martial_buff_time > 0.0:
+        amount *= 1.0 - clampf(float(_martial_buff.get("buff_dr", 0.0)), 0.0, 0.6)
     if invulnerable_time > 0.0:
         dodge_success.emit()
         return 0.0
@@ -1059,6 +1230,10 @@ func take_damage(amount: float, source: Vector3, element: String = "", attacker:
     var knockback := global_position - source
     knockback.y = 0.0
     velocity += knockback.normalized() * 4.0
+    if _martial_shield > 0.0:
+        var absorbed: float = minf(_martial_shield, taken)
+        _martial_shield -= absorbed
+        taken -= absorbed
     receive_element_damage(taken, true)
     return taken
 
@@ -1068,6 +1243,7 @@ func receive_element_damage(amount: float, mitigated: bool = false) -> bool:
         amount *= 1.0 - stats.constellation_bonus("damage_taken_percent") * 0.01
     since_hit = 0.0
     health = maxf(0.0, health - amount)
+    _low_health_passives()
     health_changed.emit(health, max_health)
     if health > 0.0:
         return false
@@ -1075,6 +1251,8 @@ func receive_element_damage(amount: float, mitigated: bool = false) -> bool:
     _martial_dash.clear()
     _martial_buff_time = 0.0
     _martial_parry_time = 0.0
+    _martial_buff.clear()
+    _martial_shield = 0.0
     for field: Node3D in _martial_effects:
         if is_instance_valid(field):
             field.queue_free()

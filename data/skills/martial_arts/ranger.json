@@ -223,7 +223,13 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "wood",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 6.0,
+      "status": "slow",
+      "status_time": 2.0
+     },
+     "range": 6.0
     },
     {
      "id": "ranger_martial_1_05",
@@ -293,7 +299,14 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "wood",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 3.0,
+      "duration": 2.0,
+      "status": "stun",
+      "status_time": 2.0
+     },
+     "range": 3.0
     },
     {
      "id": "root_trap",
@@ -427,7 +440,12 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "wood",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 3,
+      "pierce": 4,
+      "final_crit": true
+     }
     },
     {
      "id": "ranger_martial_1_08",
@@ -501,13 +519,16 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "wood",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 10.0
+     }
     },
     {
      "id": "ranger_martial_1_09",
      "name_vi": "Bản Năng Thợ Săn",
      "kind": "passive",
-     "description": "Bắn từ xa trên 10 m tăng sát thương và chí mạng.",
+     "description": "Bản Năng Thợ Săn: mỗi cấp tăng Chí mạng và Công.",
      "requires": [
       {
        "skill": "ranger_martial_1_07",
@@ -660,13 +681,17 @@
      "mechanic": "variant",
      "element": "wood",
      "variant_of": "charged_shot",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "pierce": 4,
+      "run": "projectile"
+     }
     },
     {
      "id": "ranger_martial_1_12",
      "name_vi": "Nhảy Lùi Bắn · Bóng Cung Thủ",
      "kind": "variant",
-     "description": "Biến thể: khi lùi để lại bóng ảo tiếp tục bắn 3 mũi.",
+     "description": "Biến thể: nhảy lùi rồi bắn 3 mũi tên toả hình quạt.",
      "requires": [
       {
        "skill": "ranger_martial_1_04",
@@ -734,7 +759,12 @@
      "mechanic": "variant",
      "element": "wood",
      "variant_of": "ranger_martial_1_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "hits": 3,
+      "run": "projectile",
+      "fan": true
+     }
     },
     {
      "id": "ranger_martial_1_13",
@@ -811,7 +841,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "wood",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 15.0,
+      "duration": 5.0,
+      "run": "field"
+     },
+     "range": 15.0
     }
    ]
   },
@@ -892,13 +928,18 @@
      "anim": "cast",
      "mechanic": "projectile",
      "element": "dark",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "duration": 5.0,
+      "status": "poison",
+      "status_time": 3.0
+     }
     },
     {
      "id": "ranger_martial_2_02",
      "name_vi": "Bẫy Rune Nổ",
      "kind": "active",
-     "description": "Đặt 3 bẫy rune trong 6 m, nổ khi địch giẫm phải.",
+     "description": "Gài bẫy rune vùng 4 m trong 6 giây, nổ liên tục khi địch giẫm vào.",
      "requires": [],
      "stats_by_level": {
       "1": {
@@ -957,13 +998,20 @@
      "anim": "cast",
      "mechanic": "trap",
      "element": "dark",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "range": 6.0,
+      "run": "trap",
+      "duration": 6.0,
+      "radius": 4.0
+     },
+     "range": 6.0
     },
     {
      "id": "ranger_martial_2_03",
      "name_vi": "Mũi Tên Hiểm",
      "kind": "passive",
-     "description": "Địch trúng độc nhận thêm sát thương chí mạng.",
+     "description": "Đòn chí mạng lên địch trúng độc gây thêm 10% sát thương. Mỗi cấp thêm Sát thương chí mạng và Chí mạng.",
      "requires": [],
      "bonus_per_level": {
       "crit_dmg": 0.02,
@@ -979,7 +1027,7 @@
      "id": "ranger_martial_2_04",
      "name_vi": "Lăn Né",
      "kind": "active",
-     "description": "Lăn tránh 5 m, đòn nỏ kế tiếp nạp sẵn 2 mũi.",
+     "description": "Lăn tránh 5 m, bắn hai mũi nỏ vào địch trên đường lăn.",
      "requires": [
       {
        "skill": "ranger_martial_2_01",
@@ -1043,7 +1091,12 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "dark",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 5.0,
+      "hits": 2
+     },
+     "range": 5.0
     },
     {
      "id": "ranger_martial_2_05",
@@ -1113,13 +1166,20 @@
      "anim": "cast",
      "mechanic": "field",
      "element": "dark",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "range": 4.0,
+      "duration": 5.0,
+      "status": "poison",
+      "status_time": 3.0
+     },
+     "range": 4.0
     },
     {
      "id": "ranger_martial_2_06",
      "name_vi": "Nỏ Cơ Khí",
      "kind": "passive",
-     "description": "Mỗi bẫy rune phát nổ giảm 1 giây hồi chiêu Lăn Né.",
+     "description": "Nỏ Cơ Khí: mỗi cấp tăng Công và Né tránh.",
      "requires": [
       {
        "skill": "ranger_martial_2_01",
@@ -1208,7 +1268,12 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "dark",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "duration": 1.0,
+      "hits": 8,
+      "fan": true
+     }
     },
     {
      "id": "ranger_martial_2_08",
@@ -1282,13 +1347,18 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "dark",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "duration": 8.0,
+      "status": "poison",
+      "status_time": 3.0
+     }
     },
     {
      "id": "ranger_martial_2_09",
      "name_vi": "Độc Lây Lan",
      "kind": "passive",
-     "description": "Đòn chí mạng lên địch trúng độc lan độc sang địch xung quanh.",
+     "description": "Độc Lây Lan: mỗi cấp tăng Sức mạnh kỹ năng và Chí mạng.",
      "requires": [
       {
        "skill": "ranger_martial_2_07",
@@ -1383,7 +1453,14 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "dark",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 10.0,
+      "status": "poison",
+      "status_time": 3.0,
+      "run": "reaction"
+     },
+     "range": 10.0
     },
     {
      "id": "ranger_martial_2_11",
@@ -1454,7 +1531,13 @@
      "mechanic": "variant",
      "element": "dark",
      "variant_of": "ranger_martial_2_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "status": "poison",
+      "status_time": 3.0,
+      "lifesteal": 0.3,
+      "run": "projectile"
+     }
     },
     {
      "id": "ranger_martial_2_12",
@@ -1528,13 +1611,16 @@
      "mechanic": "variant",
      "element": "dark",
      "variant_of": "ranger_martial_2_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "run": "dash"
+     }
     },
     {
      "id": "ranger_martial_2_13",
      "name_vi": "Lưới Rune Dây Chuyền",
      "kind": "ultimate",
-     "description": "Huyền thoại: lưới rune phủ 14 m, mọi bẫy rune tự nổ dây chuyền.",
+     "description": "Huyền thoại: lưới rune phủ 14 m, nổ dây chuyền liên tục trong 5 giây.",
      "requires": [
       {
        "skill": "ranger_martial_2_10",
@@ -1605,7 +1691,13 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "dark",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "range": 14.0,
+      "run": "field",
+      "duration": 5.0
+     },
+     "range": 14.0
     }
    ]
   },
@@ -1686,7 +1778,10 @@
      "anim": "cast",
      "mechanic": "projectile",
      "element": "light",
-     "slot": 1
+     "slot": 1,
+     "params": {
+      "targets": 3
+     }
     },
     {
      "id": "ranger_martial_3_02",
@@ -1751,13 +1846,17 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "light",
-     "slot": 2
+     "slot": 2,
+     "params": {
+      "status": "slow",
+      "status_time": 2.0
+     }
     },
     {
      "id": "ranger_martial_3_03",
      "name_vi": "Tiếng Nói Muông Thú",
      "kind": "passive",
-     "description": "Linh thú gây thêm sát thương và sống lâu hơn theo cấp.",
+     "description": "Tiếng Nói Muông Thú: mỗi cấp tăng Sức mạnh kỹ năng và Máu tối đa.",
      "requires": [],
      "bonus_per_level": {
       "skill_power": 0.012,
@@ -1837,7 +1936,12 @@
      "anim": "dash",
      "mechanic": "dash",
      "element": "light",
-     "slot": 4
+     "slot": 4,
+     "params": {
+      "range": 8.0,
+      "heal": 0.08
+     },
+     "range": 8.0
     },
     {
      "id": "ranger_martial_3_05",
@@ -1907,13 +2011,18 @@
      "anim": "attack",
      "mechanic": "control",
      "element": "light",
-     "slot": 5
+     "slot": 5,
+     "params": {
+      "duration": 1.5,
+      "status": "stun",
+      "status_time": 1.5
+     }
     },
     {
      "id": "ranger_martial_3_06",
      "name_vi": "Gắn Kết Linh Hồn",
      "kind": "passive",
-     "description": "Mỗi linh thú đang hoạt động tăng 3% sát thương của bạn.",
+     "description": "Gắn Kết Linh Hồn: mỗi cấp tăng Công và Hồi mana.",
      "requires": [
       {
        "skill": "ranger_martial_3_01",
@@ -2002,7 +2111,10 @@
      "anim": "attack",
      "mechanic": "combo",
      "element": "light",
-     "slot": 7
+     "slot": 7,
+     "params": {
+      "hits": 4
+     }
     },
     {
      "id": "ranger_martial_3_08",
@@ -2076,13 +2188,16 @@
      "anim": "cast",
      "mechanic": "summon",
      "element": "light",
-     "slot": 8
+     "slot": 8,
+     "params": {
+      "heal": 0.08
+     }
     },
     {
      "id": "ranger_martial_3_09",
      "name_vi": "Bầy Thú Đồng Lòng",
      "kind": "passive",
-     "description": "Khi bạn chí mạng, mọi linh thú tấn công ngay lập tức.",
+     "description": "Bầy Thú Đồng Lòng: mỗi cấp tăng Chí mạng và Sức mạnh kỹ năng.",
      "requires": [
       {
        "skill": "ranger_martial_3_07",
@@ -2177,13 +2292,18 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 10
+     "slot": 10,
+     "params": {
+      "range": 15.0,
+      "run": "reaction"
+     },
+     "range": 15.0
     },
     {
      "id": "ranger_martial_3_11",
      "name_vi": "Mũi Tên Ánh Sáng · Thanh Tẩy",
      "kind": "variant",
-     "description": "Biến thể: mũi tên xoá một hiệu ứng có lợi của địch mỗi lần nảy.",
+     "description": "Biến thể: mũi tên ánh sáng nảy giữa 3 địch, mỗi lần nảy vẫn gây đủ sát thương.",
      "requires": [
       {
        "skill": "ranger_martial_3_01",
@@ -2248,13 +2368,17 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "ranger_martial_3_01",
-     "slot": 11
+     "slot": 11,
+     "params": {
+      "run": "projectile",
+      "targets": 3
+     }
     },
     {
      "id": "ranger_martial_3_12",
      "name_vi": "Bước Nai Rừng · Cưỡi Nai Thần",
      "kind": "variant",
-     "description": "Biến thể: cưỡi nai thần 4 giây, miễn khống chế và bắn khi di chuyển.",
+     "description": "Biến thể: cưỡi nai thần lao 9 m, miễn sát thương 3 giây.",
      "requires": [
       {
        "skill": "ranger_martial_3_04",
@@ -2322,7 +2446,14 @@
      "mechanic": "variant",
      "element": "light",
      "variant_of": "ranger_martial_3_04",
-     "slot": 12
+     "slot": 12,
+     "params": {
+      "duration": 4.0,
+      "invulnerable": 3.0,
+      "run": "dash",
+      "range": 9.0
+     },
+     "range": 9.0
     },
     {
      "id": "ranger_martial_3_13",
@@ -2399,7 +2530,12 @@
      "anim": "attack",
      "mechanic": "ultimate",
      "element": "light",
-     "slot": 13
+     "slot": 13,
+     "params": {
+      "duration": 10.0,
+      "run": "buff",
+      "buff_damage": 0.3
+     }
     }
    ]
   }
