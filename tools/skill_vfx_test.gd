@@ -161,13 +161,13 @@ func _capture_enemies() -> void:
     player.global_position = boss.global_position + Vector3(0.0, 0.15, 4.0)
     await _capture_boss(boss, "ground_slam")
     await _capture_boss(boss, "fan_slash")
-    boss.take_damage(500.0, player.global_position)
+    boss._apply_damage(boss.health - boss.maximum_health * 0.6, false)
     await _capture_boss(boss, "charge")
     await _capture_boss(boss, "summon_guards")
     for enemy: PrototypeEnemy in scene.enemies:
         if enemy.has_meta("boss_guard"):
             enemy.set_physics_process(false)
-    boss.take_damage(500.0, player.global_position)
+    boss._apply_damage(boss.health - boss.maximum_health * 0.25, false)
     await _capture_boss(boss, "dark_rain")
     await _capture_boss(boss, "evil_area")
     await _capture("boss_death", func(): boss.take_damage(99999.0, player.global_position))
