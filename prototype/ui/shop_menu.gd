@@ -65,7 +65,7 @@ func _build() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _title = {"shop": "Cửa Hàng Của Bram", "forge": "Lò Rèn Của Thợ Hagan",
         "cook": "Bếp Quán Trọ", "fisher": "Cá Tươi Bến Hải Đăng", "alchemy": "Vạc Giả Kim Của Bà Maren"}[mode]
-    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Tinh luyện, rèn vũ khí, khảm hành và giám định.",
+    _npc_line = {"shop": "Hàng đi đường và đồ rèn Lam Vụ.", "forge": "Tinh luyện, rèn vũ khí, khảm nguyên tố và giám định.",
         "cook": "Chọn món và chuẩn bị đủ nguyên liệu.", "fisher": "Cá mới lên bờ sáng nay.", "alchemy": "Pha chế bình thuốc từ thảo dược và cá hiếm."}[mode]
     var dim := ColorRect.new()
     dim.color = Color(0.10, 0.06, 0.03, 0.78)
@@ -455,7 +455,7 @@ func _forge_detail() -> Control:
     var operations: OptionButton = OptionButton.new()
     operations.add_item("Tinh luyện")
     operations.add_item("Đổi chất liệu")
-    operations.add_item("Khảm hành")
+    operations.add_item("Khảm nguyên tố")
     operations.add_item("Rèn vũ khí mới")
     operations.add_item("Nâng bậc RPG")
     operations.add_item("Ghép ngọc")
@@ -531,7 +531,7 @@ func _forge_detail() -> Control:
                 action = func() -> bool: return stats.upgrade_weapon_tier(entry)
             2:
                 if item.slot != "weapon":
-                    col.add_child(_forge_text("Chọn một vũ khí để khảm hành."))
+                    col.add_child(_forge_text("Chọn một vũ khí để khảm nguyên tố."))
                     return panel
                 _element_picker(col)
                 var element: String = _element_choice

@@ -37,6 +37,8 @@ func _run() -> void:
         await _shot(out, "martial_locked")
     menu.queue_free()
     await create_timer(0.3).timeout
+    for book_id: String in ["inner_art_04", "inner_art_10", "inner_art_03", "inner_art_06"]:
+        stats.equip_inner_art(book_id)
     var menu2: CharacterMenu = CharacterMenu.open(s.popup_layer, stats, Callable(), 4)
     await _shot(out, "inner_arts")
     menu2.queue_free()

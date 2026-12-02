@@ -618,7 +618,16 @@ func derived() -> Dictionary:
 			elif stat.begins_with("resist_"):
 				inner_resist[stat] = float(inner_resist.get(stat, 0.0)) + float(effect.get("value", 0.0))
 			else:
-				armor += float(effect.get("value", 0.0))
+				var amount: float = float(effect.get("value", 0.0))
+				match stat:
+					"hp": hp += amount
+					"mana": mana += amount
+					"atk": atk += amount
+					"crit": crit += amount
+					"crit_dmg": crit_dmg += amount
+					"dodge": dodge += amount
+					"mana_regen": bonuses["mana_regen"] = float(bonuses.get("mana_regen", 0.0)) + amount
+					_: armor += amount
 	var systems: Dictionary = {}
 	for book_id: String in inner_arts:
 		var book: Dictionary = InnerArtsDB.get_book(book_id)

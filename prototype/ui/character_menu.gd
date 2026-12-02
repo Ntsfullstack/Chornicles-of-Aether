@@ -881,7 +881,7 @@ func _build_skills() -> void:
             _close_menu())
         head.add_child(breakthrough)
     var note := Label.new()
-    note.text = "Hành %s  ·  Mỗi cấp +1 điểm kỹ năng, +5 điểm nội tại" % Elements.display_name(str(stats.character_def()["element"]))
+    note.text = "Hệ %s  ·  Mỗi cấp +1 điểm kỹ năng, +5 điểm nội tại" % Elements.display_name(str(stats.character_def()["element"]))
     note.theme_type_variation = &"MutedLabel"
     head.add_child(note)
     var combo := Label.new()
@@ -1022,21 +1022,133 @@ func _build_martial_arts() -> void:
     # Cây Chiến Kỹ vẽ tay: prototype/ui/martial_tab.gd (tự giữ trường phái/ô đang chọn).
     _content.add_child(MartialTab.create(stats))
 
+const INNER_SYSTEM_COLORS := {"Bền": Color("#8C8F99"), "Mềm": Color("#3F9FB8"), "Ảo": Color("#7B5BC4"),
+    "Lửa": Color("#D9572B"), "Nước": Color("#2F7FC4"), "Rừng": Color("#3E8E3A")}
+const INNER_STAT_LABELS := {"hp": "Máu", "mana": "Mana", "atk": "Tấn công", "armor": "Giáp", "crit": "Chí mạng",
+    "crit_dmg": "Sát thương chí mạng", "dodge": "Né", "mana_regen": "Hồi mana/giây", "skill_power": "Sức mạnh kỹ năng"}
+
+
+func _inner_effect_text(effect: Dictionary) -> String:
+    var stat: String = str(effect.get("stat", ""))
+    var value: float = float(effect.get("value", 0.0))
+    if stat.begins_with("resist_"):
+        return "+%d%% kháng hệ %s" % [roundi(value), {"cương": "Bền", "nhu": "Mềm", "ảo": "Ảo", "hỏa": "Lửa", "thủy": "Nước", "mộc": "Rừng"}.get(stat.trim_prefix("resist_"), stat)]
+    if stat in ["skill_power", "crit_dmg"]:
+        return "+%d%% %s" % [roundi(value * 100.0), INNER_STAT_LABELS.get(stat, stat)]
+    var unit: String = "%" if stat in ["crit", "dodge"] else ""
+    return "+%s%s %s" % [String.num(value, 1), unit, INNER_STAT_LABELS.get(stat, stat)]
+
+
+func _inner_icon(book: Dictionary, px: int, lit: bool) -> Control:
+    var color: Color = INNER_SYSTEM_COLORS.get(str(book.get("system", "")), CozyTheme.WOOD)
+    var socket := PanelContainer.new()
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = color.darkened(0.55) if lit else Color(0.2, 0.15, 0.1, 0.35)
+    sb.border_color = color if lit else CozyTheme.WOOD
+    sb.set_border_width_all(4)
+    sb.set_corner_radius_all(px)
+    sb.set_content_margin_all(px * 0.14)
+    socket.add_theme_stylebox_override("panel", sb)
+    socket.custom_minimum_size = Vector2(px, px)
+    socket.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    var icon := TextureRect.new()
+    var path: String = str(book.get("icon", ""))
+    icon.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
+    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    icon.modulate = Color.WHITE if lit else Color(0.75, 0.7, 0.65)
+    socket.add_child(icon)
+    return socket
+
+
 func _build_inner_arts() -> void:
     var root := VBoxContainer.new()
     root.add_theme_constant_override("separation", 10)
     _content.add_child(root)
-    var title := CozyTheme.label_style(Label.new(), 27, CozyTheme.WOOD, true, 0)
     var equipped_count: int = stats.inner_arts.size()
-    title.text = "Ô Ấn Ký %d/%d" % [equipped_count, stats.inner_art_slots]
-    root.add_child(title)
-    var milestone_status := Label.new()
-    var thresholds := PackedStringArray()
+    var rules: Dictionary = InnerArtsDB.data().get("slot_rules", {})
+    var max_slots: int = int(rules.get("max", 6))
+    # --- Bàn khắc ấn: các ô đang trang bị + mốc cộng hưởng ---
+    var board := PanelContainer.new()
+    board.add_theme_stylebox_override("panel", CozyTheme.dark_inset(16))
+    root.add_child(board)
+    var board_row := HBoxContainer.new()
+    board_row.add_theme_constant_override("separation", 26)
+    board.add_child(board_row)
+    var slots_box := VBoxContainer.new()
+    board_row.add_child(slots_box)
+    var title := CozyTheme.label_style(Label.new(), 26, CozyTheme.CREAM, true, 3)
+    title.text = "BÀN KHẮC ẤN · %d/%d ô" % [equipped_count, stats.inner_art_slots]
+    slots_box.add_child(title)
+    var sockets := HBoxContainer.new()
+    sockets.add_theme_constant_override("separation", 12)
+    slots_box.add_child(sockets)
+    for index: int in max_slots:
+        var cell := VBoxContainer.new()
+        cell.add_theme_constant_override("separation", 2)
+        sockets.add_child(cell)
+        var caption := CozyTheme.label_style(Label.new(), 15, CozyTheme.CREAM, false, 2)
+        caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        caption.custom_minimum_size = Vector2(86, 0)
+        if index < equipped_count:
+            var book_id: String = stats.inner_arts[index]
+            var book: Dictionary = InnerArtsDB.get_book(book_id)
+            var socket := _inner_icon(book, 78, true)
+            socket.tooltip_text = "Bấm để tháo"
+            socket.mouse_filter = Control.MOUSE_FILTER_STOP
+            socket.gui_input.connect(func(event: InputEvent):
+                if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+                    stats.unequip_inner_art(book_id))
+            cell.add_child(socket)
+            caption.text = str(book.get("name_vi", "")).trim_prefix("Ấn ")
+        else:
+            var empty := PanelContainer.new()
+            var sb := StyleBoxFlat.new()
+            sb.bg_color = Color(0, 0, 0, 0.25)
+            sb.border_color = CozyTheme.WOOD if index < stats.inner_art_slots else Color(0.3, 0.22, 0.15)
+            sb.set_border_width_all(3)
+            sb.set_corner_radius_all(78)
+            empty.add_theme_stylebox_override("panel", sb)
+            empty.custom_minimum_size = Vector2(78, 78)
+            var mark := CozyTheme.label_style(Label.new(), 30, CozyTheme.PARCHMENT, true, 0)
+            mark.text = "+" if index < stats.inner_art_slots else ""
+            mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+            empty.add_child(mark)
+            if index >= stats.inner_art_slots:
+                var lock := _svg_icon("ui_lock", 30, Color(0.7, 0.6, 0.5))
+                lock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+                empty.add_child(lock)
+            cell.add_child(empty)
+            caption.text = "Trống" if index < stats.inner_art_slots else "Thăng hạng"
+        cell.add_child(caption)
+    # Mốc cộng hưởng: mỗi ấn đang khắc nhận thêm hiệu ứng khi đủ 2/4/6 ô.
+    var milestones := VBoxContainer.new()
+    milestones.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    milestones.add_theme_constant_override("separation", 4)
+    board_row.add_child(milestones)
+    var head := CozyTheme.label_style(Label.new(), 20, CozyTheme.CREAM, true, 2)
+    head.text = "MỐC KHẮC ẤN"
+    milestones.add_child(head)
     for count: int in [2, 4, 6]:
-        thresholds.append(("%s Mốc %d" % ["✓" if equipped_count >= count else "✗", count]))
-    milestone_status.text = " · ".join(thresholds)
-    root.add_child(milestone_status)
+        var reached: bool = equipped_count >= count
+        var line := CozyTheme.label_style(Label.new(), 17, Color("#FFD36B") if reached else Color(0.75, 0.68, 0.58), false, 2)
+        var parts := PackedStringArray()
+        for book_id: String in stats.inner_arts:
+            parts.append(_inner_effect_text(InnerArtsDB.milestone_effect(book_id, count)))
+        line.text = "%s %d ô: %s" % ["★" if reached else "☆", count,
+            ", ".join(parts) if not parts.is_empty() else "mỗi ấn mở hiệu ứng thứ %d" % (count / 2)]
+        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        milestones.add_child(line)
     var resonance: Dictionary = stats.derived().get("inner_resonance", {})
+    var res_line := CozyTheme.label_style(Label.new(), 17, CozyTheme.CREAM, false, 2)
+    var res_parts := PackedStringArray()
+    for system: String in resonance:
+        res_parts.append("%s ×%d" % [system, int((resonance[system] as Dictionary).get("count", 0))])
+    res_line.text = "Cộng hưởng: " + (" · ".join(res_parts) if not res_parts.is_empty() else "khắc 2 ấn cùng hệ để tăng sát thương hệ đó")
+    res_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    milestones.add_child(res_line)
+    # --- Sách ấn ---
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1049,28 +1161,48 @@ func _build_inner_arts() -> void:
     scroll.add_child(grid)
     for value: Variant in InnerArtsDB.books():
         var book: Dictionary = value if value is Dictionary else {}
-        var card := PanelContainer.new()
-        card.custom_minimum_size = Vector2(300, 150)
-        card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        card.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(12))
-        var row := VBoxContainer.new()
-        row.add_theme_constant_override("separation", 4)
-        card.add_child(row)
         var book_id: String = str(book.get("id", ""))
         var equipped: bool = book_id in stats.inner_arts
-        var name_label := CozyTheme.label_style(Label.new(), 21, CozyTheme.WOOD, true, 0)
-        name_label.text = "%s · Bậc %d" % [str(book.get("name_vi", book_id)), int(book.get("tier", 1))]
-        name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        row.add_child(name_label)
-        var label := CozyTheme.label_style(Label.new(), 19, CozyTheme.INK, false, 0)
-        label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-        label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        var milestones: String = "Đang cộng hưởng" if resonance.has(str(book.get("system", ""))) and equipped else "Cộng hưởng mốc 2/4/6: chưa đủ"
-        label.text = "%s\n%s" % [str(book.get("description", "")), milestones]
-        row.add_child(label)
+        var system: String = str(book.get("system", ""))
+        var color: Color = INNER_SYSTEM_COLORS.get(system, CozyTheme.WOOD)
+        var card := PanelContainer.new()
+        card.custom_minimum_size = Vector2(300, 170)
+        card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        var panel: StyleBox = CozyTheme.slot_box(color, equipped) if equipped else CozyTheme.parchment_panel(12)
+        if panel is StyleBoxFlat:
+            (panel as StyleBoxFlat).set_content_margin_all(12)
+        card.add_theme_stylebox_override("panel", panel)
+        var row := HBoxContainer.new()
+        row.add_theme_constant_override("separation", 12)
+        card.add_child(row)
+        row.add_child(_inner_icon(book, 72, true))
+        var info := VBoxContainer.new()
+        info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        info.add_theme_constant_override("separation", 3)
+        row.add_child(info)
+        var name_row := HBoxContainer.new()
+        info.add_child(name_row)
+        var name_label := CozyTheme.label_style(Label.new(), 20, CozyTheme.WOOD_DARK, true, 0)
+        name_label.text = str(book.get("name_vi", book_id))
+        name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        name_row.add_child(name_label)
+        var tier := CozyTheme.label_style(Label.new(), 16, color.darkened(0.2), true, 0)
+        tier.text = "%s · %s" % [system, "★".repeat(int(book.get("tier", 1)))]
+        name_row.add_child(tier)
+        var desc := CozyTheme.label_style(Label.new(), 16, CozyTheme.INK, false, 0)
+        desc.text = str(book.get("description", ""))
+        desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        info.add_child(desc)
+        var effects := CozyTheme.label_style(Label.new(), 15, CozyTheme.INK_SOFT, false, 0)
+        var lines := PackedStringArray()
+        for count: int in [2, 4, 6]:
+            var active: bool = equipped and equipped_count >= count
+            lines.append("%s%d ô: %s" % ["✔ " if active else "", count, _inner_effect_text(InnerArtsDB.milestone_effect(book_id, count))])
+        effects.text = "\n".join(lines)
+        info.add_child(effects)
         var toggle := Button.new()
-        toggle.text = "Tháo" if equipped else "Trang bị"
-        toggle.custom_minimum_size = Vector2(140, 48)
+        toggle.text = "Tháo" if equipped else "Khắc ấn"
+        toggle.custom_minimum_size = Vector2(130, 44)
         toggle.size_flags_horizontal = Control.SIZE_SHRINK_END
         toggle.disabled = not equipped and not stats.can_equip_inner_art(book_id)
         toggle.pressed.connect(func():
@@ -1078,7 +1210,7 @@ func _build_inner_arts() -> void:
                 stats.unequip_inner_art(book_id)
             else:
                 stats.equip_inner_art(book_id))
-        row.add_child(toggle)
+        info.add_child(toggle)
         grid.add_child(card)
 
 # =====================================================================

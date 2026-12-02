@@ -5,11 +5,11 @@
    "name_vi": "Ấn Kim Cương",
    "tier": 1,
    "system": "Bền",
-   "description": "Ấn khắc trên giáp: tăng giáp, giảm sát thương nhận vào.",
+   "description": "Ấn khắc trên giáp, biến da thịt cứng như kim cương: tăng giáp.",
    "effects": {
     "2": {
      "stat": "armor",
-     "value": 2
+     "value": 3
     },
     "4": {
      "stat": "skill_power",
@@ -26,22 +26,23 @@
      }
     }
    },
-   "sources": "r1_forest"
+   "sources": "r1_forest",
+   "icon": "res://assets/icons/skills/crystal_shard.png"
   },
   {
    "id": "inner_art_02",
    "name_vi": "Ấn Dòng Chảy",
    "tier": 2,
    "system": "Mềm",
-   "description": "Mềm thắng cứng: đỡ đòn thành công hồi lại mana.",
+   "description": "Mềm thắng cứng, mana chảy về như dòng nước: tăng hồi mana.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 3
+     "stat": "mana_regen",
+     "value": 0.8
     },
     "4": {
      "stat": "skill_power",
-     "value": 0.034999999999999996
+     "value": 0.035
     },
     "6": {
      "stat": "resist_nhu",
@@ -50,22 +51,23 @@
     "resonance": {
      "count": 2,
      "bonus": {
-      "damage_nhu": 0.060000000000000005
+      "damage_nhu": 0.06
      }
     }
    },
-   "sources": "r2_coast"
+   "sources": "r2_coast",
+   "icon": "res://assets/icons/skills/tide_vortex.png"
   },
   {
    "id": "inner_art_03",
    "name_vi": "Ấn Ảo Ảnh",
    "tier": 3,
    "system": "Ảo",
-   "description": "Bước chân hư ảo: tăng né tránh, né thành công để lại tàn ảnh.",
+   "description": "Bước chân hư ảo khiến kẻ địch chém vào khoảng không: tăng né tránh.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 4
+     "stat": "dodge",
+     "value": 2.5
     },
     "4": {
      "stat": "skill_power",
@@ -82,18 +84,19 @@
      }
     }
    },
-   "sources": "r3_swamp"
+   "sources": "r3_swamp",
+   "icon": "res://assets/icons/skills/shadow_veil.png"
   },
   {
    "id": "inner_art_04",
    "name_vi": "Ấn Mặt Trời Đỏ",
    "tier": 4,
    "system": "Lửa",
-   "description": "Sức nóng mặt trời: kỹ năng lửa gây thêm sát thương bỏng.",
+   "description": "Sức nóng mặt trời đỏ dồn vào vũ khí: tăng tấn công.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 5
+     "stat": "atk",
+     "value": 6
     },
     "4": {
      "stat": "skill_power",
@@ -110,18 +113,19 @@
      }
     }
    },
-   "sources": "r4_volcano"
+   "sources": "r4_volcano",
+   "icon": "res://assets/icons/skills/aura_flame.png"
   },
   {
    "id": "inner_art_05",
    "name_vi": "Ấn Hồ Băng",
    "tier": 5,
    "system": "Nước",
-   "description": "Hơi lạnh hồ sâu: đòn đánh có tỉ lệ làm chậm.",
+   "description": "Tâm trí lạnh như mặt hồ băng, nhắm đúng chỗ hiểm: tăng chí mạng.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 6
+     "stat": "crit",
+     "value": 2.5
     },
     "4": {
      "stat": "skill_power",
@@ -134,22 +138,23 @@
     "resonance": {
      "count": 2,
      "bonus": {
-      "damage_thủy": 0.060000000000000005
+      "damage_thủy": 0.06
      }
     }
    },
-   "sources": "r5_glacier"
+   "sources": "r5_glacier",
+   "icon": "res://assets/icons/skills/frost_lotus.png"
   },
   {
    "id": "inner_art_06",
    "name_vi": "Ấn Cây Sự Sống",
    "tier": 6,
    "system": "Rừng",
-   "description": "Sinh khí cây cỏ: hồi máu liên tục, tăng hồi phục nhận được.",
+   "description": "Sinh khí cây cỏ chảy trong huyết mạch: tăng máu tối đa.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 7
+     "stat": "hp",
+     "value": 120
     },
     "4": {
      "stat": "skill_power",
@@ -166,18 +171,19 @@
      }
     }
    },
-   "sources": "r6_spirit_forest"
+   "sources": "r6_spirit_forest",
+   "icon": "res://assets/icons/skills/heal_bloom.png"
   },
   {
    "id": "inner_art_07",
    "name_vi": "Ấn Áo Giáp Sắt",
    "tier": 2,
    "system": "Bền",
-   "description": "Đứng vững như tường: miễn đẩy lùi khi máu trên 50%.",
+   "description": "Lớp ấn sắt đúc vào áo giáp: tăng giáp mạnh.",
    "effects": {
     "2": {
      "stat": "armor",
-     "value": 8
+     "value": 6
     },
     "4": {
      "stat": "skill_power",
@@ -194,18 +200,19 @@
      }
     }
    },
-   "sources": "dungeon_lighthouse"
+   "sources": "dungeon_lighthouse",
+   "icon": "res://assets/icons/skills/iron_skin_guard.png"
   },
   {
    "id": "inner_art_08",
    "name_vi": "Ấn Bước Sóng",
    "tier": 3,
    "system": "Mềm",
-   "description": "Bước nhẹ trên sóng: lướt tốn ít thể lực hơn, tăng tốc độ di chuyển.",
+   "description": "Bước nhẹ trên ngọn sóng, lướt qua đòn đánh: tăng né tránh.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 9
+     "stat": "dodge",
+     "value": 3.5
     },
     "4": {
      "stat": "skill_power",
@@ -218,22 +225,23 @@
     "resonance": {
      "count": 2,
      "bonus": {
-      "damage_nhu": 0.060000000000000005
+      "damage_nhu": 0.06
      }
     }
    },
-   "sources": "r2_coast"
+   "sources": "r2_coast",
+   "icon": "res://assets/icons/skills/storm_step.png"
   },
   {
    "id": "inner_art_09",
    "name_vi": "Ấn Vạn Hình",
    "tier": 4,
    "system": "Ảo",
-   "description": "Biến hoá khôn lường: chí mạng có tỉ lệ làm mới hồi chiêu ngắn nhất.",
+   "description": "Biến hoá khôn lường, đòn hiểm càng thêm hiểm: tăng sát thương chí mạng.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 10
+     "stat": "crit_dmg",
+     "value": 0.12
     },
     "4": {
      "stat": "skill_power",
@@ -250,18 +258,19 @@
      }
     }
    },
-   "sources": "r3_swamp"
+   "sources": "r3_swamp",
+   "icon": "res://assets/icons/skills/reaction_eclipse.png"
   },
   {
    "id": "inner_art_10",
    "name_vi": "Ấn Rồng Lửa",
    "tier": 5,
    "system": "Lửa",
-   "description": "Rồng lửa ngủ trong tim: chuỗi đòn đánh thường tích lửa rồi nổ.",
+   "description": "Hơi thở rồng lửa nung đỏ lưỡi vũ khí: tăng tấn công mạnh.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 11
+     "stat": "atk",
+     "value": 14
     },
     "4": {
      "stat": "skill_power",
@@ -278,18 +287,19 @@
      }
     }
    },
-   "sources": "r4_volcano"
+   "sources": "r4_volcano",
+   "icon": "res://assets/icons/skills/fire_phoenix_bolt.png"
   },
   {
    "id": "inner_art_11",
    "name_vi": "Ấn Thuỷ Triều",
    "tier": 6,
    "system": "Nước",
-   "description": "Thuỷ triều dâng: mana đầy tăng sát thương kỹ năng.",
+   "description": "Sức chứa của thuỷ triều dâng: tăng mana tối đa.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 12
+     "stat": "mana",
+     "value": 60
     },
     "4": {
      "stat": "skill_power",
@@ -302,26 +312,27 @@
     "resonance": {
      "count": 2,
      "bonus": {
-      "damage_thủy": 0.060000000000000005
+      "damage_thủy": 0.06
      }
     }
    },
-   "sources": "r5_glacier"
+   "sources": "r5_glacier",
+   "icon": "res://assets/icons/skills/tidal_wave_crash.png"
   },
   {
    "id": "inner_art_12",
    "name_vi": "Ấn Rễ Cổ Thụ",
    "tier": 1,
    "system": "Rừng",
-   "description": "Rễ cây hút đất: đứng yên hồi máu và mana nhanh.",
+   "description": "Rễ cổ thụ bám sâu, giữ vững thân mình: tăng máu tối đa.",
    "effects": {
     "2": {
-     "stat": "armor",
-     "value": 13
+     "stat": "hp",
+     "value": 40
     },
     "4": {
      "stat": "skill_power",
-     "value": 0.08499999999999999
+     "value": 0.085
     },
     "6": {
      "stat": "resist_mộc",
@@ -334,7 +345,8 @@
      }
     }
    },
-   "sources": "r1_forest"
+   "sources": "r1_forest",
+   "icon": "res://assets/icons/skills/wood_thorn_burst.png"
   }
  ],
  "slot_rules": {

@@ -3137,7 +3137,7 @@ func _on_dungeon_strike(origin: Vector3, direction: Vector3, reach: float, area:
         dungeon_root.puzzle_required_element(player.combat_element()))
     match torch_result:
         DungeonBuilder.TorchStrike.WRONG_ELEMENT:
-            _show_dungeon_puzzle_feedback("Sai hành")
+            _show_dungeon_puzzle_feedback("Sai nguyên tố")
         DungeonBuilder.TorchStrike.WRONG_ORDER:
             _show_dungeon_puzzle_feedback("Sai thứ tự")
         DungeonBuilder.TorchStrike.LIT:

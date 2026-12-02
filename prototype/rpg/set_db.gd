@@ -3,7 +3,7 @@ extends RefCounted
 
 const DATA: Dictionary = {
     "grove": {"name": "Bộ Lá Rừng Lam", "region": "r1", "items": ["grove_armor", "grove_amulet", "grove_charm", "grove_ring"], "two": "+10% máu", "four": "+15% hồi máu, hồi 1% máu mỗi 5 giây"},
-    "tide": {"name": "Bộ Sóng Bạc", "region": "r2", "items": ["tide_armor", "tide_amulet", "tide_charm", "tide_ring"], "two": "+12% sát thương Nước", "four": "+20% sát thương phản ứng hành"},
+    "tide": {"name": "Bộ Sóng Bạc", "region": "r2", "items": ["tide_armor", "tide_amulet", "tide_charm", "tide_ring"], "two": "+12% sát thương Nước", "four": "+20% sát thương phản ứng nguyên tố"},
     "mire": {"name": "Bộ Bùn Tối", "region": "r3", "items": ["mire_armor", "mire_amulet", "mire_charm", "mire_ring"], "two": "+12% giáp", "four": "−10% thời gian hồi kỹ năng"},
     "starstone": {"name": "Bộ Đá Sao", "region": "r4", "items": ["star_armor", "star_amulet", "star_charm", "star_ring"], "two": "+15% sát thương chí mạng", "four": "+15% sát thương kỹ năng và −10% mana tiêu hao kỹ năng"},
     "coral": {"name": "Bộ San Hô Đỏ", "region": "r5", "items": ["coral_armor", "coral_amulet", "coral_charm", "coral_ring"], "two": "+15% sát thương Lửa", "four": "+10% sát thương khi lội nước"},

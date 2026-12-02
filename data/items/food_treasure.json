@@ -1,7 +1,7 @@
 {
   "items": {
     "gem_wood": {
-      "name": "Ngọc Mộc",
+      "name": "Ngọc Rừng",
       "model": "res://assets/treasure/Gems/Emerald/Emerald_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -12,9 +12,9 @@
       "tint": ""
     },
     "shard_wood": {
-      "name": "Mảnh ngọc Mộc",
+      "name": "Mảnh ngọc Rừng",
       "model": "res://assets/treasure/Gems/Emerald/Emerald_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -23,9 +23,9 @@
       "tint": ""
     },
     "ring_wood": {
-      "name": "Nhẫn bạc hành Mộc",
+      "name": "Nhẫn bạc hệ Rừng",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -38,7 +38,7 @@
       "tint": ""
     },
     "gem_earth": {
-      "name": "Ngọc Thổ",
+      "name": "Ngọc Đất",
       "model": "res://assets/treasure/Gems/Topaz/Topaz_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -49,9 +49,9 @@
       "tint": "#FFAD50"
     },
     "shard_earth": {
-      "name": "Mảnh ngọc Thổ",
+      "name": "Mảnh ngọc Đất",
       "model": "res://assets/treasure/Gems/Topaz/Topaz_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -60,9 +60,9 @@
       "tint": "#FFAD50"
     },
     "ring_earth": {
-      "name": "Nhẫn bạc hành Thổ",
+      "name": "Nhẫn bạc hệ Đất",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -75,7 +75,7 @@
       "tint": "#FFAD50"
     },
     "gem_fire": {
-      "name": "Ngọc Hỏa",
+      "name": "Ngọc Lửa",
       "model": "res://assets/treasure/Gems/Topaz/Topaz_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -86,9 +86,9 @@
       "tint": "#FA4934"
     },
     "shard_fire": {
-      "name": "Mảnh ngọc Hỏa",
+      "name": "Mảnh ngọc Lửa",
       "model": "res://assets/treasure/Gems/Topaz/Topaz_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -97,9 +97,9 @@
       "tint": "#FA4934"
     },
     "ring_fire": {
-      "name": "Nhẫn bạc hành Hỏa",
+      "name": "Nhẫn bạc hệ Lửa",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -112,7 +112,7 @@
       "tint": "#FA4934"
     },
     "gem_water": {
-      "name": "Ngọc Thủy",
+      "name": "Ngọc Nước",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -123,9 +123,9 @@
       "tint": "#479DFF"
     },
     "shard_water": {
-      "name": "Mảnh ngọc Thủy",
+      "name": "Mảnh ngọc Nước",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -134,9 +134,9 @@
       "tint": "#479DFF"
     },
     "ring_water": {
-      "name": "Nhẫn bạc hành Thủy",
+      "name": "Nhẫn bạc hệ Nước",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -149,7 +149,7 @@
       "tint": "#479DFF"
     },
     "gem_light": {
-      "name": "Ngọc Quang",
+      "name": "Ngọc Ánh Sáng",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -160,9 +160,9 @@
       "tint": "#FFFAEC"
     },
     "shard_light": {
-      "name": "Mảnh ngọc Quang",
+      "name": "Mảnh ngọc Ánh Sáng",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -171,9 +171,9 @@
       "tint": "#FFFAEC"
     },
     "ring_light": {
-      "name": "Nhẫn bạc hành Quang",
+      "name": "Nhẫn bạc hệ Ánh Sáng",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -186,7 +186,7 @@
       "tint": "#FFFAEC"
     },
     "gem_metal": {
-      "name": "Ngọc Kim",
+      "name": "Ngọc Thép",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -197,9 +197,9 @@
       "tint": "#B9C6DA"
     },
     "shard_metal": {
-      "name": "Mảnh ngọc Kim",
+      "name": "Mảnh ngọc Thép",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -208,9 +208,9 @@
       "tint": "#B9C6DA"
     },
     "ring_metal": {
-      "name": "Nhẫn bạc hành Kim",
+      "name": "Nhẫn bạc hệ Thép",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {
@@ -223,7 +223,7 @@
       "tint": "#B9C6DA"
     },
     "gem_dark": {
-      "name": "Ngọc Ám",
+      "name": "Ngọc Bóng Tối",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_04.glb",
       "description": "Khảm lên vũ khí tại lò rèn Hagan.",
       "category": "material",
@@ -234,9 +234,9 @@
       "tint": "#A14DE9"
     },
     "shard_dark": {
-      "name": "Mảnh ngọc Ám",
+      "name": "Mảnh ngọc Bóng Tối",
       "model": "res://assets/treasure/Gems/Diamond/Diamond_01.glb",
-      "description": "Mang 5 mảnh cùng hành đến Hagan để ghép ngọc.",
+      "description": "Mang 5 mảnh cùng hệ đến Hagan để ghép ngọc.",
       "category": "material",
       "effect": {},
       "stats": {},
@@ -245,9 +245,9 @@
       "tint": "#A14DE9"
     },
     "ring_dark": {
-      "name": "Nhẫn bạc hành Ám",
+      "name": "Nhẫn bạc hệ Bóng Tối",
       "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
-      "description": "Tăng 12% sát thương và 18% kháng cùng hành.",
+      "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
       "stats": {

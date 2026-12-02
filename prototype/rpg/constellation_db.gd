@@ -7,7 +7,7 @@ const MINOR_COUNT: int = STAR_COUNT - 1
 const STAT_LABELS: Dictionary = {
     "atk": "Công", "crit": "Tỉ lệ chí mạng", "hp": "Máu tối đa", "armor": "Giáp",
     "mana": "Mana", "skill_power": "Sát thương kỹ năng", "move_speed": "Tốc độ di chuyển",
-    "elemental_damage": "Sát thương các hành", "healing_power": "Hồi máu",
+    "elemental_damage": "Sát thương nguyên tố", "healing_power": "Hồi máu",
 }
 const MINOR_VALUES: Dictionary = {
     "atk": 1.0, "crit": 0.3, "hp": 5.0, "armor": 1.0, "mana": 2.0,
@@ -20,7 +20,7 @@ const DATA: Dictionary = {
     "owl": {"name_vi": "Chòm Cú", "main": "mana", "secondary": "skill_power", "major_name": "Mắt Cú", "major_effect": "+25% hồi mana", "major_stat": "mana_regen_percent", "major_value": 25.0},
     "eagle": {"name_vi": "Chòm Đại Bàng", "main": "crit", "secondary": "atk", "major_name": "Vuốt Đại Bàng", "major_effect": "+30% sát thương chí mạng", "major_stat": "crit_dmg_percent", "major_value": 30.0},
     "fox": {"name_vi": "Chòm Cáo", "main": "move_speed", "secondary": "mana", "major_name": "Bước Cáo", "major_effect": "−15% thời gian hồi kỹ năng", "major_stat": "cooldown_rate", "major_value": 15.0},
-    "dragon": {"name_vi": "Chòm Rồng", "main": "elemental_damage", "secondary": "atk", "major_name": "Hơi Thở Rồng", "major_effect": "+20% sát thương phản ứng hành", "major_stat": "reaction_power", "major_value": 20.0},
+    "dragon": {"name_vi": "Chòm Rồng", "main": "elemental_damage", "secondary": "atk", "major_name": "Hơi Thở Rồng", "major_effect": "+20% sát thương phản ứng nguyên tố", "major_stat": "reaction_power", "major_value": 20.0},
     "deer": {"name_vi": "Chòm Hươu", "main": "healing_power", "secondary": "hp", "major_name": "Gạc Hươu", "major_effect": "+20% hồi máu", "major_stat": "healing_percent", "major_value": 20.0},
 }
 
