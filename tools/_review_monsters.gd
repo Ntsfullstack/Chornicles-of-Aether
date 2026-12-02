@@ -5,6 +5,8 @@ const Game := preload("res://prototype/prototype_main.tscn")
 const Route := preload("res://tools/dungeon_test_route.gd")
 const Stag := preload("res://assets/characters/monsters/forest_stag.tscn")
 const LINEUPS := [
+    ["peak_warden", "peak_hunter", "peak_bronze_guard", "peak_star_keeper", "temple_sentinel", "temple_eclipse_knight", "highland_cultist"],
+    ["highland_wyvern_rider", "highland_flame_warden", "coast_raider_axe", "coast_raider_archer", "coast_cultist", "coast_bone_crossbow"],
     ["bandit_axe", "bandit_archer", "bandit_knife", "bandit_captain", "fallen_knight", "cultist", "mist_wraith"],
     ["bone_grunt", "bone_guard", "bone_rogue", "bone_mage", "bone_fire", "bone_frost", "bone_storm"],
     ["bone_crossbow", "bone_bomber", "bone_giant", "bone_necromancer", "bone_swarm", "stone_sentinel", "aether_mote"],

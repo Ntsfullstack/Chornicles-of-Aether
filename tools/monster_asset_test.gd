@@ -60,18 +60,20 @@ func _run() -> void:
         var definition := EnemyDB.get_def(id)
         var path := str(definition.get("asset", ""))
         _expect(not path.is_empty() and not _asset_paths.has(path), id + " must have its own scene")
+        if path.is_empty():
+            continue
         _asset_paths[path] = id
         var packed := load(path) as PackedScene if not path.is_empty() else null
         _expect(packed != null, id + " scene fails to load")
         if packed != null:
-            _inspect(id, packed, float(definition["scale"]), str(definition["family"]))
+            _inspect(id, packed, float(definition["scale"]), str(definition["family"]), str(definition.get("rank", "normal")))
     _inspect("forest_stag", Stag, 1.0, "wildlife")
     print("[monster_asset] archetypes=%d wildlife=1 classes=%d npc=%d clips=%d max_body_surfaces=%d" % [
         _asset_paths.size(), CharacterDB.ORDER.size(), npc_count, _clip_checks, _max_surfaces])
     quit(1 if _failed else 0)
 
 
-func _inspect(id: String, packed: PackedScene, scale: float, family: String) -> void:
+func _inspect(id: String, packed: PackedScene, scale: float, family: String, rank: String = "normal") -> void:
     var character := packed.instantiate() as MonsterKit
     _expect(character != null, id + " missing MonsterKit")
     if character == null:
@@ -79,6 +81,11 @@ func _inspect(id: String, packed: PackedScene, scale: float, family: String) -> 
     character.scale = Vector3.ONE * scale
     root.add_child(character)
     var body := character.body
+    if character.rig == "dragon":
+        # Rồng dựng khung xương riêng trong MonsterKit._setup_dragon(): chỉ cần có hoạt ảnh.
+        _expect(character.animation_player != null or character.get_child_count() > 0, id + " dragon has no model")
+        character.free()
+        return
     var skeleton := body.get_parent() as Skeleton3D if body != null else null
     var player := character.animation_player
     _expect(skeleton != null and player != null, id + " missing animated skeleton")
@@ -104,6 +111,8 @@ func _inspect(id: String, packed: PackedScene, scale: float, family: String) -> 
                 id + " uses a texture larger than 1024")
     var height := (body.global_transform * body.get_aabb()).size.y
     var height_range := Vector2(0.62, 3.8) if character.rig in ["animal", "retarget", "puglin"] else Vector2(0.45, 6.0)
+    if rank == "boss":
+        height_range.y = 10.0 # boss khổng lồ (Kraken, Song Thần)
     _expect(height >= height_range.x and height <= height_range.y, id + " height " + str(height))
     for item: Dictionary in character.props:
         var bone: String = item.get("bone", "")

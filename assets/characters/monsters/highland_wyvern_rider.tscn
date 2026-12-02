@@ -4,9 +4,13 @@
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/sword_1handed.gltf" id="3"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_badge_color.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Ranger.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="6"]
 
 [node name="highland_wyvern_rider" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
+omit = PackedStringArray("Knight_Cape")
+grafts = Array[Dictionary]([{"source": ExtResource("5"), "pieces": ["Ranger_Cape"]}, {"source": ExtResource("6"), "pieces": ["Barbarian_BearHat"]}])
 tint = Color(0.64, 0.42, 0.23, 1)
 props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "handslot.r", "scale": 0.8}, {"source": ExtResource("4"), "bone": "handslot.l", "scale": 0.82}])

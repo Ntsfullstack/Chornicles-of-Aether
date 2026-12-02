@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Ranger.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/props/Skeleton_Crossbow.gltf" id="4"]
+
+[node name="coast_bone_crossbow" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Skeleton_Minion_Cloak")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Ranger_Cape", "Ranger_Quiver"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.8, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(0.91, 0.91, 0.91), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(0.98, 1, 0.98), Vector3(-15, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.66, 0.84, 0.8, 1)

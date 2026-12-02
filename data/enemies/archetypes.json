@@ -1714,7 +1714,7 @@
         "combo_slash"
       ],
       "ai": {},
-      "asset": "res://assets/characters/monsters/bandit_axe.tscn",
+      "asset": "res://assets/characters/monsters/coast_raider_axe.tscn",
       "weapon_kind": [
         "axe"
       ],
@@ -1740,7 +1740,7 @@
         "retreat_distance": 5.0
       },
       "aura": "metal",
-      "asset": "res://assets/characters/monsters/bandit_archer.tscn",
+      "asset": "res://assets/characters/monsters/coast_raider_archer.tscn",
       "weapon_kind": [
         "crossbow"
       ],
@@ -1770,7 +1770,7 @@
         "buff_duration": 5
       },
       "aura": "dark",
-      "asset": "res://assets/characters/monsters/cultist.tscn",
+      "asset": "res://assets/characters/monsters/coast_cultist.tscn",
       "weapon_kind": [
         "spellbook"
       ],
@@ -1795,7 +1795,7 @@
         "retreat_distance": 4.8
       },
       "aura": "metal",
-      "asset": "res://assets/characters/monsters/bone_crossbow.tscn",
+      "asset": "res://assets/characters/monsters/coast_bone_crossbow.tscn",
       "weapon_kind": [
         "crossbow"
       ],

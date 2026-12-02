@@ -4,10 +4,14 @@
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/sword_1handed.gltf" id="3"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_badge_color.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="6"]
 
 [node name="highland_flame_warden" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
+omit = PackedStringArray("Knight_Cape", "Knight_Helmet", "Knight_HelmetVisor")
+grafts = Array[Dictionary]([{"source": ExtResource("5"), "pieces": ["Barbarian_BearHat"]}, {"source": ExtResource("6"), "pieces": ["Mage_Cape"]}])
 tint = Color(0.51, 0.31, 0.16, 1)
 props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "handslot.r", "scale": 0.8}, {"source": ExtResource("4"), "bone": "handslot.l", "scale": 0.82}])
 model_scale = 1.5

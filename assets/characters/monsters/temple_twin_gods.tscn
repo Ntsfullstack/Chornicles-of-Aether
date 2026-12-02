@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
 
 [sub_resource type="TorusMesh" id="halo_mesh"]
 inner_radius = 1.55
@@ -22,6 +23,8 @@ size = Vector3(0.12, 0.35, 0.04)
 [node name="temple_twin_gods" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
+omit = PackedStringArray("Mage_Hat", "Mage_Cape")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_Cape", "Knight_Helmet"]}])
 tint = Color(1, 0.82, 0.47, 1)
 model_scale = 1.6
 

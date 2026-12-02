@@ -2,8 +2,12 @@
 
 [ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="4"]
 
 [node name="highland_cultist" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
+omit = PackedStringArray("Mage_Hat")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["RogueHooded_Mask"]}, {"source": ExtResource("4"), "pieces": ["Barbarian_BearHat"]}])
 tint = Color(0.47, 0.16, 0.17, 1)

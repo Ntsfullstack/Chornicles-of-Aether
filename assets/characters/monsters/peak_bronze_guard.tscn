@@ -4,9 +4,13 @@
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/weapons/models/spear_A.gltf" id="3"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/shield_round.gltf" id="4"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb" id="6"]
 
 [node name="peak_bronze_guard" type="Node3D"]
 script = ExtResource("1")
 source = ExtResource("2")
+omit = PackedStringArray("Knight_Cape", "Knight_HelmetVisor", "Knight_ArmLeft", "Knight_ArmRight")
+grafts = Array[Dictionary]([{"source": ExtResource("5"), "pieces": ["Barbarian_ArmLeft", "Barbarian_ArmRight"]}, {"source": ExtResource("6"), "pieces": ["RogueHooded_Mask"]}])
 tint = Color(0.82, 0.66, 0.42, 1)
 props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "handslot.r", "scale": 0.82, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}, {"source": ExtResource("4"), "bone": "handslot.l", "scale": 0.85, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
