@@ -2602,12 +2602,12 @@ func _finish_story() -> void:
     var fade_in: Tween = overlay.create_tween()
     fade_in.tween_property(overlay, "modulate:a", 1.0, 1.2)
     var sequence: Tween = toast.create_tween()
-    sequence.tween_interval(2.4)
+    sequence.tween_interval(3.0)
     for line: String in lines:
         sequence.tween_callback(toast.set.bind("text", line))
-        sequence.tween_property(toast, "modulate:a", 1.0, 0.6)
-        sequence.tween_interval(2.6)
-        sequence.tween_property(toast, "modulate:a", 0.0, 0.5)
+        sequence.tween_property(toast, "modulate:a", 1.0, 0.4)
+        sequence.tween_interval(2.2)
+        sequence.tween_property(toast, "modulate:a", 0.0, 0.4)
     sequence.tween_callback(func() -> void:
         var fade_out: Tween = overlay.create_tween()
         fade_out.tween_property(overlay, "modulate:a", 0.0, 1.2)

@@ -134,7 +134,9 @@ func _check_ending(game: Main) -> void:
         await create_timer(3.0).timeout
         _expect(toast.text.contains("Sương Mực"), "Dòng thứ hai kể về ánh sáng và sương tan")
         await create_timer(3.0).timeout
-        _expect(toast.text.contains("trời quang"), "Dòng cuối khép lại câu chuyện")
+        _expect(toast.text.contains("trời quang"), "Dòng thứ ba: những con đường mở ra")
+        await create_timer(3.0).timeout
+        _expect(toast.text.contains("rộng mở"), "Dòng cuối khép lại câu chuyện")
         await create_timer(3.0).timeout
         _expect(not is_instance_valid(toast) and not paused and game._current_map_area() == game.r7_map, "Có thể tiếp tục khám phá sau hồi kết")
 
