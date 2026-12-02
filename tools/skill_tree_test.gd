@@ -34,6 +34,14 @@ func _initialize() -> void:
         migrated.from_dict(saved)
         _expect(migrated.level == 20 and migrated.skill_points >= 19, "%s legacy save migration lost points" % id)
         _expect(migrated.skill_level(str(ids[0])) == stats.skill_level(str(ids[0])), "%s legacy skill lost" % id)
+    for class_id: String in ["knight", "mage", "ranger", "barbarian", "rogue"]:
+        var fresh := CharacterStats.new()
+        fresh.configure_character(class_id)
+        _expect(fresh.skill_level(fresh.equipped_skill_two()) >= 1, "%s KN2 starts learned" % class_id)
+    var crit_cap := CharacterStats.new()
+    crit_cap.configure_character("barbarian")
+    crit_cap.skill_levels["rage"] = 100
+    _expect(float(crit_cap.derived().get("crit_dmg", 0.0)) <= 3.5, "crit damage cap")
     var cap := CharacterStats.new()
     cap.level = CharacterStats.MAX_LEVEL
     cap.add_exp(100000000)

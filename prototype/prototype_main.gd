@@ -1502,8 +1502,9 @@ func _on_player_action(action_name: String) -> void:
             var id := player.skill_id_for_button(button)
             var martial_profile: Dictionary = player.martial_profile_for_button(button)
             if not martial_profile.is_empty():
+                _show_combat_text(str(martial_profile.get("name_vi", char_stats.skill_definition(id).get("name", "Kỹ năng"))))
                 if action_name == "ultimate":
-                    _show_ultimate_banner(str(char_stats.skill_definition(id).get("name", "Tối thượng")))
+                    _show_ultimate_banner(str(martial_profile.get("name_vi", char_stats.skill_definition(id).get("name", "Tối thượng"))))
                 return
             var definition := char_stats.skill_definition(id)
             var reach := float(definition.get("range", 3.0))

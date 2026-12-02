@@ -17,6 +17,7 @@ const ELITE_SECONDS: float = 75.0
 var game: Node
 var model: Model = Model.new()
 var deaths: int = 0
+var debug: bool = false
 
 
 func _initialize() -> void:
@@ -27,9 +28,14 @@ func _initialize() -> void:
 func _run() -> void:
     var classes: Array[String] = []
     var elites_only: bool = false
+    var only_region: String = ""
     for arg: String in OS.get_cmdline_user_args():
         if arg == "elite":
             elites_only = true
+        elif arg == "debug":
+            debug = true
+        elif arg.begins_with("r") and arg in REGIONS:
+            only_region = arg
         else:
             classes.append(arg)
     if classes.is_empty():
@@ -44,6 +50,8 @@ func _run() -> void:
     Engine.max_physics_steps_per_frame = 64
     print("[bot] region zone L class kills deaths taken/s ttd_s first_kill_s fight_s hp")
     for region: String in REGIONS:
+        if not only_region.is_empty() and region != only_region:
+            continue
         var zones: Array[Dictionary] = game.world_data.pois_of_type(region, "spawn_zone")
         var normals: Array[Dictionary] = zones.filter(func(z: Dictionary) -> bool:
             return str(z.get("rank", "")) not in ["elite", "boss"])
@@ -125,6 +133,11 @@ func _fight(region: String, zone: Dictionary, character: String) -> void:
         prev_hp = p.health
         await create_timer(0.1).timeout
         t += 0.1
+        if debug and elite and is_equal_approx(fmod(t, 1.0), 0.0) or (debug and elite and fmod(t, 1.0) < 0.1):
+            var e: PrototypeEnemy = _elite_target(zone)
+            if e != null:
+                print("[dbg] t=%.1f dist=%.1f state=%s skill=%s stun=%.2f awake=%s ret=%s atk_t=%.2f hp=%d" % [t, e.global_position.distance_to(p.global_position),
+                    e.combat_state, str(e.active_skill.get("id", "")), float(e.element_state.get("stun", 0.0)), e.awakened, e._returning, e.attack_timer, roundi(e.health)])
         if elite and game.overworld_kills > kills0 and _elite_target(zone) == null:
             break
     p.set_move_input(Vector2.ZERO)

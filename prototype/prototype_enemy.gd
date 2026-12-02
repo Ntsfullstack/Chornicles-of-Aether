@@ -59,6 +59,8 @@ var _next_strike: float = 0.0
 var _retreating: bool = false
 var _skirmish_retreat := 0.0
 var _returning: bool = false
+## Thời gian đã quay về chỗ cũ; quá 3 giây (kẹt địa hình/bị người chơi chặn) thì về thẳng.
+var _return_time: float = 0.0
 var _spawn_position: Vector3
 var awakened: bool = false
 var patrol_radius: float = 0.0
@@ -449,10 +451,15 @@ func _should_leash() -> bool:
 func _return_to_spawn(delta: float) -> void:
     if not _returning:
         _cancel_skill()
+        _return_time = 0.0
     _returning = true
+    _return_time += delta
+    if _return_time > 3.0:
+        global_position = _spawn_position
     var offset := _spawn_position - global_position
     offset.y = 0.0
     if offset.length() < 0.4:
+        _return_time = 0.0
         _returning = false
         awakened = false
         _retreating = false
@@ -912,6 +919,9 @@ func _alert_wolf_pack() -> void:
 func take_damage(amount: float, source: Vector3, crit: bool = false, element: String = "", attacker: Node3D = null) -> void:
     if dead:
         return
+    if _returning and has_meta("overworld"):
+        # Đang rút về chỗ cũ: miễn sát thương, để không thể kéo quái ra rồi đánh không phản kháng.
+        return
     if element == "fire":
         amount *= float(ai.get("fire_damage_scale", 1.0))
     if archetype_id == "temple_eclipse_knight":
@@ -958,8 +968,12 @@ func take_damage(amount: float, source: Vector3, crit: bool = false, element: St
                 attacker.heal(stolen)
         var knockback := global_position - source
         knockback.y = 0.0
-        if not bool(ai.get("stationary", false)):
-            velocity += knockback.normalized() * 5.0
+        if not bool(ai.get("stationary", false)) and rank not in ["elite", "champion", "boss"]:
+            # Đẩy lùi không cộng dồn vô hạn: nhiều đòn liên tiếp chỉ giữ tốc trượt tối đa 5 m/s.
+            var push: Vector3 = Vector3(velocity.x, 0.0, velocity.z) + knockback.normalized() * 5.0
+            push = push.limit_length(5.0)
+            velocity.x = push.x
+            velocity.z = push.z
     if amount > 0.0 or not hit.is_empty():
         element_hit_number.emit(roundi(amount), global_position + Vector3.UP * (visual_height + 0.2), crit, hit)
 

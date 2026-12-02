@@ -765,7 +765,7 @@ func derived() -> Dictionary:
 		"set_counts": set_counts,
 		"set_regen": 0.01 if int(set_counts.get("grove", 0)) >= 4 else 0.0,
 		"mana_regen": (3.0 + 0.2 * (i + intellect_bonus) + float(bonuses.get("mana_regen", 0.0))) * (1.0 + constellation_mana_regen * 0.01),
-		"crit_dmg": crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01) * (1.15 if starstone_pieces >= 2 else 1.0),
+		"crit_dmg": minf(3.5, crit_dmg * (1.0 + float(constellation_bonus.get("crit_dmg_percent", 0.0)) * 0.01) * (1.15 if starstone_pieces >= 2 else 1.0)),
 		"inner_resistances": inner_resist,
 		"inner_resonance": inner_resonance,
 	}

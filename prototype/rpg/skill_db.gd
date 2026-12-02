@@ -40,7 +40,7 @@ const DEFS := {
 
 const ORDER := ["jump_slash", "whirlwind", "sky_dance", "shadow_step", "eagle_eye"]
 
-const BONUS_LABELS := {"hp": "Máu", "mana": "Mana", "atk": "Tấn công", "armor": "Giáp", "crit": "% Chí mạng", "crit_dmg": "Sát thương chí mạng", "dodge": "% Né", "skill_power": "Sức mạnh kỹ năng", "mana_regen": "Hồi mana/giây", "block": "% Chặn", "speed": "Tốc độ", "rage": "Cuồng nộ"}
+const BONUS_LABELS := {"hp": "Máu", "mana": "Mana", "atk": "Tấn công", "armor": "Giáp", "crit": "% Chí mạng", "crit_dmg": "Sát thương chí mạng", "damage_reduction": "Giảm sát thương", "lifesteal": "Hút máu", "healing_power": "Hồi phục", "dodge": "% Né", "skill_power": "Sức mạnh kỹ năng", "mana_regen": "Hồi mana/giây", "block": "% Chặn", "speed": "Tốc độ", "rage": "Cuồng nộ"}
 const SKILL_ICONS := "res://assets/icons/skills/"
 const EXTRA_DEFS := {
 	"rogue_wave14_active_1": {"name": "Chém Chớp Nhoáng", "kind": "active", "ultimate": false, "element": "water", "unlock_level": 5, "start_level": 0, "mult": 1.25, "mult_per_level": 0.12, "cooldown": 4.0, "cooldown_per_level": -0.15, "mana": 10, "range": 3.5, "aoe": false, "branch": "wave14_1", "vfx_recipe": "storm_step", "mechanic": "dash", "status": "slow", "status_time": 1.5, "icon": SKILL_ICONS + "dash_streak.png", "desc": "Lướt xuyên qua mục tiêu nhanh như tia chớp, để lại một vết chém nước lạnh buốt."},
@@ -119,27 +119,27 @@ const CLASS_DEFS := {
 	"knight": {
 		"shield_bash": {"element": "earth", "name": "Khiên Chấn", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.5, "mult_per_level": 0.2, "cooldown": 5.0, "mana": 12.0, "range": 3.0, "aoe": true, "status": "stun", "status_time": 1.0, "desc": "Đập khiên làm choáng kẻ địch xung quanh."},
 		"guard_wall": {"name": "Thành Lũy", "kind": "passive", "unlock_level": 1, "start_level": 0, "bonus_per_level": {"armor": 4.0}, "desc": "Tường thành vững chãi: tăng Giáp."},
-		"armor_break": {"name": "Phá Giáp", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 3.6, "desc": "Đòn chém nặng giáng thẳng vào mục tiêu."},
+		"armor_break": {"name": "Phá Giáp", "kind": "active", "unlock_level": 2, "start_level": 1, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 3.6, "desc": "Đòn chém nặng giáng thẳng vào mục tiêu."},
 		"aether_oath": {"name": "Lời Thề Aether", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"armor": 2.0, "hp": 12.0}, "desc": "Lời thề Aether che chở: tăng Giáp và Máu tối đa."},
 		"aether_citadel": {"name": "Thành Trì Aether", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.0, "mult_per_level": 0.45, "cooldown": 24.0, "mana": 40.0, "range": 4.5, "aoe": true, "desc": "Dựng khiên lớn và phản kích trong vùng."}
 	},
 	"mage": {
 		"fire_bolt": {"name": "Quả Cầu Lửa", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.7, "mult_per_level": 0.25, "cooldown": 2.5, "mana": 10.0, "range": 8.0, "status": "burn", "status_time": 2.0, "desc": "Bắn một quả cầu lửa gây thiêu đốt."},
-		"frost_ring": {"element": "water", "name": "Vòng Băng", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.1, "mult_per_level": 0.15, "cooldown": 8.0, "mana": 20.0, "range": 4.0, "aoe": true, "status": "slow", "status_time": 2.5, "desc": "Tạo vùng băng làm chậm kẻ địch."},
+		"frost_ring": {"element": "water", "name": "Vòng Băng", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.1, "mult_per_level": 0.15, "cooldown": 8.0, "mana": 20.0, "range": 4.0, "aoe": true, "status": "slow", "status_time": 2.5, "desc": "Tạo vùng băng làm chậm kẻ địch."},
 		"aether_beam": {"element": "light", "name": "Tia Aether", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.2, "mult_per_level": 0.3, "cooldown": 9.0, "mana": 26.0, "range": 8.0, "desc": "Tích tụ rồi phóng tia năng lượng."},
 		"mana_shield": {"name": "Khiên Mana", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"mana": 8.0, "armor": 1.5}, "desc": "Lớp khiên mana mỏng bao quanh người: tăng Mana tối đa và Giáp."},
 		"lighthouse_fall": {"name": "Thiên Thạch Hải Đăng", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.4, "mult_per_level": 0.5, "cooldown": 25.0, "mana": 50.0, "range": 6.0, "aoe": true, "hits": 3, "ground_target": true, "hit_delay": 0.9, "desc": "Gọi mưa thiên thạch xuống một vùng lớn."}
 	},
 	"ranger": {
 		"charged_shot": {"name": "Phát Bắn Nạp Lực", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.9, "mult_per_level": 0.3, "cooldown": 4.0, "mana": 8.0, "range": 10.0, "desc": "Kéo căng cung để bắn xuyên mục tiêu."},
-		"root_trap": {"name": "Bẫy Rễ", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.0, "mult_per_level": 0.15, "cooldown": 9.0, "mana": 14.0, "range": 5.0, "aoe": true, "status": "root", "status_time": 2.5, "ground_target": true, "hit_delay": 0.4, "desc": "Đặt bẫy giữ chân kẻ địch."},
+		"root_trap": {"name": "Bẫy Rễ", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.0, "mult_per_level": 0.15, "cooldown": 9.0, "mana": 14.0, "range": 5.0, "aoe": true, "status": "root", "status_time": 2.5, "ground_target": true, "hit_delay": 0.4, "desc": "Đặt bẫy giữ chân kẻ địch."},
 		"multi_shot": {"element": "fire", "name": "Bắn Loạt", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 10.0, "aoe": true, "desc": "Bắn nhiều mũi tên theo hình quạt."},
 		"wind_step": {"name": "Bước Gió", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"dodge": 1.0}, "desc": "Bước chân theo gió: tăng Né tránh."},
 		"starfall_barrage": {"name": "Mưa Sao", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.1, "mult_per_level": 0.45, "cooldown": 24.0, "mana": 42.0, "range": 9.0, "aoe": true, "hits": 3, "ground_target": true, "hit_delay": 0.8, "desc": "Gọi loạt mũi tên ánh sao xuống khu vực chỉ định."}
 	},
 	"barbarian": {
 		"heavy_chop": {"element": "metal", "name": "Chém Nặng", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 5.0, "mana": 10.0, "range": 3.2, "desc": "Chém nặng gây hất lùi."},
-		"leap_slam": {"name": "Địa Chấn", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.5, "mult_per_level": 0.2, "cooldown": 8.0, "mana": 16.0, "range": 4.0, "aoe": true, "desc": "Nhảy tới và đập đất tạo shockwave."},
+		"leap_slam": {"name": "Địa Chấn", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.5, "mult_per_level": 0.2, "cooldown": 8.0, "mana": 16.0, "range": 4.0, "aoe": true, "desc": "Nhảy tới và đập đất tạo shockwave."},
 		"rage": {"name": "Cuồng Nộ", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"atk": 2.0, "crit_dmg": 0.02}, "desc": "Máu nóng sôi sục: tăng Công và sát thương chí mạng."},
 		"iron_skin": {"name": "Da Thép", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"armor": 3.0, "hp": 8.0}, "desc": "Da cứng như thép: tăng Giáp và Máu tối đa."},
 		"earthshatter": {"name": "Xé Đất", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.5, "mult_per_level": 0.5, "cooldown": 23.0, "mana": 35.0, "range": 5.0, "aoe": true, "desc": "Nện đất gây chấn động lớn quanh người."}
@@ -235,7 +235,10 @@ static func effect_text_for(id: String, level: int, character_id: String) -> Str
 		return "%d%% Tấn công · Hồi %.1fs · %d Mana" % [roundi(mult * 100.0), maxf(1.0, float(d.get("cooldown", 0.0)) + float(d.get("cooldown_per_level", 0.0)) * maxf(0, level - 1)), int(d.get("mana", 0.0))]
 	var bonus: Dictionary = d.get("bonus_per_level", {})
 	for stat: String in bonus:
-		return "+%s %s" % [String.num(float(bonus[stat]) * level, 2), BONUS_LABELS.get(stat, stat)]
+		var value := float(bonus[stat]) * level
+		if stat in ["skill_power", "crit_dmg", "damage_reduction", "lifesteal", "healing_power"]:
+			return "+%s%% %s" % [String.num(value * 100.0, 2).replace(".", ","), BONUS_LABELS.get(stat, stat)]
+		return "+%s %s" % [String.num(value, 2), BONUS_LABELS.get(stat, stat)]
 	for key in ["dodge_per_level", "crit_per_level", "armor_per_level", "block_per_level", "mana_per_level", "speed_per_level", "rage_per_level", "skill_power_per_level"]:
 		if d.has(key):
 			var stat_key: String = key.replace("_per_level", "")

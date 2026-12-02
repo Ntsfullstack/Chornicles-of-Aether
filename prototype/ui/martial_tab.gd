@@ -440,7 +440,14 @@ func _stats_grid(node: Dictionary, level: int) -> Control:
     if str(node.get("kind", "")) == "passive":
         var bonus: Dictionary = node.get("bonus_per_level", {})
         for key: String in bonus:
-            rows.append([str(STAT_NAME.get(key, key)), "%+.2f" % (float(bonus[key]) * level), "%+.2f" % (float(bonus[key]) * next)])
+            var current := float(bonus[key]) * level
+            var upcoming := float(bonus[key]) * next
+            if key in ["skill_power", "crit_dmg", "lifesteal", "healing_power"]:
+                rows.append([str(STAT_NAME.get(key, key)), "%+.2f%%" % (current * 100.0), "%+.2f%%" % (upcoming * 100.0)])
+            elif key == "damage_reduction":
+                rows.append([str(STAT_NAME.get(key, key)), "%+.2f%%" % current, "%+.2f%%" % upcoming])
+            else:
+                rows.append([str(STAT_NAME.get(key, key)), "%+.2f" % current, "%+.2f" % upcoming])
     else:
         var table: Dictionary = node.get("stats_by_level", {})
         var cur: Dictionary = table.get(str(maxi(level, 1)), {})
