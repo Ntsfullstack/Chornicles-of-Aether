@@ -1195,7 +1195,7 @@
       "family": "bone",
       "role": "melee",
       "element": "water",
-      "base_hp": 14395.6,
+      "base_hp": 15835,
       "base_attack": 48,
       "hp_scale_by_level": {
         "57": 0.95
@@ -1219,7 +1219,7 @@
       "family": "bone",
       "role": "ranged",
       "element": "fire",
-      "base_hp": 20114.4,
+      "base_hp": 22126,
       "base_attack": 57,
       "base_exp": 560,
       "move_speed": 1.25,
@@ -1244,7 +1244,7 @@
       "family": "pirate",
       "role": "tank",
       "element": "water",
-      "base_hp": 23664.0,
+      "base_hp": 26030,
       "base_attack": 64,
       "hp_scale_by_level": {
         "57": 0.95
@@ -1268,7 +1268,7 @@
       "family": "pirate",
       "role": "ranged",
       "element": "fire",
-      "base_hp": 14592.8,
+      "base_hp": 16052,
       "base_attack": 60,
       "hp_scale_by_level": {
         "57": 0.95
@@ -1296,7 +1296,7 @@
       "family": "tentacle",
       "role": "melee",
       "element": "water",
-      "base_hp": 20508.8,
+      "base_hp": 22560,
       "base_attack": 68,
       "base_exp": 700,
       "move_speed": 0.0,
@@ -1379,7 +1379,7 @@
       "family": "temple",
       "role": "tank",
       "element": "light",
-      "base_hp": 20594.25,
+      "base_hp": 22654,
       "base_attack": 82,
       "hp_scale_by_level": {
         "72": 1.21,
@@ -1407,7 +1407,7 @@
       "family": "temple",
       "role": "ranged",
       "element": "dark",
-      "base_hp": 16780.5,
+      "base_hp": 18459,
       "base_attack": 85,
       "hp_scale_by_level": {
         "72": 1.21,
@@ -1436,7 +1436,7 @@
       "family": "temple",
       "role": "ranged",
       "element": "dark",
-      "base_hp": 14492.25,
+      "base_hp": 15941,
       "base_attack": 86,
       "hp_scale_by_level": {
         "83": 0.87
@@ -1463,7 +1463,7 @@
       "family": "temple",
       "role": "melee",
       "element": "light",
-      "base_hp": 24102.9,
+      "base_hp": 26513,
       "base_attack": 94,
       "hp_scale_by_level": {
         "72": 1.21,
@@ -1541,7 +1541,7 @@
       "family": "highland",
       "role": "melee",
       "element": "fire",
-      "base_hp": 20234.91,
+      "base_hp": 22663,
       "base_attack": 92,
       "base_exp": 500,
       "move_speed": 2.8,
@@ -1564,7 +1564,7 @@
       "family": "highland",
       "role": "tank",
       "element": "earth",
-      "base_hp": 34442.4,
+      "base_hp": 38575,
       "base_attack": 78,
       "base_exp": 500,
       "move_speed": 1.15,
@@ -1588,7 +1588,7 @@
       "family": "highland",
       "role": "ranged",
       "element": "fire",
-      "base_hp": 25544.78,
+      "base_hp": 28610,
       "base_attack": 88,
       "base_exp": 525,
       "move_speed": 1.8,
@@ -1612,7 +1612,7 @@
       "family": "highland",
       "role": "tank",
       "element": "earth",
-      "base_hp": 26118.82,
+      "base_hp": 29253,
       "base_attack": 96,
       "base_exp": 550,
       "move_speed": 1.55,

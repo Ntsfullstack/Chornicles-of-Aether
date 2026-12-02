@@ -307,6 +307,11 @@ func _outgoing_multiplier(player: CharacterStats, enemy: Dictionary, id: String,
         # Short stuns and attacks during turns can bypass a frontal block.
         var stuns: bool = player.active_weapon_class() in ["one_hand_shield", "two_hand", "fist"]
         var bypass: float = 0.12 if stuns else 0.05
+        for skill_id: String in (rotation(player) if id != "peak_warden" else []):
+            if str(SkillDB.get_for(skill_id, player.character_id).get("status", "")) == "stun":
+                # A stunned tank drops its frontal guard (prototype_enemy.take_damage).
+                bypass = 0.7
+                break
         if id == "peak_warden":
             # The real camp trial leaves more openings between thrusts.
             bypass += 0.12

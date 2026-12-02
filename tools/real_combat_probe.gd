@@ -104,6 +104,14 @@ func _run() -> void:
 
 
 func _trial(id: String, level: int, attack: bool) -> float:
+    # Let lingering zones / delayed ground hits from the previous trial finish first.
+    for effect: Node3D in player._martial_effects.duplicate():
+        if is_instance_valid(effect):
+            effect.queue_free()
+    player._martial_effects.clear()
+    player.attack_serial += 1
+    for settle: int in 240:
+        await physics_frame
     player.global_position = PLAYER_START
     player.rotation = Vector3.ZERO
     player.velocity = Vector3.ZERO
