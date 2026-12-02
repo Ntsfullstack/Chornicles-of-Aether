@@ -21,6 +21,7 @@ const ICONS := {
     "skill_two": "res://assets/icons/game-icons/skill_whirlwind.svg",
     "ultimate": "res://assets/icons/game-icons/skill_ultimate.svg",
 }
+const OUTSIDE_CAPTION: Array[String] = ["skill_one", "skill_two", "ultimate", "double_jump", "fire_seal"]
 const LOCK_ICON: Texture2D = preload("res://assets/icons/game-icons/ui_lock.svg")
 const ATTACK_ICON: Texture2D = preload("res://assets/icons/game-icons/skill_attack.svg")
 const DODGE_ICON: Texture2D = preload("res://assets/icons/game-icons/skill_dodge.svg")
@@ -34,6 +35,8 @@ const ICON_TEXTURES := {
     "skill_one": SKILL_ONE_ICON,
     "skill_two": SKILL_TWO_ICON,
     "ultimate": ULTIMATE_ICON,
+    "double_jump": preload("res://assets/icons/skills/aura_wind.png"),
+    "fire_seal": preload("res://assets/icons/skills/fire_flame_pillar.png"),
 }
 
 const BASE_TEX: Texture2D = preload("res://assets/ui/cozy/button_circle.png")
@@ -56,27 +59,29 @@ func setup(caption: String, callback: Callable, is_large := false) -> void:
         add_theme_stylebox_override(st, StyleBoxEmpty.new())
     var d: float = size.x
     # Icon kỹ năng từ game-icons.net (CC BY 3.0, xem CREDITS.md), màu nâu đậm như nét viền.
+    # Nút kỹ năng: icon chiếm trọn lòng nút, tên nút nằm dưới, bên ngoài vòng tròn.
+    var outside: bool = name in OUTSIDE_CAPTION
     var icon := TextureRect.new()
     icon.texture = ICON_TEXTURES.get(name, ATTACK_ICON)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    icon.modulate = CozyTheme.OUTLINE
+    icon.modulate = CozyTheme.OUTLINE if icon.texture is not CompressedTexture2D or str(icon.texture.resource_path).ends_with(".svg") else Color.WHITE
     icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    icon.position = Vector2(d * 0.25, d * 0.14)
-    icon.size = Vector2(d * 0.5, d * 0.5)
+    icon.position = Vector2(d * 0.18, d * 0.18) if outside else Vector2(d * 0.25, d * 0.14)
+    icon.size = Vector2(d * 0.64, d * 0.64) if outside else Vector2(d * 0.5, d * 0.5)
     add_child(icon)
     _icon = icon
     var label := Label.new()
     label.text = caption
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    var caption_size: int = 30 if large else 20
+    var caption_size: int = 30 if large else (17 if outside else 20)
     var caption_font: Font = CozyTheme.font(true, 800)
     while caption_size > 12 and caption_font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x > d - 28.0:
         caption_size -= 1
     CozyTheme.label_style(label, caption_size, CozyTheme.CREAM, true, 7)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    label.position = Vector2(0, d * 0.6)
-    label.size = Vector2(d, d * 0.32)
+    label.position = Vector2(-20.0, d - 4.0) if outside else Vector2(0, d * 0.6)
+    label.size = Vector2(d + 40.0, 26.0) if outside else Vector2(d, d * 0.32)
     add_child(label)
     # Lớp phủ (hồi chiêu / khoá / sẵn sàng) vẽ đè lên icon và chữ.
     _overlay = Control.new()
