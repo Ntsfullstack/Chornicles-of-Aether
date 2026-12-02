@@ -573,25 +573,30 @@ static func attack_animation(weapon_class: String, step: int) -> String:
 
 
 ## Gây sát thương sau một nhịp (khớp thời điểm vung vũ khí trong animation).
-func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach: float, aoe: bool, element: String) -> void:
+func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach: float, aoe: bool, element: String,
+        status: String = "", status_time: float = 1.5, center: Vector3 = Vector3.INF) -> void:
     await get_tree().create_timer(delay).timeout
-    if serial != attack_serial or stats == null or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
+    if stats == null or (center == Vector3.INF and (serial != attack_serial or Elements.is_stunned(element_state) or Elements.attack_misses(element_state))):
         return
-    element_strike.emit(global_position, -global_basis.z, reach, aoe, element)
+    var hub: Vector3 = global_position if center == Vector3.INF else center
+    if center == Vector3.INF:
+        element_strike.emit(global_position, -global_basis.z, reach, aoe, element)
     var targets: Array = []
     if aoe and enemies_provider.is_valid():
         for e in enemies_provider.call():
-            if is_instance_valid(e) and not e.dead and global_position.distance_to(e.global_position) - _body_radius(e) < reach:
+            if is_instance_valid(e) and not e.dead and hub.distance_to(e.global_position) - _body_radius(e) < reach:
                 targets.append(e)
     elif target_provider.is_valid():
         var enemy: Node = target_provider.call()
         if enemy != null and is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) - _body_radius(enemy) < reach:
             targets.append(enemy)
-    if targets.size() == 1:
+    if targets.size() == 1 and center == Vector3.INF:
         look_at(Vector3(targets[0].global_position.x, global_position.y, targets[0].global_position.z), Vector3.UP)
     for t in targets:
         var roll: Array = stats.roll_damage(mult, is_skill)
-        t.take_damage(float(roll[0]) * _damage_bonus(element), global_position, bool(roll[1]), element, self)
+        t.take_damage(float(roll[0]) * _damage_bonus(element), hub, bool(roll[1]), element, self)
+        if t is PrototypeEnemy:
+            _apply_hit_status(t, status, status_time)
 
 
 func dodge() -> void:
@@ -717,6 +722,11 @@ func _apply_hit_status(enemy: PrototypeEnemy, status: String, duration: float) -
         return
     if status == "stun":
         Elements.stun(enemy.element_state, duration)
+    elif status == "root":
+        if enemy.rank not in ["elite", "champion", "boss"]:
+            enemy.element_state["root"] = maxf(float(enemy.element_state.get("root", 0.0)), duration)
+        else:
+            Elements.apply_skill_status(enemy, "slow", duration)
     else:
         Elements.apply_skill_status(enemy, status, duration)
 
@@ -879,7 +889,20 @@ func _cast(id: String, action_name: String) -> void:
     if d.has("mechanic") and SkillFxKitScript.has(str(d.get("vfx_recipe", ""))):
         _cast_mechanic_skill(d, multiplier, SkillDB.element_for(id, stats.character_id))
         return
-    _delayed_hit(attack_serial, 0.25, multiplier, true, float(d["range"]), bool(d.get("aoe", false)), SkillDB.element_for(id, stats.character_id))
+    var center: Vector3 = Vector3.INF
+    if bool(d.get("ground_target", false)):
+        # Trùng chỗ VFX vẽ: mục tiêu gần nhất trong tầm, không thì phía trước đúng tầm.
+        var reach: float = float(d["range"])
+        center = global_position - global_basis.z * reach
+        var aim: Node3D = target_provider.call() if target_provider.is_valid() else null
+        if is_instance_valid(aim) and global_position.distance_to(aim.global_position) < reach:
+            center = aim.global_position
+    var hits: int = maxi(1, int(d.get("hits", 1)))
+    var element: String = SkillDB.element_for(id, stats.character_id)
+    for hit: int in hits:
+        _delayed_hit(attack_serial, float(d.get("hit_delay", 0.25)) + 0.25 * hit, multiplier / hits, true,
+            float(d["range"]) if center == Vector3.INF else 3.5, bool(d.get("aoe", false)), element,
+            str(d.get("status", "")), float(d.get("status_time", 1.5)), center)
 
 func _cast_mechanic_skill(d: Dictionary, multiplier: float, element: String) -> void:
     var origin: Vector3 = global_position

@@ -48,7 +48,10 @@ func _run() -> void:
         var normals: Array[Dictionary] = zones.filter(func(z: Dictionary) -> bool:
             return str(z.get("rank", "")) not in ["elite", "boss"])
         normals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.level) < int(b.level))
-        var picks: Array[Dictionary] = [] if elites_only else [normals.front(), normals.back()]
+        var picks: Array[Dictionary] = []
+        if not elites_only:
+            picks.append(normals.front())
+            picks.append(normals.back())
         for zone: Dictionary in zones:
             if str(zone.get("rank", "")) == "elite":
                 picks.append(zone)

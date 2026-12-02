@@ -17,13 +17,13 @@ const DEFS := {
 		"element": "metal",
 		"name": "Lốc Xoáy Lưỡi Dao", "kind": "active", "button": "skill_two", "icon": ICONS + "skill_whirlwind.svg",
 		"unlock_level": 1, "start_level": 1,
-		"mult": 1.3, "mult_per_level": 0.2, "cooldown": 7.0, "cooldown_per_level": -0.4, "mana": 20.0, "range": 3.6, "aoe": true,
+		"mult": 1.3, "mult_per_level": 0.2, "cooldown": 7.0, "cooldown_per_level": -0.4, "mana": 20.0, "range": 3.6, "aoe": true, "hits": 3,
 		"desc": "Xoay người chém mọi kẻ địch xung quanh.",
 	},
 	"sky_dance": {
 		"name": "Vũ Điệu Trên Không", "kind": "active", "ultimate": true, "button": "ultimate", "icon": ICONS + "skill_ultimate.svg",
 		"unlock_level": 3, "start_level": 0,
-		"mult": 3.2, "mult_per_level": 0.5, "cooldown": 25.0, "cooldown_per_level": -2.0, "mana": 50.0, "range": 5.0, "aoe": true,
+		"mult": 3.2, "mult_per_level": 0.5, "cooldown": 25.0, "cooldown_per_level": -2.0, "mana": 50.0, "range": 5.0, "aoe": true, "hits": 4, "ground_target": true, "hit_delay": 0.4,
 		"desc": "Chiêu cuối: lốc kiếm liên tục, sát thương lớn lên mọi kẻ địch trong vùng. Mở khoá ở cấp 3.",
 	},
 	"shadow_step": {
@@ -117,25 +117,25 @@ const EXTRA_DEFS := {
 
 const CLASS_DEFS := {
 	"knight": {
-		"shield_bash": {"element": "earth", "name": "Khiên Chấn", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.5, "mult_per_level": 0.2, "cooldown": 5.0, "mana": 12.0, "range": 3.0, "aoe": true, "desc": "Đập khiên và làm choáng kẻ địch phía trước."},
+		"shield_bash": {"element": "earth", "name": "Khiên Chấn", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.5, "mult_per_level": 0.2, "cooldown": 5.0, "mana": 12.0, "range": 3.0, "aoe": true, "status": "stun", "status_time": 1.0, "desc": "Đập khiên làm choáng kẻ địch xung quanh."},
 		"guard_wall": {"name": "Thành Lũy", "kind": "passive", "unlock_level": 1, "start_level": 0, "bonus_per_level": {"armor": 4.0}, "desc": "Tường thành vững chãi: tăng Giáp."},
-		"armor_break": {"name": "Phá Giáp", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 3.6, "desc": "Đòn chém nặng làm suy yếu giáp mục tiêu."},
+		"armor_break": {"name": "Phá Giáp", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 3.6, "desc": "Đòn chém nặng giáng thẳng vào mục tiêu."},
 		"aether_oath": {"name": "Lời Thề Aether", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"armor": 2.0, "hp": 12.0}, "desc": "Lời thề Aether che chở: tăng Giáp và Máu tối đa."},
 		"aether_citadel": {"name": "Thành Trì Aether", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.0, "mult_per_level": 0.45, "cooldown": 24.0, "mana": 40.0, "range": 4.5, "aoe": true, "desc": "Dựng khiên lớn và phản kích trong vùng."}
 	},
 	"mage": {
-		"fire_bolt": {"name": "Quả Cầu Lửa", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.7, "mult_per_level": 0.25, "cooldown": 2.5, "mana": 10.0, "range": 8.0, "desc": "Bắn một quả cầu lửa gây thiêu đốt."},
-		"frost_ring": {"element": "water", "name": "Vòng Băng", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.1, "mult_per_level": 0.15, "cooldown": 8.0, "mana": 20.0, "range": 4.0, "aoe": true, "desc": "Tạo vùng băng làm chậm kẻ địch."},
+		"fire_bolt": {"name": "Quả Cầu Lửa", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.7, "mult_per_level": 0.25, "cooldown": 2.5, "mana": 10.0, "range": 8.0, "status": "burn", "status_time": 2.0, "desc": "Bắn một quả cầu lửa gây thiêu đốt."},
+		"frost_ring": {"element": "water", "name": "Vòng Băng", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.1, "mult_per_level": 0.15, "cooldown": 8.0, "mana": 20.0, "range": 4.0, "aoe": true, "status": "slow", "status_time": 2.5, "desc": "Tạo vùng băng làm chậm kẻ địch."},
 		"aether_beam": {"element": "light", "name": "Tia Aether", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.2, "mult_per_level": 0.3, "cooldown": 9.0, "mana": 26.0, "range": 8.0, "desc": "Tích tụ rồi phóng tia năng lượng."},
 		"mana_shield": {"name": "Khiên Mana", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"mana": 8.0, "armor": 1.5}, "desc": "Lớp khiên mana mỏng bao quanh người: tăng Mana tối đa và Giáp."},
-		"lighthouse_fall": {"name": "Thiên Thạch Hải Đăng", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.4, "mult_per_level": 0.5, "cooldown": 25.0, "mana": 50.0, "range": 6.0, "aoe": true, "desc": "Gọi mưa thiên thạch xuống một vùng lớn."}
+		"lighthouse_fall": {"name": "Thiên Thạch Hải Đăng", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.4, "mult_per_level": 0.5, "cooldown": 25.0, "mana": 50.0, "range": 6.0, "aoe": true, "hits": 3, "ground_target": true, "hit_delay": 0.9, "desc": "Gọi mưa thiên thạch xuống một vùng lớn."}
 	},
 	"ranger": {
 		"charged_shot": {"name": "Phát Bắn Nạp Lực", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 1.9, "mult_per_level": 0.3, "cooldown": 4.0, "mana": 8.0, "range": 10.0, "desc": "Kéo căng cung để bắn xuyên mục tiêu."},
-		"root_trap": {"name": "Bẫy Rễ", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.0, "mult_per_level": 0.15, "cooldown": 9.0, "mana": 14.0, "range": 5.0, "aoe": true, "desc": "Đặt bẫy giữ chân kẻ địch."},
-		"multi_shot": {"element": "fire", "name": "Bắn Loạt", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 10.0, "desc": "Bắn nhiều mũi tên theo hình quạt."},
+		"root_trap": {"name": "Bẫy Rễ", "kind": "active", "unlock_level": 1, "start_level": 0, "mult": 1.0, "mult_per_level": 0.15, "cooldown": 9.0, "mana": 14.0, "range": 5.0, "aoe": true, "status": "root", "status_time": 2.5, "ground_target": true, "hit_delay": 0.4, "desc": "Đặt bẫy giữ chân kẻ địch."},
+		"multi_shot": {"element": "fire", "name": "Bắn Loạt", "kind": "active", "unlock_level": 2, "start_level": 0, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 8.0, "mana": 18.0, "range": 10.0, "aoe": true, "desc": "Bắn nhiều mũi tên theo hình quạt."},
 		"wind_step": {"name": "Bước Gió", "kind": "passive", "unlock_level": 2, "start_level": 0, "bonus_per_level": {"dodge": 1.0}, "desc": "Bước chân theo gió: tăng Né tránh."},
-		"starfall_barrage": {"name": "Mưa Sao", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.1, "mult_per_level": 0.45, "cooldown": 24.0, "mana": 42.0, "range": 9.0, "aoe": true, "desc": "Gọi loạt mũi tên ánh sao xuống khu vực chỉ định."}
+		"starfall_barrage": {"name": "Mưa Sao", "kind": "active", "ultimate": true, "unlock_level": 3, "start_level": 0, "mult": 3.1, "mult_per_level": 0.45, "cooldown": 24.0, "mana": 42.0, "range": 9.0, "aoe": true, "hits": 3, "ground_target": true, "hit_delay": 0.8, "desc": "Gọi loạt mũi tên ánh sao xuống khu vực chỉ định."}
 	},
 	"barbarian": {
 		"heavy_chop": {"element": "metal", "name": "Chém Nặng", "kind": "active", "unlock_level": 1, "start_level": 1, "mult": 2.0, "mult_per_level": 0.3, "cooldown": 5.0, "mana": 10.0, "range": 3.2, "desc": "Chém nặng gây hất lùi."},
