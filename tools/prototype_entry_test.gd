@@ -19,7 +19,13 @@ func _run() -> void:
         _fail("Menu did not start with Continue disabled")
         return
     menu._new_game()
-    for page in range(3):
+    # Phim mở đầu thay trang chữ đầu tiên; xong phim thì vào thẳng trang 1.
+    var intro := entry.overlay as IntroCinematic
+    if intro == null:
+        _fail("Intro cinematic missing")
+        return
+    intro.finished.emit()
+    for page in range(1, entry.STORY_PAGES.size()):
         if entry.title_label == null or entry.story_index != page:
             _fail("Onboarding page %d missing" % page)
             return

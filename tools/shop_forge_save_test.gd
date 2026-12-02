@@ -48,7 +48,8 @@ func _run() -> void:
 	s.player.global_position = Vector3(9.2, 0.65, 1.2)
 	await create_timer(0.4).timeout
 	print("[npc prompt] visible=", s.npc_prompt.visible, " text='", s.npc_prompt.text, "'")
-	s._interact()
+	# NPC giờ nói chuyện trước khi mở cửa hàng: mở thẳng cửa hàng như sau đoạn thoại.
+	s._open_shop("shop")
 	await create_timer(0.6).timeout
 	await _shot(out.path_join("1_shop.png"))
 	s.shop_menu._tab = 1
@@ -65,7 +66,7 @@ func _run() -> void:
 	s.player.global_position = Vector3(-12.4, 0.65, 6.0)
 	await create_timer(0.4).timeout
 	print("[npc prompt] text='", s.npc_prompt.text, "'")
-	s._interact()
+	s._open_shop("forge")
 	await create_timer(0.6).timeout
 	await _shot(out.path_join("3_forge.png"))
 	s.shop_menu.queue_free()

@@ -7,9 +7,9 @@ const LEVELS: Array[String] = ["low", "medium", "high"]
 const NAMES := {"low": "Thấp", "medium": "Vừa", "high": "Cao"}
 const PROFILES := {
     # density_tier: điểm rải có bậc ≤ giá trị này mới hiện (0 = 1/2, 1 = 2/3, 2 = toàn bộ).
-    "low": {"density_tier": 0, "render_scale": 0.75, "shadow_distance": 30.0, "shadow_splits": 1, "canopy_range": 62.0},
-    "medium": {"density_tier": 1, "render_scale": 0.85, "shadow_distance": 40.0, "shadow_splits": 2, "canopy_range": 78.0},
-    "high": {"density_tier": 2, "render_scale": 1.0, "shadow_distance": 48.0, "shadow_splits": 2, "canopy_range": 92.0},
+    "low": {"density_tier": 0, "render_scale": 0.75, "shadow_distance": 30.0, "shadow_splits": 1, "canopy_range": 62.0, "shadow_atlas": 1024, "shadow_filter": 0},
+    "medium": {"density_tier": 1, "render_scale": 0.85, "shadow_distance": 40.0, "shadow_splits": 2, "canopy_range": 78.0, "shadow_atlas": 2048, "shadow_filter": 1},
+    "high": {"density_tier": 2, "render_scale": 1.0, "shadow_distance": 48.0, "shadow_splits": 2, "canopy_range": 92.0, "shadow_atlas": 4096, "shadow_filter": 3},
 }
 
 
@@ -59,6 +59,9 @@ static func apply_sun(sun: DirectionalLight3D, level: String = "") -> void:
     sun.directional_shadow_max_distance = float(p["shadow_distance"])
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if int(p["shadow_splits"]) == 1 \
         else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+    # Bản đồ bóng 4096 + lọc mềm cao nhất rất nặng trên GPU điện thoại: Thấp/Vừa dùng bản nhỏ hơn.
+    RenderingServer.directional_shadow_atlas_set_size(int(p.get("shadow_atlas", 4096)), true)
+    RenderingServer.directional_soft_shadow_filter_set_quality(int(p.get("shadow_filter", 3)) as RenderingServer.ShadowQuality)
 
 
 ## Bậc mật độ của điểm rải thứ n trong một loài: 1/2 ở bậc 0, thêm 1/6 ở bậc 1, còn lại bậc 2.

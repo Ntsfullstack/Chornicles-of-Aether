@@ -22,9 +22,10 @@ func _initialize() -> void:
 	var boss: PrototypeEnemy = bosses[0]
 	var phase_hits: Array[int] = []
 	boss.phase_changed.connect(func(phase: int): phase_hits.append(phase))
-	boss.take_damage(500.0, scene.player.global_position)
+	# Đẩy máu boss qua đúng hai ngưỡng (65% và 30%) theo tỉ lệ, không theo lượng cố định.
+	boss._apply_damage(boss.health - boss.maximum_health * 0.6, false)
 	await process_frame
-	boss.take_damage(500.0, scene.player.global_position)
+	boss._apply_damage(boss.health - boss.maximum_health * 0.25, false)
 	await process_frame
 	print("[boss_phase] phase=", boss.boss_phase, " events=", phase_hits, " attack=", boss.attack_damage)
 	if boss.boss_phase < 3 or phase_hits.size() != 2:

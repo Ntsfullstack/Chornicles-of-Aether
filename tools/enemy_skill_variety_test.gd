@@ -24,6 +24,8 @@ func _run() -> void:
     player.set_physics_process(false)
     for archetype: String in EnemyDB.ids():
         var definition: Dictionary = EnemyDB.get_def(archetype)
+        if definition.has("variant_of"):
+            continue
         for id: String in definition["skills"]:
             owners[id] = int(owners.get(id, 0)) + 1
     for archetype: String in EnemyDB.ids():
@@ -45,6 +47,15 @@ func _run() -> void:
             if not enemy.dead:
                 _expect(enemy.visual.current_animation == str(skill["animation"]), "%s missing release %s" %
                     [archetype, skill["animation"]])
+        var definition: Dictionary = EnemyDB.get_def(archetype)
+        if definition.has("variant_of"):
+            var base: String = str(definition["variant_of"])
+            var base_def: Dictionary = EnemyDB.get_def(base)
+            unique = false
+            for base_skill: String in base_def["skills"]:
+                if int(owners.get(base_skill, 0)) == 1:
+                    unique = true
+                    break
         _expect(unique, "%s has no exclusive runtime skill" % archetype)
         _clear_zones()
         player.element_state.clear()

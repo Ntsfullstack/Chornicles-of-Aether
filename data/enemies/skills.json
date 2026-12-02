@@ -1108,7 +1108,7 @@
       "range": 6,
       "damage_mult": 1.6,
       "radius": 2.5,
-      "windup_animation": "Jump_Start",
+      "windup_animation": "Idle_A",
       "animation": "Melee_1H_Attack_Chop",
       "element": "light",
       "motion": "leap"

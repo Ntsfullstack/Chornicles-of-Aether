@@ -70,10 +70,12 @@ var _refine_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
+	changed.connect(invalidate_derived)
 	configure_character("rogue")
 
 
 func configure_character(id: String) -> void:
+	invalidate_derived()
 	character_id = id if CharacterDB.exists(id) else "rogue"
 	weapon_element = ""
 	_equipped_skill_two = ""
@@ -238,6 +240,7 @@ func breakthrough() -> bool:
 		return false
 	consume(breakthrough_item(), breakthrough_cost())
 	realm_index = ProgressionSystem.next_realm_index(realm_index)
+	invalidate_derived()
 	star_points += 3
 	breakthrough_ready = false
 	var rewards: Dictionary = ProgressionSystem.challenge_for(realm_index, character_id).get("rewards", {})
@@ -395,6 +398,7 @@ func add_exp(amount: int) -> int:
 	while level < MAX_LEVEL and level < realm_cap() and xp >= exp_to_next(level):
 		xp -= exp_to_next(level)
 		level += 1
+		invalidate_derived()
 		star_points += 1
 		attribute_points += POINTS_PER_LEVEL
 		skill_points += SKILL_POINTS_PER_LEVEL
@@ -417,6 +421,7 @@ func add_attribute(attr: String) -> bool:
 	if attribute_points <= 0 or not attributes.has(attr):
 		return false
 	attributes[attr] += 1
+	invalidate_derived()
 	attribute_points -= 1
 	changed.emit()
 	return true
@@ -622,7 +627,24 @@ func equipped_item(slot: String) -> ItemData:
 	return entry.item if entry != null else null
 
 
+## Chỉ số phái sinh được nhớ trong cùng một khung hình và xoá khi có tín hiệu changed:
+## mỗi đòn đánh gọi derived() vài lần (roll_damage, elemental_bonus, heal…), trên điện thoại
+## một chiêu diện rộng trúng nhiều quái từng tốn vài ms mỗi khung hình.
+var _derived_cache: Dictionary = {}
+var _derived_frame: int = -1
+
+func invalidate_derived() -> void:
+	_derived_frame = -1
+
 func derived() -> Dictionary:
+	var frame: int = Engine.get_process_frames()
+	if frame > 0 and frame == _derived_frame:
+		return _derived_cache
+	_derived_cache = _compute_derived()
+	_derived_frame = frame
+	return _derived_cache
+
+func _compute_derived() -> Dictionary:
 	var s: int = attributes["str"]
 	var v: int = attributes["vit"]
 	var i: int = attributes["int"]
@@ -996,6 +1018,7 @@ func equip_new(item: ItemData) -> void:
 	# Đồ khởi đầu đã được giám định sẵn.
 	entry["appraised"] = true
 	equipped[target_slot(item)] = entry
+	invalidate_derived()
 	changed.emit()
 
 
@@ -1008,6 +1031,7 @@ func equip(entry: Dictionary) -> String:
 	var slot := target_slot(item)
 	var old = equipped.get(slot)
 	equipped[slot] = entry
+	invalidate_derived()
 	inventory.erase(entry)
 	if old != null:
 		inventory.append(old)
@@ -1020,6 +1044,7 @@ func unequip(slot: String) -> void:
 	if old == null:
 		return
 	equipped[slot] = null
+	invalidate_derived()
 	inventory.append(old)
 	changed.emit()
 
@@ -1030,8 +1055,11 @@ func compare(entry: Dictionary) -> Dictionary:
 	var slot := target_slot(entry.item)
 	var old = equipped.get(slot)
 	equipped[slot] = entry
+	invalidate_derived()
+	invalidate_derived()
 	var after := derived()
 	equipped[slot] = old
+	invalidate_derived()
 	var diff := {}
 	for k in ["hp", "mana", "atk", "armor", "dodge", "crit"]:
 		var delta: float = after[k] - before[k]
@@ -1374,6 +1402,7 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
+	invalidate_derived()
 	configure_character(str(d.get("character_id", "rogue")))
 	_affix_sequence = maxi(0, int(d.get("affix_sequence", 0)))
 	quick_items = DEFAULT_QUICK_ITEMS.duplicate()
@@ -1468,4 +1497,5 @@ func from_dict(d: Dictionary) -> void:
 		var saved: Variant = saved_equipment.get(slot)
 		var entry: Dictionary = _load_entry(saved) if saved is Dictionary else {}
 		equipped[slot] = entry if not entry.is_empty() else null
+		invalidate_derived()
 	changed.emit()

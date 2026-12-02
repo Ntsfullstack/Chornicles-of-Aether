@@ -59,6 +59,14 @@ func _run() -> void:
 
     player.rotation.y = PI
     await _update_ring()
+    # Sát người (trong thân + 0,9 m) thì luôn trúng, kể cả khi quay lưng.
+    _expect(player.basic_attack_would_hit(enemy), "point blank should hit even facing away")
+    player.rotation.y = 0.0
+    enemy.global_position = player.global_position + Vector3.FORWARD * 2.1
+    await _update_ring()
+    _expect(player.basic_attack_would_hit(enemy), "facing within reach (outside point blank) should hit")
+    player.rotation.y = PI
+    await _update_ring()
     _expect(ring.visible and material.get_shader_parameter("ring_color") == RED, "facing away should be red")
     _expect(not player.basic_attack_would_hit(enemy), "facing away should miss")
 

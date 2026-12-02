@@ -1212,7 +1212,8 @@
       "rank": "normal",
       "weapon_kind": [
         "blade"
-      ]
+      ],
+      "variant_of": "bone_grunt"
     },
     "isles_bomber": {
       "name": "Lính Ném Bom Không Đầu",
@@ -1504,7 +1505,8 @@
       ],
       "rank": "elite",
       "level": 80,
-      "region": "r6_temple"
+      "region": "r6_temple",
+      "variant_of": "temple_sentinel"
     },
     "temple_twin_gods": {
       "name": "Song Thần Nhật Nguyệt",
@@ -1716,7 +1718,8 @@
       "weapon_kind": [
         "axe"
       ],
-      "level": 8
+      "level": 8,
+      "variant_of": "bandit_axe"
     },
     "coast_raider_archer": {
       "name": "Hải Tặc Nỏ",
@@ -1741,7 +1744,8 @@
       "weapon_kind": [
         "crossbow"
       ],
-      "level": 8
+      "level": 8,
+      "variant_of": "bandit_archer"
     },
     "coast_cultist": {
       "name": "Tín Đồ Triều Đen",
@@ -1770,7 +1774,8 @@
       "weapon_kind": [
         "spellbook"
       ],
-      "level": 12
+      "level": 12,
+      "variant_of": "cultist"
     },
     "coast_bone_crossbow": {
       "name": "Nỏ Thủ Chết Đuối",
@@ -1794,7 +1799,8 @@
       "weapon_kind": [
         "crossbow"
       ],
-      "level": 19
+      "level": 19,
+      "variant_of": "bone_crossbow"
     }
   }
 }

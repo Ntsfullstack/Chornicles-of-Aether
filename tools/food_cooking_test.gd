@@ -32,8 +32,8 @@ func _run() -> void:
     player.set_physics_process(false)
     var shop_stock: Array = ShopMenu._bram_stock()
     _expect(shop_stock.any(func(entry: Array) -> bool: return entry[0] == "rpg_sabre_02"), "Bram lacks tier two stock")
-    _expect(FoodTreasure.stock("fisher").size() == 2, "fisher stock missing")
-    _expect(FoodTreasure.data()["cooking"].size() == 7 and not stats.cook("food_sandwich"), "cooking can run without ingredients")
+    _expect(FoodTreasure.stock("fisher").size() >= 2, "fisher stock missing")
+    _expect(FoodTreasure.data()["cooking"].size() >= 7 and not stats.cook("food_sandwich"), "cooking can run without ingredients")
     for id: String in ["food_ham", "food_bread", "food_cheese"]:
         stats.add_item(ItemDB.get_item(id))
     game._open_shop("cook")

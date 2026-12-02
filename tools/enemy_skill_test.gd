@@ -55,8 +55,10 @@ func _run() -> void:
         if id == "dark_rain" and player.health != hp:
             _fail("Leaving the warning during windup still dealt damage")
             return
-        if id != "dark_rain":
-            boss.take_damage(500.0, boss_at - Vector3.RIGHT)
+        if id == "ground_slam":
+            boss._apply_damage(boss.health - boss.maximum_health * 0.6, false)
+        elif id == "summon_guards":
+            boss._apply_damage(boss.health - boss.maximum_health * 0.25, false)
     if warned != ["ground_slam", "summon_guards", "dark_rain"] or landed != ["ground_slam"] or boss.boss_phase != 3:
         _fail("Unexpected telegraph or damage events")
         return
