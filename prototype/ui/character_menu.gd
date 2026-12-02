@@ -1008,14 +1008,22 @@ func _skill_row(id: String) -> Control:
     actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     h.add_child(actions)
     actions.add_child(b)
-    var options := stats.skill_two_options()
-    if options.size() > 1 and id in options and (lv > 0 or id == stats.equipped_skill_two()):
-        var assign := Button.new()
-        assign.custom_minimum_size = Vector2(220, 54)
-        assign.disabled = id == stats.equipped_skill_two()
-        assign.text = "Đang ở ô KN2" if assign.disabled else "Gắn vào ô KN2"
-        assign.pressed.connect(func(): stats.equip_skill_two(id))
-        actions.add_child(assign)
+    var options := stats.skill_slot_options()
+    if options.size() > 1 and id in options and lv > 0:
+        var slots := HBoxContainer.new()
+        slots.add_theme_constant_override("separation", 6)
+        actions.add_child(slots)
+        for slot: int in [1, 2]:
+            var current: String = stats.equipped_skill_one() if slot == 1 else stats.equipped_skill_two()
+            var assign := Button.new()
+            assign.custom_minimum_size = Vector2(107, 48)
+            assign.disabled = id == current
+            assign.text = ("Ở KN%d" if assign.disabled else "Gắn KN%d") % slot
+            if slot == 1:
+                assign.pressed.connect(func(): stats.equip_skill_one(id))
+            else:
+                assign.pressed.connect(func(): stats.equip_skill_two(id))
+            slots.add_child(assign)
     return row
 
 func _build_martial_arts() -> void:

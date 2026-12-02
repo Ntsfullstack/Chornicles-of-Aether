@@ -39,6 +39,20 @@ func _initialize() -> void:
     cap.add_exp(100000000)
     _expect(cap.level == CharacterStats.MAX_LEVEL and cap.tu_vi > 0, "level cap is not 100")
     print("[skill_tree] classes=%d nodes=19 active>=8 ultimates>=2 max_level=%d" % [CharacterDB.ORDER.size(), SkillDB.MAX_LEVEL])
+    # Ô KN1/KN2 chọn được, gắn kỹ năng đang ở ô kia thì hai ô đổi chỗ.
+    var slots := CharacterStats.new()
+    slots.configure_character("mage")
+    slots.level = 100
+    for id: String in slots.skill_slot_options():
+        slots.skill_levels[id] = 1
+    var one: String = slots.equipped_skill_one()
+    var two: String = slots.equipped_skill_two()
+    _expect(one != two and not one.is_empty() and not two.is_empty(), "KN1/KN2 defaults differ")
+    _expect(slots.equip_skill_one(two) and slots.equipped_skill_one() == two and slots.equipped_skill_two() == one, "KN1 swap")
+    var restored := CharacterStats.new()
+    restored.configure_character("mage")
+    restored.from_dict(slots.to_dict())
+    _expect(restored.equipped_skill_one() == two, "KN1 choice saved")
     quit(1 if _failed else 0)
 
 func _expect(ok: bool, message: String) -> void:

@@ -120,7 +120,7 @@ func skill_id_for_button(button_name: String) -> String:
 func refresh_stats(fill := false) -> void:
     var ids: Array[String] = stats.active_skill_ids()
     var ult_ids: Array[String] = stats.ultimate_skill_ids()
-    var first: String = ids[0] if not ids.is_empty() else ""
+    var first: String = stats.equipped_skill_one() if not stats.equipped_skill_one().is_empty() else (ids[0] if not ids.is_empty() else "")
     var second: String = stats.equipped_skill_two()
     var ultimate_id: String = ult_ids[0] if not ult_ids.is_empty() else (ids.back() if not ids.is_empty() else "")
     # Tuyệt kỹ đã học nhiều cấp nhất (hoà thì chiêu học sau) được gắn vào nút ULTI,

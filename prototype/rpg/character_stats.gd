@@ -55,6 +55,7 @@ var attribute_points: int = 0
 var skill_points: int = 0
 var skill_levels: Dictionary = {}
 var _equipped_skill_two := ""
+var _equipped_skill_one := ""
 var equipped: Dictionary = {"weapon": null, "armor": null, "accessory_1": null, "accessory_2": null, "ring": null}
 ## Túi đồ: mảng {"item": ItemData, "count": int}. Trang bị đang mặc KHÔNG nằm trong túi.
 var inventory: Array[Dictionary] = []
@@ -76,6 +77,7 @@ func configure_character(id: String) -> void:
 	character_id = id if CharacterDB.exists(id) else "rogue"
 	weapon_element = ""
 	_equipped_skill_two = ""
+	_equipped_skill_one = ""
 	attributes = CharacterDB.base_attributes(character_id)
 	skill_levels.clear()
 	martial_mastery.clear()
@@ -417,24 +419,54 @@ func add_attribute(attr: String) -> bool:
 
 
 # ---------- Kỹ năng ----------
-func skill_two_options() -> Array[String]:
-	var skills: Array[String] = skill_ids()
+## Kỹ năng thường (không phải tuyệt kỹ) có thể gắn vào ô KN1/KN2.
+func skill_slot_options() -> Array[String]:
 	var options: Array[String] = []
-	for i in range(1, skills.size()):
-		var id: String = skills[i]
+	for id: String in skill_ids():
 		if skill_definition(id).get("kind") == "active" and not bool(skill_definition(id).get("ultimate", false)):
 			options.append(id)
 	return options
 
 
+## Giữ tên cũ cho test/UI: các lựa chọn của ô KN2.
+func skill_two_options() -> Array[String]:
+	return skill_slot_options()
+
+
+func equipped_skill_one() -> String:
+	var options := skill_slot_options()
+	if not _equipped_skill_one.is_empty() and _equipped_skill_one in options:
+		return _equipped_skill_one
+	return options[0] if not options.is_empty() else ""
+
+
 func equipped_skill_two() -> String:
-	var options := skill_two_options()
-	return _equipped_skill_two if not _equipped_skill_two.is_empty() else (options[0] if not options.is_empty() else "")
+	var options := skill_slot_options()
+	if not _equipped_skill_two.is_empty() and _equipped_skill_two in options and _equipped_skill_two != equipped_skill_one():
+		return _equipped_skill_two
+	for id: String in options:
+		if id != equipped_skill_one():
+			return id
+	return ""
+
+
+## Gắn vào ô KN1; nếu kỹ năng đang ở ô KN2 thì hai ô đổi chỗ cho nhau.
+func equip_skill_one(id: String) -> bool:
+	if id == equipped_skill_one() or skill_level(id) <= 0 or id not in skill_slot_options():
+		return false
+	var previous: String = equipped_skill_one()
+	if id == equipped_skill_two():
+		_equipped_skill_two = previous
+	_equipped_skill_one = id
+	changed.emit()
+	return true
 
 
 func equip_skill_two(id: String) -> bool:
-	if id == equipped_skill_two() or skill_level(id) <= 0 or id not in skill_two_options():
+	if id == equipped_skill_two() or skill_level(id) <= 0 or id not in skill_slot_options():
 		return false
+	if id == equipped_skill_one():
+		_equipped_skill_one = equipped_skill_two()
 	_equipped_skill_two = id
 	changed.emit()
 	return true
@@ -1326,7 +1358,7 @@ func to_dict() -> Dictionary:
 		var entry: Variant = equipped[slot]
 		eq[slot] = _save_entry(entry) if entry != null else null
 	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "awakening_tier": awakening_tier, "attributes": attributes, "attribute_points": attribute_points,
-		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "equipped": eq, "inventory": inv, "gold": gold,
+		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "skill_one": _equipped_skill_one, "equipped": eq, "inventory": inv, "gold": gold,
 		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
 		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
 		"martial_mastery": martial_mastery, "equipped_martial_arts": equipped_martial_arts, "inner_art_slots": inner_art_slots,
@@ -1415,6 +1447,9 @@ func from_dict(d: Dictionary) -> void:
 	for k in d.get("skill_levels", {}):
 		skill_levels[k] = int(d.skill_levels[k])
 	_merge_legacy_martial_levels()
+	var saved_one := str(d.get("skill_one", ""))
+	if skill_level(saved_one) > 0 and saved_one in skill_slot_options():
+		_equipped_skill_one = saved_one
 	var saved_skill := str(d.get("skill_two", ""))
 	if skill_level(saved_skill) > 0 and saved_skill in skill_two_options():
 		_equipped_skill_two = saved_skill
