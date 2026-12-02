@@ -22,3 +22,18 @@ static func resonance(system: String, count: int) -> Dictionary:
     if count < 2:
         return {}
     return {"system": system, "count": count, "damage_bonus": 0.05 + 0.02 * float(mini(count, 3) - 2)}
+
+## Ấn Ký nhận được khi người chơi tới vùng nguồn của nó (cấp đầu vùng).
+const SOURCE_LEVELS: Dictionary = {
+    "r1_forest": 1, "dungeon_lighthouse": 8, "r2_coast": 12, "r3_swamp": 28,
+    "r4_peak": 42, "r5_isles": 56, "r6_temple": 70, "r7_highland": 85,
+}
+const SOURCE_NAMES: Dictionary = {
+    "r1_forest": "Rừng Lam Vụ", "dungeon_lighthouse": "Hầm Hải Đăng", "r2_coast": "Bờ Biển Hải Đăng",
+    "r3_swamp": "Đầm Lầy Sương Mực", "r4_peak": "Đỉnh Tinh Tú", "r5_isles": "Quần Đảo Hải Tặc",
+    "r6_temple": "Thánh Điện Nhật Nguyệt", "r7_highland": "Cao Nguyên Rồng Ngủ",
+}
+static func unlock_level(id: String) -> int:
+    return int(SOURCE_LEVELS.get(str(get_book(id).get("sources", "")), 1))
+static func source_name(id: String) -> String:
+    return str(SOURCE_NAMES.get(str(get_book(id).get("sources", "")), ""))

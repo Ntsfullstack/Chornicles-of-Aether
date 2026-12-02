@@ -113,7 +113,7 @@
      }
     }
    },
-   "sources": "r4_volcano",
+   "sources": "r4_peak",
    "icon": "res://assets/icons/skills/aura_flame.png"
   },
   {
@@ -142,7 +142,7 @@
      }
     }
    },
-   "sources": "r5_glacier",
+   "sources": "r5_isles",
    "icon": "res://assets/icons/skills/frost_lotus.png"
   },
   {
@@ -171,7 +171,7 @@
      }
     }
    },
-   "sources": "r6_spirit_forest",
+   "sources": "r6_temple",
    "icon": "res://assets/icons/skills/heal_bloom.png"
   },
   {
@@ -287,7 +287,7 @@
      }
     }
    },
-   "sources": "r4_volcano",
+   "sources": "r4_peak",
    "icon": "res://assets/icons/skills/fire_phoenix_bolt.png"
   },
   {
@@ -316,7 +316,7 @@
      }
     }
    },
-   "sources": "r5_glacier",
+   "sources": "r5_isles",
    "icon": "res://assets/icons/skills/tidal_wave_crash.png"
   },
   {

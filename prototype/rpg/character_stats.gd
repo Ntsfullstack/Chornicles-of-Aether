@@ -348,8 +348,11 @@ func martial_cast_profile(slot: String) -> Dictionary:
 	var school_id: String = martial_node_school(node_id)
 	return MartialArtsDB.cast_profile(character_id, school_id, node_id, martial_node_level(node_id))
 
+func owns_inner_art(book_id: String) -> bool:
+	return not InnerArtsDB.get_book(book_id).is_empty() and level >= InnerArtsDB.unlock_level(book_id)
+
 func can_equip_inner_art(book_id: String) -> bool:
-	return not InnerArtsDB.get_book(book_id).is_empty() and book_id not in inner_arts and inner_arts.size() < inner_art_slots
+	return owns_inner_art(book_id) and book_id not in inner_arts and inner_arts.size() < inner_art_slots
 
 func equip_inner_art(book_id: String) -> bool:
 	if not can_equip_inner_art(book_id):
@@ -511,6 +514,10 @@ func elemental_bonus(element: String, resistance: bool = false) -> float:
 			var resonance: Dictionary = value if value is Dictionary else {}
 			var bonus: Dictionary = resonance.get("bonus", {})
 			total += float(bonus.get(inner_key, 0.0))
+			# Cộng hưởng 2+ ấn cùng hệ: tăng sát thương nguyên tố của hệ đó.
+			var system_label: String = str({"metal": "Bền", "water": "Nước", "dark": "Ảo", "fire": "Lửa", "wood": "Rừng", "earth": "Mềm"}.get(element, ""))
+			if str(resonance.get("system", "")) == system_label:
+				total += float(resonance.get("damage_bonus", 0.0))
 	return total
 
 

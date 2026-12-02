@@ -1200,8 +1200,11 @@ func _build_inner_arts() -> void:
             lines.append("%s%d ô: %s" % ["✔ " if active else "", count, _inner_effect_text(InnerArtsDB.milestone_effect(book_id, count))])
         effects.text = "\n".join(lines)
         info.add_child(effects)
+        var owned: bool = stats.owns_inner_art(book_id)
+        if not owned:
+            card.modulate = Color(1, 1, 1, 0.55)
         var toggle := Button.new()
-        toggle.text = "Tháo" if equipped else "Khắc ấn"
+        toggle.text = "Tháo" if equipped else ("Khắc ấn" if owned else "Cấp %d · %s" % [InnerArtsDB.unlock_level(book_id), InnerArtsDB.source_name(book_id)])
         toggle.custom_minimum_size = Vector2(130, 44)
         toggle.size_flags_horizontal = Control.SIZE_SHRINK_END
         toggle.disabled = not equipped and not stats.can_equip_inner_art(book_id)
