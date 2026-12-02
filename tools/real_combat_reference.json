@@ -1,0 +1,62 @@
+{
+  "r1_forest:1:knight": {
+    "dps_in": 1.8,
+    "enemy": "forest_wolf",
+    "ttk": 1.95
+  },
+  "r1_forest:1:mage": {
+    "dps_in": 3.0,
+    "enemy": "forest_wolf",
+    "ttk": 5.58333333333333
+  },
+  "r1_forest:7:knight": {
+    "dps_in": 5.4,
+    "enemy": "bandit_axe",
+    "ttk": 8.45
+  },
+  "r1_forest:7:mage": {
+    "dps_in": 5.8,
+    "enemy": "bandit_axe",
+    "ttk": 11.05
+  },
+  "r2_coast:14:knight": {
+    "dps_in": 1.77777777777778,
+    "enemy": "coast_drowned",
+    "ttk": 6.33333333333333
+  },
+  "r2_coast:14:mage": {
+    "dps_in": 3.02222222222222,
+    "enemy": "coast_drowned",
+    "ttk": 12.1
+  },
+  "r2_coast:21:knight": {
+    "dps_in": 1.95555555555556,
+    "enemy": "coast_drowned",
+    "ttk": 5.08333333333333
+  },
+  "r2_coast:21:mage": {
+    "dps_in": 3.2,
+    "enemy": "coast_drowned",
+    "ttk": 8.35
+  },
+  "r4_peak:49:knight": {
+    "dps_in": 3.73333333333333,
+    "enemy": "peak_warden",
+    "ttk": 7.01666666666667
+  },
+  "r4_peak:49:mage": {
+    "dps_in": 3.75555555555556,
+    "enemy": "peak_warden",
+    "ttk": 1.28333333333333
+  },
+  "r7_highland:92:knight": {
+    "dps_in": 6.75555555555556,
+    "enemy": "highland_golem",
+    "ttk": 7.86666666666667
+  },
+  "r7_highland:92:mage": {
+    "dps_in": 10.2,
+    "enemy": "highland_golem",
+    "ttk": 1.28333333333333
+  }
+}

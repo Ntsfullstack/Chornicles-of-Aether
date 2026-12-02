@@ -790,8 +790,10 @@ func _sync_overworld_spawns() -> void:
         if zone.region in [PEAK, ISLES, SANCTUARY, HIGHLAND] and zone.get("rank", "") != "boss" and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - reserved:
             continue
         var table: Array = zone["enemy_table"]
-        var enemy := _create_enemy(str(table[int(zone.get("member", 0)) % table.size()]),
-            _spawn_at(zone), int(zone.level), "Overworld_%d" % (index + 1), "overworld", str(zone.get("rank", "")))
+        var archetype: String = str(table[int(zone.get("member", 0)) % table.size()])
+        var level: int = int(zone.get("level", EnemyDB.level_for(archetype)))
+        var enemy: PrototypeEnemy = _create_enemy(archetype, _spawn_at(zone), level,
+            "Overworld_%d" % (index + 1), "overworld", str(zone.get("rank", "")))
         enemy.spawn_index = index
         enemy.slot_angle = TAU * float(index % 3) / 3.0
         enemy.set_meta("pack", zone.id)
@@ -3076,9 +3078,10 @@ func _spawn_dungeon_boss() -> void:
     boss.archetype_id = "stone_sentinel"
     boss.rank = "boss"
     boss.enemy_level = maxi(4, char_stats.level + 1)
-    boss.maximum_health = 1200.0
+    var stats: Dictionary = EnemyDB.scaled_stats(boss.archetype_id, boss.enemy_level, boss.rank)
+    boss.maximum_health = float(stats.hp)
     boss.health = boss.maximum_health
-    boss.attack_damage = 28.0
+    boss.attack_damage = float(stats.attack)
     boss.exp_reward = 180
     boss.spawn_index = -1
     var guardian := str(dungeon_root.spec_for("boss")["boss"])
