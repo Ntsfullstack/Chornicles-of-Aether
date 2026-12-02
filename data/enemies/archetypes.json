@@ -325,11 +325,11 @@
       "family": "human",
       "role": "melee",
       "element": "none",
-      "base_hp": 1510,
+      "base_hp": 280,
       "base_attack": 18,
       "hp_scale_by_level": {
-        "8": 0.79,
-        "9": 2.9
+        "8": 4.26,
+        "9": 15.639
       },
       "hp_per_level": 0.08,
       "base_exp": 60,
@@ -349,11 +349,11 @@
       "family": "human",
       "role": "ranged_kite",
       "element": "metal",
-      "base_hp": 1145,
+      "base_hp": 210,
       "base_attack": 16,
       "hp_scale_by_level": {
-        "8": 0.92,
-        "9": 3.3
+        "8": 5.016,
+        "9": 17.993
       },
       "hp_per_level": 0.08,
       "base_exp": 58,
@@ -400,10 +400,10 @@
       "family": "human",
       "role": "support",
       "element": "dark",
-      "base_hp": 1260,
+      "base_hp": 200,
       "base_attack": 12,
       "hp_scale_by_level": {
-        "8": 0.76
+        "8": 4.788
       },
       "hp_per_level": 0.08,
       "base_exp": 65,
