@@ -74,7 +74,21 @@ static func cast_profile(character_id: String, school_id: String, node_id: Strin
     var levels: Dictionary = entry.get("stats_by_level", {})
     var selected: Dictionary = levels.get(str(clampi(level, 1, 10)), levels.get("1", {}))
     var school_data: Dictionary = school(character_id, school_id)
-    return {"id": node_id, "school": school_id, "kind": entry.get("kind", "active"), "mechanic": entry.get("mechanic", "combo"), "stats": selected, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack"), "element": school_data.get("element", "none"), "range": float(entry.get("range", 5.0)), "name_vi": entry.get("name_vi", ""), "icon": entry.get("icon", "")}
+    var element: String = str(school_data.get("element", "none"))
+    var reach: float = float(entry.get("range", 5.0))
+    if str(entry.get("vfx_recipe", "")).begins_with("legacy:"):
+        # Nút "gốc" chỉ là cửa sổ tới kỹ năng lớp cùng mã: dùng đúng số liệu của kỹ năng đó.
+        var skill: Dictionary = SkillDB.get_for(node_id, character_id)
+        if not skill.is_empty():
+            var lv: int = maxi(1, level)
+            selected = {
+                "mana": SkillDB.mana_cost_for(node_id, character_id),
+                "cooldown": SkillDB.cooldown_for(node_id, lv, character_id),
+                "power": float(skill.get("mult", 1.0)) + float(skill.get("mult_per_level", 0.0)) * (lv - 1),
+            }
+            element = SkillDB.element_for(node_id, character_id)
+            reach = float(skill.get("range", reach))
+    return {"id": node_id, "school": school_id, "kind": entry.get("kind", "active"), "mechanic": entry.get("mechanic", "combo"), "stats": selected, "vfx_recipe": entry.get("vfx_recipe", ""), "anim": entry.get("anim", "attack"), "element": element, "range": reach, "name_vi": entry.get("name_vi", ""), "icon": entry.get("icon", "")}
 
 static func validate(character_id: String) -> Array[String]:
     var errors: Array[String] = []

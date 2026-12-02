@@ -78,9 +78,26 @@ static func spawn(parent: Node, id: String, pos: Vector3, color: Color, yaw: flo
     return fx
 
 ## Phát một biến thể (hoặc asset riêng nếu id là asset). element: tên hành để lấy màu khi lớp không ghi màu.
+## Đẩy điểm đặt hiệu ứng lên mặt đất nếu nó đang nằm dưới địa hình (đứng ở dốc,
+## điểm phía trước cao hơn chân nhân vật). Chỉ nâng lên, không hạ hiệu ứng trên không.
+static func ground_snap(parent: Node, pos: Vector3) -> Vector3:
+    if parent == null or not parent.is_inside_tree():
+        return pos
+    var world: World3D = parent.get_viewport().find_world_3d()
+    if world == null:
+        return pos
+    var space: PhysicsDirectSpaceState3D = world.direct_space_state
+    # Chỉ dò lớp địa hình (TERRAIN_LAYER = 8) để không nâng hiệu ứng lên tán cây/thân quái.
+    var query := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 6.0, pos, 8)
+    var hit: Dictionary = space.intersect_ray(query)
+    if hit.is_empty():
+        return pos
+    return Vector3(pos.x, maxf(pos.y, float(hit.position.y) + 0.03), pos.z)
+
 static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, element: String = "none",
         scale: float = 1.0, zone_lifetime: float = -1.0) -> Array[Node3D]:
     _load()
+    pos = ground_snap(parent, pos)
     var out: Array[Node3D] = []
     var base_color := Elements.color(element) if Elements.valid(element) else Color(0.9, 0.9, 1.0)
     if not _variants.has(id):

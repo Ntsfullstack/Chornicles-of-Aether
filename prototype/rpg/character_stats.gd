@@ -252,7 +252,20 @@ func martial_mastery_level(art_id: String) -> int:
 	return int(martial_mastery.get(art_id, 0))
 
 func martial_node_level(node_id: String) -> int:
+	# Nút trùng mã kỹ năng lớp dùng chung một cấp với tab Kỹ năng.
+	if _is_class_skill(node_id):
+		return int(skill_levels.get(node_id, 0))
 	return int(martial_node_levels.get(node_id, 0))
+
+func _is_class_skill(id: String) -> bool:
+	return not id.is_empty() and id in SkillDB.skill_ids(character_id)
+
+## Gộp cấp nút Chiến Kỹ "gốc" cũ vào cấp kỹ năng lớp (save cũ lưu 2 nơi).
+func _merge_legacy_martial_levels() -> void:
+	for node_id: String in martial_node_levels.keys():
+		if _is_class_skill(node_id):
+			skill_levels[node_id] = maxi(int(skill_levels.get(node_id, 0)), int(martial_node_levels[node_id]))
+			martial_node_levels.erase(node_id)
 
 func can_learn_martial_node(school_id: String, node_id: String) -> bool:
 	var node: Dictionary = MartialArtsDB.node(character_id, school_id, node_id)
@@ -275,7 +288,10 @@ func learn_martial_node(school_id: String, node_id: String) -> bool:
 	var next: int = martial_node_level(node_id) + 1
 	if next > 5:
 		_pay({"martial_tome_fragment": 1})
-	martial_node_levels[node_id] = next
+	if _is_class_skill(node_id):
+		skill_levels[node_id] = next
+	else:
+		martial_node_levels[node_id] = next
 	skill_points -= 1
 	changed.emit()
 	return true
@@ -423,7 +439,9 @@ func equip_skill_two(id: String) -> bool:
 
 func skill_level(id: String) -> int:
 	# Điều kiện mở khoá trường phái có thể trỏ tới kỹ năng gốc hoặc nút trường phái khác.
-	return maxi(int(skill_levels.get(id, 0)), int(martial_node_levels.get(id, 0)))
+	if _is_class_skill(id):
+		return int(skill_levels.get(id, 0))
+	return int(martial_node_levels.get(id, 0))
 
 
 func can_upgrade_skill(id: String) -> bool:
@@ -1389,6 +1407,7 @@ func from_dict(d: Dictionary) -> void:
 	skill_points = int(d.get("skill_points", maxi(0, level - 1)))
 	for k in d.get("skill_levels", {}):
 		skill_levels[k] = int(d.skill_levels[k])
+	_merge_legacy_martial_levels()
 	var saved_skill := str(d.get("skill_two", ""))
 	if skill_level(saved_skill) > 0 and saved_skill in skill_two_options():
 		_equipped_skill_two = saved_skill

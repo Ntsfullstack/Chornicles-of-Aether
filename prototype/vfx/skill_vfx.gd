@@ -727,6 +727,7 @@ static func sky_dance(parent: Node, player: Node3D, target: Vector3, radius := 5
 # ------------------------------------------------------------------ các class khác
 
 static func class_skill(parent: Node, player: Node3D, skill_id: String, target: Vector3, visual: Node = null) -> void:
+    target = SkillFxKit.ground_snap(parent, target)
     var fwd := -player.global_transform.basis.z
     var yaw := _yaw_of(player)
     var fire := [Color("#FFE0A0"), Color("#FF8A3B"), Color("#7A2A10")]

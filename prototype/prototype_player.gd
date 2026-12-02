@@ -638,6 +638,19 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     var profile := martial_profile_for_button(slot)
     if profile.is_empty():
         return false
+    if str(profile.get("vfx_recipe", "")).begins_with("legacy:"):
+        # Nút gốc = kỹ năng lớp cùng mã: tung đúng kỹ năng đó (số liệu, trạng thái, nhịp đánh).
+        var skill_id: String = str(profile.get("vfx_recipe", "")).substr(7)
+        var before: float = float(cooldowns.get(skill_id, 0.0))
+        _cast(skill_id, action_name)
+        if float(cooldowns.get(skill_id, 0.0)) > before:
+            var reach_legacy: float = float(profile.get("range", 5.0))
+            var aim: Node3D = target_provider.call() if target_provider.is_valid() else null
+            var at: Vector3 = global_position - global_basis.z * reach_legacy
+            if is_instance_valid(aim) and global_position.distance_to(aim.global_position) < reach_legacy:
+                at = aim.global_position
+            SkillVFX.class_skill(get_parent(), self, skill_id, at, visual)
+        return true
     var node_id: String = str(profile.get("id", ""))
     var values: Dictionary = profile.get("stats", {})
     var cost: float = stats.skill_mana_cost(float(values.get("mana", 0.0)))
@@ -671,13 +684,6 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach:
         aimed = target.global_position
     var effects_parent: Node = get_parent()
-    if recipe.begins_with("legacy:"):
-        var legacy: Dictionary = SkillDB.get_for(recipe.substr(7), stats.character_id)
-        SkillVFX.class_skill(effects_parent, self, recipe.substr(7), aimed, visual)
-        var legacy_reach: float = float(legacy.get("range", reach))
-        var multi: bool = bool(legacy.get("aoe", false))
-        _martial_burst(0.25, origin, facing, legacy_reach, 360.0 if multi else 105.0, power, school, element, 0 if multi else 1)
-        return true
     _run_mechanic(mechanic, recipe, element, power, reach, values, school, origin, facing, aimed)
     return true
 
