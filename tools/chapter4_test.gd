@@ -132,7 +132,7 @@ func _fight_boss(game: Main, archetype: String, poi: String, quest: String) -> v
     var boss: PrototypeEnemy = _find_enemy(game, archetype)
     _expect(boss != null, "Spawned boss " + archetype)
     if boss != null:
-        boss.take_damage(99999, game.player.global_position)
+        boss.take_damage(boss.maximum_health, game.player.global_position)
     _expect(game.quest_manager.get_status(quest) == QuestManager.COMPLETED, "Boss death completes " + quest)
 
 func _expect(condition: bool, message: String) -> void:

@@ -75,7 +75,7 @@ func _run() -> void:
     var shards: int = game.char_stats.count_of("aether_shard")
     _talk(game, "temple_priest")
     _expect(quests.get_status("ch6_epilogue") == QuestManager.REWARDED, "Aurel closes chapter 6")
-    _expect(game.char_stats.gold - gold == 3200 and game.char_stats.total_exp_earned - exp_total == 7600
+    _expect(game.char_stats.gold - gold == 3200 and game.char_stats.total_exp_earned - exp_total == 770000
         and game.char_stats.count_of("aether_shard") - shards == 4
         and game.char_stats.count_of("frag_eclipse_wand_ur") == 2
         and game.char_stats.count_of("frag_eclipse_ring") == 1, "Chapter 6 epilogue pays its rewards")

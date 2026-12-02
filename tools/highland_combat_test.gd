@@ -105,7 +105,7 @@ func _check_warden(warden: PrototypeEnemy) -> void:
     warden.take_damage(100.0, warden.position, false, "fire")
     _expect(is_equal_approx(before - warden.health, 60.0 * balance), "Hộ Vệ giảm 40% sát thương lửa")
     var zone: Dictionary = EnemySkills.by_id(warden.rank, 1, "highland_warden_zone", warden.archetype_id)
-    _expect(int(zone.strikes) == 3 and is_equal_approx(float(zone.cooldown), 10.0), "Vùng lửa có ba nhịp, hồi 10 giây")
+    _expect(int(zone.strikes) == 3 and is_equal_approx(float(zone.cooldown), 4.5), "Vùng lửa có ba nhịp, hồi 4,5 giây")
 
 
 func _check_loot_and_set() -> void:

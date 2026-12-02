@@ -40,9 +40,13 @@ static func scaled_stats(id: String, level: int, rank: String = "normal") -> Dic
 	var base_level: int = level_for(id, 1)
 	var delta: float = maxf(0.0, float(level - base_level))
 	var rank_data := get_rank(rank)
+	var hp_growth: float = float(definition.get("hp_per_level", 0.045))
+	var attack_growth: float = float(definition.get("attack_per_level", 0.018))
+	var hp_by_level: Dictionary = definition.get("hp_scale_by_level", {})
+	var hp_scale: float = float(hp_by_level.get(str(level), 1.0))
 	return {
-		"hp": float(definition.get("base_hp", 1.0)) * (1.0 + delta * 0.045) * float(rank_data.get("hp", 1.0)),
-		"attack": float(definition.get("base_attack", 1.0)) * (1.0 + delta * 0.018) * float(rank_data.get("attack", 1.0)),
+		"hp": float(definition.get("base_hp", 1.0)) * (1.0 + delta * hp_growth) * float(rank_data.get("hp", 1.0)) * hp_scale,
+		"attack": float(definition.get("base_attack", 1.0)) * (1.0 + delta * attack_growth) * float(rank_data.get("attack", 1.0)),
 		"exp": float(definition.get("base_exp", 1.0)) * float(rank_data.get("exp", 1.0))
 	}
 
