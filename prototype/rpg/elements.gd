@@ -89,13 +89,18 @@ static func _mark(target: Node3D, element: String, duration: float = -1.0) -> vo
     marks[element] = mark
 
 static func stun(state: Dictionary, duration: float) -> void:
+    if float(state.get("stun_immune", 0.0)) > 0.0:
+        return
+    duration *= float(state.get("cc_scale", 1.0))
     state["stun"] = maxf(float(state.get("stun", 0.0)), duration)
+    if state.has("cc_immune"):
+        state["stun_immune"] = duration + float(state["cc_immune"])
 
 static func tick(target: Node3D, delta: float) -> void:
     var state: Dictionary = target.element_state
     if target.is_in_group("prototype_players"):
         _tick_skill_zones(target)
-    for effect: String in ["stun", "root", "blind", "shield_break"]:
+    for effect: String in ["stun", "root", "blind", "shield_break", "stun_immune"]:
         if state.has(effect):
             var left := float(state[effect]) - delta
             if left <= 0.0:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bot chơi thử R3–R7 trong cảnh thật (headless được):
-##   godot --headless --path . --script res://tools/_review_region_bot.gd -- [class ...]
+##   godot --headless --path . --script res://tools/_review_region_bot.gd -- [elite] [class ...]
 ## Mỗi vùng: dựng nhân vật đúng cấp bãi + đồ chuẩn của region_combat_model, dịch chuyển tới
 ## bãi thường đầu, bãi thường cuối và bãi tinh anh, tự đánh (đòn thường + 3 kỹ năng) rồi in kết quả.
 ## Không uống thuốc, không né: số chết là cận trên, người chơi thật sẽ dễ thở hơn.
@@ -26,8 +26,12 @@ func _initialize() -> void:
 
 func _run() -> void:
     var classes: Array[String] = []
+    var elites_only: bool = false
     for arg: String in OS.get_cmdline_user_args():
-        classes.append(arg)
+        if arg == "elite":
+            elites_only = true
+        else:
+            classes.append(arg)
     if classes.is_empty():
         classes.assign(CharacterDB.ORDER)
     root.get_node("/root/Router").set("_busy", true)
@@ -44,7 +48,7 @@ func _run() -> void:
         var normals: Array[Dictionary] = zones.filter(func(z: Dictionary) -> bool:
             return str(z.get("rank", "")) not in ["elite", "boss"])
         normals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.level) < int(b.level))
-        var picks: Array[Dictionary] = [normals.front(), normals.back()]
+        var picks: Array[Dictionary] = [] if elites_only else [normals.front(), normals.back()]
         for zone: Dictionary in zones:
             if str(zone.get("rank", "")) == "elite":
                 picks.append(zone)

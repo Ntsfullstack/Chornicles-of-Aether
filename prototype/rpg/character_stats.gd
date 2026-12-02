@@ -584,7 +584,9 @@ func derived() -> Dictionary:
 			var node_level: int = martial_node_level(str(node.get("id", "")))
 			var values: Dictionary = node.get("bonus_per_level", {})
 			for key: String in values:
-				bonuses[key] = float(bonuses.get(key, 0.0)) + float(values[key]) * node_level
+				# Dữ liệu Chiến Kỹ ghi giảm sát thương theo %, chỉ số dùng tỉ lệ 0–1.
+				var scale: float = 0.01 if key == "damage_reduction" else 1.0
+				bonuses[key] = float(bonuses.get(key, 0.0)) + float(values[key]) * node_level * scale
 	# Nội tại lớp nhân vật (tab Kỹ năng) cộng thẳng vào chỉ số.
 	for skill_id: String in skill_ids():
 		var skill_level: int = int(skill_levels.get(skill_id, 0))

@@ -99,6 +99,18 @@ func configure_archetype(id: String, level: int, rank_override: String = "") -> 
     enemy_level = level
     family = str(definition.get("family", "bone"))
     rank = str(definition.get("rank", "normal")) if rank_override.is_empty() else rank_override
+    _init_cc_resist()
+
+## Tinh anh/boss: choáng ngắn hơn và miễn choáng một quãng sau mỗi lần bị choáng,
+## để chuỗi kỹ năng khống chế không khoá cứng chúng.
+func _init_cc_resist() -> void:
+    match rank:
+        "elite", "champion":
+            element_state["cc_scale"] = 0.5
+            element_state["cc_immune"] = 4.0
+        "boss":
+            element_state["cc_scale"] = 0.35
+            element_state["cc_immune"] = 6.0
 
 func build_body() -> void:
     var definition := EnemyDB.get_def(archetype_id)
@@ -445,6 +457,7 @@ func _return_to_spawn(delta: float) -> void:
         awakened = false
         _retreating = false
         element_state.clear()
+        _init_cc_resist()
         heal(maximum_health)
         attack_timer = 1.6
         if visual != null:

@@ -154,7 +154,13 @@ func _show_character_select() -> void:
 func _on_character_confirmed(id: String) -> void:
     _start_game(id, true)
 
+var _game_started: bool = false
+
 func _start_game(id: String, new_game := false) -> void:
+    # Chặn bấm đúp "Tiếp tục"/"Chọn": trước đây mỗi lần bấm tạo thêm một ván chồng lên nhau.
+    if _game_started:
+        return
+    _game_started = true
     var router := get_node_or_null("/root/Router")
     if router != null:
         router.params = {"character_id": id}

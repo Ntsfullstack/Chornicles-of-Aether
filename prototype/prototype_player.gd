@@ -123,6 +123,14 @@ func refresh_stats(fill := false) -> void:
     var first: String = ids[0] if not ids.is_empty() else ""
     var second: String = stats.equipped_skill_two()
     var ultimate_id: String = ult_ids[0] if not ult_ids.is_empty() else (ids.back() if not ids.is_empty() else "")
+    # Tuyệt kỹ đã học nhiều cấp nhất (hoà thì chiêu học sau) được gắn vào nút ULTI,
+    # để tuyệt kỹ mở ở cấp cao (vd. Trăng Rơi) không bị kẹt sau tuyệt kỹ đầu tiên.
+    var best_level: int = 0
+    for ult: String in ult_ids:
+        var level: int = stats.skill_level(ult)
+        if level > 0 and level >= best_level:
+            best_level = level
+            ultimate_id = ult
     var martial_one: String = stats.equipped_martial_node("skill_one")
     var martial_two: String = stats.equipped_martial_node("skill_two")
     var martial_ultimate: String = stats.equipped_martial_node("ultimate")
@@ -665,18 +673,30 @@ func _cast_martial(slot: String, action_name: String) -> bool:
         var multi: bool = bool(legacy.get("aoe", false))
         _martial_burst(0.25, origin, facing, legacy_reach, 360.0 if multi else 105.0, power, school, element, 0 if multi else 1)
         return true
+    _run_mechanic(mechanic, recipe, element, power, reach, values, school, origin, facing, aimed)
+    return true
+
+## Bộ xử lý cơ chế dùng chung cho Chiến Kỹ và kỹ năng lớp có trường "mechanic".
+## values: duration, pierce, radius, arc, status ("slow"/"burn"/"poison"/"stun"), status_time.
+func _run_mechanic(mechanic: String, recipe: String, element: String, power: float, reach: float,
+        values: Dictionary, school: String, origin: Vector3, facing: Vector3, aimed: Vector3) -> void:
+    var effects_parent: Node = get_parent()
+    var status: String = str(values.get("status", ""))
+    var status_time: float = float(values.get("status_time", 1.5))
     match mechanic:
         "dash":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
             dash_direction = facing
             dash_windup = 0.0
             dash_time = 0.34
-            _martial_dash = {"power": power, "element": element, "school": school, "hits": {}}
+            _martial_dash = {"power": power, "element": element, "school": school, "hits": {}, "status": status, "status_time": status_time}
         "projectile":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
-            _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))))
+            _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))), status, status_time)
         "field", "trap", "summon":
-            _martial_zone(recipe, aimed, power, school, element, mechanic, float(values.get("duration", 5.0 if mechanic == "summon" else 3.5)))
+            _martial_zone(recipe, aimed, power, school, element, mechanic,
+                float(values.get("duration", 5.0 if mechanic == "summon" else 3.5)),
+                float(values.get("radius", 3.0)), status if not status.is_empty() else ("slow" if mechanic == "trap" else ""))
         "buff", "counter":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
             if mechanic == "counter":
@@ -689,9 +709,16 @@ func _cast_martial(slot: String, action_name: String) -> bool:
             var layers: Array = SkillFxKitScript.info(recipe).get("layers", [])
             for layer: Dictionary in layers:
                 impact = maxf(impact, float(layer.get("delay", 0.0)))
-            var arc: float = 360.0 if mechanic in ["ultimate", "control", "reaction"] else 140.0
-            _martial_burst(impact, origin, facing, reach, arc, power, school, element, 0, mechanic == "control")
-    return true
+            var arc: float = float(values.get("arc", 360.0 if mechanic in ["ultimate", "control", "reaction"] else 140.0))
+            _martial_burst(impact, origin, facing, reach, arc, power, school, element, 0, mechanic == "control", status, status_time)
+
+func _apply_hit_status(enemy: PrototypeEnemy, status: String, duration: float) -> void:
+    if status.is_empty() or enemy == null or enemy.dead:
+        return
+    if status == "stun":
+        Elements.stun(enemy.element_state, duration)
+    else:
+        Elements.apply_skill_status(enemy, status, duration)
 
 func _martial_enemies() -> Array:
     return enemies_provider.call() if enemies_provider.is_valid() else get_tree().get_nodes_in_group("prototype_enemies")
@@ -700,7 +727,7 @@ func _martial_hit(enemy: PrototypeEnemy, power: float, origin: Vector3, element:
     var before: float = enemy.health
     var roll: Array = stats.roll_damage(power, true)
     enemy.take_damage(float(roll[0]) * _damage_bonus(element), origin, bool(roll[1]), element, self)
-    if enemy.health >= before:
+    if enemy.health >= before or school.is_empty():
         return
     var hits: int = int(_martial_hits.get(school, 0)) + 1
     _martial_hits[school] = hits % 10
@@ -719,10 +746,11 @@ func _resolve_martial_dash(from: Vector3) -> void:
             continue
         hit_ids[enemy.get_instance_id()] = true
         _martial_hit(enemy, float(_martial_dash.power), foot, str(_martial_dash.element), str(_martial_dash.school))
+        _apply_hit_status(enemy, str(_martial_dash.get("status", "")), float(_martial_dash.get("status_time", 1.5)))
     if dash_time <= 0.0:
         _martial_dash.clear()
 
-func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: float, element: String, school: String, count: int) -> void:
+func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: float, element: String, school: String, count: int, status: String = "", status_time: float = 1.5) -> void:
     await get_tree().create_timer(0.16, false, true).timeout
     if not is_inside_tree() or global_position.distance_to(origin) > 12.0:
         return
@@ -748,9 +776,10 @@ func _martial_projectile(origin: Vector3, facing: Vector3, reach: float, power: 
         return facing.dot(first.global_position - second.global_position) < 0.0)
     for i in mini(count, targets.size()):
         _martial_hit(targets[i], power, origin, element, school)
+        _apply_hit_status(targets[i], status, status_time)
 
 func _martial_burst(delay: float, origin: Vector3, facing: Vector3, reach: float, arc: float, power: float,
-        school: String, element: String, limit: int, control: bool = false) -> void:
+        school: String, element: String, limit: int, control: bool = false, status: String = "", status_time: float = 1.5) -> void:
     var serial: int = attack_serial
     await get_tree().create_timer(delay, false, true).timeout
     if not is_inside_tree() or serial != attack_serial or Elements.is_stunned(element_state) or Elements.attack_misses(element_state):
@@ -774,8 +803,9 @@ func _martial_burst(delay: float, origin: Vector3, facing: Vector3, reach: float
         _martial_hit(enemy, power, origin, element, school)
         if control and not enemy.dead:
             Elements.stun(enemy.element_state, 1.1)
+        _apply_hit_status(enemy, status, status_time)
 
-func _martial_zone(recipe: String, at: Vector3, power: float, school: String, element: String, mechanic: String, duration: float) -> void:
+func _martial_zone(recipe: String, at: Vector3, power: float, school: String, element: String, mechanic: String, duration: float, radius: float = 3.0, status: String = "") -> void:
     var field := Node3D.new()
     field.name = "MartialSpirit" if mechanic == "summon" else "MartialField"
     get_parent().add_child(field, true)
@@ -791,10 +821,9 @@ func _martial_zone(recipe: String, at: Vector3, power: float, school: String, el
             return
         elapsed += step
         for enemy: PrototypeEnemy in _martial_enemies():
-            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= 3.0:
+            if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= radius:
                 _martial_hit(enemy, power * 0.35, at, element, school)
-                if mechanic == "trap" and not enemy.dead:
-                    Elements.apply_skill_status(enemy, "slow", 0.65)
+                _apply_hit_status(enemy, status, 0.65 if status == "slow" else 1.2)
     for effect: Node in field.get_children():
         if effect is SkillFxNode:
             effect.dismiss()
@@ -847,7 +876,32 @@ func _cast(id: String, action_name: String) -> void:
     attack_serial += 1
     attack_cooldown = 0.5
     var multiplier := float(d["mult"]) + float(d.get("mult_per_level", 0.0)) * (lv - 1)
+    if d.has("mechanic") and SkillFxKitScript.has(str(d.get("vfx_recipe", ""))):
+        _cast_mechanic_skill(d, multiplier, SkillDB.element_for(id, stats.character_id))
+        return
     _delayed_hit(attack_serial, 0.25, multiplier, true, float(d["range"]), bool(d.get("aoe", false)), SkillDB.element_for(id, stats.character_id))
+
+func _cast_mechanic_skill(d: Dictionary, multiplier: float, element: String) -> void:
+    var origin: Vector3 = global_position
+    var reach: float = float(d.get("range", 5.0))
+    var target: Node3D = target_provider.call() if target_provider.is_valid() else null
+    if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach + 2.0:
+        var look: Vector3 = Vector3(target.global_position.x, origin.y, target.global_position.z)
+        if look.distance_squared_to(origin) > 0.0001:
+            look_at(look)
+    var facing: Vector3 = -global_basis.z
+    var aimed: Vector3 = origin + facing * minf(reach, 3.0)
+    if is_instance_valid(target) and origin.distance_to(target.global_position) <= reach:
+        aimed = target.global_position
+    var mechanic: String = str(d["mechanic"])
+    if mechanic in ["field", "trap", "summon"]:
+        # Vùng gây sát thương theo nhịp: tổng cả vùng ≈ 1,5× hệ số, không phải mỗi nhịp.
+        var duration: float = float(d.get("duration", 5.0 if mechanic == "summon" else 3.5))
+        var ticks: float = maxf(1.0, ceilf(duration / (0.8 if mechanic == "summon" else 0.5)))
+        multiplier *= 1.5 / (ticks * 0.35)
+    if bool(d.get("low_hp_bonus", false)) and max_health > 0.0:
+        multiplier *= 1.0 + (1.0 - health / max_health)
+    _run_mechanic(mechanic, str(d["vfx_recipe"]), element, multiplier, reach, d, "", origin, facing, aimed)
 
 
 var food_buffs: Dictionary = {}
