@@ -26,6 +26,10 @@ const DEEP := Color("#1F4F5C")
 const SUN_GOLD := Color("#FFC94D")
 const MOON_SILVER := Color("#B9CFF5")
 const ECLIPSE := Color("#3A2A5C")
+const DRAGON_RED := Color("#A8342A")
+const DRAGON_DARK := Color("#5A1C18")
+const OBSIDIAN := Color("#2C2428")
+const EMBER := Color("#FF8A3D")
 
 var _parts: Array[Dictionary] = []
 
@@ -41,6 +45,7 @@ func _initialize() -> void:
         "star_ring": _star_ring, "star_amulet": _star_amulet, "star_charm": _star_charm, "star_armor": _star_armor,
         "coral_ring": _coral_ring, "coral_amulet": _coral_amulet, "coral_charm": _coral_charm, "coral_armor": _coral_armor,
         "eclipse_ring": _eclipse_ring, "eclipse_amulet": _eclipse_amulet, "eclipse_charm": _eclipse_charm, "eclipse_armor": _eclipse_armor,
+        "dragonscale_ring": _dragonscale_ring, "dragonscale_amulet": _dragonscale_amulet, "dragonscale_charm": _dragonscale_charm, "dragonscale_armor": _dragonscale_armor,
         "frag_blade": _frag_blade, "frag_plate": _frag_plate, "frag_jewel": _frag_jewel, "frag_rune": _frag_rune,
     }
     var made := 0
@@ -590,3 +595,81 @@ func _frag_rune() -> void:
     _gemp(box(Vector3(0.05, 0.4, 0.03)), RUNE, xf(Vector3(-0.08, 0.0, 0.08)), 1.8)
     _gemp(box(Vector3(0.28, 0.05, 0.03)), RUNE, xf(Vector3(0.0, 0.12, 0.08)), 1.8)
     _gemp(box(Vector3(0.05, 0.22, 0.03)), RUNE, xf(Vector3(0.12, -0.12, 0.08), Vector3(0, 0, 35)), 1.8)
+
+
+# ---------------------------------------------------------------- BỘ VẢY RỒNG (R7)
+## Vảy rồng: khiên nhọn đầu (mặt XY), mũi chĩa xuống.
+static func scale_poly(width: float, length: float) -> PackedVector2Array:
+    var poly := PackedVector2Array()
+    for i in 9:
+        var a: float = PI * float(i) / 8.0
+        poly.append(Vector2(cos(a) * width * 0.5, sin(a) * width * 0.35))
+    poly.append(Vector2(-width * 0.42, -length * 0.35))
+    poly.append(Vector2(0.0, -length))
+    poly.append(Vector2(width * 0.42, -length * 0.35))
+    poly.reverse()
+    return poly
+
+
+func _scale_plate(center: Vector3, width: float, color: Color, tilt: Vector3 = Vector3.ZERO) -> void:
+    _add(extrude(scale_poly(width, width * 1.15), width * 0.16, width * 0.04), color, xf(center, tilt), {"metal": 0.3, "rough": 0.42, "name": "scale"})
+
+
+## Móng rồng cong ôm lấy viên ngọc: 3 vuốt nón nghiêng vào tâm.
+func _claw_setting(center: Vector3, reach: float, gem_r: float) -> void:
+    for i in 3:
+        var a: float = 120.0 * float(i) + 30.0
+        var dir := Vector3(cos(deg_to_rad(a)), 0, sin(deg_to_rad(a)))
+        _add(cone(reach * 0.16, reach, 5), OBSIDIAN, xf(center + dir * gem_r * 0.95 + Vector3.DOWN * gem_r * 0.6, Vector3(-dir.z * 28.0, 0, dir.x * 28.0)), {"rough": 0.4, "metal": 0.3})
+    _add(gem(gem_r, gem_r * 1.6, 8), Color("#D8401A"), xf(center), {"rough": 0.45, "metal": 0.1, "glow": 0.25, "name": "gem"})
+
+
+func _dragonscale_ring() -> void:
+    _ring_band(DRAGON_DARK, 0.42, 0.075)
+    for i in 8:
+        var a: float = TAU * float(i) / 8.0 + 0.2
+        if absf(sin(a) - 1.0) < 0.4:
+            continue
+        _scale_plate(Vector3(cos(a) * 0.44, sin(a) * 0.44, 0.06), 0.13, Color("#D04A36"), Vector3(0, 0, rad_to_deg(a) - 90.0))
+    _metal(lathe([Vector2(0.0, 0.0), Vector2(0.11, 0.0), Vector2(0.13, 0.06)], 8), GOLD, xf(Vector3(0, 0.45, 0)))
+    _claw_setting(Vector3(0, 0.64, 0), 0.34, 0.13)
+
+
+func _dragonscale_amulet() -> void:
+    _chain(GOLD)
+    _scale_plate(Vector3(0, -0.02, 0), 0.52, DRAGON_RED)
+    _scale_plate(Vector3(0, -0.08, 0.06), 0.36, DRAGON_DARK)
+    _add(gem(0.09, 0.14, 8), Color("#D8401A"), xf(Vector3(0, -0.2, 0.15), Vector3(90, 0, 0)), {"rough": 0.45, "metal": 0.1, "glow": 0.25, "name": "gem"})
+
+
+func _dragonscale_charm() -> void:
+    # Trứng rồng trên đế móng vuốt, vân vảy đỏ sẫm, khe nứt hồng ngọn lửa.
+    var egg: Array = [Vector2(0, -0.32), Vector2(0.16, -0.29), Vector2(0.24, -0.16), Vector2(0.25, 0.0), Vector2(0.21, 0.16), Vector2(0.13, 0.28), Vector2(0, 0.33)]
+    _add(lathe(egg, 12), DRAGON_RED, xf(Vector3(0, 0.05, 0)), {"rough": 0.45, "metal": 0.2, "name": "egg"})
+    for row in 3:
+        var y: float = -0.12 + 0.13 * float(row)
+        var r: float = 0.25 - absf(y) * 0.35
+        for i in 7:
+            var a: float = TAU * float(i) / 7.0 + float(row) * 0.45
+            _scale_plate(Vector3(cos(a) * r, y + 0.05, sin(a) * r), 0.09, DRAGON_DARK, Vector3(0, -rad_to_deg(a) + 90.0, 0))
+    _gemp(box(Vector3(0.03, 0.2, 0.02)), EMBER, xf(Vector3(0.12, 0.12, 0.2), Vector3(0, 30, 20)), 0.9)
+    _gemp(box(Vector3(0.025, 0.14, 0.02)), EMBER, xf(Vector3(0.18, 0.02, 0.14), Vector3(0, 40, -25)), 0.9)
+    _add(lathe([Vector2(0, -0.42), Vector2(0.24, -0.42), Vector2(0.2, -0.34), Vector2(0, -0.34)], 8), OBSIDIAN, xf(Vector3.ZERO), {"rough": 0.5})
+    for i in 4:
+        var a: float = TAU * float(i) / 4.0 + 0.4
+        var dir := Vector3(cos(a), 0, sin(a))
+        _add(cone(0.045, 0.26, 5), GOLD.darkened(0.15), xf(dir * 0.2 + Vector3(0, -0.36, 0), Vector3(-dir.z * 35.0, 0, dir.x * 35.0)), {"metal": 0.3, "rough": 0.35})
+
+
+func _dragonscale_armor() -> void:
+    _torso(DRAGON_DARK, {"rough": 0.5, "name": "dragonscale"})
+    _pauldrons(DRAGON_RED, {"metal": 0.3, "rough": 0.4}, OBSIDIAN)
+    # Hàng vảy chồng lên nhau ở ngực và bụng.
+    for row in 4:
+        var y: float = 0.32 - 0.18 * float(row)
+        var count: int = 4 - (row % 2)
+        for i in count:
+            var x: float = (float(i) - float(count - 1) * 0.5) * 0.17
+            _scale_plate(Vector3(x, y, 0.5 - absf(x) * 0.45 - float(row) * 0.015), 0.16, DRAGON_RED if (row + i) % 2 == 0 else DRAGON_RED.darkened(0.15), Vector3(-12, x * 60.0, 0))
+    _metal(torus(0.47, 0.03, 16, 4), GOLD, xf(Vector3(0, -0.42, 0), Vector3(90, 0, 0), Vector3(1, 0.7, 1)))
+    _add(gem(0.08, 0.12, 8), Color("#D8401A"), xf(Vector3(0, 0.5, 0.42), Vector3(90, 0, 0)), {"rough": 0.45, "metal": 0.1, "glow": 0.25, "name": "gem"})
