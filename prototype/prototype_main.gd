@@ -1083,7 +1083,7 @@ func _build_ui() -> void:
     realm_label.size = Vector2(260.0, 24.0)
     inset.add_child(realm_label)
     breakthrough_button = Button.new()
-    breakthrough_button.text = "Thức tỉnh"
+    breakthrough_button.text = "Thăng hạng"
     breakthrough_button.custom_minimum_size = Vector2(112.0, 34.0)
     breakthrough_button.position = Vector2(302.0, 128.0)
     breakthrough_button.theme_type_variation = &"PrimaryButton"
@@ -2829,7 +2829,7 @@ func _finish_breakthrough_trial(victory: bool) -> void:
     player.move_bounds = _trial_bounds
     player.velocity = Vector3.ZERO
     _load_forest_floor()
-    _show_combat_text("Thức tỉnh thành công · " + char_stats.realm_name() if advanced else "Thử thách thất bại · Có thể thử lại")
+    _show_combat_text("Thăng hạng thành công · " + char_stats.realm_name() if advanced else "Thử thách thất bại · Có thể thử lại")
     _update_progress_hud()
     _queue_save()
 

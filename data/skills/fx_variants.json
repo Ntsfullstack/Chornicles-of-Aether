@@ -60,7 +60,7 @@
    ]
   },
   "sword_wave_qi": {
-   "name": "Kiếm Khí Phá Không",
+   "name": "Lưỡi Gió Xé Trời",
    "tags": [
     "sword",
     "projectile"
@@ -1450,7 +1450,7 @@
    ]
   },
   "realm_breakthrough": {
-   "name": "Đột Phá Cảnh Giới",
+   "name": "Vượt Giới Hạn",
    "tags": [
     "breakthrough",
     "levelup"
@@ -1481,7 +1481,7 @@
    ]
   },
   "inner_demon_spawn": {
-   "name": "Tâm Ma Hiện",
+   "name": "Bóng Tối Nội Tâm",
    "tags": [
     "boss",
     "dark"

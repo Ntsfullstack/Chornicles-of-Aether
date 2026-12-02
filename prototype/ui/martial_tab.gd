@@ -199,7 +199,7 @@ func _draw_graph() -> void:
     for k in 12:
         var a: float = TAU * k / 12.0
         graph.draw_line(crown + Vector2.from_angle(a) * 99.0, crown + Vector2.from_angle(a) * 109.0, Color(color, 0.25), 2.0, true)
-    # Dải bậc: số La Mã + yêu cầu bậc thức tỉnh.
+    # Dải bậc: số La Mã + yêu cầu hạng.
     var font: Font = CozyTheme.font(true, 800)
     for row in 5:
         var y: float = points.get(str(_slot_node(row * 3 + 1 if row < 4 else 13).get("id", "")), Vector2(0, 70 + row * 120)).y
@@ -397,7 +397,7 @@ func _detail_card(node: Dictionary) -> Control:
                 text = "%s đạt cấp %d" % [str(_node_by_id(rid).get("name_vi", rid)), int(req.get("level", 1))]
             elif req.has("realm"):
                 ok = stats.realm_cap() >= int(req.get("realm", 1))
-                text = "Bậc thức tỉnh %d trở lên" % int(req.get("realm", 1))
+                text = "Hạng %d trở lên" % int(req.get("realm", 1))
             var line := _body(("✓  " if ok else "✗  ") + text, 19)
             line.add_theme_color_override("font_color", CozyTheme.GOOD if ok else CozyTheme.BAD)
             box.add_child(line)

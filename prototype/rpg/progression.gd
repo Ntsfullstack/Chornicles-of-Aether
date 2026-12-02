@@ -5,7 +5,7 @@ const MAX_LEVEL: int = 100
 const REALM_CAPS: Array[int] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 const REALM_NAMES: Array[String] = [
 	"Tân Binh", "Lữ Khách", "Mạo Hiểm Giả", "Hiệp Sĩ Đồng", "Hiệp Sĩ Bạc",
-	"Hiệp Sĩ Vàng", "Anh Hùng", "Huyền Thoại", "Bán Thần", "Sứ Giả Aether"
+	"Hiệp Sĩ Vàng", "Anh Hùng", "Nhà Vô Địch", "Bán Thần", "Sứ Giả Aether"
 ]
 const REALM_ITEMS: Array[String] = [
 	"realm_seed", "realm_seed", "realm_seed", "realm_crystal", "realm_crystal",

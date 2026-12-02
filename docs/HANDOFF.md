@@ -283,14 +283,14 @@ Review lượt VFX của Codex (Claude, 2026-11-28): 37 tình huống VFX chụp
 ## Codex đợt 14b — tiến trình dài hạn (2026-11-30)
 
 - Đường cong EXP cấp 1–100 dùng `round(150 + 40L + 6L² + 0.0021L^4.2)`, có mô phỏng mốc 20/70/150/220 giờ trong `tools/progression_sim.gd`. EXP quái thấp cấp giữ penalty tối thiểu 10% từ `EnemyDB.exp_penalty`.
-- `ProgressionSystem` bổ sung 10 cảnh giới, trần cấp 10/20/…/100, vật phẩm đột phá, thử thách Tâm Ma, phần thưởng điểm/ô Tâm Pháp/bậc Võ Học và Tu Vi sau cấp 100. `CharacterStats` lưu/tải các trường mới và migrate save cũ theo cấp hiện có.
-- `data/skills/martial_arts/<class>.json` có 3 Võ Học × 13 nút cho rogue, knight, mage, ranger và barbarian. `MartialArtsDB` kiểm tra điều kiện, mô tả, mastery 1–30, recipe VFX duy nhất. Menu nhân vật có tab Võ Học và Tâm Pháp.
+- `ProgressionSystem` bổ sung 10 hạng, trần cấp 10/20/…/100, vật phẩm thăng hạng, thử thách Bóng Tối Nội Tâm, phần thưởng điểm/ô ấn chú/bậc Trường Phái và Tinh Hoa sau cấp 100. `CharacterStats` lưu/tải các trường mới và migrate save cũ theo cấp hiện có.
+- `data/skills/martial_arts/<class>.json` có 3 Trường Phái × 13 nút cho rogue, knight, mage, ranger và barbarian. `MartialArtsDB` kiểm tra điều kiện, mô tả, mastery 1–30, recipe VFX duy nhất. Menu nhân vật có tab Trường Phái và ấn chú.
 - `data/skills/inner_arts/books.json` có 12 quyển với hiệu ứng mốc 2/4/6 và cộng hưởng hệ. `data/skills/mystic/skills.json` khai báo Khinh Công và Hỏa Ấn. Player có API kích hoạt và hai nút mobile trong HUD.
-- R3 dùng profile loot riêng, vật phẩm cảnh giới, 8 archetype R3 có skill/VFX runtime riêng, scene riêng và test asset. `region_report` đã chờ streamer R3 nạp xong trước khi raycast.
+- R3 dùng profile loot riêng, vật phẩm hạng, 8 archetype R3 có skill/VFX runtime riêng, scene riêng và test asset. `region_report` đã chờ streamer R3 nạp xong trước khi raycast.
 - Test headless chính và test mới đều đạt mã thoát 0. `tools/world/stream_escape_test.gd` vẫn báo lỗi ngân hàng suối tại x=-76 trong kiểm tra cũ. Đây là điểm còn mở của pipeline R1. Renderer dummy vẫn in cảnh báo RID/material/leak môi trường.
 
 ## Codex đợt 17a — Chòm Sao + Tinh Thể Aether (2026-12-01)
-- `ConstellationDB` (8 chòm × 20 sao nhỏ + 1 sao lớn), `CharacterStats.star_points`/`constellation_stars` (+1 điểm/cấp, +3/đột phá, +1/tinh thể; save cũ được bù `(level-1)+3·realm` một lần). Sao lớn: +12% công, +12% máu, −8% sát thương nhận, +25% hồi mana, +30% sát thương chí mạng, −15% hồi chiêu, +20% phản ứng hành, +20% hồi máu.
+- `ConstellationDB` (8 chòm × 20 sao nhỏ + 1 sao lớn), `CharacterStats.star_points`/`constellation_stars` (+1 điểm/cấp, +3/thăng hạng, +1/tinh thể; save cũ được bù `(level-1)+3·realm` một lần). Sao lớn: +12% công, +12% máu, −8% sát thương nhận, +25% hồi mana, +30% sát thương chí mạng, −15% hồi chiêu, +20% phản ứng hành, +20% hồi máu.
 - Tab "Chòm Sao" (`prototype/ui/constellation_tab.gd`). Claude: hình chòm vẽ tay (`ConstellationDB.SHAPES`, rải đều 21 sao theo nét).
 - 45 Tinh Thể Aether (`data/world/aether_crystals.json`, tool `tools/world/place_crystals.gd` flood-fill chỗ đi tới được), `prototype/world/aether_crystals.gd`, lưu `crystals_found`, bản đồ hiện x/15 mỗi vùng. Claude phóng to viên + quầng sáng.
 - Test: `constellation_test`, `aether_crystal_test`. Review cửa sổ: `tools/_review_constellation.gd -- <dir>`.

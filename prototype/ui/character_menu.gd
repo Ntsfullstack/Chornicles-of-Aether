@@ -874,7 +874,7 @@ func _build_skills() -> void:
     head.add_child(realm)
     if on_breakthrough.is_valid() and stats.level >= stats.realm_cap() and stats.level < CharacterStats.MAX_LEVEL:
         var breakthrough := Button.new()
-        breakthrough.text = "Thức tỉnh"
+        breakthrough.text = "Thăng hạng"
         breakthrough.disabled = not stats.can_breakthrough()
         breakthrough.pressed.connect(func():
             on_breakthrough.call()
