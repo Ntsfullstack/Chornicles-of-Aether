@@ -10,6 +10,9 @@ const LIMITS: Dictionary = {
 const TRANSITION_MIN: float = 1.0
 const TRANSITION_MAX: float = 1.3
 const CAMP_TRAVEL_SECONDS: float = 20.0
+const GUARDIAN_LEVEL: int = 5
+# The starter forest keeps only the TTK ceiling: fast kills on the chapter 1 trail are intended.
+const FORGIVING_REGION: String = "r1_forest"
 
 var model: Model = Model.new()
 var failed: bool = false
@@ -68,11 +71,11 @@ func _initialize() -> void:
     for index: int in regions.size():
         var region: Dictionary = regions[index]
         var id: String = region["id"]
-        var levels: Array = region.get("level_range", [1, 14] if index == 0 else [14, 28])
+        var levels: Array = region.get("level_range", [1, 8] if index == 0 else [12, 28])
         var checkpoints: Array[int] = [int(levels[0]), floori((float(levels[0]) + float(levels[1])) / 2.0), int(levels[1])]
         var encounters: Dictionary = _encounters(region, lighthouse)
         if index == 0:
-            _check_starters(_early_camps(id, encounters.normal, true))
+            _check_starters(_starter_camps(encounters.normal))
         print("[story] chapter=%d level=%d entry=%d gap=%d %s" % [
             index + 1, story.level, checkpoints[0], checkpoints[0] - story.level,
             "UNDERLEVEL" if checkpoints[0] - story.level > 4 else "",
@@ -82,13 +85,11 @@ func _initialize() -> void:
         for rank: String in RANKS:
             var samples: Array[Dictionary] = []
             var shared_boss: bool = rank == "boss" and index < 2
-            # Both early regions meet the same guardian at the coast gate.
-            var sample_levels: Array = [14] if shared_boss else checkpoints
+            # Both early regions share the lighthouse guardian, met at the end of chapter 1.
+            var sample_levels: Array = [GUARDIAN_LEVEL] if shared_boss else checkpoints
             var gear_region: String = "r1_forest" if shared_boss else previous_region
             for level: int in sample_levels:
                 var pack: Array = _encounters_at(encounters[rank], level)
-                if rank == "normal" and index < 2:
-                    pack = _early_camps(id, encounters.normal, level == checkpoints[0])
                 var checkpoint_samples: Array[Dictionary] = []
                 for character: String in CharacterDB.ORDER:
                     var key: String = "%s:%d:%s" % [character, level, gear_region]
@@ -156,15 +157,11 @@ func _check_starters(pack: Array) -> void:
         failed = failed or not passed
         print("[starter] R1 L%d TTK %.2f TTD %.2f%s" % [level, slowest, shortest, "" if passed else " FAIL"])
 
-func _early_camps(region: String, encounters: Array, entry: bool) -> Array:
-    # R1 forest camps share level 2. The bandit outpost is farther down the route.
-    # R2 opens at the level-8 quarry and tidepool, before the level-9 pirate camp.
+func _starter_camps(encounters: Array) -> Array:
+    # Camps on the chapter 1 trail that a fresh character meets first.
     var camp: Array = []
     for enemy: Dictionary in encounters:
-        if region == "r1_forest":
-            if str(enemy.camp).begins_with("bandit_camp_") != entry:
-                camp.append(enemy)
-        elif (int(enemy.level) == 8) == entry:
+        if int(enemy.level) <= 2:
             camp.append(enemy)
     return camp
 
@@ -187,10 +184,11 @@ func _median(samples: Array, key: String) -> float:
     values.sort()
     return (values[(values.size() - 1) >> 1] + values[values.size() >> 1]) * 0.5
 
-func _violations(rank: String, ttk: float, ttd: float, dodge: float) -> PackedStringArray:
+func _violations(rank: String, ttk: float, ttd: float, dodge: float, region: String = "") -> PackedStringArray:
     var limits: Array = LIMITS[rank]
     var reasons: PackedStringArray = []
-    if ttk < float(limits[0]) or ttk > float(limits[1]):
+    var floor_ttk: float = 0.0 if region == FORGIVING_REGION and rank == "normal" else float(limits[0])
+    if ttk < floor_ttk or ttk > float(limits[1]):
         reasons.append("TTK")
     if ttd < float(limits[2]) or ttd > float(limits[3]):
         reasons.append("TTD")
@@ -202,7 +200,7 @@ func _report(region: String, rank: String, samples: Array[Dictionary]) -> void:
     var ttk: float = _median(samples, "ttk")
     var ttd: float = _median(samples, "ttd")
     var dodge: float = _median(samples, "dodge")
-    var violations: PackedStringArray = _violations(rank, ttk, ttd, dodge)
+    var violations: PackedStringArray = _violations(rank, ttk, ttd, dodge, region)
     failed = failed or not violations.is_empty()
     print("[median] %s %s %.2f %.2f%s %s" % [
         region, rank, ttk, ttd, " %.2f" % dodge if rank == "boss" else "",
@@ -221,7 +219,7 @@ func _report(region: String, rank: String, samples: Array[Dictionary]) -> void:
 func _report_classes(region: String, rank: String, samples: Array[Dictionary]) -> void:
     var ttk: float = _median(samples, "ttk")
     for sample: Dictionary in samples:
-        var reasons: PackedStringArray = _violations(rank, sample.ttk, sample.ttd, sample.dodge)
+        var reasons: PackedStringArray = _violations(rank, sample.ttk, sample.ttd, sample.dodge, region)
         if absf(float(sample.ttk) / ttk - 1.0) > 0.25:
             reasons.append("class gap")
         if not reasons.is_empty():

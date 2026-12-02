@@ -585,6 +585,14 @@ func derived() -> Dictionary:
 			var values: Dictionary = node.get("bonus_per_level", {})
 			for key: String in values:
 				bonuses[key] = float(bonuses.get(key, 0.0)) + float(values[key]) * node_level
+	# Nội tại lớp nhân vật (tab Kỹ năng) cộng thẳng vào chỉ số.
+	for skill_id: String in skill_ids():
+		var skill_level: int = int(skill_levels.get(skill_id, 0))
+		if skill_level <= 0:
+			continue
+		var skill_bonus: Dictionary = SkillDB.get_for(skill_id, character_id).get("bonus_per_level", {})
+		for key: String in skill_bonus:
+			bonuses[key] = float(bonuses.get(key, 0.0)) + float(skill_bonus[key]) * skill_level
 	var intellect_bonus: float = float(bonuses.get("int", 0.0))
 	hp += float(bonuses.get("hp", 0.0))
 	mana += float(bonuses.get("mana", 0.0)) + 8.0 * intellect_bonus

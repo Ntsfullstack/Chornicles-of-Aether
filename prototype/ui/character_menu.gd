@@ -940,12 +940,14 @@ func _skill_row(id: String) -> Control:
     icon_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # giữ hình tròn, không kéo dọc theo hàng
     h.add_child(icon_bg)
     var icon := TextureRect.new()
-    var icon_path := str(d.get("icon", "res://assets/icons/game-icons/skill_attack.svg"))
+    var icon_path: String = MartialArtsDB.icon_for(stats.character_id, id)
+    if icon_path.is_empty():
+        icon_path = "res://assets/icons/game-icons/skill_attack.svg"
     icon.texture = load(icon_path)
     icon.custom_minimum_size = Vector2(68, 68)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    icon.modulate = ring_col if lv > 0 else Color(0.5, 0.5, 0.6)
+    icon.modulate = Color.WHITE if lv > 0 else Color(0.5, 0.5, 0.6)
     icon_bg.add_child(icon)
     var info := VBoxContainer.new()
     info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

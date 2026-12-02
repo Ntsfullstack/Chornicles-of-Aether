@@ -1,48 +1,48 @@
 {
   "r1_forest:1:knight": {
-    "dps_in": 1.8,
-    "enemy": "forest_wolf",
-    "ttk": 1.95
+    "dps_in": 3.31111111111111,
+    "enemy": "bone_guard",
+    "ttk": 3.08333333333333
   },
   "r1_forest:1:mage": {
-    "dps_in": 3.0,
-    "enemy": "forest_wolf",
+    "dps_in": 3.51111111111111,
+    "enemy": "bone_guard",
+    "ttk": 5.93333333333333
+  },
+  "r1_forest:3:knight": {
+    "dps_in": 5.2,
+    "enemy": "bandit_axe",
+    "ttk": 1.28333333333333
+  },
+  "r1_forest:3:mage": {
+    "dps_in": 5.6,
+    "enemy": "bandit_axe",
+    "ttk": 1.31666666666667
+  },
+  "r2_coast:12:knight": {
+    "dps_in": 3.55555555555556,
+    "enemy": "coast_raider_axe",
+    "ttk": 4.1
+  },
+  "r2_coast:12:mage": {
+    "dps_in": 3.91111111111111,
+    "enemy": "coast_raider_axe",
     "ttk": 5.58333333333333
   },
-  "r1_forest:7:knight": {
-    "dps_in": 5.4,
-    "enemy": "bandit_axe",
-    "ttk": 8.45
-  },
-  "r1_forest:7:mage": {
-    "dps_in": 5.8,
-    "enemy": "bandit_axe",
-    "ttk": 11.05
-  },
-  "r2_coast:14:knight": {
-    "dps_in": 1.77777777777778,
+  "r2_coast:19:knight": {
+    "dps_in": 1.2,
     "enemy": "coast_drowned",
-    "ttk": 6.33333333333333
+    "ttk": 3.16666666666667
   },
-  "r2_coast:14:mage": {
-    "dps_in": 3.02222222222222,
+  "r2_coast:19:mage": {
+    "dps_in": 2.66666666666667,
     "enemy": "coast_drowned",
-    "ttk": 12.1
-  },
-  "r2_coast:21:knight": {
-    "dps_in": 1.95555555555556,
-    "enemy": "coast_drowned",
-    "ttk": 5.08333333333333
-  },
-  "r2_coast:21:mage": {
-    "dps_in": 3.2,
-    "enemy": "coast_drowned",
-    "ttk": 8.35
+    "ttk": 5.63333333333333
   },
   "r4_peak:49:knight": {
     "dps_in": 3.73333333333333,
     "enemy": "peak_warden",
-    "ttk": 7.01666666666667
+    "ttk": 6.58333333333333
   },
   "r4_peak:49:mage": {
     "dps_in": 3.75555555555556,
@@ -52,7 +52,7 @@
   "r7_highland:92:knight": {
     "dps_in": 6.75555555555556,
     "enemy": "highland_golem",
-    "ttk": 7.86666666666667
+    "ttk": 7.85
   },
   "r7_highland:92:mage": {
     "dps_in": 10.2,

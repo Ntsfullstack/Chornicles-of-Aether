@@ -95,6 +95,9 @@ var skill_cooldowns: Array:
         return [float(cooldowns.jump_slash), float(cooldowns.whirlwind)]
 
 
+## Khoảng sát thân quái (m) luôn chém trúng dù đang quay hướng khác.
+const POINT_BLANK: float = 0.9
+
 func setup(provider: Callable, all_enemies: Callable = Callable()) -> void:
     add_to_group("prototype_players")
     target_provider = provider
@@ -479,11 +482,26 @@ func _in_weapon_arc(target: Node3D, reach: float, arc: float, direction: Vector3
     if not is_instance_valid(target):
         return false
     var offset: Vector3 = target.global_position - global_position
-    if absf(offset.y) > 2.0 or offset.length_squared() > reach * reach:
+    if absf(offset.y) > 2.0:
         return false
     offset.y = 0.0
+    # Reach counts to the edge of the target's body, not its centre, so big enemies are hittable up close.
+    var body: float = _body_radius(target)
+    var distance: float = offset.length()
+    if distance - body > reach:
+        return false
+    # Point-blank: an enemy pressed against the player is always hit, whatever the facing.
+    if distance <= body + POINT_BLANK:
+        return true
     var facing: Vector3 = -global_basis.z if direction == Vector3.ZERO else direction
-    return offset.is_zero_approx() or facing.dot(offset.normalized()) >= cos(deg_to_rad(arc * 0.5)) - 0.001
+    # Widen the cone by the angle the body covers at this distance.
+    var half: float = deg_to_rad(arc * 0.5) + atan2(body, distance)
+    return facing.dot(offset.normalized()) >= cos(minf(half, PI)) - 0.001
+
+
+func _body_radius(target: Object) -> float:
+    var radius: Variant = target.get("body_radius")
+    return float(radius) if radius != null else 0.0
 
 
 ## Kiểm tra thuần dùng chung cho vòng báo tầm đánh và đòn đánh cơ bản.
@@ -555,11 +573,11 @@ func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach:
     var targets: Array = []
     if aoe and enemies_provider.is_valid():
         for e in enemies_provider.call():
-            if is_instance_valid(e) and not e.dead and global_position.distance_to(e.global_position) < reach:
+            if is_instance_valid(e) and not e.dead and global_position.distance_to(e.global_position) - _body_radius(e) < reach:
                 targets.append(e)
     elif target_provider.is_valid():
         var enemy: Node = target_provider.call()
-        if enemy != null and is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) < reach:
+        if enemy != null and is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) - _body_radius(enemy) < reach:
             targets.append(enemy)
     if targets.size() == 1:
         look_at(Vector3(targets[0].global_position.x, global_position.y, targets[0].global_position.z), Vector3.UP)

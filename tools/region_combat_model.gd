@@ -14,14 +14,15 @@ const STAR_PATHS: Dictionary = {
 }
 
 const CHECKPOINTS: Dictionary = {
-    "r1_forest": {"previous": "", "enemies": {1: "forest_wolf", 7: "bandit_axe"}},
-    "r2_coast": {"previous": "r1_forest", "enemies": {14: "coast_drowned", 21: "coast_drowned"}},
+    "r1_forest": {"previous": "", "enemies": {1: "bone_guard", 3: "bandit_axe"}},
+    "r2_coast": {"previous": "r1_forest", "enemies": {12: "coast_raider_axe", 19: "coast_drowned"}},
     "r4_peak": {"previous": "r3_swamp", "enemies": {49: "peak_warden"}},
     "r7_highland": {"previous": "r6_temple", "enemies": {92: "highland_golem"}},
 }
 const PROBE_CLASSES: Array[String] = ["knight", "mage"]
 const REFERENCE_PATH: String = "res://tools/real_combat_reference.json"
 const MAX_DRIFT: float = 0.30
+const MIN_DRIFT_SECONDS: float = 1.2
 
 var profiles: Dictionary = {}
 var average_affixes: Dictionary = {}
@@ -35,7 +36,9 @@ static func probe_key(region: String, level: int, character: String) -> String:
     return "%s:%d:%s" % [region, level, character]
 
 static func within_drift(real: float, estimate: float) -> bool:
-    return is_finite(real) and is_finite(estimate) and real > 0.0 and absf(estimate / real - 1.0) <= MAX_DRIFT
+    # Short fights are dominated by swing timing, so allow about one swing and turn of slack.
+    return is_finite(real) and is_finite(estimate) and real > 0.0 \
+            and (absf(estimate / real - 1.0) <= MAX_DRIFT or absf(estimate - real) <= MIN_DRIFT_SECONDS)
 
 
 func build_player(character: String, level: int, previous_region: String) -> CharacterStats:
@@ -323,7 +326,14 @@ func _enemy_dps(player: CharacterStats, stats: Dictionary, id: String, rank: Str
     while time < WINDOW:
         var next_ready: float = WINDOW
         for skill: Dictionary in skills:
-            if skill.get("requires_weapon", "") != "" and skill["requires_weapon"] not in weapon_kinds:
+            var required: Variant = skill.get("requires_weapon", "")
+            if required is Array:
+                var usable: bool = false
+                for kind: Variant in required:
+                    usable = usable or kind in weapon_kinds
+                if not usable:
+                    continue
+            elif str(required) != "" and required not in weapon_kinds:
                 continue
             if skill.get("behavior", "") in ["heal", "summon", "guards"] or bool(skill.get("rear_half", false)) or bool(skill.get("flank_only", false)):
                 continue

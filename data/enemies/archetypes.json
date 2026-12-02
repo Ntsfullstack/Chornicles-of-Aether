@@ -123,11 +123,6 @@
       "base_hp": 221,
       "base_attack": 8,
       "attack_per_level": 0.2,
-      "hp_scale_by_level": {
-        "4": 0.52,
-        "5": 0.65,
-        "6": 0.78
-      },
       "hp_per_level": 0.75,
       "base_exp": 140,
       "move_speed": 2.0,
@@ -209,9 +204,6 @@
       "element": "none",
       "base_hp": 300,
       "base_attack": 12,
-      "hp_scale_by_level": {
-        "8": 3.04
-      },
       "base_exp": 45,
       "move_speed": 2.0,
       "scale": 1.0,
@@ -327,10 +319,6 @@
       "element": "none",
       "base_hp": 280,
       "base_attack": 18,
-      "hp_scale_by_level": {
-        "8": 4.26,
-        "9": 15.639
-      },
       "hp_per_level": 0.08,
       "base_exp": 60,
       "move_speed": 2.35,
@@ -349,12 +337,8 @@
       "family": "human",
       "role": "ranged_kite",
       "element": "metal",
-      "base_hp": 210,
+      "base_hp": 240,
       "base_attack": 16,
-      "hp_scale_by_level": {
-        "8": 5.016,
-        "9": 17.993
-      },
       "hp_per_level": 0.08,
       "base_exp": 58,
       "move_speed": 2.0,
@@ -400,11 +384,8 @@
       "family": "human",
       "role": "support",
       "element": "dark",
-      "base_hp": 200,
+      "base_hp": 250,
       "base_attack": 12,
-      "hp_scale_by_level": {
-        "8": 4.788
-      },
       "hp_per_level": 0.08,
       "base_exp": 65,
       "move_speed": 2.0,
@@ -456,7 +437,7 @@
       "family": "human",
       "role": "charger",
       "element": "earth",
-      "base_hp": 2850,
+      "base_hp": 2480,
       "base_attack": 112,
       "base_exp": 95,
       "move_speed": 2.35,
@@ -480,7 +461,7 @@
       "role": "melee",
       "asset": "res://assets/characters/monsters/forest_wolf.tscn",
       "element": "wood",
-      "base_hp": 215,
+      "base_hp": 250,
       "base_attack": 15,
       "base_exp": 38,
       "move_speed": 3.2,
@@ -507,7 +488,7 @@
       "role": "charger",
       "asset": "res://assets/characters/monsters/mist_fox.tscn",
       "element": "water",
-      "base_hp": 190,
+      "base_hp": 850,
       "base_attack": 11,
       "base_exp": 42,
       "move_speed": 3.8,
@@ -536,7 +517,7 @@
       "role": "charger",
       "asset": "res://assets/characters/monsters/wild_bull.tscn",
       "element": "earth",
-      "base_hp": 590,
+      "base_hp": 860,
       "base_attack": 28,
       "base_exp": 95,
       "move_speed": 2.5,
@@ -621,7 +602,7 @@
       "base_hp": 828.4,
       "base_attack": 36.26,
       "hp_scale_by_level": {
-        "3": 1.35
+        "8": 0.6
       },
       "base_exp": 180,
       "level": 3,
@@ -658,7 +639,7 @@
       "role": "flank",
       "asset": "res://assets/characters/monsters/mist_wraith.tscn",
       "element": "water",
-      "base_hp": 195,
+      "base_hp": 330,
       "base_attack": 22,
       "base_exp": 75,
       "move_speed": 3.0,
@@ -810,13 +791,9 @@
       "family": "bone",
       "role": "melee",
       "element": "water",
-      "base_hp": 1375,
+      "base_hp": 1360,
       "base_attack": 13,
-      "hp_scale_by_level": {
-        "8": 0.52,
-        "9": 1.75
-      },
-      "hp_per_level": 0.16,
+      "hp_per_level": 0.232,
       "base_exp": 42,
       "move_speed": 2.0,
       "scale": 1.0,
@@ -828,14 +805,15 @@
       "asset": "res://assets/characters/monsters/coast_drowned.tscn",
       "weapon_kind": [
         "staff"
-      ]
+      ],
+      "level": 12
     },
     "coast_captain": {
       "name": "Thuyền Trưởng Chết Đuối",
       "family": "human",
       "role": "charger",
       "element": "water",
-      "base_hp": 3400,
+      "base_hp": 2960,
       "base_attack": 115,
       "base_exp": 95,
       "move_speed": 2.35,
@@ -1718,6 +1696,105 @@
         "highland_dragon_breath",
         "highland_dragon_tail"
       ]
+    },
+    "coast_raider_axe": {
+      "name": "Hải Tặc Rìu",
+      "family": "human",
+      "role": "melee",
+      "element": "none",
+      "base_hp": 1282,
+      "base_attack": 18,
+      "hp_per_level": 0.243,
+      "base_exp": 60,
+      "move_speed": 2.35,
+      "scale": 1.0,
+      "skills": [
+        "combo_slash"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/bandit_axe.tscn",
+      "weapon_kind": [
+        "axe"
+      ],
+      "level": 8
+    },
+    "coast_raider_archer": {
+      "name": "Hải Tặc Nỏ",
+      "family": "human",
+      "role": "ranged_kite",
+      "element": "metal",
+      "base_hp": 1273,
+      "base_attack": 16,
+      "hp_per_level": 0.19,
+      "base_exp": 58,
+      "move_speed": 2.0,
+      "scale": 0.95,
+      "skills": [
+        "bandit_arrow"
+      ],
+      "ai": {
+        "preferred_distance": 6.8,
+        "retreat_distance": 5.0
+      },
+      "aura": "metal",
+      "asset": "res://assets/characters/monsters/bandit_archer.tscn",
+      "weapon_kind": [
+        "crossbow"
+      ],
+      "level": 8
+    },
+    "coast_cultist": {
+      "name": "Tín Đồ Triều Đen",
+      "family": "human",
+      "role": "support",
+      "element": "dark",
+      "base_hp": 2724,
+      "base_attack": 12,
+      "hp_per_level": 0.08,
+      "base_exp": 65,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "support_pulse",
+        "hex_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.8,
+        "retreat_distance": 4.7,
+        "heal_ratio": 0.22,
+        "buff_scale": 1.18,
+        "buff_duration": 5
+      },
+      "aura": "dark",
+      "asset": "res://assets/characters/monsters/cultist.tscn",
+      "weapon_kind": [
+        "spellbook"
+      ],
+      "level": 12
+    },
+    "coast_bone_crossbow": {
+      "name": "Nỏ Thủ Chết Đuối",
+      "family": "bone",
+      "role": "ranged_kite",
+      "element": "none",
+      "base_hp": 4300,
+      "base_attack": 12,
+      "base_exp": 45,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "crossbow_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.3,
+        "retreat_distance": 4.8
+      },
+      "aura": "metal",
+      "asset": "res://assets/characters/monsters/bone_crossbow.tscn",
+      "weapon_kind": [
+        "crossbow"
+      ],
+      "level": 19
     }
   }
 }

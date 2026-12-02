@@ -7,7 +7,7 @@ const ICONS := "res://prototype/icons/items/"
 ## [id, tên, độ hiếm, loại, ô, chỉ số, hiệu ứng, model, mô tả]
 const DEFS := [
 	# --- Vũ khí ---
-	["dagger_traveler", "Dao Găm Lữ Khách", "R", "equipment", "weapon", {"atk": 8}, {},
+	["dagger_traveler", "Dao Găm Lữ Khách", "R", "equipment", "weapon", {"atk": 12, "crit": 4.0, "dodge": 3.0}, {},
 		K + "weapons/models/dagger_A.gltf", "Con dao bạn mang theo khi rơi xuống. Nhẹ, cũ, nhưng chưa từng phản bội."],
 	["axe_terracotta", "Rìu Đất Nung", "R", "equipment", "weapon", {"atk": 14, "dodge": -2.0}, {},
 		K + "weapons/models/axe_A.gltf", "Nặng tay, chém đau, nhưng làm chậm bước né."],
@@ -17,7 +17,7 @@ const DEFS := [
 		K + "weapons/models/sword_E.gltf", "Khắc chữ của bầu trời. Rung nhẹ khi ở gần hải đăng."],
 	["class_sword", "Kiếm Hiệp Sĩ", "R", "equipment", "weapon", {"atk": 11, "armor": 2}, {},
 		K + "adventurers/props/sword_1handed.gltf", "Thanh kiếm khởi đầu của Hiệp Sĩ Aether."],
-	["class_staff", "Trượng Hải Đăng", "R", "equipment", "weapon", {"atk": 6, "mana": 12}, {},
+	["class_staff", "Trượng Hải Đăng", "R", "equipment", "weapon", {"atk": 9, "mana": 12}, {},
 		K + "adventurers/props/staff.gltf", "Trượng dẫn dòng Aether của Pháp Sư Hải Đăng."],
 	["class_bow", "Cung Lam Vụ", "R", "equipment", "weapon", {"atk": 9, "crit": 2.0}, {},
 		K + "adventurers/props/bow.gltf", "Cây cung nhẹ dành cho Cung Thủ Lam Vụ."],

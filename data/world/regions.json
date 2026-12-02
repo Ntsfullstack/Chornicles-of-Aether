@@ -258,6 +258,10 @@
     {
       "id": "r1_forest",
       "name": "Rừng Lam Vụ",
+      "level_range": [
+        1,
+        8
+      ],
       "bounds": [
         -80,
         -195,
@@ -367,7 +371,7 @@
             "bandit_axe"
           ],
           "radius": 0,
-          "level": 2,
+          "level": 3,
           "max_alive": 1,
           "camp": "bandit_camp"
         },
@@ -384,7 +388,7 @@
             "bandit_archer"
           ],
           "radius": 0,
-          "level": 2,
+          "level": 3,
           "max_alive": 1,
           "camp": "bandit_camp"
         },
@@ -401,7 +405,7 @@
             "cultist"
           ],
           "radius": 0,
-          "level": 2,
+          "level": 3,
           "max_alive": 1,
           "camp": "bandit_camp"
         },
@@ -498,7 +502,7 @@
             "forest_wolf"
           ],
           "radius": 4.0,
-          "level": 2,
+          "level": 5,
           "max_alive": 3,
           "camp": "forest_wildlife",
           "local_spawn": true
@@ -534,7 +538,7 @@
             "mist_fox"
           ],
           "radius": 3.0,
-          "level": 2,
+          "level": 8,
           "max_alive": 1,
           "camp": "forest_wildlife",
           "local_spawn": true
@@ -552,7 +556,7 @@
             "wild_bull"
           ],
           "radius": 4.0,
-          "level": 3,
+          "level": 4,
           "max_alive": 1,
           "camp": "forest_elite",
           "local_spawn": true
@@ -570,7 +574,7 @@
             "orc_chief"
           ],
           "radius": 3.0,
-          "level": 3,
+          "level": 8,
           "max_alive": 1,
           "camp": "forest_elite",
           "local_spawn": true
@@ -588,7 +592,7 @@
             "mist_wraith"
           ],
           "radius": 0,
-          "level": 2,
+          "level": 3,
           "max_alive": 1,
           "camp": "forest_elite",
           "local_spawn": true
@@ -628,6 +632,10 @@
     {
       "id": "r2_coast",
       "name": "Bờ Biển Hải Đăng",
+      "level_range": [
+        12,
+        26
+      ],
       "bounds": [
         35,
         -35,
@@ -1072,11 +1080,11 @@
           ],
           "name": "Sơn tặc mỏ đá",
           "enemy_table": [
-            "bandit_axe",
-            "bandit_archer",
-            "cultist"
+            "coast_raider_axe",
+            "coast_raider_archer",
+            "coast_cultist"
           ],
-          "level": 8,
+          "level": 12,
           "max_alive": 3,
           "camp": "coast_quarry",
           "radius": 3,
@@ -1096,10 +1104,10 @@
           "name": "Xương chết đuối",
           "enemy_table": [
             "coast_drowned",
-            "bone_crossbow",
+            "coast_bone_crossbow",
             "coast_drowned"
           ],
-          "level": 8,
+          "level": 19,
           "max_alive": 3,
           "camp": "coast_tidepool",
           "radius": 4,
@@ -1120,11 +1128,11 @@
           ],
           "name": "Lính pháo đài",
           "enemy_table": [
-            "bandit_axe",
-            "bandit_archer",
+            "coast_raider_axe",
+            "coast_raider_archer",
             "coast_drowned"
           ],
-          "level": 9,
+          "level": 26,
           "max_alive": 3,
           "camp": "coast_pirates",
           "radius": 3,
@@ -1145,7 +1153,7 @@
           "enemy_table": [
             "coast_captain"
           ],
-          "level": 11,
+          "level": 26,
           "max_alive": 1,
           "camp": "coast_pirates",
           "radius": 0,
@@ -1166,7 +1174,7 @@
           "enemy_table": [
             "bandit_captain"
           ],
-          "level": 9,
+          "level": 16,
           "max_alive": 1,
           "camp": "coast_roamer",
           "radius": 0,

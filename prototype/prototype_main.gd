@@ -380,7 +380,7 @@ func _process(_delta: float) -> void:
         btn.tooltip_text = str(martial_profile.get("name_vi", char_stats.skill_definition(sid).get("name", "")))
         var max_cooldown: float = float(martial_profile.get("stats", {}).get("cooldown", 0.0)) if not martial_profile.is_empty() else SkillDB.cooldown_for(sid, maxi(lv, 1), char_stats.character_id)
         btn.set_cooldown(float(player.cooldowns.get(sid, 0.0)), char_stats.skill_cooldown(max_cooldown))
-        btn.set_skill_icon(str(martial_profile.get("icon", "")))
+        btn.set_skill_icon(str(martial_profile.get("icon", "")) if not martial_profile.is_empty() else MartialArtsDB.icon_for(char_stats.character_id, sid))
         btn.set_ready(player.can_cast(sid))
     if action_buttons.has("dodge"):
         action_buttons["dodge"].set_cooldown(player.dodge_cooldown, 1.2)

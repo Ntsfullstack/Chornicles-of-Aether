@@ -55,6 +55,18 @@ static func node(character_id: String, school_id: String, node_id: String) -> Di
             return entry
     return {}
 
+## Icon chung cho một kỹ năng: nút HUD, tab Kỹ năng và tab Chiến kĩ đều lấy từ đây.
+static func icon_for(character_id: String, node_id: String) -> String:
+    for school_value: Variant in schools(character_id):
+        var school_data: Dictionary = school_value if school_value is Dictionary else {}
+        var entry: Dictionary = node(character_id, str(school_data.get("id", "")), node_id)
+        var path: String = str(entry.get("icon", ""))
+        if not path.is_empty() and ResourceLoader.exists(path):
+            return path
+    var fallback: String = str(SkillDB.get_for(node_id, character_id).get("icon", ""))
+    return fallback if ResourceLoader.exists(fallback) else ""
+
+
 static func cast_profile(character_id: String, school_id: String, node_id: String, level: int = 1) -> Dictionary:
     var entry: Dictionary = node(character_id, school_id, node_id)
     if entry.is_empty() or str(entry.get("kind", "")) not in ["active", "ultimate", "variant"]:
