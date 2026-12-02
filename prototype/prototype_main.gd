@@ -2548,26 +2548,71 @@ func _show_progress_banner(message: String) -> void:
 
 func _finish_story() -> void:
     story_complete = true
-    _show_progress_banner("Hải Đăng Thiên Không bừng sáng")
-    var toast: Label = CozyTheme.label_style(Label.new(), 34, CozyTheme.CREAM, true, 9)
+    # Màn kết điện ảnh: nền tối dần, hai dải đen trên/dưới, chữ lớn hiện rồi mờ.
+    var overlay := Control.new()
+    overlay.name = "StoryEndingOverlay"
+    overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+    overlay.modulate.a = 0.0
+    hud_layer.add_child(overlay)
+    var dim := ColorRect.new()
+    dim.color = Color(0.02, 0.03, 0.08, 0.62)
+    dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+    overlay.add_child(dim)
+    for top: bool in [true, false]:
+        var bar := ColorRect.new()
+        bar.color = Color.BLACK
+        bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        bar.anchor_right = 1.0
+        bar.anchor_top = 0.0 if top else 0.88
+        bar.anchor_bottom = 0.12 if top else 1.0
+        overlay.add_child(bar)
+    var title: Label = CozyTheme.label_style(Label.new(), 64, Color("#FFD36B"), true, 12)
+    title.text = "Hải Đăng Thiên Không bừng sáng"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    title.anchor_right = 1.0
+    title.anchor_top = 0.3
+    title.anchor_bottom = 0.42
+    overlay.add_child(title)
+    var subtitle: Label = CozyTheme.label_style(Label.new(), 26, CozyTheme.CREAM, false, 6)
+    subtitle.text = "Chương 7 · Cao Nguyên Rồng Ngủ — Hồi kết"
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    subtitle.anchor_right = 1.0
+    subtitle.anchor_top = 0.43
+    subtitle.anchor_bottom = 0.5
+    overlay.add_child(subtitle)
+    var toast: Label = CozyTheme.label_style(Label.new(), 36, CozyTheme.CREAM, true, 9)
     toast.name = "StoryEpilogue"
     toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    toast.modulate.a = 0.0
     hud_layer.add_child(toast)
-    _set_hud_rect(toast, 0.12, 0.16, 0.88, 0.28, 0.0, 0.0, 0.0, 0.0)
+    _set_hud_rect(toast, 0.14, 0.56, 0.86, 0.74, 0.0, 0.0, 0.0, 0.0)
     var lines: Array[String] = [
         "Ignaros mang hòn than của Brann vượt qua biển mây.",
         "Ánh Hải Đăng lại soi đường qua mọi miền. Sương Mực rút dần khỏi các đảo.",
         "Dưới trời quang, những con đường cũ lại mở ra.",
+        "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
     ]
+    var fade_in: Tween = overlay.create_tween()
+    fade_in.tween_property(overlay, "modulate:a", 1.0, 1.2)
     var sequence: Tween = toast.create_tween()
-    sequence.tween_interval(3.0)
+    sequence.tween_interval(2.4)
     for line: String in lines:
         sequence.tween_callback(toast.set.bind("text", line))
-        sequence.tween_interval(3.0)
-    sequence.tween_callback(toast.queue_free)
+        sequence.tween_property(toast, "modulate:a", 1.0, 0.6)
+        sequence.tween_interval(2.6)
+        sequence.tween_property(toast, "modulate:a", 0.0, 0.5)
+    sequence.tween_callback(func() -> void:
+        var fade_out: Tween = overlay.create_tween()
+        fade_out.tween_property(overlay, "modulate:a", 0.0, 1.2)
+        fade_out.tween_callback(overlay.queue_free)
+        toast.queue_free())
 
 ## Đổi vũ khí trong túi đồ → đổi model trên tay nhân vật.
 func _sync_weapon_visual() -> void:
