@@ -1664,6 +1664,35 @@
       "keep_material": true,
       "description": "Đũa cân bằng ánh sáng và bóng tối của thánh điện.",
       "orb": true
+    },
+    {
+      "id": "ignaros_greatsword",
+      "name": "Đại Kiếm Ignaros",
+      "class": "two_hand",
+      "model": "sword_D.gltf",
+      "scale": 1.0,
+      "material": "obsidian",
+      "element": "fire",
+      "attack": 24,
+      "signature": true,
+      "keep_material": true,
+      "description": "Đại kiếm rèn trong lửa của Ignaros."
+    },
+    {
+      "id": "highland_volcanic_hammer",
+      "name": "Búa Lò Núi Lửa",
+      "class": "two_hand",
+      "model": "res://assets/rpg_weapons/Hammer/Hammer_07.glb",
+      "scale": 1.0,
+      "material": "obsidian",
+      "element": "earth",
+      "description": "Búa chiến tôi trong dung nham của cao nguyên.",
+      "attack": 28,
+      "tier": 8,
+      "rarity": "UR",
+      "source": "rpg",
+      "base_type": "Hammer",
+      "hold_scale": 0.49
     }
   ]
 }

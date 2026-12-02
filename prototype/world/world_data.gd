@@ -1,6 +1,7 @@
 class_name WorldData
 extends RefCounted
 
+const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const DATA_PATH := "res://data/world/regions.json"
 
 var _regions: Dictionary = {}
@@ -20,6 +21,9 @@ func _init() -> void:
         _regions[id] = region
         for raw_poi in region.get("pois", []):
             if raw_poi is Dictionary:
+                var coords: Array = raw_poi.get("pos", [])
+                if id == R7Layout.ID and raw_poi.get("type") != "spawn_zone" and coords.size() == 3:
+                    coords[1] = R7Layout.height(Vector2(float(coords[0]), float(coords[2])))
                 var item: Dictionary = raw_poi.duplicate(true)
                 item["region"] = id
                 _pois[str(item.get("id", ""))] = item

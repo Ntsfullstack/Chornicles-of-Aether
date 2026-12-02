@@ -41,7 +41,7 @@ static func tier_rarity(tier: int) -> String:
 	return "R"
 
 static func tier_for_recipe(data: Dictionary) -> int:
-	return clampi(int(data.get("tier", 0)), 0, 7)
+	return clampi(int(data.get("tier", 0)), 0, 8)
 
 static func material_style(material: String, element: String = "none", rarity: String = "R") -> Dictionary:
 	var style: Dictionary = (MATERIALS.get(material, MATERIALS["iron"]) as Dictionary).duplicate()

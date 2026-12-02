@@ -246,7 +246,8 @@ func _rpg_tiers() -> void:
 		var tier: int = WeaponForge.tier_for_recipe(recipe)
 		if tier == 0:
 			continue
-		tier_count += 1
+		if tier <= 7:
+			tier_count += 1
 		var item: ItemData = ItemDB.get_item(str(recipe["id"]))
 		_expect(item != null and item.rarity == WeaponForge.tier_rarity(tier), "missing tier item or wrong rarity")
 		if recipe.get("tool", false):

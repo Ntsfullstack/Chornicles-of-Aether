@@ -27,7 +27,7 @@ static func choose(region: String, character: String, elite: bool = false, boss:
 		random = RandomNumberGenerator.new()
 		random.randomize()
 	var rarity: String = str(_data["boss_rarity"]) if boss else _weighted(profile["elite_weights"] if elite else profile["weights"], random)
-	var tier_options: Array = (_data["boss_tiers"] if boss else profile["tiers"]).map(func(value: Variant) -> int: return int(value))
+	var tier_options: Array = (profile.get("boss_tiers", _data["boss_tiers"]) if boss else profile["tiers"]).map(func(value: Variant) -> int: return int(value))
 	var allowed: Array[String] = WeaponTypes.allowed(character)
 	var compatible: bool = random.randf() < float(_data["player_class_bias"])
 	var candidates: Array[Dictionary] = []
@@ -68,7 +68,7 @@ static func choose(region: String, character: String, elite: bool = false, boss:
 		"tier": selected_tier,
 		"rarity": rarity,
 		"material": str(materials[random.randi_range(0, materials.size() - 1)]),
-		"element": str(selected["element"]) if selected_tier == 7 else str(elements[random.randi_range(0, elements.size() - 1)])
+		"element": str(selected["element"]) if selected_tier >= 7 else str(elements[random.randi_range(0, elements.size() - 1)])
 	}
 
 

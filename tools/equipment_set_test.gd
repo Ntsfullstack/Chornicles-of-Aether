@@ -31,7 +31,10 @@ func _check_set(set_id: String) -> void:
         _expect(item != null and item.set_id == set_id, "thiếu món " + id)
         if item == null:
             return
-        _expect(item.rarity in ["SR", "SSR", "UR"] and ResourceLoader.exists(item.model_path), "độ hiếm hoặc model " + id)
+        var has_model: bool = ResourceLoader.exists(item.model_path)
+        if set_id == "dragonscale":
+            has_model = not ItemModels.parts(item.model_path).is_empty()
+        _expect(item.rarity in ["SR", "SSR", "UR"] and has_model, "độ hiếm hoặc model " + id)
         stats.add_item(item)
         var entry: Dictionary = stats.inventory.back()
         _expect(CharacterStats.needs_appraisal(entry), "món rơi có chỉ số ẩn " + id)

@@ -7,15 +7,23 @@ const R3 := preload("res://prototype/world/regions/r3_layout.gd")
 const R4 := preload("res://prototype/world/regions/r4_layout.gd")
 const R5 := preload("res://prototype/world/regions/r5_layout.gd")
 const R6 := preload("res://prototype/world/regions/r6_layout.gd")
+const R7 := preload("res://prototype/world/regions/r7_layout.gd")
 const PIXEL: float = 0.5
 const LIGHT := Vector3(-0.55, 0.62, -0.55)
 
 
 func _initialize() -> void:
-    _paint("r3_swamp", R3.BOUNDS, _swamp_color)
-    _paint("r4_peak", R4.BOUNDS, _peak_color)
-    _paint("r5_isles", R5.BOUNDS, _isles_color)
-    _paint("r6_temple", R6.BOUNDS, _temple_color)
+    var region: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else ""
+    if region.is_empty() or region == "r3_swamp":
+        _paint("r3_swamp", R3.BOUNDS, _swamp_color)
+    if region.is_empty() or region == "r4_peak":
+        _paint("r4_peak", R4.BOUNDS, _peak_color)
+    if region.is_empty() or region == "r5_isles":
+        _paint("r5_isles", R5.BOUNDS, _isles_color)
+    if region.is_empty() or region == "r6_temple":
+        _paint("r6_temple", R6.BOUNDS, _temple_color)
+    if region.is_empty() or region == "r7_highland":
+        _paint("r7_highland", R7.BOUNDS, _highland_color)
     print("[map_bases] done")
     quit()
 
@@ -24,7 +32,7 @@ func _paint(id: String, bounds: Rect2, colorize: Callable) -> void:
     var extent := Vector2i(bounds.size / PIXEL)
     var image := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGB8)
     var light := LIGHT.normalized()
-    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else (R5.height if id == "r5_isles" else R6.height))
+    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else (R5.height if id == "r5_isles" else (R6.height if id == "r6_temple" else R7.height)))
     for y in extent.y:
         for x in extent.x:
             var at: Vector2 = bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * PIXEL
@@ -73,3 +81,15 @@ func _temple_color(at: Vector2, h: float, slope: float) -> Color:
     land = land.lerp(Color("#B8AE9E"), smoothstep(0.25, 0.6, slope))
     var path: float = 1.0 - smoothstep(R6.PATH_HALF * 0.6, R6.PATH_HALF + 0.8, R6.path_distance(at))
     return land.lerp(Color("#EDE6D8"), path)
+
+
+func _highland_color(at: Vector2, h: float, slope: float) -> Color:
+    if h < R7.EDGE_Y:
+        return Color("#E9C9BE").lerp(Color("#F3DDD0"), 0.5 + 0.5 * sin(at.x * 0.05 + at.y * 0.07))
+    var land: Color = Color("#A89A5C").lerp(Color("#7F8A4E"), 0.5 + 0.5 * sin(at.x * 0.09) * cos(at.y * 0.07))
+    land = land.lerp(Color("#6E6563"), smoothstep(0.22, 0.55, slope))
+    land = land.lerp(Color("#4A403E"), 1.0 - smoothstep(R7.CALDERA_RIM - 4.0, R7.CALDERA_RIM + 10.0, at.distance_to(R7.CALDERA)))
+    if at.distance_to(R7.CALDERA) < R7.ARENA_RADIUS + 3.0 and sin(at.x * 0.7) * cos(at.y * 0.6) > 0.82:
+        land = Color("#E0662A")
+    var path: float = 1.0 - smoothstep(R7.PATH_HALF * 0.6, R7.PATH_HALF + 0.8, R7.path_distance(at))
+    return land.lerp(Color("#CDBFA4"), path)

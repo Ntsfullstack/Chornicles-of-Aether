@@ -330,7 +330,7 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 18, lifeti
     particles.emitting = true
     particles.get_tree().create_timer(lifetime + 0.3).timeout.connect(particles.queue_free)
 
-const WARNING_SHAPES: Dictionary = {"fan": 1, "line": 2, "vortex": 3, "rings": 4, "crack": 5, "rays": 6}
+const WARNING_SHAPES: Dictionary = {"fan": 1, "line": 2, "vortex": 3, "rings": 4, "crack": 5, "rays": 6, "half_circle": 7}
 
 static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: String, yaw: float = 0.0,
         element: String = "none", hit_radius: float = 0.0) -> MeshInstance3D:
@@ -350,6 +350,16 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
 
 # One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
 const ENEMY_FX: Dictionary = {
+    "highland_drake_bite": {"hit": "impact2", "accent": "slash"},
+    "highland_drake_breath": {"hit": "explosion_air", "accent": "fire"},
+    "highland_golem_slam": {"hit": "big_impact", "accent": "slam"},
+    "highland_cultist_fireball": {"shot": "fire_projectile", "hit": "explosion_air"},
+    "highland_rider_charge": {"hit": "big_impact2", "accent": "wave"},
+    "highland_warden_zone": {"hit": "explosion_air", "accent": "fire"},
+    "highland_dragon_breath": {"hit": "explosion_air", "beam": 0.5},
+    "highland_dragon_tail": {"hit": "big_impact", "accent": "slash"},
+    "highland_dragon_meteor": {"shot": "fire_projectile", "hit": "explosion_air", "accent": "slam"},
+    "highland_dragon_doom": {"hit": "explosion_air", "accent": "fire"},
     "temple_guard_slash": {"hit": "impact2", "accent": "slash"},
     "temple_sun_bolt": {"shot": "mproj_basic_1", "hit": "impact2"},
     "temple_eclipse_bolt": {"shot": "evil_projectile", "hit": "evil_ball"},
@@ -523,7 +533,7 @@ static func enemy_skill(parent: Node, skill_id: String, pos: Vector3, radius: fl
     var from: Vector3 = origin + Vector3.UP * height
     var hit: Vector3 = at + Vector3.UP * 0.45
     var accent: String = str(recipe.get("accent", ""))
-    if recipe.has("beam") and (strike == 0 or skill_id == "temple_sun_beam"):
+    if recipe.has("beam") and (strike == 0 or skill_id in ["temple_sun_beam", "highland_dragon_breath"]):
         var endpoint: Vector3 = beam_end if beam_end.is_finite() else hit
         if from.distance_squared_to(endpoint) > 0.04:
             BinbunFX.beam(parent, from, endpoint, colors, float(recipe["beam"]), 0.7)

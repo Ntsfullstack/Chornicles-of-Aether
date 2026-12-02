@@ -503,6 +503,8 @@ func affix_bonus(id: String) -> float:
 		total = 12.0 if id == "damage_water" and tide >= 2 else (20.0 if id == "reaction_damage" and tide >= 4 else 0.0)
 	if id == "damage_fire" and int(SetDB.counts(equipped).get("coral", 0)) >= 2:
 		total = 15.0
+	if id == "damage_fire" and int(SetDB.counts(equipped).get("dragonscale", 0)) >= 2:
+		total += 15.0
 	if id in ["damage_light", "damage_dark"] and int(SetDB.counts(equipped).get("eclipse", 0)) >= 2:
 		total = 15.0
 	for entry: Variant in equipped.values():
@@ -651,7 +653,12 @@ func derived() -> Dictionary:
 	if int(set_counts.get("mire", 0)) >= 2:
 		armor *= 1.12
 	var starstone_pieces: int = int(set_counts.get("starstone", 0))
+	var dragonscale_active: bool = int(set_counts.get("dragonscale", 0)) >= 4
 	var eclipse_active: bool = int(set_counts.get("eclipse", 0)) >= 4
+	if int(set_counts.get("dragonscale", 0)) >= 2:
+		armor *= 1.10
+	if dragonscale_active:
+		hp *= 1.15
 	if eclipse_active:
 		crit += 10.0
 	var awakening_multiplier: float = 1.0 + awakening_tier * AWAKENING_HP_ATK_PER_TIER * 0.01
@@ -663,6 +670,7 @@ func derived() -> Dictionary:
 		"hp": roundf(hp),
 		"mana": roundf(mana),
 		"atk": roundf(atk),
+		"damage_scale": 1.12 if dragonscale_active else 1.0,
 		"armor": armor,
 		"damage_reduction": reduction,
 		"dodge": clampf(dodge, 0.0, DODGE_CAP),
@@ -694,7 +702,7 @@ func _skill_mana_scale(starstone_pieces: int) -> float:
 ## Sát thương một đòn của người chơi. Trả về [sát thương, có chí mạng không].
 func roll_damage(multiplier: float, is_skill: bool) -> Array:
 	var d := derived()
-	var dmg: float = d.atk * multiplier * (d.skill_power if is_skill else 1.0)
+	var dmg: float = d.atk * d.damage_scale * multiplier * (d.skill_power if is_skill else 1.0)
 	dmg *= randf_range(0.92, 1.08)
 	var crit: bool = randf() * 100.0 < float(d.skill_crit if is_skill else d.crit)
 	if crit:

@@ -49,6 +49,9 @@ void fragment() {
 		if (warning_shape == 1) {
 			sector = smoothstep(0.48, 0.5, -p.y / max(r, 0.001));
 		}
+		if (warning_shape == 7) {
+			sector = 1.0 - smoothstep(-0.015, 0.015, p.y);
+		}
 		if (warning_shape == 2 || warning_shape == 5) {
 			d = length(vec2(p.x, max(abs(p.y) - (1.0 - line_cap), 0.0) / line_cap));
 		}

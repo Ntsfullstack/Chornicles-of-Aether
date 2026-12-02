@@ -2536,6 +2536,16 @@
           "name": "Cổng Sao"
         },
         {
+          "id": "temple_dawn_gate",
+          "type": "landmark",
+          "pos": [
+            -90,
+            0,
+            153
+          ],
+          "name": "Cổng Bình Minh"
+        },
+        {
           "id": "temple_dock",
           "type": "landmark",
           "pos": [
@@ -2846,6 +2856,427 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "temple_sanctum"
+        }
+      ]
+    },
+    {
+      "id": "r7_highland",
+      "name": "Cao Nguyên Rồng Ngủ",
+      "bounds": [
+        440,
+        -340,
+        180,
+        180
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        85,
+        100
+      ],
+      "elements": [
+        "fire",
+        "earth"
+      ],
+      "trail": [
+        "highland_dock",
+        "highland_camp",
+        "highland_bones",
+        "highland_caldera"
+      ],
+      "routes": [
+        [
+          "highland_dock",
+          "highland_camp",
+          "highland_bones",
+          "highland_caldera"
+        ],
+        [
+          "highland_camp",
+          "highland_stone_forest",
+          "highland_wind_ridge"
+        ],
+        [
+          "highland_bones",
+          "highland_forge"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "highland_gate",
+          "type": "landmark",
+          "pos": [
+            476,
+            0,
+            -197
+          ],
+          "name": "Cổng Bình Minh"
+        },
+        {
+          "id": "highland_dock",
+          "type": "landmark",
+          "pos": [
+            482,
+            0,
+            -203
+          ],
+          "name": "Bậc Đá Bình Minh"
+        },
+        {
+          "id": "highland_shrine_1",
+          "type": "shrine",
+          "pos": [
+            488,
+            0,
+            -196
+          ],
+          "name": "Điểm Lưu Bình Minh"
+        },
+        {
+          "id": "highland_camp",
+          "type": "landmark",
+          "pos": [
+            506,
+            0,
+            -216
+          ],
+          "name": "Trại Người Giữ Lửa"
+        },
+        {
+          "id": "highland_keeper",
+          "type": "npc",
+          "pos": [
+            510,
+            0,
+            -213
+          ],
+          "name": "Người Giữ Lửa Brann"
+        },
+        {
+          "id": "highland_mural",
+          "type": "landmark",
+          "pos": [
+            502,
+            0,
+            -222
+          ],
+          "name": "Bích Họa Rồng Ngủ"
+        },
+        {
+          "id": "highland_stone_forest",
+          "type": "landmark",
+          "pos": [
+            470,
+            0,
+            -268
+          ],
+          "name": "Rừng Đá"
+        },
+        {
+          "id": "highland_bones",
+          "type": "landmark",
+          "pos": [
+            540,
+            0,
+            -228
+          ],
+          "name": "Nghĩa Địa Xương Rồng"
+        },
+        {
+          "id": "highland_forge",
+          "type": "landmark",
+          "pos": [
+            590,
+            0,
+            -232
+          ],
+          "name": "Lò Rèn Người Lùn Cổ"
+        },
+        {
+          "id": "highland_smith",
+          "type": "npc",
+          "pos": [
+            584,
+            0,
+            -226
+          ],
+          "name": "Thợ Rèn Durgan"
+        },
+        {
+          "id": "highland_wind_ridge",
+          "type": "landmark",
+          "pos": [
+            503,
+            0,
+            -304
+          ],
+          "name": "Đỉnh Gió"
+        },
+        {
+          "id": "highland_rune_stone",
+          "type": "landmark",
+          "pos": [
+            474,
+            0,
+            -274
+          ],
+          "name": "Đá Rune Đá"
+        },
+        {
+          "id": "highland_rune_wind",
+          "type": "landmark",
+          "pos": [
+            503,
+            0,
+            -300
+          ],
+          "name": "Đá Rune Gió"
+        },
+        {
+          "id": "highland_rune_fire",
+          "type": "landmark",
+          "pos": [
+            596,
+            0,
+            -238
+          ],
+          "name": "Đá Rune Lửa"
+        },
+        {
+          "id": "highland_shrine_2",
+          "type": "shrine",
+          "pos": [
+            534,
+            0,
+            -250
+          ],
+          "name": "Điểm Lưu Xương Rồng"
+        },
+        {
+          "id": "highland_caldera",
+          "type": "camp",
+          "pos": [
+            552,
+            0,
+            -290
+          ],
+          "name": "Miệng Núi Lửa Rồng Ngủ"
+        },
+        {
+          "id": "highland_chest_01",
+          "type": "landmark",
+          "pos": [
+            462,
+            0,
+            -226
+          ],
+          "name": "Rương Cao Nguyên 1"
+        },
+        {
+          "id": "highland_chest_02",
+          "type": "landmark",
+          "pos": [
+            470,
+            0,
+            -284
+          ],
+          "name": "Rương Cao Nguyên 2"
+        },
+        {
+          "id": "highland_chest_03",
+          "type": "landmark",
+          "pos": [
+            492,
+            0,
+            -290
+          ],
+          "name": "Rương Cao Nguyên 3"
+        },
+        {
+          "id": "highland_chest_04",
+          "type": "landmark",
+          "pos": [
+            520,
+            0,
+            -205
+          ],
+          "name": "Rương Cao Nguyên 4"
+        },
+        {
+          "id": "highland_chest_05",
+          "type": "landmark",
+          "pos": [
+            556,
+            0,
+            -214
+          ],
+          "name": "Rương Cao Nguyên 5"
+        },
+        {
+          "id": "highland_chest_06",
+          "type": "landmark",
+          "pos": [
+            604,
+            0,
+            -222
+          ],
+          "name": "Rương Cao Nguyên 6"
+        },
+        {
+          "id": "highland_chest_07",
+          "type": "landmark",
+          "pos": [
+            576,
+            0,
+            -252
+          ],
+          "name": "Rương Cao Nguyên 7"
+        },
+        {
+          "id": "highland_chest_08",
+          "type": "landmark",
+          "pos": [
+            516,
+            0,
+            -262
+          ],
+          "name": "Rương Cao Nguyên 8"
+        },
+        {
+          "id": "highland_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            468,
+            0,
+            -250
+          ],
+          "name": "Bầy quái cao nguyên 1",
+          "max_alive": 3,
+          "level": 87,
+          "radius": 5.0,
+          "enemy_table": [
+            "highland_golem",
+            "highland_cultist",
+            "highland_wyvern_rider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "highland_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            526,
+            0,
+            -240
+          ],
+          "name": "Bầy quái cao nguyên 2",
+          "max_alive": 3,
+          "level": 89,
+          "radius": 5.0,
+          "enemy_table": [
+            "highland_drake",
+            "highland_cultist",
+            "highland_golem"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "highland_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            572,
+            0,
+            -218
+          ],
+          "name": "Bầy quái cao nguyên 3",
+          "max_alive": 3,
+          "level": 91,
+          "radius": 5.0,
+          "enemy_table": [
+            "highland_golem",
+            "highland_wyvern_rider",
+            "highland_cultist"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "highland_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            604,
+            0,
+            -246
+          ],
+          "name": "Bầy quái cao nguyên 4",
+          "max_alive": 3,
+          "level": 93,
+          "radius": 5.0,
+          "enemy_table": [
+            "highland_drake",
+            "highland_golem",
+            "highland_wyvern_rider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "highland_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            520,
+            0,
+            -290
+          ],
+          "name": "Bầy quái cao nguyên 5",
+          "max_alive": 3,
+          "level": 95,
+          "radius": 5.0,
+          "enemy_table": [
+            "highland_drake",
+            "highland_cultist",
+            "highland_wyvern_rider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "highland_elite",
+          "type": "spawn_zone",
+          "pos": [
+            540,
+            0,
+            -262
+          ],
+          "name": "Tinh anh cao nguyên",
+          "max_alive": 1,
+          "level": 95,
+          "radius": 3.0,
+          "enemy_table": [
+            "highland_flame_warden"
+          ],
+          "rank": "elite",
+          "local_spawn": true
+        },
+        {
+          "id": "highland_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            552,
+            0,
+            -292
+          ],
+          "name": "Rồng Ngủ",
+          "max_alive": 1,
+          "level": 100,
+          "radius": 3.0,
+          "enemy_table": [
+            "highland_ancient_dragon"
+          ],
+          "rank": "boss",
+          "local_spawn": true,
+          "camp": "highland_caldera"
         }
       ]
     }

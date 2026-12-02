@@ -25,7 +25,9 @@ static func for_enemy(rank: String, phase: int, archetype: String = "") -> Array
     _ensure_data()
     var ids: Array
     var definition: Dictionary = EnemyDB.get_def(archetype)
-    if rank == "boss" and definition.has("phase_two_skills"):
+    if rank == "boss" and phase >= 3 and definition.has("phase_three_skills"):
+        ids = definition["phase_three_skills"]
+    elif rank == "boss" and definition.has("phase_two_skills"):
         ids = definition["phase_two_skills"] if phase >= 2 else definition["skills"]
     elif rank == "boss":
         ids = _profiles.get("boss_%d" % clampi(phase, 1, 3), [])

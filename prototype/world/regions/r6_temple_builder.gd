@@ -27,6 +27,11 @@ var altars_lit: Dictionary = {"sun": false, "moon": false}
 var _altar_flames: Dictionary = {}
 var _shrines: Dictionary[String, Vector3] = {}
 var _gate_ring: Node3D
+var _dawn_gate_ring: Node3D
+var _dawn_gate_mesh: MeshInstance3D
+var _dawn_gate_veil: MeshInstance3D
+var _dawn_gate_light: OmniLight3D
+var _dawn_gate_open: bool = true
 var _seal: MeshInstance3D
 var _seal_body: StaticBody3D
 const SEAL_RADIUS: float = 12.0
@@ -44,6 +49,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     add_child(streamer)
     _build_clouds()
     _build_gate(host, capture)
+    _build_east_gate(host, capture)
     _build_hall()
     _build_altar("sun", Layout.SUN, host, capture)
     _build_altar("moon", Layout.MOON, host, capture)
@@ -63,12 +69,14 @@ func _process(delta: float) -> void:
         return
     if _gate_ring != null:
         _gate_ring.rotate_z(delta * 0.6)
+    if _dawn_gate_open and _dawn_gate_ring != null:
+        _dawn_gate_ring.rotate_z(delta * 0.6)
 
 
 func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     var chunk := Node3D.new()
     chunk.name = "TempleChunk_%d_%d" % [coord.x, coord.y]
-    var origin := _bounds.position + Vector2(coord * Layout.CHUNK_SIZE)
+    var origin: Vector2 = _bounds.position + Vector2(coord * streamer.chunk_size)
     chunk.position = Vector3(origin.x, 0.0, origin.y)
     var ground := MeshInstance3D.new()
     ground.mesh = (data as Chunk).mesh
@@ -76,7 +84,7 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     chunk.add_child(ground)
     var body := StaticBody3D.new()
-    body.collision_layer = 1 | Layout.TERRAIN_LAYER
+    body.collision_layer = 1 | _terrain_layer()
     var shape := CollisionShape3D.new()
     var hm := (data as Chunk).ground as HeightMapShape3D
     shape.shape = hm
@@ -90,6 +98,10 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
 
 
 # --- tiện ích ---------------------------------------------------------------------------------
+func _terrain_layer() -> int:
+    return Layout.TERRAIN_LAYER
+
+
 func _grounded(at: Vector2) -> Vector3:
     return Vector3(at.x, Layout.height(at), at.y)
 
@@ -238,59 +250,83 @@ void fragment() {
 
 # --- 1. Bến Cổng Sao --------------------------------------------------------------------------
 func _build_gate(host: Node3D, capture: bool) -> void:
-    var at2: Vector2 = _poi2("temple_gate")
-    var base: Vector3 = _grounded(at2)
+    _gate_ring = _build_portal(host, capture, "temple_gate", "StarGate", Color("#7FE3FF"),
+        "Cổng Sao · về Vịnh Xác Tàu", "Bước qua Cổng Sao về Vịnh Xác Tàu", "to_isles")
+    VFX.fireflies(self, _gate_ring.position + Vector3.DOWN * 0.2, Vector3(1.6, 1.6, 0.6)).amount = 20
+
+
+func _build_east_gate(host: Node3D, capture: bool) -> void:
+    _dawn_gate_ring = _build_portal(host, capture, "temple_dawn_gate", "DawnGate", Color("#FFB45E"),
+        "Cổng Bình Minh · tới Cao Nguyên Rồng Ngủ", "Bước qua Cổng Bình Minh", "to_highland")
+    _dawn_gate_mesh = _dawn_gate_ring.get_child(0) as MeshInstance3D
+    _dawn_gate_veil = _dawn_gate_ring.get_child(1) as MeshInstance3D
+    _dawn_gate_light = _dawn_gate_ring.get_child(2) as OmniLight3D
+    set_dawn_gate_open(false)
+
+
+func _build_portal(host: Node3D, capture: bool, poi: String, node_prefix: String, tint: Color,
+        title: String, prompt: String, direction: String) -> Node3D:
+    var base: Vector3 = _grounded(_poi2(poi))
     var pillars: Array[Array] = []
-    for side in [-1.0, 1.0]:
+    for side: float in [-1.0, 1.0]:
         pillars.append(["Pillar_Large_Base", side * 1.6, 0.0, 0.0, 0.0, 0.0])
-        for k in range(1, 3):
+        for k: int in range(1, 3):
             pillars.append(["Pillar_Large_Middle", side * 1.6, float(k), 0.0, 0.0, 0.0])
         pillars.append(["Pillar_Large_Top", side * 1.6, 3.0, 0.0, 0.0, 0.0])
-    _merge_parts("GatePillars", pillars, 1.4, base + Vector3.DOWN * 0.05)
-    for side in [-1.0, 1.0]:
-        _collider("GatePillar_%d" % int(side), _cylinder(0.7, 5.0), base + Vector3(side * 1.6 * 1.4, 2.5, 0))
-    _gate_ring = Node3D.new()
-    _gate_ring.name = "StarGateRing"
-    _gate_ring.position = base + Vector3(0, 2.6, 0)
-    add_child(_gate_ring)
-    var ring := MeshInstance3D.new()
-    var torus := TorusMesh.new()
+    _merge_parts(node_prefix + "Pillars", pillars, 1.4, base + Vector3.DOWN * 0.05)
+    for side: float in [-1.0, 1.0]:
+        _collider("%sPillar_%d" % [node_prefix, int(side)], _cylinder(0.7, 5.0),
+            base + Vector3(side * 1.6 * 1.4, 2.5, 0))
+    var ring_node: Node3D = Node3D.new()
+    ring_node.name = node_prefix + "Ring"
+    ring_node.position = base + Vector3.UP * 2.6
+    add_child(ring_node)
+    var ring: MeshInstance3D = MeshInstance3D.new()
+    var torus: TorusMesh = TorusMesh.new()
     torus.inner_radius = 1.55
     torus.outer_radius = 1.75
     torus.rings = 32
     torus.ring_segments = 6
     ring.mesh = torus
     ring.rotation.x = PI * 0.5
-    ring.material_override = _flat_material(Color("#7FE3FF"), 2.6)
-    _gate_ring.add_child(ring)
-    var veil := MeshInstance3D.new()
-    var disc := CylinderMesh.new()
+    ring.material_override = _flat_material(tint, 2.6)
+    ring_node.add_child(ring)
+    var veil: MeshInstance3D = MeshInstance3D.new()
+    var disc: CylinderMesh = CylinderMesh.new()
     disc.top_radius = 1.55
     disc.bottom_radius = 1.55
     disc.height = 0.02
     disc.radial_segments = 32
     veil.mesh = disc
     veil.rotation.x = PI * 0.5
-    var veil_mat := StandardMaterial3D.new()
+    var veil_mat: StandardMaterial3D = StandardMaterial3D.new()
     veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     veil_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    veil_mat.albedo_color = Color(0.5, 0.9, 1.0, 0.35)
+    veil_mat.albedo_color = Color(tint, 0.35)
     veil.material_override = veil_mat
-    _gate_ring.add_child(veil)
-    var light := OmniLight3D.new()
-    light.light_color = Color("#7FE3FF")
+    ring_node.add_child(veil)
+    var light: OmniLight3D = OmniLight3D.new()
+    light.light_color = tint
     light.light_energy = 1.8
     light.omni_range = 9.0
-    light.position = base + Vector3.UP * 2.6
-    add_child(light)
-    VFX.fireflies(self, base + Vector3.UP * 2.4, Vector3(1.6, 1.6, 0.6)).amount = 20
-    var board := Node3D.new()
-    board.name = "StarGateBoard"
+    ring_node.add_child(light)
+    var board: Node3D = Node3D.new()
+    board.name = node_prefix + "Board"
     board.position = base + Vector3(0, 0.2, 1.2)
     add_child(board)
-    _label(board, "Cổng Sao · về Vịnh Xác Tàu", 3.6, 26).visibility_range_end = 28.0
+    _label(board, title, 3.6, 26).visibility_range_end = 28.0
     if not capture:
-        npcs.append({"node": board, "prompt": "Bước qua Cổng Sao về Vịnh Xác Tàu", "action": Callable(host, "_take_star_gate").bind("to_isles")})
+        npcs.append({"node": board, "prompt": prompt, "action": Callable(host, "_take_star_gate").bind(direction)})
+    return ring_node
+
+
+func set_dawn_gate_open(open: bool) -> void:
+    if _dawn_gate_mesh == null or (_dawn_gate_mesh.material_override != null and _dawn_gate_open == open):
+        return
+    _dawn_gate_open = open
+    _dawn_gate_mesh.material_override = _flat_material(Color("#FFB45E"), 2.6) if open else _flat_material(Color("#565457"))
+    _dawn_gate_veil.visible = open
+    _dawn_gate_light.visible = open
 
 
 # --- 2. Thánh Điện ----------------------------------------------------------------------------

@@ -1467,6 +1467,167 @@
       "rank": "boss",
       "level": 85,
       "region": "r6_temple"
+    },
+    "highland_drake": {
+      "name": "Rồng Non Hỏa Ngục",
+      "family": "highland",
+      "role": "melee",
+      "element": "fire",
+      "base_hp": 680,
+      "base_attack": 92,
+      "base_exp": 500,
+      "move_speed": 2.8,
+      "scale": 0.76,
+      "skills": [
+        "highland_drake_breath",
+        "highland_drake_bite"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/highland_drake.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 85,
+      "region": "r7_highland"
+    },
+    "highland_golem": {
+      "name": "Người Đá Dung Nham",
+      "family": "highland",
+      "role": "tank",
+      "element": "earth",
+      "base_hp": 1450,
+      "base_attack": 78,
+      "base_exp": 500,
+      "move_speed": 1.15,
+      "scale": 1.3,
+      "skills": [
+        "highland_golem_slam"
+      ],
+      "ai": {
+        "front_damage_scale": 0.65
+      },
+      "asset": "res://assets/characters/monsters/highland_golem.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 85,
+      "region": "r7_highland"
+    },
+    "highland_cultist": {
+      "name": "Tín Đồ Rồng",
+      "family": "highland",
+      "role": "ranged",
+      "element": "fire",
+      "base_hp": 760,
+      "base_attack": 88,
+      "base_exp": 525,
+      "move_speed": 1.8,
+      "scale": 1.0,
+      "skills": [
+        "highland_cultist_fireball"
+      ],
+      "ai": {
+        "preferred_distance": 8.0,
+        "retreat_distance": 4.5
+      },
+      "asset": "res://assets/characters/monsters/highland_cultist.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 86,
+      "region": "r7_highland"
+    },
+    "highland_wyvern_rider": {
+      "name": "Kỵ Sĩ Đá",
+      "family": "highland",
+      "role": "tank",
+      "element": "earth",
+      "base_hp": 1180,
+      "base_attack": 96,
+      "base_exp": 550,
+      "move_speed": 1.55,
+      "scale": 1.12,
+      "skills": [
+        "highland_rider_charge"
+      ],
+      "ai": {
+        "front_damage_scale": 0.65
+      },
+      "asset": "res://assets/characters/monsters/highland_wyvern_rider.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 87,
+      "region": "r7_highland"
+    },
+    "highland_flame_warden": {
+      "name": "Hộ Vệ Lửa Cổ",
+      "family": "highland",
+      "role": "tank",
+      "element": "fire",
+      "base_hp": 4200,
+      "base_attack": 145,
+      "base_exp": 775,
+      "move_speed": 1.3,
+      "scale": 1.5,
+      "skills": [
+        "highland_warden_zone"
+      ],
+      "ai": {
+        "front_damage_scale": 0.65,
+        "fire_damage_scale": 0.6
+      },
+      "asset": "res://assets/characters/monsters/highland_flame_warden.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 96,
+      "region": "r7_highland",
+      "rank": "elite"
+    },
+    "highland_ancient_dragon": {
+      "name": "Rồng Cổ Ignaros",
+      "family": "highland",
+      "role": "boss",
+      "element": "fire",
+      "base_hp": 19000,
+      "base_attack": 220,
+      "base_exp": 875,
+      "move_speed": 1.25,
+      "scale": 2.35,
+      "skills": [
+        "highland_dragon_breath",
+        "highland_dragon_tail"
+      ],
+      "ai": {
+        "stationary": true,
+        "aggro_distance": 15.0
+      },
+      "asset": "res://assets/characters/monsters/highland_ancient_dragon.tscn",
+      "weapon_kind": [
+        "blade",
+        "shield"
+      ],
+      "level": 100,
+      "region": "r7_highland",
+      "rank": "boss",
+      "body_size": [
+        2.2,
+        2.4,
+        3.2
+      ],
+      "phase_two_skills": [
+        "highland_dragon_meteor"
+      ],
+      "phase_three_skills": [
+        "highland_dragon_doom",
+        "highland_dragon_breath",
+        "highland_dragon_tail"
+      ]
     }
   }
 }

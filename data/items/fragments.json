@@ -281,5 +281,45 @@
       "r6_temple"
     ],
     "boss": "temple_twin_gods"
+  },
+  "dragonscale_armor": {
+    "count": 40,
+    "shape": "plate",
+    "regions": [
+      "r7_highland"
+    ],
+    "boss": "highland_ancient_dragon"
+  },
+  "dragonscale_amulet": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r7_highland"
+    ],
+    "boss": "highland_ancient_dragon"
+  },
+  "dragonscale_charm": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r7_highland"
+    ],
+    "boss": "highland_ancient_dragon"
+  },
+  "dragonscale_ring": {
+    "count": 40,
+    "shape": "jewel",
+    "regions": [
+      "r7_highland"
+    ],
+    "boss": "highland_ancient_dragon"
+  },
+  "ignaros_greatsword_ur": {
+    "count": 40,
+    "shape": "blade",
+    "regions": [
+      "r7_highland"
+    ],
+    "boss": "highland_ancient_dragon"
   }
 }

@@ -197,6 +197,41 @@
       "tiers": [
         7
       ]
+    },
+    "r7_highland": {
+      "set_id": "dragonscale",
+      "set_boss_chance": 0.4,
+      "boss_shards": 3,
+      "aether_shard_chance": 0.75,
+      "rarities": [
+        "UR"
+      ],
+      "elements": [
+        "fire",
+        "earth"
+      ],
+      "materials": [
+        "obsidian",
+        "gold"
+      ],
+      "weights": {
+        "UR": 100
+      },
+      "classes": [
+        "two_hand",
+        "one_hand",
+        "staff"
+      ],
+      "chance": 0.72,
+      "elite_weights": {
+        "UR": 100
+      },
+      "tiers": [
+        8
+      ],
+      "boss_tiers": [
+        8
+      ]
     }
   },
   "elite_bonus": 0.18,

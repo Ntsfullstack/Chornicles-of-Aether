@@ -26,6 +26,9 @@ func _ready() -> void:
     # Skeleton_Golem / *_Large dùng bộ animation Rig_Large của KayKit.
     animation_rig = "Large" if (source.resource_path.contains("Golem") or source.resource_path.contains("_Large")) else "Medium"
     setup_model(source.instantiate() as Node3D, rig == "kaykit")
+    if rig == "dragon":
+        _setup_dragon()
+        return
     var skeleton := _find_skeleton(model)
     if skeleton == null:
         push_error("Missing monster skeleton for " + scene_file_path)
@@ -143,6 +146,43 @@ func _attach(skeleton: Skeleton3D, item: Dictionary) -> void:
     apply_toon(socket, null, true, 0.012)
     if item.get("orbit", false):
         _orbit_nodes.append(prop)
+
+func _setup_dragon() -> void:
+    var aliases: Dictionary = {
+        "Idle_A": "DragonArmature|Dragon_Attack",
+        "Running_A": "DragonArmature|Dragon_Flying",
+        "Hit_B": "DragonArmature|Dragon_Hit",
+        "Death_A": "DragonArmature|Dragon_Death",
+    }
+    for clip: StringName in animation_player.get_animation_list():
+        var parts: PackedStringArray = String(clip).split("|")
+        aliases[parts[-1]] = clip
+    var flight: Animation = animation_player.get_animation(aliases["Dragon_Flying"]).duplicate() as Animation
+    flight.loop_mode = Animation.LOOP_LINEAR
+    var local_animations: AnimationLibrary = AnimationLibrary.new()
+    local_animations.add_animation(&"Flying", flight)
+    animation_player.add_animation_library(&"dragon", local_animations)
+    aliases["Dragon_Flying"] = "dragon/Flying"
+    aliases["Running_A"] = "dragon/Flying"
+    set_meta("monster_animation_aliases", aliases)
+    set_dragon_tint(tint)
+
+
+func set_dragon_tint(color: Color, emission: float = 0.0) -> void:
+    for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+        for surface: int in mesh.mesh.get_surface_count():
+            var source_material: StandardMaterial3D = mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+            if source_material == null:
+                continue
+            var material: StandardMaterial3D = mesh.get_surface_override_material(surface) as StandardMaterial3D
+            if material == null:
+                material = source_material.duplicate() as StandardMaterial3D
+                mesh.set_surface_override_material(surface, material)
+            material.albedo_color = source_material.albedo_color * color
+            material.emission_enabled = emission > 0.0
+            material.emission = color
+            material.emission_energy_multiplier = emission
+
 
 func _animal_animations() -> void:
     var attack := "Attack" if animation_player.has_animation("Attack") else "Attack_Headbutt"

@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/quaternius/monsters_animated/Dragon.fbx" id="2"]
+
+[node name="highland_drake" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+tint = Color(1, 0.42, 0.18, 1)
+rig = "dragon"

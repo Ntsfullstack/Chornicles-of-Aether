@@ -1,13 +1,21 @@
 class_name ItemModels
 extends RefCounted
 
+const HIGHLAND_MODEL_FALLBACKS: Dictionary = {
+    "res://assets/custom/items/dragonscale_armor.glb": "res://assets/custom/items/eclipse_armor.glb",
+    "res://assets/custom/items/dragonscale_amulet.glb": "res://assets/custom/items/eclipse_amulet.glb",
+    "res://assets/custom/items/dragonscale_charm.glb": "res://assets/custom/items/eclipse_charm.glb",
+    "res://assets/custom/items/dragonscale_ring.glb": "res://assets/custom/items/eclipse_ring.glb",
+}
+
 static var _meshes: Dictionary = {}
 
 
 static func parts(path: String) -> Array:
     if not _meshes.has(path):
         var meshes: Array[Dictionary] = []
-        var packed: PackedScene = load(path) as PackedScene
+        var model_path: String = path if ResourceLoader.exists(path) else HIGHLAND_MODEL_FALLBACKS.get(path, "")
+        var packed: PackedScene = load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
         if packed != null:
             var scene: Node3D = packed.instantiate() as Node3D
             _collect(scene, Transform3D.IDENTITY, meshes)

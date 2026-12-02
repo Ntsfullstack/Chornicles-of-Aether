@@ -14,6 +14,7 @@ signal eclipse_stance_changed(sun: bool)
 const EnemyLook = preload("res://prototype/vfx/enemy_look.gd")
 const MonsterKit = preload("res://prototype/vfx/monster_kit.gd")
 const MAX_ACTIVE := 12
+const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R6Layout = preload("res://prototype/world/regions/r6_layout.gd")
 const R5Layout = preload("res://prototype/world/regions/r5_layout.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
@@ -28,6 +29,7 @@ const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 var element_state: Dictionary = {}
 var element_shield: Dictionary = {}
 var boss_phase: int = 1
+var attack_speed: float = 1.0
 var eclipse_sun_stance: bool = true
 var eclipse_stance_time: float = 8.0
 var spawn_index: int = 0
@@ -79,6 +81,7 @@ var skill_telegraph: MeshInstance3D
 var skill_direction := Vector3.FORWARD
 var skill_origin := Vector3.ZERO
 var _reaction_armor_open: float = 0.0
+var _meteor_points: Array[Vector3] = []
 var _ice_rain_points: Array[Vector3] = []
 var _cannon_strike_points: Array[Vector3] = []
 var skill_recovery := 0.0
@@ -147,6 +150,8 @@ func build_body() -> void:
             if material != null:
                 material.set_shader_parameter("use_texture", false)
                 material.set_shader_parameter("base_color", Color("#63399A"))
+    if character.rig == "dragon":
+        character.play("Idle_A")
     EnemyLook.apply_aura(self, definition)
     _build_nameplate()
 
@@ -257,7 +262,7 @@ func set_visual(character: KayKitCharacter) -> void:
             hover.tween_property(visual, "position:y", 0.15, 0.85)
 
 func combat_element() -> String:
-    if archetype_id == "isles_kraken":
+    if archetype_id in ["isles_kraken", "highland_ancient_dragon"]:
         return EnemyDB.element_for(archetype_id)
     if archetype_id == "temple_eclipse_knight":
         return "light" if eclipse_sun_stance else "dark"
@@ -300,14 +305,14 @@ func _physics_process(delta: float) -> void:
             return
         if is_on_floor() and global_position.y > R1Layout.WATER_Y + 0.12:
             _dry_position = global_position
-    attack_timer -= delta
+    attack_timer -= delta * attack_speed
     _skirmish_retreat = maxf(0.0, _skirmish_retreat - delta)
     support_buff_time = maxf(support_buff_time - delta, 0.0)
     _skill_guard_time = maxf(_skill_guard_time - delta, 0.0)
     _reaction_armor_open = maxf(_reaction_armor_open - delta, 0.0)
     _pack_haste_time = maxf(_pack_haste_time - delta, 0.0)
     for key in skill_cooldowns:
-        skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta)
+        skill_cooldowns[key] = maxf(0.0, float(skill_cooldowns[key]) - delta * attack_speed)
     if bool(ai.get("stationary", false)):
         velocity = Vector3.ZERO
         if Elements.is_stunned(element_state):
@@ -478,6 +483,8 @@ func _can_start(skill: Dictionary, distance: float) -> bool:
     var id := str(skill["id"])
     if _skirmish_retreat > 0.0 or distance > float(skill["range"]) * body_scale or float(skill_cooldowns.get(id, 0.0)) > 0.0:
         return false
+    if skill.get("rear_half", false) and global_basis.z.dot(_flat(target.global_position - global_position)) < 0.0:
+        return false
     if bool(skill.get("flank_only", false)):
         var toward_enemy := target.global_position.direction_to(global_position)
         if target.global_transform.basis.z.dot(toward_enemy) <= 0.65:
@@ -505,7 +512,12 @@ func _begin_skill(skill: Dictionary) -> bool:
     skill_direction = _flat(origin).direction_to(_flat(destination))
     if skill_direction.is_zero_approx():
         skill_direction = -global_transform.basis.z
-    look_at(global_position + skill_direction, Vector3.UP)
+    if skill.get("rear_half", false):
+        skill_direction = global_transform.basis.z
+    else:
+        look_at(global_position + skill_direction, Vector3.UP)
+    if archetype_id == "highland_ancient_dragon" and boss_phase == 2:
+        destination.y = R7Layout.height(Vector2(destination.x, destination.z))
     skill_origin = origin
     skill_target_position = destination
     var shape := str(skill.get("telegraph", "target"))
@@ -552,30 +564,42 @@ func _begin_skill(skill: Dictionary) -> bool:
     var element := EnemySkills.skill_element(skill, combat_element())
     if skill["id"] == "peak_ice_rain":
         _prepare_ice_rain(radius)
+    elif skill["id"] == "highland_dragon_meteor":
+        _add_ground_strike(destination, radius, element, _meteor_points)
+        for index: int in 4:
+            var offset: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * float(index) / 4.0 + PI * 0.25) * 5.5
+            var point: Vector3 = destination + offset
+            var ground: Vector2 = Vector2(point.x, point.z)
+            if not R7Layout.in_arena(ground):
+                ground = R7Layout.CALDERA + (ground - R7Layout.CALDERA).limit_length(R7Layout.ARENA_RADIUS - 1.0)
+            _add_ground_strike(Vector3(ground.x, R7Layout.height(ground), ground.y), radius, element, _meteor_points)
+        for point: Vector3 in _meteor_points:
+            SkillVFX.enemy_windup(skill_telegraph, skill, element, point + Vector3(1.4, 8.0, -1.0), point, radius, 0.0, 0.0)
     elif skill["id"] == "isles_cannon_support":
         for offset: Vector3 in [Vector3.ZERO, Vector3(2.8, 0.0, 1.6), Vector3(-2.8, 0.0, 1.6)]:
             var point: Vector3 = SkillVFX._ground_at(destination + offset)
-            _add_ground_strike(point, radius, element)
+            _add_ground_strike(point, radius, element, _cannon_strike_points)
             SkillVFX.enemy_windup(skill_telegraph, skill, element, point + Vector3(1.3, 6.0, -2.0), point, radius, yaw, 0.0)
     else:
-        skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, shape, yaw, element, radius)
+        var warning_shape: String = "half_circle" if skill.get("rear_half", false) else shape
+        skill_telegraph = SkillVFX.telegraph(get_parent(), at, dimensions, warning_shape, yaw, element, radius)
         if skill["id"] == "isles_tsunami" or lane_length > 0.0:
             var warning: ShaderMaterial = skill_telegraph.material_override as ShaderMaterial
             warning.set_shader_parameter("line_cap", 0.1 / dimensions.y)
-        if skill["id"] == "temple_sun_beam":
+        if skill["id"] in ["temple_sun_beam", "highland_dragon_breath"]:
             for index: int in [0, 2]:
                 var angle: float = SkillVFX.RAY_ANGLES[index]
                 var end: Vector3 = origin + (destination - origin).rotated(Vector3.UP, angle)
                 var lane: MeshInstance3D = SkillVFX.telegraph(get_parent(), origin.lerp(end, 0.5),
                     dimensions, shape, yaw + angle, element, radius)
                 (lane.material_override as ShaderMaterial).set_shader_parameter("line_cap", 0.1 / dimensions.y)
-                lane.set_meta("sun_beam_lane", index)
+                lane.set_meta("sweep_lane", index)
                 lane.reparent(skill_telegraph)
     if visual != null:
         visual.play_once(str(skill["windup_animation"]))
         if skill.get("motion") == "blink":
             visual.hide()
-    if skill["id"] != "isles_cannon_support":
+    if skill["id"] not in ["isles_cannon_support", "highland_dragon_meteor"]:
         SkillVFX.enemy_windup(skill_telegraph, skill, element, skill_origin, skill_target_position, radius, yaw, visual_height * 0.58)
     if skill.get("behavior") in ["guards", "summon"]:
         for i in 2:
@@ -592,12 +616,11 @@ func _prepare_ice_rain(radius: float) -> void:
         offsets.append(Vector3.RIGHT.rotated(Vector3.UP, TAU * index / 4.0 + PI * 0.25) * 6.0)
     for offset: Vector3 in offsets:
         var point: Vector3 = SkillVFX._ground_at(center + offset)
-        _add_ground_strike(point, radius, "water")
+        _add_ground_strike(point, radius, "water", _ice_rain_points)
         SkillVFX.ice_rain_fall(skill_telegraph, point, skill_duration)
 
 
-func _add_ground_strike(point: Vector3, radius: float, element: String) -> void:
-    var points: Array[Vector3] = _ice_rain_points if element == "water" else _cannon_strike_points
+func _add_ground_strike(point: Vector3, radius: float, element: String, points: Array[Vector3]) -> void:
     points.append(point)
     var circle: MeshInstance3D = SkillVFX.telegraph(get_parent(), point, Vector2.ONE * radius * 2.0, "circle", 0.0, element, radius)
     if skill_telegraph == null:
@@ -616,6 +639,7 @@ func _cancel_skill() -> void:
     skill_telegraph = null
     _cannon_strike_points.clear()
     _ice_rain_points.clear()
+    _meteor_points.clear()
     if visual != null and active_skill.get("motion") == "blink":
         visual.show()
     if visual != null and active_skill.get("motion") == "leap":
@@ -655,7 +679,7 @@ func _process_skill(delta: float) -> bool:
                     var offset: Vector3 = skill_target_position - global_position
                     visual.position = global_basis.inverse() * (offset * leap + Vector3.UP * sin(leap * PI) * 1.25)
                 for warning: Node in skill_telegraph.get_children():
-                    if warning.has_meta("ground_strike_circle") or warning.has_meta("sun_beam_lane"):
+                    if warning.has_meta("ground_strike_circle") or warning.has_meta("sweep_lane"):
                         ((warning as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("progress", progress)
                 return true
             combat_state = "active"
@@ -666,7 +690,7 @@ func _process_skill(delta: float) -> bool:
             _next_strike -= delta
             if _next_strike > 0.0:
                 return true
-            if is_instance_valid(skill_telegraph) and (active_skill["id"] != "temple_sun_beam" or _strikes_left == 1):
+            if is_instance_valid(skill_telegraph) and (active_skill["id"] not in ["temple_sun_beam", "highland_dragon_breath"] or _strikes_left == 1):
                 if active_skill.get("behavior") in ["guards", "summon"]:
                     for portal_fx: Node in skill_telegraph.get_children():
                         portal_fx.reparent(get_parent())
@@ -684,7 +708,7 @@ func _process_skill(delta: float) -> bool:
             attack_timer = 0.9
             return true
         "recover":
-            skill_recovery -= delta
+            skill_recovery -= delta * attack_speed
             if skill_recovery > 0.0:
                 return true
             _cancel_skill()
@@ -702,7 +726,7 @@ func _resolve_skill() -> void:
     var hits: bool = offset.length() <= radius
     match shape:
         "fan":
-            hits = hits and (offset.is_zero_approx() or skill_direction.dot(offset.normalized()) >= 0.5)
+            hits = hits and (offset.is_zero_approx() or skill_direction.dot(offset.normalized()) >= (0.0 if active_skill.get("rear_half", false) else 0.5))
         "line", "crack", "rays":
             hits = false
             var angles: Array[float] = []
@@ -716,23 +740,25 @@ func _resolve_skill() -> void:
                 hits = hits or closest.distance_to(destination) <= radius
     if id == "isles_tsunami":
         hits = absf(destination.x - aim.x) <= radius and destination.z >= origin.z and destination.z <= aim.z
-    var lane_angle: float = SkillVFX.RAY_ANGLES[strike] if id == "temple_sun_beam" else 0.0
+    var lane_angle: float = SkillVFX.RAY_ANGLES[strike] if id in ["temple_sun_beam", "highland_dragon_breath"] else 0.0
     if float(active_skill.get("lane_length", 0.0)) > 0.0:
         var direction: Vector3 = skill_direction.rotated(Vector3.UP, lane_angle)
         var along: float = (destination - origin).dot(direction)
         hits = along >= 0.0 and along <= origin.distance_to(aim) and (destination - origin - direction * along).length() <= radius
-    if id == "temple_sun_beam" and is_instance_valid(skill_telegraph):
+    if id in ["temple_sun_beam", "highland_dragon_breath"] and is_instance_valid(skill_telegraph):
         if strike == 1:
             (skill_telegraph.material_override as ShaderMaterial).set_shader_parameter("alpha", 0.0)
         else:
             for lane: Node in skill_telegraph.get_children():
-                if lane.get_meta("sun_beam_lane", -1) == strike:
+                if lane.get_meta("sweep_lane", -1) == strike:
                     lane.queue_free()
     hits = hits and absf(target.global_position.y - skill_target_position.y) <= 2.25
-    if id in ["peak_ice_rain", "isles_cannon_support"]:
+    if id in ["peak_ice_rain", "isles_cannon_support", "highland_dragon_meteor"]:
         var strike_element: String = "water" if id == "peak_ice_rain" else "fire"
         hits = false
         var points: Array[Vector3] = _ice_rain_points if id == "peak_ice_rain" else _cannon_strike_points
+        if id == "highland_dragon_meteor":
+            points = _meteor_points
         for point: Vector3 in points:
             hits = hits or (_flat(point).distance_to(destination) <= radius and absf(point.y - target.global_position.y) <= 2.25)
             SkillVFX.enemy_skill(get_parent(), id, point, radius, 0.0, skill_origin, strike_element)
@@ -760,7 +786,7 @@ func _resolve_skill() -> void:
     elif id == "orc_shield_bash":
         zone_at = global_position + skill_direction * 0.65 * body_scale
     var beam_end := Vector3.INF
-    if id == "temple_sun_beam":
+    if id in ["temple_sun_beam", "highland_dragon_breath"]:
         zone_at = skill_origin + (skill_target_position - skill_origin).rotated(Vector3.UP, lane_angle)
         beam_end = zone_at + Vector3.UP * (visual_height * 0.58)
     if hits and id in ["necromancer_drain", "wraith_drain", "mote_light_ray", "boss_aether_ray"]:
@@ -771,9 +797,9 @@ func _resolve_skill() -> void:
         if id == "mote_healing_ray":
             beam_end = (allies[0].global_position + Vector3.UP if not allies.is_empty()
                 else skill_origin + skill_direction * radius + Vector3.UP * 0.8)
-    if id not in ["peak_ice_rain", "isles_cannon_support"]:
+    if id not in ["peak_ice_rain", "isles_cannon_support", "highland_dragon_meteor"]:
         SkillVFX.enemy_skill(get_parent(), id, zone_at, radius, global_rotation.y + lane_angle, skill_origin, element,
-            visual_height * 0.58, strike, zone_duration, beam_end)
+            visual_height * 0.58, strike, 0.0 if id == "highland_warden_zone" and strike > 0 else zone_duration, beam_end)
     if visual != null and id in ["orc_axe_cleave", "orc_triple_slam"]:
         SkillVFX.orc_axe(get_parent(), self, visual, id, element, radius, skill_target_position)
     match behavior:
@@ -807,7 +833,7 @@ func _resolve_skill() -> void:
                 if active_skill.get("guard_allies", false):
                     ally._skill_guard_time = 2.0
             return
-    if zone_duration > 0.0:
+    if zone_duration > 0.0 and id != "highland_warden_zone":
         Elements.skill_zone(get_parent(), zone_at, radius * (0.62 if id == "ember_cleave" else 1.0),
             str(active_skill["zone"]), zone_duration)
     if hits and not Elements.attack_misses(element_state):
@@ -873,6 +899,8 @@ func _alert_wolf_pack() -> void:
 func take_damage(amount: float, source: Vector3, crit: bool = false, element: String = "", attacker: Node3D = null) -> void:
     if dead:
         return
+    if element == "fire":
+        amount *= float(ai.get("fire_damage_scale", 1.0))
     if archetype_id == "temple_eclipse_knight":
         var weakness: String = "dark" if eclipse_sun_stance else "light"
         if element != weakness:
@@ -936,7 +964,12 @@ func _apply_damage(amount: float, crit: bool) -> void:
     if rank == "boss" and health > 0.0:
         var ratio := health / maximum_health if maximum_health > 0.0 else 0.0
         var next_phase := 1
-        if archetype_id in ["peak_star_keeper", "isles_kraken", "temple_twin_gods"]:
+        if archetype_id == "highland_ancient_dragon":
+            if ratio <= 0.25:
+                next_phase = 3
+            elif ratio <= 0.60:
+                next_phase = 2
+        elif archetype_id in ["peak_star_keeper", "isles_kraken", "temple_twin_gods"]:
             next_phase = 2 if ratio <= 0.5 else 1
         elif ratio <= 0.3:
             next_phase = 3
@@ -952,16 +985,28 @@ func _apply_damage(amount: float, crit: bool) -> void:
             elif archetype_id == "temple_twin_gods":
                 _tint_temple_body(Color("#C5D4EB"))
                 minions_requested.emit(self, "temple_moon_wraith", 2)
+            elif archetype_id == "highland_ancient_dragon":
+                if visual != null:
+                    visual.position.y = 3.0 if boss_phase == 2 else 0.0
+                if boss_phase == 2:
+                    if visual != null:
+                        visual.play("Dragon_Flying")
+                    minions_requested.emit(self, "highland_drake", 2)
+                else:
+                    attack_speed = 1.25
+                    if visual is MonsterKit:
+                        (visual as MonsterKit).set_dragon_tint(Color("#FF7440"), 0.65)
             elif boss_phase == 2:
                 var shield := Elements.shield_profile("boss")
                 set_element_shield(str(shield["element"]), float(shield["hp"]))
             else:
                 element_shield.clear()
-            attack_damage *= 1.22
+            if archetype_id != "highland_ancient_dragon":
+                attack_damage *= 1.22
             attack_timer = minf(attack_timer, 0.65)
             phase_changed.emit(boss_phase)
     if visual != null:
-        if active_skill.get("behavior") != "guard" or _skill_guard_time <= 0.0:
+        if not (archetype_id == "highland_ancient_dragon" and boss_phase == 2 and health > 0.0) and (active_skill.get("behavior") != "guard" or _skill_guard_time <= 0.0):
             visual.play_once("Hit_B")
         EnemyLook.flash(self)
     if health_bar != null:
@@ -980,6 +1025,8 @@ func _apply_damage(amount: float, crit: bool) -> void:
         _cancel_skill()
         defeated.emit(self)
         if visual != null:
+            if archetype_id == "highland_ancient_dragon":
+                visual.position.y = 0.0
             visual.play("Skeletons_Death" if _is_bone() else "Death_A")
         var tw: Tween = create_tween()
         tw.tween_interval(2.0)
