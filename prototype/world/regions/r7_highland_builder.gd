@@ -113,27 +113,12 @@ func _scaled_mesh(path: String, height: float) -> Mesh:
     result.begin(Mesh.PRIMITIVE_TRIANGLES)
     result.append_from(combined, 0, Transform3D(Basis.from_scale(Vector3.ONE * k), -pivot * k))
     result.generate_normals()
-    return result.commit()
+    return with_lods(result.commit())
 
 
 func _multimesh(node_name: String, mesh: Mesh, transforms: Array[Transform3D], material: Material, range_end: float = 140.0) -> void:
-    if mesh == null or transforms.is_empty():
-        return
-    var multi := MultiMesh.new()
-    multi.transform_format = MultiMesh.TRANSFORM_3D
-    multi.mesh = mesh
-    multi.instance_count = transforms.size()
-    var box: AABB = transforms[0] * mesh.get_aabb()
-    for i in transforms.size():
-        multi.set_instance_transform(i, transforms[i])
-        box = box.merge(transforms[i] * mesh.get_aabb())
-    multi.custom_aabb = box
-    var node := MultiMeshInstance3D.new()
-    node.name = node_name
-    node.multimesh = multi
-    node.material_override = material
-    node.visibility_range_end = range_end
-    add_child(node)
+    # Cỏ thấp không đổ bóng (bóng của bụi 0,8 m không thấy từ camera trên cao, tốn gấp đôi tam giác).
+    chunked_multimesh(self, node_name, mesh, transforms, material, range_end, range_end > 100.0)
 
 
 func _asset(node_name: String, path: String, at: Vector3, scale_value: float, yaw: float = 0.0) -> Node3D:

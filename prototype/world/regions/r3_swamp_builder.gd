@@ -319,7 +319,7 @@ func _scaled_mesh(path: String, height: float) -> Mesh:
     var result := SurfaceTool.new()
     result.begin(Mesh.PRIMITIVE_TRIANGLES)
     result.append_from(combined, 0, Transform3D(Basis.from_scale(Vector3.ONE * scale_value), -pivot * scale_value))
-    return result.commit()
+    return with_lods(result.commit())
 
 func _model_transform(source: Node3D, root: Node) -> Transform3D:
     var result: Transform3D = source.transform
@@ -338,24 +338,7 @@ func _swamp_material(color: Color) -> StandardMaterial3D:
     return material
 
 func _add_multimesh(parent: Node3D, node_name: String, mesh: Mesh, transforms: Array[Transform3D], material: Material) -> void:
-    if transforms.is_empty():
-        return
-    var multi := MultiMesh.new()
-    multi.transform_format = MultiMesh.TRANSFORM_3D
-    multi.mesh = mesh
-    multi.instance_count = transforms.size()
-    var bounds: AABB = transforms[0] * mesh.get_aabb()
-    for i in transforms.size():
-        var transform: Transform3D = transforms[i]
-        multi.set_instance_transform(i, transform)
-        bounds = bounds.merge(transform * mesh.get_aabb())
-    multi.custom_aabb = bounds
-    var instance := MultiMeshInstance3D.new()
-    instance.name = node_name
-    instance.multimesh = multi
-    instance.material_override = material
-    instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    parent.add_child(instance)
+    chunked_multimesh(parent, node_name, mesh, transforms, material, 0.0, false)
 
 func _build_boardwalks() -> void:
     var root := Node3D.new()
