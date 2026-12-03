@@ -1,0 +1,1634 @@
+{
+ "rogue:jump_slash": {
+  "glyph": "sword-slice",
+  "element": "water",
+  "kind": "active",
+  "name": "Nhát Chém Sao Rơi"
+ },
+ "rogue:whirlwind": {
+  "glyph": "spinning-sword",
+  "element": "metal",
+  "kind": "active",
+  "name": "Lốc Xoáy Lưỡi Dao"
+ },
+ "rogue:sky_dance": {
+  "glyph": "jump-across",
+  "element": "water",
+  "kind": "ultimate",
+  "name": "Vũ Điệu Trên Không"
+ },
+ "rogue:shadow_step": {
+  "glyph": "shadow-follower",
+  "element": "water",
+  "kind": "passive",
+  "name": "Bước Chân Bóng Tối"
+ },
+ "rogue:eagle_eye": {
+  "glyph": "eagle-emblem",
+  "element": "water",
+  "kind": "passive",
+  "name": "Mắt Ưng"
+ },
+ "rogue:rogue_wave14_active_1": {
+  "glyph": "sword-wound",
+  "element": "water",
+  "kind": "active",
+  "name": "Chém Chớp Nhoáng"
+ },
+ "rogue:rogue_wave14_active_2": {
+  "glyph": "water-splash",
+  "element": "water",
+  "kind": "active",
+  "name": "Xích Thuỷ Triều"
+ },
+ "rogue:rogue_wave14_active_3": {
+  "glyph": "mantrap",
+  "element": "water",
+  "kind": "active",
+  "name": "Dây Bẫy"
+ },
+ "rogue:rogue_wave14_active_4": {
+  "glyph": "hooded-figure",
+  "element": "water",
+  "kind": "active",
+  "name": "Loạt Dao Bóng"
+ },
+ "rogue:rogue_wave14_active_5": {
+  "glyph": "water-drop",
+  "element": "water",
+  "kind": "active",
+  "name": "Lướt Ảo Ảnh"
+ },
+ "rogue:rogue_wave14_active_6": {
+  "glyph": "falling-star",
+  "element": "water",
+  "kind": "ultimate",
+  "name": "Trăng Rơi"
+ },
+ "rogue:rogue_wave14_passive_1": {
+  "glyph": "shield-reflect",
+  "element": "water",
+  "kind": "passive",
+  "name": "Tay Nhanh"
+ },
+ "rogue:rogue_wave14_passive_2": {
+  "glyph": "frozen-orb",
+  "element": "water",
+  "kind": "passive",
+  "name": "Áo Choàng Sương"
+ },
+ "rogue:rogue_wave14_passive_3": {
+  "glyph": "snowflake-2",
+  "element": "water",
+  "kind": "passive",
+  "name": "Lưỡi Lạnh"
+ },
+ "rogue:rogue_wave14_passive_4": {
+  "glyph": "armor-upgrade",
+  "element": "water",
+  "kind": "passive",
+  "name": "Bản Năng Sát Thủ"
+ },
+ "rogue:rogue_wave14_passive_5": {
+  "glyph": "strong",
+  "element": "water",
+  "kind": "passive",
+  "name": "Tàn Ảnh"
+ },
+ "rogue:rogue_wave14_passive_6": {
+  "glyph": "serrated-slash",
+  "element": "water",
+  "kind": "passive",
+  "name": "Vết Cắt Sâu"
+ },
+ "rogue:rogue_wave14_passive_7": {
+  "glyph": "boot-prints",
+  "element": "water",
+  "kind": "passive",
+  "name": "Bước Lặng"
+ },
+ "rogue:rogue_wave14_passive_8": {
+  "glyph": "ninja-mask",
+  "element": "water",
+  "kind": "passive",
+  "name": "Dự Trữ Bóng Ma"
+ },
+ "rogue:rogue_martial_1_04": {
+  "glyph": "pierced-body",
+  "element": "wood",
+  "kind": "active",
+  "name": "Mũi Gió Xuyên"
+ },
+ "rogue:rogue_martial_1_05": {
+  "glyph": "broadsword",
+  "element": "wood",
+  "kind": "active",
+  "name": "Lốc Lưỡi Kiếm"
+ },
+ "rogue:rogue_martial_1_07": {
+  "glyph": "quick-slash",
+  "element": "wood",
+  "kind": "active",
+  "name": "Chuỗi Chém Gió Bạc"
+ },
+ "rogue:rogue_martial_1_08": {
+  "glyph": "crossed-swords",
+  "element": "wood",
+  "kind": "active",
+  "name": "Quạt Phi Kiếm"
+ },
+ "rogue:rogue_martial_1_09": {
+  "glyph": "wind-slap",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Dấu Gió Ẩn"
+ },
+ "rogue:rogue_martial_1_11": {
+  "glyph": "whirlwind",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Bổ Nhào · Gió Xé"
+ },
+ "rogue:rogue_martial_1_12": {
+  "glyph": "piercing-sword",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Mũi Gió Xuyên · Tàn Ảnh"
+ },
+ "rogue:rogue_martial_1_13": {
+  "glyph": "bloody-sword",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Bão Kiếm Bạc"
+ },
+ "rogue:rogue_martial_2_01": {
+  "glyph": "invisible",
+  "element": "dark",
+  "kind": "active",
+  "name": "Nhát Đâm Bóng Tối"
+ },
+ "rogue:rogue_martial_2_02": {
+  "glyph": "smoke-bomb",
+  "element": "dark",
+  "kind": "active",
+  "name": "Màn Khói Đen"
+ },
+ "rogue:rogue_martial_2_03": {
+  "glyph": "cloak-dagger",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Hoà Vào Bóng"
+ },
+ "rogue:rogue_martial_2_04": {
+  "glyph": "footprint",
+  "element": "dark",
+  "kind": "active",
+  "name": "Bước Ma"
+ },
+ "rogue:rogue_martial_2_05": {
+  "glyph": "moon",
+  "element": "dark",
+  "kind": "active",
+  "name": "Xích Bóng Đêm"
+ },
+ "rogue:rogue_martial_2_06": {
+  "glyph": "hunting-horn",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Mắt Thợ Săn Đêm"
+ },
+ "rogue:rogue_martial_2_07": {
+  "glyph": "sword-spin",
+  "element": "dark",
+  "kind": "active",
+  "name": "Vũ Điệu Ám Sát"
+ },
+ "rogue:rogue_martial_2_08": {
+  "glyph": "dark-squad",
+  "element": "dark",
+  "kind": "active",
+  "name": "Ảo Ảnh Song Sinh"
+ },
+ "rogue:rogue_martial_2_09": {
+  "glyph": "scroll-quill",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Lời Thề Bóng Tối"
+ },
+ "rogue:rogue_martial_2_10": {
+  "glyph": "death-skull",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Nghìn Lưỡi Bóng Đêm"
+ },
+ "rogue:rogue_martial_2_11": {
+  "glyph": "poison-bottle",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Nhát Đâm Bóng Tối · Nanh Độc"
+ },
+ "rogue:rogue_martial_2_12": {
+  "glyph": "sprint",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Bước Ma · Ba Lần Chớp"
+ },
+ "rogue:rogue_martial_2_13": {
+  "glyph": "crescent-blade",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Nhật Thực Đen"
+ },
+ "rogue:rogue_martial_3_01": {
+  "glyph": "snake-bite",
+  "element": "wood",
+  "kind": "active",
+  "name": "Phi Tiêu Rắn Lục"
+ },
+ "rogue:rogue_martial_3_02": {
+  "glyph": "fog",
+  "element": "wood",
+  "kind": "active",
+  "name": "Sương Độc"
+ },
+ "rogue:rogue_martial_3_03": {
+  "glyph": "poison-cloud",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Máu Kháng Độc"
+ },
+ "rogue:rogue_martial_3_04": {
+  "glyph": "snake",
+  "element": "wood",
+  "kind": "active",
+  "name": "Bước Trườn Rắn"
+ },
+ "rogue:rogue_martial_3_05": {
+  "glyph": "acid",
+  "element": "wood",
+  "kind": "active",
+  "name": "Dây Leo Độc"
+ },
+ "rogue:rogue_martial_3_06": {
+  "glyph": "focused-lightning",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Nọc Ăn Mòn"
+ },
+ "rogue:rogue_martial_3_07": {
+  "glyph": "oak-leaf",
+  "element": "wood",
+  "kind": "active",
+  "name": "Kích Nổ Nọc"
+ },
+ "rogue:rogue_martial_3_08": {
+  "glyph": "dripping-goo",
+  "element": "wood",
+  "kind": "active",
+  "name": "Cáo Nọc Độc"
+ },
+ "rogue:rogue_martial_3_09": {
+  "glyph": "poison-gas",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Hoa Độc Hồi Sinh"
+ },
+ "rogue:rogue_martial_3_10": {
+  "glyph": "leaf-swirl",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Mưa Axit"
+ },
+ "rogue:rogue_martial_3_11": {
+  "glyph": "cobra",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Phi Tiêu Rắn Lục · Tự Dẫn"
+ },
+ "rogue:rogue_martial_3_12": {
+  "glyph": "vine-whip",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Bước Trườn Rắn · Ổ Rắn"
+ },
+ "rogue:rogue_martial_3_13": {
+  "glyph": "sprout",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Đoá Hoa Dịch Bệnh"
+ },
+ "knight:shield_bash": {
+  "glyph": "shield-bash",
+  "element": "earth",
+  "kind": "active",
+  "name": "Khiên Chấn"
+ },
+ "knight:guard_wall": {
+  "glyph": "castle",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Thành Lũy"
+ },
+ "knight:armor_break": {
+  "glyph": "broken-shield",
+  "element": "metal",
+  "kind": "active",
+  "name": "Phá Giáp"
+ },
+ "knight:aether_oath": {
+  "glyph": "scroll-quill",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Lời Thề Aether"
+ },
+ "knight:aether_citadel": {
+  "glyph": "locked-fortress",
+  "element": "metal",
+  "kind": "ultimate",
+  "name": "Thành Trì Aether"
+ },
+ "knight:knight_wave14_active_1": {
+  "glyph": "checked-shield",
+  "element": "metal",
+  "kind": "active",
+  "name": "Lao Khiên"
+ },
+ "knight:knight_wave14_active_2": {
+  "glyph": "anvil-impact",
+  "element": "metal",
+  "kind": "active",
+  "name": "Phản Đòn Thép"
+ },
+ "knight:knight_wave14_active_3": {
+  "glyph": "crystal-growth",
+  "element": "metal",
+  "kind": "active",
+  "name": "Lực Kéo Aether"
+ },
+ "knight:knight_wave14_active_4": {
+  "glyph": "military-fort",
+  "element": "metal",
+  "kind": "active",
+  "name": "Vùng Pháo Đài"
+ },
+ "knight:knight_wave14_active_5": {
+  "glyph": "earth-crack",
+  "element": "earth",
+  "kind": "active",
+  "name": "Móc Đất"
+ },
+ "knight:knight_wave14_active_6": {
+  "glyph": "shaking-hands",
+  "element": "metal",
+  "kind": "ultimate",
+  "name": "Kẻ Phá Lời Thề"
+ },
+ "knight:knight_wave14_passive_1": {
+  "glyph": "shield-reflect",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Rèn Luyện Thủ Thành"
+ },
+ "knight:knight_wave14_passive_2": {
+  "glyph": "breastplate",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Giáp Nặng"
+ },
+ "knight:knight_wave14_passive_3": {
+  "glyph": "iron-mask",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Thần Kinh Thép"
+ },
+ "knight:knight_wave14_passive_4": {
+  "glyph": "gem-pendant",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Bùa Hộ Aether"
+ },
+ "knight:knight_wave14_passive_5": {
+  "glyph": "linked-rings",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Liên Kết Hộ Vệ"
+ },
+ "knight:knight_wave14_passive_6": {
+  "glyph": "circle-sparks",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Trận Cuối"
+ },
+ "knight:knight_wave14_passive_7": {
+  "glyph": "heart-armor",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Tim Đá"
+ },
+ "knight:knight_wave14_passive_8": {
+  "glyph": "shouting",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Tiếng Hô Chỉ Huy"
+ },
+ "knight:knight_martial_1_04": {
+  "glyph": "charging-bull",
+  "element": "metal",
+  "kind": "active",
+  "name": "Xung Phong Khiên Thép"
+ },
+ "knight:knight_martial_1_05": {
+  "glyph": "bordered-shield",
+  "element": "metal",
+  "kind": "active",
+  "name": "Khiên Thách Đấu"
+ },
+ "knight:knight_martial_1_07": {
+  "glyph": "anvil",
+  "element": "metal",
+  "kind": "active",
+  "name": "Đỡ Đòn Phản Công"
+ },
+ "knight:knight_martial_1_08": {
+  "glyph": "stone-wall",
+  "element": "metal",
+  "kind": "active",
+  "name": "Bốn Bức Tường Khiên"
+ },
+ "knight:knight_martial_1_09": {
+  "glyph": "stone-pile",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Ý Chí Sắt Đá"
+ },
+ "knight:knight_martial_1_11": {
+  "glyph": "shield-echoes",
+  "element": "metal",
+  "kind": "variant",
+  "name": "Đập Khiên · Ba Sóng Chấn"
+ },
+ "knight:knight_martial_1_12": {
+  "glyph": "sunbeams",
+  "element": "metal",
+  "kind": "variant",
+  "name": "Xung Phong · Chiến Mã Ánh Sáng"
+ },
+ "knight:knight_martial_1_13": {
+  "glyph": "hill-fort",
+  "element": "metal",
+  "kind": "ultimate",
+  "name": "Pháo Đài Bất Khả Xâm"
+ },
+ "knight:knight_martial_2_01": {
+  "glyph": "pierced-body",
+  "element": "metal",
+  "kind": "active",
+  "name": "Mũi Giáo Xuyên Thấu"
+ },
+ "knight:knight_martial_2_02": {
+  "glyph": "spear-hook",
+  "element": "metal",
+  "kind": "active",
+  "name": "Quét Giáo Lốc Xoáy"
+ },
+ "knight:knight_martial_2_03": {
+  "glyph": "stone-spear",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Tầm Giáo Hoàn Hảo"
+ },
+ "knight:knight_martial_2_04": {
+  "glyph": "spear-feather",
+  "element": "metal",
+  "kind": "active",
+  "name": "Giáo Lao Vút"
+ },
+ "knight:knight_martial_2_05": {
+  "glyph": "trident",
+  "element": "metal",
+  "kind": "active",
+  "name": "Cột Lốc Giáo"
+ },
+ "knight:knight_martial_2_06": {
+  "glyph": "shattered-sword",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Mũi Giáo Phá Giáp"
+ },
+ "knight:knight_martial_2_07": {
+  "glyph": "barbed-spear",
+  "element": "metal",
+  "kind": "active",
+  "name": "Trăm Mũi Giáo"
+ },
+ "knight:knight_martial_2_08": {
+  "glyph": "harpoon-trident",
+  "element": "metal",
+  "kind": "active",
+  "name": "Giáo Ném Hồi Quy"
+ },
+ "knight:knight_martial_2_09": {
+  "glyph": "stiletto",
+  "element": "metal",
+  "kind": "passive",
+  "name": "Nhịp Đâm Liên Hoàn"
+ },
+ "knight:knight_martial_2_10": {
+  "glyph": "pentacle",
+  "element": "metal",
+  "kind": "ultimate",
+  "name": "Rồng Gió Xé Trận"
+ },
+ "knight:knight_martial_2_11": {
+  "glyph": "chain-lightning",
+  "element": "metal",
+  "kind": "variant",
+  "name": "Mũi Giáo Xuyên Thấu · Sét Dây Chuyền"
+ },
+ "knight:knight_martial_2_12": {
+  "glyph": "thrown-spear",
+  "element": "metal",
+  "kind": "variant",
+  "name": "Giáo Lao Vút · Đường Chữ V"
+ },
+ "knight:knight_martial_2_13": {
+  "glyph": "sun",
+  "element": "metal",
+  "kind": "ultimate",
+  "name": "Mưa Giáo Ánh Sáng"
+ },
+ "knight:knight_martial_3_01": {
+  "glyph": "flanged-mace",
+  "element": "light",
+  "kind": "active",
+  "name": "Chuỳ Phán Xử"
+ },
+ "knight:knight_martial_3_02": {
+  "glyph": "sunrise",
+  "element": "light",
+  "kind": "active",
+  "name": "Khiên Bình Minh"
+ },
+ "knight:knight_martial_3_03": {
+  "glyph": "spiked-halo",
+  "element": "light",
+  "kind": "passive",
+  "name": "Phúc Lành Ánh Sáng"
+ },
+ "knight:knight_martial_3_04": {
+  "glyph": "angel-wings",
+  "element": "light",
+  "kind": "active",
+  "name": "Cánh Thiên Thần Giáng"
+ },
+ "knight:knight_martial_3_05": {
+  "glyph": "holy-symbol",
+  "element": "light",
+  "kind": "active",
+  "name": "Vùng Đất Thánh"
+ },
+ "knight:knight_martial_3_06": {
+  "glyph": "healing",
+  "element": "light",
+  "kind": "passive",
+  "name": "Lòng Nhân Từ"
+ },
+ "knight:knight_martial_3_07": {
+  "glyph": "holy-grail",
+  "element": "light",
+  "kind": "active",
+  "name": "Ba Nhát Chuỳ Thánh"
+ },
+ "knight:knight_martial_3_08": {
+  "glyph": "spectre",
+  "element": "light",
+  "kind": "active",
+  "name": "Linh Thể Hộ Vệ"
+ },
+ "knight:knight_martial_3_09": {
+  "glyph": "angel-outfit",
+  "element": "light",
+  "kind": "passive",
+  "name": "Trái Tim Bất Tử"
+ },
+ "knight:knight_martial_3_10": {
+  "glyph": "sun-radiations",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Cột Sáng Phán Quyết"
+ },
+ "knight:knight_martial_3_11": {
+  "glyph": "heart-plus",
+  "element": "light",
+  "kind": "variant",
+  "name": "Chuỳ Phán Xử · Vòng Chữa Lành"
+ },
+ "knight:knight_martial_3_12": {
+  "glyph": "feather",
+  "element": "light",
+  "kind": "variant",
+  "name": "Cánh Thiên Thần · Sáu Lông Vũ"
+ },
+ "knight:knight_martial_3_13": {
+  "glyph": "aura",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Mặt Trời Thánh"
+ },
+ "mage:fire_bolt": {
+  "glyph": "fire-ray",
+  "element": "fire",
+  "kind": "active",
+  "name": "Quả Cầu Lửa"
+ },
+ "mage:frost_ring": {
+  "glyph": "ice-spear",
+  "element": "water",
+  "kind": "active",
+  "name": "Vòng Băng"
+ },
+ "mage:aether_beam": {
+  "glyph": "crystal-growth",
+  "element": "light",
+  "kind": "active",
+  "name": "Tia Aether"
+ },
+ "mage:mana_shield": {
+  "glyph": "shield-bash",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Khiên Mana"
+ },
+ "mage:lighthouse_fall": {
+  "glyph": "meteor-impact",
+  "element": "fire",
+  "kind": "ultimate",
+  "name": "Thiên Thạch Hải Đăng"
+ },
+ "mage:mage_wave14_active_1": {
+  "glyph": "magic-swirl",
+  "element": "fire",
+  "kind": "active",
+  "name": "Nhịp Phép Thuật"
+ },
+ "mage:mage_wave14_active_2": {
+  "glyph": "spear-hook",
+  "element": "water",
+  "kind": "active",
+  "name": "Giáo Băng"
+ },
+ "mage:mage_wave14_active_3": {
+  "glyph": "fireball",
+  "element": "fire",
+  "kind": "active",
+  "name": "Tường Lửa"
+ },
+ "mage:mage_wave14_active_4": {
+  "glyph": "moon",
+  "element": "dark",
+  "kind": "active",
+  "name": "Giếng Trọng Lực"
+ },
+ "mage:mage_wave14_active_5": {
+  "glyph": "lightning-storm",
+  "element": "metal",
+  "kind": "active",
+  "name": "Ký Hiệu Bão"
+ },
+ "mage:mage_wave14_active_6": {
+  "glyph": "star-swirl",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Sao Chổi Hư Không"
+ },
+ "mage:mage_wave14_passive_1": {
+  "glyph": "shield-reflect",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Nghiên Cứu Than Hồng"
+ },
+ "mage:mage_wave14_passive_2": {
+  "glyph": "armor-upgrade",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Giếng Mana"
+ },
+ "mage:mage_wave14_passive_3": {
+  "glyph": "strong",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Dệt Nguyên Tố"
+ },
+ "mage:mage_wave14_passive_4": {
+  "glyph": "meditation",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Tập Trung Phép"
+ },
+ "mage:mage_wave14_passive_5": {
+  "glyph": "prism",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Da Lăng Kính"
+ },
+ "mage:mage_wave14_passive_6": {
+  "glyph": "magic-palm",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Tiếng Vọng Phép"
+ },
+ "mage:mage_wave14_passive_7": {
+  "glyph": "spell-book",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Hoà Nhịp Mạch Phép"
+ },
+ "mage:mage_wave14_passive_8": {
+  "glyph": "boot-prints",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Trí Tuệ Hiền Giả"
+ },
+ "mage:mage_martial_1_04": {
+  "glyph": "flame",
+  "element": "fire",
+  "kind": "active",
+  "name": "Dịch Chuyển Lửa"
+ },
+ "mage:mage_martial_1_05": {
+  "glyph": "burning-embers",
+  "element": "fire",
+  "kind": "active",
+  "name": "Vòng Lửa Cháy"
+ },
+ "mage:mage_martial_1_07": {
+  "glyph": "fire-wave",
+  "element": "fire",
+  "kind": "active",
+  "name": "Ba Cầu Lửa Phượng"
+ },
+ "mage:mage_martial_1_08": {
+  "glyph": "spectre",
+  "element": "fire",
+  "kind": "active",
+  "name": "Tinh Linh Lửa"
+ },
+ "mage:mage_martial_1_09": {
+  "glyph": "fire-ring",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Trái Tim Lửa"
+ },
+ "mage:mage_martial_1_11": {
+  "glyph": "burning-meteor",
+  "element": "fire",
+  "kind": "variant",
+  "name": "Cầu Lửa · Tách Ba"
+ },
+ "mage:mage_martial_1_12": {
+  "glyph": "feather",
+  "element": "fire",
+  "kind": "variant",
+  "name": "Dịch Chuyển Lửa · Lông Vũ Phượng"
+ },
+ "mage:mage_martial_1_13": {
+  "glyph": "fire-spell-cast",
+  "element": "fire",
+  "kind": "ultimate",
+  "name": "Mưa Thiên Thạch Lửa"
+ },
+ "mage:mage_martial_2_01": {
+  "glyph": "frozen-orb",
+  "element": "water",
+  "kind": "active",
+  "name": "Mũi Băng"
+ },
+ "mage:mage_martial_2_02": {
+  "glyph": "ice-bolt",
+  "element": "water",
+  "kind": "active",
+  "name": "Mặt Đất Đóng Băng"
+ },
+ "mage:mage_martial_2_03": {
+  "glyph": "snowflake-1",
+  "element": "water",
+  "kind": "passive",
+  "name": "Trái Tim Băng"
+ },
+ "mage:mage_martial_2_04": {
+  "glyph": "totem-head",
+  "element": "water",
+  "kind": "active",
+  "name": "Tượng Băng Thế Thân"
+ },
+ "mage:mage_martial_2_05": {
+  "glyph": "ice-spell-cast",
+  "element": "water",
+  "kind": "active",
+  "name": "Lồng Băng"
+ },
+ "mage:mage_martial_2_06": {
+  "glyph": "snowflake-2",
+  "element": "water",
+  "kind": "passive",
+  "name": "Hơi Lạnh Thấu Xương"
+ },
+ "mage:mage_martial_2_07": {
+  "glyph": "frozen-block",
+  "element": "water",
+  "kind": "active",
+  "name": "Ba Lưỡi Trăng Băng"
+ },
+ "mage:mage_martial_2_08": {
+  "glyph": "snowing",
+  "element": "water",
+  "kind": "active",
+  "name": "Cáo Tuyết"
+ },
+ "mage:mage_martial_2_09": {
+  "glyph": "breastplate",
+  "element": "water",
+  "kind": "passive",
+  "name": "Giáp Băng Cứu Mạng"
+ },
+ "mage:mage_martial_2_10": {
+  "glyph": "tornado",
+  "element": "water",
+  "kind": "ultimate",
+  "name": "Bão Tuyết"
+ },
+ "mage:mage_martial_2_11": {
+  "glyph": "ice-cube",
+  "element": "water",
+  "kind": "variant",
+  "name": "Mũi Băng · Hoa Tuyết"
+ },
+ "mage:mage_martial_2_12": {
+  "glyph": "falling-star",
+  "element": "water",
+  "kind": "variant",
+  "name": "Tượng Băng · Ba Bản Sao"
+ },
+ "mage:mage_martial_2_13": {
+  "glyph": "icicles-aura",
+  "element": "water",
+  "kind": "ultimate",
+  "name": "Ngục Băng Vĩnh Cửu"
+ },
+ "mage:mage_martial_3_01": {
+  "glyph": "star-struck",
+  "element": "light",
+  "kind": "active",
+  "name": "Đạn Sao"
+ },
+ "mage:mage_martial_3_02": {
+  "glyph": "lightning-arc",
+  "element": "light",
+  "kind": "active",
+  "name": "Vòng Sét"
+ },
+ "mage:mage_martial_3_03": {
+  "glyph": "orbital",
+  "element": "light",
+  "kind": "passive",
+  "name": "Chòm Sao Định Mệnh"
+ },
+ "mage:mage_martial_3_04": {
+  "glyph": "magic-portal",
+  "element": "light",
+  "kind": "active",
+  "name": "Cổng Sao"
+ },
+ "mage:mage_martial_3_05": {
+  "glyph": "sun",
+  "element": "light",
+  "kind": "active",
+  "name": "Hố Trọng Lực"
+ },
+ "mage:mage_martial_3_06": {
+  "glyph": "vortex",
+  "element": "light",
+  "kind": "passive",
+  "name": "Dòng Ngân Hà"
+ },
+ "mage:mage_martial_3_07": {
+  "glyph": "chain-lightning",
+  "element": "light",
+  "kind": "active",
+  "name": "Sét Dây Chuyền"
+ },
+ "mage:mage_martial_3_08": {
+  "glyph": "ghost",
+  "element": "light",
+  "kind": "active",
+  "name": "Triệu Tinh Linh Sao"
+ },
+ "mage:mage_martial_3_09": {
+  "glyph": "star-formation",
+  "element": "light",
+  "kind": "passive",
+  "name": "Sao Né Tránh"
+ },
+ "mage:mage_martial_3_10": {
+  "glyph": "ice-shield",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Sao Băng Rơi"
+ },
+ "mage:mage_martial_3_11": {
+  "glyph": "sunbeams",
+  "element": "light",
+  "kind": "variant",
+  "name": "Đạn Sao · Bảy Ngôi"
+ },
+ "mage:mage_martial_3_12": {
+  "glyph": "portal",
+  "element": "light",
+  "kind": "variant",
+  "name": "Cổng Sao · Đôi Cổng"
+ },
+ "mage:mage_martial_3_13": {
+  "glyph": "spiked-halo",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Ngưng Đọng Thời Gian"
+ },
+ "ranger:charged_shot": {
+  "glyph": "high-shot",
+  "element": "wood",
+  "kind": "active",
+  "name": "Phát Bắn Nạp Lực"
+ },
+ "ranger:root_trap": {
+  "glyph": "mantrap",
+  "element": "wood",
+  "kind": "active",
+  "name": "Bẫy Rễ"
+ },
+ "ranger:multi_shot": {
+  "glyph": "bullseye",
+  "element": "fire",
+  "kind": "active",
+  "name": "Bắn Loạt"
+ },
+ "ranger:wind_step": {
+  "glyph": "boot-prints",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Bước Gió"
+ },
+ "ranger:starfall_barrage": {
+  "glyph": "star-swirl",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Mưa Sao"
+ },
+ "ranger:ranger_wave14_active_1": {
+  "glyph": "wind-slap",
+  "element": "wood",
+  "kind": "active",
+  "name": "Mũi Tên Gió"
+ },
+ "ranger:ranger_wave14_active_2": {
+  "glyph": "poison-bottle",
+  "element": "wood",
+  "kind": "active",
+  "name": "Bẫy Độc"
+ },
+ "ranger:ranger_wave14_active_3": {
+  "glyph": "hawk-emblem",
+  "element": "wood",
+  "kind": "active",
+  "name": "Diều Hâu Đồng Hành"
+ },
+ "ranger:ranger_wave14_active_4": {
+  "glyph": "pierced-body",
+  "element": "wood",
+  "kind": "active",
+  "name": "Mưa Xuyên Thấu"
+ },
+ "ranger:ranger_wave14_active_5": {
+  "glyph": "rock",
+  "element": "earth",
+  "kind": "active",
+  "name": "Cột Gai"
+ },
+ "ranger:ranger_wave14_active_6": {
+  "glyph": "oak-leaf",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Cuộc Săn Hoang Dã"
+ },
+ "ranger:ranger_wave14_passive_1": {
+  "glyph": "shield-reflect",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Lần Dấu"
+ },
+ "ranger:ranger_wave14_passive_2": {
+  "glyph": "meditation",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Tập Trung Thợ Săn"
+ },
+ "ranger:ranger_wave14_passive_3": {
+  "glyph": "armor-upgrade",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Ngụy Trang"
+ },
+ "ranger:ranger_wave14_passive_4": {
+  "glyph": "poison-cloud",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Chế Độc"
+ },
+ "ranger:ranger_wave14_passive_5": {
+  "glyph": "raven",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Mắt Chim Cắt"
+ },
+ "ranger:ranger_wave14_passive_6": {
+  "glyph": "arrow-scope",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Nhịp Bắn Loạt"
+ },
+ "ranger:ranger_wave14_passive_7": {
+  "glyph": "strong",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Thảo Dược Hoang"
+ },
+ "ranger:ranger_wave14_passive_8": {
+  "glyph": "focused-lightning",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Dấu Kẻ Săn Mồi"
+ },
+ "ranger:ranger_martial_1_04": {
+  "glyph": "leapfrog",
+  "element": "wood",
+  "kind": "active",
+  "name": "Nhảy Lùi Bắn"
+ },
+ "ranger:ranger_martial_1_05": {
+  "glyph": "fishing-net",
+  "element": "wood",
+  "kind": "active",
+  "name": "Lưới Săn"
+ },
+ "ranger:ranger_martial_1_07": {
+  "glyph": "piercing-sword",
+  "element": "wood",
+  "kind": "active",
+  "name": "Ba Mũi Xuyên Rừng"
+ },
+ "ranger:ranger_martial_1_08": {
+  "glyph": "spectre",
+  "element": "wood",
+  "kind": "active",
+  "name": "Đại Bàng Linh Hồn"
+ },
+ "ranger:ranger_martial_1_09": {
+  "glyph": "hunting-horn",
+  "element": "wood",
+  "kind": "passive",
+  "name": "Bản Năng Thợ Săn"
+ },
+ "ranger:ranger_martial_1_11": {
+  "glyph": "whirlwind",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Mũi Tên Nạp Lực · Gió Cắt"
+ },
+ "ranger:ranger_martial_1_12": {
+  "glyph": "bow-arrow",
+  "element": "wood",
+  "kind": "variant",
+  "name": "Nhảy Lùi Bắn · Bóng Cung Thủ"
+ },
+ "ranger:ranger_martial_1_13": {
+  "glyph": "arrow-cluster",
+  "element": "wood",
+  "kind": "ultimate",
+  "name": "Mưa Tên Gai Rừng"
+ },
+ "ranger:ranger_martial_2_01": {
+  "glyph": "acid",
+  "element": "dark",
+  "kind": "active",
+  "name": "Mũi Nỏ Độc"
+ },
+ "ranger:ranger_martial_2_02": {
+  "glyph": "rune-stone",
+  "element": "dark",
+  "kind": "active",
+  "name": "Bẫy Rune Nổ"
+ },
+ "ranger:ranger_martial_2_03": {
+  "glyph": "arrowed",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Mũi Tên Hiểm"
+ },
+ "ranger:ranger_martial_2_04": {
+  "glyph": "dodging",
+  "element": "dark",
+  "kind": "active",
+  "name": "Lăn Né"
+ },
+ "ranger:ranger_martial_2_05": {
+  "glyph": "dripping-goo",
+  "element": "dark",
+  "kind": "active",
+  "name": "Mũi Tên Mây Độc"
+ },
+ "ranger:ranger_martial_2_06": {
+  "glyph": "crossbow",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Nỏ Cơ Khí"
+ },
+ "ranger:ranger_martial_2_07": {
+  "glyph": "moon",
+  "element": "dark",
+  "kind": "active",
+  "name": "Loạt Nỏ Liên Hoàn"
+ },
+ "ranger:ranger_martial_2_08": {
+  "glyph": "snake-bite",
+  "element": "dark",
+  "kind": "active",
+  "name": "Cóc Độc Khổng Lồ"
+ },
+ "ranger:ranger_martial_2_09": {
+  "glyph": "poison-gas",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Độc Lây Lan"
+ },
+ "ranger:ranger_martial_2_10": {
+  "glyph": "striking-arrows",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Mưa Tên Đen"
+ },
+ "ranger:ranger_martial_2_11": {
+  "glyph": "bleeding-wound",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Mũi Nỏ Độc · Hút Máu"
+ },
+ "ranger:ranger_martial_2_12": {
+  "glyph": "sinking-trap",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Lăn Né · Rải Bẫy"
+ },
+ "ranger:ranger_martial_2_13": {
+  "glyph": "chain-lightning",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Lưới Rune Dây Chuyền"
+ },
+ "ranger:ranger_martial_3_01": {
+  "glyph": "sunbeams",
+  "element": "light",
+  "kind": "active",
+  "name": "Mũi Tên Ánh Sáng"
+ },
+ "ranger:ranger_martial_3_02": {
+  "glyph": "ghost",
+  "element": "light",
+  "kind": "active",
+  "name": "Gọi Sói Linh Hồn"
+ },
+ "ranger:ranger_martial_3_03": {
+  "glyph": "beast-eye",
+  "element": "light",
+  "kind": "passive",
+  "name": "Tiếng Nói Muông Thú"
+ },
+ "ranger:ranger_martial_3_04": {
+  "glyph": "footprint",
+  "element": "light",
+  "kind": "active",
+  "name": "Bước Nai Rừng"
+ },
+ "ranger:ranger_martial_3_05": {
+  "glyph": "wolf-howl",
+  "element": "light",
+  "kind": "active",
+  "name": "Bầy Sói Vây Săn"
+ },
+ "ranger:ranger_martial_3_06": {
+  "glyph": "floating-ghost",
+  "element": "light",
+  "kind": "passive",
+  "name": "Gắn Kết Linh Hồn"
+ },
+ "ranger:ranger_martial_3_07": {
+  "glyph": "arrow-flights",
+  "element": "light",
+  "kind": "active",
+  "name": "Bốn Mũi Tên Sáng"
+ },
+ "ranger:ranger_martial_3_08": {
+  "glyph": "crown",
+  "element": "light",
+  "kind": "active",
+  "name": "Vua Nai Giáng Thế"
+ },
+ "ranger:ranger_martial_3_09": {
+  "glyph": "paw",
+  "element": "light",
+  "kind": "passive",
+  "name": "Bầy Thú Đồng Lòng"
+ },
+ "ranger:ranger_martial_3_10": {
+  "glyph": "claw-slashes",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Cuộc Săn Của Muông Thú"
+ },
+ "ranger:ranger_martial_3_11": {
+  "glyph": "sun",
+  "element": "light",
+  "kind": "variant",
+  "name": "Mũi Tên Ánh Sáng · Thanh Tẩy"
+ },
+ "ranger:ranger_martial_3_12": {
+  "glyph": "third-eye",
+  "element": "light",
+  "kind": "variant",
+  "name": "Bước Nai Rừng · Cưỡi Nai Thần"
+ },
+ "ranger:ranger_martial_3_13": {
+  "glyph": "spiked-halo",
+  "element": "light",
+  "kind": "ultimate",
+  "name": "Hợp Thể Thú Thần"
+ },
+ "barbarian:heavy_chop": {
+  "glyph": "sword-slice",
+  "element": "metal",
+  "kind": "active",
+  "name": "Chém Nặng"
+ },
+ "barbarian:leap_slam": {
+  "glyph": "earth-crack",
+  "element": "earth",
+  "kind": "active",
+  "name": "Địa Chấn"
+ },
+ "barbarian:rage": {
+  "glyph": "enrage",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Cuồng Nộ"
+ },
+ "barbarian:iron_skin": {
+  "glyph": "anvil-impact",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Da Thép"
+ },
+ "barbarian:earthshatter": {
+  "glyph": "stone-pile",
+  "element": "earth",
+  "kind": "ultimate",
+  "name": "Xé Đất"
+ },
+ "barbarian:barbarian_wave14_active_1": {
+  "glyph": "plain-dagger",
+  "element": "earth",
+  "kind": "active",
+  "name": "Tiếng Gầm Xé Toạc"
+ },
+ "barbarian:barbarian_wave14_active_2": {
+  "glyph": "rock",
+  "element": "earth",
+  "kind": "active",
+  "name": "Ném Tảng Đá"
+ },
+ "barbarian:barbarian_wave14_active_3": {
+  "glyph": "bleeding-wound",
+  "element": "fire",
+  "kind": "active",
+  "name": "Đà Máu"
+ },
+ "barbarian:barbarian_wave14_active_4": {
+  "glyph": "chain-lightning",
+  "element": "earth",
+  "kind": "active",
+  "name": "Địa Chấn Dây Chuyền"
+ },
+ "barbarian:barbarian_wave14_active_5": {
+  "glyph": "drum",
+  "element": "earth",
+  "kind": "active",
+  "name": "Trống Trận"
+ },
+ "barbarian:barbarian_wave14_active_6": {
+  "glyph": "impact-point",
+  "element": "earth",
+  "kind": "ultimate",
+  "name": "Cú Đập Khổng Lồ"
+ },
+ "barbarian:barbarian_wave14_passive_1": {
+  "glyph": "crossed-swords",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Tôi Luyện Chiến Trận"
+ },
+ "barbarian:barbarian_wave14_passive_2": {
+  "glyph": "leather-armor",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Da Dày"
+ },
+ "barbarian:barbarian_wave14_passive_3": {
+  "glyph": "drop",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Cái Giá Bằng Máu"
+ },
+ "barbarian:barbarian_wave14_passive_4": {
+  "glyph": "screaming",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Lò Cuồng Nộ"
+ },
+ "barbarian:barbarian_wave14_passive_5": {
+  "glyph": "shield-reflect",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Thế Đứng Vững"
+ },
+ "barbarian:barbarian_wave14_passive_6": {
+  "glyph": "swords-emblem",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Trái Tim Chiến Binh"
+ },
+ "barbarian:barbarian_wave14_passive_7": {
+  "glyph": "armor-upgrade",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Cú Siết Nghiền"
+ },
+ "barbarian:barbarian_wave14_passive_8": {
+  "glyph": "muscle-up",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Sức Bền"
+ },
+ "barbarian:barbarian_martial_1_04": {
+  "glyph": "thrown-spear",
+  "element": "fire",
+  "kind": "active",
+  "name": "Lao Khát Máu"
+ },
+ "barbarian:barbarian_martial_1_05": {
+  "glyph": "battle-axe",
+  "element": "fire",
+  "kind": "active",
+  "name": "Lốc Rìu"
+ },
+ "barbarian:barbarian_martial_1_07": {
+  "glyph": "quick-slash",
+  "element": "fire",
+  "kind": "active",
+  "name": "Ba Nhát Rìu Nặng"
+ },
+ "barbarian:barbarian_martial_1_08": {
+  "glyph": "battle-gear",
+  "element": "fire",
+  "kind": "active",
+  "name": "Tiếng Gầm Chiến Trận"
+ },
+ "barbarian:barbarian_martial_1_09": {
+  "glyph": "blood",
+  "element": "fire",
+  "kind": "passive",
+  "name": "Máu Không Khuất Phục"
+ },
+ "barbarian:barbarian_martial_1_11": {
+  "glyph": "war-axe",
+  "element": "fire",
+  "kind": "variant",
+  "name": "Bổ Mạnh · Lưỡi Rìu Lửa"
+ },
+ "barbarian:barbarian_martial_1_12": {
+  "glyph": "spear-feather",
+  "element": "fire",
+  "kind": "variant",
+  "name": "Lao Khát Máu · Không Gục Ngã"
+ },
+ "barbarian:barbarian_martial_1_13": {
+  "glyph": "third-eye",
+  "element": "fire",
+  "kind": "ultimate",
+  "name": "Cuồng Thần Trăng Máu"
+ },
+ "barbarian:barbarian_martial_2_01": {
+  "glyph": "hammer-drop",
+  "element": "earth",
+  "kind": "active",
+  "name": "Búa Lở Núi"
+ },
+ "barbarian:barbarian_martial_2_02": {
+  "glyph": "quake-stomp",
+  "element": "earth",
+  "kind": "active",
+  "name": "Khe Nứt Địa Chấn"
+ },
+ "barbarian:barbarian_martial_2_03": {
+  "glyph": "stone-sphere",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Da Đá"
+ },
+ "barbarian:barbarian_martial_2_04": {
+  "glyph": "stone-block",
+  "element": "earth",
+  "kind": "active",
+  "name": "Tảng Đá Lăn"
+ },
+ "barbarian:barbarian_martial_2_05": {
+  "glyph": "falling-boulder",
+  "element": "earth",
+  "kind": "active",
+  "name": "Rừng Cột Đá"
+ },
+ "barbarian:barbarian_martial_2_06": {
+  "glyph": "spectre",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Mạch Đất Thông Linh"
+ },
+ "barbarian:barbarian_martial_2_07": {
+  "glyph": "saber-slash",
+  "element": "earth",
+  "kind": "active",
+  "name": "Năm Nhát Búa Chấn"
+ },
+ "barbarian:barbarian_martial_2_08": {
+  "glyph": "golem-head",
+  "element": "earth",
+  "kind": "active",
+  "name": "Golem Đá Hộ Vệ"
+ },
+ "barbarian:barbarian_martial_2_09": {
+  "glyph": "heart-armor",
+  "element": "earth",
+  "kind": "passive",
+  "name": "Trái Tim Đá"
+ },
+ "barbarian:barbarian_martial_2_10": {
+  "glyph": "earth-spit",
+  "element": "earth",
+  "kind": "ultimate",
+  "name": "Động Đất"
+ },
+ "barbarian:barbarian_martial_2_11": {
+  "glyph": "lava",
+  "element": "earth",
+  "kind": "variant",
+  "name": "Búa Lở Núi · Dung Nham"
+ },
+ "barbarian:barbarian_martial_2_12": {
+  "glyph": "meteor-impact",
+  "element": "earth",
+  "kind": "variant",
+  "name": "Tảng Đá Lăn · Thiên Thạch"
+ },
+ "barbarian:barbarian_martial_2_13": {
+  "glyph": "mountains",
+  "element": "earth",
+  "kind": "ultimate",
+  "name": "Núi Sụp"
+ },
+ "barbarian:barbarian_martial_3_01": {
+  "glyph": "claw-slashes",
+  "element": "dark",
+  "kind": "active",
+  "name": "Vuốt Sói"
+ },
+ "barbarian:barbarian_martial_3_02": {
+  "glyph": "moon",
+  "element": "dark",
+  "kind": "active",
+  "name": "Bò Rừng Húc"
+ },
+ "barbarian:barbarian_martial_3_03": {
+  "glyph": "beast-eye",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Máu Dã Thú"
+ },
+ "barbarian:barbarian_martial_3_04": {
+  "glyph": "boot-prints",
+  "element": "dark",
+  "kind": "active",
+  "name": "Bước Sói"
+ },
+ "barbarian:barbarian_martial_3_05": {
+  "glyph": "paw",
+  "element": "dark",
+  "kind": "active",
+  "name": "Tiếng Gầm Dã Thú"
+ },
+ "barbarian:barbarian_martial_3_06": {
+  "glyph": "biceps",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Sức Mạnh Bầy Đàn"
+ },
+ "barbarian:barbarian_martial_3_07": {
+  "glyph": "dark-squad",
+  "element": "dark",
+  "kind": "active",
+  "name": "Chuỗi Cào Xé"
+ },
+ "barbarian:barbarian_martial_3_08": {
+  "glyph": "wolf-howl",
+  "element": "dark",
+  "kind": "active",
+  "name": "Bầy Sói Hồn"
+ },
+ "barbarian:barbarian_martial_3_09": {
+  "glyph": "bear-face",
+  "element": "dark",
+  "kind": "passive",
+  "name": "Hoá Thú"
+ },
+ "barbarian:barbarian_martial_3_10": {
+  "glyph": "death-skull",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Đàn Bò Rừng Giẫm Đạp"
+ },
+ "barbarian:barbarian_martial_3_11": {
+  "glyph": "vampire-dracula",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Vuốt Sói · Trăng Máu"
+ },
+ "barbarian:barbarian_martial_3_12": {
+  "glyph": "wolf-head",
+  "element": "dark",
+  "kind": "variant",
+  "name": "Bước Sói · Sói Ảo"
+ },
+ "barbarian:barbarian_martial_3_13": {
+  "glyph": "crown",
+  "element": "dark",
+  "kind": "ultimate",
+  "name": "Vua Dã Thú"
+ },
+ "mystic:double_jump": {
+  "glyph": "feathered-wing",
+  "element": "light",
+  "kind": "active",
+  "name": "double_jump"
+ },
+ "mystic:fire_seal": {
+  "glyph": "fire-ring",
+  "element": "fire",
+  "kind": "active",
+  "name": "fire_seal"
+ },
+ "mystic:taming": {
+  "glyph": "horse-head",
+  "element": "earth",
+  "kind": "active",
+  "name": "taming"
+ },
+ "mystic:lockpick": {
+  "glyph": "lockpicks",
+  "element": "metal",
+  "kind": "active",
+  "name": "lockpick"
+ },
+ "mystic:spirit_eye": {
+  "glyph": "third-eye",
+  "element": "dark",
+  "kind": "active",
+  "name": "spirit_eye"
+ },
+ "mystic:earth_seal": {
+  "glyph": "stone-block",
+  "element": "earth",
+  "kind": "active",
+  "name": "earth_seal"
+ },
+ "mystic:water_walk": {
+  "glyph": "water-splash",
+  "element": "water",
+  "kind": "active",
+  "name": "water_walk"
+ }
+}

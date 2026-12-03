@@ -174,11 +174,21 @@ static func get_for(id: String, character_id: String) -> Dictionary:
 	var definition: Dictionary = get_def(id) if character_id == "rogue" else CLASS_DEFS.get(character_id, {}).get(id, {})
 	if definition.is_empty():
 		definition = _extra_for(id, character_id)
-	if definition.is_empty() or definition.has("element"):
+	if definition.is_empty():
 		return definition
 	var skill := definition.duplicate()
-	skill["element"] = CharacterDB.get_def(character_id)["element"]
+	if not skill.has("element"):
+		skill["element"] = CharacterDB.get_def(character_id)["element"]
+	var v2: String = icon_v2(character_id, id)
+	if not v2.is_empty():
+		skill["icon"] = v2
 	return skill
+
+
+## Icon kỹ năng v2 (nền nguyên tố + hình bóng game-icons), rỗng nếu chưa có.
+static func icon_v2(character_id: String, id: String) -> String:
+	var path: String = "res://assets/icons/skills_v2/%s_%s.png" % [character_id, id]
+	return path if ResourceLoader.exists(path) else ""
 
 static func skill_ids(character_id: String) -> Array[String]:
 	var result: Array[String] = []

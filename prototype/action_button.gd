@@ -35,9 +35,9 @@ const ICON_TEXTURES := {
     "skill_one": SKILL_ONE_ICON,
     "skill_two": SKILL_TWO_ICON,
     "ultimate": ULTIMATE_ICON,
-    "double_jump": preload("res://assets/icons/skills/aura_wind.png"),
-    "fire_seal": preload("res://assets/icons/skills/fire_flame_pillar.png"),
-    "mount": preload("res://assets/icons/skills/ranger_spirit_wolf.png"),
+    "double_jump": preload("res://assets/icons/skills_v2/mystic_double_jump.png"),
+    "fire_seal": preload("res://assets/icons/skills_v2/mystic_fire_seal.png"),
+    "mount": preload("res://assets/icons/skills_v2/mystic_taming.png"),
 }
 
 const BASE_TEX: Texture2D = preload("res://assets/ui/cozy/button_circle.png")

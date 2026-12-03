@@ -10,7 +10,9 @@
         "gold": 200,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "upgrade"
     },
     {
       "id": "level_30",
@@ -22,7 +24,9 @@
         "gold": 1500,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "upgrade"
     },
     {
       "id": "level_50",
@@ -36,7 +40,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "upgrade"
     },
     {
       "id": "level_70",
@@ -50,7 +56,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "upgrade"
     },
     {
       "id": "level_100",
@@ -64,7 +72,9 @@
           "aether_shard"
         ]
       },
-      "title": "Huyền Thoại Aether"
+      "title": "Huyền Thoại Aether",
+      "category": "journey",
+      "icon": "laurels-trophy"
     },
     {
       "id": "story_ch1",
@@ -76,7 +86,9 @@
         "gold": 300,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch2",
@@ -88,7 +100,9 @@
         "gold": 1200,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch3",
@@ -102,7 +116,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch4",
@@ -116,7 +132,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch5",
@@ -130,7 +148,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch6",
@@ -144,7 +164,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "story_ch7",
@@ -158,7 +180,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": "Người Thắp Hải Đăng"
+      "title": "Người Thắp Hải Đăng",
+      "category": "journey",
+      "icon": "open-book"
     },
     {
       "id": "kills_100",
@@ -170,7 +194,9 @@
         "gold": 300,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "combat",
+      "icon": "crossed-swords"
     },
     {
       "id": "kills_1000",
@@ -184,7 +210,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "combat",
+      "icon": "crossed-swords"
     },
     {
       "id": "kills_5000",
@@ -198,7 +226,9 @@
           "aether_shard"
         ]
       },
-      "title": "Đồ Tể Quái Vật"
+      "title": "Đồ Tể Quái Vật",
+      "category": "combat",
+      "icon": "crossed-swords"
     },
     {
       "id": "bestiary_10",
@@ -210,7 +240,9 @@
         "gold": 800,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "combat",
+      "icon": "spell-book"
     },
     {
       "id": "bestiary_30",
@@ -224,7 +256,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "combat",
+      "icon": "spell-book"
     },
     {
       "id": "bestiary_master_5",
@@ -239,7 +273,9 @@
           "aether_shard"
         ]
       },
-      "title": "Kẻ Hiểu Quái Vật"
+      "title": "Kẻ Hiểu Quái Vật",
+      "category": "combat",
+      "icon": "skull-crossed-bones"
     },
     {
       "id": "dungeon_lighthouse",
@@ -251,7 +287,9 @@
         "gold": 200,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     },
     {
       "id": "dungeon_first",
@@ -263,7 +301,9 @@
         "gold": 1000,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     },
     {
       "id": "dungeon_half",
@@ -277,7 +317,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     },
     {
       "id": "dungeon_all",
@@ -292,7 +334,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": "Chúa Tể Hầm Ngục"
+      "title": "Chúa Tể Hầm Ngục",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     },
     {
       "id": "dungeon_20",
@@ -306,7 +350,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     },
     {
       "id": "crystals_15",
@@ -318,7 +364,9 @@
         "gold": 600,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "explore",
+      "icon": "crystal-growth"
     },
     {
       "id": "crystals_50",
@@ -330,7 +378,9 @@
         "gold": 3000,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "explore",
+      "icon": "crystal-growth"
     },
     {
       "id": "crystals_105",
@@ -344,7 +394,9 @@
           "aether_shard"
         ]
       },
-      "title": "Người Gom Sao"
+      "title": "Người Gom Sao",
+      "category": "explore",
+      "icon": "crystal-growth"
     },
     {
       "id": "mystic_all",
@@ -358,7 +410,9 @@
           "aether_shard"
         ]
       },
-      "title": "Kẻ Lữ Hành Bí Ẩn"
+      "title": "Kẻ Lữ Hành Bí Ẩn",
+      "category": "explore",
+      "icon": "magic-swirl"
     },
     {
       "id": "caches_10",
@@ -370,7 +424,9 @@
         "gold": 2000,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "explore",
+      "icon": "locked-chest"
     },
     {
       "id": "caches_all",
@@ -385,7 +441,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": "Thợ Săn Kho Báu"
+      "title": "Thợ Săn Kho Báu",
+      "category": "explore",
+      "icon": "locked-chest"
     },
     {
       "id": "stars_10",
@@ -397,7 +455,9 @@
         "gold": 800,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "explore",
+      "icon": "star-formation"
     },
     {
       "id": "stars_60",
@@ -411,7 +471,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "explore",
+      "icon": "star-formation"
     },
     {
       "id": "refine_10",
@@ -425,7 +487,9 @@
           "aether_shard"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "life",
+      "icon": "anvil-impact"
     },
     {
       "id": "contracts_5",
@@ -437,7 +501,9 @@
         "gold": 1000,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "faction",
+      "icon": "scroll-unfurled"
     },
     {
       "id": "contracts_30",
@@ -451,7 +517,9 @@
           "martial_tome_fragment"
         ]
       },
-      "title": ""
+      "title": "",
+      "category": "faction",
+      "icon": "scroll-unfurled"
     },
     {
       "id": "reputation_max",
@@ -465,7 +533,9 @@
           "aether_shard"
         ]
       },
-      "title": "Bạn Của Muôn Phe"
+      "title": "Bạn Của Muôn Phe",
+      "category": "faction",
+      "icon": "shaking-hands"
     },
     {
       "id": "fishing_20",
@@ -477,7 +547,35 @@
         "gold": 800,
         "items": []
       },
-      "title": ""
+      "title": "",
+      "category": "life",
+      "icon": "fishing"
+    }
+  ],
+  "categories": [
+    {
+      "id": "journey",
+      "name": "Hành Trình"
+    },
+    {
+      "id": "combat",
+      "name": "Chiến Đấu"
+    },
+    {
+      "id": "dungeon",
+      "name": "Hầm Ngục"
+    },
+    {
+      "id": "explore",
+      "name": "Khám Phá"
+    },
+    {
+      "id": "faction",
+      "name": "Ủy Thác & Phe"
+    },
+    {
+      "id": "life",
+      "name": "Đời Sống"
     }
   ]
 }

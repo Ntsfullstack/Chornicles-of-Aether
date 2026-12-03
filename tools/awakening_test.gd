@@ -32,7 +32,7 @@ func _run() -> void:
     var quests: QuestManager = game.quest_manager
     _expect(quests.player_level == 19 and stats.awakening_tier == 0
         and stats.awakening_title().is_empty(), "Legacy load defaults to tier zero and passes level to quests")
-    _expect(game.name_label.text == "Lữ Khách" and game._awakening_aura == null, "Unawakened HUD")
+    _expect(game.name_label.text == game.char_stats.display_name() and game._awakening_aura == null, "Unawakened HUD")
     for index: int in LEVELS.size():
         var level: int = LEVELS[index]
         var tier: int = index + 1
@@ -68,7 +68,7 @@ func _run() -> void:
         _talk(game, GIVERS[index])
         _expect(quests.get_status(id) == QuestManager.REWARDED, "NPC turns in " + id)
         _expect(stats.awakening_tier == tier and stats.awakening_title() == TITLES[index]
-            and game.name_label.text == "Lữ Khách · " + TITLES[index], "Tier and HUD title for " + id)
+            and game.name_label.text == game.char_stats.display_name() + " · " + TITLES[index], "Tier and HUD title for " + id)
         _expect(is_instance_valid(game._awakening_aura) and game._awakening_aura.get_parent() == game.player,
             "Persistent aura follows the player")
         _expect(_has_label(game.hud_layer, "Chuyển Chức · " + TITLES[index]), "Completion shows the awakening banner")
@@ -100,7 +100,7 @@ func _run() -> void:
     var reloaded: Main = GameScene.instantiate()
     root.add_child(reloaded)
     _expect(reloaded.char_stats.awakening_tier == 5 and reloaded.quest_manager.player_level == 100
-        and reloaded.name_label.text == "Lữ Khách · Huyền Thoại" and is_instance_valid(reloaded._awakening_aura),
+        and reloaded.name_label.text == reloaded.char_stats.display_name() + " · Huyền Thoại" and is_instance_valid(reloaded._awakening_aura),
         "Tier, player level, title and aura survive disk reload")
     var legacy: Dictionary = SaveSystem.load_data()
     legacy["stats"].erase("awakening_tier")

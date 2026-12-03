@@ -12,6 +12,13 @@ static func _load_class(character_id: String) -> Dictionary:
         return {}
     var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
     var data: Dictionary = parsed if parsed is Dictionary else {}
+    # Icon v2 (assets/icons/skills_v2/<lớp>_<id>.png) thay ảnh chụp VFX cũ khi có.
+    for school_value: Variant in data.get("martial_arts", []):
+        for node_value: Variant in (school_value as Dictionary).get("nodes", []):
+            var node: Dictionary = node_value
+            var v2: String = SkillDB.icon_v2(character_id, str(node.get("id", "")))
+            if not v2.is_empty():
+                node["icon"] = v2
     _cache[character_id] = data
     return data
 

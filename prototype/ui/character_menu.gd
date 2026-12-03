@@ -934,38 +934,34 @@ func _skill_row(id: String) -> Control:
     var h := HBoxContainer.new()
     h.add_theme_constant_override("separation", 22)
     row.add_child(h)
-    var icon_bg := PanelContainer.new()
     var ring_col: Color = CozyTheme.RARITY.R if d.kind == "active" else CozyTheme.RARITY.SR
-    var sb := CozyTheme.slot_box(ring_col if lv > 0 else CozyTheme.WOOD)
-    sb.set_corner_radius_all(60)
-    sb.set_content_margin_all(14)
-    icon_bg.add_theme_stylebox_override("panel", sb)
-    icon_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # giữ hình tròn, không kéo dọc theo hàng
-    h.add_child(icon_bg)
+    # Icon v2 đã có nền + viền tròn riêng: hiện thẳng, mờ đi khi chưa học.
     var icon := TextureRect.new()
     var icon_path: String = MartialArtsDB.icon_for(stats.character_id, id)
     if icon_path.is_empty():
         icon_path = "res://assets/icons/game-icons/skill_attack.svg"
     icon.texture = load(icon_path)
-    icon.custom_minimum_size = Vector2(68, 68)
+    icon.custom_minimum_size = Vector2(96, 96)
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    icon.modulate = Color.WHITE if lv > 0 else Color(0.5, 0.5, 0.6)
-    icon_bg.add_child(icon)
+    icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    icon.modulate = Color.WHITE if lv > 0 else Color(0.55, 0.55, 0.6)
+    h.add_child(icon)
     var info := VBoxContainer.new()
     info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     info.add_theme_constant_override("separation", 4)
     h.add_child(info)
-    var title := HBoxContainer.new()
-    title.add_theme_constant_override("separation", 14)
-    info.add_child(title)
+    # Tên một dòng riêng (trước đây chung hàng với nhãn nên bị ép xuống dòng từng chữ).
     var nm := Label.new()
     nm.text = d.name
     nm.theme_type_variation = &"HeaderLabel"
-    nm.add_theme_font_size_override("font_size", 30)
-    nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    nm.add_theme_font_size_override("font_size", 28)
+    nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    title.add_child(nm)
+    info.add_child(nm)
+    var title := HBoxContainer.new()
+    title.add_theme_constant_override("separation", 12)
+    info.add_child(title)
     var kind := Label.new()
     kind.text = "Chủ động" if d.kind == "active" else "Nội tại"
     kind.add_theme_font_size_override("font_size", 18)

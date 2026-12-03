@@ -270,7 +270,7 @@ func _ready() -> void:
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
     if SaveSystem.enabled and saved.is_empty() and not selected_from_entry:
         call_deferred("_open_character_select_start")
-    elif SaveSystem.enabled and not saved.is_empty() and char_stats.player_name.is_empty():
+    elif SaveSystem.enabled and (saved.get("stats", {}) as Dictionary).has("character_id") and char_stats.player_name.is_empty():
         call_deferred("_ask_player_name")
     call_deferred("_fit_hud_to_viewport")
     world_streamer.chunk_loaded.connect(_on_forest_chunk_changed)
