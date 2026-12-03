@@ -12,3 +12,4 @@ output/
 .plans/backup-*
 .plans/ornament-attempt-*/
 __pycache__/
+build/

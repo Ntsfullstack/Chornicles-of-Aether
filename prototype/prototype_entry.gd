@@ -24,7 +24,16 @@ func _ready() -> void:
     add_child(layer)
     # Biên dịch sẵn shader trong lúc splash/menu để vào game không khựng.
     add_child(ShaderWarmup.new())
+    if _perf_mode():
+        # Đo hiệu năng trên máy: bỏ splash/menu, vào thẳng game, in FPS mỗi 5 giây.
+        add_child(PerfProbe.new())
+        get_tree().create_timer(1.0).timeout.connect(func(): _start_game("knight"))
+        return
     _show_splash()
+
+func _perf_mode() -> bool:
+    var args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+    return args.has("--perf") or args.has("perf")
 
 func _show_splash() -> void:
     splash_active = true
