@@ -1132,7 +1132,7 @@
             "coast_raider_archer",
             "coast_drowned"
           ],
-          "level": 26,
+          "level": 24,
           "max_alive": 3,
           "camp": "coast_pirates",
           "radius": 3,
@@ -1519,9 +1519,9 @@
           "id": "swamp_chest_03",
           "type": "landmark",
           "pos": [
-            -154,
+            -163,
             0,
-            -48
+            -44
           ],
           "name": "Rương Đầm Lầy 3"
         },
@@ -1588,10 +1588,9 @@
           "level": 31,
           "radius": 4.5,
           "enemy_table": [
-            "swamp_bat",
-            "swamp_slime",
             "swamp_skeleton",
-            "swamp_cultist"
+            "swamp_bat",
+            "swamp_druid"
           ],
           "rank": "normal",
           "local_spawn": true,
@@ -1610,9 +1609,8 @@
           "level": 34,
           "radius": 4.5,
           "enemy_table": [
-            "swamp_bat",
-            "swamp_slime",
-            "swamp_skeleton",
+            "swamp_cultist",
+            "swamp_druid",
             "swamp_cultist"
           ],
           "rank": "normal",
@@ -1632,10 +1630,9 @@
           "level": 37,
           "radius": 4.5,
           "enemy_table": [
-            "swamp_bat",
             "swamp_slime",
-            "swamp_skeleton",
-            "swamp_cultist"
+            "swamp_druid",
+            "swamp_skeleton"
           ],
           "rank": "normal",
           "local_spawn": true,
@@ -1654,10 +1651,9 @@
           "level": 40,
           "radius": 4.5,
           "enemy_table": [
-            "swamp_bat",
+            "swamp_cultist",
             "swamp_slime",
-            "swamp_skeleton",
-            "swamp_cultist"
+            "swamp_bat"
           ],
           "rank": "normal",
           "local_spawn": true,

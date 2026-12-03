@@ -108,7 +108,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _next() -> void:
-    if _done:
+    if _done or not is_inside_tree():
         return
     _index += 1
     if _index >= _shots.size():

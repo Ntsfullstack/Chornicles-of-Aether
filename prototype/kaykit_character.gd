@@ -49,6 +49,112 @@ func configure(model_path: String, texture_path: String = "", activity_library: 
 	apply_toon(model, texture, true)
 	return true
 
+## Nhân vật chủng tộc Quaternius (Elf/Orc, khung xương kiểu UE) + trang phục Modular Outfits cùng khung.
+## Animation là bản KayKit đã chuyển khung (tools/_bake_race_anims.gd) nên dùng chung tên clip.
+const RACE_DIR := "res://assets/quaternius/fantasy_races/"
+const OUTFIT_DIR := "res://assets/quaternius/outfits_fantasy/Outfits/"
+const RACE_ANIMS := "res://assets/custom/race_anims/race_humanoid.res"
+
+func configure_race(race: String, outfit: String = "", hair_tint: Color = Color.WHITE) -> bool:
+	var packed := load(RACE_DIR + race + ".glb") as PackedScene
+	if packed == null:
+		push_warning("Race model missing: %s" % race)
+		return false
+	var scene := packed.instantiate() as Node3D
+	var skeleton := _find_skeleton(scene)
+	for horns: MeshInstance3D in scene.find_children("*_Horns", "MeshInstance3D", true, false):
+		horns.free()
+	if not outfit.is_empty() and skeleton != null:
+		for body: MeshInstance3D in scene.find_children("*_Body", "MeshInstance3D", true, false):
+			body.mesh = _trim_covered(body, race)
+		var clothes_packed := load(OUTFIT_DIR + outfit + ".gltf") as PackedScene
+		if clothes_packed != null:
+			var clothes := clothes_packed.instantiate()
+			for piece: MeshInstance3D in clothes.find_children("*", "MeshInstance3D", true, false):
+				piece.get_parent().remove_child(piece)
+				piece.owner = null
+				skeleton.add_child(piece)
+				piece.skeleton = NodePath("..")
+				piece.mesh = _inflated(piece.mesh, outfit + "/" + piece.name)
+			clothes.free()
+	setup_model(scene, false)
+	var library := load(RACE_ANIMS) as AnimationLibrary
+	if library != null and not animation_player.has_animation_library(&"race"):
+		animation_player.add_animation_library(&"race", library)
+	apply_toon(model, null, true)
+	if hair_tint != Color.WHITE:
+		for mesh: MeshInstance3D in model.find_children("*_Hair", "MeshInstance3D", true, false):
+			var material := mesh.material_override as ShaderMaterial
+			if material != null:
+				material.set_shader_parameter("base_color", hair_tint)
+				material.set_shader_parameter("use_texture", false)
+	return true
+
+static var _inflated_cache: Dictionary = {}
+
+## Đẩy trang phục ra theo pháp tuyến ~1,2 cm để thân trần bên dưới không lòi qua (cache theo mảnh).
+static func _inflated(mesh: Mesh, key: String) -> Mesh:
+	if _inflated_cache.has(key):
+		return _inflated_cache[key]
+	var array_mesh := mesh as ArrayMesh
+	if array_mesh == null:
+		return mesh
+	var result := ArrayMesh.new()
+	for surface: int in array_mesh.get_surface_count():
+		var arrays: Array = array_mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for v: int in vertices.size():
+			vertices[v] += normals[v] * 0.012
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		result.add_surface_from_arrays(array_mesh.surface_get_primitive_type(surface), arrays, [], {},
+			Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if (arrays[Mesh.ARRAY_BONES] as PackedInt32Array).size() == vertices.size() * 8 else 0)
+		result.surface_set_material(surface, array_mesh.surface_get_material(surface))
+	_inflated_cache[key] = result
+	return result
+
+const COVERED_BONES := ["pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r",
+	"thigh_twist_01_l", "thigh_twist_01_r", "calf_twist_01_l", "calf_twist_01_r"]
+
+## Thân Elf/Orc to hơn thân chuẩn của bộ trang phục: bỏ tam giác da hông/chân (nằm dưới quần + ủng).
+static func _trim_covered(body: MeshInstance3D, race: String) -> Mesh:
+	var key: String = race + "/trim"
+	if _inflated_cache.has(key):
+		return _inflated_cache[key]
+	var source := body.mesh as ArrayMesh
+	if source == null or body.skin == null:
+		return body.mesh
+	var covered: Dictionary = {}
+	for bind: int in body.skin.get_bind_count():
+		if str(body.skin.get_bind_name(bind)) in COVERED_BONES:
+			covered[bind] = true
+	var result := ArrayMesh.new()
+	for surface: int in source.get_surface_count():
+		var arrays: Array = source.surface_get_arrays(surface)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var per: int = bones.size() / maxi(1, (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		var hidden := PackedByteArray()
+		hidden.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		for v: int in hidden.size():
+			var best: int = 0
+			for k: int in per:
+				if weights[v * per + k] > weights[v * per + best]:
+					best = k
+			hidden[v] = 1 if covered.has(bones[v * per + best]) else 0
+		var kept := PackedInt32Array()
+		for t: int in range(0, indices.size(), 3):
+			if hidden[indices[t]] == 1 and hidden[indices[t + 1]] == 1 and hidden[indices[t + 2]] == 1:
+				continue
+			kept.append_array([indices[t], indices[t + 1], indices[t + 2]])
+		arrays[Mesh.ARRAY_INDEX] = kept
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+			Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0)
+		result.surface_set_material(surface, source.surface_get_material(surface))
+	_inflated_cache[key] = result
+	return result
+
 func setup_model(scene: Node3D, kaykit_animations: bool) -> void:
 	model = scene
 	add_child(model)

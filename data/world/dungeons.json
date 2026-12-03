@@ -365,7 +365,7 @@
   "swamp_crypt": {
     "name": "Hầm Mộ Sương Mực",
     "region": "r3_swamp",
-    "level": 40,
+    "level": 31,
     "origin": [
       800,
       0,
@@ -379,8 +379,8 @@
       "id": "swamp_crypt_boss",
       "archetype": "swamp_rotten_tree",
       "name": "Cổ Thụ Mộ Sương",
-      "hp": 57000,
-      "attack": 115
+      "hp": 44900,
+      "attack": 104
     },
     "mood": {
       "background": "#141A14",

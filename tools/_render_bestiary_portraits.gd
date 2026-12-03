@@ -1,6 +1,6 @@
 extends SceneTree
 ## Chụp chân dung từng loài quái (archetype gốc, bỏ variant_of) → assets/ui/bestiary/<id>.png (256×256, nền trong).
-## Cần cửa sổ: godot --path . --resolution 1280x720 --script res://tools/_render_bestiary_portraits.gd
+## Cần cửa sổ: godot --path . --resolution 1280x720 --script res://tools/_render_bestiary_portraits.gd [-- id...]
 
 const OUT := "res://assets/ui/bestiary/"
 const SIZE := 256
@@ -33,7 +33,10 @@ func _run() -> void:
     camera.fov = 30.0
     viewport.add_child(camera)
     var count: int = 0
+    var only: PackedStringArray = OS.get_cmdline_user_args()
     for id: String in EnemyDB.ids():
+        if not only.is_empty() and not only.has(id):
+            continue
         var definition: Dictionary = EnemyDB.get_def(id)
         if not str(definition.get("variant_of", "")).is_empty():
             continue

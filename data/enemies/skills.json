@@ -1311,6 +1311,19 @@
       "windup_animation": "Dragon_Attack",
       "animation": "Dragon_Attack",
       "element": "fire"
+    },
+    "druid_thorn_bloom": {
+      "id": "druid_thorn_bloom",
+      "telegraph": "target",
+      "cooldown": 6.5,
+      "windup": 1.0,
+      "range": 7.5,
+      "damage_mult": 1.3,
+      "radius": 2.6,
+      "windup_animation": "Melee_Block",
+      "animation": "Melee_1H_Attack_Chop",
+      "status": "poison",
+      "zone": "earth"
     }
   },
   "profiles": {

@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers_extra/Druid.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Mage.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/props/staff.gltf" id="4"]
+
+[node name="swamp_druid" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Druid_Head")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Skeleton_Mage_Skull", "Skeleton_Mage_Eyes", "Skeleton_Mage_Jaw"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.85, "position": Vector3(0, 0, 0), "rotation": Vector3(0, 0, 0), "orbit": false}])
+proportions = {"head": [Vector3(1.05, 1.05, 1.05), Vector3(0, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.62, 0.6, 0.72, 1)
+glow = Color(0.55, 0.95, 0.45, 1)

@@ -438,6 +438,7 @@ const ENEMY_FX: Dictionary = {
     "boss_aether_ray": {"beam": 0.3, "cast": "evil_ball", "hit": "zap", "accent": "wave"},
     "heavy_strike": {"hit": "impact", "accent": "wave"},
     "root_grasp": {"hit": "earth_spikes", "flash": "short_flash_2", "accent": "roots"},
+    "druid_thorn_bloom": {"shot": "evil_projectile", "hit": "earth_spikes", "accent": "roots"},
     "rotting_pulse": {"hit": "evil_area", "flash": "wide_flash_4", "accent": "poison"},
     "poison_leap": {"hit": "explosion_ground", "flash": "short_flash_4", "accent": "poison"},
     "swamp_cataclysm": {"hit": "big_impact", "flash": "big_flash_5", "accent": "vortex"},

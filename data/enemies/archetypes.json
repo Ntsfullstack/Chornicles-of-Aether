@@ -935,6 +935,36 @@
       "region": "r3_swamp",
       "source_pack": "quaternius/monsters_animated"
     },
+    "swamp_druid": {
+      "name": "Druid Sa Ngã",
+      "family": "cultist",
+      "role": "caster",
+      "element": "wood",
+      "base_hp": 11400.0,
+      "base_attack": 33,
+      "base_exp": 130,
+      "hp_scale_by_level": {
+        "31": 0.83,
+        "34": 0.94
+      },
+      "move_speed": 1.9,
+      "scale": 1.0,
+      "skills": [
+        "druid_thorn_bloom",
+        "root_grasp"
+      ],
+      "ai": {
+        "preferred_distance": 6.5,
+        "retreat_distance": 4.0
+      },
+      "aura": "wood",
+      "asset": "res://assets/characters/monsters/swamp_druid.tscn",
+      "weapon_kind": [
+        "staff"
+      ],
+      "level": 33,
+      "region": "r3_swamp"
+    },
     "swamp_orc_female": {
       "name": "Nữ Orc Giáo Mục",
       "family": "orc",

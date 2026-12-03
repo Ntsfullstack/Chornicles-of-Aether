@@ -53,7 +53,7 @@ func _run() -> void:
     _expect(not game._twin_gods_unlocked() and _find_enemy(game, "temple_twin_gods") == null,
         "Both altars alone cannot spawn the boss")
     _talk(game, "temple_priest")
-    _expect(quests.tracked_id == "ch6_knight" and game._quest_target() == world.poi_position("temple_hall"),
+    _expect(quests.tracked_id == "ch6_knight" and game._quest_target() == world.poi_position("temple_elite"),
         "Knight waypoint points to the hall")
     _talk(game, "temple_priest")
     _expect(quests.get_status("side_temple_wraiths") == QuestManager.ACTIVE and quests.tracked_id == "ch6_knight",

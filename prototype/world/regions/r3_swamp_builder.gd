@@ -447,7 +447,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         chests[id] = chest
         if not capture:
             npcs.append({"node": chest, "prompt": "Mở rương đầm lầy", "action": Callable(host, "_claim_swamp_chest").bind(id)})
-    # Người Elf đầm lầy: nhân vật KayKit Druid có trang phục (bản Fantasy Races là mẫu trần, không anim).
+    # Người Elf đầm lầy: mô hình Elf Quaternius + trang phục, animation KayKit chuyển khung.
     for id: String in ["swamp_elf_guide", "swamp_elf_trader"]:
         var at: Vector3 = _world.poi_position(id)
         var message: String = "Theo lối ván gỗ để tránh nước sâu." if id.ends_with("guide") else "Dây leo niêm phong rương sẽ cháy bằng Ấn Lửa."
@@ -458,8 +458,11 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         elf.before_boss = [message]
         elf.after_boss = [message]
         add_child(elf)
-        elf.configure("res://assets/kaykit/adventurers_extra/Druid.glb",
-            "res://assets/kaykit/adventurers_extra/druid_texture_alt_%s.png" % ("A" if id.ends_with("guide") else "C"), "")
+        if id.ends_with("guide"):
+            elf.configure_race("Elf_Female", "Female_Ranger")
+        else:
+            elf.configure_race("Elf_Male", "Male_Peasant")
+        elf.scale = Vector3.ONE * RaceFolk.BODY_SCALE
         elf.setup_speech()
         if not capture and is_instance_valid(elf):
             npcs.append({"node": elf, "home_yaw": 0.0, "npc_name": _world.poi(id).get("name", ""), "prompt": "Nói chuyện", "action": Callable(host, "_talk_swamp_elf").bind(id, message)})

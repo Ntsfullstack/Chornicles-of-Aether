@@ -214,6 +214,9 @@ func _ready() -> void:
         bounty_boards = BountyBoards.new()
         bounty_boards.build(self)
         npcs.append_array(bounty_boards.interactions)
+        race_folk = RaceFolk.new()
+        race_folk.build(self)
+        npcs.append_array(race_folk.interactions)
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
@@ -310,6 +313,8 @@ func _process(_delta: float) -> void:
         if hud_debug_frames == 2:
             debug_hud_rects()
     world_streamer.update_position(player.global_position)
+    if race_folk != null and not in_instance():
+        race_folk.update(_delta, player.global_position)
     if r2_root != null:
         r2_root.streamer.update_position(player.global_position)
     if r3_root != null:
@@ -532,6 +537,7 @@ var mystic_caches: MysticCaches
 var _mystic_caches_saved: Variant = []
 ## Bảng Ủy Thác theo phe; Thành Tựu kiểm tra mỗi 2 giây.
 var bounty_boards: BountyBoards
+var race_folk: RaceFolk
 var _achievement_clock: float = 2.0
 var _pending_boss_weapon: Dictionary = {}
 var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1753,9 +1759,12 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
         var elements: Array = profile["elements"]
         var prefix: String = "gem_" if elite and randf() < 0.28 else "shard_"
         _spawn_item_drop(at + Vector3(-0.65, 0.0, 0.3), prefix + str(elements.pick_random()))
-    if not peak_boss and not isles_boss and not temple_boss and not highland_boss and randf() < (0.22 if elite else 0.06):
-        var token: String = "realm_seed" if region == "r1_forest" else ("realm_crystal" if region in ["r2_coast", "r3_swamp"] else "aether_core")
-        _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), token)
+    # Vật phẩm thăng hạng: rơi đúng loại người chơi đang cần (trước rơi theo vùng nên ở Bờ Biển/Đầm Lầy
+    # không có Mầm cho mốc 20/30). Đã chạm mốc mà còn thiếu thì rơi dày hơn để cốt truyện không bị chặn.
+    var at_cap: bool = char_stats.level >= char_stats.realm_cap() and char_stats.count_of(char_stats.breakthrough_item()) < char_stats.breakthrough_cost()
+    var token_chance: float = (0.5 if elite else 0.15) if at_cap else (0.22 if elite else 0.06)
+    if not peak_boss and not isles_boss and not temple_boss and not highland_boss and randf() < token_chance:
+        _spawn_item_drop(at + Vector3(0.15, 0.0, 0.55), char_stats.breakthrough_item())
 
 
 func _enemy_loot_position(enemy: PrototypeEnemy) -> Vector3:

@@ -80,8 +80,6 @@ func _add_ground() -> void:
 
 func _add_pack_showcase() -> void:
     for item: Array in [
-        [MEGA_VILLAGE + "Wall_Plaster_WoodGrid.gltf", Vector3(-8.5, 0.2, 5.8), 1.6],
-        [MEGA_VILLAGE + "Roof_RoundTiles_4x8.gltf", Vector3(-8.5, 3.0, 5.8), 1.3],
         [FANTASY_PROPS + "Anvil.gltf", Vector3(-17.0, 0.35, 5.4), 1.4],
         [FANTASY_PROPS + "Candle_1.gltf", Vector3(11.0, 1.1, 0.8), 0.8],
         [FANTASY_PROPS + "BookGroup_Small_3.gltf", Vector3(10.5, 1.0, 1.2), 0.8],

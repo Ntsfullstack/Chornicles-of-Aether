@@ -1275,7 +1275,7 @@
           "type": "kill",
           "archetype": "isles_deckhand",
           "count": 6,
-          "poi": "isles_port"
+          "poi": "isles_spawn_1"
         }
       ],
       "rewards": {
@@ -1380,7 +1380,7 @@
           "type": "kill",
           "archetype": "temple_eclipse_knight",
           "count": 1,
-          "poi": "temple_hall"
+          "poi": "temple_elite"
         }
       ],
       "rewards": {
@@ -1801,7 +1801,7 @@
           "type": "kill",
           "archetype": "temple_eclipse_knight",
           "count": 1,
-          "poi": "temple_hall"
+          "poi": "temple_elite"
         },
         {
           "type": "talk",
