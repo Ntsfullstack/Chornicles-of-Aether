@@ -171,9 +171,24 @@ func _generate(region: String, seed_value: int) -> Dictionary:
             contract["count"] = 1
     var weight: float = {"kill": 1.0, "elite": 1.6, "dungeon": 2.4}[str(contract["kind"])]
     contract["gold"] = int(level * 28 * weight) + 60
-    contract["exp"] = int(CharacterStats.exp_to_next(level) * 0.1 * weight)
+    contract["exp"] = _contract_exp(data, contract, level)
     contract["rep"] = int(REP[str(contract["kind"])])
     return contract
+
+
+## EXP ủy thác ≈ 40% EXP của số quái phải hạ (hầm ≈ 25 quái) để làm ủy thác chỉ tăng tốc
+## lên cấp ~1,4× chứ không phá đường cong (trước đây tính theo % cấp: R7 nhanh gấp 8 lần).
+const EXP_SHARE := 0.4
+
+
+static func _contract_exp(data: Dictionary, contract: Dictionary, level: int) -> int:
+    var kind: String = str(contract["kind"])
+    var archetype: String = str(contract["target"]) if kind != "dungeon" else str((data["normals"] as Array)[0])
+    var rank: String = "elite" if kind == "elite" else "normal"
+    var base: int = roundi(float(EnemyDB.scaled_stats(archetype, level, rank)["exp"]))
+    var per_kill: int = EnemyDB.exp_for(level, level, base, rank)
+    var kills: int = 25 if kind == "dungeon" else int(contract["count"])
+    return maxi(10, int(per_kill * kills * EXP_SHARE))
 
 
 func describe(contract: Dictionary) -> String:
@@ -232,7 +247,7 @@ func turn_in(region: String, index: int) -> bool:
         return false
     list.remove_at(index)
     stats.gold += int(c["gold"])
-    stats.add_exp(int(c["exp"]))
+    stats.add_exp(_contract_exp(defs[region], c, int(defs[region]["level"])))
     stats.contracts_done[region] = int(stats.contracts_done.get(region, 0)) + 1
     var before: int = tier_of(int(stats.reputation.get(region, 0)))
     stats.reputation[region] = int(stats.reputation.get(region, 0)) + int(c["rep"])

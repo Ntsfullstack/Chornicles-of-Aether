@@ -386,6 +386,13 @@ func _spawn_boss() -> void:
         enemy.maximum_health = float(info["hp"])
         enemy.health = enemy.maximum_health
         enemy.attack_damage = float(info["attack"])
+    # EXP boss = tổng EXP quái thường trong hầm (EXP hạng boss mặc định cho tới 3 cấp/lượt ở R2).
+    var mob_exp: int = 0
+    for room: Dictionary in data["rooms"]:
+        for spawn: Dictionary in room.get("enemies", []):
+            mob_exp += roundi(float(EnemyDB.scaled_stats(str(spawn["id"]), int(data["level"]), "normal")["exp"]))
+    # exp_for nhân thêm hệ số hạng boss (×12) nên chia lại.
+    enemy.exp_reward = maxi(1, roundi(float(mob_exp) / float(EnemyDB.get_rank("boss").get("exp", 1.0))))
     enemy.spawn_index = -1
     enemy.set_meta("instance_boss", true)
     enemy.position = builder.rooms["boss"].global_position + Vector3(0.0, 0.5, -6.0)
