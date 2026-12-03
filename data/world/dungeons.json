@@ -164,5 +164,1187 @@
         "boss": "aether_guardian"
       }
     ]
+  },
+  "coast_grotto": {
+    "name": "Hang Triều Đen",
+    "region": "r2_coast",
+    "level": 21,
+    "origin": [
+      700,
+      0,
+      600
+    ],
+    "gate": [
+      127,
+      31
+    ],
+    "boss": {
+      "id": "coast_grotto_boss",
+      "archetype": "coast_captain",
+      "name": "Thuyền Trưởng Triều Đen",
+      "hp": 55000,
+      "attack": 340
+    },
+    "mood": {
+      "background": "#10202A",
+      "ambient": "#5E8A9A",
+      "fog": "#1B3440"
+    },
+    "quest": "ch2_grotto",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "coast_raider_axe",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "coast_drowned",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "coast_raider_archer",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "N": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            2,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          0,
+          -34
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "coast_drowned",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "coast_raider_axe",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "coast_cultist",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "coast_bone_crossbow",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "coast_drowned",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "coast_raider_archer",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          0,
+          -46
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          0,
+          -62
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "coast_grotto_boss"
+      }
+    ]
+  },
+  "swamp_crypt": {
+    "name": "Hầm Mộ Sương Mực",
+    "region": "r3_swamp",
+    "level": 40,
+    "origin": [
+      800,
+      0,
+      600
+    ],
+    "gate": [
+      -163,
+      -64
+    ],
+    "boss": {
+      "id": "swamp_crypt_boss",
+      "archetype": "swamp_rotten_tree",
+      "name": "Cổ Thụ Mộ Sương",
+      "hp": 57000,
+      "attack": 115
+    },
+    "mood": {
+      "background": "#141A14",
+      "ambient": "#71866F",
+      "fog": "#26332A"
+    },
+    "quest": "ch3_crypt",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "swamp_skeleton",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "swamp_bat",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "swamp_skeleton",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "swamp_skeleton",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "swamp_cultist",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "swamp_toxic_frog",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "swamp_slime",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "swamp_cultist",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "swamp_orc_female",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          14,
+          -48
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "swamp_crypt_boss"
+      }
+    ]
+  },
+  "peak_vault": {
+    "name": "Kho Sao Cổ",
+    "region": "r4_peak",
+    "level": 54,
+    "origin": [
+      900,
+      0,
+      600
+    ],
+    "gate": [
+      -37,
+      -257
+    ],
+    "boss": {
+      "id": "peak_vault_boss",
+      "archetype": "peak_warden",
+      "name": "Hộ Vệ Kho Sao",
+      "hp": 90700,
+      "attack": 290
+    },
+    "mood": {
+      "background": "#141828",
+      "ambient": "#8FA4D8",
+      "fog": "#232C48"
+    },
+    "quest": "dungeon_peak_vault",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "peak_golem",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "peak_wisp",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "peak_wisp",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          0,
+          -22
+        ],
+        "doors": {
+          "S": "corridor",
+          "W": "puzzle"
+        },
+        "enemies": [
+          {
+            "id": "peak_hunter",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "peak_warden",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "peak_wisp",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "peak_hunter",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "peak_golem",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "peak_wisp",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          -14,
+          -22
+        ],
+        "doors": {
+          "E": "combat_large",
+          "N": "reward"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          -14,
+          -32
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          -14,
+          -48
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "peak_vault_boss"
+      }
+    ]
+  },
+  "isles_fortress": {
+    "name": "Hầm Pháo Đài Đầu Lâu",
+    "region": "r5_isles",
+    "level": 68,
+    "origin": [
+      1000,
+      0,
+      600
+    ],
+    "gate": [
+      292,
+      4
+    ],
+    "boss": {
+      "id": "isles_fortress_boss",
+      "archetype": "isles_sharkman",
+      "name": "Vua Cá Mập Hầm Muối",
+      "hp": 147000,
+      "attack": 400
+    },
+    "mood": {
+      "background": "#0F1A22",
+      "ambient": "#5C94A0",
+      "fog": "#173039"
+    },
+    "quest": "dungeon_isles_fortress",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "isles_gunner",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "isles_sharkman",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "isles_bomber",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "N": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            1,
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          0,
+          -34
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "isles_sharkman",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "isles_tentacle",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "isles_gunner",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "isles_bomber",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "isles_tentacle",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "isles_gunner",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          0,
+          -46
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          0,
+          -62
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "isles_fortress_boss"
+      }
+    ]
+  },
+  "temple_catacomb": {
+    "name": "Hầm Mộ Nhật Thực",
+    "region": "r6_temple",
+    "level": 83,
+    "origin": [
+      1100,
+      0,
+      600
+    ],
+    "gate": [
+      -214,
+      215
+    ],
+    "boss": {
+      "id": "temple_catacomb_boss",
+      "archetype": "temple_sun_gargoyle",
+      "name": "Thạch Quỷ Hoàng Hôn",
+      "hp": 157000,
+      "attack": 430
+    },
+    "mood": {
+      "background": "#1C1424",
+      "ambient": "#A48CC0",
+      "fog": "#30233C"
+    },
+    "quest": "dungeon_temple_catacomb",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "temple_sentinel",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "temple_acolyte",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "temple_acolyte",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            2,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "temple_moon_wraith",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "temple_sentinel",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "temple_sun_gargoyle",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "temple_acolyte",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "temple_moon_wraith",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "temple_acolyte",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          14,
+          -48
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "temple_catacomb_boss"
+      }
+    ]
+  },
+  "highland_lair": {
+    "name": "Hang Lửa Rồng Ngủ",
+    "region": "r7_highland",
+    "level": 96,
+    "origin": [
+      1200,
+      0,
+      600
+    ],
+    "gate": [
+      548,
+      -238
+    ],
+    "boss": {
+      "id": "highland_lair_boss",
+      "archetype": "highland_golem",
+      "name": "Lõi Dung Nham",
+      "hp": 202000,
+      "attack": 615
+    },
+    "mood": {
+      "background": "#24120C",
+      "ambient": "#C08060",
+      "fog": "#3A1E14"
+    },
+    "quest": "dungeon_highland_lair",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "highland_drake",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "highland_cultist",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "highland_cultist",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          0,
+          -22
+        ],
+        "doors": {
+          "S": "corridor",
+          "W": "puzzle"
+        },
+        "enemies": [
+          {
+            "id": "highland_golem",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "highland_wyvern_rider",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "highland_drake",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "highland_cultist",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "highland_drake",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "highland_cultist",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          -14,
+          -22
+        ],
+        "doors": {
+          "E": "combat_large",
+          "N": "reward"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          -14,
+          -32
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          -14,
+          -48
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "highland_lair_boss"
+      }
+    ]
   }
 }

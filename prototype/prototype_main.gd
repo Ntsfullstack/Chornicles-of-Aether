@@ -110,6 +110,9 @@ var start_fresh := false
 var vibration_enabled := true
 var previous_health := -1.0
 var in_dungeon := false
+## Hầm vùng R2–R7 (InstanceDungeon); in_instance() = đang ở Hải Đăng hoặc hầm vùng.
+var instance_dungeon: InstanceDungeon
+var _instance_clears_saved: Variant = {}
 var dungeon_cleared: bool:
     get: return quest_manager != null and quest_manager.get_status("ch1_boss") == QuestManager.REWARDED
 var resume_dungeon_room := 0
@@ -246,6 +249,11 @@ func _ready() -> void:
     foraging.update_map(r1_map, r2_map)
     aether_crystals.update_map([r1_map, r2_map, r3_map])
     _register_forest_gate()
+    instance_dungeon = InstanceDungeon.new()
+    instance_dungeon.name = "InstanceDungeon"
+    add_child(instance_dungeon)
+    instance_dungeon.setup(self)
+    instance_dungeon.restore(_instance_clears_saved)
     _sync_coast_progress()
     _build_ui()
     var router_for_select := get_node_or_null("/root/Router")
@@ -327,13 +335,13 @@ func _process(_delta: float) -> void:
     _spawn_refresh -= _delta
     if _spawn_refresh <= 0.0:
         _spawn_refresh = 0.35
-        if not in_dungeon:
+        if not in_instance():
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
-    if not in_dungeon:
+    if not in_instance():
         _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map or map_area == r7_map, map_area == r2_map or map_area == r5_map or map_area == r6_map, map_area == r3_map, map_area == r4_map, map_area == r7_map)
     _update_peak_cold(_delta, map_area == r4_map)
-    if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_dungeon:
+    if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_instance():
         _queue_save()
     if camera_rig != null:
         var desired_camera: Vector3 = player.global_position + Vector3(0.0, 13.8 + _camera_lift, 16.4)
@@ -347,6 +355,10 @@ func _process(_delta: float) -> void:
     _update_footsteps(_delta)
     if in_dungeon:
         _update_dungeon_room()
+    if instance_dungeon != null:
+        instance_dungeon.update_gates(_delta)
+        if instance_dungeon.active():
+            instance_dungeon.update(_delta)
     _update_loot_pickup(_delta)
     _collect_clock -= _delta
     if _collect_clock <= 0.0:
@@ -363,7 +375,7 @@ func _process(_delta: float) -> void:
     var quest_target := _quest_target()
     if minimap != null:
         var minimap_target := quest_target
-        if quest_target.is_finite() and not in_dungeon:
+        if quest_target.is_finite() and not in_instance():
             minimap_target = _overworld_waypoint(map_area, quest_target)
         minimap.set_world_state(map_area, player.global_position, player.rotation.y, minimap_target, enemy_positions)
     if is_instance_valid(world_map):
@@ -406,7 +418,7 @@ func _physics_process(delta: float) -> void:
         return
     _update_attack_range_ring()
     var lift := 0.0
-    if not in_dungeon and player.global_position.z < -35.0:
+    if not in_instance() and player.global_position.z < -35.0:
         var from := player.global_position + Vector3.UP * 1.2
         var desired := player.global_position + Vector3(0, 13.8, 16.4)
         var space := get_world_3d().direct_space_state
@@ -708,7 +720,7 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     return at
 
 func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: bool) -> bool:
-    if in_dungeon or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
+    if in_instance() or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
     if current == r7_map and zone.region != HIGHLAND:
@@ -809,7 +821,7 @@ func _sync_forest_wildlife() -> void:
     for point: Dictionary in _wildlife_points:
         var id := str(point.id)
         var at := _spawn_at(point)
-        var active := not in_dungeon and world_streamer.is_spawn_zone_active(at) and player.global_position.distance_to(at) < 35.0
+        var active := not in_instance() and world_streamer.is_spawn_zone_active(at) and player.global_position.distance_to(at) < 35.0
         if active and not _wildlife.has(id):
             var animal := ForestWildlife.new()
             animal.name = id
@@ -1359,9 +1371,14 @@ func _open_world_map() -> void:
             player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, dungeon_map])
     world_map.closed.connect(_close_world_map)
 
+func in_instance() -> bool:
+    return in_dungeon or (instance_dungeon != null and instance_dungeon.active())
+
 func _current_map_area() -> MapAreaScript:
     if in_dungeon:
         return dungeon_map
+    if instance_dungeon != null and instance_dungeon.active():
+        return instance_dungeon.map
     if r2_map.bounds.has_point(r2_map.local(player.global_position)):
         return r2_map
     if r3_map.bounds.has_point(r3_map.local(player.global_position)):
@@ -1585,6 +1602,9 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         enemy_health_bars.erase(enemy)
         if is_instance_valid(bar):
             bar.queue_free()
+    if enemy.has_meta("instance_enemy") or enemy.has_meta("instance_boss"):
+        instance_dungeon.on_enemy_defeated(enemy)
+        return
     if enemy.rank == "boss" and enemy.spawn_index < 0:
         _drop_regional_gear(enemy.global_position, FOREST, false, true)
         _drop_enemy_fragments(enemy, "dungeon_lighthouse", "aether_boss_fragments")
@@ -2217,6 +2237,7 @@ func _load_game(data: Dictionary) -> void:
         quest_manager.states["ch2_opening"] = QuestManager.ACTIVE
         quest_manager.progress["ch2_opening"] = []
     resume_dungeon_room = int(data.get("dungeon_room", 0))
+    _instance_clears_saved = data.get("instance_dungeons", {})
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     _shrine_activated = bool(data.get("village_shrine", false))
@@ -2317,6 +2338,8 @@ func _save_game() -> void:
     if not SaveSystem.enabled:
         return
     var at := dungeon_gate_position + Vector3(0, 1.0, 4.0) if in_dungeon else player.global_position
+    if instance_dungeon != null and instance_dungeon.active():
+        at = instance_dungeon.return_position + Vector3(0, 0.6, 2.6)
     if is_instance_valid(_trial_arena):
         at = _trial_return
     _last_saved_position = at
@@ -2325,6 +2348,7 @@ func _save_game() -> void:
         "stats": char_stats.to_dict(), "quest_manager": quest_manager.to_dict(),
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
+        "instance_dungeons": instance_dungeon.to_save() if instance_dungeon != null else {},
         "village_shrine": _shrine_activated,
         "coast_shrine": _coast_shrine, "coast_claims": _coast_claims,
         "swamp_claims": _swamp_claims, "burned_growth": _burned_growth,
@@ -2401,7 +2425,7 @@ func _objective_label(objective: Dictionary) -> String:
     return "Mục tiêu"
 
 func _record_quest_location() -> void:
-    if in_dungeon:
+    if in_instance():
         return
     for id in quest_manager.active_quests():
         var objectives: Array = quest_manager.get_quest(id)["objectives"]
@@ -2687,7 +2711,7 @@ func _update_progress_hud() -> void:
         realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.realm_cap()]
     if breakthrough_button != null:
         breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.MAX_LEVEL
-        breakthrough_button.disabled = is_instance_valid(_trial_arena) or in_dungeon or not char_stats.can_breakthrough()
+        breakthrough_button.disabled = is_instance_valid(_trial_arena) or in_instance() or not char_stats.can_breakthrough()
     if quest_progress != null:
         var tracked := quest_manager.tracked_quest()
         var objectives: Array = tracked.get("objectives", [])
@@ -2780,7 +2804,7 @@ func _on_mystic_skill_used(skill_id: String) -> void:
         _show_combat_text("Cánh Gió")
 
 func _on_breakthrough_pressed() -> void:
-    if is_instance_valid(_trial_arena) or in_dungeon:
+    if is_instance_valid(_trial_arena) or in_instance():
         return
     var trial: Dictionary = char_stats.start_breakthrough_trial()
     if not trial.is_empty():
@@ -3142,7 +3166,10 @@ func _spawn_dungeon_boss() -> void:
     boss.guards_requested.connect(_summon_boss_guards)
     boss.element_hit_number.connect(_on_damage_number)
     enemies.append(boss)
-    # Thanh máu boss cố định giữa mép trên màn hình (khung gỗ + tên + pha).
+    _attach_boss_frame(boss, "VỆ BINH AETHER  ·  PHA 1")
+
+## Thanh máu boss cố định giữa mép trên màn hình (khung gỗ + tên + pha).
+func _attach_boss_frame(boss: PrototypeEnemy, title: String) -> void:
     boss_frame = PanelContainer.new()
     boss_frame.name = "BossFrame"
     boss_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3158,7 +3185,7 @@ func _spawn_dungeon_boss() -> void:
     col.add_theme_constant_override("separation", 4)
     boss_frame.add_child(col)
     boss_name_label = CozyTheme.label_style(Label.new(), 26, CozyTheme.CREAM, true, 6)
-    boss_name_label.text = "VỆ BINH AETHER  ·  PHA 1"
+    boss_name_label.text = title
     boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     col.add_child(boss_name_label)
     var hp := ProgressBar.new()
@@ -3348,6 +3375,8 @@ func _update_npcs(delta: float) -> void:
             continue
         if in_dungeon and (dungeon_root == null or not dungeon_root.is_ancestor_of(node)):
             continue
+        if instance_dungeon != null and instance_dungeon.active() and not instance_dungeon.owns(node):
+            continue
         var to_player := player.global_position - node.global_position
         to_player.y = 0.0
         var d := to_player.length()
@@ -3414,7 +3443,7 @@ func _unlock_boss_gate() -> bool:
 
 func _collect_aether_crystal(id: String) -> void:
     var crystal: Node3D = aether_crystals.nodes.get(id)
-    if in_dungeon or crystal == null or player.global_position.distance_to(crystal.global_position) > 4.5:
+    if in_instance() or crystal == null or player.global_position.distance_to(crystal.global_position) > 4.5:
         return
     if not aether_crystals.collect(id, char_stats):
         return
@@ -3690,7 +3719,7 @@ func _update_footsteps(delta: float) -> void:
         return
     _step_timer = 0.36
     var surface := &"footstep_grass"
-    if in_dungeon:
+    if in_instance():
         surface = &"footstep_stone"
     elif bool(player.get("in_stream")):
         surface = &"footstep_water"

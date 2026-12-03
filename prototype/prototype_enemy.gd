@@ -42,6 +42,8 @@ var health_bar: ProgressBar
 var nameplate: Label3D
 var visual: KayKitCharacter
 var body_scale: float = 1.0
+## Phóng to thêm (boss hầm dùng thân quái thường nhưng to hơn).
+var scale_bonus: float = 1.0
 var visual_height: float = 1.9
 var body_radius: float = 0.55
 var role: String = "melee"
@@ -116,7 +118,7 @@ func _init_cc_resist() -> void:
 
 func build_body() -> void:
     var definition := EnemyDB.get_def(archetype_id)
-    body_scale = float(definition.get("scale", 1.0))
+    body_scale = float(definition.get("scale", 1.0)) * scale_bonus
     var capsule := CollisionShape3D.new()
     capsule.name = "BodyCollision"
     var dimensions: Array = definition.get("body_size", [])

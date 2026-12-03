@@ -17,12 +17,25 @@ func _run() -> void:
     _check_definitions(quests, game.world_data)
     var chapters: Array[int] = []
     quests.chapter_started.connect(func(chapter: int) -> void: chapters.append(chapter))
-    quests.from_dict({"states": {"ch1_intro": QuestManager.REWARDED, "ch2_opening": QuestManager.REWARDED},
-        "tracked_id": "ch2_opening", "current_chapter": 2})
+    var chapter_two: Dictionary = {"ch1_intro": QuestManager.REWARDED}
+    for id: String in ["ch2_opening", "ch2_navy", "ch2_tidepool", "ch2_pirates", "ch2_grotto", "ch2_epilogue"]:
+        chapter_two[id] = QuestManager.REWARDED
+    quests.from_dict({"states": chapter_two, "tracked_id": "ch2_epilogue", "current_chapter": 2})
     _expect(chapters == [3] and quests.tracked_id == "ch3_swamp_opening", "Resume after chapter 2")
     quests.record_reach("swamp_gate")
     _talk(game, "swamp_elf_guide")
-    _expect(quests.tracked_id == "ch3_swamp_boss", "Swamp guide awards the opening quest")
+    _expect(quests.tracked_id == "ch3_cemetery", "Swamp guide awards the opening quest")
+    # Chuỗi mới: nghĩa địa → hầm mộ (hầm vùng) → trại giáo đồ → Mẫu Thụ.
+    quests.record_reach("swamp_cemetery")
+    quests.record_kill("swamp_skeleton", [], 6)
+    _talk(game, "swamp_elf_guide")
+    _expect(quests.tracked_id == "ch3_crypt", "Cemetery leads to the crypt dungeon")
+    quests.record_boss_defeat("swamp_crypt_boss")
+    _talk(game, "swamp_elf_guide")
+    _expect(quests.tracked_id == "ch3_camps", "Crypt leads to the cultist camps")
+    quests.record_kill("swamp_cultist", [], 8)
+    _talk(game, "swamp_elf_guide")
+    _expect(quests.tracked_id == "ch3_swamp_boss", "Camps lead to the swamp boss")
     _expect(game._quest_target() == game.world_data.poi_position("swamp_boss"), "Swamp boss marker")
     _fight_boss(game, "swamp_root_mother", "swamp_boss_spawn", "ch3_swamp_boss")
     _talk(game, "swamp_elf_guide")

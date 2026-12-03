@@ -283,18 +283,185 @@
         }
       ],
       "rewards": {
-        "exp": 47500,
+        "exp": 8000,
         "gold": 0,
         "items": []
       },
       "next": [
-        "ch3_swamp_opening"
+        "ch2_navy"
       ],
       "dialogue_start": [
         "Ngọn đèn tắt khi Vệ Binh Aether gục xuống. Đưa ta mảnh đèn của Eira, rồi ta sẽ thắp lại cho tàu ngoài vịnh."
       ],
       "dialogue_complete": [
         "Đèn đã sáng. Tàu ngoài vịnh có thể trở về."
+      ]
+    },
+    {
+      "id": "ch2_navy",
+      "chapter": 2,
+      "title": "Thuyền Đen Ngoài Vịnh",
+      "type": "main",
+      "giver_npc": "Đội trưởng Vũ",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Đội trưởng Vũ",
+          "count": 1,
+          "target": "coast_guard"
+        }
+      ],
+      "rewards": {
+        "exp": 6000,
+        "gold": 120,
+        "items": []
+      },
+      "next": [
+        "ch2_tidepool"
+      ],
+      "dialogue_start": [
+        "Đèn vừa sáng thì tàu tuần báo về: những chiếc thuyền buồm đen ra vào một hang ngầm phía nam. Hãy tới Đồn Hải Quân gặp Đội trưởng Vũ."
+      ],
+      "dialogue_complete": [
+        "Thuyền đen chở xác người chết đuối về hang. Trước hết phải dọn Vũng Xương Trắng."
+      ]
+    },
+    {
+      "id": "ch2_tidepool",
+      "chapter": 2,
+      "title": "Vũng Xương Trắng",
+      "type": "main",
+      "giver_npc": "Đội trưởng Vũ",
+      "prerequisites": [
+        "ch2_navy"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "coast_drowned",
+          "count": 5,
+          "poi": "coast_tidepool_spawn"
+        }
+      ],
+      "rewards": {
+        "exp": 9000,
+        "gold": 220,
+        "items": []
+      },
+      "next": [
+        "ch2_pirates"
+      ],
+      "dialogue_start": [
+        "Xác chết đuối bò lên từ Vũng Xương Trắng mỗi khi triều rút. Hạ năm cái xác để lính đồn đi tuần được."
+      ],
+      "dialogue_complete": [
+        "Trên xác có dấu sơn đen của bọn hải tặc. Chúng đang canh lối vào hang."
+      ]
+    },
+    {
+      "id": "ch2_pirates",
+      "chapter": 2,
+      "title": "Pháo Đài Hải Tặc",
+      "type": "main",
+      "giver_npc": "Đội trưởng Vũ",
+      "prerequisites": [
+        "ch2_tidepool"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "coast_raider_axe",
+          "count": 4,
+          "poi": "coast_pirate_spawn"
+        },
+        {
+          "type": "kill",
+          "archetype": "coast_raider_archer",
+          "count": 3,
+          "poi": "coast_pirate_spawn"
+        }
+      ],
+      "rewards": {
+        "exp": 10000,
+        "gold": 260,
+        "items": []
+      },
+      "next": [
+        "ch2_grotto"
+      ],
+      "dialogue_start": [
+        "Bọn hải tặc dựng pháo đài gỗ ngay trên miệng hang. Phá vòng gác của chúng."
+      ],
+      "dialogue_complete": [
+        "Lối xuống Hang Triều Đen đã lộ ra cạnh Vũng Xương Trắng. Thuyền Trưởng Triều Đen đang ở dưới đó."
+      ]
+    },
+    {
+      "id": "ch2_grotto",
+      "chapter": 2,
+      "title": "Hang Triều Đen",
+      "type": "main",
+      "giver_npc": "Đội trưởng Vũ",
+      "prerequisites": [
+        "ch2_pirates"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "coast_grotto_boss",
+          "poi": "coast_grotto_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 400,
+        "items": [
+          "ore_silver"
+        ]
+      },
+      "next": [
+        "ch2_epilogue"
+      ],
+      "dialogue_start": [
+        "Xuống Hang Triều Đen, vượt các phòng canh và hạ Thuyền Trưởng Triều Đen."
+      ],
+      "dialogue_complete": [
+        "Thuyền trưởng gục xuống, để lại tấm hải đồ vẽ một đầm lầy tím ở phía tây."
+      ]
+    },
+    {
+      "id": "ch2_epilogue",
+      "chapter": 2,
+      "title": "Hải Đồ Đầm Lầy",
+      "type": "main",
+      "giver_npc": "Người gác Hải Đăng",
+      "prerequisites": [
+        "ch2_grotto"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Người gác Hải Đăng",
+          "count": 1,
+          "target": "coast_keeper"
+        }
+      ],
+      "rewards": {
+        "exp": 2500,
+        "gold": 150,
+        "items": []
+      },
+      "next": [
+        "ch3_swamp_opening"
+      ],
+      "dialogue_start": [
+        "Mang tấm hải đồ về cho người gác Hải Đăng."
+      ],
+      "dialogue_complete": [
+        "Đầm lầy phía tây đang nuốt ánh sáng. Một tinh linh elf đã chờ ở cổng mực."
       ]
     },
     {
@@ -429,7 +596,7 @@
       "type": "main",
       "giver_npc": "Tinh Linh Elf Dẫn Đường",
       "prerequisites": [
-        "ch2_opening"
+        "ch2_epilogue"
       ],
       "objectives": [
         {
@@ -452,7 +619,7 @@
         ]
       },
       "next": [
-        "ch3_swamp_boss"
+        "ch3_cemetery"
       ],
       "dialogue_start": [
         "Đầm lầy phía tây đang nuốt ánh sáng. Hãy theo lối mòn qua cổng mực."
@@ -462,13 +629,115 @@
       ]
     },
     {
+      "id": "ch3_cemetery",
+      "chapter": 3,
+      "title": "Nghĩa Địa Sương Mực",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_swamp_opening"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "swamp_cemetery"
+        },
+        {
+          "type": "kill",
+          "archetype": "swamp_skeleton",
+          "count": 6,
+          "poi": "swamp_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 4000,
+        "gold": 260,
+        "items": []
+      },
+      "next": [
+        "ch3_crypt"
+      ],
+      "dialogue_start": [
+        "Xương cốt trong nghĩa địa đang đứng dậy theo tiếng gọi dưới bùn. Tới Nghĩa Địa Sương Mực và đánh tan chúng."
+      ],
+      "dialogue_complete": [
+        "Dưới nghĩa địa có một hầm mộ cổ. Rễ mục đang mọc ra từ đó."
+      ]
+    },
+    {
+      "id": "ch3_crypt",
+      "chapter": 3,
+      "title": "Hầm Mộ Sương Mực",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_cemetery"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "swamp_crypt_boss",
+          "poi": "swamp_crypt_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 8000,
+        "gold": 420,
+        "items": [
+          "ore_silver"
+        ]
+      },
+      "next": [
+        "ch3_camps"
+      ],
+      "dialogue_start": [
+        "Vào Hầm Mộ Sương Mực và chặt gốc Cổ Thụ Mộ Sương, mạch rễ nuôi Mẫu Thụ."
+      ],
+      "dialogue_complete": [
+        "Mạch rễ đã đứt. Giáo đồ trong các trại sẽ cố nối lại nó."
+      ]
+    },
+    {
+      "id": "ch3_camps",
+      "chapter": 3,
+      "title": "Trại Giáo Đồ",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_crypt"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "swamp_cultist",
+          "count": 8,
+          "poi": "swamp_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 6000,
+        "gold": 300,
+        "items": []
+      },
+      "next": [
+        "ch3_swamp_boss"
+      ],
+      "dialogue_start": [
+        "Giáo đồ Sương Mực đang làm lễ quanh các trại. Hạ tám kẻ để phá nghi lễ."
+      ],
+      "dialogue_complete": [
+        "Nghi lễ tan. Mẫu Thụ Mục Rữa đã trồi lên khỏi bùn."
+      ]
+    },
+    {
       "id": "ch3_swamp_boss",
       "chapter": 3,
       "title": "Mẫu Thụ Mục Rữa",
       "type": "main",
       "giver_npc": "Tinh Linh Elf Dẫn Đường",
       "prerequisites": [
-        "ch3_swamp_opening"
+        "ch3_camps"
       ],
       "objectives": [
         {
@@ -478,7 +747,7 @@
         }
       ],
       "rewards": {
-        "exp": 10000,
+        "exp": 6000,
         "gold": 360,
         "items": []
       },
@@ -510,7 +779,7 @@
         }
       ],
       "rewards": {
-        "exp": 26000,
+        "exp": 12000,
         "gold": 220,
         "items": []
       },
@@ -1055,7 +1324,9 @@
           ]
         }
       ],
-      "rewards": {"exp": 275000},
+      "rewards": {
+        "exp": 275000
+      },
       "next": [
         "ch6_altars"
       ],
@@ -1081,7 +1352,9 @@
           "target": "temple_altars"
         }
       ],
-      "rewards": {"exp": 400000},
+      "rewards": {
+        "exp": 400000
+      },
       "next": [
         "ch6_knight"
       ],
@@ -1110,7 +1383,9 @@
           "poi": "temple_hall"
         }
       ],
-      "rewards": {"exp": 530000},
+      "rewards": {
+        "exp": 530000
+      },
       "next": [
         "ch6_boss"
       ],
@@ -1142,7 +1417,9 @@
           "poi": "temple_sanctum"
         }
       ],
-      "rewards": {"exp": 720000},
+      "rewards": {
+        "exp": 720000
+      },
       "next": [
         "ch6_epilogue"
       ],
@@ -1569,6 +1846,134 @@
       ],
       "dialogue_complete": [
         "Ta sẽ kể cho những người đến sau về Kẻ Rơi Từ Sao và trận chiến dưới miệng núi lửa. Từ hôm nay, họ sẽ biết ngươi là Huyền Thoại."
+      ]
+    },
+    {
+      "id": "dungeon_peak_vault",
+      "chapter": 4,
+      "title": "Chinh phục Kho Sao Cổ",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch4_opening"
+      ],
+      "min_level": 44,
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "peak_vault_boss",
+          "poi": "peak_vault_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 5000,
+        "gold": 600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Kho Sao Cổ. Bên trong, Hộ Vệ Kho Sao canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Kho Sao Cổ đã bị chinh phục."
+      ]
+    },
+    {
+      "id": "dungeon_isles_fortress",
+      "chapter": 5,
+      "title": "Chinh phục Hầm Pháo Đài Đầu Lâu",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch5_opening"
+      ],
+      "min_level": 58,
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "isles_fortress_boss",
+          "poi": "isles_fortress_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 7000,
+        "gold": 900,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Hầm Pháo Đài Đầu Lâu. Bên trong, Vua Cá Mập Hầm Muối canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Hầm Pháo Đài Đầu Lâu đã bị chinh phục."
+      ]
+    },
+    {
+      "id": "dungeon_temple_catacomb",
+      "chapter": 6,
+      "title": "Chinh phục Hầm Mộ Nhật Thực",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch6_opening"
+      ],
+      "min_level": 73,
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "temple_catacomb_boss",
+          "poi": "temple_catacomb_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 9000,
+        "gold": 1200,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Hầm Mộ Nhật Thực. Bên trong, Thạch Quỷ Hoàng Hôn canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Hầm Mộ Nhật Thực đã bị chinh phục."
+      ]
+    },
+    {
+      "id": "dungeon_highland_lair",
+      "chapter": 7,
+      "title": "Chinh phục Hang Lửa Rồng Ngủ",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "min_level": 86,
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "highland_lair_boss",
+          "poi": "highland_lair_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 11000,
+        "gold": 1600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Hang Lửa Rồng Ngủ. Bên trong, Lõi Dung Nham canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Hang Lửa Rồng Ngủ đã bị chinh phục."
       ]
     }
   ],

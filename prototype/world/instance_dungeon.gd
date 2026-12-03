@@ -1,0 +1,525 @@
+class_name InstanceDungeon
+extends Node
+## Hầm vùng R2–R7 (dữ liệu trong data/world/dungeons.json, trừ "lighthouse").
+## Mỗi hầm: cổng ở thế giới mở → phòng nhỏ → hành lang → phòng đố đuốc → phòng lớn (có tinh anh)
+## → phòng rương → phòng boss. Chơi lại được; lần đầu chinh phục thưởng thêm Trang Sách Cổ và vũ khí.
+## Thoát/tải lại giữa chừng sẽ đưa người chơi về cổng (không lưu tiến độ trong hầm).
+
+const Builder := preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
+const MapAreaScript := preload("res://prototype/map_area.gd")
+const DATA_PATH := "res://data/world/dungeons.json"
+const DOORWAY := "res://assets/kaykit/dungeon/models/wall_doorway.gltf"
+const GATE_ACTIVATE := 70.0
+const QUEST_RADIUS := 14.0
+const BOSS_SCALE := 1.55
+const ROOM_TITLES := {"combat_small": "PHÒNG CHIẾN ĐẤU NHỎ", "combat_large": "PHÒNG CHIẾN ĐẤU LỚN"}
+
+var game: Node
+var defs: Dictionary = {}
+## Số lần chinh phục mỗi hầm (lưu vào save).
+var clears: Dictionary = {}
+var gates: Array[Dictionary] = []
+var active_key: String = ""
+var builder: Builder
+var map: MapAreaScript
+var boss: PrototypeEnemy
+var return_position: Vector3 = Vector3.INF
+var _return_respawn: Vector3
+var _return_bounds: Rect2
+var _order: Array[String] = []
+var _cleared: Dictionary = {}
+var _encounter: String = ""
+var _presence: String = ""
+var _puzzle_solved: bool = false
+var _chest_claimed: bool = false
+var _boss_done: bool = false
+var _npc_entries: Array[Dictionary] = []
+var _gate_clock: float = 0.0
+## Sau khi chết: chờ vài giây rồi mới cho phòng hiện tại bắt đầu lại trận.
+var _respawn_grace: float = 0.0
+const RESPAWN_GRACE := 3.0
+
+
+func setup(host: Node) -> void:
+    game = host
+    var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+    for key: String in parsed:
+        if key != "lighthouse":
+            defs[key] = parsed[key]
+    for key: String in defs:
+        _build_gate(key)
+    var player: PrototypePlayer = game.player
+    player.element_strike.connect(_on_strike)
+    player.defeated.connect(_on_player_defeated)
+
+
+func active() -> bool:
+    return not active_key.is_empty()
+
+
+func spec(key: String = "") -> Dictionary:
+    return defs.get(active_key if key.is_empty() else key, {})
+
+
+func owns(node: Node) -> bool:
+    return active() and is_instance_valid(builder) and builder.is_ancestor_of(node)
+
+
+func to_save() -> Dictionary:
+    return clears.duplicate()
+
+
+func restore(data: Variant) -> void:
+    clears.clear()
+    if data is Dictionary:
+        for key: String in data:
+            clears[key] = int(data[key])
+
+
+# --- Cổng ngoài thế giới mở -------------------------------------------------------------
+
+func _build_gate(key: String) -> void:
+    var data: Dictionary = defs[key]
+    var gate := Node3D.new()
+    gate.name = "DungeonGate_" + key
+    var at: Array = data["gate"]
+    gate.position = Vector3(float(at[0]), 0.0, float(at[1]))
+    gate.visible = false
+    game.add_child(gate)
+    var doorway: Node3D = (load(DOORWAY) as PackedScene).instantiate()
+    gate.add_child(doorway)
+    KayKitCharacter.apply_toon(doorway)
+    var veil := MeshInstance3D.new()
+    var quad := QuadMesh.new()
+    quad.size = Vector2(2.2, 2.9)
+    veil.mesh = quad
+    veil.position = Vector3(0, 1.45, 0.05)
+    var material := StandardMaterial3D.new()
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    material.albedo_color = Color(Color(str(data["mood"]["ambient"])), 0.78)
+    material.emission_enabled = true
+    material.emission = Color(str(data["mood"]["ambient"]))
+    veil.material_override = material
+    gate.add_child(veil)
+    var lamp := OmniLight3D.new()
+    lamp.light_color = Color(str(data["mood"]["ambient"]))
+    lamp.light_energy = 1.6
+    lamp.omni_range = 7.0
+    lamp.position = Vector3(0, 2.0, 1.2)
+    gate.add_child(lamp)
+    var label := Label3D.new()
+    label.text = "%s\nCấp %d" % [str(data["name"]), int(data["level"])]
+    label.font_size = 44
+    label.outline_size = 10
+    label.pixel_size = 0.0085
+    label.position = Vector3(0, 4.3, 0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    gate.add_child(label)
+    var entry: Dictionary = {"node": gate, "prompt": "Vào " + str(data["name"]), "action": confirm.bind(key)}
+    game.npcs.append(entry)
+    gates.append({"key": key, "node": gate, "snapped": false, "label": label})
+
+
+## Đặt cổng lên mặt đất khi người chơi lại gần (địa hình được nạp theo vùng) và tự nhận nhiệm vụ hầm.
+func update_gates(delta: float) -> void:
+    _gate_clock -= delta
+    if _gate_clock > 0.0 or active():
+        return
+    _gate_clock = 0.4
+    var player: PrototypePlayer = game.player
+    for gate: Dictionary in gates:
+        var node: Node3D = gate["node"]
+        var flat := Vector2(node.global_position.x - player.global_position.x, node.global_position.z - player.global_position.z)
+        if flat.length() > GATE_ACTIVATE:
+            continue
+        if not bool(gate["snapped"]):
+            var ground: Vector3 = _ground_at(node.global_position)
+            if not ground.is_finite():
+                continue
+            node.global_position = ground
+            node.visible = true
+            gate["snapped"] = true
+        var key: String = gate["key"]
+        var label: Label3D = gate["label"]
+        label.text = "%s\nCấp %d%s" % [str(defs[key]["name"]), int(defs[key]["level"]),
+            "  ·  Đã chinh phục" if int(clears.get(key, 0)) > 0 else ""]
+        if flat.length() < QUEST_RADIUS:
+            var quest_id: String = str(defs[key].get("quest", ""))
+            var quests: QuestManager = game.quest_manager
+            if quests.get_status(quest_id) == QuestManager.AVAILABLE and str(quests.get_quest(quest_id).get("type", "")) == "side":
+                quests.start(quest_id)
+
+
+func _ground_at(at: Vector3) -> Vector3:
+    var space: PhysicsDirectSpaceState3D = (game as Node3D).get_world_3d().direct_space_state
+    # Ưu tiên lớp địa hình (8); vùng dựng bằng khối tĩnh thì dò lớp 1, bỏ qua người chơi.
+    for mask: int in [8, 1]:
+        var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 400.0, at.z), Vector3(at.x, -200.0, at.z), mask)
+        ray.exclude = [(game.player as CollisionObject3D).get_rid()]
+        var hit: Dictionary = space.intersect_ray(ray)
+        if not hit.is_empty():
+            return hit["position"]
+    return Vector3.INF
+
+
+func gate_position(key: String) -> Vector3:
+    for gate: Dictionary in gates:
+        if gate["key"] == key:
+            return (gate["node"] as Node3D).global_position
+    return Vector3.INF
+
+
+func confirm(key: String) -> void:
+    var data: Dictionary = defs[key]
+    var stats: CharacterStats = game.char_stats
+    var need: int = int(data["level"]) - 10
+    if stats.level < need:
+        game._show_combat_text("%s · Cần đạt cấp %d" % [str(data["name"]), need])
+        return
+    var times: int = int(clears.get(key, 0))
+    var body: String = "Cấp đề nghị %d. %s\nRời hầm giữa chừng sẽ quay về cổng." % [int(data["level"]),
+        "Đã chinh phục %d lần." % times if times > 0 else "Lần đầu chinh phục thưởng Trang Sách Cổ và vũ khí boss."]
+    var popup := ModalPopup.confirm(game.popup_layer, str(data["name"]), body, enter.bind(key), "Vào hầm")
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+
+
+# --- Vào / ra hầm ------------------------------------------------------------------------
+
+func enter(key: String) -> void:
+    if active() or game.in_dungeon or not defs.has(key):
+        return
+    var data: Dictionary = defs[key]
+    var player: PrototypePlayer = game.player
+    active_key = key
+    _order.clear()
+    for room: Dictionary in data["rooms"]:
+        _order.append(str(room["id"]))
+    _cleared.clear()
+    _encounter = ""
+    _presence = ""
+    _puzzle_solved = false
+    _chest_claimed = false
+    _boss_done = false
+    _respawn_grace = 0.0
+    var origin_coords: Array = data["origin"]
+    var origin := Vector3(float(origin_coords[0]), float(origin_coords[1]), float(origin_coords[2]))
+    map = MapAreaScript.new(true, origin, game.world_data, "dungeon_" + key)
+    builder = Builder.new()
+    builder.build_dungeon(game, key, origin, map, str(data["name"]))
+    _dress_rooms(data)
+    var entry: Vector3 = builder.rooms[_order[0]].global_position + Vector3(0.0, 0.65, 3.6)
+    var exit_marker := Node3D.new()
+    builder.rooms[_order[0]].add_child(exit_marker)
+    exit_marker.global_position = entry + Vector3(3.4, -0.65, 0.4)
+    _npc_entries = [
+        {"node": exit_marker, "prompt": "Ra cổng hầm", "action": leave},
+        {"node": builder.chest, "prompt": "Mở rương", "action": _claim_chest},
+    ]
+    for npc: Dictionary in _npc_entries:
+        game.npcs.append(npc)
+    return_position = player.global_position
+    _return_respawn = player.respawn_point
+    _return_bounds = player.move_bounds
+    Sfx.area(&"dungeon")
+    game._sync_overworld_spawns()
+    _apply_mood(true)
+    player.global_position = entry
+    player.velocity = Vector3.ZERO
+    player.respawn_point = entry
+    player.move_bounds = game.world_data.region_bounds("dungeon_" + key)
+    player.open_world = false
+    player.invulnerable_time = 0.6
+    if game.camera_rig != null:
+        game.camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    builder.restore_puzzle(false, _required_element())
+    builder.mark_chest(false)
+    for id: String in builder.gates:
+        builder.set_gate_open(id, id in ["corridor", "reward"])
+    builder.set_room_visibility(_order[0])
+    _presence = _order[0]
+    _start_combat(_order[0])
+
+
+func leave() -> void:
+    if not active():
+        return
+    var player: PrototypePlayer = game.player
+    var back: Vector3 = return_position
+    # Đồ còn rơi trong hầm được mang ra cổng thay vì mất.
+    for drop: Node3D in game.loot_nodes.duplicate():
+        if is_instance_valid(drop) and map.bounds.has_point(map.local(drop.global_position)):
+            drop.global_position = back + Vector3(randf_range(-1.2, 1.2), 0.3, randf_range(1.0, 2.2))
+    for enemy: PrototypeEnemy in game.enemies.duplicate():
+        if is_instance_valid(enemy) and (enemy.has_meta("instance_enemy") or enemy.has_meta("instance_boss") or enemy.has_meta("summoned_minion")):
+            game._remove_enemy(enemy)
+    boss = null
+    if is_instance_valid(game.boss_frame):
+        game.boss_frame.queue_free()
+    for npc: Dictionary in _npc_entries:
+        game.npcs.erase(npc)
+    _npc_entries.clear()
+    builder.queue_free()
+    builder = null
+    active_key = ""
+    _apply_mood(false)
+    player.global_position = back + Vector3(0.0, 0.6, 2.6)
+    player.respawn_point = _return_respawn
+    player.move_bounds = _return_bounds
+    player.open_world = true
+    player.velocity = Vector3.ZERO
+    return_position = Vector3.INF
+    game._load_forest_floor()
+    game._sync_overworld_spawns()
+    SkillVFX.portal(game, player.global_position + Vector3(0, -0.5, -0.6), [Color("#B6F6FF"), Color("#2D748C")], 1.05, 1.6)
+    if game.camera_rig != null:
+        game.camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
+    game._queue_save()
+
+
+## Nền tối che mặt nước/địa hình bên dưới + đèn trần màu riêng mỗi hầm để các hầm khác nhau.
+func _dress_rooms(data: Dictionary) -> void:
+    var mood: Dictionary = data.get("mood", {})
+    var void_plane := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(400, 400)
+    void_plane.mesh = plane
+    void_plane.position = Vector3(0, -0.9, -30)
+    var void_material := StandardMaterial3D.new()
+    void_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    void_material.albedo_color = Color(str(mood.get("background", "#1B1418")))
+    void_plane.material_override = void_material
+    builder.add_child(void_plane)
+    var tint := Color(str(mood.get("ambient", "#A07A68")))
+    for id: String in builder.rooms:
+        var lamp := OmniLight3D.new()
+        lamp.light_color = tint
+        lamp.light_energy = 1.4 if id == "boss" else 0.9
+        lamp.omni_range = 16.0 if id == "boss" else 11.0
+        lamp.position = Vector3(0, 4.5, 0)
+        lamp.shadow_enabled = false
+        builder.rooms[id].add_child(lamp)
+
+
+func _apply_mood(inside: bool) -> void:
+    game._set_dungeon_mood(inside)
+    if not inside:
+        return
+    var mood: Dictionary = spec().get("mood", {})
+    var env: Environment = game.world_environment
+    if env == null:
+        return
+    env.background_color = Color(str(mood.get("background", "#1B1418")))
+    env.ambient_light_color = Color(str(mood.get("ambient", "#A07A68")))
+    env.fog_light_color = Color(str(mood.get("fog", "#2A1E22")))
+
+
+# --- Diễn biến trong hầm -----------------------------------------------------------------
+
+func update(delta: float) -> void:
+    if not active() or not is_instance_valid(builder):
+        return
+    if _respawn_grace > 0.0:
+        _respawn_grace -= delta
+        return
+    var player: PrototypePlayer = game.player
+    var room: String = builder.room_at(player.global_position, 0.85)
+    if room.is_empty() or room == _presence:
+        return
+    _presence = room
+    builder.set_room_visibility(room)
+    if room.begins_with("combat") and not _cleared.has(room) and _encounter.is_empty():
+        _set_previous_gate(room, false)
+        _start_combat(room)
+    elif room == "puzzle" and not _puzzle_solved:
+        game._show_combat_text("Thắp đuốc theo thứ tự %s bằng đòn %s" % [builder.puzzle_order_text(),
+            Elements.display_name(_required_element())])
+    elif room == "boss" and not _boss_done and _encounter.is_empty():
+        _set_previous_gate(room, false)
+        _spawn_boss()
+
+
+func _required_element() -> String:
+    var player: PrototypePlayer = game.player
+    return builder.puzzle_required_element(player.combat_element())
+
+
+func _set_previous_gate(room: String, open: bool) -> void:
+    var index: int = _order.find(room)
+    if index > 0:
+        builder.set_gate_open(_order[index - 1], open, true)
+
+
+func _start_combat(room: String) -> void:
+    var data: Dictionary = builder.spec_for(room)
+    var roster: Array = data.get("enemies", [])
+    if roster.is_empty():
+        return
+    _encounter = room
+    var level: int = int(spec()["level"])
+    var elite_index: int = int(data.get("elite", -1))
+    var origin: Vector3 = builder.rooms[room].global_position
+    for index in roster.size():
+        var spawn: Dictionary = roster[index]
+        var at: Vector3 = origin + Builder.as_position(spawn["at"]) + Vector3.UP * 0.5
+        var enemy: PrototypeEnemy = game._create_enemy(str(spawn["id"]), at, level, "%s_%s_%d" % [active_key, room, index],
+            "instance_enemy", "elite" if index == elite_index else "")
+        if enemy != null:
+            enemy.set_meta("instance_room", room)
+    game._show_combat_text(str(ROOM_TITLES.get(room, "CHIẾN ĐẤU")))
+
+
+func _spawn_boss() -> void:
+    var data: Dictionary = spec()
+    var info: Dictionary = data["boss"]
+    _encounter = "boss"
+    Sfx.stinger(&"boss_intro")
+    Sfx.area(&"boss")
+    var enemy := PrototypeEnemy.new()
+    enemy.name = "Boss_" + active_key
+    enemy.configure_archetype(str(info["archetype"]), int(data["level"]) + 1, "boss")
+    enemy.enemy_name = str(info["name"])
+    enemy.scale_bonus = BOSS_SCALE
+    # Chỉ số boss hầm đặt thẳng theo boss thế giới cùng vùng (~45% máu, ~75% sát thương):
+    # hệ số theo hạng của từng loài quái chênh nhau quá nhiều để dùng chung.
+    if info.has("hp"):
+        enemy.maximum_health = float(info["hp"])
+        enemy.health = enemy.maximum_health
+        enemy.attack_damage = float(info["attack"])
+    enemy.spawn_index = -1
+    enemy.set_meta("instance_boss", true)
+    enemy.position = builder.rooms["boss"].global_position + Vector3(0.0, 0.5, -6.0)
+    game.add_child(enemy)
+    enemy.build_body()
+    enemy.setup(game.player)
+    enemy.awakened = true
+    enemy.defeated.connect(game._on_enemy_defeated)
+    enemy.skill_damage_applied.connect(game._on_enemy_skill_hit)
+    enemy.element_hit_number.connect(game._on_damage_number)
+    enemy.minions_requested.connect(game._summon_enemy_minions)
+    enemy.phase_changed.connect(_on_boss_phase)
+    game.enemies.append(enemy)
+    game._attach_boss_frame(enemy, "%s  ·  PHA 1" % str(info["name"]).to_upper())
+    boss = enemy
+    game._show_combat_text(str(info["name"]).to_upper() + " · PHÒNG BOSS")
+
+
+func _on_boss_phase(phase: int) -> void:
+    if not is_instance_valid(boss):
+        return
+    var title: String = "%s  ·  PHA %d" % [boss.enemy_name.to_upper(), phase]
+    SkillVFX.shockwave(game, boss.global_position, Color("#FF8A5B"), 4.5, 0.7)
+    game._show_combat_text(title)
+    if is_instance_valid(game.boss_name_label):
+        game.boss_name_label.text = title
+
+
+## Gọi từ _on_enemy_defeated của màn chính (sau khi đã xoá thanh máu).
+func on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    var stats: CharacterStats = game.char_stats
+    var region: String = str(spec().get("region", "r1_forest"))
+    game.enemies.erase(enemy)
+    var earned: int = enemy.experience_for(stats.level)
+    stats.add_exp(earned)
+    game._show_combat_text("+%d EXP" % earned)
+    game.quest_manager.record_kill(enemy.archetype_id, [] as Array[String])
+    if enemy == boss:
+        _finish(enemy, region)
+        return
+    if not enemy.has_meta("instance_enemy"):
+        return
+    game._roll_regional_loot(enemy, region)
+    if randf() < 0.6:
+        game._spawn_coin_drop(game._enemy_loot_position(enemy), randi_range(8, 24) + int(spec()["level"]))
+    var room: String = str(enemy.get_meta("instance_room", ""))
+    for other: Variant in game.enemies:
+        if is_instance_valid(other) and not (other as PrototypeEnemy).dead and (other as PrototypeEnemy).get_meta("instance_room", "") == room:
+            return
+    _cleared[room] = true
+    _encounter = ""
+    builder.set_gate_open(room, true, true)
+    _set_previous_gate(room, true)
+    game._show_combat_text("Phòng đã sạch · cửa mở")
+
+
+func _finish(enemy: PrototypeEnemy, region: String) -> void:
+    var data: Dictionary = spec()
+    var stats: CharacterStats = game.char_stats
+    _boss_done = true
+    _encounter = ""
+    boss = null
+    if is_instance_valid(game.boss_frame):
+        game.boss_frame.queue_free()
+    for other: Variant in game.enemies.duplicate():
+        if is_instance_valid(other) and (other as Node).has_meta("summoned_minion"):
+            game._remove_enemy(other)
+    clears[active_key] = int(clears.get(active_key, 0)) + 1
+    var first: bool = int(clears[active_key]) == 1
+    var at: Vector3 = game._enemy_loot_position(enemy)
+    game._drop_regional_gear(at, region, false, true)
+    game._drop_enemy_fragments(enemy, region)
+    game._spawn_coin_drop(at + Vector3(0.6, 0.0, 0.3), int(data["level"]) * (60 if first else 20), true)
+    game._spawn_item_drop(at + Vector3(-0.6, 0.0, 0.4), "martial_tome_fragment", {}, "", 3 if first else 1)
+    if first or randf() < 0.35:
+        var weapon: Dictionary = WeaponLoot.choose(region, stats.character_id, false, true)
+        if not weapon.is_empty():
+            game._drop_forged_weapon(at + Vector3(0.0, 0.0, 1.0), weapon)
+    var boss_id: String = str(data["boss"]["id"])
+    game.quest_manager.record_boss_defeat(boss_id)
+    var quest_id: String = str(data.get("quest", ""))
+    if str(game.quest_manager.get_quest(quest_id).get("giver_npc", "")).is_empty():
+        game._grant_quest_reward(quest_id)
+    builder.set_gate_open("reward", true, true)
+    Sfx.stinger(&"victory")
+    var name_text: String = str(data["name"])
+    game._show_progress_banner("%s · Chinh phục%s" % [name_text, " lần đầu" if first else ""])
+    var popup := ModalPopup.open(game.popup_layer, name_text + " đã được chinh phục", 760)
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    popup.body.add_child(game._make_label("Nhặt chiến lợi phẩm rồi ra cổng hầm. Có thể quay lại chinh phục bất cứ lúc nào."))
+    popup.add_action("Nhặt chiến lợi phẩm", Callable(), true)
+    popup.add_action("Ra cổng hầm", leave)
+    game._save_game()
+
+
+func _claim_chest() -> void:
+    if _chest_claimed or not is_instance_valid(builder):
+        return
+    _chest_claimed = true
+    builder.mark_chest(true, true)
+    var region: String = str(spec().get("region", "r1_forest"))
+    var at: Vector3 = builder.chest.global_position + Vector3(0.0, 0.0, 1.2)
+    game._drop_regional_gear(at, region, true, false)
+    game._spawn_coin_drop(at + Vector3(0.6, 0.0, 0.0), int(spec()["level"]) * 15)
+    Sfx.ui(&"quest_new")
+
+
+func _on_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String) -> void:
+    if not active() or _puzzle_solved or not is_instance_valid(builder):
+        return
+    var result: int = builder.strike_torch(origin, direction, reach, area, element, _required_element())
+    match result:
+        Builder.TorchStrike.WRONG_ELEMENT:
+            game._show_combat_text("Sai nguyên tố")
+        Builder.TorchStrike.WRONG_ORDER:
+            game._show_combat_text("Sai thứ tự · thử lại")
+        Builder.TorchStrike.SOLVED:
+            _puzzle_solved = true
+            builder.set_gate_open("puzzle", true, true)
+            game._show_combat_text("Ba ngọn đuốc đã sáng · cửa mở")
+
+
+## Chết trong hầm: hồi sinh ở phòng đầu, trận đang dở được dọn để vào lại phòng là đánh lại.
+func _on_player_defeated() -> void:
+    if not active():
+        return
+    for enemy: Variant in game.enemies.duplicate():
+        if is_instance_valid(enemy) and ((enemy as Node).has_meta("instance_enemy") or (enemy as Node).has_meta("instance_boss") or (enemy as Node).has_meta("summoned_minion")):
+            game._remove_enemy(enemy)
+    if is_instance_valid(game.boss_frame):
+        game.boss_frame.queue_free()
+    boss = null
+    if not _encounter.is_empty():
+        _set_previous_gate(_encounter, true)
+    _encounter = ""
+    _presence = ""
+    _respawn_grace = RESPAWN_GRACE

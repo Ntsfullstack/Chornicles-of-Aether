@@ -108,7 +108,9 @@ func _check_definitions(quests: QuestManager, world: WorldData) -> void:
             if objective.get("type") == "kill" and objective.has("archetype"):
                 _expect(str(objective["archetype"]) in archetypes, "Kill archetype for " + id)
             if objective.get("type") == "defeat_boss" and int(quests.get_quest(id).get("chapter", 0)) == 5:
-                _expect(str(objective["target"]) in archetypes, "Boss archetype for " + id)
+                # Boss hầm vùng dùng mã "<hầm>_boss" (InstanceDungeon), không phải loài quái.
+                var target: String = str(objective["target"])
+                _expect(target in archetypes or target.ends_with("_boss"), "Boss archetype for " + id)
     for zone: Dictionary in world.pois_of_type("r5_isles", "spawn_zone"):
         for archetype: String in zone.get("enemy_table", []):
             _expect(archetype in archetypes, "Island spawn archetype " + archetype)

@@ -20,14 +20,23 @@ var puzzle_progress := 0
 var chest: TreasureChest
 var _chest_label: Label3D
 
+var title := "Hầm Hải Đăng"
+var first_room := ""
+
 func build(host: Node3D, capture: bool = false) -> void:
-    dungeon_map = host.dungeon_map
+    build_dungeon(host, "lighthouse", host.DUNGEON_ORIGIN, host.dungeon_map, "Hầm Hải Đăng", capture)
+
+## Dựng một hầm bất kỳ trong dungeons.json tại `origin` (Hải Đăng hoặc hầm vùng R2–R7).
+func build_dungeon(host: Node3D, key: String, origin: Vector3, map: MapAreaScript, dungeon_title: String,
+        capture: bool = false) -> void:
+    dungeon_map = map
     dungeon_map.features.clear()
-    name = "HamHaiDang"
-    position = host.DUNGEON_ORIGIN
+    title = dungeon_title
+    name = "HamHaiDang" if key == "lighthouse" else "Ham_" + key
+    position = origin
     host.add_child(self)
-    var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
-    room_specs.assign(parsed["lighthouse"]["rooms"])
+    room_specs.assign(load_spec(key)["rooms"])
+    first_room = str(room_specs[0]["id"])
     for spec: Dictionary in room_specs:
         var room := Library.new()
         var id: String = spec["id"]
@@ -44,7 +53,7 @@ func build(host: Node3D, capture: bool = false) -> void:
             room.add_child(chest)
             chest.build(Color("#F7D59F"))
             room.collision_box(chest.position + Vector3.UP * 0.32, Vector3(1.4, 0.64, 1.0))
-            _chest_label = _label(room, "Rương Hải Đăng", chest.position + Vector3.UP * 1.5)
+            _chest_label = _label(room, "Rương " + title.trim_prefix("Hầm "), chest.position + Vector3.UP * 1.5)
     _batch_static_geometry()
     for spec: Dictionary in room_specs:
         var room: Library = rooms[str(spec["id"])]
@@ -52,7 +61,11 @@ func build(host: Node3D, capture: bool = false) -> void:
             var next: String = spec["doors"][side]
             if room_specs.find(spec) < _room_index(next):
                 _build_gate(room, side, str(spec["id"]), capture)
-    _label(rooms["combat_small"], "HẦM HẢI ĐĂNG", Vector3(-3.7, 2.55, 3.3))
+    _label(rooms[first_room], title.to_upper(), Vector3(-3.7, 2.55, 3.3))
+
+static func load_spec(key: String) -> Dictionary:
+    var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+    return parsed.get(key, {})
 
 func _batch_static_geometry() -> void:
     for id: String in rooms:
@@ -262,7 +275,7 @@ func _set_torch(index: int, lit: bool, color: Color) -> void:
     puzzle_labels[index].modulate = color.lightened(0.24) if lit else Color.WHITE
 
 func mark_chest(claimed: bool, animate: bool = false) -> void:
-    _chest_label.text = "Rương đã mở" if claimed else "Rương Hải Đăng"
+    _chest_label.text = "Rương đã mở" if claimed else "Rương " + title.trim_prefix("Hầm ")
     _chest_label.modulate = Color("#B5ABA6") if claimed else OPEN_COLOR
     chest.set_open(claimed, animate)
 

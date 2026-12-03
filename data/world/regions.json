@@ -1203,6 +1203,16 @@
             6
           ],
           "name": "Thuyền Phu Rook"
+        },
+        {
+          "id": "coast_grotto_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            127,
+            0,
+            31
+          ],
+          "name": "Hang Triều Đen"
         }
       ]
     },
@@ -1671,6 +1681,16 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "swamp_boss"
+        },
+        {
+          "id": "swamp_crypt_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            -163,
+            0,
+            -64
+          ],
+          "name": "Hầm Mộ Sương Mực"
         }
       ]
     },
@@ -2059,6 +2079,16 @@
             -266
           ],
           "name": "Gương Ánh Sao"
+        },
+        {
+          "id": "peak_vault_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            -37,
+            0,
+            -257
+          ],
+          "name": "Kho Sao Cổ"
         }
       ]
     },
@@ -2482,6 +2512,16 @@
             46
           ],
           "name": "Cổng Sao Vịnh Xác Tàu"
+        },
+        {
+          "id": "isles_fortress_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            292,
+            0,
+            4
+          ],
+          "name": "Hầm Pháo Đài Đầu Lâu"
         }
       ]
     },
@@ -2864,6 +2904,16 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "temple_sanctum"
+        },
+        {
+          "id": "temple_catacomb_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            -214,
+            0,
+            215
+          ],
+          "name": "Hầm Mộ Nhật Thực"
         }
       ]
     },
@@ -3285,8 +3335,114 @@
           "rank": "boss",
           "local_spawn": true,
           "camp": "highland_caldera"
+        },
+        {
+          "id": "highland_lair_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            548,
+            0,
+            -238
+          ],
+          "name": "Hang Lửa Rồng Ngủ"
         }
       ]
+    },
+    {
+      "id": "dungeon_coast_grotto",
+      "name": "Hang Triều Đen",
+      "origin": [
+        700,
+        0,
+        600
+      ],
+      "bounds": [
+        688.0,
+        524.0,
+        24.0,
+        84.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_swamp_crypt",
+      "name": "Hầm Mộ Sương Mực",
+      "origin": [
+        800,
+        0,
+        600
+      ],
+      "bounds": [
+        792.0,
+        538.0,
+        34.0,
+        70.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_peak_vault",
+      "name": "Kho Sao Cổ",
+      "origin": [
+        900,
+        0,
+        600
+      ],
+      "bounds": [
+        874.0,
+        538.0,
+        36.0,
+        70.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_isles_fortress",
+      "name": "Hầm Pháo Đài Đầu Lâu",
+      "origin": [
+        1000,
+        0,
+        600
+      ],
+      "bounds": [
+        988.0,
+        524.0,
+        24.0,
+        84.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_temple_catacomb",
+      "name": "Hầm Mộ Nhật Thực",
+      "origin": [
+        1100,
+        0,
+        600
+      ],
+      "bounds": [
+        1092.0,
+        538.0,
+        34.0,
+        70.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_highland_lair",
+      "name": "Hang Lửa Rồng Ngủ",
+      "origin": [
+        1200,
+        0,
+        600
+      ],
+      "bounds": [
+        1174.0,
+        538.0,
+        36.0,
+        70.0
+      ],
+      "pois": []
     }
   ]
 }
