@@ -58,6 +58,8 @@ var contracts: Dictionary = {}
 var contracts_done: Dictionary = {}
 var reputation_tiers_claimed: Dictionary = {}
 var character_id: String = "rogue"
+## Tên người chơi đặt lúc bắt đầu (rỗng = dùng tên lớp nhân vật).
+var player_name: String = ""
 var weapon_element: String = ""
 var attributes: Dictionary = {"str": 5, "vit": 5, "int": 5, "agi": 5}
 var attribute_points: int = 0
@@ -1404,7 +1406,7 @@ func to_dict() -> Dictionary:
 	for slot: String in equipped:
 		var entry: Variant = equipped[slot]
 		eq[slot] = _save_entry(entry) if entry != null else null
-	return {"character_id": character_id, "weapon_element": weapon_element, "level": level, "xp": xp, "awakening_tier": awakening_tier, "attributes": attributes, "attribute_points": attribute_points,
+	return {"character_id": character_id, "player_name": player_name, "weapon_element": weapon_element, "level": level, "xp": xp, "awakening_tier": awakening_tier, "attributes": attributes, "attribute_points": attribute_points,
 		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "skill_one": _equipped_skill_one, "equipped": eq, "inventory": inv, "gold": gold,
 		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
 		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
@@ -1422,6 +1424,7 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	invalidate_derived()
 	configure_character(str(d.get("character_id", "rogue")))
+	player_name = str(d.get("player_name", "")).strip_edges().left(16)
 	_affix_sequence = maxi(0, int(d.get("affix_sequence", 0)))
 	quick_items = DEFAULT_QUICK_ITEMS.duplicate()
 	var saved_recipes: Variant = d.get("known_recipes", [])
@@ -1579,3 +1582,8 @@ func record_bestiary_kill(archetype: String) -> int:
 func bestiary_damage(archetype: String) -> float:
 	var tier: int = bestiary_tier(bestiary_species(archetype))
 	return BESTIARY_DAMAGE[tier - 1] if tier > 0 else 0.0
+
+
+## Tên hiện trên HUD: tên người chơi đặt, hoặc tên lớp nhân vật nếu chưa đặt.
+func display_name() -> String:
+	return player_name if not player_name.is_empty() else str(character_def().get("name", "Lữ Khách"))

@@ -270,6 +270,8 @@ func _ready() -> void:
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
     if SaveSystem.enabled and saved.is_empty() and not selected_from_entry:
         call_deferred("_open_character_select_start")
+    elif SaveSystem.enabled and not saved.is_empty() and char_stats.player_name.is_empty():
+        call_deferred("_ask_player_name")
     call_deferred("_fit_hud_to_viewport")
     world_streamer.chunk_loaded.connect(_on_forest_chunk_changed)
     world_streamer.chunk_unloaded.connect(_on_forest_chunk_changed)
@@ -1015,7 +1017,9 @@ func _make_portrait(pos: Vector2, sz: Vector2) -> Control:
     # KayKitCharacter để có tư thế Idle (model glb gốc đứng T-pose) + toon shader như ngoài cảnh.
     var model := KayKitCharacter.new()
     vp.add_child(model)
-    model.configure("res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb")
+    # Chân dung đúng lớp nhân vật đang chơi (trước đây cứng Rogue_Hooded cho mọi lớp).
+    var profile: Dictionary = char_stats.character_def() if char_stats != null else CharacterDB.get_def(selected_character_id)
+    model.configure(str(profile.get("model", "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb")), str(profile.get("texture", "")))
     model.play("Idle_A")
     var cam := Camera3D.new()
     cam.fov = 28.0
@@ -1473,11 +1477,13 @@ func _open_character_select_start() -> void:
     get_tree().paused = true
     var select: CharacterSelect = CharacterSelect.open(popup_layer, selected_character_id)
     select.confirmed.connect(func(id: String):
-        var router := get_node_or_null("/root/Router")
-        if router != null:
-            router.params = {"character_id": id}
-        get_tree().paused = false
-        get_tree().reload_current_scene()
+        var entry := NameEntry.open(popup_layer, str(CharacterDB.get_def(id).get("name", "")))
+        entry.confirmed.connect(func(player_name: String) -> void:
+            var router := get_node_or_null("/root/Router")
+            if router != null:
+                router.params = {"character_id": id, "player_name": player_name}
+            get_tree().paused = false
+            get_tree().reload_current_scene())
     )
 
 func _on_player_health(current: float, maximum: float) -> void:
@@ -2201,6 +2207,9 @@ func _set_hud_visible(value: bool) -> void:
 func _setup_character_stats(saved: Dictionary) -> void:
     char_stats = CharacterStats.new()
     char_stats.configure_character(selected_character_id)
+    var router_name := get_node_or_null("/root/Router")
+    if router_name != null and router_name.params.has("player_name"):
+        char_stats.player_name = str(router_name.params.player_name).strip_edges().left(16)
     var starter_weapon := str(CharacterDB.get_def(selected_character_id).get("starter_item", "dagger_traveler"))
     char_stats.equip_new(ItemDB.get_item(starter_weapon))
     char_stats.equip_new(ItemDB.get_item("cloak_moss"))
@@ -2209,6 +2218,8 @@ func _setup_character_stats(saved: Dictionary) -> void:
     char_stats.add_item(ItemDB.get_item("stone_heal"), 3)
     char_stats.add_item(ItemDB.get_item("jar_mana"), 2)
     _load_game(saved)
+    if router_name != null and router_name.params.has("player_name") and saved.is_empty():
+        char_stats.player_name = str(router_name.params.player_name).strip_edges().left(16)
     char_stats.leveled_up.connect(_on_level_up)
     char_stats.changed.connect(_on_stats_changed)
     player.bind_stats(char_stats)
@@ -2725,7 +2736,8 @@ func _update_progress_hud() -> void:
     _update_key_hud()
     if name_label != null:
         var title: String = char_stats.awakening_title()
-        name_label.text = "Lữ Khách · " + title if not title.is_empty() else "Lữ Khách"
+        var shown: String = char_stats.display_name()
+        name_label.text = shown + " · " + title if not title.is_empty() else shown
         name_label.add_theme_font_size_override("font_size", 24 if not title.is_empty() else 32)
     if level_label != null:
         level_label.text = str(char_stats.level)
@@ -3506,6 +3518,21 @@ func _check_achievements() -> void:
     if not fresh.is_empty():
         char_stats.changed.emit()
         _queue_save()
+
+
+## Save cũ chưa có tên: hỏi tên một lần.
+func _ask_player_name() -> void:
+    if popup_layer == null:
+        return
+    _set_hud_visible(false)
+    get_tree().paused = true
+    var entry := NameEntry.open(popup_layer, str(char_stats.character_def().get("name", "")))
+    entry.confirmed.connect(func(player_name: String) -> void:
+        char_stats.player_name = player_name
+        get_tree().paused = false
+        _set_hud_visible(true)
+        _update_progress_hud()
+        _save_game())
 
 
 ## Hiệu ứng thế giới của Bí Thuật đã học: hiện Rương Ẩn, mặt nước sâu R5 đi được.

@@ -35,9 +35,18 @@ func _run() -> void:
         _fail("Character selection missing")
         return
     select.confirm_button.pressed.emit()
+    var naming := entry.layer.find_child("NameEntry", true, false) as NameEntry
+    if naming == null:
+        _fail("Name entry missing after character selection")
+        return
+    naming._input.text = "  Aren  "
+    naming._submit()
     var game: Node = entry.get_node("PrototypeMain")
     if game.char_stats.character_id != "rogue":
         _fail("New character did not enter gameplay")
+        return
+    if game.char_stats.player_name != "Aren" or not str(game.name_label.text).begins_with("Aren"):
+        _fail("Chosen name not shown on the HUD (%s)" % game.name_label.text)
         return
     entry.queue_free()
     await process_frame

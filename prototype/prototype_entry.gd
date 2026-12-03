@@ -161,11 +161,13 @@ func _show_character_select() -> void:
     select.confirmed.connect(_on_character_confirmed)
 
 func _on_character_confirmed(id: String) -> void:
-    _start_game(id, true)
+    _clear_overlay()
+    var entry := NameEntry.open(layer, str(CharacterDB.get_def(id).get("name", "")))
+    entry.confirmed.connect(func(player_name: String) -> void: _start_game(id, true, player_name))
 
 var _game_started: bool = false
 
-func _start_game(id: String, new_game := false) -> void:
+func _start_game(id: String, new_game := false, player_name: String = "") -> void:
     # Chặn bấm đúp "Tiếp tục"/"Chọn": trước đây mỗi lần bấm tạo thêm một ván chồng lên nhau.
     if _game_started:
         return
@@ -173,6 +175,8 @@ func _start_game(id: String, new_game := false) -> void:
     var router := get_node_or_null("/root/Router")
     if router != null:
         router.params = {"character_id": id}
+        if not player_name.is_empty():
+            router.params["player_name"] = player_name
     _clear_overlay()
     var started_ms: int = Time.get_ticks_msec()
     var game: Node = load("res://prototype/prototype_main.tscn").instantiate()
