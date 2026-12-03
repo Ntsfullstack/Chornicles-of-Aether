@@ -247,7 +247,7 @@ func _ready() -> void:
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     foraging.refresh(Time.get_unix_time_from_system())
     foraging.update_map(r1_map, r2_map)
-    aether_crystals.update_map([r1_map, r2_map, r3_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map])
     _register_forest_gate()
     instance_dungeon = InstanceDungeon.new()
     instance_dungeon.name = "InstanceDungeon"
@@ -3447,7 +3447,7 @@ func _collect_aether_crystal(id: String) -> void:
         return
     if not aether_crystals.collect(id, char_stats):
         return
-    aether_crystals.update_map([r1_map, r2_map, r3_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map])
     _show_combat_text("Tinh Thể Aether %d/%d · +1 điểm sao" % [aether_crystals.crystals_found.size(), aether_crystals.nodes.size()])
     _save_game()
 

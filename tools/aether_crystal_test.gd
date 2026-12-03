@@ -17,17 +17,20 @@ func _run() -> void:
     root.add_child(game)
     await process_frame
     var crystals: AetherCrystals = game.aether_crystals
-    _expect(crystals.nodes.size() == 45, "45 crystals loaded into the world")
-    for prefix: String in ["r1_", "r2_", "r3_"]:
+    _expect(crystals.nodes.size() == 105, "105 crystals loaded into the world")
+    for prefix: String in ["r1_", "r2_", "r3_", "r4_", "r5_", "r6_", "r7_"]:
         var count: int = 0
         for id: String in crystals.nodes:
             count += int(id.begins_with(prefix))
         _expect(count == 15, "%s region count" % prefix)
-    for i: int in crystals.nodes.size():
-        var a: Vector3 = crystals.nodes.values()[i].position
-        for j: int in range(i + 1, crystals.nodes.size()):
-            var b: Vector3 = crystals.nodes.values()[j].position
-            _expect(Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) >= 25.0, "crystals too close")
+    var ids: Array = crystals.nodes.keys()
+    for i: int in ids.size():
+        var a: Vector3 = crystals.nodes[ids[i]].position
+        for j: int in range(i + 1, ids.size()):
+            var b: Vector3 = crystals.nodes[ids[j]].position
+            # Quần đảo R5 nhiều đảo nhỏ nên cho phép 20 m; các vùng khác 25 m.
+            var islands: bool = str(ids[i]).begins_with("r5_") and str(ids[j]).begins_with("r5_")
+            _expect(Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z)) >= (20.0 if islands else 25.0), "crystals too close")
 
     var id: String = "r1_01"
     var crystal: Node3D = crystals.nodes[id]
