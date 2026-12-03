@@ -18,6 +18,10 @@ static func default_level() -> String:
 
 
 static func current() -> String:
+    # Ép mức đồ hoạ khi đo hiệu năng: --graphics=low|medium|high.
+    for arg: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+        if arg.begins_with("--graphics=") and PROFILES.has(arg.trim_prefix("--graphics=")):
+            return arg.trim_prefix("--graphics=")
     var level: String = str(read_settings().get("graphics", default_level()))
     return level if PROFILES.has(level) else default_level()
 

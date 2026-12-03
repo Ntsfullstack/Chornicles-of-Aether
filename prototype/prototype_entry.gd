@@ -174,9 +174,11 @@ func _start_game(id: String, new_game := false) -> void:
     if router != null:
         router.params = {"character_id": id}
     _clear_overlay()
+    var started_ms: int = Time.get_ticks_msec()
     var game: Node = load("res://prototype/prototype_main.tscn").instantiate()
     game.start_fresh = new_game
     add_child(game)
+    print("[entry] game loaded in %d ms" % (Time.get_ticks_msec() - started_ms))
     if new_game:
         game._save_game()
 
