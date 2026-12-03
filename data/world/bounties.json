@@ -1,0 +1,136 @@
+{
+  "factions": {
+    "r1_forest": {
+      "faction": "Làng Lam Vụ",
+      "board": [
+        18,
+        8
+      ],
+      "level": 5,
+      "normals": [
+        "bandit_axe",
+        "bandit_archer",
+        "cultist",
+        "bone_guard",
+        "bone_crossbow",
+        "bone_grunt",
+        "forest_wolf",
+        "mist_fox",
+        "mist_wraith"
+      ],
+      "elites": [
+        "wild_bull",
+        "orc_chief"
+      ],
+      "dungeon": ""
+    },
+    "r2_coast": {
+      "faction": "Đồn Hải Quân",
+      "board": [
+        92,
+        -14
+      ],
+      "level": 20,
+      "normals": [
+        "coast_raider_axe",
+        "coast_raider_archer",
+        "coast_cultist",
+        "coast_drowned",
+        "coast_bone_crossbow"
+      ],
+      "elites": [
+        "bandit_captain"
+      ],
+      "dungeon": "coast_grotto"
+    },
+    "r3_swamp": {
+      "faction": "Tinh Linh Elf",
+      "board": [
+        -139,
+        -56
+      ],
+      "level": 37,
+      "normals": [
+        "swamp_bat",
+        "swamp_slime",
+        "swamp_skeleton",
+        "swamp_cultist"
+      ],
+      "elites": [],
+      "dungeon": "swamp_crypt"
+    },
+    "r4_peak": {
+      "faction": "Trạm Gác Tinh Tú",
+      "board": [
+        40,
+        -217
+      ],
+      "level": 50,
+      "normals": [
+        "peak_golem",
+        "peak_warden",
+        "peak_hunter",
+        "peak_wisp"
+      ],
+      "elites": [
+        "peak_bronze_guard"
+      ],
+      "dungeon": "peak_vault"
+    },
+    "r5_isles": {
+      "faction": "Cảng Gió Muối",
+      "board": [
+        256,
+        36
+      ],
+      "level": 64,
+      "normals": [
+        "isles_deckhand",
+        "isles_gunner",
+        "isles_sharkman",
+        "isles_bomber",
+        "isles_tentacle"
+      ],
+      "elites": [
+        "isles_ironbeard"
+      ],
+      "dungeon": "isles_fortress"
+    },
+    "r6_temple": {
+      "faction": "Tư Tế Nhật Nguyệt",
+      "board": [
+        -101,
+        222
+      ],
+      "level": 79,
+      "normals": [
+        "temple_sentinel",
+        "temple_sun_gargoyle",
+        "temple_acolyte",
+        "temple_moon_wraith"
+      ],
+      "elites": [
+        "temple_eclipse_knight"
+      ],
+      "dungeon": "temple_catacomb"
+    },
+    "r7_highland": {
+      "faction": "Người Giữ Lửa",
+      "board": [
+        512,
+        -211
+      ],
+      "level": 93,
+      "normals": [
+        "highland_golem",
+        "highland_cultist",
+        "highland_wyvern_rider",
+        "highland_drake"
+      ],
+      "elites": [
+        "highland_flame_warden"
+      ],
+      "dungeon": "highland_lair"
+    }
+  }
+}

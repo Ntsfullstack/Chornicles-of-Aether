@@ -1,0 +1,483 @@
+{
+  "achievements": [
+    {
+      "id": "level_10",
+      "name": "Cấp 10",
+      "description": "Đạt cấp 10.",
+      "metric": "level",
+      "target": 10,
+      "reward": {
+        "gold": 200,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "level_30",
+      "name": "Cấp 30",
+      "description": "Đạt cấp 30.",
+      "metric": "level",
+      "target": 30,
+      "reward": {
+        "gold": 1500,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "level_50",
+      "name": "Cấp 50",
+      "description": "Đạt cấp 50.",
+      "metric": "level",
+      "target": 50,
+      "reward": {
+        "gold": 4000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "level_70",
+      "name": "Cấp 70",
+      "description": "Đạt cấp 70.",
+      "metric": "level",
+      "target": 70,
+      "reward": {
+        "gold": 8000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "level_100",
+      "name": "Cấp 100",
+      "description": "Đạt cấp 100.",
+      "metric": "level",
+      "target": 100,
+      "reward": {
+        "gold": 20000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": "Huyền Thoại Aether"
+    },
+    {
+      "id": "story_ch1",
+      "name": "Ngọn Lửa Đầu Tiên",
+      "description": "Hoàn thành chương 1.",
+      "metric": "quest:ch1_after_boss",
+      "target": 1,
+      "reward": {
+        "gold": 300,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch2",
+      "name": "Hải Đăng Rực Sáng",
+      "description": "Hoàn thành chương 2.",
+      "metric": "quest:ch2_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 1200,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch3",
+      "name": "Xuyên Qua Sương Mực",
+      "description": "Hoàn thành chương 3.",
+      "metric": "quest:ch3_after_boss",
+      "target": 1,
+      "reward": {
+        "gold": 2700,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch4",
+      "name": "Bản Đồ Sao",
+      "description": "Hoàn thành chương 4.",
+      "metric": "quest:ch4_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 4800,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch5",
+      "name": "Chúa Tể Biển Khơi",
+      "description": "Hoàn thành chương 5.",
+      "metric": "quest:ch5_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 7500,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch6",
+      "name": "Nhật Nguyệt Đồng Quang",
+      "description": "Hoàn thành chương 6.",
+      "metric": "quest:ch6_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 10800,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "story_ch7",
+      "name": "Người Thắp Hải Đăng",
+      "description": "Hoàn thành chương 7.",
+      "metric": "quest:ch7_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 14700,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": "Người Thắp Hải Đăng"
+    },
+    {
+      "id": "kills_100",
+      "name": "Thợ Săn 100",
+      "description": "Hạ tổng cộng 100 quái.",
+      "metric": "kills_total",
+      "target": 100,
+      "reward": {
+        "gold": 300,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "kills_1000",
+      "name": "Thợ Săn 1000",
+      "description": "Hạ tổng cộng 1000 quái.",
+      "metric": "kills_total",
+      "target": 1000,
+      "reward": {
+        "gold": 2500,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "kills_5000",
+      "name": "Thợ Săn 5000",
+      "description": "Hạ tổng cộng 5000 quái.",
+      "metric": "kills_total",
+      "target": 5000,
+      "reward": {
+        "gold": 9000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": "Đồ Tể Quái Vật"
+    },
+    {
+      "id": "bestiary_10",
+      "name": "Nhà Nghiên Cứu",
+      "description": "Mở trang Sổ Tay cho 10 loài (bậc 1).",
+      "metric": "bestiary_species",
+      "target": 10,
+      "reward": {
+        "gold": 800,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "bestiary_30",
+      "name": "Học Giả Quái Vật",
+      "description": "Mở trang Sổ Tay cho 30 loài.",
+      "metric": "bestiary_species",
+      "target": 30,
+      "reward": {
+        "gold": 4000,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "bestiary_master_5",
+      "name": "Bậc Thầy Săn Đuổi",
+      "description": "Đạt bậc 3 Sổ Tay với 5 loài.",
+      "metric": "bestiary_master",
+      "target": 5,
+      "reward": {
+        "gold": 6000,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "title": "Kẻ Hiểu Quái Vật"
+    },
+    {
+      "id": "dungeon_lighthouse",
+      "name": "Hầm Hải Đăng",
+      "description": "Chinh phục Hầm Hải Đăng.",
+      "metric": "quest:ch1_boss",
+      "target": 1,
+      "reward": {
+        "gold": 200,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "dungeon_first",
+      "name": "Kẻ Thám Hầm",
+      "description": "Chinh phục một hầm vùng.",
+      "metric": "dungeons_distinct",
+      "target": 1,
+      "reward": {
+        "gold": 1000,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "dungeon_half",
+      "name": "Người Phá Hầm",
+      "description": "Chinh phục 3 hầm vùng khác nhau.",
+      "metric": "dungeons_distinct",
+      "target": 3,
+      "reward": {
+        "gold": 4000,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "dungeon_all",
+      "name": "Chúa Tể Hầm Ngục",
+      "description": "Chinh phục cả 6 hầm vùng.",
+      "metric": "dungeons_distinct",
+      "target": 6,
+      "reward": {
+        "gold": 12000,
+        "items": [
+          "aether_shard",
+          "martial_tome_fragment"
+        ]
+      },
+      "title": "Chúa Tể Hầm Ngục"
+    },
+    {
+      "id": "dungeon_20",
+      "name": "Khách Quen Hầm Ngục",
+      "description": "Chinh phục hầm vùng tổng cộng 20 lần.",
+      "metric": "dungeon_clears",
+      "target": 20,
+      "reward": {
+        "gold": 8000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "crystals_15",
+      "name": "Tinh Thể 15",
+      "description": "Nhặt 15 Tinh Thể Aether.",
+      "metric": "crystals",
+      "target": 15,
+      "reward": {
+        "gold": 600,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "crystals_50",
+      "name": "Tinh Thể 50",
+      "description": "Nhặt 50 Tinh Thể Aether.",
+      "metric": "crystals",
+      "target": 50,
+      "reward": {
+        "gold": 3000,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "crystals_105",
+      "name": "Tinh Thể 105",
+      "description": "Nhặt 105 Tinh Thể Aether.",
+      "metric": "crystals",
+      "target": 105,
+      "reward": {
+        "gold": 10000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": "Người Gom Sao"
+    },
+    {
+      "id": "mystic_all",
+      "name": "Bí Thuật Toàn Thông",
+      "description": "Học đủ 7 Bí Thuật.",
+      "metric": "mystic_learned",
+      "target": 7,
+      "reward": {
+        "gold": 6000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": "Kẻ Lữ Hành Bí Ẩn"
+    },
+    {
+      "id": "caches_10",
+      "name": "Kẻ Tìm Kho Báu",
+      "description": "Mở 10 rương Bí Thuật.",
+      "metric": "caches",
+      "target": 10,
+      "reward": {
+        "gold": 2000,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "caches_all",
+      "name": "Không Rương Nào Sót",
+      "description": "Mở tất cả rương Bí Thuật.",
+      "metric": "caches_all",
+      "target": 1,
+      "reward": {
+        "gold": 10000,
+        "items": [
+          "aether_shard",
+          "martial_tome_fragment"
+        ]
+      },
+      "title": "Thợ Săn Kho Báu"
+    },
+    {
+      "id": "stars_10",
+      "name": "Nhìn Lên Trời Sao",
+      "description": "Thắp 10 sao Chòm Sao.",
+      "metric": "stars",
+      "target": 10,
+      "reward": {
+        "gold": 800,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "stars_60",
+      "name": "Người Đọc Chòm Sao",
+      "description": "Thắp 60 sao Chòm Sao.",
+      "metric": "stars",
+      "target": 60,
+      "reward": {
+        "gold": 6000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "refine_10",
+      "name": "Thợ Rèn Gan Dạ",
+      "description": "Tinh luyện vũ khí lên +10.",
+      "metric": "refine_max",
+      "target": 10,
+      "reward": {
+        "gold": 5000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "contracts_5",
+      "name": "Người Nhận Việc",
+      "description": "Nộp 5 ủy thác.",
+      "metric": "contracts_total",
+      "target": 5,
+      "reward": {
+        "gold": 1000,
+        "items": []
+      },
+      "title": ""
+    },
+    {
+      "id": "contracts_30",
+      "name": "Lính Đánh Thuê",
+      "description": "Nộp 30 ủy thác.",
+      "metric": "contracts_total",
+      "target": 30,
+      "reward": {
+        "gold": 6000,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": ""
+    },
+    {
+      "id": "reputation_max",
+      "name": "Được Cả Phe Tin Cậy",
+      "description": "Đạt danh vọng bậc cao nhất với một phe.",
+      "metric": "reputation_max_tier",
+      "target": 4,
+      "reward": {
+        "gold": 8000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "title": "Bạn Của Muôn Phe"
+    },
+    {
+      "id": "fishing_20",
+      "name": "Cần Câu Kiên Nhẫn",
+      "description": "Câu được 20 con cá.",
+      "metric": "fish",
+      "target": 20,
+      "reward": {
+        "gold": 800,
+        "items": []
+      },
+      "title": ""
+    }
+  ]
+}

@@ -1243,6 +1243,8 @@ func _passive_vs(enemy: Node3D, crit: bool) -> float:
         scale *= 1.15
     if _passive("ranger_martial_2_03") and crit and Elements.marked(target.element_state, "poison"):
         scale *= 1.10
+    # Sổ Tay Quái Vật: hạ đủ nhiều một loài thì đánh loài đó mạnh hơn (2/5/8%).
+    scale *= 1.0 + stats.bestiary_damage(target.archetype_id)
     return scale
 
 ## Sau mỗi đòn trúng: hút máu cận chiến, hạ địch hồi máu, chí mạng giảm hồi chiêu.

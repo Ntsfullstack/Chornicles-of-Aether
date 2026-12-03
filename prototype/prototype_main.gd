@@ -211,6 +211,9 @@ func _ready() -> void:
         mystic_caches = MysticCaches.new()
         mystic_caches.build(self)
         npcs.append_array(mystic_caches.interactions)
+        bounty_boards = BountyBoards.new()
+        bounty_boards.build(self)
+        npcs.append_array(bounty_boards.interactions)
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
@@ -374,6 +377,10 @@ func _process(_delta: float) -> void:
         _restore_treasure_near_player()
     _update_npcs(_delta)
     _record_quest_location()
+    _achievement_clock -= _delta
+    if _achievement_clock <= 0.0:
+        _achievement_clock = 2.0
+        _check_achievements()
     var enemy_positions: Array[Vector3] = []
     for enemy in enemies:
         if is_instance_valid(enemy) and not enemy.dead:
@@ -521,6 +528,9 @@ var aether_crystals: AetherCrystals
 ## Rương Bí Thuật (ẩn/khoá vàng/phiến đá/trôi) + người dạy Bí Thuật.
 var mystic_caches: MysticCaches
 var _mystic_caches_saved: Variant = []
+## Bảng Ủy Thác theo phe; Thành Tựu kiểm tra mỗi 2 giây.
+var bounty_boards: BountyBoards
+var _achievement_clock: float = 2.0
 var _pending_boss_weapon: Dictionary = {}
 var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _fragment_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1601,6 +1611,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if enemy == _trial_enemy:
         _finish_breakthrough_trial.call_deferred(true)
         return
+    _record_bestiary(enemy)
     Sfx.at(&"enemy_death", enemy.global_position)
     if enemy.rank == "boss":
         Sfx.stinger(&"victory")
@@ -3421,6 +3432,81 @@ func _interact() -> void:
         var action: Callable = _current_npc.action
         if action.is_valid():
             action.call()
+
+## Sổ Tay Quái Vật + tiến độ ủy thác (bỏ qua quân triệu hồi/hộ vệ trùm để không cày được).
+func _record_bestiary(enemy: PrototypeEnemy) -> void:
+    if enemy.has_meta("summoned_minion") or enemy.has_meta("boss_guard") or enemy.has_meta("inner_demon"):
+        return
+    var tier: int = char_stats.record_bestiary_kill(enemy.archetype_id)
+    if tier > 0:
+        var species: String = CharacterStats.bestiary_species(enemy.archetype_id)
+        _show_progress_banner("Sổ Tay · %s bậc %d" % [str(EnemyDB.get_def(species).get("name", species)), tier])
+    if bounty_boards != null:
+        bounty_boards.on_kill(enemy)
+
+
+func _achievement_metrics() -> Dictionary:
+    var metrics: Dictionary = {"level": char_stats.level}
+    var kills: int = 0
+    var species: int = 0
+    var mastered: int = 0
+    for key: String in char_stats.bestiary_kills:
+        kills += int(char_stats.bestiary_kills[key])
+        var tier: int = char_stats.bestiary_tier(key)
+        species += int(tier > 0)
+        mastered += int(tier >= CharacterStats.BESTIARY_TIERS.size())
+    metrics["kills_total"] = kills
+    metrics["bestiary_species"] = species
+    metrics["bestiary_master"] = mastered
+    var distinct: int = 0
+    var clears: int = 0
+    if instance_dungeon != null:
+        for key: String in instance_dungeon.clears:
+            distinct += int(int(instance_dungeon.clears[key]) > 0)
+            clears += int(instance_dungeon.clears[key])
+    metrics["dungeons_distinct"] = distinct
+    metrics["dungeon_clears"] = clears
+    metrics["crystals"] = aether_crystals.crystals_found.size() if aether_crystals != null else 0
+    var learned: int = 0
+    for key: String in char_stats.mystic_skills:
+        learned += int(bool(char_stats.mystic_skills[key]))
+    metrics["mystic_learned"] = learned
+    if mystic_caches != null:
+        metrics["caches"] = mystic_caches.claimed.size()
+        metrics["caches_all"] = int(mystic_caches.claimed.size() >= mystic_caches.nodes.size() and not mystic_caches.nodes.is_empty())
+    var stars: int = 0
+    for key: String in char_stats.constellation_stars:
+        stars += int(char_stats.constellation_stars[key])
+    metrics["stars"] = stars
+    var weapon: Variant = char_stats.equipped.get("weapon")
+    metrics["refine_max"] = int((weapon as Dictionary).get("plus", 0)) if weapon is Dictionary else 0
+    if bounty_boards != null:
+        metrics["contracts_total"] = bounty_boards.total_done()
+        metrics["reputation_max_tier"] = bounty_boards.max_tier()
+    var fish: int = 0
+    for key: String in char_stats.fishing_catches:
+        fish += int(char_stats.fishing_catches[key])
+    metrics["fish"] = fish
+    for value: Variant in Achievements.defs():
+        var metric: String = str((value as Dictionary)["metric"])
+        if metric.begins_with("quest:"):
+            var status: String = quest_manager.get_status(metric.trim_prefix("quest:"))
+            metrics[metric] = int(status in [QuestManager.COMPLETED, QuestManager.REWARDED])
+    return metrics
+
+
+func _check_achievements() -> void:
+    var fresh: Array[Dictionary] = Achievements.evaluate(char_stats, _achievement_metrics())
+    for definition: Dictionary in fresh:
+        var reward: Dictionary = definition.get("reward", {})
+        char_stats.gold += int(reward.get("gold", 0))
+        for item_id: Variant in reward.get("items", []):
+            char_stats.add_item(ItemDB.get_item(str(item_id)))
+        _show_progress_banner("Thành Tựu · %s" % str(definition["name"]))
+    if not fresh.is_empty():
+        char_stats.changed.emit()
+        _queue_save()
+
 
 ## Hiệu ứng thế giới của Bí Thuật đã học: hiện Rương Ẩn, mặt nước sâu R5 đi được.
 func _apply_mystic_world_state() -> void:

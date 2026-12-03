@@ -466,6 +466,8 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
             game._drop_forged_weapon(at + Vector3(0.0, 0.0, 1.0), weapon)
     var boss_id: String = str(data["boss"]["id"])
     game.quest_manager.record_boss_defeat(boss_id)
+    if game.bounty_boards != null:
+        game.bounty_boards.on_dungeon_clear(active_key)
     var quest_id: String = str(data.get("quest", ""))
     if str(game.quest_manager.get_quest(quest_id).get("giver_npc", "")).is_empty():
         game._grant_quest_reward(quest_id)

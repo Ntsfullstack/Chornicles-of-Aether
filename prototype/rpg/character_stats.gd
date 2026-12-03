@@ -48,6 +48,15 @@ var martial_bindings: Dictionary = {"skill_one": "", "skill_two": "", "ultimate"
 var inner_art_slots: int = 4
 var inner_arts: Array[String] = []
 var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
+## Sổ Tay Quái Vật: loài (archetype gốc) → số lần hạ.
+var bestiary_kills: Dictionary = {}
+## Thành Tựu đã đạt (id).
+var achievements_done: Array[String] = []
+## Bảng Ủy Thác: danh vọng theo vùng, các ủy thác đang mở, số ủy thác đã nộp, bậc danh vọng đã nhận thưởng.
+var reputation: Dictionary = {}
+var contracts: Dictionary = {}
+var contracts_done: Dictionary = {}
+var reputation_tiers_claimed: Dictionary = {}
 var character_id: String = "rogue"
 var weapon_element: String = ""
 var attributes: Dictionary = {"str": 5, "vit": 5, "int": 5, "agi": 5}
@@ -100,6 +109,12 @@ func configure_character(id: String) -> void:
 	tu_vi = 0
 	total_exp_earned = 0
 	mystic_skills = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
+	bestiary_kills = {}
+	achievements_done = []
+	reputation = {}
+	contracts = {}
+	contracts_done = {}
+	reputation_tiers_claimed = {}
 	for skill_id in SkillDB.skill_ids(character_id):
 		skill_levels[skill_id] = int(SkillDB.get_for(skill_id, character_id).get("start_level", 0))
 
@@ -1398,7 +1413,10 @@ func to_dict() -> Dictionary:
 		"martial_bindings": martial_bindings,
 		"inner_arts": inner_arts, "mystic_skills": mystic_skills, "quick_items": quick_items.duplicate(),
 		"affix_sequence": _affix_sequence, "stars": constellation_stars.duplicate(), "star_points": star_points,
-		"known_recipes": known_recipes.duplicate(), "fishing_catches": fishing_catches.duplicate()}
+		"known_recipes": known_recipes.duplicate(), "fishing_catches": fishing_catches.duplicate(),
+		"bestiary_kills": bestiary_kills.duplicate(), "achievements_done": achievements_done.duplicate(),
+		"reputation": reputation.duplicate(), "contracts": contracts.duplicate(true),
+		"contracts_done": contracts_done.duplicate(), "reputation_tiers_claimed": reputation_tiers_claimed.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -1465,6 +1483,20 @@ func from_dict(d: Dictionary) -> void:
 		for book: Variant in saved_inner:
 			if book is String and can_equip_inner_art(book):
 				inner_arts.append(book)
+	for key: String in ["bestiary_kills", "reputation", "contracts_done", "reputation_tiers_claimed"]:
+		var saved_map: Variant = d.get(key, {})
+		var target: Dictionary = {}
+		if saved_map is Dictionary:
+			for entry: String in saved_map:
+				target[entry] = int(saved_map[entry])
+		set(key, target)
+	var saved_contracts: Variant = d.get("contracts", {})
+	contracts = (saved_contracts as Dictionary).duplicate(true) if saved_contracts is Dictionary else {}
+	achievements_done.clear()
+	var saved_achievements: Variant = d.get("achievements_done", [])
+	if saved_achievements is Array:
+		for id: Variant in saved_achievements:
+			achievements_done.append(str(id))
 	var saved_mystic: Variant = d.get("mystic_skills", {})
 	if saved_mystic is Dictionary:
 		for key: String in saved_mystic:
@@ -1499,3 +1531,51 @@ func from_dict(d: Dictionary) -> void:
 		equipped[slot] = entry if not entry.is_empty() else null
 		invalidate_derived()
 	changed.emit()
+
+
+# =====================================================================
+# Sổ Tay Quái Vật
+# =====================================================================
+const BESTIARY_TIERS: Array[int] = [10, 50, 150]
+const BESTIARY_BOSS_TIERS: Array[int] = [1, 3, 10]
+## Thưởng sát thương lên loài đó ở mỗi bậc (không cộng dồn: lấy theo bậc cao nhất).
+const BESTIARY_DAMAGE: Array[float] = [0.02, 0.05, 0.08]
+
+
+static func bestiary_species(archetype: String) -> String:
+	var definition: Dictionary = EnemyDB.get_def(archetype)
+	var base: String = str(definition.get("variant_of", ""))
+	return base if not base.is_empty() else archetype
+
+
+static func bestiary_thresholds(species: String) -> Array[int]:
+	var definition: Dictionary = EnemyDB.get_def(species)
+	var boss: bool = str(definition.get("rank", "normal")) == "boss" or str(definition.get("role", "")) == "boss"
+	return BESTIARY_BOSS_TIERS if boss else BESTIARY_TIERS
+
+
+func bestiary_tier(species: String) -> int:
+	var kills: int = int(bestiary_kills.get(species, 0))
+	var tier: int = 0
+	for need: int in bestiary_thresholds(species):
+		if kills >= need:
+			tier += 1
+	return tier
+
+
+## Ghi một lần hạ; trả về bậc mới vừa đạt (0 nếu không lên bậc). Bậc 3 thưởng 1 điểm Chòm Sao.
+func record_bestiary_kill(archetype: String) -> int:
+	if archetype.is_empty() or not EnemyDB.ids().has(archetype):
+		return 0
+	var species: String = bestiary_species(archetype)
+	var before: int = bestiary_tier(species)
+	bestiary_kills[species] = int(bestiary_kills.get(species, 0)) + 1
+	var after: int = bestiary_tier(species)
+	if after > before and after == BESTIARY_TIERS.size():
+		star_points += 1
+	return after if after > before else 0
+
+
+func bestiary_damage(archetype: String) -> float:
+	var tier: int = bestiary_tier(bestiary_species(archetype))
+	return BESTIARY_DAMAGE[tier - 1] if tier > 0 else 0.0

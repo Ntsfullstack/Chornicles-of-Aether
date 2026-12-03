@@ -7,7 +7,7 @@ signal closed
 const ConstellationTabScript: GDScript = preload("res://prototype/ui/constellation_tab.gd")
 const FragmentTabScript: GDScript = preload("res://prototype/ui/fragment_tab.gd")
 const FRAGMENT_TAB: int = 6
-const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao", "Ghép Đồ"]
+const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao", "Ghép Đồ", "Sổ Tay", "Thành Tựu"]
 const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
     ["hp", "HP", "attr_vit"], ["mana", "Mana", "stat_mana"], ["atk", "Tấn công", "stat_atk"],
@@ -67,7 +67,7 @@ func _build() -> void:
 
     # Thanh tab
     var head := HBoxContainer.new()
-    head.add_theme_constant_override("separation", 8)
+    head.add_theme_constant_override("separation", 4)
     root.add_child(head)
     for i in TAB_NAMES.size():
         var b := Button.new()
@@ -75,7 +75,7 @@ func _build() -> void:
         b.toggle_mode = true
         b.custom_minimum_size = Vector2(0, 88)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        b.add_theme_font_size_override("font_size", 22)
+        b.add_theme_font_size_override("font_size", 20)
         var idx := i
         b.pressed.connect(func(): _switch(idx))
         head.add_child(b)
@@ -140,8 +140,9 @@ func _style_tab(button: Button, variation: StringName) -> void:
         var styles: Dictionary = {}
         for state: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
             var style: StyleBox = get_theme_stylebox(state, variation).duplicate()
-            style.content_margin_left = 14
-            style.content_margin_right = 14
+            # 9 tab phải vừa màn 1280 px: lề chữ hẹp.
+            style.content_margin_left = 6
+            style.content_margin_right = 6
             styles[state] = style
         _tab_styles[variation] = styles
     button.theme_type_variation = variation
@@ -183,6 +184,8 @@ func _refresh() -> void:
         4: _build_inner_arts()
         5: _content.add_child(ConstellationTabScript.create(stats, _constellation_id))
         FRAGMENT_TAB: _content.add_child(FragmentTabScript.create(stats, _fragment_item_detail))
+        7: JournalTabs.build_bestiary(_content, stats)
+        8: JournalTabs.build_achievements(_content, stats)
 
 
 # =====================================================================
