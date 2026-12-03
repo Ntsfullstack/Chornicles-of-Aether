@@ -17,6 +17,51 @@
       "unlock": "quest_mystic_flame",
       "mobile_button": "fire_seal",
       "cooldown": 1.0
+    },
+    {
+      "id": "lockpick",
+      "name_vi": "Khai Khoá",
+      "description": "Mở Rương Khoá Vàng giấu khắp các vùng.",
+      "type": "world_interaction",
+      "unlock": "Mộc ở Bến Hải Phong, sau Pháo Đài Hải Tặc",
+      "mobile_button": "",
+      "cooldown": 0.0
+    },
+    {
+      "id": "spirit_eye",
+      "name_vi": "Linh Nhãn",
+      "description": "Nhìn thấy Rương Ẩn mà mắt thường không thấy.",
+      "type": "passive",
+      "unlock": "Thương Nhân Elf ở Đầm Lầy, sau Hầm Mộ Sương Mực",
+      "mobile_button": "",
+      "cooldown": 0.0
+    },
+    {
+      "id": "earth_seal",
+      "name_vi": "Thổ Ấn",
+      "description": "Hạ phiến đá cổ đè lên rương báu.",
+      "type": "world_interaction",
+      "unlock": "Học Giả Orin ở Đỉnh Tinh Tú, sau Gương Của Người Xưa",
+      "mobile_button": "",
+      "cooldown": 0.0
+    },
+    {
+      "id": "water_walk",
+      "name_vi": "Lướt Thuỷ",
+      "description": "Đi trên mặt nước sâu ở Quần Đảo và không còn bị chậm khi lội nước.",
+      "type": "passive",
+      "unlock": "Nhà Vẽ Bản Đồ Tobin, sau Ba Mảnh Hải Đồ",
+      "mobile_button": "",
+      "cooldown": 0.0
+    },
+    {
+      "id": "taming",
+      "name_vi": "Thuần Thú",
+      "description": "Gọi ngựa để cưỡi, chạy nhanh hơn ngoài trận. Đánh hoặc trúng đòn sẽ xuống ngựa.",
+      "type": "movement",
+      "unlock": "Chuồng ngựa ở làng, sau chương 3",
+      "mobile_button": "mount",
+      "cooldown": 1.0
     }
   ]
 }

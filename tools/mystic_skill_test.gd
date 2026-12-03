@@ -2,7 +2,7 @@ extends SceneTree
 var failed: bool = false
 func _initialize() -> void:
     var skills: Array = MysticSkillsDB.skills()
-    _expect(skills.size() == 2, "expected two mystic skills")
+    _expect(skills.size() == 7, "expected seven mystic skills")
     var stats := CharacterStats.new()
     _expect(stats.learn_mystic_skill("double_jump"), "double jump learn")
     _expect(stats.learn_mystic_skill("fire_seal"), "fire seal learn")

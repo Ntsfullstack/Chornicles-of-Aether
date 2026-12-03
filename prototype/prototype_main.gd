@@ -208,6 +208,9 @@ func _ready() -> void:
         aether_crystals = AetherCrystalsScript.new()
         aether_crystals.build(self)
         npcs.append_array(aether_crystals.interactions)
+        mystic_caches = MysticCaches.new()
+        mystic_caches.build(self)
+        npcs.append_array(mystic_caches.interactions)
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
@@ -254,6 +257,10 @@ func _ready() -> void:
     add_child(instance_dungeon)
     instance_dungeon.setup(self)
     instance_dungeon.restore(_instance_clears_saved)
+    if mystic_caches != null:
+        mystic_caches.restore(_mystic_caches_saved)
+    _register_stables()
+    _apply_mystic_world_state()
     _sync_coast_progress()
     _build_ui()
     var router_for_select := get_node_or_null("/root/Router")
@@ -511,6 +518,9 @@ var _gathering: bool
 var foraging: Foraging
 var fishing: Fishing
 var aether_crystals: AetherCrystals
+## Rương Bí Thuật (ẩn/khoá vàng/phiến đá/trôi) + người dạy Bí Thuật.
+var mystic_caches: MysticCaches
+var _mystic_caches_saved: Variant = []
 var _pending_boss_weapon: Dictionary = {}
 var _regional_loot_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _fragment_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -1259,6 +1269,8 @@ func _build_ui() -> void:
     air_jump.position = Vector2(300.0, -120.0)
     var fire_seal := _add_action_button(actions, "ẤN LỬA", "fire_seal", func(): player.activate_mystic_skill("fire_seal"), false)
     fire_seal.position = Vector2(420.0, -120.0)
+    var mount_button := _add_action_button(actions, "CƯỠI", "mount", func(): player.activate_mystic_skill("taming"), false)
+    mount_button.position = Vector2(180.0, -120.0)
     var health_potion: Button = _add_action_button(actions, "Bình HP", "potion_health", _press_potion.bind("health"), false)
     health_potion.position = Vector2(44.0, 152.0)
     health_potion.tooltip_text = "Bình HP (Q / LB)"
@@ -2319,6 +2331,7 @@ func _load_game(data: Dictionary) -> void:
         foraging.restore(data.get("foraging", {}))
     if aether_crystals != null:
         aether_crystals.restore(data.get("crystals_found", []))
+    _mystic_caches_saved = data.get("mystic_caches", [])
     var pending: Variant = data.get("pending_treasure", {})
     if pending is Dictionary:
         _pending_treasure = pending.duplicate(true)
@@ -2362,6 +2375,7 @@ func _save_game() -> void:
         "boss_gate_unlocked": _boss_gate_unlocked,
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
+        "mystic_caches": mystic_caches.claimed if mystic_caches != null else [],
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
@@ -3401,9 +3415,33 @@ func _update_npcs(delta: float) -> void:
 
 func _interact() -> void:
     if not _current_npc.is_empty() and character_menu == null and dialogue_overlay == null:
+        # Người dạy Bí Thuật: học ngay khi nói chuyện (nếu đã xong nhiệm vụ yêu cầu), rồi vẫn mở hội thoại.
+        if mystic_caches != null:
+            mystic_caches.try_teach(str(_current_npc.get("npc_name", "")))
         var action: Callable = _current_npc.action
         if action.is_valid():
             action.call()
+
+## Hiệu ứng thế giới của Bí Thuật đã học: hiện Rương Ẩn, mặt nước sâu R5 đi được.
+func _apply_mystic_world_state() -> void:
+    if mystic_caches != null:
+        mystic_caches.refresh()
+    if r5_root != null:
+        r5_root.set_water_walk(bool(char_stats.mystic_skills.get("water_walk", false)))
+
+
+func _register_stables() -> void:
+    var at: Vector3 = world_data.poi_position("stables")
+    if not at.is_finite():
+        return
+    var marker := Node3D.new()
+    marker.name = "StablesInteraction"
+    marker.position = at + Vector3(0.0, 0.0, 2.5)
+    add_child(marker)
+    npcs.append({"node": marker, "prompt": "Chuồng ngựa", "action": func() -> void:
+        if mystic_caches != null:
+            mystic_caches.try_teach_stables()})
+
 
 func _restore_overworld_respawn() -> void:
     var shrine: Dictionary = world_data.poi(_coast_shrine)

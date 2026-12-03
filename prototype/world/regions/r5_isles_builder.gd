@@ -20,6 +20,9 @@ var charts: Dictionary[String, Node3D] = {}
 var _shrines: Dictionary[String, Vector3] = {}
 var _swaying: Array[Node3D] = []
 var _time: float = 0.0
+## Lướt Thuỷ: vách nước sâu (độ cao DEEP_WALL trong heightmap) hạ xuống ngang mặt nước.
+var water_walk: bool = false
+var _walk_shapes: Dictionary = {}
 
 
 func build(host: Node3D, capture: bool = false) -> void:
@@ -69,7 +72,8 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     body.collision_layer = 1 | Layout.TERRAIN_LAYER
     var shape := CollisionShape3D.new()
     var hm := (data as Chunk).ground as HeightMapShape3D
-    shape.shape = hm
+    shape.shape = _walk_shape(hm) if water_walk else hm
+    shape.set_meta("base_shape", hm)
     shape.position = Vector3((hm.map_width - 1) * 0.5, 0.0, (hm.map_depth - 1) * 0.5)
     body.add_child(shape)
     chunk.add_child(body)
@@ -77,6 +81,27 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     nav.navigation_mesh = (data as Chunk).navigation
     chunk.add_child(nav)
     return chunk
+
+
+func set_water_walk(enabled: bool) -> void:
+    water_walk = enabled
+    for shape: Node in streamer.find_children("*", "CollisionShape3D", true, false):
+        var base: HeightMapShape3D = shape.get_meta("base_shape", null)
+        if base != null:
+            (shape as CollisionShape3D).shape = _walk_shape(base) if enabled else base
+
+
+func _walk_shape(base: HeightMapShape3D) -> HeightMapShape3D:
+    if _walk_shapes.has(base):
+        return _walk_shapes[base]
+    var flat := base.duplicate() as HeightMapShape3D
+    var heights: PackedFloat32Array = flat.map_data
+    for i: int in heights.size():
+        if is_equal_approx(heights[i], Layout.DEEP_WALL):
+            heights[i] = Layout.WATER_Y + 0.02
+    flat.map_data = heights
+    _walk_shapes[base] = flat
+    return flat
 
 
 func _grounded(at: Vector2) -> Vector3:

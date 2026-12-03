@@ -47,7 +47,7 @@ var equipped_martial_arts: Array[String] = []
 var martial_bindings: Dictionary = {"skill_one": "", "skill_two": "", "ultimate": ""}
 var inner_art_slots: int = 4
 var inner_arts: Array[String] = []
-var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false}
+var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
 var character_id: String = "rogue"
 var weapon_element: String = ""
 var attributes: Dictionary = {"str": 5, "vit": 5, "int": 5, "agi": 5}
@@ -99,7 +99,7 @@ func configure_character(id: String) -> void:
 	breakthrough_trial = {}
 	tu_vi = 0
 	total_exp_earned = 0
-	mystic_skills = {"double_jump": false, "fire_seal": false}
+	mystic_skills = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
 	for skill_id in SkillDB.skill_ids(character_id):
 		skill_levels[skill_id] = int(SkillDB.get_for(skill_id, character_id).get("start_level", 0))
 

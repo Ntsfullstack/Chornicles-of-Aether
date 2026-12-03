@@ -94,6 +94,14 @@ var peak_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
 var _fire_seal_cooldown: float = 0.0
+## Thuần Thú: ngựa cưỡi (chạy nhanh hơn ngoài trận; đánh/né/kỹ năng/trúng đòn sẽ xuống ngựa).
+const MOUNT_SPEED := 1.7
+const MOUNT_HEIGHT := 1.3
+const HORSE_PATH := "res://assets/quaternius/animals/Horse.gltf"
+var mounted: bool = false
+var _horse: Node3D
+var _horse_anim: AnimationPlayer
+var _mount_cooldown: float = 0.0
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
 var skill_cooldowns: Array:
@@ -183,6 +191,9 @@ func _physics_process(delta: float) -> void:
     _tick_food(delta)
     quick_potion_cooldown = maxf(0.0, quick_potion_cooldown - delta)
     _fire_seal_cooldown = maxf(0.0, _fire_seal_cooldown - delta)
+    _mount_cooldown = maxf(0.0, _mount_cooldown - delta)
+    if mounted and not open_world:
+        dismount()
     Elements.tick(self, delta)
     _update_statuses(delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -206,7 +217,8 @@ func _physics_process(delta: float) -> void:
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
     in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)) or R5Layout.is_wading(_feet_at(global_position)))
-    var movement: float = Elements.movement_scale(self) * (0.6 if in_stream else 1.0) * cold_movement_scale()
+    var wading_scale: float = 1.0 if (not in_stream or can_use_mystic("water_walk")) else 0.6
+    var movement: float = Elements.movement_scale(self) * wading_scale * cold_movement_scale() * (MOUNT_SPEED if mounted else 1.0)
     if movement <= 0.0:
         velocity.x = 0.0
         velocity.z = 0.0
@@ -234,12 +246,16 @@ func _physics_process(delta: float) -> void:
         velocity.x = move_toward(velocity.x, direction.x * speed * movement * _move_speed_scale, delta * 30.0)
         velocity.z = move_toward(velocity.z, direction.z * speed * movement * _move_speed_scale, delta * 30.0)
         look_at(global_position + direction, Vector3.UP)
-        if visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
+        if mounted:
+            _play_horse("Gallop")
+        elif visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Running_A")
     else:
         velocity.x = move_toward(velocity.x, 0.0, delta * 40.0)
         velocity.z = move_toward(velocity.z, 0.0, delta * 40.0)
-        if visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
+        if mounted:
+            _play_horse("Idle")
+        elif visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Idle_A")
     if not is_on_floor():
         velocity.y -= 20.0 * delta
@@ -311,7 +327,64 @@ func activate_mystic_skill(skill_id: String) -> bool:
         _fire_seal_cooldown = 1.0
         mystic_skill_used.emit(skill_id)
         return true
+    if skill_id == "taming" and _mount_cooldown <= 0.0:
+        _mount_cooldown = 1.0
+        if mounted:
+            dismount()
+        elif not open_world or not is_on_floor():
+            return false
+        else:
+            mount()
+        mystic_skill_used.emit(skill_id)
+        return true
     return false
+
+
+func mount() -> void:
+    if mounted or not ResourceLoader.exists(HORSE_PATH):
+        return
+    _horse = (load(HORSE_PATH) as PackedScene).instantiate() as Node3D
+    _horse.name = "Mount"
+    _horse.rotation.y = PI
+    _horse.scale = Vector3.ONE * 0.8
+    add_child(_horse)
+    KayKitCharacter.apply_toon(_horse)
+    _horse_anim = _horse.find_child("AnimationPlayer", true, false) as AnimationPlayer
+    mounted = true
+    if visual != null:
+        visual.position.y = MOUNT_HEIGHT
+        if visual.has_method("_install_library"):
+            visual._install_library("simulation", KayKitCharacter.ACTIVITY_SOURCES["simulation"])
+        visual.play("Sit_Chair_Idle")
+    _play_horse("Idle")
+
+
+func dismount() -> void:
+    if not mounted:
+        return
+    mounted = false
+    if is_instance_valid(_horse):
+        _horse.queue_free()
+    _horse = null
+    _horse_anim = null
+    if visual != null:
+        visual.position.y = 0.0
+        visual.play("Idle_A")
+
+
+func _play_horse(anim: String) -> void:
+    if _horse_anim == null:
+        return
+    for name_candidate: String in [anim, "AnimalArmature|" + anim, "HorseArmature|" + anim]:
+        if _horse_anim.has_animation(name_candidate):
+            if _horse_anim.current_animation != name_candidate:
+                _horse_anim.play(name_candidate, 0.2)
+            return
+    for full: String in _horse_anim.get_animation_list():
+        if full.ends_with("|" + anim) or full == anim:
+            if _horse_anim.current_animation != full:
+                _horse_anim.play(full, 0.2)
+            return
 
 
 func validate_loaded_position() -> void:
@@ -455,6 +528,7 @@ func release_attack() -> void:
 
 
 func attack(charge: float = 0.0) -> void:
+    dismount()
     if attack_cooldown > 0.0 or Elements.is_stunned(element_state):
         return
     var weapon_class: String = stats.active_weapon_class() if stats != null else "one_hand"
@@ -615,6 +689,7 @@ func _delayed_hit(serial: int, delay: float, mult: float, is_skill: bool, reach:
 
 
 func dodge() -> void:
+    dismount()
     if dodge_cooldown > 0.0 or Elements.movement_scale(self) <= 0.0:
         return
     dodge_cooldown = 1.2
@@ -636,6 +711,7 @@ func dodge() -> void:
 
 
 func skill(index: int) -> void:
+    dismount()
     var safe_index := clampi(index, 0, 1)
     var slot: String = "skill_one" if safe_index == 0 else "skill_two"
     if not _cast_martial(slot, "skill_%d" % (safe_index + 1)):
@@ -643,6 +719,7 @@ func skill(index: int) -> void:
 
 
 func ultimate() -> void:
+    dismount()
     if not _cast_martial("ultimate", "ultimate"):
         _cast(active_skill_ids[2], "ultimate")
 
@@ -1239,6 +1316,8 @@ func take_damage(amount: float, source: Vector3, element: String = "", attacker:
 
 
 func receive_element_damage(amount: float, mitigated: bool = false) -> bool:
+    if amount > 0.0:
+        dismount()
     if not mitigated and stats != null:
         amount *= 1.0 - stats.constellation_bonus("damage_taken_percent") * 0.01
     since_hit = 0.0
