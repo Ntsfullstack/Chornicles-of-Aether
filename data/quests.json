@@ -16,7 +16,7 @@
         }
       ],
       "rewards": {
-        "exp": 20,
+        "exp": 0,
         "gold": 0,
         "items": []
       },
@@ -59,7 +59,7 @@
         }
       ],
       "rewards": {
-        "exp": 80,
+        "exp": 100,
         "gold": 40,
         "items": [
           "ore_iron"
@@ -126,7 +126,7 @@
         }
       ],
       "rewards": {
-        "exp": 30,
+        "exp": 0,
         "gold": 0,
         "items": []
       },
@@ -156,7 +156,7 @@
         }
       ],
       "rewards": {
-        "exp": 70,
+        "exp": 100,
         "gold": 30,
         "items": []
       },
@@ -212,7 +212,7 @@
         }
       ],
       "rewards": {
-        "exp": 180,
+        "exp": 100,
         "gold": 240,
         "items": [
           "lantern_star"
@@ -246,7 +246,7 @@
         }
       ],
       "rewards": {
-        "exp": 4200,
+        "exp": 3200,
         "gold": 0,
         "items": []
       },
@@ -283,7 +283,7 @@
         }
       ],
       "rewards": {
-        "exp": 8000,
+        "exp": 6000,
         "gold": 0,
         "items": []
       },
@@ -315,7 +315,7 @@
         }
       ],
       "rewards": {
-        "exp": 6000,
+        "exp": 4500,
         "gold": 120,
         "items": []
       },
@@ -347,7 +347,7 @@
         }
       ],
       "rewards": {
-        "exp": 9000,
+        "exp": 6800,
         "gold": 220,
         "items": []
       },
@@ -385,7 +385,7 @@
         }
       ],
       "rewards": {
-        "exp": 10000,
+        "exp": 7500,
         "gold": 260,
         "items": []
       },
@@ -416,7 +416,7 @@
         }
       ],
       "rewards": {
-        "exp": 12000,
+        "exp": 9000,
         "gold": 400,
         "items": [
           "ore_silver"
@@ -450,7 +450,7 @@
         }
       ],
       "rewards": {
-        "exp": 2500,
+        "exp": 1900,
         "gold": 150,
         "items": []
       },
@@ -612,7 +612,7 @@
         }
       ],
       "rewards": {
-        "exp": 2000,
+        "exp": 1500,
         "gold": 240,
         "items": [
           "ore_silver"
@@ -651,7 +651,7 @@
         }
       ],
       "rewards": {
-        "exp": 14000,
+        "exp": 10500,
         "gold": 260,
         "items": []
       },
@@ -682,7 +682,7 @@
         }
       ],
       "rewards": {
-        "exp": 8000,
+        "exp": 6000,
         "gold": 420,
         "items": [
           "ore_silver"
@@ -716,7 +716,7 @@
         }
       ],
       "rewards": {
-        "exp": 42000,
+        "exp": 31500,
         "gold": 300,
         "items": []
       },
@@ -747,7 +747,7 @@
         }
       ],
       "rewards": {
-        "exp": 22000,
+        "exp": 16500,
         "gold": 360,
         "items": []
       },
@@ -779,7 +779,7 @@
         }
       ],
       "rewards": {
-        "exp": 12000,
+        "exp": 9000,
         "gold": 220,
         "items": []
       },
@@ -816,7 +816,7 @@
         }
       ],
       "rewards": {
-        "exp": 22000,
+        "exp": 16500,
         "gold": 420,
         "items": []
       },
@@ -855,7 +855,7 @@
         }
       ],
       "rewards": {
-        "exp": 40000,
+        "exp": 30000,
         "gold": 600,
         "items": [
           "potion_warmth",
@@ -895,7 +895,7 @@
         }
       ],
       "rewards": {
-        "exp": 35000,
+        "exp": 26200,
         "gold": 500,
         "items": []
       },
@@ -925,7 +925,7 @@
         }
       ],
       "rewards": {
-        "exp": 90000,
+        "exp": 67500,
         "gold": 650,
         "items": []
       },
@@ -957,7 +957,7 @@
         }
       ],
       "rewards": {
-        "exp": 95000,
+        "exp": 71200,
         "gold": 750,
         "items": []
       },
@@ -993,7 +993,7 @@
         }
       ],
       "rewards": {
-        "exp": 35000,
+        "exp": 26200,
         "gold": 1000,
         "items": []
       },
@@ -1025,7 +1025,7 @@
         }
       ],
       "rewards": {
-        "exp": 68000,
+        "exp": 51000,
         "gold": 1400,
         "items": [
           "aether_shard",
@@ -1073,7 +1073,7 @@
         }
       ],
       "rewards": {
-        "exp": 80000,
+        "exp": 60000,
         "gold": 600,
         "items": []
       },
@@ -1108,7 +1108,7 @@
         }
       ],
       "rewards": {
-        "exp": 105000,
+        "exp": 78800,
         "gold": 650,
         "items": []
       },
@@ -1139,7 +1139,7 @@
         }
       ],
       "rewards": {
-        "exp": 260000,
+        "exp": 195000,
         "gold": 950,
         "items": []
       },
@@ -1172,7 +1172,7 @@
         }
       ],
       "rewards": {
-        "exp": 420000,
+        "exp": 315000,
         "gold": 1300,
         "items": []
       },
@@ -1209,7 +1209,7 @@
         }
       ],
       "rewards": {
-        "exp": 140000,
+        "exp": 105000,
         "gold": 1800,
         "items": []
       },
@@ -1239,7 +1239,7 @@
         }
       ],
       "rewards": {
-        "exp": 227000,
+        "exp": 170200,
         "gold": 2400,
         "items": [
           "aether_shard",
@@ -1325,7 +1325,7 @@
         }
       ],
       "rewards": {
-        "exp": 275000
+        "exp": 206200
       },
       "next": [
         "ch6_altars"
@@ -1353,7 +1353,7 @@
         }
       ],
       "rewards": {
-        "exp": 650000
+        "exp": 487500
       },
       "next": [
         "ch6_knight"
@@ -1384,7 +1384,7 @@
         }
       ],
       "rewards": {
-        "exp": 1200000
+        "exp": 900000
       },
       "next": [
         "ch6_boss"
@@ -1418,7 +1418,7 @@
         }
       ],
       "rewards": {
-        "exp": 720000
+        "exp": 540000
       },
       "next": [
         "ch6_epilogue"
@@ -1446,7 +1446,7 @@
         }
       ],
       "rewards": {
-        "exp": 770000,
+        "exp": 577500,
         "gold": 3200,
         "items": [
           "aether_shard",
@@ -1527,7 +1527,7 @@
           ]
         }
       ],
-      "rewards": {"exp": 700000, "gold": 3400, "items": []},
+      "rewards": {"exp": 525000, "gold": 3400, "items": []},
       "next": [
         "ch7_runes"
       ],
@@ -1553,7 +1553,7 @@
           "target": "highland_runes"
         }
       ],
-      "rewards": {"exp": 900000, "gold": 3800, "items": []},
+      "rewards": {"exp": 675000, "gold": 3800, "items": []},
       "next": [
         "ch7_warden"
       ],
@@ -1581,7 +1581,7 @@
           "poi": "highland_elite"
         }
       ],
-      "rewards": {"exp": 2000000, "gold": 4600, "items": []},
+      "rewards": {"exp": 1500000, "gold": 4600, "items": []},
       "next": [
         "ch7_boss"
       ],
@@ -1613,7 +1613,7 @@
           "poi": "highland_caldera"
         }
       ],
-      "rewards": {"exp": 2500000, "gold": 6000, "items": []},
+      "rewards": {"exp": 1875000, "gold": 6000, "items": []},
       "next": [
         "ch7_epilogue"
       ],
@@ -1640,7 +1640,7 @@
         }
       ],
       "rewards": {
-        "exp": 18000,
+        "exp": 13500,
         "gold": 7200,
         "items": [
           "aether_shard",
