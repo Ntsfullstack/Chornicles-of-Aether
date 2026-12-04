@@ -2017,7 +2017,7 @@
           ],
           "name": "Hộ Vệ Đồng",
           "max_alive": 1,
-          "level": 54,
+          "level": 52,
           "radius": 8.0,
           "enemy_table": [
             "peak_bronze_guard"
@@ -2037,7 +2037,7 @@
           ],
           "name": "Người Giữ Sao",
           "max_alive": 1,
-          "level": 56,
+          "level": 55,
           "radius": 4.0,
           "enemy_table": [
             "peak_star_keeper"
