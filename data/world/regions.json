@@ -1585,7 +1585,7 @@
           ],
           "name": "Bầy quái đầm 1",
           "max_alive": 3,
-          "level": 31,
+          "level": 29,
           "radius": 4.5,
           "enemy_table": [
             "swamp_skeleton",
@@ -1606,7 +1606,7 @@
           ],
           "name": "Bầy quái đầm 2",
           "max_alive": 3,
-          "level": 34,
+          "level": 32,
           "radius": 4.5,
           "enemy_table": [
             "swamp_cultist",
@@ -1627,7 +1627,7 @@
           ],
           "name": "Bầy quái đầm 3",
           "max_alive": 3,
-          "level": 37,
+          "level": 35,
           "radius": 4.5,
           "enemy_table": [
             "swamp_slime",
@@ -1648,7 +1648,7 @@
           ],
           "name": "Bầy quái đầm 4",
           "max_alive": 3,
-          "level": 40,
+          "level": 38,
           "radius": 4.5,
           "enemy_table": [
             "swamp_cultist",
@@ -1669,7 +1669,7 @@
           ],
           "name": "Mẫu Thụ Mục Rữa",
           "max_alive": 1,
-          "level": 42,
+          "level": 37,
           "radius": 4.0,
           "enemy_table": [
             "swamp_root_mother"
