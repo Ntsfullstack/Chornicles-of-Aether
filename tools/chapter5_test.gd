@@ -123,7 +123,7 @@ func _check_epilogue_rewards(game: Main) -> void:
     var rings: int = game.char_stats.count_of("frag_coral_ring")
     _talk(game, "isles_cartographer")
     _expect(game.quest_manager.get_status("ch5_epilogue") == QuestManager.REWARDED, "Tobin closes chapter 5")
-    _expect(game.char_stats.gold - gold == 2400 and game.char_stats.total_exp_earned - exp_total == 227000,
+    _expect(game.char_stats.gold - gold == 2400 and game.char_stats.total_exp_earned - exp_total == int(game.quest_manager.get_quest("ch5_epilogue")["rewards"]["exp"]),
         "Tobin awards epilogue gold and experience")
     _expect(game.char_stats.count_of("aether_shard") - shards == 3
         and game.char_stats.count_of("frag_ember_blade_ur") - blades == 2

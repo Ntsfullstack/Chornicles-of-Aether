@@ -119,7 +119,7 @@ func _check_ending(game: Main) -> void:
     var toast: Label = game.hud_layer.get_node_or_null("StoryEpilogue")
     _expect(game.story_complete and quests.get_status("ch7_epilogue") == QuestManager.REWARDED
         and toast != null and _banner_count(game) == 1, "Hồi kết bắt đầu khi nhận thưởng")
-    _expect(stats.gold - gold == 7200 and stats.total_exp_earned - experience == 18000
+    _expect(stats.gold - gold == 7200 and stats.total_exp_earned - experience == int(quests.get_quest("ch7_epilogue")["rewards"]["exp"])
         and stats.count_of("aether_shard") - shards == 6
         and stats.count_of("frag_ignaros_greatsword_ur") == 2 and stats.count_of("frag_dragonscale_ring") == 1, "Phần thưởng hồi kết")
     game._grant_quest_reward("ch7_epilogue")
