@@ -173,6 +173,18 @@ func _terrain_from_scene(legacy_village: Image = null) -> ImageTexture:
         raster.blit_rect(legacy_village, Rect2i(Vector2i.ZERO, frame.size), frame.position)
     return ImageTexture.create_from_image(raster)
 
+## Biểu tượng NPC có nhiệm vụ trên bản đồ: tròn vàng "!" (nhận) hoặc xanh "?" (trả nhiệm vụ).
+static func draw_quest_npc(canvas: CanvasItem, at: Vector2, radius: float, turn_in: bool) -> void:
+    var fill: Color = Color("#7FE3FF") if turn_in else Color("#FFD23F")
+    canvas.draw_circle(at + Vector2(0, 2), radius + 1.5, Color(0, 0, 0, 0.35), true, -1, true)
+    canvas.draw_circle(at, radius + 1.5, CozyTheme.OUTLINE, true, -1, true)
+    canvas.draw_circle(at, radius, fill, true, -1, true)
+    var font: Font = CozyTheme.font(true, 900)
+    var size_px: int = int(radius * 1.7)
+    var glyph: String = "?" if turn_in else "!"
+    var w: float = font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+    canvas.draw_string(font, at + Vector2(-w * 0.5, size_px * 0.36), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, CozyTheme.OUTLINE)
+
 static func draw_icon(canvas: CanvasItem, at: Vector2, kind: StringName, radius: float,
         angle: float = 0.0, pulse: float = 0.0) -> void:
     var ink: Color = COLORS[kind]

@@ -9,6 +9,8 @@ var _player := Vector3.ZERO
 var _yaw := 0.0
 var _quest := Vector3.INF
 var _enemies: Array[Vector3] = []
+## NPC có nhiệm vụ: [{"at": Vector3, "turn_in": bool}] (do prototype_main cập nhật).
+var quest_npcs: Array[Dictionary] = []
 var _surface := TextureRect.new()
 var _markers := Control.new()
 var _paper: ShaderMaterial
@@ -84,6 +86,11 @@ func _draw_markers() -> void:
         var delta := _offset(enemy)
         if delta.length() < radius - 8.0 and _area.explored(enemy):
             MapArea.draw_icon(_markers, center + delta, &"enemy", 7)
+    for mark: Dictionary in quest_npcs:
+        var at: Vector3 = mark["at"]
+        var delta := _offset(at)
+        if delta.length() < radius - 8.0 and _area.bounds.has_point(_area.local(at)):
+            MapArea.draw_quest_npc(_markers, center + delta, 7.0, bool(mark["turn_in"]))
     if _quest.is_finite() and _area.bounds.has_point(_area.local(_quest)):
         var pulse := 0.5 + sin(float(Time.get_ticks_msec()) * 0.004) * 0.5
         MapArea.draw_icon(_markers, center + _offset(_quest).limit_length(radius - 15), &"quest", 9, 0.0, pulse)

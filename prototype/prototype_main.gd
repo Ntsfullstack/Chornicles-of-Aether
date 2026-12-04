@@ -399,8 +399,10 @@ func _process(_delta: float) -> void:
         if quest_target.is_finite() and not in_instance():
             minimap_target = _overworld_waypoint(map_area, quest_target)
         minimap.set_world_state(map_area, player.global_position, player.rotation.y, minimap_target, enemy_positions)
+        minimap.quest_npcs = quest_npc_marks
     if is_instance_valid(world_map):
         world_map.update_world_state(player.global_position, player.rotation.y, quest_target, enemy_positions)
+        world_map.quest_npcs = quest_npc_marks
 
     for button_name in PrototypePlayer.BUTTON_NAMES:
         if not action_buttons.has(button_name):
@@ -1401,6 +1403,7 @@ func _open_world_map() -> void:
     _reveal_map_position()
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
             player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, dungeon_map])
+    world_map.quest_npcs = quest_npc_marks
     world_map.closed.connect(_close_world_map)
 
 func in_instance() -> bool:
@@ -2532,6 +2535,7 @@ func _quest_target() -> Vector3:
     return Vector3.INF
 
 func _on_quest_updated(id: String) -> void:
+    _quest_mark_clock = 0.0
     if id == "ch1_boss":
         r2_root.set_gate_open(_coast_unlocked())
     if id == "ch2_opening" and quest_manager.get_status(id) == QuestManager.REWARDED:
@@ -2540,6 +2544,7 @@ func _on_quest_updated(id: String) -> void:
     _queue_save()
 
 func _on_quest_started(id: String) -> void:
+    _quest_mark_clock = 0.0
     _sync_star_gate()
     Sfx.ui(&"quest_new")
     var quest := quest_manager.get_quest(id)
@@ -2564,6 +2569,7 @@ func _on_quest_started(id: String) -> void:
                 break
 
 func _on_quest_completed(id: String) -> void:
+    _quest_mark_clock = 0.0
     if quest_manager.get_quest(id).get("type") != "awakening":
         return
     var tier: int = char_stats.awakening_tier + 1
@@ -3402,6 +3408,46 @@ func _finish_dungeon(enemy: PrototypeEnemy) -> void:
 ## NPC tương tác được: {node, home_yaw, prompt, action}
 var npcs: Array[Dictionary] = []
 var _current_npc: Dictionary = {}
+## NPC đang có nhiệm vụ cho bản đồ: [{"at": Vector3, "turn_in": bool}], làm mới 4 lần/giây.
+var quest_npc_marks: Array[Dictionary] = []
+var _quest_mark_clock: float = 0.0
+const QUEST_MARK_GOLD := Color("#FFD23F")
+const QUEST_MARK_TURN_IN := Color("#7FE3FF")
+
+## Dấu !/? trên đầu NPC: to, vàng, viền đậm, nhìn xuyên vật cản để thấy từ xa. NPC chưa có dấu
+## (vd. Elf Dẫn Đường đầm lầy) được gắn tự động ngay trên đỉnh mô hình.
+func _quest_marker_for(n: Dictionary) -> Label3D:
+    var marker: Label3D = n.get("quest_marker")
+    var node: Node3D = n.node
+    if marker == null or not is_instance_valid(marker):
+        marker = Label3D.new()
+        marker.name = "QuestMarker"
+        marker.position.y = 6.0
+        node.add_child(marker)
+        n["quest_marker"] = marker
+    if not marker.has_meta("quest_styled"):
+        # Ngay trên đỉnh mô hình (và trên bảng tên), không cao hơn chỗ builder đặt sẵn.
+        var top: float = 0.0
+        for vi: Node in node.find_children("*", "VisualInstance3D", true, false):
+            if not (vi as Node3D).visible or vi.name == "QuestMarker":
+                continue
+            var to_npc: Transform3D = marker.get_parent().global_transform.affine_inverse() * (vi as Node3D).global_transform
+            var end_y: float = (to_npc * (vi as VisualInstance3D).get_aabb()).end.y
+            top = maxf(top, end_y + (0.45 if vi is Label3D else 0.85))
+        if top > 0.5:
+            marker.position.y = minf(marker.position.y, top)
+        marker.set_meta("quest_styled", true)
+        marker.set_meta("base_y", marker.position.y)
+        marker.font_size = 120
+        marker.pixel_size = 0.016
+        marker.outline_size = 36
+        marker.outline_modulate = Color("#3A2410")
+        marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        marker.no_depth_test = true
+        marker.render_priority = 10
+        marker.outline_render_priority = 9
+        marker.fixed_size = false
+    return marker
 
 
 ## NPC quay mặt về người chơi; nút tương tác theo NPC gần nhất (bán kính 4m).
@@ -3415,6 +3461,20 @@ func _update_npcs(delta: float) -> void:
         r2_root.update_life(delta, player.global_position, dialogue_overlay == null and character_menu == null)
     var nearest: Dictionary = {}
     var best := 4.0
+    _quest_mark_clock -= delta
+    # delta = 0 là lời gọi cập nhật tức thì (test/sau hội thoại), luôn làm mới dấu.
+    var refresh_marks: bool = _quest_mark_clock <= 0.0 or delta == 0.0
+    if refresh_marks:
+        _quest_mark_clock = 0.25
+        quest_npc_marks.clear()
+        # Bản đồ cần cả NPC ở vùng đang ẩn (ngoài tầm), nên tính riêng, không lọc theo hiển thị.
+        for n: Dictionary in npcs:
+            var npc_name: String = str(n.get("npc_name", ""))
+            var qid: String = "" if npc_name.is_empty() or (n.node as Node3D).get_meta("claimed", false) else _npc_quest(npc_name)
+            n["quest_id"] = qid
+            if not qid.is_empty():
+                quest_npc_marks.append({"at": (n.node as Node3D).global_position,
+                    "turn_in": quest_manager.get_status(qid) == QuestManager.COMPLETED})
     for n: Dictionary in npcs:
         var node: Node3D = n.node
         if not node.is_visible_in_tree() or node.get_meta("claimed", false):
@@ -3431,11 +3491,18 @@ func _update_npcs(delta: float) -> void:
             if d <= 6.0:
                 target_y = atan2(to_player.x, to_player.z)
             node.rotation.y = lerp_angle(node.rotation.y, target_y, minf(delta * 5.0, 1.0))
-        var marker: Label3D = n.get("quest_marker")
-        if marker != null:
-            var id := _npc_quest(str(n["npc_name"]))
-            marker.visible = d < 32.0 and not id.is_empty()
-            marker.text = "?" if quest_manager.get_status(id) == QuestManager.COMPLETED else "!"
+        if refresh_marks:
+            var id: String = str(n.get("quest_id", ""))
+            var marker: Label3D = n.get("quest_marker")
+            if not id.is_empty() or marker != null:
+                marker = _quest_marker_for(n)
+                var turn_in: bool = quest_manager.get_status(id) == QuestManager.COMPLETED
+                marker.visible = d < 45.0 and not id.is_empty()
+                marker.text = "?" if turn_in else "!"
+                marker.modulate = QUEST_MARK_TURN_IN if turn_in else QUEST_MARK_GOLD
+        var shown: Label3D = n.get("quest_marker")
+        if shown != null and shown.visible and shown.has_meta("base_y"):
+            shown.position.y = float(shown.get_meta("base_y")) + sin(Time.get_ticks_msec() * 0.004) * 0.12
         if d < best and (not in_dungeon or node != dungeon_root.chest or not dungeon_reward_claimed):
             best = d
             nearest = n

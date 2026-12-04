@@ -16,6 +16,8 @@ var player_position: Vector3
 var player_yaw: float
 var quest_position: Vector3
 var enemy_positions: Array[Vector3] = []
+## NPC có nhiệm vụ: [{"at": Vector3, "turn_in": bool}] (do prototype_main cập nhật).
+var quest_npcs: Array[Dictionary] = []
 var close_button: Button
 var recenter_button: Button
 var zoom := 1.0
@@ -322,6 +324,9 @@ func _draw_map_ink() -> void:
     for enemy in enemy_positions:
         if _marker_visible(enemy, &"enemy"):
             MapArea.draw_icon(_ink, marker_position(enemy), &"enemy", 8.0)
+    for mark: Dictionary in quest_npcs:
+        if _marker_visible(mark["at"], &"quest"):
+            MapArea.draw_quest_npc(_ink, marker_position(mark["at"]) + Vector2(0, -15), 11.0, bool(mark["turn_in"]))
     if _marker_visible(quest_position, &"quest"):
         var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
         MapArea.draw_icon(_ink, marker_position(quest_position) + Vector2(0, -17), &"quest", 13.0, 0, pulse)
