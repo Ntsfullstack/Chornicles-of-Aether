@@ -86,6 +86,65 @@ static func handslot(data: Dictionary) -> String:
 	return "handslot.l" if data.get("shield", false) or data.get("class") == "bow" else "handslot.r"
 
 
+static var _head_cache: Dictionary = {}
+
+## Độ lệch của phần đầu (lưỡi rìu, mũi cuốc, lưỡi hái, vuốt) khỏi trục cán +Y, trong hệ toạ độ
+## cha của root (handslot), đã tính cả root.transform. Vector3.ZERO nếu vũ khí đối xứng.
+static func head_offset(root: Node3D, any_axis: bool = false) -> Vector3:
+	var mi: MeshInstance3D = null
+	for child: Node in root.get_children():
+		if child is MeshInstance3D:
+			mi = child as MeshInstance3D
+			break
+	if mi == null or mi.mesh == null:
+		return Vector3.ZERO
+	var xf: Transform3D = root.transform * mi.transform
+	var key: String = "%d|%s|%s" % [mi.mesh.get_instance_id(), xf, any_axis]
+	if _head_cache.has(key):
+		return _head_cache[key]
+	# Tam giác trong hệ handslot. Đầu vũ khí = đoạn 40 % xa chuôi; độ lệch = trọng tâm theo diện tích
+	# của đoạn đầu so với trục cán (trọng tâm đoạn chuôi). Theo diện tích nên lưỡi to thắng gai nhỏ.
+	var tris: PackedVector3Array = PackedVector3Array()
+	for surface: int in mi.mesh.get_surface_count():
+		var arrays: Array = mi.mesh.surface_get_arrays(surface)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if indices.is_empty():
+			for i: int in verts.size():
+				tris.append(xf * verts[i])
+		else:
+			for i: int in indices:
+				tris.append(xf * verts[i])
+	var off: Vector3 = Vector3.ZERO
+	if tris.size() >= 3:
+		var box: AABB = AABB(tris[0], Vector3.ZERO)
+		for p: Vector3 in tris:
+			box = box.expand(p)
+		if (any_axis or box.get_longest_axis_index() == Vector3.AXIS_Y) and box.size.y > 0.0:
+			var far_sum: Vector3 = Vector3.ZERO
+			var near_sum: Vector3 = Vector3.ZERO
+			var far_area: float = 0.0
+			var near_area: float = 0.0
+			for i: int in range(0, tris.size() - 2, 3):
+				var center: Vector3 = (tris[i] + tris[i + 1] + tris[i + 2]) / 3.0
+				var area: float = (tris[i + 1] - tris[i]).cross(tris[i + 2] - tris[i]).length() * 0.5
+				var t: float = (center.y - box.position.y) / box.size.y
+				if t > 0.6:
+					far_sum += center * area
+					far_area += area
+				elif t < 0.4:
+					near_sum += center * area
+					near_area += area
+			if far_area > 0.0 and near_area > 0.0:
+				off = far_sum / far_area - near_sum / near_area
+				off.y = 0.0
+				# Lệch nhỏ hơn 2 % chiều dài coi như đối xứng.
+				if off.length() < box.size.y * 0.02:
+					off = Vector3.ZERO
+	_head_cache[key] = off
+	return off
+
+
 static func build(data: Dictionary) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "ForgedWeapon"

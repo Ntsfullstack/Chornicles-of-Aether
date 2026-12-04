@@ -279,7 +279,23 @@ func _equip_forged_hand(slot: String, data: Dictionary, weapon_scale: float,
 	var weapon: Node3D = WeaponForge.build(data)
 	weapon.scale = Vector3.ONE * weapon_scale
 	weapon.rotation = angle
+	var weapon_class: String = str(data.get("class", ""))
+	if not data.get("shield", false) and weapon_class not in ["bow", "crossbow"]:
+		_turn_head_down(weapon, slot, weapon_class)
 	attach_weapon_node(slot, weapon)
+
+
+## Xoay vũ khí quanh cán để phần đầu (lưỡi rìu, mũi cuốc, lưỡi hái, vuốt) quay xuống đất khi
+## nhân vật cầm vũ khí chĩa về trước. Ở rig KayKit, +X của handslot.r (-X của handslot.l) vừa là hướng
+## xuống khi đứng thủ thế vừa là hướng cổ tay vung trong đòn chém/đấm, nên lưỡi luôn đi trước.
+func _turn_head_down(weapon: Node3D, slot: String, weapon_class: String) -> void:
+	# Găng gần như khối vuông nên không xét trục dài nhất; vuốt vẫn mọc theo +Y của slot.
+	var off: Vector3 = WeaponForge.head_offset(weapon, weapon_class == "fist")
+	if off.length_squared() < 1e-8:
+		return
+	var down: Vector3 = Vector3.RIGHT if slot.to_lower() == "r" else Vector3.LEFT
+	var turn: float = off.signed_angle_to(down, Vector3.UP)
+	weapon.transform = Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO) * weapon.transform
 
 
 func attach_weapon_node(slot: String, weapon: Node3D) -> Node3D:
