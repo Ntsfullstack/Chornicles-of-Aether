@@ -651,7 +651,7 @@
         }
       ],
       "rewards": {
-        "exp": 4000,
+        "exp": 14000,
         "gold": 260,
         "items": []
       },
@@ -716,7 +716,7 @@
         }
       ],
       "rewards": {
-        "exp": 12000,
+        "exp": 42000,
         "gold": 300,
         "items": []
       },
@@ -1139,7 +1139,7 @@
         }
       ],
       "rewards": {
-        "exp": 140000,
+        "exp": 260000,
         "gold": 950,
         "items": []
       },
@@ -1172,7 +1172,7 @@
         }
       ],
       "rewards": {
-        "exp": 180000,
+        "exp": 420000,
         "gold": 1300,
         "items": []
       },
@@ -1353,7 +1353,7 @@
         }
       ],
       "rewards": {
-        "exp": 400000
+        "exp": 650000
       },
       "next": [
         "ch6_knight"
@@ -1384,7 +1384,7 @@
         }
       ],
       "rewards": {
-        "exp": 530000
+        "exp": 1200000
       },
       "next": [
         "ch6_boss"
@@ -1527,7 +1527,7 @@
           ]
         }
       ],
-      "rewards": {},
+      "rewards": {"exp": 700000, "gold": 3400, "items": []},
       "next": [
         "ch7_runes"
       ],
@@ -1553,7 +1553,7 @@
           "target": "highland_runes"
         }
       ],
-      "rewards": {},
+      "rewards": {"exp": 900000, "gold": 3800, "items": []},
       "next": [
         "ch7_warden"
       ],
@@ -1581,7 +1581,7 @@
           "poi": "highland_elite"
         }
       ],
-      "rewards": {},
+      "rewards": {"exp": 2000000, "gold": 4600, "items": []},
       "next": [
         "ch7_boss"
       ],
@@ -1613,7 +1613,7 @@
           "poi": "highland_caldera"
         }
       ],
-      "rewards": {},
+      "rewards": {"exp": 2500000, "gold": 6000, "items": []},
       "next": [
         "ch7_epilogue"
       ],
