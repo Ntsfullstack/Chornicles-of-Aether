@@ -124,11 +124,55 @@ func _portrait(model_path: String) -> Control:
 	vp.add_child(cam)
 	return svc
 
-func start(speaker_name: String, value: String, caption := "Nhận nhiệm vụ") -> void:
+## Chân dung trực tiếp: camera phụ nhìn vào chính NPC trong thế giới (chung World3D), nên mọi NPC
+## (KayKit, Elf/Orc, quái) hiện đúng ngoại hình mà không cần bảng ánh xạ mô hình.
+func _live_portrait(npc: Node3D, viewer: Vector3) -> Control:
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.custom_minimum_size = Vector2(186, 186)
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp := SubViewport.new()
+	vp.world_3d = npc.get_world_3d()
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	svc.add_child(vp)
+	# Đỉnh mô hình (bỏ nhãn/hạt), giới hạn để mũ/sừng/AABB da quá lớn không đẩy camera đi xa.
+	var top: float = 0.0
+	var npc_inverse: Transform3D = npc.global_transform.affine_inverse()
+	for vi: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		if not (vi as Node3D).is_visible_in_tree():
+			continue
+		top = maxf(top, ((npc_inverse * (vi as Node3D).global_transform) * (vi as VisualInstance3D).get_aabb()).end.y)
+	var scale_y: float = npc.global_transform.basis.get_scale().y
+	var height: float = clampf(top * scale_y, 1.2, 3.2)
+	if top <= 0.2:
+		height = 1.8
+	var face: Vector3 = npc.global_position + Vector3.UP * (height * 0.6)
+	# Nhìn từ phía người chơi (NPC quay mặt về người chơi khi nói chuyện); camera đứng giữa người chơi
+	# và NPC nên nhân vật người chơi luôn ở sau camera, không che mặt NPC.
+	var forward: Vector3 = viewer - npc.global_position if viewer.is_finite() else Vector3.BACK
+	forward.y = 0.0
+	var gap: float = forward.length()
+	forward = forward / gap if gap > 0.05 else Vector3.BACK
+	var dist: float = clampf(minf(height * 1.25, gap * 0.55), 0.8, 4.0) if gap > 0.05 else height * 1.25
+	var cam := Camera3D.new()
+	cam.fov = rad_to_deg(2.0 * atan(height * 0.36 / dist))
+	cam.near = 0.05
+	vp.add_child(cam)
+	# Chưa vào cây cảnh nên đặt transform cục bộ (SubViewport không có biến đổi cha = toạ độ thế giới).
+	var eye: Vector3 = face + forward * dist + Vector3.UP * (height * 0.03)
+	cam.transform = Transform3D(Basis.looking_at(face - eye, Vector3.UP), eye)
+	return svc
+
+
+func start(speaker_name: String, value: String, caption := "Nhận nhiệm vụ", npc: Node3D = null, viewer := Vector3.INF) -> void:
 	speaker.text = speaker_name
 	accept.text = caption
-	var model: String = {"Hagan": "Knight", "Bram": "Barbarian"}.get(speaker_name, "Mage")
-	portrait_frame.add_child(_portrait("res://assets/kaykit/adventurers/characters/%s.glb" % model))
+	if npc != null and is_instance_valid(npc) and npc.is_inside_tree():
+		portrait_frame.add_child(_live_portrait(npc, viewer))
+	else:
+		var model: String = {"Hagan": "Knight", "Bram": "Barbarian"}.get(speaker_name, "Mage")
+		portrait_frame.add_child(_portrait("res://assets/kaykit/adventurers/characters/%s.glb" % model))
 	full_text = value
 	visible_count = 0.0
 	typing = true

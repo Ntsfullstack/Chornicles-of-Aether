@@ -1643,7 +1643,8 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if enemy.has_meta("instance_enemy") or enemy.has_meta("instance_boss"):
         instance_dungeon.on_enemy_defeated(enemy)
         return
-    if enemy.rank == "boss" and enemy.spawn_index < 0:
+    # Chỉ trùm Hầm Hải Đăng; boss vùng khác cũng có spawn_index < 0 nên không dùng điều kiện đó.
+    if enemy.has_meta("lighthouse_boss"):
         _drop_regional_gear(enemy.global_position, FOREST, false, true)
         _drop_enemy_fragments(enemy, "dungeon_lighthouse", "aether_boss_fragments")
         _pending_boss_weapon = WeaponLoot.choose("dungeon_lighthouse", char_stats.character_id, false, true)
@@ -2139,7 +2140,15 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
     dialogue_overlay = DialogueOverlayScript.new()
     dialogue_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
     hud_layer.add_child(dialogue_overlay)
-    dialogue_overlay.start(npc, text, caption)
+    var speaker_node: Node3D = null
+    if str(_current_npc.get("npc_name", "")) == npc:
+        speaker_node = _current_npc.node
+    else:
+        for entry: Dictionary in npcs:
+            if str(entry.get("npc_name", "")) == npc:
+                speaker_node = entry.node
+                break
+    dialogue_overlay.start(npc, text, caption, speaker_node, player.global_position)
     dialogue_overlay.accepted.connect(func():
         if status == QuestManager.AVAILABLE:
             quest_manager.start(quest_id)
@@ -3206,6 +3215,7 @@ func _spawn_dungeon_boss() -> void:
     boss.attack_damage = float(stats.attack)
     boss.exp_reward = 180
     boss.spawn_index = -1
+    boss.set_meta("lighthouse_boss", true)
     var guardian := str(dungeon_root.spec_for("boss")["boss"])
     boss.position = world_data.poi_position(guardian) + Vector3.UP * 0.5
     add_child(boss)
