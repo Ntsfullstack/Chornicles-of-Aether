@@ -9,7 +9,7 @@ const INTERVAL := 5.0
 var tour: bool = true
 const PASSIVE_INTERVAL := 10.0
 const STAY := 20.0
-const REGIONS: Array[String] = ["r0_village", "r1_forest", "r2_coast", "r3_swamp", "r8_mushroom", "r4_peak", "r5_isles", "r6_temple", "r7_highland"]
+const REGIONS: Array[String] = ["r0_village", "r1_forest", "r2_coast", "r3_swamp", "r8_mushroom", "r4_peak", "r9_snowfield", "r5_isles", "r6_temple", "r7_highland"]
 
 var _elapsed: float = 0.0
 var _frames: int = 0

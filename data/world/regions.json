@@ -3755,6 +3755,374 @@
       ]
     },
     {
+      "id": "r9_snowfield",
+      "name": "Đồng Tuyết Gió Bấc",
+      "bounds": [
+        80,
+        -335,
+        180,
+        150
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        50,
+        60
+      ],
+      "elements": [
+        "water",
+        "metal"
+      ],
+      "trail": [
+        "snow_gate",
+        "snow_village",
+        "snow_harbor"
+      ],
+      "routes": [
+        [
+          "snow_gate",
+          "snow_village",
+          "snow_harbor"
+        ],
+        [
+          "snow_village",
+          "snow_fort"
+        ],
+        [
+          "snow_gate",
+          "snow_den"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "snow_gate",
+          "type": "landmark",
+          "pos": [
+            86,
+            0,
+            -292
+          ],
+          "name": "Cổng Đèo Gió Bấc"
+        },
+        {
+          "id": "snow_village",
+          "type": "landmark",
+          "pos": [
+            172,
+            0,
+            -252
+          ],
+          "name": "Làng Bỏ Hoang Băng Giá"
+        },
+        {
+          "id": "snow_lake",
+          "type": "landmark",
+          "pos": [
+            140,
+            0,
+            -300
+          ],
+          "name": "Hồ Băng Gương"
+        },
+        {
+          "id": "snow_fort",
+          "type": "landmark",
+          "pos": [
+            222,
+            0,
+            -312
+          ],
+          "name": "Pháo Đài Băng"
+        },
+        {
+          "id": "snow_den",
+          "type": "camp",
+          "pos": [
+            118,
+            0,
+            -322
+          ],
+          "name": "Hang Vua Người Tuyết"
+        },
+        {
+          "id": "snow_harbor",
+          "type": "landmark",
+          "pos": [
+            246,
+            0,
+            -198
+          ],
+          "name": "Cảng Gió Bấc"
+        },
+        {
+          "id": "snow_shrine_1",
+          "type": "shrine",
+          "pos": [
+            100,
+            0,
+            -282
+          ],
+          "name": "Điểm Lưu Cổng Đèo"
+        },
+        {
+          "id": "snow_shrine_2",
+          "type": "shrine",
+          "pos": [
+            180,
+            0,
+            -244
+          ],
+          "name": "Điểm Lưu Làng Băng"
+        },
+        {
+          "id": "snow_survivor",
+          "type": "npc",
+          "pos": [
+            164,
+            0,
+            -246
+          ],
+          "name": "Bà Lão Sigrid"
+        },
+        {
+          "id": "snow_ferryman",
+          "type": "npc",
+          "pos": [
+            236,
+            0,
+            -206
+          ],
+          "name": "Lái Tàu Hanne"
+        },
+        {
+          "id": "snow_chest_01",
+          "type": "landmark",
+          "pos": [
+            104,
+            0,
+            -300
+          ],
+          "name": "Rương Đồng Tuyết 1"
+        },
+        {
+          "id": "snow_chest_02",
+          "type": "landmark",
+          "pos": [
+            126,
+            0,
+            -262
+          ],
+          "name": "Rương Đồng Tuyết 2"
+        },
+        {
+          "id": "snow_chest_03",
+          "type": "landmark",
+          "pos": [
+            160,
+            0,
+            -310
+          ],
+          "name": "Rương Đồng Tuyết 3"
+        },
+        {
+          "id": "snow_chest_04",
+          "type": "landmark",
+          "pos": [
+            196,
+            0,
+            -290
+          ],
+          "name": "Rương Đồng Tuyết 4"
+        },
+        {
+          "id": "snow_chest_05",
+          "type": "landmark",
+          "pos": [
+            214,
+            0,
+            -262
+          ],
+          "name": "Rương Đồng Tuyết 5"
+        },
+        {
+          "id": "snow_chest_06",
+          "type": "landmark",
+          "pos": [
+            150,
+            0,
+            -226
+          ],
+          "name": "Rương Đồng Tuyết 6"
+        },
+        {
+          "id": "snow_chest_07",
+          "type": "landmark",
+          "pos": [
+            118,
+            0,
+            -214
+          ],
+          "name": "Rương Đồng Tuyết 7"
+        },
+        {
+          "id": "snow_chest_08",
+          "type": "landmark",
+          "pos": [
+            248,
+            0,
+            -318
+          ],
+          "name": "Rương Đồng Tuyết 8"
+        },
+        {
+          "id": "snow_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            112,
+            0,
+            -268
+          ],
+          "name": "Bầy quái đồng tuyết 1",
+          "max_alive": 3,
+          "level": 50,
+          "radius": 5.0,
+          "enemy_table": [
+            "snow_wolf",
+            "snow_wolf",
+            "snow_frost_skeleton"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "snow_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            150,
+            0,
+            -276
+          ],
+          "name": "Bầy quái đồng tuyết 2",
+          "max_alive": 3,
+          "level": 52,
+          "radius": 5.0,
+          "enemy_table": [
+            "snow_frost_skeleton",
+            "snow_ice_slime",
+            "snow_wolf"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "snow_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            196,
+            0,
+            -282
+          ],
+          "name": "Bầy quái đồng tuyết 3",
+          "max_alive": 3,
+          "level": 54,
+          "radius": 5.0,
+          "enemy_table": [
+            "snow_yeti",
+            "snow_ice_slime",
+            "snow_frost_skeleton"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "snow_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            204,
+            0,
+            -252
+          ],
+          "name": "Bầy quái đồng tuyết 4",
+          "max_alive": 3,
+          "level": 56,
+          "radius": 5.0,
+          "enemy_table": [
+            "snow_frost_skeleton",
+            "snow_wolf",
+            "snow_yeti"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "snow_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            134,
+            0,
+            -236
+          ],
+          "name": "Bầy quái đồng tuyết 5",
+          "max_alive": 3,
+          "level": 58,
+          "radius": 5.0,
+          "enemy_table": [
+            "snow_ice_slime",
+            "snow_yeti",
+            "snow_frost_skeleton"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "snow_elite",
+          "type": "spawn_zone",
+          "pos": [
+            220,
+            0,
+            -310
+          ],
+          "name": "Hiệp Sĩ Băng",
+          "max_alive": 1,
+          "level": 59,
+          "radius": 3.0,
+          "enemy_table": [
+            "snow_ice_knight"
+          ],
+          "local_spawn": true,
+          "rank": "elite"
+        },
+        {
+          "id": "snow_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            118,
+            0,
+            -322
+          ],
+          "name": "Vua Người Tuyết",
+          "max_alive": 1,
+          "level": 60,
+          "radius": 4.0,
+          "enemy_table": [
+            "snow_yeti_king"
+          ],
+          "local_spawn": true,
+          "rank": "boss",
+          "camp": "snow_den"
+        },
+        {
+          "id": "snow_cave_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            100,
+            0,
+            -216
+          ],
+          "name": "Động Băng"
+        }
+      ]
+    },
+    {
       "id": "dungeon_coast_grotto",
       "name": "Hang Triều Đen",
       "origin": [
@@ -3860,6 +4228,22 @@
       ],
       "bounds": [
         1292.0,
+        538.0,
+        34.0,
+        70.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "dungeon_snow_cave",
+      "name": "Động Băng",
+      "origin": [
+        1400,
+        0,
+        600
+      ],
+      "bounds": [
+        1392.0,
         538.0,
         34.0,
         70.0

@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers_extra/Barbarian_Large.glb" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Barbarian.glb" id="9"]
+
+[node name="snow_yeti_king" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+grafts = Array[Dictionary]([{"source": ExtResource("9"), "pieces": ["Barbarian_BearHat"]}])
+tint = Color(0.82, 0.9, 1, 1)
+glow = Color(0.6, 0.9, 1, 1)
+model_scale = 1.9

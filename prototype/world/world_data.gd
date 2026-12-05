@@ -3,6 +3,7 @@ extends RefCounted
 
 const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
+const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const DATA_PATH := "res://data/world/regions.json"
 
 var _regions: Dictionary = {}
@@ -27,6 +28,8 @@ func _init() -> void:
                     coords[1] = R7Layout.height(Vector2(float(coords[0]), float(coords[2])))
                 elif id == R8Layout.ID and raw_poi.get("type") != "spawn_zone" and coords.size() == 3:
                     coords[1] = R8Layout.height(Vector2(float(coords[0]), float(coords[2])))
+                elif id == R9Layout.ID and raw_poi.get("type") != "spawn_zone" and coords.size() == 3:
+                    coords[1] = R9Layout.height(Vector2(float(coords[0]), float(coords[2])))
                 var item: Dictionary = raw_poi.duplicate(true)
                 item["region"] = id
                 _pois[str(item.get("id", ""))] = item

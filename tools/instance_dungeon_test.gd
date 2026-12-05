@@ -13,7 +13,7 @@ func _initialize() -> void:
     await process_frame
     await process_frame
     var dungeon: InstanceDungeon = game.instance_dungeon
-    _expect(dungeon != null and dungeon.defs.size() == 7, "7 region dungeons loaded")
+    _expect(dungeon != null and dungeon.defs.size() == 8, "8 region dungeons loaded")
     var stats: CharacterStats = game.char_stats
     var player: PrototypePlayer = game.player
     for key: String in dungeon.defs:
@@ -54,7 +54,7 @@ func _initialize() -> void:
     dungeon.leave()
     await physics_frame
     var saved: Dictionary = dungeon.to_save()
-    _expect(saved.size() == 7, "save keeps clears for every dungeon")
+    _expect(saved.size() == 8, "save keeps clears for every dungeon")
     print("[instance_dungeon] %s" % ("FAIL" if failed else "PASS"))
     quit(1 if failed else 0)
 

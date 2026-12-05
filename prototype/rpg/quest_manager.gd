@@ -244,8 +244,11 @@ func from_dict(data: Dictionary) -> void:
         _from_legacy(data)
     _refresh_availability()
     # Các bản lưu cũ có thể đã dừng ở một chương chưa có nhiệm vụ kế tiếp.
-    for id: String in ["ch3_swamp_opening", "ch3_swamp_boss", "ch5_opening", "ch6_opening", "ch7_opening"]:
+    for id: String in ["ch3_swamp_opening", "ch3_swamp_boss", "chm_opening", "chs_opening", "ch5_opening", "ch6_opening", "ch7_opening"]:
         if get_status(id) == AVAILABLE:
+            # Chương chèn thêm (Rừng Nấm, Đồng Tuyết) không giành theo dõi khỏi nhiệm vụ chính đang làm.
+            if id in ["chm_opening", "chs_opening"] and get_status(tracked_id) == ACTIVE:
+                continue
             start(id)
     if tracked_id == "":
         var active := active_quests()

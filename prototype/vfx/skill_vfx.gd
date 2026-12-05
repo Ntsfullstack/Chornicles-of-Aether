@@ -350,6 +350,13 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
 
 # One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
 const ENEMY_FX: Dictionary = {
+    "snow_frost_bite": {"hit": "claw", "accent": "ice", "flash": "short_flash_2"},
+    "snow_frost_cleave": {"hit": "hit2", "accent": "ice", "flash": "wide_flash_2"},
+    "snow_ice_spit": {"hit": "shatter", "accent": "mist", "cast": "short_flash_1"},
+    "snow_yeti_slam": {"hit": "big_impact", "accent": "ice", "flash": "big_flash_3"},
+    "snow_knight_frostline": {"hit": "big_impact2", "accent": "shatter", "flash": "wide_flash_4"},
+    "snow_king_avalanche": {"hit": "explosion_ground", "accent": "ice", "cast": "big_flash_6"},
+    "snow_king_quake": {"hit": "crack", "accent": "shatter", "cast": "big_flash_4"},
     "mushroom_cap_bash": {"hit": "impact2", "accent": "poison", "flash": "short_flash_3"},
     "mushroom_spore_cloud": {"hit": "evil_area", "accent": "mist", "cast": "short_flash_5"},
     "mushroom_moss_pounce": {"hit": "claw", "accent": "roots", "flash": "short_flash_4"},

@@ -18,7 +18,7 @@ func _run() -> void:
     await process_frame
     var crystals: AetherCrystals = game.aether_crystals
     _expect(crystals.nodes.size() == AetherCrystals.REGIONS.size() * 15, "15 crystals per region loaded into the world")
-    for prefix: String in ["r1_", "r2_", "r3_", "r4_", "r5_", "r6_", "r7_"]:
+    for prefix: String in ["r1_", "r2_", "r3_", "r4_", "r5_", "r6_", "r7_", "r8_", "r9_"]:
         var count: int = 0
         for id: String in crystals.nodes:
             count += int(id.begins_with(prefix))

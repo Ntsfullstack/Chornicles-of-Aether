@@ -149,6 +149,24 @@
         "mushroom_redcap"
       ],
       "dungeon": "mushroom_cave"
+    },
+    "r9_snowfield": {
+      "faction": "Làng Băng Giá",
+      "board": [
+        176,
+        -240
+      ],
+      "level": 55,
+      "normals": [
+        "snow_wolf",
+        "snow_frost_skeleton",
+        "snow_ice_slime",
+        "snow_yeti"
+      ],
+      "elites": [
+        "snow_ice_knight"
+      ],
+      "dungeon": "snow_cave"
     }
   }
 }

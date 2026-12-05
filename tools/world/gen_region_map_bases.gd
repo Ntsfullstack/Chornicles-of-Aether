@@ -9,6 +9,7 @@ const R5 := preload("res://prototype/world/regions/r5_layout.gd")
 const R6 := preload("res://prototype/world/regions/r6_layout.gd")
 const R7 := preload("res://prototype/world/regions/r7_layout.gd")
 const R8 := preload("res://prototype/world/regions/r8_layout.gd")
+const R9 := preload("res://prototype/world/regions/r9_layout.gd")
 const PIXEL: float = 0.5
 const LIGHT := Vector3(-0.55, 0.62, -0.55)
 
@@ -27,6 +28,8 @@ func _initialize() -> void:
         _paint("r7_highland", R7.BOUNDS, _highland_color)
     if region.is_empty() or region == "r8_mushroom":
         _paint("r8_mushroom", R8.BOUNDS, _mushroom_color)
+    if region.is_empty() or region == "r9_snowfield":
+        _paint("r9_snowfield", R9.BOUNDS, _snow_color)
     print("[map_bases] done")
     quit()
 
@@ -35,7 +38,7 @@ func _paint(id: String, bounds: Rect2, colorize: Callable) -> void:
     var extent := Vector2i(bounds.size / PIXEL)
     var image := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGB8)
     var light := LIGHT.normalized()
-    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else (R5.height if id == "r5_isles" else (R6.height if id == "r6_temple" else (R8.height if id == "r8_mushroom" else R7.height))))
+    var height: Callable = R3.height if id == "r3_swamp" else (R4.height if id == "r4_peak" else (R5.height if id == "r5_isles" else (R6.height if id == "r6_temple" else (R8.height if id == "r8_mushroom" else (R9.height if id == "r9_snowfield" else R7.height)))))
     for y in extent.y:
         for x in extent.x:
             var at: Vector2 = bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * PIXEL
@@ -76,6 +79,17 @@ func _mushroom_color(at: Vector2, h: float, slope: float) -> Color:
     land = land.lerp(Color("#8A6FD0"), R8.glow(at) * 0.45)
     land = land.lerp(Color("#6E6A72"), smoothstep(0.22, 0.45, slope))
     return land.lerp(Color("#B49A72"), path * 0.85)
+
+
+func _snow_color(at: Vector2, h: float, slope: float) -> Color:
+    if h < R9.WATER_Y:
+        return Color("#3B6E8C").lerp(Color("#79B4C9"), clampf((h + 1.6) / 1.8, 0.0, 1.0))
+    if R9.on_ice(at):
+        return Color("#A9D8EC")
+    var path: float = 1.0 - smoothstep(R9.PATH_HALF * 0.6, R9.PATH_HALF + 0.6, R9.path_distance(at))
+    var land: Color = Color("#8C8778").lerp(Color("#E8EEF6"), R9.snow(at, h))
+    land = land.lerp(Color("#7A7F8C"), smoothstep(0.25, 0.5, slope))
+    return land.lerp(Color("#A7ADB9"), path * 0.85)
 
 
 func _isles_color(at: Vector2, h: float, _slope: float) -> Color:

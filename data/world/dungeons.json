@@ -1543,5 +1543,202 @@
         "boss": "mushroom_cave_boss"
       }
     ]
+  },
+  "snow_cave": {
+    "name": "Động Băng",
+    "region": "r9_snowfield",
+    "level": 56,
+    "origin": [
+      1400,
+      0,
+      600
+    ],
+    "gate": [
+      100,
+      -216
+    ],
+    "boss": {
+      "id": "snow_cave_boss",
+      "archetype": "snow_yeti",
+      "name": "Người Tuyết Khổng Lồ",
+      "hp": 98000,
+      "attack": 175
+    },
+    "mood": {
+      "background": "#141C26",
+      "ambient": "#8FB0D6",
+      "fog": "#2C3E52"
+    },
+    "quest": "dungeon_snow_cave",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "snow_wolf",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "snow_ice_slime",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "snow_frost_skeleton",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "puzzle"
+        }
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_large"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "puzzle",
+          "N": "reward"
+        },
+        "enemies": [
+          {
+            "id": "snow_frost_skeleton",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "snow_wolf",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "snow_yeti",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "snow_ice_slime",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "snow_frost_skeleton",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "snow_wolf",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_large",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          14,
+          -48
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "snow_cave_boss"
+      }
+    ]
   }
 }

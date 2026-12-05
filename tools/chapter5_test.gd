@@ -18,16 +18,16 @@ func _run() -> void:
     _check_definitions(quests, world)
     var chapters: Array[int] = []
     quests.chapter_started.connect(func(chapter: int) -> void: chapters.append(chapter))
-    quests.from_dict({"states": {"ch4_summit": QuestManager.REWARDED, "ch4_epilogue": QuestManager.ACTIVE},
-        "tracked_id": "ch4_epilogue", "current_chapter": 5})
-    _talk(game, "peak_scholar")
-    _expect(chapters == [7] and quests.tracked_id == "ch5_opening", "Orin starts chapter 5")
-    _expect(game._quest_target() == world.poi_position("coast_ferry"), "Rook is the opening waypoint")
-    game.player.global_position = world.poi_position("coast_ferry") + Vector3.UP
-    _talk(game, "coast_ferry")
-    _expect(quests.objective_progress("ch5_opening", 0) == 1, "Rook gives directions")
-    _npc_action(game, "coast_ferry").call()
-    _expect(game.dialogue_overlay == null, "Rook's next interaction takes the ferry")
+    quests.from_dict({"states": {"chs_king": QuestManager.REWARDED, "chs_epilogue": QuestManager.ACTIVE},
+        "tracked_id": "chs_epilogue", "current_chapter": 6})
+    _talk(game, "snow_ferryman")
+    _expect(chapters == [7] and quests.tracked_id == "ch5_opening", "Hanne starts the Isles chapter")
+    _expect(game._quest_target() == world.poi_position("snow_ferryman"), "Hanne is the opening waypoint")
+    game.player.global_position = world.poi_position("snow_ferryman") + Vector3.UP
+    _talk(game, "snow_ferryman")
+    _expect(quests.objective_progress("ch5_opening", 0) == 1, "Hanne gives directions")
+    _npc_action(game, "snow_ferryman").call()
+    _expect(game.dialogue_overlay == null, "Hanne's next interaction takes the icebreaker")
     await create_timer(0.85).timeout
     _expect(game._horizontal_distance(game.player.global_position, world.poi_position("isles_dock")) < 2.0,
         "The ferry arrives at Bến Gió Muối")
@@ -98,7 +98,10 @@ func _check_definitions(quests: QuestManager, world: WorldData) -> void:
     var legacy: QuestManager = QuestManager.new(world)
     legacy.from_dict({"states": {"ch4_epilogue": QuestManager.REWARDED},
         "tracked_id": "ch4_epilogue", "current_chapter": 5})
-    _expect(legacy.tracked_id == "ch5_opening" and legacy.current_chapter == 7, "A finished chapter 4 save starts chapter 5")
+    _expect(legacy.tracked_id == "chs_opening" and legacy.current_chapter == 6, "A finished Peak save starts the Snowfield chapter")
+    var snow: QuestManager = QuestManager.new(world)
+    snow.from_dict({"states": {"chs_epilogue": QuestManager.REWARDED}, "tracked_id": "chs_epilogue", "current_chapter": 6})
+    _expect(snow.tracked_id == "ch5_opening" and snow.current_chapter == 7, "A finished Snowfield save starts the Isles chapter")
     var archetypes: Array[String] = EnemyDB.ids()
     for id: String in quests.definitions:
         for objective: Dictionary in quests.get_quest(id).get("objectives", []):

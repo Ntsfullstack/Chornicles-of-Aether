@@ -18,6 +18,8 @@ const R7Builder = preload("res://prototype/world/regions/r7_highland_builder.gd"
 const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R8Builder = preload("res://prototype/world/regions/r8_mushroom_builder.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
+const R9Builder = preload("res://prototype/world/regions/r9_snowfield_builder.gd")
+const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
@@ -29,6 +31,7 @@ const ISLES := "r5_isles"
 const SANCTUARY := "r6_temple"
 const HIGHLAND := "r7_highland"
 const MUSHROOM := "r8_mushroom"
+const SNOWFIELD := "r9_snowfield"
 const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
@@ -140,6 +143,7 @@ var r5_root: R5Builder
 var r6_root: R6Builder
 var r7_root: R7Builder
 var r8_root: R8Builder
+var r9_root: R9Builder
 var world_streamer: WorldStreamer
 ## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
 var DUNGEON_ORIGIN: Vector3:
@@ -153,6 +157,7 @@ var r5_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r5_isles")
 var r6_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r6_temple")
 var r7_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r7_highland")
 var r8_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r8_mushroom")
+var r9_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r9_snowfield")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
 var dungeon_root: DungeonBuilder
 var dungeon_puzzle_hint: PanelContainer
@@ -198,7 +203,7 @@ func _ready() -> void:
         _build_dungeon_arena()
         _set_dungeon_mood(true)
         return
-    if capture_region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM]:
+    if capture_region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
         village_root = VillageBuilder.new()
         village_root.name = "Village"
         village_root.build(self)
@@ -254,6 +259,10 @@ func _ready() -> void:
         r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as R8Builder
         r8_root.build(self, not capture_region.is_empty())
         npcs.append_array(r8_root.npcs)
+    if capture_region.is_empty() or capture_region == SNOWFIELD:
+        r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as R9Builder
+        r9_root.build(self, not capture_region.is_empty())
+        npcs.append_array(r9_root.npcs)
     if not capture_region.is_empty():
         return
     _build_player(saved)
@@ -265,7 +274,7 @@ func _ready() -> void:
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     foraging.refresh(Time.get_unix_time_from_system())
     foraging.update_map(r1_map, r2_map)
-    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map])
     _register_forest_gate()
     instance_dungeon = InstanceDungeon.new()
     instance_dungeon.name = "InstanceDungeon"
@@ -360,6 +369,12 @@ func _process(_delta: float) -> void:
         var near_mushroom: bool = r8_map.bounds.grow(60.0).has_point(Vector2(player.global_position.x, player.global_position.z))
         if r8_root.visible != near_mushroom:
             r8_root.visible = near_mushroom
+    if r9_root != null:
+        r9_root.streamer.update_position(player.global_position)
+        var near_snow: bool = r9_map.bounds.grow(60.0).has_point(Vector2(player.global_position.x, player.global_position.z))
+        if r9_root.visible != near_snow:
+            r9_root.visible = near_snow
+        r9_root.follow(player.global_position)
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
@@ -370,7 +385,7 @@ func _process(_delta: float) -> void:
             _sync_overworld_spawns()
     var map_area: MapAreaScript = _current_map_area()
     if not in_instance():
-        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map or map_area == r7_map, map_area == r2_map or map_area == r5_map or map_area == r6_map, map_area == r3_map, map_area == r4_map, map_area == r7_map, map_area == r8_map)
+        _update_forest_mood(_delta, map_area == r1_map or map_area == village_map or map_area == r4_map or map_area == r7_map, map_area == r2_map or map_area == r5_map or map_area == r6_map, map_area == r3_map, map_area == r4_map, map_area == r7_map, map_area == r8_map, map_area == r9_map)
     _update_peak_cold(_delta, map_area == r4_map)
     if player.global_position.distance_squared_to(_last_saved_position) >= 16.0 and not in_instance():
         _queue_save()
@@ -577,6 +592,7 @@ func _build_player(saved: Dictionary) -> void:
     player.temple_bounds = r6_map.bounds
     player.highland_bounds = r7_map.bounds
     player.mushroom_bounds = r8_map.bounds
+    player.snow_bounds = r9_map.bounds
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
     player.add_child(player.body_collision)
@@ -699,6 +715,8 @@ func _load_forest_floor() -> void:
         streamer = r7_root.streamer
     elif r8_root != null and r8_map.bounds.has_point(r8_map.local(at)):
         streamer = r8_root.streamer
+    elif r9_root != null and r9_map.bounds.has_point(r9_map.local(at)):
+        streamer = r9_root.streamer
     elif r1_map.bounds.has_point(r1_map.local(at)):
         streamer = world_streamer
     if streamer != null:
@@ -709,7 +727,7 @@ func _load_forest_floor() -> void:
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM]:
+    for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
         for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
             for slot in int(zone.get("max_alive", 1)):
                 var member: Dictionary = zone.duplicate()
@@ -732,7 +750,7 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
 func _spawn_at(zone: Dictionary) -> Vector3:
     var offset_from_anchor: Vector3 = zone.get("offset", Vector3.ZERO)
     var at: Vector3 = world_data.poi_position(str(zone.get("anchor", zone.id))) + offset_from_anchor
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
         return at
     if int(zone.get("max_alive", 1)) > 1:
         var member: int = int(zone["member"])
@@ -765,6 +783,9 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     if zone.region == MUSHROOM:
         at.y = R8Layout.height(Vector2(at.x, at.z)) + 0.22
         return at
+    if zone.region == SNOWFIELD:
+        at.y = R9Layout.height(Vector2(at.x, at.z)) + 0.22
+        return at
     var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
     at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
     return at
@@ -777,11 +798,11 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
         return false
     if current == r6_map and zone.region != SANCTUARY:
         return false
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM]:
-        return current not in [r2_map, r3_map, r4_map, r5_map, r8_map]
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
+        return current not in [r2_map, r3_map, r4_map, r5_map, r8_map, r9_map]
     if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
         return false
-    if zone.region == FOREST and current in [r2_map, r4_map, r5_map, r8_map]:
+    if zone.region == FOREST and current in [r2_map, r4_map, r5_map, r8_map, r9_map]:
         return false
     if zone.region == SWAMP and current != r3_map:
         return false
@@ -790,6 +811,10 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if zone.region == MUSHROOM and current != r8_map:
         return false
     if zone.id == "mushroom_boss_spawn" and not _mushroom_queen_unlocked():
+        return false
+    if zone.region == SNOWFIELD and (current != r9_map or not R9Layout.walkable(Vector2(at.x, at.z))):
+        return false
+    if zone.id == "snow_boss_spawn" and not _yeti_king_unlocked():
         return false
     if zone.region == ISLES and current != r5_map:
         return false
@@ -824,6 +849,8 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
             streamer = r7_root.streamer if r7_root != null else null
         MUSHROOM:
             streamer = r8_root.streamer if r8_root != null else null
+        SNOWFIELD:
+            streamer = r9_root.streamer if r9_root != null else null
     if streamer == null or not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
@@ -854,8 +881,8 @@ func _sync_overworld_spawns() -> void:
         if enemies.size() >= PrototypeEnemy.MAX_ACTIVE:
             break
         var zone: Dictionary = spawn_zones[index]
-        var reserved: int = 3 if zone.region in [ISLES, SANCTUARY, HIGHLAND, MUSHROOM] else 2
-        if zone.region in [PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM] and zone.get("rank", "") != "boss" and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - reserved:
+        var reserved: int = 3 if zone.region in [ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD] else 2
+        if zone.region in [PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD] and zone.get("rank", "") != "boss" and enemies.size() >= PrototypeEnemy.MAX_ACTIVE - reserved:
             continue
         var table: Array = zone["enemy_table"]
         var archetype: String = str(table[int(zone.get("member", 0)) % table.size()])
@@ -1432,7 +1459,7 @@ func _open_world_map() -> void:
     var map_area := _current_map_area()
     _reveal_map_position()
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
-            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, dungeon_map])
+            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, dungeon_map])
     world_map.quest_npcs = quest_npc_marks
     world_map.closed.connect(_close_world_map)
 
@@ -1458,6 +1485,8 @@ func _current_map_area() -> MapAreaScript:
         return r7_map
     if r8_map.bounds.has_point(r8_map.local(player.global_position)):
         return r8_map
+    if r9_map.bounds.has_point(r9_map.local(player.global_position)):
+        return r9_map
     var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
 
@@ -1492,6 +1521,13 @@ func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
         if area == r3_map:
             return world_data.poi_position("mushroom_gate")
         at = world_data.poi_position("mushroom_gate")
+    # Đồng Tuyết: chỉ vào từ đèo đông Đỉnh Tinh Tú (cửa tây).
+    if area == r9_map:
+        return world_data.poi_position("snow_gate")
+    if r9_map.bounds.has_point(r9_map.local(at)):
+        if area == r4_map:
+            return world_data.poi_position("snow_gate")
+        at = world_data.poi_position("peak_pass")
     if area == r2_map:
         return world_data.poi_position("coast_entrance")
     if area == r1_map:
@@ -1722,7 +1758,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if gained == 0:
         _update_progress_hud()
     var idx := enemy.spawn_index
-    if enemy.archetype_id in ["swamp_root_mother", "mushroom_queen", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"]:
+    if enemy.archetype_id in ["swamp_root_mother", "mushroom_queen", "snow_yeti_king", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"]:
         quest_manager.record_boss_defeat(enemy.archetype_id)
     if enemy.archetype_id == "temple_twin_gods":
         var beam_start: Vector3 = loot_at + Vector3.UP
@@ -1767,7 +1803,7 @@ func _spawn_loot(at: Vector3) -> void:
     _spawn_item_drop(at, pick)
 
 func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
-    if not region in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, "dungeon_lighthouse"]:
+    if not region in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD, "dungeon_lighthouse"]:
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = _enemy_loot_position(enemy)
@@ -2320,6 +2356,7 @@ func _load_game(data: Dictionary) -> void:
         r6_map.restore(str(exploration.get("r6_temple", "")))
         r7_map.restore(str(exploration.get("r7_highland", "")))
         r8_map.restore(str(exploration.get("r8_mushroom", "")))
+        r9_map.restore(str(exploration.get("r9_snowfield", "")))
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
@@ -2380,6 +2417,10 @@ func _load_game(data: Dictionary) -> void:
         for id: String in r8_root.chests:
             if _swamp_claims.has(id):
                 r8_root.chests[id].set_open(true)
+    if r9_root != null:
+        for id: String in r9_root.chests:
+            if _swamp_claims.has(id):
+                r9_root.chests[id].set_open(true)
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -2399,6 +2440,12 @@ func _load_game(data: Dictionary) -> void:
             player.position = Vector3(at.x, R3Layout.height(ground) + 1.0, at.z)
         elif at.is_finite() and r8_map.bounds.has_point(ground):
             player.position = Vector3(at.x, R8Layout.height(ground) + 1.0, at.z)
+        elif at.is_finite() and r9_map.bounds.has_point(ground):
+            if R9Layout.walkable(ground):
+                player.position = Vector3(at.x, R9Layout.height(ground) + 1.0, at.z)
+            else:
+                var harbor: Vector3 = world_data.poi_position("snow_harbor")
+                player.position = harbor + Vector3.UP * 1.5
         elif at.is_finite() and r4_map.bounds.has_point(ground):
             player.position = Vector3(at.x, R4Layout.height(ground) + 1.0, at.z)
         elif at.is_finite() and r7_map.bounds.has_point(ground) and at.y > R7Layout.BASE - 40.0:
@@ -2469,7 +2516,7 @@ func _save_game() -> void:
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
         "mystic_caches": mystic_caches.claimed if mystic_caches != null else [],
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
@@ -3176,7 +3223,7 @@ func _apply_sky(day: float) -> void:
         var b: Variant = SKY_DAY[key]
         sky_shader.set_shader_parameter(key, (a as Color).lerp(b, day) if a is Color else lerpf(float(a), float(b), day))
 
-func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false, in_peak: bool = false, in_highland: bool = false, in_mushroom: bool = false) -> void:
+func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false, in_peak: bool = false, in_highland: bool = false, in_mushroom: bool = false, in_snow: bool = false) -> void:
     Sfx.area(&"swamp" if in_swamp else (&"coast" if in_coast else (&"forest" if in_forest else &"village")))
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
     _coast_light = move_toward(_coast_light, float(in_coast), delta * 1.4)
@@ -3222,6 +3269,14 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
         world_environment.ambient_light_color = world_environment.ambient_light_color.lerp(Color("#7C88B8"), _mushroom_light)
         world_environment.fog_light_color = world_environment.fog_light_color.lerp(Color("#4A3E70"), _mushroom_light)
         fog = fog.lerp(Vector3(0.45, 32.0, 120.0), _mushroom_light)
+    _snow_light = move_toward(_snow_light, float(in_snow), delta * 1.2)
+    if _snow_light > 0.0:
+        # Đồng tuyết: nắng trắng xanh, bóng lam lạnh, sương tuyết trắng xa.
+        sun_light.light_color = sun_light.light_color.lerp(Color("#E8F0FF"), _snow_light)
+        sun_light.light_energy = lerpf(sun_light.light_energy, 0.78, _snow_light)
+        world_environment.ambient_light_color = world_environment.ambient_light_color.lerp(Color("#7E93B4"), _snow_light)
+        world_environment.fog_light_color = world_environment.fog_light_color.lerp(Color("#AEBFD4"), _snow_light)
+        fog = fog.lerp(Vector3(0.6, 40.0, 140.0), _snow_light)
     world_environment.fog_density = fog.x * (0.2 if story_complete else 1.0)
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
@@ -3712,6 +3767,8 @@ func _restore_overworld_respawn() -> void:
         player.respawn_point = r7_root.shrine_respawn(_coast_shrine)
     elif r8_root != null and shrine.get("region") == MUSHROOM and shrine.get("type") == "shrine":
         player.respawn_point = r8_root.shrine_respawn(_coast_shrine)
+    elif r9_root != null and shrine.get("region") == SNOWFIELD and shrine.get("type") == "shrine":
+        player.respawn_point = r9_root.shrine_respawn(_coast_shrine)
     else:
         player.respawn_point = village_root.shrine_respawn_point() if _shrine_activated else world_data.poi_position("village_spawn")
 
@@ -3744,7 +3801,7 @@ func _collect_aether_crystal(id: String) -> void:
         return
     if not aether_crystals.collect(id, char_stats):
         return
-    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map])
     _show_combat_text("Tinh Thể Aether %d/%d · +1 điểm sao" % [aether_crystals.crystals_found.size(), aether_crystals.nodes.size()])
     _save_game()
 
@@ -3854,6 +3911,7 @@ func _set_summit_seal() -> void:
 var _peak_light: float = 0.0
 var _highland_light: float = 0.0
 var _mushroom_light: float = 0.0
+var _snow_light: float = 0.0
 
 
 func _claim_peak_chest(id: String) -> void:
@@ -4035,13 +4093,20 @@ func _on_bridge() -> bool:
 
 # ---------- Quần Đảo Hải Tặc (R5) ----------
 ## Đi đò giữa Bến Hải Phong (R2) và Bến Gió Muối (R5). Mở sau khi hạ Người Giữ Sao (có bản đồ sao).
+## Mở sau khi Đồng Tuyết hết mùa đông (Hanne sửa xong tàu phá băng) — hoặc save cũ đã sang chương Quần Đảo.
 func _isles_unlocked() -> bool:
-    return quest_manager.get_status("ch4_summit") == QuestManager.REWARDED or quest_manager.get_status("ch4_epilogue") != QuestManager.LOCKED
+    return quest_manager.get_status("chs_epilogue") in [QuestManager.COMPLETED, QuestManager.REWARDED] \
+        or quest_manager.get_status("ch5_opening") != QuestManager.LOCKED
 
 func _take_ferry(direction: String) -> void:
-    if direction == "to_isles" and not _isles_unlocked():
-        _show_combat_text("Rook: Không có hải đồ thì ta không dám ra khơi. Hãy tìm bản đồ sao trên Đỉnh Tinh Tú.")
+    if direction == "snow_to_isles" and not _isles_unlocked():
+        _show_combat_text("Hanne: Băng ngoài vịnh còn dày lắm. Chừng nào gió bấc còn thổi, tàu chưa ra khơi được.")
         return
+    if direction == "to_isles" and not _isles_unlocked():
+        _show_combat_text("Rook: Biển phía đông toàn đá ngầm. Chỉ tàu phá băng của Hanne ở Đồng Tuyết mới mở đường được.")
+        return
+    if direction == "snow_to_isles":
+        direction = "to_isles"
     var target: Vector3 = world_data.poi_position("isles_dock" if direction == "to_isles" else "coast_ferry")
     target.y = (0.75 if direction == "to_isles" else R2Layout.baked_height(Vector2(target.x, target.z)) + 0.3)
     var fade := ColorRect.new()
@@ -4289,5 +4354,37 @@ func _claim_mushroom_chest(id: String) -> void:
     chest.set_open(true, true)
     _treasure_reward(id, chest.global_position, 70, "aether_shard")
     _drop_chest_fragments(id, chest.global_position, MUSHROOM)
+    Sfx.at(&"chest_open", chest.global_position)
+    _save_game()
+
+
+# ---------- Đồng Tuyết Gió Bấc (R9) ----------
+## Vua Người Tuyết chỉ xuống hang khi nhiệm vụ boss chương Đồng Tuyết đã bắt đầu.
+func _yeti_king_unlocked() -> bool:
+    return quest_manager.get_status("chs_king") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
+
+func _use_snow_shrine(id: String) -> void:
+    _coast_shrine = id
+    player.respawn_point = r9_root.shrine_respawn(id)
+    _heal_at_shrine(str(world_data.poi(id).name))
+
+func _talk_snow_npc(id: String, message: String) -> void:
+    var fallback: Callable = _show_combat_text.bind(message)
+    if id == "snow_ferryman":
+        fallback = _take_ferry.bind("snow_to_isles")
+    _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), fallback)
+
+func _claim_snow_chest(id: String) -> void:
+    if r9_root == null or not r9_root.chests.has(id):
+        return
+    var chest: TreasureChest = r9_root.chests[id]
+    if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
+        return
+    if not _use_chest_key("key_basic"):
+        return
+    _swamp_claims[id] = true
+    chest.set_open(true, true)
+    _treasure_reward(id, chest.global_position, 90, "aether_shard")
+    _drop_chest_fragments(id, chest.global_position, SNOWFIELD)
     Sfx.at(&"chest_open", chest.global_position)
     _save_game()

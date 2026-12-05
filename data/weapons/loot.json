@@ -318,6 +318,42 @@
         5,
         6
       ]
+    },
+    "r9_snowfield": {
+      "set_id": "starstone",
+      "aether_shard_chance": 0.42,
+      "rarities": [
+        "SSR",
+        "UR"
+      ],
+      "elements": [
+        "water",
+        "metal"
+      ],
+      "materials": [
+        "ice",
+        "silver",
+        "steel"
+      ],
+      "weights": {
+        "SSR": 55,
+        "UR": 45
+      },
+      "classes": [
+        "one_hand",
+        "two_hand",
+        "polearm",
+        "bow"
+      ],
+      "chance": 0.5,
+      "elite_weights": {
+        "SSR": 25,
+        "UR": 75
+      },
+      "tiers": [
+        6,
+        7
+      ]
     }
   },
   "elite_bonus": 0.18,

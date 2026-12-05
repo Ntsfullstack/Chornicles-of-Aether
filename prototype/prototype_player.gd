@@ -91,6 +91,7 @@ var isles_bounds: Rect2
 var temple_bounds: Rect2
 var highland_bounds: Rect2
 var mushroom_bounds: Rect2
+var snow_bounds: Rect2
 var peak_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
@@ -413,6 +414,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var in_temple := temple_bounds.has_point(planar) and at.y > R6Layout.BASE - 40.0
     var in_highland := highland_bounds.has_point(planar) and at.y > R7Layout.BASE - 40.0
     var in_mushroom := mushroom_bounds.has_point(planar)
+    var in_snow := snow_bounds.has_point(planar)
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -430,14 +432,14 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom) and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom)
+    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
         invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
     if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
-        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (isles_bounds if in_isles else (temple_bounds if in_temple else (highland_bounds if in_highland else (mushroom_bounds if in_mushroom else (forest_bounds if in_forest else Rect2())))))))
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (isles_bounds if in_isles else (temple_bounds if in_temple else (highland_bounds if in_highland else (mushroom_bounds if in_mushroom else (snow_bounds if in_snow else (forest_bounds if in_forest else Rect2()))))))))
         _recover_to_walkable_ground(terrain_bounds)
 
 func _is_coast_water(at: Vector3) -> bool:

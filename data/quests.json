@@ -1255,7 +1255,7 @@
         ]
       },
       "next": [
-        "ch5_opening"
+        "chs_opening"
       ],
       "dialogue_start": [
         "Gió đã dịu. Ta tìm thấy một bản đồ sao chỉ về vùng đất kế tiếp.",
@@ -1266,18 +1266,245 @@
       ]
     },
     {
-      "id": "ch5_opening",
-      "chapter": 7,
-      "title": "Hải Đồ Của Orin",
+      "id": "chs_opening",
+      "chapter": 6,
+      "title": "Gió Bấc Thổi Về",
       "type": "main",
-      "giver_npc": "Thuyền Phu Rook",
+      "giver_npc": "Học Giả Orin",
       "prerequisites": [
         "ch4_epilogue"
       ],
       "objectives": [
         {
+          "type": "reach",
+          "radius": 9,
+          "target": "snow_gate"
+        },
+        {
           "type": "talk",
-          "target": "coast_ferry"
+          "npc": "Bà Lão Sigrid",
+          "count": 1,
+          "target": "snow_survivor"
+        }
+      ],
+      "rewards": {
+        "exp": 40000,
+        "gold": 1100,
+        "items": []
+      },
+      "next": [
+        "chs_wolves"
+      ],
+      "dialogue_start": [
+        "Bản đồ sao chỉ về Sao Chìm ở Quần Đảo, nhưng thuyền bè đã bỏ Bến Hải Phong từ lâu.",
+        "Qua đèo đông là Đồng Tuyết Gió Bấc — ở đó còn một cảng tàu phá băng. Hãy tìm người sống sót trong làng."
+      ],
+      "dialogue_complete": [
+        "Bà lão Sigrid ngước nhìn ngươi qua làn tuyết: đã lâu lắm rồi mới có người vượt đèo."
+      ]
+    },
+    {
+      "id": "chs_wolves",
+      "chapter": 6,
+      "title": "Bầy Sói Tuyết",
+      "type": "main",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "snow_wolf",
+          "count": 4,
+          "poi": "snow_spawn_1"
+        },
+        {
+          "type": "kill",
+          "archetype": "snow_frost_skeleton",
+          "count": 2,
+          "poi": "snow_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 46000,
+        "gold": 1200,
+        "items": [
+          "potion_warmth",
+          "potion_warmth"
+        ]
+      },
+      "next": [
+        "chs_village"
+      ],
+      "dialogue_start": [
+        "Sói Tuyết và xương băng chặn đường xuống làng. Đuổi chúng đi rồi ta sẽ kể chuyện mùa đông không tan."
+      ],
+      "dialogue_complete": [
+        "Đường tới làng đã thông. Ngồi xuống bên lửa, ta kể ngươi nghe."
+      ]
+    },
+    {
+      "id": "chs_village",
+      "chapter": 6,
+      "title": "Ngôi Làng Đóng Băng",
+      "type": "main",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_wolves"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 10,
+          "target": "snow_lake"
+        },
+        {
+          "type": "kill",
+          "archetype": "snow_ice_slime",
+          "count": 3,
+          "poi": "snow_spawn_2"
+        },
+        {
+          "type": "talk",
+          "npc": "Bà Lão Sigrid",
+          "count": 1,
+          "target": "snow_survivor"
+        }
+      ],
+      "rewards": {
+        "exp": 52000,
+        "gold": 1300,
+        "items": []
+      },
+      "next": [
+        "chs_knight"
+      ],
+      "dialogue_start": [
+        "Hồ Băng Gương đóng băng trong một đêm, và slime băng bò ra từ đáy hồ. Hãy xem tận mắt rồi quay lại."
+      ],
+      "dialogue_complete": [
+        "Dưới mặt băng có ánh sáng xanh — một mảnh Aether. Vua Người Tuyết đã dùng nó để giữ mùa đông mãi mãi."
+      ]
+    },
+    {
+      "id": "chs_knight",
+      "chapter": 6,
+      "title": "Hiệp Sĩ Băng",
+      "type": "main",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_village"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "snow_ice_knight",
+          "count": 1,
+          "poi": "snow_elite"
+        }
+      ],
+      "rewards": {
+        "exp": 60000,
+        "gold": 1500,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "chs_king"
+      ],
+      "dialogue_start": [
+        "Hiệp Sĩ Băng từng là người giữ pháo đài. Giờ hắn canh lối vào hang cho Vua Người Tuyết."
+      ],
+      "dialogue_complete": [
+        "Thanh kiếm băng của hắn vỡ vụn. Lối vào hang Vua Người Tuyết đã mở."
+      ]
+    },
+    {
+      "id": "chs_king",
+      "chapter": 6,
+      "title": "Vua Người Tuyết",
+      "type": "main",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_knight"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 12,
+          "target": "snow_den"
+        },
+        {
+          "type": "defeat_boss",
+          "target": "snow_yeti_king",
+          "poi": "snow_den"
+        }
+      ],
+      "rewards": {
+        "exp": 80000,
+        "gold": 2000,
+        "items": []
+      },
+      "next": [
+        "chs_epilogue"
+      ],
+      "dialogue_start": [
+        "Vua Người Tuyết ôm mảnh Aether trong hang phía bắc. Hạ hắn, mùa đông sẽ buông tha cho làng."
+      ],
+      "dialogue_complete": [
+        "Gió bấc lặng đi. Lần đầu sau bao năm, tuyết trên mái nhà bắt đầu tan."
+      ]
+    },
+    {
+      "id": "chs_epilogue",
+      "chapter": 6,
+      "title": "Tàu Phá Băng",
+      "type": "main",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_king"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Lái Tàu Hanne",
+          "count": 1,
+          "target": "snow_ferryman"
+        }
+      ],
+      "rewards": {
+        "exp": 70000,
+        "gold": 1800,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch5_opening"
+      ],
+      "dialogue_start": [
+        "Băng ngoài vịnh đã mỏng đi. Hanne ở Cảng Gió Bấc có thể đưa ngươi ra Quần Đảo."
+      ],
+      "dialogue_complete": [
+        "Hanne gật đầu: tàu phá băng sẵn sàng. Quần Đảo Hải Tặc ở phía nam, qua làn sương biển."
+      ]
+    },
+    {
+      "id": "ch5_opening",
+      "chapter": 7,
+      "title": "Hải Đồ Của Orin",
+      "type": "main",
+      "giver_npc": "Lái Tàu Hanne",
+      "prerequisites": [
+        "chs_epilogue"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "snow_ferryman"
         },
         {
           "type": "reach",
@@ -1288,7 +1515,7 @@
           "type": "talk",
           "target": "isles_captain",
           "dialogue": [
-            "Rook đã đưa bạn tới đúng bến. Hãy gặp Tobin nếu bạn muốn tìm Sao Chìm."
+            "Hanne đã đưa bạn tới đúng bến. Hãy gặp Tobin nếu bạn muốn tìm Sao Chìm."
           ]
         }
       ],
@@ -1302,7 +1529,7 @@
       ],
       "dialogue_start": [
         "Bản đồ sao của Orin chỉ tới Sao Chìm dưới Vịnh Xác Tàu. Kẻ Rơi Từ Sao hẳn sẽ muốn tận mắt nhìn thấy nó.",
-        "Hãy lên đò tới Bến Gió Muối và gặp Thuyền Trưởng Mira."
+        "Hãy lên tàu phá băng tới Bến Gió Muối và gặp Thuyền Trưởng Mira."
       ],
       "dialogue_complete": [
         "Đã cập Bến Gió Muối. Thuyền Trưởng Mira biết ai có thể dẫn đường vào vịnh."
@@ -3013,6 +3240,135 @@
         "Hang Bào Tử đã bị chinh phục."
       ],
       "min_level": 34
+    },
+    {
+      "id": "side_snow_yetis",
+      "chapter": 6,
+      "title": "Người Tuyết Quanh Làng",
+      "type": "side",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_wolves"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "snow_yeti",
+          "count": 4,
+          "poi": "snow_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 60000,
+        "gold": 1400,
+        "items": [
+          "potion_warmth",
+          "potion_warmth"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Người Tuyết phá kho củi của làng. Đuổi bốn con đi, đêm nay ta mới có lửa."
+      ],
+      "dialogue_complete": [
+        "Kho củi an toàn. Cầm lấy bình ấm này."
+      ]
+    },
+    {
+      "id": "side_snow_slimes",
+      "chapter": 6,
+      "title": "Băng Trong Giếng",
+      "type": "side",
+      "giver_npc": "Bà Lão Sigrid",
+      "prerequisites": [
+        "chs_village"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "snow_ice_slime",
+          "count": 6,
+          "poi": "snow_spawn_5"
+        }
+      ],
+      "rewards": {
+        "exp": 62000,
+        "gold": 1500,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Slime băng chui vào giếng làng. Dọn sáu con giúp ta."
+      ],
+      "dialogue_complete": [
+        "Giếng có nước lại rồi."
+      ]
+    },
+    {
+      "id": "side_snow_skeletons",
+      "chapter": 6,
+      "title": "Xương Băng Ở Cảng",
+      "type": "side",
+      "giver_npc": "Lái Tàu Hanne",
+      "prerequisites": [
+        "chs_wolves"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "snow_frost_skeleton",
+          "count": 5,
+          "poi": "snow_spawn_4"
+        }
+      ],
+      "rewards": {
+        "exp": 64000,
+        "gold": 1600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Xương băng lảng vảng gần đường xuống cảng, thủy thủ không dám lên dốc. Dọn chúng đi."
+      ],
+      "dialogue_complete": [
+        "Thủy thủ của ta lên dốc được rồi. Cảm ơn."
+      ]
+    },
+    {
+      "id": "dungeon_snow_cave",
+      "chapter": 6,
+      "title": "Chinh phục Động Băng",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "chs_opening"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "snow_cave_boss",
+          "poi": "snow_cave_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 70000,
+        "gold": 1700,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Động Băng. Bên trong, Người Tuyết Khổng Lồ canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Động Băng đã bị chinh phục."
+      ],
+      "min_level": 52
     }
   ],
   "chapters": {

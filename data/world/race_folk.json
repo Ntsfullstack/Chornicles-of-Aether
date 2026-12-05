@@ -450,6 +450,42 @@
         "Hồ đen có cá mù. Ngon lắm, nếu ngươi không nhìn vào mắt nó.",
         "Nấm vàng nướng lên thơm như bánh mì."
       ]
+    },
+    {
+      "id": "snow_orc_hunter",
+      "region": "r9_snowfield",
+      "race": "Orc_Female",
+      "outfit": "Female_Ranger",
+      "name": "Ragna",
+      "title": "Thợ săn Orc",
+      "pos": [
+        160.0,
+        -262.0
+      ],
+      "yaw": 0.4,
+      "activity": "Idle_A",
+      "lines": [
+        "Da Sói Tuyết ấm hơn mọi tấm chăn trong làng.",
+        "Đừng đi lên hồ băng một mình vào ban đêm."
+      ]
+    },
+    {
+      "id": "snow_elf_sailor",
+      "region": "r9_snowfield",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Vaelan",
+      "title": "Thủy thủ Elf",
+      "pos": [
+        232.0,
+        -212.0
+      ],
+      "yaw": 2.4,
+      "activity": "Working_A",
+      "lines": [
+        "Tàu phá băng của Hanne là chiếc cuối cùng còn chạy được.",
+        "Gió bấc thổi ra khơi — đi về Quần Đảo nhanh lắm."
+      ]
     }
   ]
 }
