@@ -3,7 +3,7 @@ extends SceneTree
 ## mọi Control/Label3D đang hiện, in chuỗi gốc còn dấu tiếng Việt. Ghi danh sách vào <out>/i18n_missing.json.
 ## godot --headless --path . --script res://tools/i18n_coverage_test.gd -- <out_dir> [lang]
 const GameScene = preload("res://prototype/prototype_main.tscn")
-const VI := "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ"
+const VI := "ăắằẳẵặạảấầẩẫậđẹẻẽếềểễệỉịĩọỏốồổỗộơớờởỡợụủũưứừửữựỳỵỷỹĂẮẰẲẴẶẠẢẤẦẨẪẬĐẸẺẼẾỀỂỄỆỈỊĨỌỎỐỒỔỖỘƠỚỜỞỠỢỤỦŨƯỨỪỬỮỰỲỴỶỸ"  # chỉ chữ riêng tiếng Việt (é/à/ô… cũng có ở Pháp/Tây Ban Nha/Bồ Đào Nha)
 var missing: Dictionary = {}
 var shown: int = 0
 var unchanged: Dictionary = {}
@@ -45,7 +45,7 @@ func _settle(n: int = 8) -> void:
 func _run() -> void:
     var args: PackedStringArray = OS.get_cmdline_user_args()
     var out: String = args[0] if args.size() > 0 else "/tmp"
-    Loc.apply(args[1] if args.size() > 1 else "en")
+    Loc.apply(args[1] if args.size() > 1 and not args[1].begins_with("--") else Loc.current())
     SaveSystem.enabled = false
     var game: Node = GameScene.instantiate()
     root.add_child(game)

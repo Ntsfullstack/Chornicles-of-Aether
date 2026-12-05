@@ -1,6 +1,7 @@
 extends SceneTree
 ## Chụp màn hình bằng một ngôn ngữ: godot --path . --resolution 1280x720 --script res://tools/_shot_i18n.gd -- <thư_mục> [en]
 func _shot(out: String, name: String) -> void:
+    print("[i18n-shot] step ", name)
     for i in 20:
         await process_frame
     await RenderingServer.frame_post_draw
@@ -9,7 +10,7 @@ func _shot(out: String, name: String) -> void:
 func _initialize() -> void:
     var args: PackedStringArray = OS.get_cmdline_user_args()
     var out: String = args[0]
-    Loc.apply(args[1] if args.size() > 1 else "en")
+    Loc.apply(args[1] if args.size() > 1 and not args[1].begins_with("--") else Loc.current())
     SaveSystem.enabled = false
     var game: Node3D = load("res://prototype/prototype_main.tscn").instantiate()
     root.add_child(game)

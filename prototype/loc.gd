@@ -7,12 +7,17 @@ extends RefCounted
 const SETTINGS_PATH := "user://settings.json"
 const DEFAULT := "en"
 ## [mã, tên hiển thị]. Thêm ngôn ngữ = thêm data/i18n/<mã>.json và một dòng ở đây.
-const LANGUAGES: Array = [["en", "English"], ["vi", "Tiếng Việt"]]
+const LANGUAGES: Array = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"],
+	["pt_BR", "Português (Brasil)"], ["id", "Bahasa Indonesia"], ["vi", "Tiếng Việt"]]
 
 static var _active: Translation = null
 
 
 static func current() -> String:
+	# Ép ngôn ngữ khi chạy công cụ/kiểm thử: --lang=de (sau "--").
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			return arg.trim_prefix("--lang=")
 	var settings: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH)) if FileAccess.file_exists(SETTINGS_PATH) else null
 	var code: String = str(settings.get("language", DEFAULT)) if settings is Dictionary else DEFAULT
 	for entry: Array in LANGUAGES:

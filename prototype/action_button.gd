@@ -77,7 +77,10 @@ func setup(caption: String, callback: Callable, is_large := false) -> void:
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     var caption_size: int = 30 if large else (17 if outside else 20)
     var caption_font: Font = CozyTheme.font(true, 800)
-    while caption_size > 12 and caption_font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x > d - 28.0:
+    # Đo theo chữ đã dịch (tiếng Đức/Pháp dài hơn nhiều); nhãn ngoài nút được rộng hơn một chút.
+    var shown_caption: String = Loc.t(caption)
+    var max_width: float = d + 2.0 if outside else d - 28.0
+    while caption_size > 11 and caption_font.get_string_size(shown_caption, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x > max_width:
         caption_size -= 1
     CozyTheme.label_style(label, caption_size, CozyTheme.CREAM, true, 7)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE

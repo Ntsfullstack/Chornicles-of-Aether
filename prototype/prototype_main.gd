@@ -1225,7 +1225,10 @@ func _build_ui() -> void:
         ic.position = Vector2(18.0, 8.0)
         ic.size = Vector2(38.0, 38.0)
         b.add_child(ic)
-        var icon_text := CozyTheme.label_style(_label_text(data[0]), 15, CozyTheme.CREAM, false, 5)
+        var icon_size: int = 15
+        while icon_size > 10 and CozyTheme.font(false, 700).get_string_size(Loc.t(str(data[0])), HORIZONTAL_ALIGNMENT_LEFT, -1, icon_size).x > 70.0:
+            icon_size -= 1
+        var icon_text := CozyTheme.label_style(_label_text(data[0]), icon_size, CozyTheme.CREAM, false, 5)
         icon_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         icon_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
         icon_text.position = Vector2(-6.0, 46.0)

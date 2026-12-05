@@ -168,6 +168,9 @@ func _compose(src: String, depth: int) -> String:
 	for pair: Array in _prefixes:
 		if src.begins_with(pair[0]) and src.length() > str(pair[0]).length():
 			var rest: String = src.substr(str(pair[0]).length())
+			# Bản dịch bắt đầu bằng khoảng trắng = đứng sau ("Mảnh " + "Lửa" → "Fire" + " Fragment").
+			if str(pair[1]).begins_with(" "):
+				return _lookup(rest, depth) + str(pair[1])
 			return str(pair[1]) + _lookup(rest, depth)
 	for pair: Array in _suffixes:
 		if src.ends_with(pair[0]) and src.length() > str(pair[0]).length():
