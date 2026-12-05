@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/monsters/props/mushroom_cap_brown.tscn" id="3"]
+
+[node name="mushroom_myconid" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "head", "scale": 1.25, "position": Vector3(0, 0.42, 0)}])
+tint = Color(0.8, 0.72, 0.58, 1)

@@ -1831,6 +1831,163 @@
       ],
       "level": 19,
       "variant_of": "bone_crossbow"
+    },
+    "mushroom_myconid": {
+      "name": "Người Nấm",
+      "family": "plant",
+      "role": "melee",
+      "element": "wood",
+      "base_hp": 12800.0,
+      "base_attack": 38,
+      "base_exp": 165,
+      "move_speed": 2.0,
+      "scale": 1.0,
+      "skills": [
+        "mushroom_cap_bash"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/mushroom_myconid.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 33,
+      "region": "r8_mushroom",
+      "hp_scale_by_level": {
+        "32": 0.88,
+        "40": 1.02
+      }
+    },
+    "mushroom_spore_slime": {
+      "name": "Slime Bào Tử",
+      "family": "slime",
+      "role": "caster",
+      "element": "dark",
+      "base_hp": 11800.0,
+      "base_attack": 40,
+      "base_exp": 160,
+      "move_speed": 1.6,
+      "scale": 1.0,
+      "skills": [
+        "mushroom_spore_cloud"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/mushroom_spore_slime.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 34,
+      "region": "r8_mushroom",
+      "hp_scale_by_level": {
+        "32": 0.88,
+        "40": 1.02
+      }
+    },
+    "mushroom_moss_wolf": {
+      "name": "Sói Rêu",
+      "family": "beast",
+      "role": "melee",
+      "element": "wood",
+      "base_hp": 10400.0,
+      "base_attack": 44,
+      "base_exp": 170,
+      "move_speed": 3.1,
+      "scale": 1.6,
+      "skills": [
+        "wolf_howl",
+        "mushroom_moss_pounce"
+      ],
+      "ai": {
+        "preferred_distance": 1.55
+      },
+      "asset": "res://assets/characters/monsters/mushroom_moss_wolf.tscn",
+      "weapon_kind": [
+        "fangs"
+      ],
+      "level": 36,
+      "region": "r8_mushroom",
+      "body_size": [
+        0.64,
+        1.02,
+        1.87
+      ],
+      "hp_scale_by_level": {
+        "34": 0.92,
+        "40": 1.02
+      }
+    },
+    "mushroom_cultist": {
+      "name": "Giáo Đồ Đội Nấm",
+      "family": "cultist",
+      "role": "caster",
+      "element": "dark",
+      "base_hp": 11200.0,
+      "base_attack": 46,
+      "base_exp": 180,
+      "move_speed": 1.9,
+      "scale": 1.0,
+      "skills": [
+        "mushroom_cultist_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 6.5,
+        "retreat_distance": 4.0
+      },
+      "asset": "res://assets/characters/monsters/mushroom_cultist.tscn",
+      "weapon_kind": [
+        "staff"
+      ],
+      "level": 38,
+      "region": "r8_mushroom",
+      "hp_scale_by_level": {
+        "36": 0.97,
+        "40": 1.02
+      }
+    },
+    "mushroom_redcap": {
+      "name": "Hộ Vệ Mũ Đỏ",
+      "family": "plant",
+      "role": "melee",
+      "element": "wood",
+      "base_hp": 7000.0,
+      "base_attack": 230,
+      "base_exp": 650,
+      "move_speed": 1.5,
+      "scale": 1.3,
+      "skills": [
+        "mushroom_redcap_cleave",
+        "root_grasp"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/mushroom_redcap.tscn",
+      "weapon_kind": [
+        "hammer"
+      ],
+      "level": 41,
+      "region": "r8_mushroom",
+      "rank": "elite"
+    },
+    "mushroom_queen": {
+      "name": "Nữ Hoàng Nấm Phát Quang",
+      "family": "plant",
+      "role": "boss",
+      "element": "dark",
+      "base_hp": 12500,
+      "base_attack": 70,
+      "base_exp": 1500,
+      "move_speed": 1.1,
+      "scale": 2.6,
+      "skills": [
+        "mushroom_queen_spores",
+        "mushroom_queen_roots"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/mushroom_queen.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 42,
+      "region": "r8_mushroom",
+      "rank": "boss"
     }
   }
 }

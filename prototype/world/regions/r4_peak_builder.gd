@@ -408,9 +408,20 @@ func _build_observatory() -> void:
 ## Tường vô hình ở 3 cạnh đông/tây/bắc (cạnh nam do tường biên R1 lo, chừa khe đèo).
 func _build_edge_walls() -> void:
     var b: Rect2 = _bounds
-    _collider("PeakEdgeWest", _box(Vector3(1.5, 90, b.size.y)), Vector3(b.position.x + 0.8, 30, b.get_center().y))
-    _collider("PeakEdgeEast", _box(Vector3(1.5, 90, b.size.y)), Vector3(b.end.x - 0.8, 30, b.get_center().y))
+    # Mép tây/đông chừa khe 14 m ở đèo nối R8 Rừng Nấm (tây) và R9 Đồng Tuyết (đông).
+    _edge_wall_with_gap("PeakEdgeWest", b.position.x + 0.8, b.position.y, b.end.y, Layout.WEST_PASS.y, 7.0)
+    _edge_wall_with_gap("PeakEdgeEast", b.end.x - 0.8, b.position.y, b.end.y, Layout.EAST_PASS.y, 7.0)
     _collider("PeakEdgeNorth", _box(Vector3(b.size.x, 90, 1.5)), Vector3(b.get_center().x, 30, b.position.y + 0.8))
+
+
+## Tường dọc theo x cố định từ z0 tới z1, bỏ đoạn [gap_z - half, gap_z + half].
+func _edge_wall_with_gap(node_name: String, x: float, z0: float, z1: float, gap_z: float, half: float) -> void:
+    var a_len: float = (gap_z - half) - z0
+    var b_len: float = z1 - (gap_z + half)
+    if a_len > 0.5:
+        _collider(node_name + "A", _box(Vector3(1.5, 90, a_len)), Vector3(x, 30, z0 + a_len * 0.5))
+    if b_len > 0.5:
+        _collider(node_name + "B", _box(Vector3(1.5, 90, b_len)), Vector3(x, 30, gap_z + half + b_len * 0.5))
 
 
 func _build_snowfall() -> void:

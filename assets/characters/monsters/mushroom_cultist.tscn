@@ -1,0 +1,13 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/monsters/props/mushroom_cap_violet.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/weapons/models/staff_C.gltf" id="4"]
+
+[node name="mushroom_cultist" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Mage_Hat")
+props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "head", "scale": 1.3, "position": Vector3(0, 0.66, 0)}, {"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.9}])
+tint = Color(0.42, 0.3, 0.56, 1)

@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/characters/monsters/props/mushroom_cap_red.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/weapons/models/hammer_D.gltf" id="4"]
+
+[node name="mushroom_redcap" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Knight_Cape", "Knight_Helmet", "Knight_HelmetVisor")
+props = Array[Dictionary]([{"source": ExtResource("3"), "bone": "head", "scale": 1.45, "position": Vector3(0, 0.45, 0)}, {"source": ExtResource("4"), "bone": "handslot.r", "scale": 0.85}])
+tint = Color(0.66, 0.24, 0.2, 1)
+model_scale = 1.35

@@ -3375,6 +3375,386 @@
       ]
     },
     {
+      "id": "r8_mushroom",
+      "name": "Rừng Nấm Phát Quang",
+      "bounds": [
+        -230,
+        -325,
+        150,
+        180
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        32,
+        42
+      ],
+      "elements": [
+        "wood",
+        "dark"
+      ],
+      "trail": [
+        "mushroom_gate",
+        "mushroom_camp",
+        "mushroom_grove",
+        "mushroom_pass"
+      ],
+      "routes": [
+        [
+          "mushroom_gate",
+          "mushroom_camp",
+          "mushroom_grove",
+          "mushroom_hollow"
+        ],
+        [
+          "mushroom_camp",
+          "mushroom_ruins"
+        ],
+        [
+          "mushroom_grove",
+          "mushroom_pass"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "mushroom_gate",
+          "type": "landmark",
+          "pos": [
+            -150,
+            0,
+            -151
+          ],
+          "name": "Lối vào Rừng Nấm"
+        },
+        {
+          "id": "mushroom_camp",
+          "type": "landmark",
+          "pos": [
+            -158,
+            0,
+            -178
+          ],
+          "name": "Trại Thợ Hái Nấm"
+        },
+        {
+          "id": "mushroom_grove",
+          "type": "landmark",
+          "pos": [
+            -165,
+            0,
+            -222
+          ],
+          "name": "Lòng Rừng Phát Quang"
+        },
+        {
+          "id": "mushroom_ruins",
+          "type": "landmark",
+          "pos": [
+            -118,
+            0,
+            -212
+          ],
+          "name": "Tàn Tích Mũ Đỏ"
+        },
+        {
+          "id": "mushroom_pool",
+          "type": "landmark",
+          "pos": [
+            -198,
+            0,
+            -172
+          ],
+          "name": "Hồ Nước Đen"
+        },
+        {
+          "id": "mushroom_pass",
+          "type": "landmark",
+          "pos": [
+            -88,
+            0,
+            -252
+          ],
+          "name": "Đèo Tây Tinh Tú"
+        },
+        {
+          "id": "mushroom_hollow",
+          "type": "camp",
+          "pos": [
+            -192,
+            0,
+            -292
+          ],
+          "name": "Hõm Nữ Hoàng Nấm"
+        },
+        {
+          "id": "mushroom_shrine_1",
+          "type": "shrine",
+          "pos": [
+            -149,
+            0,
+            -169
+          ],
+          "name": "Điểm Lưu Trại Nấm"
+        },
+        {
+          "id": "mushroom_shrine_2",
+          "type": "shrine",
+          "pos": [
+            -152,
+            0,
+            -238
+          ],
+          "name": "Điểm Lưu Lòng Rừng"
+        },
+        {
+          "id": "mushroom_herbalist",
+          "type": "npc",
+          "pos": [
+            -164,
+            0,
+            -183
+          ],
+          "name": "Bà Hái Nấm Wren"
+        },
+        {
+          "id": "mushroom_scholar",
+          "type": "npc",
+          "pos": [
+            -153,
+            0,
+            -185
+          ],
+          "name": "Học Giả Bào Tử Ilsa"
+        },
+        {
+          "id": "mushroom_chest_01",
+          "type": "landmark",
+          "pos": [
+            -212,
+            0,
+            -158
+          ],
+          "name": "Rương Rừng Nấm 1"
+        },
+        {
+          "id": "mushroom_chest_02",
+          "type": "landmark",
+          "pos": [
+            -178,
+            0,
+            -196
+          ],
+          "name": "Rương Rừng Nấm 2"
+        },
+        {
+          "id": "mushroom_chest_03",
+          "type": "landmark",
+          "pos": [
+            -128,
+            0,
+            -172
+          ],
+          "name": "Rương Rừng Nấm 3"
+        },
+        {
+          "id": "mushroom_chest_04",
+          "type": "landmark",
+          "pos": [
+            -215,
+            0,
+            -250
+          ],
+          "name": "Rương Rừng Nấm 4"
+        },
+        {
+          "id": "mushroom_chest_05",
+          "type": "landmark",
+          "pos": [
+            -100,
+            0,
+            -232
+          ],
+          "name": "Rương Rừng Nấm 5"
+        },
+        {
+          "id": "mushroom_chest_06",
+          "type": "landmark",
+          "pos": [
+            -150,
+            0,
+            -272
+          ],
+          "name": "Rương Rừng Nấm 6"
+        },
+        {
+          "id": "mushroom_chest_07",
+          "type": "landmark",
+          "pos": [
+            -120,
+            0,
+            -290
+          ],
+          "name": "Rương Rừng Nấm 7"
+        },
+        {
+          "id": "mushroom_chest_08",
+          "type": "landmark",
+          "pos": [
+            -100,
+            0,
+            -300
+          ],
+          "name": "Rương Rừng Nấm 8"
+        },
+        {
+          "id": "mushroom_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            -185,
+            0,
+            -197
+          ],
+          "name": "Bầy quái rừng nấm 1",
+          "max_alive": 3,
+          "level": 32,
+          "radius": 5.0,
+          "enemy_table": [
+            "mushroom_myconid",
+            "mushroom_spore_slime",
+            "mushroom_myconid"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "mushroom_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            -128,
+            0,
+            -188
+          ],
+          "name": "Bầy quái rừng nấm 2",
+          "max_alive": 3,
+          "level": 34,
+          "radius": 5.0,
+          "enemy_table": [
+            "mushroom_moss_wolf",
+            "mushroom_myconid",
+            "mushroom_moss_wolf"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "mushroom_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            -202,
+            0,
+            -232
+          ],
+          "name": "Bầy quái rừng nấm 3",
+          "max_alive": 3,
+          "level": 36,
+          "radius": 5.0,
+          "enemy_table": [
+            "mushroom_cultist",
+            "mushroom_spore_slime",
+            "mushroom_cultist"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "mushroom_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            -132,
+            0,
+            -262
+          ],
+          "name": "Bầy quái rừng nấm 4",
+          "max_alive": 3,
+          "level": 38,
+          "radius": 5.0,
+          "enemy_table": [
+            "mushroom_moss_wolf",
+            "mushroom_cultist",
+            "mushroom_myconid"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "mushroom_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            -172,
+            0,
+            -268
+          ],
+          "name": "Bầy quái rừng nấm 5",
+          "max_alive": 3,
+          "level": 40,
+          "radius": 5.0,
+          "enemy_table": [
+            "mushroom_spore_slime",
+            "mushroom_cultist",
+            "mushroom_moss_wolf"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "mushroom_elite",
+          "type": "spawn_zone",
+          "pos": [
+            -116,
+            0,
+            -214
+          ],
+          "name": "Hộ Vệ Mũ Đỏ",
+          "max_alive": 1,
+          "level": 41,
+          "radius": 3.0,
+          "enemy_table": [
+            "mushroom_redcap"
+          ],
+          "local_spawn": true,
+          "rank": "elite"
+        },
+        {
+          "id": "mushroom_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            -192,
+            0,
+            -292
+          ],
+          "name": "Nữ Hoàng Nấm Phát Quang",
+          "max_alive": 1,
+          "level": 42,
+          "radius": 4.0,
+          "enemy_table": [
+            "mushroom_queen"
+          ],
+          "local_spawn": true,
+          "rank": "boss",
+          "camp": "mushroom_hollow"
+        },
+        {
+          "id": "mushroom_cave_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            -212,
+            0,
+            -215
+          ],
+          "name": "Hang Bào Tử"
+        }
+      ]
+    },
+    {
       "id": "dungeon_coast_grotto",
       "name": "Hang Triều Đen",
       "origin": [
