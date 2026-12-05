@@ -27,7 +27,16 @@ static func current() -> String:
 
 
 static func profile(level: String = "") -> Dictionary:
-    return PROFILES.get(current() if level.is_empty() else level, PROFILES["high"])
+    var key: String = current() if level.is_empty() else level
+    var p: Dictionary = PROFILES.get(key, PROFILES["high"])
+    if key == "high" and OS.has_feature("mobile"):
+        # iPhone 16 Pro: Cao ở 100% độ phân giải gốc (~2600×1200) + bóng 4096 chỉ ~40 FPS trong rừng.
+        # 90% + bóng 2048 gần như không khác trên màn retina nhưng nhẹ GPU hơn nhiều.
+        p = p.duplicate()
+        p["render_scale"] = 0.9
+        p["shadow_atlas"] = 2048
+        p["shadow_filter"] = 2
+    return p
 
 
 static func read_settings() -> Dictionary:

@@ -41,7 +41,10 @@ func _run() -> void:
         return
     naming._input.text = "  Aren  "
     naming._submit()
-    var game: Node = entry.get_node("PrototypeMain")
+    var game: Node = await _wait_game(entry)
+    if game == null:
+        _fail("Game never finished loading after the loading screen")
+        return
     if game.char_stats.character_id != "rogue":
         _fail("New character did not enter gameplay")
         return
@@ -79,7 +82,10 @@ func _run() -> void:
     popup.actions.get_child(0).pressed.emit()
     await create_timer(0.2).timeout
     menu.continue_button.pressed.emit()
-    game = entry.get_node("PrototypeMain")
+    game = await _wait_game(entry)
+    if game == null:
+        _fail("Continue never finished loading")
+        return
     if game.char_stats.character_id != "mage" or game.char_stats.level != 4 or game.quest_manager.objective_progress("ch1_graveyard", 1) != 2:
         _fail("Continue did not load straight into saved gameplay")
         return
@@ -93,3 +99,13 @@ func _fail(message: String) -> void:
     SaveSystem.wipe()
     push_error(message)
     quit(1)
+
+
+## Màn tải dựng game bất đồng bộ: chờ PrototypeMain xuất hiện (tối đa ~10 giây).
+func _wait_game(entry: Node) -> Node:
+    for i: int in 600:
+        var game: Node = entry.get_node_or_null("PrototypeMain")
+        if game != null and game.get("char_stats") != null:
+            return game
+        await process_frame
+    return null

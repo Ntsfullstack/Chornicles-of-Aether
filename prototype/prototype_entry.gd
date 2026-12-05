@@ -29,6 +29,11 @@ func _ready() -> void:
         add_child(PerfProbe.new())
         get_tree().create_timer(1.0).timeout.connect(func(): _start_game("knight"))
         return
+    if OS.is_debug_build() and OS.has_feature("mobile"):
+        # Bản debug trên điện thoại: chỉ ghi hiệu năng vào log (user://logs/godot.log), không tự chơi.
+        var probe := PerfProbe.new()
+        probe.tour = false
+        add_child(probe)
     _show_splash()
 
 func _perf_mode() -> bool:
@@ -179,12 +184,88 @@ func _start_game(id: String, new_game := false, player_name: String = "") -> voi
             router.params["player_name"] = player_name
     _clear_overlay()
     var started_ms: int = Time.get_ticks_msec()
-    var game: Node = load("res://prototype/prototype_main.tscn").instantiate()
+    # Màn tải: nạp scene trên luồng phụ (thanh tiến độ chạy thật), rồi dựng thế giới (chặn vài giây) sau
+    # khi màn tải đã hiện — trước đây màn hình đứng im ~6 giây trên iPhone, trông như bị đơ.
+    var loading: Dictionary = _show_loading()
+    for i: int in 2:
+        await get_tree().process_frame
+    const GAME_SCENE := "res://prototype/prototype_main.tscn"
+    var packed: PackedScene = null
+    if ResourceLoader.load_threaded_request(GAME_SCENE) == OK:
+        var progress: Array = []
+        while ResourceLoader.load_threaded_get_status(GAME_SCENE, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+            (loading.bar as ProgressBar).value = 5.0 + 65.0 * float(progress[0] if not progress.is_empty() else 0.0)
+            await get_tree().process_frame
+        packed = ResourceLoader.load_threaded_get(GAME_SCENE) as PackedScene
+    if packed == null:
+        packed = load(GAME_SCENE)
+    (loading.bar as ProgressBar).value = 75.0
+    (loading.label as Label).text = "Đang dựng thế giới…"
+    for i: int in 2:
+        await get_tree().process_frame
+    var game: Node = packed.instantiate()
     game.start_fresh = new_game
     add_child(game)
     print("[entry] game loaded in %d ms" % (Time.get_ticks_msec() - started_ms))
     if new_game:
         game._save_game()
+    (loading.bar as ProgressBar).value = 100.0
+    # Giữ màn tải thêm chút cho vài khung đầu (biên dịch shader, dựng cỏ) rồi mờ dần.
+    for i: int in 12:
+        await get_tree().process_frame
+    var overlay: Control = loading.root
+    if is_instance_valid(overlay):
+        var fade := overlay.create_tween()
+        fade.tween_property(overlay, "modulate:a", 0.0, 0.45)
+        fade.tween_callback(overlay.queue_free)
+
+const LOADING_TIPS: Array[String] = [
+    "Mẹo: đánh trúng nguyên tố khắc chế sẽ phá khiên quái nhanh hơn.",
+    "Mẹo: dấu ! vàng trên đầu NPC là nhiệm vụ mới, dấu ? xanh là nhiệm vụ đã xong.",
+    "Mẹo: nhận ủy thác ở bảng gỗ của mỗi vùng để có thêm vàng và EXP.",
+    "Mẹo: điểm lưu (đền thờ) hồi đầy máu và là nơi hồi sinh.",
+    "Mẹo: đồ hoạ Thấp/Vừa trong Cài đặt giúp máy mát và mượt hơn.",
+]
+
+## Màn tải: ảnh nền + chữ trạng thái + thanh tiến độ + mẹo. Trả về {root, bar, label}.
+func _show_loading() -> Dictionary:
+    var root := _base_overlay()
+    root.name = "LoadingScreen"
+    var box := VBoxContainer.new()
+    box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    box.position = Vector2(-560.0, -230.0)
+    box.custom_minimum_size = Vector2(1120.0, 0.0)
+    box.add_theme_constant_override("separation", 14)
+    box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(box)
+    var label := CozyTheme.label_style(Label.new(), 34, CozyTheme.CREAM, true, 10)
+    label.text = "Đang tải…"
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    box.add_child(label)
+    var bar := ProgressBar.new()
+    bar.show_percentage = false
+    bar.custom_minimum_size = Vector2(1120.0, 26.0)
+    bar.max_value = 100.0
+    bar.value = 2.0
+    var bar_bg := StyleBoxFlat.new()
+    bar_bg.bg_color = Color(0.13, 0.08, 0.05, 0.85)
+    bar_bg.border_color = CozyTheme.OUTLINE
+    bar_bg.set_border_width_all(3)
+    bar_bg.set_corner_radius_all(13)
+    var bar_fill := StyleBoxFlat.new()
+    bar_fill.bg_color = Color("#F2C14E")
+    bar_fill.set_corner_radius_all(11)
+    bar_fill.set_expand_margin_all(-3.0)
+    bar.add_theme_stylebox_override("background", bar_bg)
+    bar.add_theme_stylebox_override("fill", bar_fill)
+    box.add_child(bar)
+    var tip := CozyTheme.label_style(Label.new(), 22, CozyTheme.CREAM, false, 6)
+    tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
+    tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    box.add_child(tip)
+    layer.add_child(root)
+    return {"root": root, "bar": bar, "label": label}
 
 func _base_overlay() -> Control:
     var root := Control.new()

@@ -692,7 +692,7 @@ func _add_grass_bushes() -> void:
     multimesh_instance.name = "Bụi cỏ"
     var multimesh := MultiMesh.new()
     multimesh.transform_format = MultiMesh.TRANSFORM_3D
-    multimesh.instance_count = 96
+    multimesh.instance_count = 64  # giảm 1/3 (điện thoại)
     multimesh.mesh = _mesh_from_scene("res://assets/kaykit/forest/models/Grass_1_B_Color1.gltf")
     if multimesh.mesh == null:
         multimesh_instance.queue_free()

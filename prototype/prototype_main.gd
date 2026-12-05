@@ -1351,7 +1351,8 @@ func _fit_hud_to_viewport() -> void:
 
 func debug_hud_rects() -> Dictionary:
     var result: Dictionary = {}
-    var viewport_rect := Rect2(Vector2.ZERO, Vector2(1920.0, 1080.0))
+    # Vùng nhìn thật (stretch "expand": màn dài hơn 16:9 thì rộng hơn 1920).
+    var viewport_rect := get_viewport().get_visible_rect()
     print("[hud_rect] viewport ", viewport_rect)
     var controls: Array[Control] = [hud_root, health_bar, energy_bar, quest_label]
     for child in hud_root.get_children():

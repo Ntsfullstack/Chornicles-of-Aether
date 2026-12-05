@@ -28,11 +28,11 @@ const SPECIES := [
         "group": "ground", "scale": 0.5, "wind": 0.05, "range": 32.0, "rarity": 0.07},
     {"id": "mushroom", "path": NATURE + "Mushroom_Common.gltf", "spacing": 1.9,
         "group": "ground", "scale": 0.9, "wind": 0.0, "range": 28.0, "rarity": 0.05},
-    {"id": "grass", "path": NATURE + "Grass_Common_Short.gltf", "spacing": 1.35, "cover": "grass",
+    {"id": "grass", "path": NATURE + "Grass_Common_Short.gltf", "spacing": 1.65, "cover": "grass",
         "group": "ground", "scale": 1.0, "wind": 0.09, "range": 34.0, "rarity": 0.75},
-    {"id": "grass_wispy", "path": NATURE + "Grass_Wispy_Short.gltf", "spacing": 1.35, "cover": "grass",
+    {"id": "grass_wispy", "path": NATURE + "Grass_Wispy_Short.gltf", "spacing": 1.65, "cover": "grass",
         "group": "ground", "scale": 0.85, "wind": 0.08, "range": 30.0, "rarity": 0.18},
-    {"id": "grass_tall", "path": NATURE + "Grass_Common_Tall.gltf", "spacing": 1.35, "cover": "grass",
+    {"id": "grass_tall", "path": NATURE + "Grass_Common_Tall.gltf", "spacing": 1.65, "cover": "grass",
         "group": "ground", "scale": 0.85, "wind": 0.07, "range": 30.0, "rarity": 0.14},
 ]
 

@@ -14,7 +14,7 @@ const R0 := [
         "group": "shrub", "scale": 1.0, "wind": 0.012, "range": 50.0, "rarity": 0.18, "leaf_tint": "#5F9230"},
     {"id": "flowers_a", "path": N + "Flower_3_Group.gltf", "spacing": 1.6, "cover": "grass",
         "group": "ground", "scale": 0.6, "wind": 0.05, "range": 30.0, "rarity": 0.12},
-    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.3, "cover": "grass",
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.59, "cover": "grass",
         "group": "ground", "scale": 0.95, "wind": 0.09, "range": 32.0, "rarity": 0.7},
 ]
 
@@ -35,9 +35,9 @@ const R2 := [
         "group": "ground", "scale": 0.6, "wind": 0.06, "range": 30.0, "rarity": 0.1},
     {"id": "flowers_b", "path": N + "Flower_4_Group.gltf", "spacing": 1.5, "cover": "grass",
         "group": "ground", "scale": 0.5, "wind": 0.06, "range": 30.0, "rarity": 0.07},
-    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.35, "cover": "grass",
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.65, "cover": "grass",
         "group": "ground", "scale": 1.0, "wind": 0.11, "range": 32.0, "rarity": 0.65},
-    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.35, "cover": "grass",
+    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.65, "cover": "grass",
         "group": "ground", "scale": 0.85, "wind": 0.1, "range": 30.0, "rarity": 0.2},
 ]
 
@@ -54,9 +54,9 @@ const R3 := [
         "group": "shrub", "scale": 1.0, "wind": 0.03, "range": 46.0, "rarity": 0.2, "leaf_tint": "#617A3C"},
     {"id": "mushroom", "path": N + "Mushroom_Laetiporus.gltf", "spacing": 1.8, "cover": "grass",
         "group": "ground", "scale": 0.6, "wind": 0.0, "range": 26.0, "rarity": 0.02},
-    {"id": "reeds", "path": N + "Grass_Wispy_Tall.gltf", "spacing": 1.5, "cover": "grass",
+    {"id": "reeds", "path": N + "Grass_Wispy_Tall.gltf", "spacing": 1.84, "cover": "grass",
         "group": "ground", "scale": 0.9, "wind": 0.07, "range": 30.0, "rarity": 0.4, "leaf_tint": "#7E8C4C"},
-    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.5, "cover": "grass",
+    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.84, "cover": "grass",
         "group": "ground", "scale": 0.95, "wind": 0.08, "range": 30.0, "rarity": 0.45, "leaf_tint": "#6F7F45"},
 ]
 
@@ -74,7 +74,7 @@ const R4 := [
         "group": "shrub", "scale": 1.3, "wind": 0.0, "range": 70.0, "rarity": 0.16},
     {"id": "bush", "path": N + "Bush_Common.gltf", "spacing": 3.6, "cover": "grass",
         "group": "shrub", "scale": 0.85, "wind": 0.012, "range": 50.0, "rarity": 0.12, "leaf_tint": "#5C7F3A"},
-    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.5, "cover": "grass",
+    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.84, "cover": "grass",
         "group": "ground", "scale": 0.85, "wind": 0.12, "range": 30.0, "rarity": 0.45, "leaf_tint": "#8C9455"},
     {"id": "flowers", "path": N + "Flower_4_Group.gltf", "spacing": 1.8, "cover": "grass",
         "group": "ground", "scale": 0.45, "wind": 0.06, "range": 28.0, "rarity": 0.06},

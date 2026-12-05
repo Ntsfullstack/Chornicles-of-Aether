@@ -11,7 +11,27 @@ var _touch_strength: float = 0.0
 func _ready() -> void:
     custom_minimum_size = Vector2(220, 220)
     mouse_filter = Control.MOUSE_FILTER_STOP
+    # Nhận cả khi game tạm dừng (mở túi đồ) để không bỏ lỡ lúc nhấc ngón tay.
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    visibility_changed.connect(func() -> void:
+        if not is_visible_in_tree():
+            release())
     queue_redraw()
+
+## Thả núm về giữa (ẩn HUD khi mở túi đồ/bản đồ/hội thoại: trước đây núm kẹt và nhân vật cứ chạy).
+func release() -> void:
+    if _finger == -1 and value == Vector2.ZERO:
+        return
+    _finger = -1
+    value = Vector2.ZERO
+    _touch_strength = 0.0
+    vector_changed.emit(value)
+    queue_redraw()
+
+## Nhấc ngón tay ở bất cứ đâu (kể cả khi popup che joystick) vẫn thả núm.
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch and not event.pressed and event.index == _finger:
+        release()
 
 func _gui_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:

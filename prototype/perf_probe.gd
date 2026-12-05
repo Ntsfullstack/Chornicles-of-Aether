@@ -5,6 +5,9 @@ extends Node
 ## quái gần nhất để có VFX; cuối cùng in bảng tóm tắt FPS theo vùng rồi thoát.
 
 const INTERVAL := 5.0
+## false = chỉ ghi số liệu mỗi PASSIVE_INTERVAL giây (bản debug trên điện thoại), không dịch chuyển/tự đánh.
+var tour: bool = true
+const PASSIVE_INTERVAL := 10.0
 const STAY := 20.0
 const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland"]
 
@@ -24,11 +27,12 @@ var _attack_clock: float = 0.0
 
 func _process(delta: float) -> void:
     _total += delta
-    _tour(delta)
+    if tour:
+        _tour(delta)
     _elapsed += delta
     _frames += 1
     _worst = maxf(_worst, delta)
-    if _elapsed < INTERVAL:
+    if _elapsed < (INTERVAL if tour else PASSIVE_INTERVAL):
         return
     var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
     var prims: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
@@ -43,6 +47,13 @@ func _process(delta: float) -> void:
 
 
 func _region_name() -> String:
+    if not tour:
+        var game: Node = get_tree().root.find_child("PrototypeMain", true, false)
+        if game != null and game.has_method("_current_map_area"):
+            var area: Object = game.call("_current_map_area")
+            if area != null:
+                return "%s gfx=%s" % [str(area.get("region_id")), GraphicsSettings.current()]
+        return "menu"
     return REGIONS[_region_index] if _region_index >= 0 and _region_index < REGIONS.size() else "-"
 
 

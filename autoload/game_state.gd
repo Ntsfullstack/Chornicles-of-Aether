@@ -12,6 +12,7 @@ var data: Dictionary = {}
 
 func _ready() -> void:
 	Loc.apply()
+	TouchScroll.install(get_tree())
 	load_game()
 
 
