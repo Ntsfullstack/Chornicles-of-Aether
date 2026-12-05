@@ -19,6 +19,7 @@ const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R8Builder = preload("res://prototype/world/regions/r8_mushroom_builder.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
 const R9Builder = preload("res://prototype/world/regions/r9_snowfield_builder.gd")
+const RouteSeals = preload("res://prototype/world/route_seals.gd")
 const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
@@ -144,6 +145,9 @@ var r6_root: R6Builder
 var r7_root: R7Builder
 var r8_root: R8Builder
 var r9_root: R9Builder
+var route_seals: RouteSeals
+var _gate_safe_position: Vector3 = Vector3.INF
+var _gate_message_cooldown: float = 0.0
 var world_streamer: WorldStreamer
 ## Dungeon dựng thành khu riêng, cách xa làng để không chồng lên cảnh.
 var DUNGEON_ORIGIN: Vector3:
@@ -265,6 +269,11 @@ func _ready() -> void:
         npcs.append_array(r9_root.npcs)
     if not capture_region.is_empty():
         return
+    route_seals = RouteSeals.new()
+    add_child(route_seals)
+    route_seals.build(world_data)
+    npcs.append({"node": route_seals.landing_marker, "prompt": "Lên đò về Bến Hải Phong",
+        "action": Callable(self, "_take_ferry").bind("swamp_to_coast")})
     _build_player(saved)
     _build_attack_range_ring()
     _build_fire_seals()
@@ -378,6 +387,7 @@ func _process(_delta: float) -> void:
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
+    _update_region_gate(_delta)
     _spawn_refresh -= _delta
     if _spawn_refresh <= 0.0:
         _spawn_refresh = 0.35
@@ -1490,59 +1500,91 @@ func _current_map_area() -> MapAreaScript:
     var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
 
+## Vùng chứa một điểm (cùng thứ tự với _current_map_area).
+func _map_area_at(at: Vector3) -> MapAreaScript:
+    for area: MapAreaScript in [r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, r1_map]:
+        if area != null and area.bounds.has_point(area.local(at)):
+            return area
+    return village_map
+
+## Các lối nối vùng: [vùng A, điểm ra ở A, vùng B, điểm tới ở B, chiều (2 = hai chiều, 1 = chỉ A → B)].
+func _route_links() -> Array:
+    var links: Array = [
+        [village_map, "village_north", r1_map, "forest_entrance", 2],
+        [village_map, "village_east", r2_map, "coast_entrance", 2],
+        [r2_map, "coast_swamp_boat", r3_map, "swamp_landing", 2],
+        [r3_map, "mushroom_gate", r8_map, "mushroom_gate", 2],
+        [r8_map, "mushroom_pass", r4_map, "peak_west_gate", 2],
+        [r4_map, "snow_gate", r9_map, "snow_gate", 2],
+        [r9_map, "snow_ferryman", r5_map, "isles_dock", 1],
+        [r5_map, "isles_ferry", r2_map, "coast_ferry", 1],
+        [r5_map, "isles_star_gate", r6_map, "temple_gate", 2],
+        [r6_map, "temple_dawn_gate", r7_map, "highland_gate", 2],
+    ]
+    if _isles_unlocked():
+        links.append([r2_map, "coast_ferry", r5_map, "isles_ferry", 1])
+    return links
+
+## Mũi tên chỉ đường ngoài vùng hiện tại: tìm đường ngắn nhất qua các lối nối, trỏ về lối ra đầu tiên.
 func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
     if area.bounds.has_point(area.local(at)):
         return at
-    # Cao Nguyên chỉ tới bằng Cổng Bình Minh ở Vườn Mặt Trời (Thánh Điện).
-    if area == r7_map:
-        return world_data.poi_position("highland_gate")
-    if r7_map.bounds.has_point(r7_map.local(at)):
-        if area == r6_map:
-            return world_data.poi_position("temple_dawn_gate")
-        at = world_data.poi_position("temple_dawn_gate")
-    # Thánh Điện chỉ tới bằng Cổng Sao ở Vịnh Xác Tàu.
-    if area == r6_map:
-        return world_data.poi_position("temple_gate")
-    if r6_map.bounds.has_point(r6_map.local(at)):
-        if area == r5_map:
-            return world_data.poi_position("isles_star_gate")
-        return world_data.poi_position("coast_ferry") if area == r2_map else world_data.poi_position("village_east")
-    # Quần đảo chỉ tới bằng thuyền: chỉ về bến đò hai đầu.
-    if area == r5_map:
-        return world_data.poi_position("isles_ferry")
-    if r5_map.bounds.has_point(r5_map.local(at)):
-        return world_data.poi_position("coast_ferry") if area == r2_map else world_data.poi_position("village_east")
-    # Rừng Nấm: vào từ Đầm Lầy (cửa nam) hoặc từ Đỉnh Tinh Tú (đèo tây).
-    if area == r8_map:
-        return world_data.poi_position("mushroom_pass") if r4_map.bounds.has_point(r4_map.local(at)) else world_data.poi_position("mushroom_gate")
-    if r8_map.bounds.has_point(r8_map.local(at)):
-        if area == r4_map:
-            return world_data.poi_position("mushroom_pass")
-        if area == r3_map:
-            return world_data.poi_position("mushroom_gate")
-        at = world_data.poi_position("mushroom_gate")
-    # Đồng Tuyết: chỉ vào từ đèo đông Đỉnh Tinh Tú (cửa tây).
-    if area == r9_map:
-        return world_data.poi_position("snow_gate")
-    if r9_map.bounds.has_point(r9_map.local(at)):
-        if area == r4_map:
-            return world_data.poi_position("snow_gate")
-        at = world_data.poi_position("peak_pass")
-    if area == r2_map:
-        return world_data.poi_position("coast_entrance")
-    if area == r1_map:
-        if r4_map.bounds.has_point(r4_map.local(at)):
-            return world_data.poi_position("peak_gate")
-        return world_data.poi_position("forest_entrance")
-    if area == r3_map:
-        return world_data.poi_position("swamp_gate")
-    if area == r4_map:
-        return world_data.poi_position("peak_gate")
-    if r2_map.bounds.has_point(r2_map.local(at)):
-        return world_data.poi_position("village_east")
-    if r1_map.bounds.has_point(r1_map.local(at)):
-        return world_data.poi_position("village_north")
+    var goal: MapAreaScript = _map_area_at(at)
+    if goal == area:
+        return at
+    var first_exit: Dictionary = {area: ""}
+    var queue: Array = [area]
+    var links: Array = _route_links()
+    while not queue.is_empty():
+        var here: MapAreaScript = queue.pop_front()
+        for link: Array in links:
+            var steps: Array = [[link[0], link[1], link[2]]]
+            if int(link[4]) == 2:
+                steps.append([link[2], link[3], link[0]])
+            for step: Array in steps:
+                if step[0] != here or first_exit.has(step[2]):
+                    continue
+                first_exit[step[2]] = step[1] if here == area else first_exit[here]
+                if step[2] == goal:
+                    return world_data.poi_position(str(first_exit[goal]))
+                queue.append(step[2])
     return at
+
+## Khoá theo cấp: cấp tối thiểu = cấp thấp nhất của vùng − 2.
+func _region_min_level(area: MapAreaScript) -> int:
+    if area == null:
+        return 1
+    var range_values: Array = world_data.region_level_range(area.region_id)
+    return 1 if range_values.is_empty() else maxi(1, int(range_values[0]) - 2)
+
+func _can_enter_region(at: Vector3, notify: bool) -> bool:
+    var area: MapAreaScript = _map_area_at(at)
+    var need: int = _region_min_level(area)
+    if char_stats.level >= need:
+        return true
+    if notify and _gate_message_cooldown <= 0.0:
+        _gate_message_cooldown = 2.5
+        var range_values: Array = world_data.region_level_range(area.region_id)
+        _show_combat_text(Loc.t("%s (cấp %d–%d): cần đạt cấp %d để vào") % [Loc.t(area.region_name),
+            int(range_values[0]), int(range_values[1]), need])
+    return false
+
+## Đi bộ qua ranh giới vào vùng quá cấp → đẩy lại chỗ cũ. Dịch chuyển (thuyền, điểm lưu, tải game) không bị chặn ở đây.
+func _update_region_gate(delta: float) -> void:
+    _gate_message_cooldown = maxf(0.0, _gate_message_cooldown - delta)
+    if in_instance() or player == null:
+        return
+    var at: Vector3 = player.global_position
+    if not _gate_safe_position.is_finite() or _horizontal_distance(at, _gate_safe_position) > 8.0:
+        _gate_safe_position = at
+        return
+    if _map_area_at(at) == _map_area_at(_gate_safe_position) or _can_enter_region(at, true):
+        _gate_safe_position = at
+        return
+    var back: Vector3 = _gate_safe_position - at
+    back.y = 0.0
+    player.global_position = _gate_safe_position + back.normalized() * 0.6
+    player.velocity = Vector3.ZERO
 
 func _close_world_map() -> void:
     if is_instance_valid(world_map):
@@ -4098,6 +4140,20 @@ func _isles_unlocked() -> bool:
     return quest_manager.get_status("chs_epilogue") in [QuestManager.COMPLETED, QuestManager.REWARDED] \
         or quest_manager.get_status("ch5_opening") != QuestManager.LOCKED
 
+## Đầm Lầy: đò của Pell mở khi chương Bờ Biển xong (người gác Hải Đăng chỉ đường).
+func _swamp_unlocked() -> bool:
+    return quest_manager.get_status("ch2_epilogue") in [QuestManager.COMPLETED, QuestManager.REWARDED] \
+        or quest_manager.get_status("ch3_swamp_opening") != QuestManager.LOCKED
+
+## Các tuyến thuyền: [điểm đến, góc quay khi cập bến, câu báo].
+const FERRY_ROUTES := {
+    "to_isles": ["isles_dock", -PI * 0.5, "Đã cập Bến Gió Muối"],
+    "snow_to_isles": ["isles_dock", -PI * 0.5, "Đã cập Bến Gió Muối"],
+    "to_coast": ["coast_ferry", PI * 0.5, "Đã về Bến Hải Phong"],
+    "swamp_to_coast": ["coast_swamp_boat", PI * 0.5, "Đã về Bến Hải Phong"],
+    "to_swamp": ["swamp_landing", PI, "Đã cập Bến Đò Đầm Lầy"],
+}
+
 func _take_ferry(direction: String) -> void:
     if direction == "snow_to_isles" and not _isles_unlocked():
         _show_combat_text("Hanne: Băng ngoài vịnh còn dày lắm. Chừng nào gió bấc còn thổi, tàu chưa ra khơi được.")
@@ -4105,10 +4161,20 @@ func _take_ferry(direction: String) -> void:
     if direction == "to_isles" and not _isles_unlocked():
         _show_combat_text("Rook: Biển phía đông toàn đá ngầm. Chỉ tàu phá băng của Hanne ở Đồng Tuyết mới mở đường được.")
         return
-    if direction == "snow_to_isles":
-        direction = "to_isles"
-    var target: Vector3 = world_data.poi_position("isles_dock" if direction == "to_isles" else "coast_ferry")
-    target.y = (0.75 if direction == "to_isles" else R2Layout.baked_height(Vector2(target.x, target.z)) + 0.3)
+    if direction == "to_swamp" and not _swamp_unlocked():
+        _show_combat_text("Pell: Đầm Lầy phía tây đầy sương độc. Hỏi người gác Hải Đăng trước đã.")
+        return
+    var route: Array = FERRY_ROUTES.get(direction, FERRY_ROUTES["to_coast"])
+    var target: Vector3 = world_data.poi_position(str(route[0]))
+    if not _can_enter_region(target, true):
+        return
+    match str(route[0]):
+        "isles_dock":
+            target.y = 0.75
+        "swamp_landing":
+            target.y = R3Layout.height(Vector2(target.x, target.z)) + 0.3
+        _:
+            target.y = R2Layout.baked_height(Vector2(target.x, target.z)) + 0.3
     var fade := ColorRect.new()
     fade.color = Color(0.02, 0.05, 0.08, 0.0)
     fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -4119,11 +4185,12 @@ func _take_ferry(direction: String) -> void:
     tween.tween_callback(func() -> void:
         player.global_position = target + Vector3.UP * 0.3
         player.velocity = Vector3.ZERO
-        player.rotation.y = -PI * 0.5 if direction == "to_isles" else PI * 0.5
+        player.rotation.y = float(route[1])
+        _gate_safe_position = player.global_position
         _load_forest_floor()
         if camera_rig != null:
             camera_rig.global_position = player.global_position + Vector3(0, 13.8, 16.4)
-        _show_combat_text("Đã cập Bến Gió Muối" if direction == "to_isles" else "Đã về Bến Hải Phong")
+        _show_combat_text(str(route[2]))
         _queue_save())
     tween.tween_interval(0.35)
     tween.tween_property(fade, "color:a", 0.0, 0.45)

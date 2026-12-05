@@ -633,8 +633,8 @@
       "id": "r2_coast",
       "name": "Bờ Biển Hải Đăng",
       "level_range": [
-        12,
-        26
+        10,
+        22
       ],
       "bounds": [
         35,
@@ -1223,6 +1223,16 @@
             31
           ],
           "name": "Hang Triều Đen"
+        },
+        {
+          "id": "coast_swamp_boat",
+          "type": "npc",
+          "pos": [
+            141,
+            0,
+            4
+          ],
+          "name": "Lái Đò Pell"
         }
       ]
     },
@@ -1339,8 +1349,8 @@
       ],
       "chunk_size": 32,
       "level_range": [
-        28,
-        42
+        22,
+        32
       ],
       "elements": [
         "dark",
@@ -1348,7 +1358,7 @@
         "earth"
       ],
       "trail": [
-        "swamp_gate",
+        "swamp_landing",
         "swamp_road",
         "swamp_cemetery",
         "swamp_temple",
@@ -1356,7 +1366,7 @@
       ],
       "routes": [
         [
-          "swamp_gate",
+          "swamp_landing",
           "swamp_road",
           "swamp_cemetery",
           "swamp_temple",
@@ -1390,7 +1400,7 @@
             0,
             -80
           ],
-          "name": "Lối vào Đầm Lầy"
+          "name": "Vách Sương Độc"
         },
         {
           "id": "swamp_road",
@@ -1697,6 +1707,16 @@
             -64
           ],
           "name": "Hầm Mộ Sương Mực"
+        },
+        {
+          "id": "swamp_landing",
+          "type": "landmark",
+          "pos": [
+            -92,
+            0,
+            -88
+          ],
+          "name": "Bến Đò Đầm Lầy"
         }
       ]
     },
@@ -1717,23 +1737,21 @@
       "chunk_size": 32,
       "level_range": [
         42,
-        56
+        50
       ],
       "elements": [
         "metal",
         "light"
       ],
       "trail": [
-        "peak_gate",
-        "peak_guardpost",
+        "peak_west_gate",
         "peak_pass",
         "peak_ruins",
         "peak_observatory"
       ],
       "routes": [
         [
-          "peak_gate",
-          "peak_guardpost",
+          "peak_west_gate",
           "peak_pass",
           "peak_ruins",
           "peak_observatory"
@@ -1749,6 +1767,10 @@
         [
           "peak_observatory",
           "peak_boss"
+        ],
+        [
+          "peak_pass",
+          "peak_guardpost"
         ]
       ],
       "pois": [
@@ -1760,7 +1782,7 @@
             0,
             -198
           ],
-          "name": "Đèo vào Đỉnh Tinh Tú"
+          "name": "Đèo Sạt Lở"
         },
         {
           "id": "peak_guardpost",
@@ -2070,9 +2092,9 @@
           "id": "peak_scout",
           "type": "npc",
           "pos": [
-            45,
+            -58,
             0,
-            -210
+            -247
           ],
           "name": "Trinh Sát Bren"
         },
@@ -2105,6 +2127,16 @@
             -257
           ],
           "name": "Kho Sao Cổ"
+        },
+        {
+          "id": "peak_west_gate",
+          "type": "landmark",
+          "pos": [
+            -70,
+            0,
+            -252
+          ],
+          "name": "Đèo Tây Đỉnh Tinh Tú"
         }
       ]
     },
@@ -2124,7 +2156,7 @@
       ],
       "chunk_size": 32,
       "level_range": [
-        56,
+        60,
         70
       ],
       "elements": [

@@ -302,6 +302,7 @@ func _build_npcs() -> void:
         ["coast_keeper", "Mage", "C", "Người gác Hải Đăng", "Idle_A", "", "Bình dầu còn nguyên, nhưng tim đèn lạnh ngắt."],
         ["coast_innkeeper", "Rogue", "B", "Chủ quán trọ", "Idle_B", "", "Bếp bến cảng có cá nướng và bánh mì."],
         ["coast_ferry", "Barbarian", "A", "Thuyền phu", "Idle_A", "", "Có hải đồ thì ta chở ra Quần Đảo phía đông."],
+        ["coast_swamp_boat", "Rogue", "A", "Lái đò Đầm Lầy", "Idle_A", "", "Đò của ta men theo bờ tây, vào tận Đầm Lầy Sương Mực."],
     ]
     for entry: Array in people:
         var id: String = entry[0]
@@ -353,6 +354,9 @@ func _build_npcs() -> void:
         elif id == "coast_ferry":
             prompt = "Đi thuyền ra Quần Đảo Hải Tặc"
             fallback = Callable(_host, "_take_ferry").bind("to_isles")
+        elif id == "coast_swamp_boat":
+            prompt = "Đi đò tới Đầm Lầy Sương Mực"
+            fallback = Callable(_host, "_take_ferry").bind("to_swamp")
         npcs.append({"node": npc, "home_yaw": 0.0, "prompt": prompt,
             "action": Callable(_host, "_talk_to_quest_npc").bind(npc_name, fallback),
             "npc_name": npc_name, "quest_marker": marker})

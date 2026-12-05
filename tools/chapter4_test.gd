@@ -22,7 +22,20 @@ func _run() -> void:
         chapter_two[id] = QuestManager.REWARDED
     quests.from_dict({"states": chapter_two, "tracked_id": "ch2_epilogue", "current_chapter": 2})
     _expect(chapters == [3] and quests.tracked_id == "ch3_swamp_opening", "Resume after chapter 2")
-    quests.record_reach("swamp_gate")
+    # Lối rừng cũ đã bịt: tới Đầm Lầy bằng đò của Pell ở Bến Hải Phong.
+    _expect(game._quest_target() == game.world_data.poi_position("coast_swamp_boat"), "Swamp opening points at Pell's boat")
+    game.char_stats.level = 24
+    game.player.global_position = game.world_data.poi_position("coast_swamp_boat") + Vector3.UP
+    _talk(game, "coast_swamp_boat")
+    _expect(quests.objective_progress("ch3_swamp_opening", 0) == 1, "Pell gives directions")
+    for npc: Dictionary in game.npcs:
+        if npc.get("npc_name") == str(game.world_data.poi("coast_swamp_boat").get("name", "")):
+            npc["action"].call()
+    _expect(game.dialogue_overlay == null, "Pell's next interaction takes the boat")
+    await create_timer(0.85).timeout
+    _expect(game._horizontal_distance(game.player.global_position, game.world_data.poi_position("swamp_landing")) < 2.0,
+        "The boat lands at the swamp pier")
+    quests.record_reach("swamp_landing")
     _talk(game, "swamp_elf_guide")
     _expect(quests.tracked_id == "ch3_cemetery", "Swamp guide awards the opening quest")
     # Chuỗi mới: nghĩa địa → hầm mộ (hầm vùng) → trại giáo đồ → Mẫu Thụ.
@@ -45,10 +58,10 @@ func _run() -> void:
     for id: String in ["chm_opening", "chm_spores", "chm_memory", "chm_redcap", "chm_queen", "chm_epilogue"]:
         quests.states[id] = QuestManager.REWARDED
     _expect(quests.start("ch4_opening") and quests.tracked_id == "ch4_opening" and chapters == [3, 4, 5], "Glowcap epilogue starts chapter 5 (Starfall Peak)")
-    _expect(game._quest_target() == game.world_data.poi_position("peak_gate"), "Peak entry marker")
+    _expect(game._quest_target() == game.world_data.poi_position("peak_west_gate"), "Peak entry marker (west pass)")
     _talk(game, "peak_scout")
     _expect(quests.objective_progress("ch4_opening", 1) == 0, "Scout objective requires reaching the pass first")
-    quests.record_reach("peak_gate")
+    quests.record_reach("peak_west_gate")
     _expect(game._quest_target() == game.world_data.poi_position("peak_scout"), "Scout marker")
     _talk(game, "peak_scout")
     _expect(quests.tracked_id == "ch4_guardpost", "Bren starts guardpost quest")

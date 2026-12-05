@@ -71,6 +71,11 @@ func region_ids() -> Array[String]:
     ids.assign(_regions.keys())
     return ids
 
+## [cấp thấp nhất, cấp cao nhất] của vùng; [] nếu vùng không giới hạn (Làng, hầm).
+func region_level_range(id: String) -> Array:
+    var data: Dictionary = _regions.get(id, {})
+    return data.get("level_range", [])
+
 func region_name(id: String) -> String:
     var data: Dictionary = _regions.get(id, {})
     return str(data.get("name", id))

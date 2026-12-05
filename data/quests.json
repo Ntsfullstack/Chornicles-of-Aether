@@ -461,7 +461,7 @@
         "Mang tấm hải đồ về cho người gác Hải Đăng."
       ],
       "dialogue_complete": [
-        "Đầm lầy phía tây đang nuốt ánh sáng. Một tinh linh elf đã chờ ở cổng mực."
+        "Đầm lầy phía tây đang nuốt ánh sáng. Lối rừng đã bị sương độc bịt kín — hãy nhờ lái đò Pell ở Bến Hải Phong chở ngươi tới đó."
       ]
     },
     {
@@ -600,9 +600,16 @@
       ],
       "objectives": [
         {
+          "type": "talk",
+          "target": "coast_swamp_boat",
+          "dialogue": [
+            "Pell gật đầu: lên đò đi, ta đưa ngươi tới Bến Đò Đầm Lầy. Tinh linh elf đang chờ ở đó."
+          ]
+        },
+        {
           "type": "reach",
           "radius": 9,
-          "target": "swamp_gate"
+          "target": "swamp_landing"
         },
         {
           "type": "talk",
@@ -622,7 +629,8 @@
         "ch3_cemetery"
       ],
       "dialogue_start": [
-        "Đầm lầy phía tây đang nuốt ánh sáng. Hãy theo lối mòn qua cổng mực."
+        "Đầm lầy phía tây đang nuốt ánh sáng. Lối rừng đã bị sương độc bịt kín.",
+        "Lái đò Pell ở Bến Hải Phong biết đường thủy vào Đầm Lầy."
       ],
       "dialogue_complete": [
         "Mẫu Thụ Mục Rữa đang gọi quái vật từ dưới bùn."
@@ -1010,7 +1018,7 @@
         "Mảnh Aether chỉ về Đỉnh Tinh Tú. Đèo tây ở rìa đông bắc khu rừng sẽ đưa ngươi lên đó."
       ],
       "dialogue_complete": [
-        "Ilsa đưa ngươi bản vẽ đèo tây. Trinh sát Bren đang chờ ở trạm gác trên núi."
+        "Ilsa đưa ngươi bản vẽ đèo tây. Trinh sát Bren đang chờ ngay đầu đèo trên núi."
       ]
     },
     {
@@ -1026,7 +1034,7 @@
         {
           "type": "reach",
           "radius": 9,
-          "target": "peak_gate"
+          "target": "peak_west_gate"
         },
         {
           "type": "talk",

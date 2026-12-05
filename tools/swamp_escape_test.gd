@@ -28,7 +28,8 @@ func _run() -> void:
         await physics_frame
         if player.global_position.x < -85.0:
             break
-    _expect(player.global_position.x < -85.0, "R1 gate blocked at " + str(player.global_position))
+    # Lối rừng cũ sang Đầm Lầy đã bịt (vách sương độc): đi bộ không qua được.
+    _expect(player.global_position.x > -81.0, "Sealed forest gate let the player through to " + str(player.global_position))
 
     for x: float in [-205.0, -153.0, -97.0]:
         var wet := Vector2(x, -92.0 + sin(x * 0.075) * 7.0)
@@ -49,7 +50,7 @@ func _run() -> void:
                     escaped = true
                     break
             _expect(escaped, "could not climb out from %s toward %.0f at %s" % [wet, direction, player.global_position])
-    print("[swamp_escape] R1 → R3, 6 lối lên bờ")
+    print("[swamp_escape] lối R1 → R3 đã bịt, 6 lối lên bờ")
     game.queue_free()
     await process_frame
     quit(1 if failed else 0)

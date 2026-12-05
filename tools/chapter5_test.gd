@@ -23,6 +23,7 @@ func _run() -> void:
     _talk(game, "snow_ferryman")
     _expect(chapters == [7] and quests.tracked_id == "ch5_opening", "Hanne starts the Isles chapter")
     _expect(game._quest_target() == world.poi_position("snow_ferryman"), "Hanne is the opening waypoint")
+    game.char_stats.level = 60
     game.player.global_position = world.poi_position("snow_ferryman") + Vector3.UP
     _talk(game, "snow_ferryman")
     _expect(quests.objective_progress("ch5_opening", 0) == 1, "Hanne gives directions")
