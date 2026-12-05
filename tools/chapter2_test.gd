@@ -23,7 +23,7 @@ func _run() -> void:
         var quest: Dictionary = quests.get_quest(id)
         if str(quest.get("type", "")) == "main" and int(quest.get("chapter", 0)) == 2:
             total += int(quest.get("rewards", {}).get("exp", 0))
-    _expect(total == 47500, "chapter 2 EXP total stays 47500 (got %d)" % total)
+    _expect(total == 35700, "chapter 2 EXP total stays 35700 (got %d)" % total)
     var chapters: Array[int] = []
     quests.chapter_started.connect(func(chapter: int) -> void: chapters.append(chapter))
     var states: Dictionary = {}

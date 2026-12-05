@@ -479,7 +479,7 @@
         }
       ],
       "rewards": {
-        "exp": 60,
+        "exp": 300,
         "gold": 20,
         "items": [],
         "forge_plus": 1
@@ -507,7 +507,7 @@
         }
       ],
       "rewards": {
-        "exp": 50,
+        "exp": 250,
         "gold": 80,
         "items": [
           "stone_heal"
@@ -543,7 +543,7 @@
         }
       ],
       "rewards": {
-        "exp": 120,
+        "exp": 1500,
         "gold": 90,
         "items": [
           "stone_heal"
@@ -575,7 +575,7 @@
         }
       ],
       "rewards": {
-        "exp": 110,
+        "exp": 1500,
         "gold": 70,
         "items": [
           "jar_mana"
@@ -1279,7 +1279,7 @@
         }
       ],
       "rewards": {
-        "exp": 1500,
+        "exp": 50000,
         "gold": 750,
         "items": [
           "potion_heal_greater",
@@ -1487,7 +1487,7 @@
         }
       ],
       "rewards": {
-        "exp": 1800,
+        "exp": 100000,
         "gold": 900
       },
       "next": [],
@@ -1680,6 +1680,7 @@
         }
       ],
       "rewards": {
+        "exp": 250000,
         "gold": 2400,
         "items": [
           "aether_shard",
@@ -1866,7 +1867,7 @@
         }
       ],
       "rewards": {
-        "exp": 5000,
+        "exp": 35000,
         "gold": 600,
         "items": [
           "aether_shard"
@@ -1898,7 +1899,7 @@
         }
       ],
       "rewards": {
-        "exp": 7000,
+        "exp": 80000,
         "gold": 900,
         "items": [
           "aether_shard"
@@ -1930,7 +1931,7 @@
         }
       ],
       "rewards": {
-        "exp": 9000,
+        "exp": 150000,
         "gold": 1200,
         "items": [
           "aether_shard"
@@ -1962,7 +1963,7 @@
         }
       ],
       "rewards": {
-        "exp": 11000,
+        "exp": 400000,
         "gold": 1600,
         "items": [
           "aether_shard"
@@ -1974,6 +1975,678 @@
       ],
       "dialogue_complete": [
         "Hang Lửa Rồng Ngủ đã bị chinh phục."
+      ]
+    },
+    {
+      "id": "side_forest_wolves",
+      "chapter": 1,
+      "title": "Bầy Sói Ven Trạm",
+      "type": "side",
+      "giver_npc": "Aelin",
+      "prerequisites": [
+        "ch1_graveyard"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "forest_wolf",
+          "count": 5,
+          "poi": "wolf_pack_2"
+        }
+      ],
+      "rewards": {
+        "exp": 300,
+        "gold": 60,
+        "items": [
+          "stone_heal"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Sói rừng cứ đêm xuống lại lảng vảng quanh trạm gác. Hạ năm con để lính canh được ngủ yên."
+      ],
+      "dialogue_complete": [
+        "Đêm nay trạm gác sẽ yên tĩnh. Cảm ơn lữ khách."
+      ]
+    },
+    {
+      "id": "side_forest_bandits",
+      "chapter": 1,
+      "title": "Cung Thủ Trong Bụi Rậm",
+      "type": "side",
+      "giver_npc": "Faelan",
+      "prerequisites": [
+        "ch1_graveyard"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "bandit_archer",
+          "count": 4,
+          "poi": "bandit_camp_2"
+        }
+      ],
+      "rewards": {
+        "exp": 400,
+        "gold": 70,
+        "items": [
+          "jar_mana"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bọn cung thủ cướp bắn rách cây đàn của ta khi ta đi qua trại chúng. Dạy chúng một bài học nhé?"
+      ],
+      "dialogue_complete": [
+        "Ta sẽ viết một bản ballad về trận đánh này!"
+      ]
+    },
+    {
+      "id": "side_forest_herbs",
+      "chapter": 1,
+      "title": "Lông Cáo Sương Mù",
+      "type": "side",
+      "giver_npc": "Nimrel",
+      "prerequisites": [
+        "ch1_after_boss"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mist_fox",
+          "count": 4,
+          "poi": "mist_fox_1"
+        }
+      ],
+      "rewards": {
+        "exp": 700,
+        "gold": 90,
+        "items": [
+          "stone_heal",
+          "jar_mana"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Lông cáo sương mù là thành phần chính của thuốc giải độc sương. Ta cần bốn tấm."
+      ],
+      "dialogue_complete": [
+        "Đủ lông rồi. Ta sẽ pha thuốc cho cả làng."
+      ]
+    },
+    {
+      "id": "side_coast_quarry",
+      "chapter": 2,
+      "title": "Mỏ Đá Bị Chiếm",
+      "type": "side",
+      "giver_npc": "Grokk",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "coast_raider_axe",
+          "count": 6,
+          "poi": "coast_quarry_spawn"
+        }
+      ],
+      "rewards": {
+        "exp": 2000,
+        "gold": 180,
+        "items": [
+          "stone_heal"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bọn cướp rìu chiếm mỏ đá, ta không có đá sửa bến. Đuổi sáu tên đi, ta trả công hậu hĩnh."
+      ],
+      "dialogue_complete": [
+        "Grokk lại có đá rồi! Bến cảng sẽ vững hơn bao giờ hết."
+      ]
+    },
+    {
+      "id": "side_coast_drowned",
+      "chapter": 2,
+      "title": "Người Chết Đuối Ở Vũng Triều",
+      "type": "side",
+      "giver_npc": "Maelis",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "coast_drowned",
+          "count": 5,
+          "poi": "coast_tidepool_spawn"
+        }
+      ],
+      "rewards": {
+        "exp": 2500,
+        "gold": 200,
+        "items": [
+          "jar_mana"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Lũ người chết đuối làm cá ở vũng triều sợ chạy hết. Năm con thôi, rồi ta lại câu được."
+      ],
+      "dialogue_complete": [
+        "Cá đã quay lại. Đây là phần của ngươi."
+      ]
+    },
+    {
+      "id": "side_coast_spices",
+      "chapter": 2,
+      "title": "Gói Hương Liệu",
+      "type": "side",
+      "giver_npc": "Eldrin",
+      "prerequisites": [
+        "ch2_opening"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+            "target": "coast_orc_farmer",
+            "count": 1
+        }
+      ],
+      "rewards": {
+        "exp": 1500,
+        "gold": 150,
+        "items": [
+          "stone_heal"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Mang gói hương liệu này tới Urza ở ruộng phía tây. Bà ấy đặt từ tuần trước."
+      ],
+      "dialogue_complete": [
+        "Urza đã nhận hàng. Thương vụ trót lọt!"
+      ]
+    },
+    {
+      "id": "side_swamp_druids",
+      "chapter": 3,
+      "title": "Gai Độc Của Druid Sa Ngã",
+      "type": "side",
+      "giver_npc": "Lirael",
+      "prerequisites": [
+        "ch3_swamp_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "swamp_druid",
+          "count": 5,
+          "poi": "swamp_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 450,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Druid Sa Ngã làm gai độc mọc kín bãi sậy ta hái sợi. Hạ năm kẻ để khung dệt lại chạy."
+      ],
+      "dialogue_complete": [
+        "Sậy đã sạch gai. Tấm vải đầu tiên ta dệt sẽ dành cho ngươi."
+      ]
+    },
+    {
+      "id": "side_swamp_slimes",
+      "chapter": 3,
+      "title": "Chất Nhờn Trên Lối Đi",
+      "type": "side",
+      "giver_npc": "Vaeril",
+      "prerequisites": [
+        "ch3_swamp_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "swamp_slime",
+          "count": 6,
+          "poi": "swamp_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 450,
+        "items": [
+          "jar_mana"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Chất nhờn đầm lầy bò lên lối ván, lính tuần trượt chân suốt. Dọn sáu khối giúp ta."
+      ],
+      "dialogue_complete": [
+        "Lối ván đã khô ráo. Cảm ơn."
+      ]
+    },
+    {
+      "id": "side_swamp_bats",
+      "chapter": 3,
+      "title": "Dơi Trong Sương",
+      "type": "side",
+      "giver_npc": "Vaeril",
+      "prerequisites": [
+        "side_swamp_slimes"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "swamp_bat",
+          "count": 6,
+          "poi": "swamp_spawn_4"
+        }
+      ],
+      "rewards": {
+        "exp": 14000,
+        "gold": 500,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Còn một việc: bầy dơi sương bay về phía bắc mỗi tối. Hạ sáu con trước khi chúng lan tới trại."
+      ],
+      "dialogue_complete": [
+        "Trời tối mà không nghe tiếng cánh dơi nữa. Tuyệt."
+      ]
+    },
+    {
+      "id": "side_peak_wisps",
+      "chapter": 4,
+      "title": "Đom Đóm Lạc Sao",
+      "type": "side",
+      "giver_npc": "Ithil",
+      "prerequisites": [
+        "ch4_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "peak_wisp",
+          "count": 6,
+          "poi": "peak_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 30000,
+        "gold": 800,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Linh hồn đom đóm lạc che mất các vì sao ta đang vẽ. Tản sáu đốm sáng đó đi."
+      ],
+      "dialogue_complete": [
+        "Bầu trời đã trong. Ta đọc được chòm sao rồi."
+      ]
+    },
+    {
+      "id": "side_peak_golems",
+      "chapter": 4,
+      "title": "Người Đá Chắn Đường",
+      "type": "side",
+      "giver_npc": "Durza",
+      "prerequisites": [
+        "ch4_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "peak_golem",
+          "count": 6,
+          "poi": "peak_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 30000,
+        "gold": 800,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Người đá đứng chắn đường lên trạm, đoàn tiếp tế không qua được. Đập sáu con, ta chia tiền thuê."
+      ],
+      "dialogue_complete": [
+        "Đường thông rồi. Đây là phần của ngươi, đúng như đã hứa."
+      ]
+    },
+    {
+      "id": "side_peak_starchart",
+      "chapter": 4,
+      "title": "Thư Gửi Lính Đánh Thuê",
+      "type": "side",
+      "giver_npc": "Ithil",
+      "prerequisites": [
+        "side_peak_wisps"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+            "target": "peak_orc_mercenary",
+            "count": 1
+        }
+      ],
+      "rewards": {
+        "exp": 20000,
+        "gold": 600,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Hãy mang bản đồ sao này cho Durza ở trạm gác. Nó chỉ lối đi an toàn qua đèo."
+      ],
+      "dialogue_complete": [
+        "Durza gửi lời cảm ơn. Đoàn tiếp tế sẽ đi theo bản đồ của Ithil."
+      ]
+    },
+    {
+      "id": "side_isles_sharks",
+      "chapter": 5,
+      "title": "Người Cá Mập Ở Bến",
+      "type": "side",
+      "giver_npc": "Borgra",
+      "prerequisites": [
+        "ch5_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_sharkman",
+          "count": 6,
+          "poi": "isles_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 70000,
+        "gold": 1200,
+        "items": [
+          "potion_heal_greater",
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Người cá mập cắn đứt dây neo của ta ba lần rồi. Sáu con, không hơn."
+      ],
+      "dialogue_complete": [
+        "Dây neo còn nguyên. Ngươi được lắm!"
+      ]
+    },
+    {
+      "id": "side_isles_bombers",
+      "chapter": 5,
+      "title": "Kẻ Ném Bom Thuốc Súng",
+      "type": "side",
+      "giver_npc": "Saelis",
+      "prerequisites": [
+        "ch5_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_bomber",
+          "count": 5,
+          "poi": "isles_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 70000,
+        "gold": 1200,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bọn ném bom làm cháy mất hai tấm bản đồ của thầy Tobin. Ngăn chúng lại trước khi ta mất thêm."
+      ],
+      "dialogue_complete": [
+        "Bản đồ an toàn rồi. Thầy Tobin sẽ vui lắm."
+      ]
+    },
+    {
+      "id": "side_isles_tentacles",
+      "chapter": 5,
+      "title": "Xúc Tu Dưới Thuyền",
+      "type": "side",
+      "giver_npc": "Borgra",
+      "prerequisites": [
+        "side_isles_sharks"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "isles_tentacle",
+          "count": 4,
+          "poi": "isles_spawn_4"
+        }
+      ],
+      "rewards": {
+        "exp": 80000,
+        "gold": 1400,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Còn bốn cái xúc tu quấn thân thuyền ở bãi đá ngầm. Chặt chúng, ta sẽ ra khơi được."
+      ],
+      "dialogue_complete": [
+        "Thuyền tự do rồi. Ra khơi thôi!"
+      ]
+    },
+    {
+      "id": "side_temple_gargoyles",
+      "chapter": 6,
+      "title": "Thạch Quỷ Mặt Trời",
+      "type": "side",
+      "giver_npc": "Arwyn",
+      "prerequisites": [
+        "ch6_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "temple_sun_gargoyle",
+          "count": 5,
+          "poi": "temple_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 110000,
+        "gold": 1800,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Thạch quỷ mặt trời chặn đường hành hương. Hạ năm con để đoàn người lên được thánh điện."
+      ],
+      "dialogue_complete": [
+        "Con đường hành hương đã mở lại."
+      ]
+    },
+    {
+      "id": "side_temple_sentinels",
+      "chapter": 6,
+      "title": "Lính Canh Mất Trí",
+      "type": "side",
+      "giver_npc": "Oriel",
+      "prerequisites": [
+        "ch6_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "temple_sentinel",
+          "count": 6,
+          "poi": "temple_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 110000,
+        "gold": 1800,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Lính canh thánh điện đã mất trí từ khi nhật thực bắt đầu. Hãy cho sáu kẻ được yên nghỉ."
+      ],
+      "dialogue_complete": [
+        "Họ đã được yên nghỉ. Ta sẽ cầu nguyện cho họ."
+      ]
+    },
+    {
+      "id": "side_temple_pilgrimage",
+      "chapter": 6,
+      "title": "Lời Nhắn Của Người Hành Hương",
+      "type": "side",
+      "giver_npc": "Arwyn",
+      "prerequisites": [
+        "side_temple_gargoyles"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+            "target": "temple_elf_monk",
+            "count": 1
+        }
+      ],
+      "rewards": {
+        "exp": 80000,
+        "gold": 1400,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Hãy báo cho tu sĩ Oriel rằng đoàn hành hương đã tới. Ông ấy ở phía tây thánh điện."
+      ],
+      "dialogue_complete": [
+        "Oriel đã chuẩn bị chỗ nghỉ cho đoàn hành hương."
+      ]
+    },
+    {
+      "id": "side_highland_drakes",
+      "chapter": 7,
+      "title": "Rồng Con Trộm Lửa",
+      "type": "side",
+      "giver_npc": "Shagra",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_drake",
+          "count": 5,
+          "poi": "highland_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 300000,
+        "gold": 3000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Rồng con hút lửa từ đống lửa thiêng của trại. Hạ năm con trước khi lửa tắt."
+      ],
+      "dialogue_complete": [
+        "Ngọn lửa thiêng cháy lại rồi. Cảm ơn, chiến binh."
+      ]
+    },
+    {
+      "id": "side_highland_riders",
+      "chapter": 7,
+      "title": "Kỵ Sĩ Cưỡi Rồng Bay",
+      "type": "side",
+      "giver_npc": "Elandor",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_wyvern_rider",
+          "count": 5,
+          "poi": "highland_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 300000,
+        "gold": 3000,
+        "items": [
+          "potion_heal_greater",
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Kỵ sĩ cưỡi rồng bay đang do thám trại. Hạ năm tên để chúng không báo tin về cho kẻ thù."
+      ],
+      "dialogue_complete": [
+        "Không còn tên nào bay qua đầu ta nữa."
+      ]
+    },
+    {
+      "id": "side_highland_cultists",
+      "chapter": 7,
+      "title": "Giáo Đồ Đốt Than",
+      "type": "side",
+      "giver_npc": "Ruk",
+      "prerequisites": [
+        "ch7_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "highland_cultist",
+          "count": 6,
+          "poi": "highland_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 300000,
+        "gold": 3000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Giáo đồ cướp than của lò rèn để cúng rồng. Lấy lại than giúp ta, sáu tên thôi."
+      ],
+      "dialogue_complete": [
+        "Than đầy kho rồi! Thầy Durgan sẽ không mắng ta nữa."
       ]
     }
   ],

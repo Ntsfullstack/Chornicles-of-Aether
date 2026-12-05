@@ -1071,6 +1071,16 @@
           "gold": 40
         },
         {
+          "id": "coast_orc_farmer",
+          "type": "npc",
+          "pos": [
+            85.0,
+            0,
+            31.5
+          ],
+          "name": "Urza"
+        },
+        {
           "id": "coast_quarry_spawn",
           "type": "spawn_zone",
           "pos": [
@@ -1901,6 +1911,16 @@
             -298
           ],
           "name": "Rương Đỉnh Tinh Tú 8"
+        },
+        {
+          "id": "peak_orc_mercenary",
+          "type": "npc",
+          "pos": [
+            53.0,
+            0,
+            -217.0
+          ],
+          "name": "Durza"
         },
         {
           "id": "peak_spawn_1",
@@ -2768,6 +2788,16 @@
             98
           ],
           "name": "Rương Thánh Điện 8"
+        },
+        {
+          "id": "temple_elf_monk",
+          "type": "npc",
+          "pos": [
+            -154.0,
+            0,
+            186.0
+          ],
+          "name": "Oriel"
         },
         {
           "id": "temple_spawn_1",
