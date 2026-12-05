@@ -74,6 +74,7 @@ func _build() -> void:
     menu_column.add_child(continue_button)
     menu_column.add_child(_button("CHƠI MỚI", _new_game, true))
     menu_column.add_child(_button("CÀI ĐẶT", _open_settings, false))
+    menu_column.add_child(_button("GHI CÔNG", _open_credits, false))
     if not OS.has_feature("mobile"):
         menu_column.add_child(_button("THOÁT", _quit_game, false))
     _refresh_save_state()
@@ -143,6 +144,61 @@ func _open_settings() -> void:
         settings["graphics"] = level
         GraphicsSettings.apply_viewport(get_viewport(), level)))
     grid.add_child(Control.new())
+    var language_label := CozyTheme.label_style(Label.new(), 22, CozyTheme.INK, false, 0)
+    language_label.text = "Ngôn ngữ"
+    grid.add_child(language_label)
+    grid.add_child(language_picker(func(code: String) -> void:
+        settings["language"] = code
+        _save_settings()))
+    grid.add_child(Control.new())
+    popup.add_action("Đóng", Callable(), true)
+
+## Chọn ngôn ngữ (đổi ngay; chữ đang hiện tự dịch lại). Tên ngôn ngữ luôn hiện bằng chính ngôn ngữ đó.
+static func language_picker(on_pick: Callable = Callable()) -> OptionButton:
+    var picker := OptionButton.new()
+    picker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+    picker.custom_minimum_size = Vector2(300, 46)
+    var current: String = Loc.current()
+    for i: int in Loc.LANGUAGES.size():
+        picker.add_item(str(Loc.LANGUAGES[i][1]), i)
+        if Loc.LANGUAGES[i][0] == current:
+            picker.select(i)
+    picker.item_selected.connect(func(index: int) -> void:
+        var code: String = str(Loc.LANGUAGES[index][0])
+        if on_pick.is_valid():
+            on_pick.call(code)
+        else:
+            Loc.save_choice(code)
+        Loc.apply(code))
+    return picker
+
+## Ghi công tác giả asset/nhạc/font (bắt buộc với icon CC BY của game-icons.net). Nội dung: data/credits.json.
+func _open_credits() -> void:
+    var popup := ModalPopup.open(self, "GHI CÔNG", 900)
+    _style_popup(popup)
+    var scroll := ScrollContainer.new()
+    scroll.custom_minimum_size = Vector2(840, 420)
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    popup.body.add_child(scroll)
+    var column := VBoxContainer.new()
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation", 6)
+    scroll.add_child(column)
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/credits.json"))
+    var sections: Array = parsed.get("sections", []) if parsed is Dictionary else []
+    for section: Dictionary in sections:
+        var title := CozyTheme.label_style(Label.new(), 26, CozyTheme.WOOD_DARK, true, 0)
+        title.text = str(section.get("title", ""))
+        title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+        column.add_child(title)
+        for line: Variant in section.get("lines", []):
+            var text := CozyTheme.label_style(Label.new(), 19, CozyTheme.INK, false, 0)
+            text.text = str(line)
+            text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            text.custom_minimum_size.x = 800
+            text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+            column.add_child(text)
+        column.add_child(Control.new())
     popup.add_action("Đóng", Callable(), true)
 
 func _setting_slider(parent: GridContainer, caption: String, key: String) -> void:

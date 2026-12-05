@@ -11,7 +11,12 @@ var data: Dictionary = {}
 
 
 func _ready() -> void:
+	Loc.apply()
 	load_game()
+
+
+func _exit_tree() -> void:
+	Loc.shutdown()
 
 
 func _notification(what: int) -> void:

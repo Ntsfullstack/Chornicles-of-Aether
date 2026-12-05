@@ -2099,6 +2099,8 @@ func _open_menu() -> void:
     var graphics_label := _make_label("Đồ hoạ (máy yếu chọn Thấp để mượt hơn)")
     popup.body.add_child(graphics_label)
     popup.body.add_child(GraphicsSettings.picker(apply_graphics))
+    popup.body.add_child(_make_label("Ngôn ngữ"))
+    popup.body.add_child(preload("res://prototype/ui/main_menu.gd").language_picker())
     popup.add_action("Chơi lại từ đầu", func():
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
