@@ -52,6 +52,11 @@ static func save_level(level: String) -> void:
 static func apply_viewport(viewport: Viewport, level: String = "") -> void:
     var p := profile(level)
     var scale: float = float(p["render_scale"])
+    # Renderer Mobile: MSAA 2D cùng lúc với độ phân giải 3D < 100% làm hỏng framebuffer
+    # ("resolve attachments must match color attachments") → mỗi khung lỗi, màn hình đứng hình.
+    # Hạ độ phân giải 3D thì tắt MSAA 2D (chỉ làm mịn nét vẽ 2D, chữ vẫn nét).
+    viewport.msaa_2d = Viewport.MSAA_DISABLED if scale < 0.999 \
+        else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_2d", Viewport.MSAA_DISABLED)
     viewport.scaling_3d_scale = scale
     viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 

@@ -113,7 +113,11 @@ func _process(delta: float) -> void:
         for mask: int in [8, 1]:
             var ray := PhysicsRayQueryParameters3D.create(Vector3(node.position.x, 400.0, node.position.z),
                 Vector3(node.position.x, -200.0, node.position.z), mask)
-            ray.exclude = [player.get_rid()]
+            # Bỏ qua người chơi và chính khung va chạm của bảng (trước đây tia chạm nóc bảng → bảng lơ lửng 2,3 m).
+            var skip: Array[RID] = [player.get_rid()]
+            for own: Node in node.find_children("*", "CollisionObject3D", true, false):
+                skip.append((own as CollisionObject3D).get_rid())
+            ray.exclude = skip
             var hit: Dictionary = space.intersect_ray(ray)
             if not hit.is_empty():
                 node.global_position = hit["position"]
