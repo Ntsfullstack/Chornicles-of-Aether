@@ -4,7 +4,8 @@ extends RefCounted
 
 const ID: String = "r4_peak"
 const DIR: String = "res://world/regions/r4_peak/"
-const BOUNDS := Rect2(-70, -315, 140, 120)
+## Nới sang x = -80 (đèo tây ↔ R8 Rừng Nấm) và x = 80 (đèo đông ↔ R9 Đồng Tuyết).
+const BOUNDS := Rect2(-80, -315, 160, 120)
 const CHUNK_SIZE: int = 32
 const TERRAIN_LAYER: int = 8
 const SOUTH_Z: float = -195.0
@@ -26,6 +27,13 @@ const PATH: Array[Vector3] = [
     Vector3(8, 28.4, -280), Vector3(14, 31.2, -288), Vector3(6, SUMMIT_HEIGHT, -296),
 ]
 const PATH_HALF: float = 3.2
+## Đèo nối vùng mới: tây (R8, 19,5 m) và đông (R9, 30,5 m), cắt qua vách biên.
+const PASSES: Array = [
+    [Vector3(-80, 19.5, -252), Vector3(-61, 19.4, -251), Vector3(-41, 19.0, -248)],
+    [Vector3(14, 31.2, -288), Vector3(48, 31.0, -292), Vector3(80, 30.5, -292)],
+]
+const WEST_PASS := Vector2(-80, -252)
+const EAST_PASS := Vector2(80, -292)
 
 static var _noise: FastNoiseLite
 static var _detail: FastNoiseLite
@@ -55,14 +63,16 @@ static func _d(at: Vector2) -> float:
 ## Khoảng cách tới đường mòn (x) và độ cao mặt đường ở điểm gần nhất (y).
 static func path_sample(at: Vector2) -> Vector2:
     var best := Vector2(INF, 0.0)
-    for i in range(1, PATH.size()):
-        var a := Vector2(PATH[i - 1].x, PATH[i - 1].z)
-        var b := Vector2(PATH[i].x, PATH[i].z)
-        var seg := b - a
-        var t: float = clampf((at - a).dot(seg) / seg.length_squared(), 0.0, 1.0)
-        var dist: float = at.distance_to(a + seg * t)
-        if dist < best.x:
-            best = Vector2(dist, lerpf(PATH[i - 1].y, PATH[i].y, t))
+    var lines: Array = [PATH] + PASSES
+    for line: Array in lines:
+        for i in range(1, line.size()):
+            var a := Vector2(line[i - 1].x, line[i - 1].z)
+            var b := Vector2(line[i].x, line[i].z)
+            var seg := b - a
+            var t: float = clampf((at - a).dot(seg) / seg.length_squared(), 0.0, 1.0)
+            var dist: float = at.distance_to(a + seg * t)
+            if dist < best.x:
+                best = Vector2(dist, lerpf(line[i - 1].y, line[i].y, t))
     return best
 
 
@@ -84,7 +94,8 @@ static func _raw(at: Vector2) -> float:
     var side: float = minf(at.x - BOUNDS.position.x, BOUNDS.end.x - at.x)
     var top: float = at.y - BOUNDS.position.y
     var edge: float = minf(side, top) + blend * 3.0
-    height += 16.0 * (1.0 - smoothstep(2.0, 14.0, edge))
+    var opening: float = maxf(1.0 - smoothstep(8.0, 16.0, at.distance_to(WEST_PASS)), 1.0 - smoothstep(8.0, 16.0, at.distance_to(EAST_PASS)))
+    height += 16.0 * (1.0 - smoothstep(2.0, 14.0, edge)) * (1.0 - opening)
     # Mỏm đá lớn nhô giữa đèo (mốc che tầm nhìn, tạo hẻm).
     height += 9.0 * exp(-Vector2((at.x - 2.0) / 11.0, (at.y + 250.0) / 8.0).length_squared())
     height += 7.0 * exp(-Vector2((at.x + 52.0) / 9.0, (at.y + 222.0) / 12.0).length_squared())
