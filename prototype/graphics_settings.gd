@@ -13,6 +13,13 @@ const PROFILES := {
 }
 
 
+const MOBILE_PROFILES := {
+    "low": {"density_tier": 0, "render_scale": 0.7, "shadow_distance": 24.0, "shadow_splits": 1, "canopy_range": 56.0, "shadow_atlas": 1024, "shadow_filter": 0},
+    "medium": {"density_tier": 1, "render_scale": 0.8, "shadow_distance": 34.0, "shadow_splits": 1, "canopy_range": 70.0, "shadow_atlas": 2048, "shadow_filter": 0},
+    "high": {"density_tier": 1, "render_scale": 0.85, "shadow_distance": 40.0, "shadow_splits": 2, "canopy_range": 84.0, "shadow_atlas": 2048, "shadow_filter": 1},
+}
+
+
 static func default_level() -> String:
     return "medium" if OS.has_feature("mobile") else "high"
 
@@ -29,13 +36,18 @@ static func current() -> String:
 static func profile(level: String = "") -> Dictionary:
     var key: String = current() if level.is_empty() else level
     var p: Dictionary = PROFILES.get(key, PROFILES["high"])
-    if key == "high" and OS.has_feature("mobile"):
-        # iPhone 16 Pro: Cao ở 100% độ phân giải gốc (~2600×1200) + bóng 4096 chỉ ~40 FPS trong rừng.
-        # 90% + bóng 2048 gần như không khác trên màn retina nhưng nhẹ GPU hơn nhiều.
-        p = p.duplicate()
-        p["render_scale"] = 0.9
-        p["shadow_atlas"] = 2048
-        p["shadow_filter"] = 2
+    if OS.has_feature("mobile") and MOBILE_PROFILES.has(key):
+        # Điện thoại (đo trên iPhone 16 Pro khi máy đã ấm): cây cỏ alpha + bóng mềm + độ phân giải gốc
+        # ~2600×1200 là phần nặng nhất. Mỗi mức nhẹ hơn bản máy tính một bậc để giữ FPS khi máy nóng.
+        p = MOBILE_PROFILES[key]
+    # Đo hiệu năng: --gfx-override=shadow_filter:0,density_tier:1 ghi đè từng khoá của profile.
+    for arg: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+        if arg.begins_with("--gfx-override="):
+            p = p.duplicate()
+            for pair: String in arg.trim_prefix("--gfx-override=").split(","):
+                var kv: PackedStringArray = pair.split(":")
+                if kv.size() == 2 and p.has(kv[0]):
+                    p[kv[0]] = float(kv[1]) if kv[1].contains(".") else int(kv[1])
     return p
 
 

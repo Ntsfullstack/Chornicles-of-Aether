@@ -9,7 +9,7 @@ const INTERVAL := 5.0
 var tour: bool = true
 const PASSIVE_INTERVAL := 10.0
 const STAY := 20.0
-const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland"]
+const REGIONS: Array[String] = ["r0_village", "r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland"]
 
 var _elapsed: float = 0.0
 var _frames: int = 0
@@ -38,9 +38,14 @@ func _process(delta: float) -> void:
     var prims: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
     var mem: float = Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
     var vmem: float = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0
-    print("[perf] t=%.0fs %s fps=%.1f worst=%.0fms draws=%d prims=%dk mem=%.0fMB vram=%.0fMB nodes=%d" % [
+    print("[perf] t=%.0fs %s fps=%.1f worst=%.0fms draws=%d prims=%dk mem=%.0fMB vram=%.0fMB nodes=%d proc=%.1fms phys=%.1fms bodies=%d pairs=%d enemies=%d" % [
         _total, _region_name(), _frames / _elapsed, _worst * 1000.0, draws, prims / 1000, mem, vmem,
-        int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
+        int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+        Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+        Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+        int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)),
+        int(Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)),
+        _enemy_count()])
     _elapsed = 0.0
     _frames = 0
     _worst = 0.0
@@ -130,3 +135,11 @@ func _fight(player: PrototypePlayer) -> void:
         player.skill(1)
     if player.energy >= player.max_energy and randf() < 0.1:
         player.ultimate()
+
+
+func _enemy_count() -> int:
+    var game: Node = _game if _game != null else get_tree().root.find_child("PrototypeMain", true, false)
+    if game == null:
+        return 0
+    var list: Variant = game.get("enemies")
+    return (list as Array).size() if list is Array else 0
