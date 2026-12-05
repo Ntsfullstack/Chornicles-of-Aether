@@ -34,7 +34,7 @@ func _run() -> void:
     _expect(stats.record_bestiary_kill("swamp_root_mother") == 1, "a boss reaches tier 1 on the first kill")
     # --- Bảng Ủy Thác ---
     var boards: BountyBoards = game.bounty_boards
-    _expect(boards.defs.size() == 7, "seven faction boards")
+    _expect(boards.defs.size() == 8, "eight faction boards")
     var list: Array = boards.ensure_contracts("r2_coast")
     _expect(list.size() == 3, "a board offers three contracts")
     var first: Dictionary = list[0]

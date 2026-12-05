@@ -1,47 +1,455 @@
 {
   "_doc": "Dân Elf/Orc (Quaternius Fantasy Races + Modular Outfits, animation KayKit chuyển khung). pos: [x, z]; route: các điểm [x, z] đi tuần (bỏ trống = đứng yên). Y tự dò mặt đất.",
   "folk": [
-    {"id": "village_elf_traveler", "region": "r0_village", "race": "Elf_Female", "outfit": "Female_Peasant", "name": "Sylwen", "title": "Lữ khách Elf", "pos": [3.6, 10.6], "yaw": 200, "activity": "Idle_B",
-     "lines": ["Làng các người có đèn treo đẹp thật.", "Ta đi từ rừng phía Bắc, sương dày hơn mọi năm."]},
-    {"id": "village_elf_ranger", "region": "r0_village", "race": "Elf_Male", "outfit": "Male_Ranger", "name": "Thalion", "title": "Kiểm lâm Elf", "pos": [-3.0, -30.5], "route": [[-3.0, -30.5], [4.0, -30.5]], "activity": "Idle_A",
-     "lines": ["Ta canh cổng Bắc thay đội gác làng.", "Dấu chân sói mới, gần bìa rừng."]},
-    {"id": "forest_elf_outpost", "region": "r1_forest", "race": "Elf_Female", "outfit": "Female_Ranger", "name": "Aelin", "title": "Trinh sát Elf", "pos": [4.5, -41.0], "yaw": 160, "activity": "Idle_A",
-     "lines": ["Rừng Lam Vụ là nhà của tộc ta từ xa xưa.", "Đừng đốt lửa gần cây cổ thụ."]},
-    {"id": "forest_elf_herbalist", "region": "r1_forest", "race": "Elf_Female", "outfit": "Female_Peasant", "name": "Nimrel", "title": "Thầy thuốc Elf", "pos": [-3.5, -60.0], "yaw": 90, "activity": "Working_B",
-     "lines": ["Cỏ quanh hố sao băng mọc nhanh lạ thường.", "Nấm xanh trị độc, nấm đỏ thì tránh xa."]},
-    {"id": "forest_elf_patrol", "region": "r1_forest", "race": "Elf_Male", "outfit": "Male_Ranger", "name": "Caelir", "title": "Lính tuần Elf", "pos": [1.5, -46.0], "route": [[1.5, -46.0], [1.5, -54.0]], "activity": "Idle_A",
-     "lines": ["Bọn sơn tặc phía đông ngày càng liều.", "Qua cầu thì giữ chặt vũ khí."]},
-    {"id": "forest_elf_bard", "region": "r1_forest", "race": "Elf_Male", "outfit": "Male_Peasant", "name": "Faelan", "title": "Thi sĩ lang thang", "pos": [-6.5, -100.0], "yaw": 90, "activity": "Sit_Floor_Idle",
-     "lines": ["Bài ca về Lam Vụ còn thiếu một đoạn kết.", "Suối Lam hát hay hơn ta nhiều."]},
-    {"id": "coast_elf_merchant", "region": "r2_coast", "race": "Elf_Male", "outfit": "Male_Peasant", "name": "Eldrin", "title": "Thương nhân Elf", "pos": [118.0, 8.0], "yaw": 180, "activity": "Idle_B",
-     "lines": ["Muối biển đổi lấy gỗ rừng, buôn bán đôi bên.", "Gió nam về, thuyền ta sắp nhổ neo."]},
-    {"id": "coast_orc_docker", "region": "r2_coast", "race": "Orc_Male", "outfit": "Male_Peasant", "name": "Grokk", "title": "Phu bến cảng", "pos": [151.5, 8.0], "yaw": 250, "activity": "Holding_C",
-     "lines": ["Thùng này nặng hơn cả con bò.", "Orc khuân hàng nhanh nhất bến này."]},
-    {"id": "coast_elf_fisher", "region": "r2_coast", "race": "Elf_Female", "outfit": "Female_Ranger", "name": "Maelis", "title": "Người câu cá", "pos": [124.0, -7.0], "yaw": 0, "activity": "Fishing_Idle",
-     "lines": ["Cá bạc chỉ cắn câu lúc thủy triều lên.", "Ta học câu từ người làng chài."]},
-    {"id": "coast_orc_farmer", "region": "r2_coast", "race": "Orc_Female", "outfit": "Female_Peasant", "name": "Urza", "title": "Nông dân Orc", "pos": [85.0, 31.5], "yaw": 120, "activity": "Digging",
-     "lines": ["Đất bờ đồi mặn, phải ủ thêm rong biển.", "Củ cải năm nay to bằng nắm tay ta."]},
-    {"id": "swamp_elf_weaver", "region": "r3_swamp", "race": "Elf_Female", "outfit": "Female_Peasant", "name": "Lirael", "title": "Thợ dệt Elf", "pos": [-150.5, -52.0], "yaw": 30, "activity": "Working_B",
-     "lines": ["Dây leo đầm lầy dệt thành lưới rất bền.", "Sương mực che trại ta khỏi bọn giáo đồ."]},
-    {"id": "swamp_elf_watcher", "region": "r3_swamp", "race": "Elf_Male", "outfit": "Male_Ranger", "name": "Vaeril", "title": "Lính canh Elf", "pos": [-158.5, -44.0], "route": [[-158.5, -44.0], [-158.5, -53.0]], "activity": "Idle_A",
-     "lines": ["Ánh lửa tím ở phía tây là trại giáo đồ.", "Bước trên ván gỗ, nước sâu nuốt người."]},
-    {"id": "peak_elf_stargazer", "region": "r4_peak", "race": "Elf_Male", "outfit": "Male_Ranger", "name": "Ithil", "title": "Nhà chiêm tinh Elf", "pos": [-23.0, -259.0], "yaw": 210, "activity": "Idle_B",
-     "lines": ["Đêm quang, chòm Rồng Ngủ hiện rõ nhất.", "Người xưa khắc bản đồ sao lên gương."]},
-    {"id": "peak_orc_mercenary", "region": "r4_peak", "race": "Orc_Male", "outfit": "Male_Ranger", "name": "Durza", "title": "Lính đánh thuê Orc", "pos": [53.0, -217.0], "yaw": 270, "activity": "Idle_A",
-     "lines": ["Trạm gác bỏ hoang, nhưng gió vẫn trả lương.", "Ta từng leo tới đài thiên văn. Lạnh thấu xương."]},
-    {"id": "isles_orc_sailor", "region": "r5_isles", "race": "Orc_Male", "outfit": "Male_Peasant", "name": "Borgra", "title": "Thủy thủ Orc", "pos": [252.5, 37.0], "yaw": 180, "activity": "Holding_A",
-     "lines": ["Mira là thuyền trưởng giỏi nhất vùng.", "Bạch tuộc vực sâu từng lật ba thuyền của ta."]},
-    {"id": "isles_elf_scribe", "region": "r5_isles", "race": "Elf_Female", "outfit": "Female_Ranger", "name": "Saelis", "title": "Học trò vẽ bản đồ", "pos": [262.0, 51.0], "yaw": 220, "activity": "Working_C",
-     "lines": ["Thầy Tobin vẽ nhanh hơn ta chép.", "Mỗi mảnh hải đồ là một hòn đảo mới."]},
-    {"id": "temple_elf_pilgrim", "region": "r6_temple", "race": "Elf_Female", "outfit": "Female_Peasant", "name": "Arwyn", "title": "Hành hương Elf", "pos": [-88.0, 212.0], "yaw": 180, "activity": "Idle_A",
-     "lines": ["Ta đi bộ ba tháng để tới Cổng Sao.", "Ánh trăng ở đây sáng như bạc nung."]},
-    {"id": "temple_elf_monk", "region": "r6_temple", "race": "Elf_Male", "outfit": "Male_Peasant", "name": "Oriel", "title": "Tu sĩ Elf", "pos": [-154.0, 186.0], "yaw": 160, "activity": "Sit_Floor_Idle",
-     "lines": ["Mặt trời và mặt trăng đều cần được thờ.", "Tư Tế Aurel chưa ngủ suốt ba đêm."]},
-    {"id": "highland_orc_firekeeper", "region": "r7_highland", "race": "Orc_Female", "outfit": "Female_Ranger", "name": "Shagra", "title": "Người giữ lửa Orc", "pos": [503.0, -211.5], "yaw": 200, "activity": "Sit_Floor_Idle",
-     "lines": ["Lửa trại này cháy từ thời ông nội ta.", "Khi rồng thở, cả cao nguyên rung chuyển."]},
-    {"id": "highland_orc_apprentice", "region": "r7_highland", "race": "Orc_Male", "outfit": "Male_Peasant", "name": "Ruk", "title": "Thợ học việc Orc", "pos": [588.5, -230.5], "yaw": 120, "activity": "Hammering",
-     "lines": ["Durgan bảo ta đập sắt còn yếu tay.", "Lò rèn người lùn nóng hơn lò nhà ta."]},
-    {"id": "highland_elf_scout", "region": "r7_highland", "race": "Elf_Male", "outfit": "Male_Ranger", "name": "Elandor", "title": "Trinh sát Elf", "pos": [476.0, -264.0], "route": [[476.0, -264.0], [467.0, -258.0]], "activity": "Idle_A",
-     "lines": ["Rừng đá giấu lối lên Đỉnh Gió.", "Đá rune sáng khi gió đổi hướng."]}
+    {
+      "id": "village_elf_traveler",
+      "region": "r0_village",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Sylwen",
+      "title": "Lữ khách Elf",
+      "pos": [
+        3.6,
+        10.6
+      ],
+      "yaw": 200,
+      "activity": "Idle_B",
+      "lines": [
+        "Làng các người có đèn treo đẹp thật.",
+        "Ta đi từ rừng phía Bắc, sương dày hơn mọi năm."
+      ]
+    },
+    {
+      "id": "village_elf_ranger",
+      "region": "r0_village",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Thalion",
+      "title": "Kiểm lâm Elf",
+      "pos": [
+        -3.0,
+        -30.5
+      ],
+      "route": [
+        [
+          -3.0,
+          -30.5
+        ],
+        [
+          4.0,
+          -30.5
+        ]
+      ],
+      "activity": "Idle_A",
+      "lines": [
+        "Ta canh cổng Bắc thay đội gác làng.",
+        "Dấu chân sói mới, gần bìa rừng."
+      ]
+    },
+    {
+      "id": "forest_elf_outpost",
+      "region": "r1_forest",
+      "race": "Elf_Female",
+      "outfit": "Female_Ranger",
+      "name": "Aelin",
+      "title": "Trinh sát Elf",
+      "pos": [
+        4.5,
+        -41.0
+      ],
+      "yaw": 160,
+      "activity": "Idle_A",
+      "lines": [
+        "Rừng Lam Vụ là nhà của tộc ta từ xa xưa.",
+        "Đừng đốt lửa gần cây cổ thụ."
+      ]
+    },
+    {
+      "id": "forest_elf_herbalist",
+      "region": "r1_forest",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Nimrel",
+      "title": "Thầy thuốc Elf",
+      "pos": [
+        -3.5,
+        -60.0
+      ],
+      "yaw": 90,
+      "activity": "Working_B",
+      "lines": [
+        "Cỏ quanh hố sao băng mọc nhanh lạ thường.",
+        "Nấm xanh trị độc, nấm đỏ thì tránh xa."
+      ]
+    },
+    {
+      "id": "forest_elf_patrol",
+      "region": "r1_forest",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Caelir",
+      "title": "Lính tuần Elf",
+      "pos": [
+        1.5,
+        -46.0
+      ],
+      "route": [
+        [
+          1.5,
+          -46.0
+        ],
+        [
+          1.5,
+          -54.0
+        ]
+      ],
+      "activity": "Idle_A",
+      "lines": [
+        "Bọn sơn tặc phía đông ngày càng liều.",
+        "Qua cầu thì giữ chặt vũ khí."
+      ]
+    },
+    {
+      "id": "forest_elf_bard",
+      "region": "r1_forest",
+      "race": "Elf_Male",
+      "outfit": "Male_Peasant",
+      "name": "Faelan",
+      "title": "Thi sĩ lang thang",
+      "pos": [
+        -6.5,
+        -100.0
+      ],
+      "yaw": 90,
+      "activity": "Sit_Floor_Idle",
+      "lines": [
+        "Bài ca về Lam Vụ còn thiếu một đoạn kết.",
+        "Suối Lam hát hay hơn ta nhiều."
+      ]
+    },
+    {
+      "id": "coast_elf_merchant",
+      "region": "r2_coast",
+      "race": "Elf_Male",
+      "outfit": "Male_Peasant",
+      "name": "Eldrin",
+      "title": "Thương nhân Elf",
+      "pos": [
+        118.0,
+        8.0
+      ],
+      "yaw": 180,
+      "activity": "Idle_B",
+      "lines": [
+        "Muối biển đổi lấy gỗ rừng, buôn bán đôi bên.",
+        "Gió nam về, thuyền ta sắp nhổ neo."
+      ]
+    },
+    {
+      "id": "coast_orc_docker",
+      "region": "r2_coast",
+      "race": "Orc_Male",
+      "outfit": "Male_Peasant",
+      "name": "Grokk",
+      "title": "Phu bến cảng",
+      "pos": [
+        151.5,
+        8.0
+      ],
+      "yaw": 250,
+      "activity": "Holding_C",
+      "lines": [
+        "Thùng này nặng hơn cả con bò.",
+        "Orc khuân hàng nhanh nhất bến này."
+      ]
+    },
+    {
+      "id": "coast_elf_fisher",
+      "region": "r2_coast",
+      "race": "Elf_Female",
+      "outfit": "Female_Ranger",
+      "name": "Maelis",
+      "title": "Người câu cá",
+      "pos": [
+        124.0,
+        -7.0
+      ],
+      "yaw": 0,
+      "activity": "Fishing_Idle",
+      "lines": [
+        "Cá bạc chỉ cắn câu lúc thủy triều lên.",
+        "Ta học câu từ người làng chài."
+      ]
+    },
+    {
+      "id": "coast_orc_farmer",
+      "region": "r2_coast",
+      "race": "Orc_Female",
+      "outfit": "Female_Peasant",
+      "name": "Urza",
+      "title": "Nông dân Orc",
+      "pos": [
+        85.0,
+        31.5
+      ],
+      "yaw": 120,
+      "activity": "Digging",
+      "lines": [
+        "Đất bờ đồi mặn, phải ủ thêm rong biển.",
+        "Củ cải năm nay to bằng nắm tay ta."
+      ]
+    },
+    {
+      "id": "swamp_elf_weaver",
+      "region": "r3_swamp",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Lirael",
+      "title": "Thợ dệt Elf",
+      "pos": [
+        -150.5,
+        -52.0
+      ],
+      "yaw": 30,
+      "activity": "Working_B",
+      "lines": [
+        "Dây leo đầm lầy dệt thành lưới rất bền.",
+        "Sương mực che trại ta khỏi bọn giáo đồ."
+      ]
+    },
+    {
+      "id": "swamp_elf_watcher",
+      "region": "r3_swamp",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Vaeril",
+      "title": "Lính canh Elf",
+      "pos": [
+        -158.5,
+        -44.0
+      ],
+      "route": [
+        [
+          -158.5,
+          -44.0
+        ],
+        [
+          -158.5,
+          -53.0
+        ]
+      ],
+      "activity": "Idle_A",
+      "lines": [
+        "Ánh lửa tím ở phía tây là trại giáo đồ.",
+        "Bước trên ván gỗ, nước sâu nuốt người."
+      ]
+    },
+    {
+      "id": "peak_elf_stargazer",
+      "region": "r4_peak",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Ithil",
+      "title": "Nhà chiêm tinh Elf",
+      "pos": [
+        -23.0,
+        -259.0
+      ],
+      "yaw": 210,
+      "activity": "Idle_B",
+      "lines": [
+        "Đêm quang, chòm Rồng Ngủ hiện rõ nhất.",
+        "Người xưa khắc bản đồ sao lên gương."
+      ]
+    },
+    {
+      "id": "peak_orc_mercenary",
+      "region": "r4_peak",
+      "race": "Orc_Male",
+      "outfit": "Male_Ranger",
+      "name": "Durza",
+      "title": "Lính đánh thuê Orc",
+      "pos": [
+        53.0,
+        -217.0
+      ],
+      "yaw": 270,
+      "activity": "Idle_A",
+      "lines": [
+        "Trạm gác bỏ hoang, nhưng gió vẫn trả lương.",
+        "Ta từng leo tới đài thiên văn. Lạnh thấu xương."
+      ]
+    },
+    {
+      "id": "isles_orc_sailor",
+      "region": "r5_isles",
+      "race": "Orc_Male",
+      "outfit": "Male_Peasant",
+      "name": "Borgra",
+      "title": "Thủy thủ Orc",
+      "pos": [
+        252.5,
+        37.0
+      ],
+      "yaw": 180,
+      "activity": "Holding_A",
+      "lines": [
+        "Mira là thuyền trưởng giỏi nhất vùng.",
+        "Bạch tuộc vực sâu từng lật ba thuyền của ta."
+      ]
+    },
+    {
+      "id": "isles_elf_scribe",
+      "region": "r5_isles",
+      "race": "Elf_Female",
+      "outfit": "Female_Ranger",
+      "name": "Saelis",
+      "title": "Học trò vẽ bản đồ",
+      "pos": [
+        262.0,
+        51.0
+      ],
+      "yaw": 220,
+      "activity": "Working_C",
+      "lines": [
+        "Thầy Tobin vẽ nhanh hơn ta chép.",
+        "Mỗi mảnh hải đồ là một hòn đảo mới."
+      ]
+    },
+    {
+      "id": "temple_elf_pilgrim",
+      "region": "r6_temple",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Arwyn",
+      "title": "Hành hương Elf",
+      "pos": [
+        -88.0,
+        212.0
+      ],
+      "yaw": 180,
+      "activity": "Idle_A",
+      "lines": [
+        "Ta đi bộ ba tháng để tới Cổng Sao.",
+        "Ánh trăng ở đây sáng như bạc nung."
+      ]
+    },
+    {
+      "id": "temple_elf_monk",
+      "region": "r6_temple",
+      "race": "Elf_Male",
+      "outfit": "Male_Peasant",
+      "name": "Oriel",
+      "title": "Tu sĩ Elf",
+      "pos": [
+        -154.0,
+        186.0
+      ],
+      "yaw": 160,
+      "activity": "Sit_Floor_Idle",
+      "lines": [
+        "Mặt trời và mặt trăng đều cần được thờ.",
+        "Tư Tế Aurel chưa ngủ suốt ba đêm."
+      ]
+    },
+    {
+      "id": "highland_orc_firekeeper",
+      "region": "r7_highland",
+      "race": "Orc_Female",
+      "outfit": "Female_Ranger",
+      "name": "Shagra",
+      "title": "Người giữ lửa Orc",
+      "pos": [
+        503.0,
+        -211.5
+      ],
+      "yaw": 200,
+      "activity": "Sit_Floor_Idle",
+      "lines": [
+        "Lửa trại này cháy từ thời ông nội ta.",
+        "Khi rồng thở, cả cao nguyên rung chuyển."
+      ]
+    },
+    {
+      "id": "highland_orc_apprentice",
+      "region": "r7_highland",
+      "race": "Orc_Male",
+      "outfit": "Male_Peasant",
+      "name": "Ruk",
+      "title": "Thợ học việc Orc",
+      "pos": [
+        588.5,
+        -230.5
+      ],
+      "yaw": 120,
+      "activity": "Hammering",
+      "lines": [
+        "Durgan bảo ta đập sắt còn yếu tay.",
+        "Lò rèn người lùn nóng hơn lò nhà ta."
+      ]
+    },
+    {
+      "id": "highland_elf_scout",
+      "region": "r7_highland",
+      "race": "Elf_Male",
+      "outfit": "Male_Ranger",
+      "name": "Elandor",
+      "title": "Trinh sát Elf",
+      "pos": [
+        476.0,
+        -264.0
+      ],
+      "route": [
+        [
+          476.0,
+          -264.0
+        ],
+        [
+          467.0,
+          -258.0
+        ]
+      ],
+      "activity": "Idle_A",
+      "lines": [
+        "Rừng đá giấu lối lên Đỉnh Gió.",
+        "Đá rune sáng khi gió đổi hướng."
+      ]
+    },
+    {
+      "id": "mushroom_elf_scout",
+      "region": "r8_mushroom",
+      "race": "Elf_Female",
+      "outfit": "Female_Ranger",
+      "name": "Sylra",
+      "title": "Trinh sát Elf",
+      "pos": [
+        -104.0,
+        -247.0
+      ],
+      "yaw": 1.57,
+      "activity": "Idle_A",
+      "lines": [
+        "Đèo tây dẫn lên Đỉnh Tinh Tú. Gió trên đó lạnh như dao.",
+        "Đừng đứng lâu dưới nấm tím — bào tử làm ngươi mơ ngủ."
+      ]
+    },
+    {
+      "id": "mushroom_orc_forager",
+      "region": "r8_mushroom",
+      "race": "Orc_Male",
+      "outfit": "Male_Peasant",
+      "name": "Gruk",
+      "title": "Thợ hái Orc",
+      "pos": [
+        -186.0,
+        -160.0
+      ],
+      "yaw": 0.6,
+      "activity": "Working_A",
+      "lines": [
+        "Hồ đen có cá mù. Ngon lắm, nếu ngươi không nhìn vào mắt nó.",
+        "Nấm vàng nướng lên thơm như bánh mì."
+      ]
+    }
   ]
 }

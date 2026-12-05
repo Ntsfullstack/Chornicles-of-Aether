@@ -1483,6 +1483,15 @@ func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
         return world_data.poi_position("isles_ferry")
     if r5_map.bounds.has_point(r5_map.local(at)):
         return world_data.poi_position("coast_ferry") if area == r2_map else world_data.poi_position("village_east")
+    # Rừng Nấm: vào từ Đầm Lầy (cửa nam) hoặc từ Đỉnh Tinh Tú (đèo tây).
+    if area == r8_map:
+        return world_data.poi_position("mushroom_pass") if r4_map.bounds.has_point(r4_map.local(at)) else world_data.poi_position("mushroom_gate")
+    if r8_map.bounds.has_point(r8_map.local(at)):
+        if area == r4_map:
+            return world_data.poi_position("mushroom_pass")
+        if area == r3_map:
+            return world_data.poi_position("mushroom_gate")
+        at = world_data.poi_position("mushroom_gate")
     if area == r2_map:
         return world_data.poi_position("coast_entrance")
     if area == r1_map:
@@ -1713,7 +1722,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if gained == 0:
         _update_progress_hud()
     var idx := enemy.spawn_index
-    if enemy.archetype_id in ["swamp_root_mother", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"]:
+    if enemy.archetype_id in ["swamp_root_mother", "mushroom_queen", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"]:
         quest_manager.record_boss_defeat(enemy.archetype_id)
     if enemy.archetype_id == "temple_twin_gods":
         var beam_start: Vector3 = loot_at + Vector3.UP
@@ -4258,7 +4267,7 @@ func _touch_highland_rune(id: String) -> void:
 # ---------- Rừng Nấm Phát Quang (R8) ----------
 ## Nữ Hoàng Nấm chỉ trồi lên khi nhiệm vụ boss chương Rừng Nấm đã bắt đầu.
 func _mushroom_queen_unlocked() -> bool:
-    return quest_manager.get_status("ch8m_queen") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
+    return quest_manager.get_status("chm_queen") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 
 func _use_mushroom_shrine(id: String) -> void:
     _coast_shrine = id

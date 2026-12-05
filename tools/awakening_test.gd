@@ -18,7 +18,7 @@ func _run() -> void:
     var states: Dictionary = {"ch5_kraken": QuestManager.ACTIVE}
     for id: String in initial.definitions:
         var definition: Dictionary = initial.get_quest(id)
-        if definition.get("type") == "main" and int(definition.get("chapter", 1)) <= 4:
+        if definition.get("type") == "main" and int(definition.get("chapter", 1)) <= 5:
             states[id] = QuestManager.REWARDED
     for id: String in ["ch5_opening", "ch5_tobin", "ch5_charts", "ch5_ironbeard"]:
         states[id] = QuestManager.REWARDED

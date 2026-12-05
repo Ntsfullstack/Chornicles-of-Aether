@@ -19,9 +19,9 @@ func _run() -> void:
     var chapters: Array[int] = []
     quests.chapter_started.connect(func(chapter: int) -> void: chapters.append(chapter))
     quests.from_dict({"states": {"ch4_summit": QuestManager.REWARDED, "ch4_epilogue": QuestManager.ACTIVE},
-        "tracked_id": "ch4_epilogue", "current_chapter": 4})
+        "tracked_id": "ch4_epilogue", "current_chapter": 5})
     _talk(game, "peak_scholar")
-    _expect(chapters == [5] and quests.tracked_id == "ch5_opening", "Orin starts chapter 5")
+    _expect(chapters == [7] and quests.tracked_id == "ch5_opening", "Orin starts chapter 5")
     _expect(game._quest_target() == world.poi_position("coast_ferry"), "Rook is the opening waypoint")
     game.player.global_position = world.poi_position("coast_ferry") + Vector3.UP
     _talk(game, "coast_ferry")
@@ -94,11 +94,11 @@ func _run() -> void:
     quit(0 if _failures == 0 else 1)
 
 func _check_definitions(quests: QuestManager, world: WorldData) -> void:
-    _expect(quests.chapter_title(5) == "Quần Đảo Hải Tặc", "Chapter 5 title")
+    _expect(quests.chapter_title(7) == "Quần Đảo Hải Tặc", "Chapter 5 title")
     var legacy: QuestManager = QuestManager.new(world)
     legacy.from_dict({"states": {"ch4_epilogue": QuestManager.REWARDED},
-        "tracked_id": "ch4_epilogue", "current_chapter": 4})
-    _expect(legacy.tracked_id == "ch5_opening" and legacy.current_chapter == 5, "A finished chapter 4 save starts chapter 5")
+        "tracked_id": "ch4_epilogue", "current_chapter": 5})
+    _expect(legacy.tracked_id == "ch5_opening" and legacy.current_chapter == 7, "A finished chapter 4 save starts chapter 5")
     var archetypes: Array[String] = EnemyDB.ids()
     for id: String in quests.definitions:
         for objective: Dictionary in quests.get_quest(id).get("objectives", []):
@@ -107,7 +107,7 @@ func _check_definitions(quests: QuestManager, world: WorldData) -> void:
                 _expect(poi.has("name") and quests.objective_position(objective).is_finite(), "Talk POI for " + id)
             if objective.get("type") == "kill" and objective.has("archetype"):
                 _expect(str(objective["archetype"]) in archetypes, "Kill archetype for " + id)
-            if objective.get("type") == "defeat_boss" and int(quests.get_quest(id).get("chapter", 0)) == 5:
+            if objective.get("type") == "defeat_boss" and int(quests.get_quest(id).get("chapter", 0)) == 7:
                 # Boss hầm vùng dùng mã "<hầm>_boss" (InstanceDungeon), không phải loài quái.
                 var target: String = str(objective["target"])
                 _expect(target in archetypes or target.ends_with("_boss"), "Boss archetype for " + id)

@@ -131,6 +131,24 @@
         "highland_flame_warden"
       ],
       "dungeon": "highland_lair"
+    },
+    "r8_mushroom": {
+      "faction": "Thợ Hái Nấm",
+      "board": [
+        -145,
+        -176
+      ],
+      "level": 37,
+      "normals": [
+        "mushroom_myconid",
+        "mushroom_spore_slime",
+        "mushroom_moss_wolf",
+        "mushroom_cultist"
+      ],
+      "elites": [
+        "mushroom_redcap"
+      ],
+      "dungeon": "mushroom_cave"
     }
   }
 }

@@ -6,15 +6,15 @@ extends RefCounted
 
 const PORTRAITS := "res://assets/ui/bestiary/"
 const ACHIEVEMENT_ICONS := "res://assets/icons/achievements/"
-const REGION_ORDER: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", ""]
+const REGION_ORDER: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r8_mushroom", "r4_peak", "r5_isles", "r6_temple", "r7_highland", ""]
 const REGION_NAMES: Dictionary = {
     "r1_forest": "Rừng Lam Vụ", "r2_coast": "Bờ Biển Hải Đăng", "r3_swamp": "Đầm Lầy Sương Mực",
     "r4_peak": "Đỉnh Tinh Tú", "r5_isles": "Quần Đảo Hải Tặc", "r6_temple": "Thánh Điện Nhật Nguyệt",
-    "r7_highland": "Cao Nguyên Rồng Ngủ", "": "Hầm & Khác",
+    "r7_highland": "Cao Nguyên Rồng Ngủ", "r8_mushroom": "Rừng Nấm Phát Quang", "": "Hầm & Khác",
 }
 const REGION_SHORT: Dictionary = {
     "r1_forest": "Rừng Lam Vụ", "r2_coast": "Bờ Biển", "r3_swamp": "Đầm Lầy", "r4_peak": "Đỉnh Tinh Tú",
-    "r5_isles": "Quần Đảo", "r6_temple": "Thánh Điện", "r7_highland": "Cao Nguyên", "": "Hầm & Khác",
+    "r5_isles": "Quần Đảo", "r6_temple": "Thánh Điện", "r7_highland": "Cao Nguyên", "r8_mushroom": "Rừng Nấm", "": "Hầm & Khác",
 }
 const ROLE_NAMES: Dictionary = {"melee": "Cận chiến", "ranged": "Đánh xa", "ranged_kite": "Đánh xa, giữ khoảng cách",
     "tank": "Chịu đòn", "flank": "Đánh bọc sườn", "charger": "Lao húc", "support": "Hỗ trợ", "caster": "Phép thuật",

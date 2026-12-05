@@ -15,14 +15,14 @@ func _run() -> void:
     root.add_child(game)
     var quests: QuestManager = game.quest_manager
     var world: WorldData = game.world_data
-    _expect(quests.chapter_title(6) == "Thánh Điện Nhật Nguyệt", "Chapter title")
+    _expect(quests.chapter_title(8) == "Thánh Điện Nhật Nguyệt", "Chapter title")
     _expect(not game.r5_root._star_gate.visible, "The Star Gate begins closed")
     quests.from_dict({"states": {"ch5_kraken": QuestManager.COMPLETED},
-        "tracked_id": "ch5_kraken", "current_chapter": 5})
+        "tracked_id": "ch5_kraken", "current_chapter": 7})
     _talk(game, "isles_cartographer")
     _expect(game.r5_root._star_gate.visible, "Tobin's epilogue opens the Star Gate")
     _talk(game, "isles_cartographer")
-    _expect(quests.get_status("ch5_epilogue") == QuestManager.REWARDED and quests.current_chapter == 6,
+    _expect(quests.get_status("ch5_epilogue") == QuestManager.REWARDED and quests.current_chapter == 8,
         "Tobin finishes chapter 5 and starts chapter 6")
     _expect(game._quest_target() == world.poi_position("isles_star_gate"), "Opening waypoint starts at the gate")
     _reach(game, "isles_star_gate")

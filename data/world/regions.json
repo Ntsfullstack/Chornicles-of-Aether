@@ -3849,6 +3849,22 @@
         70.0
       ],
       "pois": []
+    },
+    {
+      "id": "dungeon_mushroom_cave",
+      "name": "Hang Bào Tử",
+      "origin": [
+        1300,
+        0,
+        600
+      ],
+      "bounds": [
+        1292.0,
+        538.0,
+        34.0,
+        70.0
+      ],
+      "pois": []
     }
   ]
 }

@@ -112,26 +112,76 @@
     "r3_swamp": {
       "set_id": "mire",
       "aether_shard_chance": 0.25,
-      "rarities": ["SR", "SSR"],
-      "elements": ["dark", "wood", "earth"],
-      "materials": ["moss", "silver", "obsidian"],
-      "weights": {"SR": 58, "SSR": 42},
-      "classes": ["dagger", "staff", "bow", "two_hand"],
+      "rarities": [
+        "SR",
+        "SSR"
+      ],
+      "elements": [
+        "dark",
+        "wood",
+        "earth"
+      ],
+      "materials": [
+        "moss",
+        "silver",
+        "obsidian"
+      ],
+      "weights": {
+        "SR": 58,
+        "SSR": 42
+      },
+      "classes": [
+        "dagger",
+        "staff",
+        "bow",
+        "two_hand"
+      ],
       "chance": 0.4,
-      "elite_weights": {"SR": 28, "SSR": 72},
-      "tiers": [4, 5, 6]
+      "elite_weights": {
+        "SR": 28,
+        "SSR": 72
+      },
+      "tiers": [
+        4,
+        5,
+        6
+      ]
     },
     "r4_peak": {
       "set_id": "starstone",
       "aether_shard_chance": 0.4,
-      "rarities": ["SSR", "UR"],
-      "elements": ["metal", "light"],
-      "materials": ["silver", "gold", "ice"],
-      "weights": {"SSR": 45, "UR": 55},
-      "classes": ["one_hand", "staff", "bow", "two_hand"],
+      "rarities": [
+        "SSR",
+        "UR"
+      ],
+      "elements": [
+        "metal",
+        "light"
+      ],
+      "materials": [
+        "silver",
+        "gold",
+        "ice"
+      ],
+      "weights": {
+        "SSR": 45,
+        "UR": 55
+      },
+      "classes": [
+        "one_hand",
+        "staff",
+        "bow",
+        "two_hand"
+      ],
       "chance": 0.48,
-      "elite_weights": {"SSR": 20, "UR": 80},
-      "tiers": [6, 7]
+      "elite_weights": {
+        "SSR": 20,
+        "UR": 80
+      },
+      "tiers": [
+        6,
+        7
+      ]
     },
     "r5_isles": {
       "set_id": "coral",
@@ -231,6 +281,42 @@
       ],
       "boss_tiers": [
         8
+      ]
+    },
+    "r8_mushroom": {
+      "set_id": "mire",
+      "aether_shard_chance": 0.32,
+      "rarities": [
+        "SR",
+        "SSR"
+      ],
+      "elements": [
+        "dark",
+        "wood"
+      ],
+      "materials": [
+        "moss",
+        "obsidian",
+        "silver"
+      ],
+      "weights": {
+        "SR": 48,
+        "SSR": 52
+      },
+      "classes": [
+        "one_hand",
+        "staff",
+        "dagger",
+        "two_hand"
+      ],
+      "chance": 0.44,
+      "elite_weights": {
+        "SR": 22,
+        "SSR": 78
+      },
+      "tiers": [
+        5,
+        6
       ]
     }
   },

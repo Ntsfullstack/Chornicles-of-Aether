@@ -784,7 +784,7 @@
         "items": []
       },
       "next": [
-        "ch4_opening"
+        "chm_opening"
       ],
       "dialogue_start": [
         "Ánh sao sáng lên trên đỉnh núi phía bắc. Tôi nghe tiếng chuông vọng xuống từ bên kia đèo bắc của Rừng Lam Vụ."
@@ -794,13 +794,233 @@
       ]
     },
     {
-      "id": "ch4_opening",
+      "id": "chm_opening",
       "chapter": 4,
+      "title": "Bào Tử Phương Bắc",
+      "type": "main",
+      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "prerequisites": [
+        "ch3_after_boss"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 9,
+          "target": "mushroom_gate"
+        },
+        {
+          "type": "talk",
+          "npc": "Bà Hái Nấm Wren",
+          "count": 1,
+          "target": "mushroom_herbalist"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 420,
+        "items": []
+      },
+      "next": [
+        "chm_spores"
+      ],
+      "dialogue_start": [
+        "Mẫu Thụ đã ngã, nhưng bào tử mục rữa vẫn trôi về từ phía bắc đầm lầy.",
+        "Sau lối mòn phía bắc là Rừng Nấm Phát Quang. Bà Wren hái nấm ở đó lâu năm — hãy tìm bà."
+      ],
+      "dialogue_complete": [
+        "Wren nhìn những bào tử tím bám trên áo ngươi và nhíu mày."
+      ]
+    },
+    {
+      "id": "chm_spores",
+      "chapter": 4,
+      "title": "Mẫu Bào Tử",
+      "type": "main",
+      "giver_npc": "Bà Hái Nấm Wren",
+      "prerequisites": [
+        "chm_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mushroom_myconid",
+          "count": 5,
+          "poi": "mushroom_spawn_1"
+        },
+        {
+          "type": "kill",
+          "archetype": "mushroom_spore_slime",
+          "count": 3,
+          "poi": "mushroom_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 15000,
+        "gold": 480,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [
+        "chm_memory"
+      ],
+      "dialogue_start": [
+        "Người Nấm và Slime Bào Tử phát điên từ khi sương tím xuất hiện. Hạ vài con, ta cần mẫu bào tử của chúng."
+      ],
+      "dialogue_complete": [
+        "Nhìn này — bào tử phát sáng theo nhịp, như đang nhớ lại điều gì đó. Mang chuyện này tới Ilsa."
+      ]
+    },
+    {
+      "id": "chm_memory",
+      "chapter": 4,
+      "title": "Ký Ức Trong Sương",
+      "type": "main",
+      "giver_npc": "Học Giả Bào Tử Ilsa",
+      "prerequisites": [
+        "chm_spores"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 10,
+          "target": "mushroom_grove"
+        },
+        {
+          "type": "talk",
+          "npc": "Học Giả Bào Tử Ilsa",
+          "count": 1,
+          "target": "mushroom_scholar"
+        }
+      ],
+      "rewards": {
+        "exp": 18000,
+        "gold": 520,
+        "items": []
+      },
+      "next": [
+        "chm_redcap"
+      ],
+      "dialogue_start": [
+        "Bào tử ở đây mang ký ức của Aether. Hãy tới Lòng Rừng Phát Quang và để sương tím chạm vào ngươi — rồi kể ta nghe ngươi thấy gì."
+      ],
+      "dialogue_complete": [
+        "Một ngọn hải đăng, một vì sao rơi, và một nữ hoàng ngủ quên dưới nấm… Ký ức này thuộc về mảnh Aether rơi xuống rừng."
+      ]
+    },
+    {
+      "id": "chm_redcap",
+      "chapter": 4,
+      "title": "Hộ Vệ Mũ Đỏ",
+      "type": "main",
+      "giver_npc": "Học Giả Bào Tử Ilsa",
+      "prerequisites": [
+        "chm_memory"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mushroom_redcap",
+          "count": 1,
+          "poi": "mushroom_elite"
+        }
+      ],
+      "rewards": {
+        "exp": 22000,
+        "gold": 600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "chm_queen"
+      ],
+      "dialogue_start": [
+        "Hộ Vệ Mũ Đỏ canh giữ tàn tích phía đông. Hắn mang chìa khóa sống — bào tử mở lối vào Hõm Nữ Hoàng."
+      ],
+      "dialogue_complete": [
+        "Bào tử đỏ của hắn tan vào gió và kéo về phía tây bắc. Nữ Hoàng đã thức giấc."
+      ]
+    },
+    {
+      "id": "chm_queen",
+      "chapter": 4,
+      "title": "Nữ Hoàng Nấm Phát Quang",
+      "type": "main",
+      "giver_npc": "Học Giả Bào Tử Ilsa",
+      "prerequisites": [
+        "chm_redcap"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "radius": 12,
+          "target": "mushroom_hollow"
+        },
+        {
+          "type": "defeat_boss",
+          "target": "mushroom_queen",
+          "poi": "mushroom_hollow"
+        }
+      ],
+      "rewards": {
+        "exp": 30000,
+        "gold": 800,
+        "items": []
+      },
+      "next": [
+        "chm_epilogue"
+      ],
+      "dialogue_start": [
+        "Nữ Hoàng Nấm đã hút mảnh Aether vào thân mình và gieo bào tử khắp nơi. Hạ bà ta trước khi sương tím lan tới đầm lầy."
+      ],
+      "dialogue_complete": [
+        "Ánh tím tắt dần. Giữa những mũ nấm vỡ, một mảnh Aether lấp lánh hướng về đỉnh núi."
+      ]
+    },
+    {
+      "id": "chm_epilogue",
+      "chapter": 4,
+      "title": "Lối Lên Đỉnh Sao",
+      "type": "main",
+      "giver_npc": "Học Giả Bào Tử Ilsa",
+      "prerequisites": [
+        "chm_queen"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "Học Giả Bào Tử Ilsa",
+          "count": 1,
+          "target": "mushroom_scholar"
+        }
+      ],
+      "rewards": {
+        "exp": 26000,
+        "gold": 700,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch4_opening"
+      ],
+      "dialogue_start": [
+        "Mảnh Aether chỉ về Đỉnh Tinh Tú. Đèo tây ở rìa đông bắc khu rừng sẽ đưa ngươi lên đó."
+      ],
+      "dialogue_complete": [
+        "Ilsa đưa ngươi bản vẽ đèo tây. Trinh sát Bren đang chờ ở trạm gác trên núi."
+      ]
+    },
+    {
+      "id": "ch4_opening",
+      "chapter": 5,
       "title": "Tiếng Chuông Trên Đỉnh",
       "type": "main",
       "giver_npc": "Trinh Sát Bren",
       "prerequisites": [
-        "ch3_after_boss"
+        "chm_epilogue"
       ],
       "objectives": [
         {
@@ -833,7 +1053,7 @@
     },
     {
       "id": "ch4_guardpost",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Trạm Gác Lạnh Giá",
       "type": "main",
       "giver_npc": "Trinh Sát Bren",
@@ -874,7 +1094,7 @@
     },
     {
       "id": "ch4_ruins",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Học Giả Ở Tàn Tích",
       "type": "main",
       "giver_npc": "Học Giả Orin",
@@ -911,7 +1131,7 @@
     },
     {
       "id": "ch4_mirrors",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Gương Của Người Xưa",
       "type": "main",
       "giver_npc": "Học Giả Orin",
@@ -941,7 +1161,7 @@
     },
     {
       "id": "ch4_bronze",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Hộ Vệ Đồng Thức Giấc",
       "type": "main",
       "giver_npc": "Học Giả Orin",
@@ -973,7 +1193,7 @@
     },
     {
       "id": "ch4_summit",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Người Giữ Sao",
       "type": "main",
       "giver_npc": "Học Giả Orin",
@@ -1009,7 +1229,7 @@
     },
     {
       "id": "ch4_epilogue",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Bản Đồ Sao",
       "type": "main",
       "giver_npc": "Học Giả Orin",
@@ -1047,7 +1267,7 @@
     },
     {
       "id": "ch5_opening",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Hải Đồ Của Orin",
       "type": "main",
       "giver_npc": "Thuyền Phu Rook",
@@ -1090,7 +1310,7 @@
     },
     {
       "id": "ch5_tobin",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Nhà Vẽ Bản Đồ",
       "type": "main",
       "giver_npc": "Thuyền Trưởng Mira",
@@ -1124,7 +1344,7 @@
     },
     {
       "id": "ch5_charts",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Ba Mảnh Hải Đồ",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
@@ -1156,7 +1376,7 @@
     },
     {
       "id": "ch5_ironbeard",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Thuyền Phó Râu Sắt",
       "type": "main",
       "giver_npc": "Thuyền Trưởng Mira",
@@ -1189,7 +1409,7 @@
     },
     {
       "id": "ch5_kraken",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Bạch Tuộc Vực Sâu",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
@@ -1225,7 +1445,7 @@
     },
     {
       "id": "ch5_epilogue",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Ngôi Sao Chìm",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
@@ -1263,7 +1483,7 @@
     },
     {
       "id": "side_isles_deckhands",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Dọn Bến Gió Muối",
       "type": "side",
       "giver_npc": "Thuyền Trưởng Mira",
@@ -1296,7 +1516,7 @@
     },
     {
       "id": "ch6_opening",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Cổng Sao",
       "type": "main",
       "giver_npc": "Nhà Vẽ Bản Đồ Tobin",
@@ -1339,7 +1559,7 @@
     },
     {
       "id": "ch6_altars",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Nhật và Nguyệt",
       "type": "main",
       "giver_npc": "Tư Tế Aurel",
@@ -1368,7 +1588,7 @@
     },
     {
       "id": "ch6_knight",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Hiệp Sĩ Nhật Thực",
       "type": "main",
       "giver_npc": "Tư Tế Aurel",
@@ -1398,7 +1618,7 @@
     },
     {
       "id": "ch6_boss",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Song Thần Nhật Nguyệt",
       "type": "main",
       "giver_npc": "Tư Tế Aurel",
@@ -1432,7 +1652,7 @@
     },
     {
       "id": "ch6_epilogue",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Lời Tiên Tri Phương Đông",
       "type": "main",
       "giver_npc": "Tư Tế Aurel",
@@ -1471,7 +1691,7 @@
     },
     {
       "id": "side_temple_wraiths",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Hồn Ma Nguyệt Quang",
       "type": "side",
       "giver_npc": "Tư Tế Aurel",
@@ -1500,7 +1720,7 @@
     },
     {
       "id": "ch7_opening",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Cổng Bình Minh",
       "type": "main",
       "giver_npc": "Tư Tế Aurel",
@@ -1527,7 +1747,11 @@
           ]
         }
       ],
-      "rewards": {"exp": 525000, "gold": 3400, "items": []},
+      "rewards": {
+        "exp": 525000,
+        "gold": 3400,
+        "items": []
+      },
       "next": [
         "ch7_runes"
       ],
@@ -1540,7 +1764,7 @@
     },
     {
       "id": "ch7_runes",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Ba Đá Rune",
       "type": "main",
       "giver_npc": "Người Giữ Lửa Brann",
@@ -1553,7 +1777,11 @@
           "target": "highland_runes"
         }
       ],
-      "rewards": {"exp": 675000, "gold": 3800, "items": []},
+      "rewards": {
+        "exp": 675000,
+        "gold": 3800,
+        "items": []
+      },
       "next": [
         "ch7_warden"
       ],
@@ -1566,7 +1794,7 @@
     },
     {
       "id": "ch7_warden",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Hộ Vệ Lửa Cổ",
       "type": "main",
       "giver_npc": "Người Giữ Lửa Brann",
@@ -1581,7 +1809,11 @@
           "poi": "highland_elite"
         }
       ],
-      "rewards": {"exp": 1500000, "gold": 4600, "items": []},
+      "rewards": {
+        "exp": 1500000,
+        "gold": 4600,
+        "items": []
+      },
       "next": [
         "ch7_boss"
       ],
@@ -1594,7 +1826,7 @@
     },
     {
       "id": "ch7_boss",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Rồng Cổ Ignaros",
       "type": "main",
       "giver_npc": "Người Giữ Lửa Brann",
@@ -1613,7 +1845,11 @@
           "poi": "highland_caldera"
         }
       ],
-      "rewards": {"exp": 1875000, "gold": 6000, "items": []},
+      "rewards": {
+        "exp": 1875000,
+        "gold": 6000,
+        "items": []
+      },
       "next": [
         "ch7_epilogue"
       ],
@@ -1626,7 +1862,7 @@
     },
     {
       "id": "ch7_epilogue",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Hải Đăng Bừng Sáng",
       "type": "main",
       "giver_npc": "Người Giữ Lửa Brann",
@@ -1664,7 +1900,7 @@
     },
     {
       "id": "side_highland_forge",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Lửa Lò Rèn",
       "type": "side",
       "giver_npc": "Thợ Rèn Durgan",
@@ -1851,7 +2087,7 @@
     },
     {
       "id": "dungeon_peak_vault",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Chinh phục Kho Sao Cổ",
       "type": "side",
       "giver_npc": "",
@@ -1883,7 +2119,7 @@
     },
     {
       "id": "dungeon_isles_fortress",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Chinh phục Hầm Pháo Đài Đầu Lâu",
       "type": "side",
       "giver_npc": "",
@@ -1915,7 +2151,7 @@
     },
     {
       "id": "dungeon_temple_catacomb",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Chinh phục Hầm Mộ Nhật Thực",
       "type": "side",
       "giver_npc": "",
@@ -1947,7 +2183,7 @@
     },
     {
       "id": "dungeon_highland_lair",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Chinh phục Hang Lửa Rồng Ngủ",
       "type": "side",
       "giver_npc": "",
@@ -2150,8 +2386,8 @@
       "objectives": [
         {
           "type": "talk",
-            "target": "coast_orc_farmer",
-            "count": 1
+          "target": "coast_orc_farmer",
+          "count": 1
         }
       ],
       "rewards": {
@@ -2267,7 +2503,7 @@
     },
     {
       "id": "side_peak_wisps",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Đom Đóm Lạc Sao",
       "type": "side",
       "giver_npc": "Ithil",
@@ -2299,7 +2535,7 @@
     },
     {
       "id": "side_peak_golems",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Người Đá Chắn Đường",
       "type": "side",
       "giver_npc": "Durza",
@@ -2331,7 +2567,7 @@
     },
     {
       "id": "side_peak_starchart",
-      "chapter": 4,
+      "chapter": 5,
       "title": "Thư Gửi Lính Đánh Thuê",
       "type": "side",
       "giver_npc": "Ithil",
@@ -2341,8 +2577,8 @@
       "objectives": [
         {
           "type": "talk",
-            "target": "peak_orc_mercenary",
-            "count": 1
+          "target": "peak_orc_mercenary",
+          "count": 1
         }
       ],
       "rewards": {
@@ -2362,7 +2598,7 @@
     },
     {
       "id": "side_isles_sharks",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Người Cá Mập Ở Bến",
       "type": "side",
       "giver_npc": "Borgra",
@@ -2395,7 +2631,7 @@
     },
     {
       "id": "side_isles_bombers",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Kẻ Ném Bom Thuốc Súng",
       "type": "side",
       "giver_npc": "Saelis",
@@ -2427,7 +2663,7 @@
     },
     {
       "id": "side_isles_tentacles",
-      "chapter": 5,
+      "chapter": 7,
       "title": "Xúc Tu Dưới Thuyền",
       "type": "side",
       "giver_npc": "Borgra",
@@ -2459,7 +2695,7 @@
     },
     {
       "id": "side_temple_gargoyles",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Thạch Quỷ Mặt Trời",
       "type": "side",
       "giver_npc": "Arwyn",
@@ -2491,7 +2727,7 @@
     },
     {
       "id": "side_temple_sentinels",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Lính Canh Mất Trí",
       "type": "side",
       "giver_npc": "Oriel",
@@ -2523,7 +2759,7 @@
     },
     {
       "id": "side_temple_pilgrimage",
-      "chapter": 6,
+      "chapter": 8,
       "title": "Lời Nhắn Của Người Hành Hương",
       "type": "side",
       "giver_npc": "Arwyn",
@@ -2533,8 +2769,8 @@
       "objectives": [
         {
           "type": "talk",
-            "target": "temple_elf_monk",
-            "count": 1
+          "target": "temple_elf_monk",
+          "count": 1
         }
       ],
       "rewards": {
@@ -2554,7 +2790,7 @@
     },
     {
       "id": "side_highland_drakes",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Rồng Con Trộm Lửa",
       "type": "side",
       "giver_npc": "Shagra",
@@ -2586,7 +2822,7 @@
     },
     {
       "id": "side_highland_riders",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Kỵ Sĩ Cưỡi Rồng Bay",
       "type": "side",
       "giver_npc": "Elandor",
@@ -2619,7 +2855,7 @@
     },
     {
       "id": "side_highland_cultists",
-      "chapter": 7,
+      "chapter": 9,
       "title": "Giáo Đồ Đốt Than",
       "type": "side",
       "giver_npc": "Ruk",
@@ -2648,15 +2884,146 @@
       "dialogue_complete": [
         "Than đầy kho rồi! Thầy Durgan sẽ không mắng ta nữa."
       ]
+    },
+    {
+      "id": "side_mushroom_wolves",
+      "chapter": 4,
+      "title": "Sói Rêu Quanh Trại",
+      "type": "side",
+      "giver_npc": "Bà Hái Nấm Wren",
+      "prerequisites": [
+        "chm_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mushroom_moss_wolf",
+          "count": 5,
+          "poi": "mushroom_spawn_2"
+        }
+      ],
+      "rewards": {
+        "exp": 15000,
+        "gold": 420,
+        "items": [
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Sói Rêu lảng vảng quanh trại cả đêm. Đuổi năm con đi giúp ta."
+      ],
+      "dialogue_complete": [
+        "Đêm nay trại sẽ ngủ yên."
+      ]
+    },
+    {
+      "id": "side_mushroom_cultists",
+      "chapter": 4,
+      "title": "Giáo Đồ Đội Nấm",
+      "type": "side",
+      "giver_npc": "Học Giả Bào Tử Ilsa",
+      "prerequisites": [
+        "chm_memory"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mushroom_cultist",
+          "count": 5,
+          "poi": "mushroom_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 16000,
+        "gold": 450,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Giáo đồ đội nấm thờ Nữ Hoàng và cướp ghi chép của ta. Ngăn chúng lại."
+      ],
+      "dialogue_complete": [
+        "Ghi chép của ta an toàn rồi. Cảm ơn."
+      ]
+    },
+    {
+      "id": "side_mushroom_slimes",
+      "chapter": 4,
+      "title": "Slime Trong Hồ Đen",
+      "type": "side",
+      "giver_npc": "Bà Hái Nấm Wren",
+      "prerequisites": [
+        "chm_spores"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "mushroom_spore_slime",
+          "count": 6,
+          "poi": "mushroom_spawn_5"
+        }
+      ],
+      "rewards": {
+        "exp": 16000,
+        "gold": 450,
+        "items": [
+          "potion_heal_greater",
+          "potion_heal_greater"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Slime bào tử làm đục nước hồ đen, nấm của ta héo hết. Dọn sáu con."
+      ],
+      "dialogue_complete": [
+        "Nước hồ trong lại rồi. Lấy giỏ nấm này mà ăn đường."
+      ]
+    },
+    {
+      "id": "dungeon_mushroom_cave",
+      "chapter": 4,
+      "title": "Chinh phục Hang Bào Tử",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "chm_opening"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "mushroom_cave_boss",
+          "poi": "mushroom_cave_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 25000,
+        "gold": 700,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Hang Bào Tử. Bên trong, Mẫu Nấm Hang canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Hang Bào Tử đã bị chinh phục."
+      ],
+      "min_level": 34
     }
   ],
   "chapters": {
     "1": "Lời Gọi Bình Minh",
     "2": "Hải Đăng Tắt Lửa",
     "3": "Sương Mực Trỗi Dậy",
-    "4": "Đỉnh Tinh Tú",
-    "5": "Quần Đảo Hải Tặc",
-    "6": "Thánh Điện Nhật Nguyệt",
-    "7": "Cao Nguyên Rồng Ngủ"
+    "4": "Rừng Nấm Phát Quang",
+    "5": "Đỉnh Tinh Tú",
+    "6": "Đồng Tuyết Gió Bấc",
+    "7": "Quần Đảo Hải Tặc",
+    "8": "Thánh Điện Nhật Nguyệt",
+    "9": "Cao Nguyên Rồng Ngủ"
   }
 }

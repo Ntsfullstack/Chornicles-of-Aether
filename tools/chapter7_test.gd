@@ -27,15 +27,15 @@ func _run() -> void:
 
 func _check_opening(game: Main) -> void:
     var quests: QuestManager = game.quest_manager
-    _expect(quests.chapter_title(7) == "Cao Nguyên Rồng Ngủ", "Tên chương 7")
-    quests.from_dict({"states": {"ch6_boss": QuestManager.REWARDED}, "current_chapter": 6})
+    _expect(quests.chapter_title(9) == "Cao Nguyên Rồng Ngủ", "Tên chương 7")
+    quests.from_dict({"states": {"ch6_boss": QuestManager.REWARDED}, "current_chapter": 8})
     _expect(not game._highland_unlocked() and not game.r6_root._dawn_gate_veil.visible, "Cổng Bình Minh khép trước lời tiên tri")
     _talk(game, "temple_priest")
     _expect(quests.get_status("ch6_epilogue") == QuestManager.ACTIVE and game.r6_root._dawn_gate_veil.visible,
         "Nhận lời tiên tri mở Cổng Bình Minh")
     _talk(game, "temple_priest")
     _expect(quests.get_status("ch6_epilogue") == QuestManager.REWARDED and quests.tracked_id == "ch7_opening"
-        and quests.current_chapter == 7, "Trả lời tiên tri bắt đầu chương 7")
+        and quests.current_chapter == 9, "Trả lời tiên tri bắt đầu chương 7")
     var gate: String = "temple_dawn_gate"
     _expect(game._quest_target() == game.world_data.poi_position(gate), "Chỉ đường tới Cổng Bình Minh")
     _reach(game, gate)
@@ -152,7 +152,7 @@ func _check_reload_and_early_runes(game: Main) -> void:
     _expect(reloaded.r7_root.all_runes_lit(), "Tải lại giữ cả ba rune")
     SaveSystem.wipe()
     SaveSystem.enabled = false
-    quests.from_dict({"states": {"ch6_epilogue": QuestManager.REWARDED}, "tracked_id": "ch6_epilogue", "current_chapter": 6})
+    quests.from_dict({"states": {"ch6_epilogue": QuestManager.REWARDED}, "tracked_id": "ch6_epilogue", "current_chapter": 8})
     _expect(quests.get_status("ch7_opening") == QuestManager.ACTIVE, "Bản lưu cũ đã xong chương 6 tự mở chương 7")
     quests.record_reach("temple_dawn_gate")
     quests.record_reach("highland_dock")

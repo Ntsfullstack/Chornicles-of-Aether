@@ -40,7 +40,11 @@ func _run() -> void:
     _fight_boss(game, "swamp_root_mother", "swamp_boss_spawn", "ch3_swamp_boss")
     _talk(game, "swamp_elf_guide")
     _talk(game, "swamp_elf_guide")
-    _expect(chapters == [3, 4] and quests.tracked_id == "ch4_opening", "Swamp epilogue starts chapter 4")
+    _expect(chapters == [3, 4] and quests.tracked_id == "chm_opening", "Swamp epilogue starts chapter 4 (Glowcap Woods)")
+    # Chương Rừng Nấm có test riêng: tua nhanh để vào chương Đỉnh Tinh Tú.
+    for id: String in ["chm_opening", "chm_spores", "chm_memory", "chm_redcap", "chm_queen", "chm_epilogue"]:
+        quests.states[id] = QuestManager.REWARDED
+    _expect(quests.start("ch4_opening") and quests.tracked_id == "ch4_opening" and chapters == [3, 4, 5], "Glowcap epilogue starts chapter 5 (Starfall Peak)")
     _expect(game._quest_target() == game.world_data.poi_position("peak_gate"), "Peak entry marker")
     _talk(game, "peak_scout")
     _expect(quests.objective_progress("ch4_opening", 1) == 0, "Scout objective requires reaching the pass first")
@@ -101,7 +105,7 @@ func _run() -> void:
     quit(0 if _failures == 0 else 1)
 
 func _check_definitions(quests: QuestManager, world: WorldData) -> void:
-    var titles: Array[String] = ["Lời Gọi Bình Minh", "Hải Đăng Tắt Lửa", "Sương Mực Trỗi Dậy", "Đỉnh Tinh Tú"]
+    var titles: Array[String] = ["Lời Gọi Bình Minh", "Hải Đăng Tắt Lửa", "Sương Mực Trỗi Dậy", "Rừng Nấm Phát Quang", "Đỉnh Tinh Tú"]
     for index in titles.size():
         _expect(quests.chapter_title(index + 1) == titles[index], "Title for chapter %d" % (index + 1))
     var archetypes: Array[String] = EnemyDB.ids()

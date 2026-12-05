@@ -3,7 +3,7 @@ extends Node3D
 
 const DATA_PATH: String = "res://data/world/aether_crystals.json"
 const GEM_PATH: String = "res://assets/quaternius/pirate/UI_Gem_Blue.gltf"
-const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland"]
+const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom"]
 const DRAW_DISTANCE: float = 60.0
 
 var nodes: Dictionary[String, Node3D] = {}
