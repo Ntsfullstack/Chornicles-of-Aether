@@ -296,12 +296,12 @@ func _draw() -> void:
     draw_style_box(CozyTheme.dark_inset(4), _surface.get_rect().grow(6))
     var origin := _legend_origin
     var label_font := CozyTheme.font(false, 750)
-    draw_string(CozyTheme.font(true, 800), origin + Vector2(0, 21), "CHÚ GIẢI", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CozyTheme.WOOD_DARK)
+    draw_string(CozyTheme.font(true, 800), origin + Vector2(0, 21), Loc.t("CHÚ GIẢI"), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CozyTheme.WOOD_DARK)
     var step := minf(40.0, maxf(24.0, (recenter_button.position.y - origin.y - 70.0) / LEGEND.size()))
     for i in LEGEND.size():
         var p := origin + Vector2(11, 47 + step * i)
         MapArea.draw_icon(self, p, LEGEND[i][0], 11.0, 0.55 if i == 0 else 0.0)
-        draw_string(label_font, p + Vector2(24, 6), LEGEND[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, CozyTheme.INK)
+        draw_string(label_font, p + Vector2(24, 6), Loc.t(LEGEND[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, CozyTheme.INK)
 
 func _draw_map_ink() -> void:
     _placed_labels.clear()
@@ -332,11 +332,11 @@ func _draw_map_ink() -> void:
         MapArea.draw_icon(_ink, marker_position(quest_position) + Vector2(0, -17), &"quest", 13.0, 0, pulse)
     _draw_navigation(label_font)
     if _unexplored:
-        var hint := "Chưa khám phá — hãy đến %s để vẽ bản đồ" % area.region_name
+        var hint := Loc.t("Chưa khám phá — hãy đến %s để vẽ bản đồ") % Loc.t(area.region_name)
         var hint_size := 20
         var width := label_font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
         if width > _ink.size.x - 24:
-            hint = "Chưa khám phá"
+            hint = Loc.t("Chưa khám phá")
             hint_size = 22
             width = label_font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
         var box := Rect2((_ink.size - Vector2(width + 32, 46)) * 0.5, Vector2(width + 32, 46))
@@ -346,6 +346,7 @@ func _draw_map_ink() -> void:
         MapArea.draw_icon(_ink, marker_position(player_position), &"player", 17.0, -player_yaw)
 
 func _draw_map_text(font: Font, point: Vector2, label: String, font_size: int) -> void:
+    label = Loc.t(label)
     var label_width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
     point.x = clampf(point.x, 6, maxf(6, _ink.size.x - label_width - 6))
     point.y = clampf(point.y, font_size + 4, _ink.size.y - 8)
@@ -354,6 +355,7 @@ func _draw_map_text(font: Font, point: Vector2, label: String, font_size: int) -
 
 ## Địa danh: chữ đậm trên dải giấy nhỏ, đặt dưới điểm để không đè icon nhiệm vụ.
 func _draw_place_label(point: Vector2, label: String) -> void:
+    label = Loc.t(label)
     var font := CozyTheme.font(true, 800)
     var font_size := 20
     var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)

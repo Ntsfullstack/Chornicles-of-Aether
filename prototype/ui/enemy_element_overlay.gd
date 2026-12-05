@@ -48,10 +48,10 @@ func _draw() -> void:
         draw_rect(bar_rect, Color("#393324"))
         draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * ratio, thick)), tint)
         if fixed_hud:
-            var hint := "KHIÊN %s" % Elements.display_name(shield_el).to_upper()
+            var hint := Loc.t("KHIÊN %s") % Loc.t(Elements.display_name(shield_el)).to_upper()
             var counter := _counter_of(shield_el)
             if counter != "":
-                hint += "  ·  %s phá nhanh" % Elements.display_name(counter)
+                hint += "  ·  " + Loc.t("%s phá nhanh") % Loc.t(Elements.display_name(counter))
             var hint_size := 17
             var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
             var at := Vector2((extent.x - w) * 0.5, extent.y + 24.0)
@@ -65,7 +65,7 @@ func _draw() -> void:
 
 ## Viên thuốc tên hành. right_align: neo mép phải tại `anchor.x`. Trả về mép trái.
 func _pill(anchor: Vector2, element: String, font_size: int, font: Font, right_align: bool) -> float:
-    var text := Elements.display_name(element)
+    var text := Loc.t(Elements.display_name(element))
     var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
     var size := Vector2(text_w + font_size * 0.9, font_size + 6.0)
     var left := anchor.x - size.x if right_align else anchor.x

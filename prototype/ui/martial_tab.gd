@@ -204,10 +204,10 @@ func _draw_graph() -> void:
     for row in 5:
         var y: float = points.get(str(_slot_node(row * 3 + 1 if row < 4 else 13).get("id", "")), Vector2(0, 70 + row * 120)).y
         graph.draw_line(Vector2(44, y), Vector2(w - 16, y), Color(1, 1, 1, 0.04), 1.0)
-        graph.draw_string(font, Vector2(14, y + 9), TIER_LABELS[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#B89A72", 0.85))
+        graph.draw_string(font, Vector2(14, y + 9), Loc.t(TIER_LABELS[row]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#B89A72", 0.85))
         if ROW_REALM[row] > 0:
             var ok: bool = stats.realm_cap() >= ROW_REALM[row]
-            graph.draw_string(CozyTheme.font(false, 700), Vector2(8, y + 30), "Bậc %d" % ROW_REALM[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#8FD18B") if ok else Color("#C9806E"))
+            graph.draw_string(CozyTheme.font(false, 700), Vector2(8, y + 30), Loc.t("Bậc %d") % ROW_REALM[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#8FD18B") if ok else Color("#C9806E"))
     # Đường nối cong: sáng theo màu trường phái khi đủ điều kiện.
     for value: Variant in nodes:
         var node: Dictionary = value

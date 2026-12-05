@@ -191,7 +191,7 @@ class StarCanvas:
             draw_circle(_background_stars[i] * size, 0.7 + float(i % 3) * 0.4, Color(0.75, 0.82, 1.0, 0.5 * twinkle), true, -1.0, true)
         var font: Font = get_theme_default_font()
         if font != null and not title.is_empty():
-            draw_string(font, Vector2(24, size.y - 26), title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(tint, 0.16))
+            draw_string(font, Vector2(24, size.y - 26), Loc.t(title).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(tint, 0.16))
         var inset: Vector2 = Vector2(40, 30)
         var positions: PackedVector2Array = []
         for star: Dictionary in stars:
