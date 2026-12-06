@@ -1,5 +1,5 @@
 extends SceneTree
-## Ảnh tư liệu quảng cáo: godot --path . --resolution 1920x1080 --script res://tools/_shot_promo.gd -- <thư_mục>
+## Ảnh tư liệu quảng cáo: godot --path . --resolution 1920x1080 --script res://tools/_shot_promo.gd -- <thư_mục> [nohud]
 ## Mỗi vùng một ảnh sạch (tắt HUD) + vài ảnh chiến đấu có HUD (để thấy đây là game điện thoại).
 
 const SCENIC := [
@@ -24,6 +24,8 @@ const COMBAT := [
 func _initialize() -> void:
     SaveSystem.enabled = false
     var out: String = OS.get_cmdline_user_args()[0]
+    # Thêm "nohud" (ví dụ khi chụp khung dọc 1080x1920): ảnh chiến đấu cũng tắt HUD.
+    var combat_hud: bool = not ("nohud" in OS.get_cmdline_user_args())
     var game: Node = load("res://prototype/prototype_main.tscn").instantiate()
     root.add_child(game)
     for i in 5:
@@ -34,7 +36,7 @@ func _initialize() -> void:
         var at: Vector3 = game.world_data.poi_position(str(shot[1])) + shot[2]
         await _place(game, at)
         await _save(out + "/%s.png" % shot[0])
-    game._set_hud_visible(true)
+    game._set_hud_visible(combat_hud)
     for shot: Array in COMBAT:
         var spawn: Vector3 = game.world_data.poi_position(str(shot[1]))
         if not spawn.is_finite():
