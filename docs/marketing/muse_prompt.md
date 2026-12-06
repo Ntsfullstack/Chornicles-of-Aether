@@ -1,13 +1,30 @@
 # Prompt video AI (Muse) — Chronicles of Aether, khung dọc 9:16
 
-Cách dùng: mỗi clip là **một lần tạo video** trên Muse, tỉ lệ **9:16**, dài 5–8 giây, chế độ image-to-video với
+## Prompt gửi Muse (dán nguyên văn, đính kèm ảnh trong `muse_kit/`)
+
+Create a stylized 9:16 vertical (1080x1920), 25–30 second mobile game advertisement video for "Chronicles of Aether", using the attached reference images (art_vertical/, screenshots_vertical/, bosses/, logo/).
+
+Art style to preserve 100% faithfully: stylized low-poly 3D fantasy game art with chibi characters (big heads, small rounded bodies), smooth rounded shapes, toon shading with thin dark outlines, bright warm saturated colors, soft daylight, glowing blue Aether crystals and drifting particles. The hero is a small chibi traveler in a hooded teal-green cloak with the face hidden in shadow — keep this exact design in every shot. Gameplay shots use a three-quarter top-down camera exactly like screenshots_vertical/. Cinematic shots follow the painterly low-poly look of art_vertical/. Do not make anything photorealistic or anime 2D, do not redesign the hero, the monsters or the bosses.
+
+Sequence: open on a giant ancient red dragon in a volcanic crater opening its glowing eyes and breathing fire at the camera (bosses/highland_ancient_dragon.png); a glowing Aether crystal tower floating above a sea of clouds is cracked by dark purple smoke and its light fades (art_vertical/intro_01_9x16.png → intro_02_9x16.png); a falling star streaks over a lakeside village at night (intro_03_9x16.png); the hooded traveler wakes up among blue crystals with a shard glowing in an open palm (intro_06_9x16.png); fast gameplay — the hero slashes glowing sword arcs, rolls to dodge and casts fire bursts at skeleton cultists in a foggy swamp, with hit sparks and floating damage numbers (screenshots_vertical/12_combat_swamp.png); quick world tour, the hero walking through a bright river forest, a purple forest of giant glowing mushrooms, snowy hills with a frozen village, and a sunny pirate island (02_forest, 05_glowcap_woods, 07_northwind_snowfields, 08_pirate_isles); quick punch-ins on four bosses roaring and charging glowing attacks (swamp_root_mother, mushroom_queen, snow_yeti_king, isles_kraken); end on the traveler with a lantern overlooking a golden sunset harbor with a lighthouse and floating islands (art_vertical/menu_art_9x16.png), with the title "Chronicles of Aether" and the app icon (logo/app_icon_1024.png) in the empty sky at the top.
+
+Voiceover, an energetic young male narrator with an epic but friendly tone, speaking in Vietnamese: 'Aether đang lụi tàn… và chỉ một lữ khách được chọn để thắp sáng lại thế giới. Đây là Chronicles of Aether — game nhập vai hành động thế giới mở ngay trên điện thoại. Chém, né, tung chiêu theo thời gian thực. Phiêu lưu qua chín vùng đất: rừng nấm phát quang, đồng tuyết gió bấc, quần đảo hải tặc… Hạ gục những boss huyền thoại, khám phá hầm ngục, rèn vũ khí và lên tới cấp một trăm. Chơi offline, không gacha. Tải ngay và bắt đầu hành trình của bạn!'
+
+Include clean Vietnamese subtitles synced to the voiceover (cream text with a dark outline, lower third, never covering the hero), epic fantasy orchestral music building from soft flute and strings to drums and brass at the boss shots, with sword-slash, magic and fire sound effects. Keep the top third of the last shot clear for the title. Export as MP4.
+
+---
+
+## Bản tách từng clip (nếu Muse chỉ tạo được 5–8 giây mỗi lần)
+
+
+Mỗi clip là **một lần tạo video** trên Muse, tỉ lệ **9:16**, dài 5–8 giây, chế độ image-to-video với
 ảnh **khung đầu** ghi ở từng clip (trong `muse_kit/art_vertical/` và `muse_kit/screenshots_vertical/`).
 Dán prompt tiếng Anh nguyên văn, **cộng thêm khối STYLE** ở cuối và **NEGATIVE** vào ô prompt phủ định.
 Ghép 8 clip theo thứ tự dưới đây được video ~45 giây; bản 15 giây dùng clip 1 → 5 → 7 → 8.
 
 ---
 
-## Prompt một lần (nếu Muse cho tạo cả video từ một prompt)
+## Prompt một lần, bản ngắn không lời dẫn
 
 > Vertical 9:16 fantasy game trailer, about 45 seconds, for "Chronicles of Aether", an offline open-world
 > action RPG for mobile. Opening: a glowing Aether crystal tower floating above a sea of clouds, blue energy
