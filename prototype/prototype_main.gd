@@ -275,6 +275,7 @@ func _ready() -> void:
     route_seals.build(world_data)
     npcs.append({"node": route_seals.landing_marker, "prompt": "Lên đò về Bến Hải Phong",
         "action": Callable(self, "_take_ferry").bind("swamp_to_coast")})
+    _style_npc_name_tags()
     _build_player(saved)
     _build_attack_range_ring()
     _build_fire_seals()
@@ -1061,44 +1062,26 @@ func _label_text(text: String) -> Label:
     return l
 
 ## Chân dung HUD: render model Rogue_Hooded thật trong SubViewport riêng (cập nhật 1 lần).
+## Chân dung người chơi trên HUD: ảnh mặt chụp một lần (NpcFace), cắt tròn cho vừa khung gỗ.
 func _make_portrait(pos: Vector2, sz: Vector2) -> Control:
-    var svc := SubViewportContainer.new()
-    svc.stretch = true
-    svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    svc.position = pos
-    svc.size = sz
-    var vp := SubViewport.new()
-    vp.own_world_3d = true
-    vp.transparent_bg = true
-    vp.msaa_3d = Viewport.MSAA_4X
-    vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-    # Chân dung chỉ cần vẽ vài frame đầu (đợi animation vào tư thế), sau đó dừng để tiết kiệm GPU.
-    var freeze := vp.create_tween()
-    freeze.tween_interval(0.5)
-    freeze.tween_callback(vp.set.bind("render_target_update_mode", SubViewport.UPDATE_DISABLED))
-    svc.add_child(vp)
-    var lit := DirectionalLight3D.new()
-    lit.rotation_degrees = Vector3(-30.0, -20.0, 0.0)
-    vp.add_child(lit)
-    var env := WorldEnvironment.new()
-    var e := Environment.new()
-    e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    e.ambient_light_color = Color(0.8, 0.8, 0.85)
-    env.environment = e
-    vp.add_child(env)
-    # KayKitCharacter để có tư thế Idle (model glb gốc đứng T-pose) + toon shader như ngoài cảnh.
-    var model := KayKitCharacter.new()
-    vp.add_child(model)
-    # Chân dung đúng lớp nhân vật đang chơi (trước đây cứng Rogue_Hooded cho mọi lớp).
+    var rect := TextureRect.new()
+    rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    rect.position = pos
+    rect.size = sz
+    var mask := ShaderMaterial.new()
+    mask.shader = preload("res://ui/components/circle_mask.gdshader")
+    rect.material = mask
+    # Đúng lớp nhân vật đang chơi; KayKitCharacter để có tư thế Idle + toon shader như ngoài cảnh.
     var profile: Dictionary = char_stats.character_def() if char_stats != null else CharacterDB.get_def(selected_character_id)
-    model.configure(str(profile.get("model", "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb")), str(profile.get("texture", "")))
+    var model_path: String = str(profile.get("model", "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb"))
+    var texture_path: String = str(profile.get("texture", ""))
+    var model := KayKitCharacter.new()
+    model.configure(model_path, texture_path)
     model.play("Idle_A")
-    var cam := Camera3D.new()
-    cam.fov = 28.0
-    cam.position = Vector3(0.0, 1.75, 2.6)
-    cam.rotation_degrees.x = -4.0
-    vp.add_child(cam)
-    return svc
+    NpcFace.apply(rect, "player:%s:%s" % [model_path, texture_path], model, true)
+    return rect
 
 func _apply_cozy_theme(node: Node) -> void:
     if node is Control:
@@ -2285,6 +2268,10 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
                 speaker_node = entry.node
                 break
     dialogue_overlay.start(npc, text, caption, speaker_node, player.global_position)
+    # NPC có dịch vụ (rèn, mua bán, đi thuyền…): vẫn dùng được khi chưa muốn nhận nhiệm vụ.
+    if fallback.is_valid() and fallback.get_method() != &"_show_combat_text":
+        var service: String = str(_current_npc.get("prompt", "")) if str(_current_npc.get("npc_name", "")) == npc else ""
+        dialogue_overlay.add_service(service if not service.is_empty() and not service.begins_with("Nói") else "Giao dịch", fallback)
     dialogue_overlay.accepted.connect(func():
         if status == QuestManager.AVAILABLE:
             quest_manager.start(quest_id)
@@ -2298,6 +2285,27 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
     dialogue_overlay.closed.connect(func():
         _set_hud_visible(true)
         dialogue_overlay = null)
+
+## Tên + chức danh NPC: cỡ cố định theo màn hình (như nhãn quái) để đọc rõ trên điện thoại,
+## thay vì chữ 3D nhỏ dần theo khoảng cách. Các vùng tự tạo nhãn; ở đây chỉ chỉnh kiểu chung.
+func _style_npc_name_tags() -> void:
+    for entry: Dictionary in npcs:
+        var npc_name: String = str(entry.get("npc_name", ""))
+        var node: Node = entry.get("node")
+        if npc_name.is_empty() or not is_instance_valid(node):
+            continue
+        for child: Node in node.get_children():
+            var tag := child as Label3D
+            if tag == null or tag.name in [&"QuestMarker", &"SpeechBubble"] or not tag.text.begins_with(npc_name):
+                continue
+            tag.font = CozyTheme.font(false, 800)
+            tag.font_size = 34
+            tag.pixel_size = 0.0008
+            tag.fixed_size = true
+            tag.outline_size = 10
+            if tag.visibility_range_end <= 0.0:
+                tag.visibility_range_end = 26.0
+            entry["name_tag"] = tag
 
 func _npc_quest(npc: String) -> String:
     var reminder: String = ""
@@ -3630,6 +3638,17 @@ func _quest_marker_for(n: Dictionary) -> Label3D:
         marker.render_priority = 10
         marker.outline_render_priority = 9
         marker.fixed_size = false
+        # NPC có bảng tên cỡ màn hình: dấu !/? cũng cỡ màn hình, đặt ngay trên bảng tên (không đè chữ
+        # khi camera nhìn từ trên xuống).
+        var tag: Label3D = n.get("name_tag")
+        if tag != null and is_instance_valid(tag):
+            marker.fixed_size = true
+            marker.pixel_size = 0.0008
+            marker.font_size = 84
+            marker.outline_size = 24
+            marker.position.y = tag.position.y
+            marker.offset = Vector2(0.0, 96.0)
+            marker.set_meta("base_y", marker.position.y)
     return marker
 
 

@@ -43,6 +43,10 @@ func _run() -> void:
     _game._toggle_quest_panel()
     await _shot("03_hud_quest_toggled")
     _game._toggle_quest_panel()
+    if "--ui-quick" in OS.get_cmdline_args() or "--ui-quick" in OS.get_cmdline_user_args():
+        await _dialogues()
+        print("[ui_shots] done %d files" % DirAccess.get_files_at(DIR).size())
+        return
     for tab: int in CharacterMenu.TAB_NAMES.size():
         _game.character_menu = CharacterMenu.open(_game.popup_layer, _game.char_stats, _game._use_item, tab, _game._on_breakthrough_pressed)
         await _shot("1%d_bag_%s" % [tab, str(CharacterMenu.TAB_NAMES[tab])])
@@ -62,9 +66,7 @@ func _run() -> void:
     _game._open_shop("forge")
     await _shot("24_forge")
     await _cleanup()
-    _game._open_dialogue()
-    await _shot("25_dialogue")
-    await _cleanup()
+    await _dialogues()
     print("[ui_shots] done %d files" % DirAccess.get_files_at(DIR).size())
 
 
@@ -88,3 +90,23 @@ func _cleanup() -> void:
     get_tree().paused = false
     _game._set_hud_visible(true)
     await _wait(0.6)
+
+
+func _dialogues() -> void:
+    # Hội thoại thật: tới cạnh NPC đang có nhiệm vụ (ưu tiên Hagan/Bram) rồi bấm tương tác như người chơi.
+    var talked := 0
+    for entry: Dictionary in _game.npcs:
+        var npc_name: String = str(entry.get("npc_name", ""))
+        if npc_name.is_empty() or _game._npc_quest(npc_name).is_empty() or not is_instance_valid(entry.get("node")):
+            continue
+        var node: Node3D = entry["node"]
+        _game.player.global_position = node.global_position + node.global_transform.basis.z * 2.2 + Vector3.UP * 0.5
+        await _wait(1.0)
+        _game._current_npc = entry
+        (entry["action"] as Callable).call()
+        await _wait(1.2)
+        await _shot("2%d_dialogue_%s" % [5 + talked, npc_name])
+        await _cleanup()
+        talked += 1
+        if talked >= 3:
+            break

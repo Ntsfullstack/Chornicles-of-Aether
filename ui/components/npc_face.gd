@@ -1,0 +1,96 @@
+class_name NpcFace
+extends RefCounted
+## Ảnh mặt NPC cho khung hội thoại: chụp MỘT lần (SubViewport ngoài màn hình, nền trong suốt),
+## cắt phần đầu thành ảnh tĩnh và lưu theo khoá (tên NPC). Lần sau dùng lại ảnh, không render 3D liên tục.
+
+const SIZE := 384
+static var _cache: Dictionary = {}  # khoá → ImageTexture
+
+
+## Đặt ảnh mặt vào `target`. `source` là nút 3D có hình nhân vật; nó được chép (không script) sang
+## thế giới riêng. `fresh` = true: `source` là nút mới dựng riêng cho ảnh (không chép, dùng thẳng).
+static func apply(target: TextureRect, key: String, source: Node3D, fresh := false) -> void:
+	if _cache.has(key):
+		target.texture = _cache[key]
+		if fresh:
+			source.queue_free()
+		return
+	if source == null or not is_instance_valid(target):
+		return
+	var tree: SceneTree = target.get_tree() if target.is_inside_tree() else Engine.get_main_loop() as SceneTree
+	_capture(tree, target, key, source, fresh)
+
+
+static func _capture(tree: SceneTree, target: TextureRect, key: String, source: Node3D, fresh: bool) -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(SIZE, SIZE)
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.process_mode = Node.PROCESS_MODE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var lit := DirectionalLight3D.new()
+	lit.rotation_degrees = Vector3(-30, -20, 0)
+	vp.add_child(lit)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.62, 0.62, 0.66)
+	env.environment = e
+	vp.add_child(env)
+	var body: Node3D = source if fresh else _clone(source)
+	if body == null:
+		vp.free()
+		return
+	vp.add_child(body)
+	tree.root.add_child(vp)
+	# Tư thế đứng yên (bản chép không có script nên tự bật animation Idle).
+	if not fresh:
+		for node: Node in body.find_children("*", "AnimationPlayer", true, false):
+			var anim := node as AnimationPlayer
+			for anim_name: StringName in anim.get_animation_list():
+				if String(anim_name).to_lower().contains("idle"):
+					anim.play(anim_name)
+					anim.advance(0.0)
+					break
+	await tree.process_frame
+	# Khung đầu: đỉnh hình nhân vật theo AABB (bỏ phần quá cao như vũ khí giơ lên).
+	var top: float = 0.0
+	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh != null and mesh_node.is_visible_in_tree():
+			top = maxf(top, (mesh_node.global_transform * mesh_node.get_aabb()).end.y)
+	var height: float = clampf(top, 0.9, 4.0) if top > 0.2 else 1.8
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = height * 0.5  # khung dọc ≈ đầu + vai của dáng chibi
+	cam.position = Vector3(0.0, height * 0.765, 6.0)
+	cam.near = 0.05
+	cam.far = 20.0
+	vp.add_child(cam)
+	cam.make_current()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var image: Image = vp.get_texture().get_image()
+	vp.queue_free()
+	if image == null or image.is_empty():
+		return
+	var texture := ImageTexture.create_from_image(image)
+	_cache[key] = texture
+	if is_instance_valid(target):
+		target.texture = texture
+
+
+## Bản chép chỉ phần hình: không script/tín hiệu, bỏ nhãn, hạt, va chạm, đèn.
+static func _clone(source: Node3D) -> Node3D:
+	var clone := source.duplicate(0) as Node3D
+	if clone == null:
+		return null
+	for child: Node in clone.find_children("*", "", true, false):
+		if child is Label3D or child is GPUParticles3D or child is CPUParticles3D or child is CollisionShape3D \
+				or child is Area3D or child is Light3D or child is Camera3D or child is Decal or child is Sprite3D:
+			child.get_parent().remove_child(child)
+			child.free()
+	var scale_y: float = source.global_transform.basis.get_scale().y if source.is_inside_tree() else 1.0
+	clone.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_y), Vector3.ZERO)
+	return clone
