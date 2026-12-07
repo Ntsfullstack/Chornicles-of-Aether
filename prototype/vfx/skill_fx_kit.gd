@@ -11,13 +11,14 @@ const CATALOG := "res://assets/skill_fx/catalog.json"
 const VARIANTS := "res://data/skills/fx_variants.json"
 const SPIRIT_SHADER := preload("res://assets/skill_fx/shaders/fx_ghost.gdshader")
 ## Linh thể dùng được trong lớp biến thể: {"fx": "spirit:wolf"} -> [model, anim gợi ý].
+## [model, animation, hệ số cỡ]: hươu/bò/ngựa gốc to gấp đôi nhân vật nên thu nhỏ về cỡ ngang sói.
 const SPIRITS := {
-    "wolf": ["res://assets/quaternius/animals/Wolf.gltf", "Gallop"],
-    "stag": ["res://assets/quaternius/animals/Stag.gltf", "Gallop"],
-    "fox": ["res://assets/quaternius/animals/Fox.gltf", "Gallop"],
-    "bull": ["res://assets/quaternius/animals/Bull.gltf", "Gallop"],
-    "horse": ["res://assets/quaternius/animals/Horse_White.gltf", "Gallop"],
-    "deer": ["res://assets/quaternius/animals/Deer.gltf", "Idle"],
+    "wolf": ["res://assets/quaternius/animals/Wolf.gltf", "Gallop", 1.0],
+    "stag": ["res://assets/quaternius/animals/Stag.gltf", "Gallop", 0.55],
+    "fox": ["res://assets/quaternius/animals/Fox.gltf", "Gallop", 1.0],
+    "bull": ["res://assets/quaternius/animals/Bull.gltf", "Gallop", 0.42],
+    "horse": ["res://assets/quaternius/animals/Horse_White.gltf", "Gallop", 0.8],
+    "deer": ["res://assets/quaternius/animals/Deer.gltf", "Idle", 0.65],
 }
 
 static var _catalog: Dictionary = {}
@@ -95,9 +96,11 @@ static func ground_snap(parent: Node, pos: Vector3) -> Vector3:
     return Vector3(pos.x, maxf(pos.y, float(hit.position.y) + 0.03), pos.z)
 
 static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, element: String = "none",
-        scale: float = 1.0, zone_lifetime: float = -1.0) -> Array[Node3D]:
+        scale: float = 1.0, zone_lifetime: float = -1.0, target: Vector3 = Vector3.INF) -> Array[Node3D]:
     _load()
     pos = ground_snap(parent, pos)
+    # Lớp có "at": "target" (vụ nổ/tia sét của đạn) đặt tại điểm trúng thay vì chân người tung chiêu.
+    var hit_pos := ground_snap(parent, target) if target.is_finite() else pos
     var out: Array[Node3D] = []
     var base_color := Elements.color(element) if Elements.valid(element) else Color(0.9, 0.9, 1.0)
     if not _variants.has(id):
@@ -116,7 +119,8 @@ static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, eleme
         if layer.has("shift"):
             color = color.lerp(Color(str(layer["shift"])), 0.5)
         var offset := _vec(layer.get("offset", [0, 0, 0]))
-        var at := pos + Basis(Vector3.UP, yaw) * (offset * scale)
+        var base := hit_pos if str(layer.get("at", "")) == "target" else pos
+        var at := base + Basis(Vector3.UP, yaw) * (offset * scale)
         var layer_yaw := yaw + deg_to_rad(float(layer.get("yaw", 0.0)))
         var s := scale * float(layer.get("scale", 1.0))
         var delay := float(layer.get("delay", 0.0))
@@ -141,7 +145,7 @@ static func _play_layer(parent: Node, layer: Dictionary, at: Vector3, yaw: float
         var spec: Array = SPIRITS.get(src.substr(7), [])
         if spec.is_empty():
             return null
-        node = spirit(parent, str(spec[0]), at, color, yaw, s, str(spec[1]), life if life > 0.0 else 1.6)
+        node = spirit(parent, str(spec[0]), at, color, yaw, s * float(spec[2]), str(spec[1]), life if life > 0.0 else 1.6)
     else:
         node = spawn(parent, src, at, color, yaw, s, life)
     if node != null:
@@ -149,6 +153,7 @@ static func _play_layer(parent: Node, layer: Dictionary, at: Vector3, yaw: float
             node.spin_speed = float(layer["spin"])
         if layer.has("travel"):
             node.travel_speed = float(layer["travel"])
+            node.travel_dir = Basis(Vector3.UP, yaw) * Vector3.FORWARD
         if layer.has("rise"):
             node.rise_speed = float(layer["rise"])
         if layer.has("tilt"):

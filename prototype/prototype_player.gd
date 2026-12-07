@@ -810,7 +810,7 @@ func _run_mechanic(mechanic: String, recipe: String, element: String, power: flo
             _martial_dash = {"power": power / hits, "element": element, "school": school, "hits": {},
                 "status": status, "status_time": status_time, "repeat": hits, "fx": fx}
         "projectile":
-            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element, 1.0, -1.0, aimed)
             _martial_projectile(origin, facing, reach, power, element, school, maxi(1, int(values.get("pierce", 1))), status, status_time, fx)
         "field", "trap", "summon":
             var duration: float = float(values.get("duration", 5.0 if mechanic == "summon" else 3.5))
@@ -826,7 +826,7 @@ func _run_mechanic(mechanic: String, recipe: String, element: String, power: flo
                 _martial_parry_time = float(values.get("duration", 1.25))
                 _martial_reflect = float(values.get("reflect", 0.0))
         _:
-            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
+            SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element, 1.0, -1.0, aimed)
             var impact: float = 0.2
             var layers: Array = SkillFxKitScript.info(recipe).get("layers", [])
             for layer: Dictionary in layers:

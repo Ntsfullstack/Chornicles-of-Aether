@@ -14,6 +14,9 @@ extends Node3D
 @export var spin_speed: float = 0.0 ## rad/s quanh trục Y
 @export var rise_speed: float = 0.0 ## m/s
 @export var travel_speed: float = 0.0 ## m/s theo -Z cục bộ (vệt chém bay, đạn)
+## Hướng bay cố định (toàn cục). Khác 0 thì bay theo hướng này thay vì -Z cục bộ: billboard/tilt
+## xoay node nên -Z cục bộ có thể chĩa về camera hoặc lên trời.
+var travel_dir := Vector3.ZERO
 @export var appear_from_progress: bool = false ## gai/pha lê mọc lên: progress 1 -> 0 trong grow_time
 @export var billboard: bool = false
 @export var bob_amplitude: float = 0.0
@@ -49,7 +52,10 @@ func _process(delta: float) -> void:
     if spin_speed != 0.0:
         rotate_object_local(Vector3.UP, spin_speed * delta)
     if travel_speed != 0.0:
-        translate_object_local(Vector3.FORWARD * travel_speed * delta)
+        if travel_dir != Vector3.ZERO:
+            global_position += travel_dir * travel_speed * delta
+        else:
+            translate_object_local(Vector3.FORWARD * travel_speed * delta)
     # Dịch tương đối (vị trí được đặt SAU add_child nên không lưu toạ độ gốc).
     var bob := sin(_t * 3.0) * bob_amplitude
     position.y += rise_speed * delta + bob - _bob_prev

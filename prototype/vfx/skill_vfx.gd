@@ -765,11 +765,12 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
         "fire_bolt":
             BinbunFX.spawn(parent, "fire_cast", hand, fire, 0.55, yaw)
             BinbunFX.spawn(parent, "muzzle_flash_2", hand, fire, 0.62, yaw)
-            _projectile(parent, "fire_projectile", hand, target + Vector3.UP * 0.8, fire, 0.24, "explosion_air", fire, 0.62)
-            _later(player, 0.24, func():
+            # Quả cầu lửa to, bay chậm cho thấy rõ; vụ nổ gọn cỡ một người (trước đây cùng một hệ số 0.62).
+            _projectile(parent, "fire_projectile", hand, target + Vector3.UP * 0.8, fire, 0.4, "explosion_air", fire, 2.1, 0.45)
+            _later(player, 0.4, func():
                 if is_instance_valid(parent):
-                    shockwave(parent, target, fire[1], 1.7, 0.4)
-                    KenneyFX.sprite(parent, "flame_05", target + Vector3.UP * 0.55, fire[1], 1.8, 0.42))
+                    shockwave(parent, target, fire[1], 1.3, 0.4)
+                    KenneyFX.sprite(parent, "flame_05", target + Vector3.UP * 0.55, fire[1], 0.9, 0.42))
         "aether_beam":
             var beam_colors: Array[Color] = enemy_palette("light")
             BinbunFX.spawn(parent, "wide_flash_3", hand, beam_colors, 0.7, yaw)
@@ -785,13 +786,13 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
         "lighthouse_fall":
             _book_orbit(parent, player, visual, PURPLE)
             BinbunFX.spawn(parent, "big_flash_3", hand, violet, 0.72, yaw)
-            KenneyFX.sigil(parent, target, fire[1], 5.2, 2.2, "magic_01", -0.4)
-            magic_circle(parent, target, fire[1], 5.8, 2.2)
+            KenneyFX.sigil(parent, target, fire[1], 3.8, 2.2, "magic_01", -0.4)
+            magic_circle(parent, target, fire[1], 4.2, 2.2)
             for i in 5:
                 var p := target + Vector3(cos(float(i) * 1.26), 0.0, sin(float(i) * 1.26)) * (0.9 + 0.35 * float(i))
                 _later(player, 0.2 + float(i) * 0.22, func():
                     if is_instance_valid(parent):
-                        _projectile(parent, "fire_projectile", p + Vector3(-2.0, 7.0, 1.5), p + Vector3.UP * 0.3, fire, 0.4, "explosion_ground", fire, 0.5))
+                        _projectile(parent, "fire_projectile", p + Vector3(-2.0, 7.0, 1.5), p + Vector3.UP * 0.3, fire, 0.4, "explosion_ground", fire, 0.85, 0.32))
             _later(player, 1.52, func():
                 if is_instance_valid(parent):
                     BinbunFX.spawn(parent, "explosion_nuke", target, fire, 0.33)
@@ -821,7 +822,7 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
             var heading := at.direction_to(target) if distance > 0.05 else fwd
             BinbunFX.spawn(parent, "muzzle_flash_4" if single else "wide_flash_4", hand, green, 0.42 if single else 0.34, yaw)
             if single:
-                _projectile(parent, "mproj_javelin_3", hand, target + Vector3.UP * 0.8, green, 0.25, "", [], 0.34)
+                _projectile(parent, "mproj_javelin_3", hand, target + Vector3.UP * 0.8, green, 0.3, "", [], 0.55)
             KenneyFX.sparks(parent, hand, GREEN, "trace_03", 10, 0.4, 3.0, 0.29)
             for k in count:
                 var spread := (float(k) - float(count - 1) * 0.5) * 0.16
@@ -865,16 +866,18 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
             KenneyFX.flash(parent, at, ember[1], 4.4, "explosion", 0.55)
 
 ## Đạn bay từ a -> b rồi nổ hiệu ứng `impact_key` tại b.
-static func _projectile(parent: Node, key: String, from: Vector3, to: Vector3, colors: Array, travel: float, impact_key: String, impact_colors: Array, scale_factor := 0.8) -> void:
+## impact_scale < 0: dùng chung scale_factor (giữ hành vi cũ).
+static func _projectile(parent: Node, key: String, from: Vector3, to: Vector3, colors: Array, travel: float, impact_key: String, impact_colors: Array, scale_factor := 0.8, impact_scale := -1.0) -> void:
+    var boom := impact_scale if impact_scale >= 0.0 else scale_factor
     var fx := BinbunFX.spawn(parent, key, from, colors, scale_factor, 0.0, travel + 0.05)
     if fx == null:
         if not impact_key.is_empty():
-            BinbunFX.spawn(parent, impact_key, to, impact_colors, scale_factor)
+            BinbunFX.spawn(parent, impact_key, to, impact_colors, boom)
         return
     _aim_projectile(fx, to - from)
     var tw := fx.create_tween()
     tw.tween_property(fx, "global_position", to, travel).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-    tw.tween_callback(_projectile_impact.bind(parent.get_instance_id(), to, impact_key, impact_colors, scale_factor))
+    tw.tween_callback(_projectile_impact.bind(parent.get_instance_id(), to, impact_key, impact_colors, boom))
 
 static func _projectile_impact(parent_id: int, to: Vector3, impact_key: String, impact_colors: Array, scale_factor: float) -> void:
     var parent := instance_from_id(parent_id) as Node

@@ -135,6 +135,12 @@ static func _scene(key: String) -> PackedScene:
         _cache[key] = load(path) if ResourceLoader.exists(path) else null
     return _cache[key]
 
+static func _is_static_blast(key: String) -> bool:
+    for prefix: String in ["explosion_", "shatter", "evil_area", "fire_area", "big_flash", "wide_flash"]:
+        if key.begins_with(prefix):
+            return true
+    return false
+
 ## colors: [chính, phụ, tối]. Màu phụ/tối tự suy ra nếu thiếu.
 ## lifetime <= 0 -> dùng độ dài animation "main" của hiệu ứng.
 static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], scale := 1.0, yaw := 0.0, lifetime := 0.0, speed := 1.0) -> Node3D:
@@ -162,6 +168,11 @@ static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], s
             l.light_energy *= LIGHT_SCALE
         l.omni_range = minf(l.omni_range, 3.0)
         l.shadow_enabled = false
+    # Hạt GPU mặc định chạy ở toạ độ thế giới nên fx.scale gần như không làm nhỏ vụ nổ (nổ 0.2 vẫn to
+    # hơn người). Hiệu ứng nổ/vùng đứng yên: chuyển hạt sang toạ độ cục bộ để scale có tác dụng thật.
+    if absf(scale - 1.0) > 0.001 and _is_static_blast(key):
+        for node in fx.find_children("*", "GPUParticles3D", true, false):
+            (node as GPUParticles3D).local_coords = true
     if "one_shot" in fx:
         fx.one_shot = true
     if "autoplay" in fx:

@@ -78,7 +78,7 @@ func _run() -> void:
 			SkillVFX.class_skill(stage, player, id.substr(7), Vector3(0, 0, -7), hero)
 		else:
 			var info := SkillFxKit.info(id)
-			SkillFxKit.play(stage, id, Vector3.ZERO, 0.0, str(info.get("element", "fire")))
+			SkillFxKit.play(stage, id, Vector3.ZERO, 0.0, str(info.get("element", "fire")), 1.0, -1.0, Vector3(0, 0, -7))
 		for t: float in times:
 			var now: float = Time.get_ticks_msec() / 1000.0 - started
 			if t > now:
