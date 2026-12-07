@@ -71,10 +71,10 @@ func _build() -> void:
     dim.color = Color(0.10, 0.06, 0.03, 0.78)
     dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(dim)
-    var margin := MarginContainer.new()
-    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    for side in ["left", "right", "top", "bottom"]:
-        margin.add_theme_constant_override("margin_" + side, 90 if side in ["left", "right"] else 50)
+    # Lề né tai thỏ / Dynamic Island / thanh home trên điện thoại.
+    var margin := SafeArea.new()
+    margin.base_margin = Vector4(90, 50, 90, 50)
+    margin.combine_max = true
     add_child(margin)
     _toast = Label.new()
     _toast.z_index = 1

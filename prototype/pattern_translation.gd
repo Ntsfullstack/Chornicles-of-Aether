@@ -18,6 +18,7 @@ var _suffixes: Array = []  # [msgid bắt đầu bằng khoảng trắng, bản 
 var _spec := RegEx.create_from_string("%(?:%|[-+0#]*\\d*(?:\\.\\d+)?[sdif])")
 var _number := RegEx.create_from_string("\\d+")
 var _letter := RegEx.create_from_string("\\p{L}")
+var _numeric_tail := RegEx.create_from_string("^(.*\\p{L})( [0-9][0-9/.,%×+-]*)$")
 # Phần đầu/cuối không phải chữ (số, %, dấu, ký hiệu ✦): "+0.3 Hồi mana/giây" → "+0.3 " + "Hồi mana/giây".
 var _edges := RegEx.create_from_string("^([^\\p{L}]*)(.*?\\p{L})([^\\p{L}]*)$")
 # "kháng hệ Lửa" → mẫu "kháng hệ %s"; số kèm % như "12%" được giữ nguyên.
@@ -127,6 +128,11 @@ func _lookup(text: String, depth: int) -> String:
 func _compose(src: String, depth: int) -> String:
 	if depth > 4 or src.strip_edges().is_empty() or _letter.search(src) == null:
 		return src
+	# Đuôi tiến độ/số ("Hạ bộ xương 0/3"): nếu phần đầu là câu có sẵn thì dịch nguyên câu đó,
+	# tránh mẫu "Hạ %s" nuốt cả "bộ xương 0/3" rồi bỏ sót tên.
+	var tail_match: RegExMatch = _numeric_tail.search(src)
+	if tail_match != null and _messages.has(tail_match.get_string(1)):
+		return _messages[tail_match.get_string(1)] + tail_match.get_string(2)
 	for p: Array in _patterns:
 		var m: RegExMatch = (p[0] as RegEx).search(src)
 		if m == null:

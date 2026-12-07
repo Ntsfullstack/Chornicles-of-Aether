@@ -50,6 +50,7 @@ func _run() -> void:
         var gold: int = stats.gold
         var exp_before: int = stats.total_exp_earned
         var level_before: int = stats.level
+        var achievements_before: int = stats.achievements_done.size()
         for o: Dictionary in q.get("objectives", []):
             match str(o.get("type")):
                 "kill":
@@ -74,10 +75,11 @@ func _run() -> void:
         _expect(qm.get_status(id) == QuestManager.REWARDED, id + ": chưa trả được (" + qm.get_status(id) + ")")
         var want_exp: int = int(q["rewards"].get("exp", 0))
         _expect(stats.total_exp_earned - exp_before == want_exp or stats.level >= 100, "%s: EXP %d ≠ %d" % [id, stats.total_exp_earned - exp_before, want_exp])
-        # Lên cấp có thể mở thành tựu cấp độ (thưởng thêm vàng).
+        # Lên cấp hoặc thành tựu (kiểm tra định kỳ) có thể thưởng thêm vàng.
         var gold_ok: bool = stats.gold - gold == int(q["rewards"].get("gold", 0)) \
-            or (stats.level != level_before and stats.gold - gold > int(q["rewards"].get("gold", 0)))
-        _expect(gold_ok, "%s: vàng sai" % id)
+            or ((stats.level != level_before or stats.achievements_done.size() != achievements_before) \
+                and stats.gold - gold > int(q["rewards"].get("gold", 0)))
+        _expect(gold_ok, "%s: vàng sai (%d, thưởng %d, cấp %d→%d)" % [id, stats.gold - gold, int(q["rewards"].get("gold", 0)), level_before, stats.level])
         checked += 1
     print("[side] %d nhiệm vụ phụ đã chạy" % checked)
     print("[side] " + ("PASS" if fails.is_empty() and checked >= 25 else "FAIL"))

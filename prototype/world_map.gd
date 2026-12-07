@@ -122,7 +122,9 @@ func _layout() -> void:
     # Khung cố định theo màn hình (không co theo tỉ lệ vùng): cột trái là bản đồ, cột phải chú giải.
     const LEGEND_W := 250.0
     const HEADER_H := 118.0
-    var margin := Vector2(maxf(16.0, size.x * 0.06), maxf(12.0, size.y * 0.05))
+    var insets: Vector4 = SafeArea.screen_insets(get_viewport())
+    var margin := Vector2(maxf(maxf(16.0, size.x * 0.06), maxf(insets.x, insets.z) + 12.0),
+        maxf(maxf(12.0, size.y * 0.05), maxf(insets.y, insets.w) + 8.0))
     _panel = Rect2(margin, (size - margin * 2.0).max(Vector2(640, 420)))
     var map_box := Rect2(_panel.position + Vector2(32, HEADER_H),
         Vector2(_panel.size.x - 64 - LEGEND_W - 24, _panel.size.y - HEADER_H - 30))

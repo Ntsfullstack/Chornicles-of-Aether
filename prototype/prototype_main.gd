@@ -99,6 +99,7 @@ var _cold_chip: Label
 var _cold_hint: Label
 var _cold_hint_shown: bool = false
 var key_row: HBoxContainer
+var key_chip: PanelContainer
 var bag_badge: Control
 var character_menu: CharacterMenu
 var spawn_zones: Array[Dictionary] = []
@@ -1124,7 +1125,6 @@ func _build_ui() -> void:
     hud_root = Control.new()
     hud_root.name = "HudRoot"
     hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    hud_root.custom_minimum_size = Vector2(1864.0, 1036.0)
     hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     safe_area.add_child(hud_root)
     # ---------- Thẻ nhân vật: khung gỗ + lõi giấy da (phong cách khớp KayKit) ----------
@@ -1132,33 +1132,33 @@ func _build_ui() -> void:
     status_bg.name = "PlayerStatusBg"
     status_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
     status_bg.add_theme_stylebox_override("panel", CozyTheme.wood_panel(14))
-    _set_hud_rect(status_bg, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 172.0)
+    _set_hud_rect(status_bg, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 196.0)
     hud_root.add_child(status_bg)
     var top := Control.new()
     top.name = "PlayerStatus"
     top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    _set_hud_rect(top, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 172.0)
+    _set_hud_rect(top, 0.0, 0.0, 0.0, 0.0, 6.0, 4.0, 600.0, 196.0)
     hud_root.add_child(top)
     var inset := Panel.new()
     inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
     inset.add_theme_stylebox_override("panel", CozyTheme.inset_panel(true, 12))
     inset.position = Vector2(150.0, 16.0)
-    inset.size = Vector2(430.0, 138.0)
+    inset.size = Vector2(430.0, 164.0)
     top.add_child(inset)
     # Chân dung: chính model Rogue_Hooded (SubViewport) trong khung tròn gỗ
     var frame := TextureRect.new()
     frame.texture = CozyTheme.tex("buttonRound_beige")
     frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    frame.position = Vector2(12.0, 16.0)
+    frame.position = Vector2(12.0, 26.0)
     frame.size = Vector2(132.0, 142.0)
     top.add_child(frame)
-    top.add_child(_make_portrait(Vector2(24.0, 26.0), Vector2(108.0, 108.0)))
+    top.add_child(_make_portrait(Vector2(24.0, 36.0), Vector2(108.0, 108.0)))
     var badge := TextureRect.new()
     badge.texture = CozyTheme.tex("buttonRound_brown")
     badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    badge.position = Vector2(100.0, 110.0)
+    badge.position = Vector2(100.0, 120.0)
     badge.size = Vector2(54.0, 58.0)
     top.add_child(badge)
     level_label = CozyTheme.label_style(Label.new(), 30, CozyTheme.CREAM, true, 7)
@@ -1185,14 +1185,14 @@ func _build_ui() -> void:
     energy_bar.add_child(energy_value_label)
     exp_bar = _cozy_bar("yellow", Vector2(16.0, 114.0), Vector2(398.0, 14.0))
     inset.add_child(exp_bar)
-    realm_label = CozyTheme.label_style(Label.new(), 17, CozyTheme.AMBER, true, 3)
-    realm_label.position = Vector2(16.0, 132.0)
-    realm_label.size = Vector2(260.0, 24.0)
+    realm_label = CozyTheme.label_style(Label.new(), 21, CozyTheme.AMBER, true, 3)
+    realm_label.position = Vector2(16.0, 128.0)
+    realm_label.size = Vector2(280.0, 30.0)
     inset.add_child(realm_label)
     breakthrough_button = Button.new()
     breakthrough_button.text = "Thăng hạng"
     breakthrough_button.custom_minimum_size = Vector2(112.0, 34.0)
-    breakthrough_button.position = Vector2(302.0, 128.0)
+    breakthrough_button.position = Vector2(302.0, 124.0)
     breakthrough_button.theme_type_variation = &"PrimaryButton"
     breakthrough_button.pressed.connect(_on_breakthrough_pressed)
     inset.add_child(breakthrough_button)
@@ -1226,7 +1226,7 @@ func _build_ui() -> void:
     quest_panel.name = "QuestTracker"
     quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     quest_panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(20))
-    _set_hud_rect(quest_panel, 0.0, 0.0, 0.0, 0.0, 28.0, 214.0, 418.0, 382.0)
+    _set_hud_rect(quest_panel, 0.0, 0.0, 0.0, 0.0, 28.0, 226.0, 418.0, 394.0)
     hud_root.add_child(quest_panel)
     var quest_stack := VBoxContainer.new()
     quest_stack.add_theme_constant_override("separation", 4)
@@ -1319,11 +1319,26 @@ func _build_ui() -> void:
             b.pressed.connect(_open_journal)
         elif data[0] == "Menu":
             b.pressed.connect(_open_menu)
+    # Chìa khoá đang giữ: một thẻ nền tối bám mép phải, dưới hàng nút menu (ẩn khi không có chìa).
+    key_chip = PanelContainer.new()
+    key_chip.name = "KeyChip"
+    key_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var chip_style := StyleBoxFlat.new()
+    chip_style.bg_color = Color(0.16, 0.11, 0.07, 0.72)
+    chip_style.set_corner_radius_all(18)
+    chip_style.content_margin_left = 12.0
+    chip_style.content_margin_right = 16.0
+    chip_style.content_margin_top = 4.0
+    chip_style.content_margin_bottom = 4.0
+    key_chip.add_theme_stylebox_override("panel", chip_style)
+    _set_hud_rect(key_chip, 1.0, 0.0, 1.0, 0.0, -30.0, 352.0, -30.0, 352.0)
+    key_chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+    key_chip.visible = false
+    hud_root.add_child(key_chip)
     key_row = HBoxContainer.new()
     key_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    key_row.alignment = BoxContainer.ALIGNMENT_END
-    _set_hud_rect(key_row, 1.0, 0.0, 1.0, 0.0, -520.0, 350.0, -30.0, 386.0)
-    hud_root.add_child(key_row)
+    key_row.add_theme_constant_override("separation", 8)
+    key_chip.add_child(key_row)
     npc_prompt = Button.new()
     npc_prompt.name = "NpcPrompt"
     npc_prompt.text = "Nói chuyện"
@@ -1333,7 +1348,7 @@ func _build_ui() -> void:
     hud_root.add_child(npc_prompt)
     joystick = PrototypeVirtualJoystick.new()
     joystick.name = "Joystick"
-    _set_hud_rect(joystick, 0.0, 1.0, 0.0, 1.0, 48.0, -268.0, 268.0, -48.0)
+    _set_hud_rect(joystick, 0.0, 1.0, 0.0, 1.0, 56.0, -232.0, 276.0, -12.0)
     hud_root.add_child(joystick)
     joystick.vector_changed.connect(player.set_move_input)
     var actions := Control.new()
@@ -1343,7 +1358,7 @@ func _build_ui() -> void:
     var attack := _add_action_button(actions, "ĐÁNH", "attack", func(): pass, true)
     attack.button_down.connect(player.begin_attack)
     attack.button_up.connect(player.release_attack)
-    var attack_center := Vector2(450.0, 350.0)
+    var attack_center := Vector2(450.0, 308.0)
     attack.position = attack_center - attack.size * 0.5
     var dodge := _add_action_button(actions, "NÉ", "dodge", _press_dodge, false)
     dodge.position = _arc_button_position(attack_center, 180.0, 220.0, dodge.size)
@@ -1404,13 +1419,13 @@ func _set_hud_rect(control: Control, anchor_left: float, anchor_top: float, anch
     control.grow_horizontal = Control.GROW_DIRECTION_BEGIN if anchor_left == anchor_right and anchor_left > 0.5 else Control.GROW_DIRECTION_END
     control.grow_vertical = Control.GROW_DIRECTION_BEGIN if anchor_top == anchor_bottom and anchor_top > 0.5 else Control.GROW_DIRECTION_END
 
+## HUD trải theo vùng nhìn thật (stretch "expand": màn dài hơn 16:9 thì rộng hơn 1920) trừ lề an toàn —
+## không ép khung 1920×1080, nếu không nút neo mép phải sẽ dồn vào giữa trên iPhone/Android màn dài.
 func _fit_hud_to_viewport() -> void:
     if safe_area == null or hud_root == null:
         return
-    var viewport_size := Vector2(1920.0, 1080.0)
-    safe_area.size = viewport_size
-    hud_root.position = Vector2(28.0, 22.0)
-    hud_root.size = viewport_size - Vector2(56.0, 44.0)
+    safe_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    safe_area._apply()
 
 func debug_hud_rects() -> Dictionary:
     var result: Dictionary = {}
@@ -2876,8 +2891,11 @@ func _update_key_hud() -> void:
         var count: int = char_stats.count_of(id)
         if count > 0:
             var item: ItemData = ItemDB.get_item(id)
-            key_row.add_child(ItemPortrait.make(item, 31))
-            key_row.add_child(CozyTheme.label_style(_label_text("%s ×%d" % [item.item_name, count]), 17, CozyTheme.CREAM, false, 4))
+            key_row.add_child(ItemPortrait.make(item, 34))
+            key_row.add_child(CozyTheme.label_style(_label_text("%s ×%d" % [item.item_name, count]), 20, CozyTheme.CREAM, false, 4))
+    if key_chip != null:
+        key_chip.visible = not held_ids.is_empty()
+        key_chip.reset_size()
 
 
 func _open_journal() -> void:

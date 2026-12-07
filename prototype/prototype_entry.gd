@@ -24,6 +24,11 @@ func _ready() -> void:
     add_child(layer)
     # Biên dịch sẵn shader trong lúc splash/menu để vào game không khựng.
     add_child(ShaderWarmup.new())
+    if _arg("--ui-shots"):
+        # Soát giao diện trên máy thật: vào thẳng game và tự chụp các màn hình chính.
+        add_child(UiShotProbe.new())
+        get_tree().create_timer(1.0).timeout.connect(func(): _start_game("knight"))
+        return
     if _perf_mode():
         # Đo hiệu năng trên máy: bỏ splash/menu, vào thẳng game, in FPS mỗi 5 giây.
         add_child(PerfProbe.new())
@@ -35,6 +40,10 @@ func _ready() -> void:
         probe.tour = false
         add_child(probe)
     _show_splash()
+
+func _arg(flag: String) -> bool:
+    var args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+    return args.has(flag) or args.has(flag.trim_prefix("--"))
 
 func _perf_mode() -> bool:
     var args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
