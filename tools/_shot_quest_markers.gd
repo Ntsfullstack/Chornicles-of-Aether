@@ -35,12 +35,12 @@ func _initialize() -> void:
     if args.size() > 1 and args[1] == "swamp":
         qm.states["ch3_swamp_opening"] = QuestManager.AVAILABLE
         for n: Dictionary in game.npcs:
-            if str(n.get("npc_name", "")) == "Tinh Linh Elf Dẫn Đường":
+            if str(n.get("npc_name", "")) == "Tinh Linh Dẫn Đường Elowen":
                 var npc: Node3D = n.node
                 game.player.global_position = npc.global_position + Vector3(0, 1, 5)
                 for i in 200:
                     await process_frame
-                print("[mk] elf quest=", game._npc_quest("Tinh Linh Elf Dẫn Đường"), " marker=", n.get("quest_marker") != null)
+                print("[mk] elf quest=", game._npc_quest("Tinh Linh Dẫn Đường Elowen"), " marker=", n.get("quest_marker") != null)
                 await RenderingServer.frame_post_draw
                 root.get_viewport().get_texture().get_image().save_png(args[0] + "/mk_elf.png")
     quit()

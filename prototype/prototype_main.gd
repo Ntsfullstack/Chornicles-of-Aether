@@ -4041,7 +4041,7 @@ func _claim_coast_poi(id: String) -> void:
     if poi.is_empty():
         return
     if poi.type == "resource" and quest_manager.get_status("side_coast_seawall") != QuestManager.ACTIVE:
-        _show_combat_text("Hãy hỏi Liên ở trang trại về vật liệu xây đê")
+        _show_combat_text("Hãy hỏi Liesel ở trang trại về vật liệu xây đê")
         return
     if id in FoodTreasure.LOCKED_COAST_CHESTS and not _use_chest_key("key_basic"):
         return

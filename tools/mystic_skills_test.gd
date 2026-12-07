@@ -29,13 +29,13 @@ func _run() -> void:
     _expect(not caches.nodes[by_kind["hidden"]].visible, "hidden cache invisible before Linh Nhãn")
     caches.use(by_kind["locked"])
     _expect(not by_kind["locked"] in caches.claimed, "locked cache needs Khai Khoá")
-    _expect(not caches.try_teach("Mộc"), "Mộc does not teach before the pirate fort")
+    _expect(not caches.try_teach("Morten"), "Morten does not teach before the pirate fort")
     for quest_id: String in ["ch2_pirates", "ch3_crypt", "ch4_mirrors", "ch5_charts", "ch3_after_boss"]:
         quests.states[quest_id] = QuestManager.REWARDED
-    _expect(caches.try_teach("Mộc") and stats.mystic_skills["lockpick"], "Mộc teaches Khai Khoá")
+    _expect(caches.try_teach("Morten") and stats.mystic_skills["lockpick"], "Morten teaches Khai Khoá")
     caches.use(by_kind["locked"])
     _expect(by_kind["locked"] in caches.claimed, "Khai Khoá opens a golden chest")
-    _expect(caches.try_teach("Thương Nhân Elf") and caches.nodes[by_kind["hidden"]].visible, "Linh Nhãn reveals hidden caches")
+    _expect(caches.try_teach("Thương Nhân Elf Seren") and caches.nodes[by_kind["hidden"]].visible, "Linh Nhãn reveals hidden caches")
     caches.use(by_kind["hidden"])
     _expect(by_kind["hidden"] in caches.claimed, "hidden cache opens")
     _expect(caches.try_teach("Học Giả Orin"), "Orin teaches Thổ Ấn")

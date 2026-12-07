@@ -44,7 +44,7 @@ func _run() -> void:
         _finish("Minimap hoặc sương không theo người chơi vào R2")
         return
     _game._record_quest_location()
-    _game._talk_to_quest_npc("Người gác Hải Đăng")
+    _game._talk_to_quest_npc("Alden")
     if _game.dialogue_overlay == null:
         _finish("Thiếu đối thoại Hải Đăng")
         return

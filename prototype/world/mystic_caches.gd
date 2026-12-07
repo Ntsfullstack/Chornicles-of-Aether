@@ -16,8 +16,8 @@ const KIND_ITEM := {"hidden": "martial_tome_fragment", "locked": "aether_shard",
 const REGION_LEVEL := {"r1_forest": 5, "r2_coast": 20, "r3_swamp": 37, "r4_peak": 50, "r5_isles": 64, "r6_temple": 79, "r7_highland": 93, "r8_mushroom": 38, "r9_snowfield": 55}
 ## Người dạy: tên NPC → [Bí Thuật, nhiệm vụ chính phải xong (REWARDED)].
 const TEACHERS := {
-    "Mộc": ["lockpick", "ch2_pirates"],
-    "Thương Nhân Elf": ["spirit_eye", "ch3_crypt"],
+    "Morten": ["lockpick", "ch2_pirates"],
+    "Thương Nhân Elf Seren": ["spirit_eye", "ch3_crypt"],
     "Học Giả Orin": ["earth_seal", "ch4_mirrors"],
     "Nhà Vẽ Bản Đồ Tobin": ["water_walk", "ch5_charts"],
 }

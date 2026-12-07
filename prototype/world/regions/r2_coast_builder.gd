@@ -293,7 +293,7 @@ func light_beacon(show_effect: bool = false) -> void:
 func _build_npcs() -> void:
     var people: Array[Array] = [
         ["coast_fisher", "Ranger", "A", "Ngư dân", "Holding_A", "tools", "Cá trốn dưới cầu cảng khi thủy triều dâng."],
-        ["coast_shipwright", "Engineer", "B", "Thợ đóng tàu", "Pickaxing", "tools", "Ta đang đóng ván mới cho thuyền của Hải."],
+        ["coast_shipwright", "Engineer", "B", "Thợ đóng tàu", "Pickaxing", "tools", "Ta đang đóng ván mới cho thuyền của Halden."],
         ["coast_trader", "Rogue", "C", "Thương nhân", "Idle_B", "", "Muối Bạch Triều phải phơi đủ ba nắng."],
         ["coast_guard", "Knight", "A", "Lính gác", "Idle_A", "", "Đồn đang để mắt tới vũng nước phía nam."],
         ["coast_scout", "Ranger", "B", "Trinh sát", "Idle_A", "", "Từ đường đèn hiệu có thể nhìn thấy cả bến."],

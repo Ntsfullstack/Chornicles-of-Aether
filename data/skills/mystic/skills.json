@@ -23,7 +23,7 @@
       "name_vi": "Khai Khoá",
       "description": "Mở Rương Khoá Vàng giấu khắp các vùng.",
       "type": "world_interaction",
-      "unlock": "Mộc ở Bến Hải Phong, sau Pháo Đài Hải Tặc",
+      "unlock": "Morten ở Bến Hải Phong, sau Pháo Đài Hải Tặc",
       "mobile_button": "",
       "cooldown": 0.0
     },
@@ -32,7 +32,7 @@
       "name_vi": "Linh Nhãn",
       "description": "Nhìn thấy Rương Ẩn mà mắt thường không thấy.",
       "type": "passive",
-      "unlock": "Thương Nhân Elf ở Đầm Lầy, sau Hầm Mộ Sương Mực",
+      "unlock": "Thương Nhân Elf Seren ở Đầm Lầy, sau Hầm Mộ Sương Mực",
       "mobile_button": "",
       "cooldown": 0.0
     },

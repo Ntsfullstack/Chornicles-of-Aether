@@ -858,7 +858,7 @@
             4.912,
             -27
           ],
-          "name": "Người gác Hải Đăng"
+          "name": "Alden"
         },
         {
           "id": "coast_fisher",
@@ -868,7 +868,7 @@
             1.115,
             0
           ],
-          "name": "Hải"
+          "name": "Halden"
         },
         {
           "id": "coast_shipwright",
@@ -878,7 +878,7 @@
             0.941,
             -10
           ],
-          "name": "Mộc"
+          "name": "Morten"
         },
         {
           "id": "coast_trader",
@@ -888,7 +888,7 @@
             0.934,
             4
           ],
-          "name": "Lan"
+          "name": "Lena"
         },
         {
           "id": "coast_guard",
@@ -898,7 +898,7 @@
             0.894,
             -17
           ],
-          "name": "Đội trưởng Vũ"
+          "name": "Đội trưởng Varric"
         },
         {
           "id": "coast_scout",
@@ -908,7 +908,7 @@
             0.887,
             -18
           ],
-          "name": "Sơn"
+          "name": "Soren"
         },
         {
           "id": "coast_farmer",
@@ -918,7 +918,7 @@
             2.0,
             23
           ],
-          "name": "Liên"
+          "name": "Liesel"
         },
         {
           "id": "coast_herder",
@@ -928,7 +928,7 @@
             3.456,
             33
           ],
-          "name": "An"
+          "name": "Anwen"
         },
         {
           "id": "coast_timber",
@@ -1202,7 +1202,7 @@
             0,
             6.5
           ],
-          "name": "Chủ quán Bến Hải Đăng"
+          "name": "Greta"
         },
         {
           "id": "coast_ferry",
@@ -1503,7 +1503,7 @@
             0,
             -48
           ],
-          "name": "Tinh Linh Elf Dẫn Đường"
+          "name": "Tinh Linh Dẫn Đường Elowen"
         },
         {
           "id": "swamp_elf_trader",
@@ -1513,7 +1513,7 @@
             0,
             -48
           ],
-          "name": "Thương Nhân Elf"
+          "name": "Thương Nhân Elf Seren"
         },
         {
           "id": "swamp_chest_01",

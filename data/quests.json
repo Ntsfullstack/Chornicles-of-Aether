@@ -265,7 +265,7 @@
       "chapter": 2,
       "title": "Hải Đăng Tắt Lửa",
       "type": "main",
-      "giver_npc": "Người gác Hải Đăng",
+      "giver_npc": "Alden",
       "prerequisites": [
         "ch1_after_boss"
       ],
@@ -277,7 +277,7 @@
         },
         {
           "type": "talk",
-          "npc": "Người gác Hải Đăng",
+          "npc": "Alden",
           "count": 1,
           "target": "coast_keeper"
         }
@@ -302,14 +302,14 @@
       "chapter": 2,
       "title": "Thuyền Đen Ngoài Vịnh",
       "type": "main",
-      "giver_npc": "Đội trưởng Vũ",
+      "giver_npc": "Đội trưởng Varric",
       "prerequisites": [
         "ch2_opening"
       ],
       "objectives": [
         {
           "type": "talk",
-          "npc": "Đội trưởng Vũ",
+          "npc": "Đội trưởng Varric",
           "count": 1,
           "target": "coast_guard"
         }
@@ -323,7 +323,7 @@
         "ch2_tidepool"
       ],
       "dialogue_start": [
-        "Đèn vừa sáng thì tàu tuần báo về: những chiếc thuyền buồm đen ra vào một hang ngầm phía nam. Hãy tới Đồn Hải Quân gặp Đội trưởng Vũ."
+        "Đèn vừa sáng thì tàu tuần báo về: những chiếc thuyền buồm đen ra vào một hang ngầm phía nam. Hãy tới Đồn Hải Quân gặp Đội trưởng Varric."
       ],
       "dialogue_complete": [
         "Thuyền đen chở xác người chết đuối về hang. Trước hết phải dọn Vũng Xương Trắng."
@@ -334,7 +334,7 @@
       "chapter": 2,
       "title": "Vũng Xương Trắng",
       "type": "main",
-      "giver_npc": "Đội trưởng Vũ",
+      "giver_npc": "Đội trưởng Varric",
       "prerequisites": [
         "ch2_navy"
       ],
@@ -366,7 +366,7 @@
       "chapter": 2,
       "title": "Pháo Đài Hải Tặc",
       "type": "main",
-      "giver_npc": "Đội trưởng Vũ",
+      "giver_npc": "Đội trưởng Varric",
       "prerequisites": [
         "ch2_tidepool"
       ],
@@ -404,7 +404,7 @@
       "chapter": 2,
       "title": "Hang Triều Đen",
       "type": "main",
-      "giver_npc": "Đội trưởng Vũ",
+      "giver_npc": "Đội trưởng Varric",
       "prerequisites": [
         "ch2_pirates"
       ],
@@ -437,14 +437,14 @@
       "chapter": 2,
       "title": "Hải Đồ Đầm Lầy",
       "type": "main",
-      "giver_npc": "Người gác Hải Đăng",
+      "giver_npc": "Alden",
       "prerequisites": [
         "ch2_grotto"
       ],
       "objectives": [
         {
           "type": "talk",
-          "npc": "Người gác Hải Đăng",
+          "npc": "Alden",
           "count": 1,
           "target": "coast_keeper"
         }
@@ -524,7 +524,7 @@
       "chapter": 2,
       "title": "Dựng đê Bạch Triều",
       "type": "side",
-      "giver_npc": "Liên",
+      "giver_npc": "Liesel",
       "prerequisites": [
         "ch2_opening"
       ],
@@ -562,7 +562,7 @@
       "chapter": 2,
       "title": "Huấn luyện ở đồn biển",
       "type": "side",
-      "giver_npc": "Đội trưởng Vũ",
+      "giver_npc": "Đội trưởng Varric",
       "prerequisites": [
         "ch2_opening"
       ],
@@ -594,7 +594,7 @@
       "chapter": 3,
       "title": "Sương Mực trỗi dậy",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch2_epilogue"
       ],
@@ -613,7 +613,7 @@
         },
         {
           "type": "talk",
-          "npc": "Tinh Linh Elf Dẫn Đường",
+          "npc": "Tinh Linh Dẫn Đường Elowen",
           "count": 1,
           "target": "swamp_elf_guide"
         }
@@ -641,7 +641,7 @@
       "chapter": 3,
       "title": "Nghĩa Địa Sương Mực",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_swamp_opening"
       ],
@@ -678,7 +678,7 @@
       "chapter": 3,
       "title": "Hầm Mộ Sương Mực",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_cemetery"
       ],
@@ -711,7 +711,7 @@
       "chapter": 3,
       "title": "Trại Giáo Đồ",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_crypt"
       ],
@@ -743,7 +743,7 @@
       "chapter": 3,
       "title": "Mẫu Thụ Mục Rữa",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_camps"
       ],
@@ -774,14 +774,14 @@
       "chapter": 3,
       "title": "Lời Dẫn Về Phương Bắc",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_swamp_boss"
       ],
       "objectives": [
         {
           "type": "talk",
-          "npc": "Tinh Linh Elf Dẫn Đường",
+          "npc": "Tinh Linh Dẫn Đường Elowen",
           "count": 1,
           "target": "swamp_elf_guide"
         }
@@ -806,7 +806,7 @@
       "chapter": 4,
       "title": "Bào Tử Phương Bắc",
       "type": "main",
-      "giver_npc": "Tinh Linh Elf Dẫn Đường",
+      "giver_npc": "Tinh Linh Dẫn Đường Elowen",
       "prerequisites": [
         "ch3_after_boss"
       ],
