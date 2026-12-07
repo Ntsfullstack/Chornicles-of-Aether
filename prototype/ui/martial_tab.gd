@@ -27,6 +27,8 @@ var buttons: Dictionary = {}
 var graph: Control
 var lock_texture: Texture2D = preload("res://assets/icons/game-icons/ui_lock.svg")
 var _time: float = 0.0
+var _flake_center := Vector2.ZERO
+var _flake_radius: float = 240.0
 
 
 static func create(character_stats: CharacterStats) -> MartialTab:
@@ -49,16 +51,22 @@ func _ready() -> void:
     nodes = school.get("nodes", [])
     var left := VBoxContainer.new()
     left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    left.size_flags_stretch_ratio = 1.25
+    left.size_flags_stretch_ratio = 1.45
     left.add_theme_constant_override("separation", 10)
     add_child(left)
-    left.add_child(_school_bar(schools))
     left.add_child(_tree_panel())
+    # Cột phải: chọn trường phái + chi tiết ô — cây hoa tuyết bên trái được trọn chiều cao.
+    var right := VBoxContainer.new()
+    right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    right.add_theme_constant_override("separation", 10)
+    add_child(right)
+    right.add_child(_school_bar(schools))
     var detail_scroll := ScrollContainer.new()
     detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    add_child(detail_scroll)
+    right.add_child(detail_scroll)
     var card := _detail_card(_node_by_id(selected_id))
     card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     detail_scroll.add_child(card)
@@ -166,49 +174,80 @@ func _tree_panel() -> Control:
     return panel
 
 
+## Bố cục hoa tuyết: ô Huyền thoại ở tâm, 3 cánh chính (mỗi cột một cánh, cách nhau 120°), bậc I ở đầu
+## cánh và bậc càng cao càng gần tâm. Kích thước theo khung (thu nhỏ ô khi khung hẹp).
 func _layout_nodes() -> void:
     var w: float = graph.size.x
     var h: float = maxf(graph.size.y, graph.custom_minimum_size.y)
-    var left: float = 56.0
-    var usable: float = w - left - 24.0
-    var top: float = 70.0
-    var row_gap: float = (h - top - 64.0) / 4.0
+    # Cánh trên dài r, hai cánh dưới chỉ xuống 0.5r → chiều cao cần 1.5r; chiều rộng cần √3·r.
+    var reach: float = minf((h - 120.0) / 1.5, (w - 150.0) / 1.732)
+    _flake_radius = maxf(reach, 160.0)
+    _flake_center = Vector2(w * 0.5, 60.0 + _flake_radius)
+    var step: float = _flake_radius / 4.0
+    var node_scale: float = clampf(step / 128.0, 0.6, 0.95)
     for value: Variant in nodes:
         var node: Dictionary = value
         var slot: int = clampi(int(node.get("slot", 1)), 1, 13) - 1
-        var col: int = slot % 3 if slot < 12 else 1
-        var row: int = floori(float(slot) / 3.0)
-        var p := Vector2(left + usable * (0.18 + 0.32 * col), top + row * row_gap)
+        var p: Vector2 = _flake_center
+        if slot < 12:
+            var col: int = slot % 3
+            var row: int = floori(float(slot) / 3.0)
+            p = _flake_center + Vector2.from_angle(_arm_angle(col)) * step * float(4 - row)
         var id: String = str(node.get("id", ""))
         points[id] = p
         var b: Control = buttons[id]
+        b.pivot_offset = b.size * 0.5
+        b.scale = Vector2.ONE * (minf(1.0, node_scale * 1.15) if slot == 12 else node_scale)
         b.position = p - b.size * 0.5
     graph.queue_redraw()
 
 
+## Góc cánh theo cột: giữa hướng lên, trái chéo xuống trái, phải chéo xuống phải.
+static func _arm_angle(col: int) -> float:
+    return [deg_to_rad(150.0), deg_to_rad(-90.0), deg_to_rad(30.0)][clampi(col, 0, 2)]
+
+
 func _draw_graph() -> void:
     var color := _school_color(school)
-    var w: float = graph.size.x
-    var h: float = graph.size.y
-    # Quầng màu trường phái + vòng rune mờ quanh ô Huyền thoại.
-    var crown: Vector2 = points.get(str(_slot_node(13).get("id", "")), Vector2(w * 0.5, h - 80))
+    var c: Vector2 = _flake_center
+    var r: float = _flake_radius
+    var step: float = r / 4.0
+    # Quầng màu trường phái quanh tâm.
     for i in 6:
-        graph.draw_circle(crown, 210.0 - i * 30.0, Color(color, 0.025 + i * 0.008))
-    graph.draw_arc(crown, 96.0, 0.0, TAU, 64, Color(color, 0.22), 2.0, true)
-    graph.draw_arc(crown, 112.0, 0.0, TAU, 64, Color(color, 0.12), 1.5, true)
-    for k in 12:
-        var a: float = TAU * k / 12.0
-        graph.draw_line(crown + Vector2.from_angle(a) * 99.0, crown + Vector2.from_angle(a) * 109.0, Color(color, 0.25), 2.0, true)
-    # Dải bậc: số La Mã + yêu cầu hạng.
+        graph.draw_circle(c, r * 0.55 - i * r * 0.08, Color(color, 0.025 + i * 0.008))
+    # Vòng bậc: lục giác mờ (đỉnh nằm trên các cánh) + số La Mã + yêu cầu hạng.
     var font: Font = CozyTheme.font(true, 800)
-    for row in 5:
-        var y: float = points.get(str(_slot_node(row * 3 + 1 if row < 4 else 13).get("id", "")), Vector2(0, 70 + row * 120)).y
-        graph.draw_line(Vector2(44, y), Vector2(w - 16, y), Color(1, 1, 1, 0.04), 1.0)
-        graph.draw_string(font, Vector2(14, y + 9), Loc.t(TIER_LABELS[row]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#B89A72", 0.85))
+    for row in 4:
+        var ring_r: float = step * float(4 - row)
+        var hexagon := PackedVector2Array()
+        for k in 7:
+            hexagon.append(c + Vector2.from_angle(deg_to_rad(-90.0 + 60.0 * k)) * ring_r)
+        graph.draw_polyline(hexagon, Color(color, 0.10 if row % 2 == 0 else 0.06), 2.0, true)
+        var label_at: Vector2 = c + Vector2(step * 0.62, -ring_r + 8.0)
+        graph.draw_string(font, label_at, Loc.t(TIER_LABELS[row]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#B89A72", 0.85))
         if ROW_REALM[row] > 0:
             var ok: bool = stats.realm_cap() >= ROW_REALM[row]
-            graph.draw_string(CozyTheme.font(false, 700), Vector2(8, y + 30), Loc.t("Bậc %d") % ROW_REALM[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#8FD18B") if ok else Color("#C9806E"))
-    # Đường nối cong: sáng theo màu trường phái khi đủ điều kiện.
+            graph.draw_string(CozyTheme.font(false, 700), label_at + Vector2(0, 18), Loc.t("Bậc %d") % ROW_REALM[row], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#8FD18B") if ok else Color("#C9806E"))
+    if ROW_REALM[4] > 0:
+        var ok_crown: bool = stats.realm_cap() >= ROW_REALM[4]
+        graph.draw_string(CozyTheme.font(false, 700), c + Vector2(-26, step * 0.5 + 26), Loc.t("Bậc %d") % ROW_REALM[4], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#8FD18B") if ok_crown else Color("#C9806E"))
+    # Xương hoa tuyết: 3 cánh chính (sau các ô) + 3 cánh phụ xen giữa, mỗi cánh có nhánh chữ V.
+    for k in 6:
+        var angle: float = deg_to_rad(-90.0 + 60.0 * k)
+        var main_arm: bool = k % 2 == 0
+        var length: float = r * (1.0 if main_arm else 0.62)
+        var dir := Vector2.from_angle(angle)
+        var spine := Color(color, 0.30) if main_arm else Color(color, 0.16)
+        graph.draw_line(c, c + dir * length, spine, 3.0 if main_arm else 2.0, true)
+        var twigs: Array = [0.5, 0.82] if not main_arm else [0.35, 0.62, 0.88]
+        for t: float in twigs:
+            var base: Vector2 = c + dir * length * t
+            var twig: float = (r * 0.13) if main_arm else (r * 0.10)
+            for side: float in [-1.0, 1.0]:
+                var twig_dir := Vector2.from_angle(angle + side * deg_to_rad(42.0))
+                graph.draw_line(base, base + twig_dir * twig, Color(spine, spine.a * 0.8), 2.0, true)
+        graph.draw_circle(c + dir * length, 4.0 if main_arm else 3.0, Color(color, 0.35))
+    # Đường nối điều kiện: đoạn thẳng như mạng tinh thể, sáng theo màu trường phái khi đủ điều kiện.
     for value: Variant in nodes:
         var node: Dictionary = value
         var to: Vector2 = points.get(str(node.get("id", "")), Vector2.ZERO)
@@ -219,29 +258,20 @@ func _draw_graph() -> void:
                 continue
             var from: Vector2 = points[from_id]
             var lit: bool = stats.skill_level(from_id) >= int(req.get("level", 1))
-            var curve := _curve(from + Vector2(0, 46), to - Vector2(0, 50))
+            var gap: float = 44.0 * (buttons[from_id] as Control).scale.x
+            var dir: Vector2 = (to - from).normalized()
+            var a: Vector2 = from + dir * gap
+            var b: Vector2 = to - dir * gap
             if lit:
-                graph.draw_polyline(curve, Color(color, 0.28), 12.0, true)
-                graph.draw_polyline(curve, color.lightened(0.35), 4.0, true)
+                graph.draw_line(a, b, Color(color, 0.28), 12.0, true)
+                graph.draw_line(a, b, color.lightened(0.35), 4.0, true)
             else:
-                graph.draw_polyline(curve, Color(LINE_OFF, 0.7), 4.0, true)
-            var mid: Vector2 = curve[curve.size() / 2]
+                graph.draw_line(a, b, Color(LINE_OFF, 0.7), 4.0, true)
+            var mid: Vector2 = (a + b) * 0.5
             var tag := "%d" % int(req.get("level", 1))
             graph.draw_circle(mid, 12.0, Color("#1A120D"))
             graph.draw_arc(mid, 12.0, 0.0, TAU, 24, color if lit else LINE_OFF, 2.0, true)
             graph.draw_string(font, mid + Vector2(-5 if tag.length() == 1 else -9, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE if lit else Color("#B9A58C"))
-
-
-func _curve(a: Vector2, b: Vector2) -> PackedVector2Array:
-    var out := PackedVector2Array()
-    var bend: float = maxf(30.0, absf(b.y - a.y) * 0.5)
-    var c1 := a + Vector2(0, bend)
-    var c2 := b - Vector2(0, bend)
-    for i in 21:
-        var t: float = i / 20.0
-        var u: float = 1.0 - t
-        out.append(a * u * u * u + c1 * 3.0 * u * u * t + c2 * 3.0 * u * t * t + b * t * t * t)
-    return out
 
 
 func _node_button(node: Dictionary) -> Button:

@@ -43,6 +43,19 @@ func _run() -> void:
     _game._toggle_quest_panel()
     await _shot("03_hud_quest_toggled")
     _game._toggle_quest_panel()
+    if "--ui-faces" in OS.get_cmdline_args():
+        await _faces_sheet()
+        print("[ui_shots] done faces")
+        return
+    var only_tab: int = -1
+    for arg: String in OS.get_cmdline_args():
+        if arg.begins_with("--ui-tab="):
+            only_tab = int(arg.trim_prefix("--ui-tab="))
+    if only_tab >= 0:
+        _game.character_menu = CharacterMenu.open(_game.popup_layer, _game.char_stats, _game._use_item, only_tab, _game._on_breakthrough_pressed)
+        await _shot("1%d_bag_%s" % [only_tab, str(CharacterMenu.TAB_NAMES[only_tab])])
+        print("[ui_shots] done 1 files")
+        return
     if "--ui-quick" in OS.get_cmdline_args() or "--ui-quick" in OS.get_cmdline_user_args():
         await _dialogues()
         print("[ui_shots] done %d files" % DirAccess.get_files_at(DIR).size())
@@ -110,3 +123,62 @@ func _dialogues() -> void:
         talked += 1
         if talked >= 3:
             break
+
+
+## Bảng ảnh mặt mọi NPC có tên (kiểm tra cắt mặt): mỗi trang 40 ô, chụp lần lượt.
+func _faces_sheet() -> void:
+    var entries: Array = []
+    var seen: Dictionary = {}
+    for entry: Dictionary in _game.npcs:
+        var npc_name: String = str(entry.get("npc_name", ""))
+        if npc_name.is_empty() or seen.has(npc_name) or not is_instance_valid(entry.get("node")):
+            continue
+        seen[npc_name] = true
+        entries.append(entry)
+    print("[ui_shots] faces: %d NPC" % entries.size())
+    var page := 0
+    while page * 40 < entries.size():
+        var layer := CanvasLayer.new()
+        layer.layer = 50
+        add_child(layer)
+        var bg := ColorRect.new()
+        bg.color = Color("#3A2A1E")
+        bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        layer.add_child(bg)
+        var grid := GridContainer.new()
+        grid.columns = 10
+        grid.position = Vector2(20, 20)
+        grid.add_theme_constant_override("h_separation", 12)
+        grid.add_theme_constant_override("v_separation", 8)
+        layer.add_child(grid)
+        for i: int in range(page * 40, mini(entries.size(), page * 40 + 40)):
+            var entry: Dictionary = entries[i]
+            var cell := VBoxContainer.new()
+            var ring := Panel.new()
+            ring.custom_minimum_size = Vector2(200, 200)
+            var style := StyleBoxFlat.new()
+            style.bg_color = Color("#F3E5C3")
+            style.set_corner_radius_all(100)
+            ring.add_theme_stylebox_override("panel", style)
+            var rect := TextureRect.new()
+            rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+            rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+            rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+            var mask := ShaderMaterial.new()
+            mask.shader = preload("res://ui/components/circle_mask.gdshader")
+            rect.material = mask
+            ring.add_child(rect)
+            cell.add_child(ring)
+            var label := Label.new()
+            label.text = str(entry["npc_name"])
+            label.custom_minimum_size = Vector2(200, 0)
+            label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            label.clip_text = true
+            label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+            cell.add_child(label)
+            grid.add_child(cell)
+            NpcFace.apply(rect, str(entry["npc_name"]), entry["node"])
+        await _wait(4.0)
+        await _shot("30_faces_%d" % page)
+        layer.queue_free()
+        page += 1
