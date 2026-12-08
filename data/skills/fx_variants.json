@@ -136,25 +136,38 @@
    ],
    "layers": [
     {
-     "fx": "parry_glyph",
-     "scale": 1.3
+     "fx": "trap_rune",
+     "color": "#E6B87A",
+     "scale": 1.2,
+     "lifetime": 3.0
     },
     {
-     "fx": "shockwave_ring",
-     "scale": 0.6,
+     "fx": "earth_spikes",
+     "color": "#C9965B",
+     "scale": 1.15,
+     "delay": 0.08
+    },
+    {
+     "fx": "chain_hook",
+     "color": "#B8844A",
+     "scale": 0.95,
      "offset": [
       0,
-      0,
-      -1.2
-     ]
+      0.2,
+      -0.8
+     ],
+     "delay": 0.12
     },
     {
      "fx": "binbun:impact2",
+     "color": "#FFE0B0",
      "offset": [
       0,
-      1,
-      -1.2
-     ]
+      0.8,
+      0
+     ],
+     "scale": 0.8,
+     "delay": 0.1
     }
    ]
   },
@@ -239,18 +252,48 @@
    ],
    "layers": [
     {
-     "fx": "slash_whirl",
-     "scale": 0.9,
-     "color": "#C9D8FF"
-    },
-    {
-     "fx": "binbun:swing",
+     "fx": "slash_crescent",
+     "color": "#C8ECFF",
+     "scale": 1.6,
+     "tilt": 75,
      "offset": [
       0,
-      1,
-      0
-     ],
-     "scale": 1.4
+      1.3,
+      -1.0
+     ]
+    },
+    {
+     "fx": "downward_smash",
+     "color": "#5CCBFF",
+     "scale": 1.25,
+     "delay": 0.14,
+     "offset": [
+      0,
+      0,
+      -1.6
+     ]
+    },
+    {
+     "fx": "binbun:mproj_wave_4",
+     "color": "#8CE8FF",
+     "scale": 1.1,
+     "delay": 0.16,
+     "offset": [
+      0,
+      0.5,
+      -1.6
+     ]
+    },
+    {
+     "fx": "binbun:big_impact",
+     "color": "#E6F8FF",
+     "scale": 0.7,
+     "delay": 0.22,
+     "offset": [
+      0,
+      0.6,
+      -1.6
+     ]
     }
    ]
   },
@@ -314,18 +357,48 @@
    ],
    "layers": [
     {
+     "fx": "slash_wave",
+     "color": "#E8A860",
+     "scale": 1.25,
+     "tilt": 80,
+     "offset": [
+      0,
+      1.0,
+      -0.8
+     ]
+    },
+    {
      "fx": "earth_plates",
-     "scale": 1.1
+     "color": "#D9A86A",
+     "scale": 1.1,
+     "offset": [
+      0,
+      0,
+      -2.0
+     ],
+     "delay": 0.08
+    },
+    {
+     "fx": "earth_plates",
+     "color": "#B87E48",
+     "scale": 1.2,
+     "offset": [
+      0,
+      0,
+      -4.5
+     ],
+     "delay": 0.22
     },
     {
      "fx": "binbun:explosion_ground",
+     "color": "#FFE0B0",
      "offset": [
       0,
       0,
       -3.5
      ],
-     "delay": 0.2,
-     "scale": 0.8
+     "delay": 0.24,
+     "scale": 0.55
     }
    ]
   },
@@ -427,18 +500,49 @@
     {
      "fx": "orb_energy",
      "color": "#FF7A3A",
-     "lifetime": 0.9,
-     "travel": 12,
-     "scale": 1.3
+     "lifetime": 0.85,
+     "travel": 16.0,
+     "scale": 1.35
+    },
+    {
+     "fx": "orb_energy",
+     "color": "#FFD27A",
+     "lifetime": 0.85,
+     "travel": 16.0,
+     "scale": 1.35,
+     "delay": 0.14
+    },
+    {
+     "fx": "orb_energy",
+     "color": "#FF5424",
+     "lifetime": 0.85,
+     "travel": 16.0,
+     "scale": 1.45,
+     "delay": 0.28
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#FF6A2A",
+     "scale": 0.85,
+     "delay": 0.34,
+     "at": "target"
     },
     {
      "fx": "binbun:fire_projectile",
+     "color": "#FF8A3A",
      "offset": [
       0,
       0,
       0
      ],
-     "scale": 0.8
+     "scale": 0.85
+    },
+    {
+     "fx": "binbun:explosion_air",
+     "color": "#FFD27A",
+     "scale": 0.5,
+     "delay": 0.34,
+     "at": "target"
     }
    ]
   },
@@ -543,11 +647,29 @@
    "layers": [
     {
      "fx": "dash_streak",
-     "color": "#FF8A4A"
+     "color": "#FF3228",
+     "scale": 1.25
+    },
+    {
+     "fx": "burst_rays",
+     "color": "#FF6A3A",
+     "scale": 1.15,
+     "delay": 0.06
+    },
+    {
+     "fx": "binbun:fire",
+     "color": "#D9241C",
+     "scale": 0.7,
+     "offset": [
+      0,
+      0.5,
+      0
+     ]
     },
     {
      "fx": "binbun:short_flash_5",
-     "scale": 0.7
+     "color": "#FF8A4A",
+     "scale": 0.65
     }
    ]
   },
@@ -590,25 +712,42 @@
    "layers": [
     {
      "fx": "crystal_shard",
-     "lifetime": 0.7,
-     "travel": 16,
-     "scale": 1.4
+     "color": "#9EEAFF",
+     "lifetime": 0.75,
+     "travel": 18.0,
+     "scale": 1.5
     },
     {
      "fx": "crystal_shard",
-     "lifetime": 0.7,
-     "travel": 16,
-     "yaw": 10,
+     "color": "#7CE0FF",
+     "lifetime": 0.75,
+     "travel": 18.0,
+     "yaw": 8.0,
      "delay": 0.08,
-     "scale": 1.4
+     "scale": 1.5
     },
     {
      "fx": "crystal_shard",
-     "lifetime": 0.7,
-     "travel": 16,
-     "yaw": -10,
+     "color": "#C8F4FF",
+     "lifetime": 0.75,
+     "travel": 18.0,
+     "yaw": -8.0,
      "delay": 0.16,
-     "scale": 1.4
+     "scale": 1.5
+    },
+    {
+     "fx": "ice_spikes",
+     "color": "#6FD8FF",
+     "scale": 0.75,
+     "delay": 0.18,
+     "at": "target"
+    },
+    {
+     "fx": "binbun:shatter",
+     "color": "#E0F9FF",
+     "scale": 0.55,
+     "delay": 0.22,
+     "at": "target"
     }
    ]
   },
@@ -622,17 +761,41 @@
    "layers": [
     {
      "fx": "vortex",
-     "lifetime": 2.5,
-     "color": "#5FD0FF"
+     "color": "#5FD0FF",
+     "scale": 1.25,
+     "lifetime": 0.75,
+     "spin": 10
+    },
+    {
+     "fx": "chain_hook",
+     "color": "#8CE6FF",
+     "scale": 1.0,
+     "yaw": 0
+    },
+    {
+     "fx": "chain_hook",
+     "color": "#48B8E8",
+     "scale": 1.0,
+     "yaw": 120,
+     "delay": 0.08
+    },
+    {
+     "fx": "chain_hook",
+     "color": "#9FF0FF",
+     "scale": 1.0,
+     "yaw": 240,
+     "delay": 0.16
     },
     {
      "fx": "binbun:mproj_wave_2",
+     "color": "#6FE3FF",
      "offset": [
       0,
-      0.5,
+      0.7,
       0
      ],
-     "scale": 1.2
+     "scale": 1.1,
+     "delay": 0.18
     }
    ]
   },
@@ -779,15 +942,28 @@
    "layers": [
     {
      "fx": "dash_streak",
-     "color": "#C7B8FF"
+     "color": "#7EE4FF",
+     "scale": 1.1
+    },
+    {
+     "fx": "slash_crescent",
+     "color": "#BCEFFF",
+     "scale": 1.25,
+     "delay": 0.08,
+     "offset": [
+      0,
+      0.9,
+      -1.2
+     ]
     },
     {
      "fx": "binbun:zap",
+     "color": "#9CE8FF",
      "scale": 0.6,
      "offset": [
       0,
-      1,
-      0
+      1.0,
+      -0.5
      ]
     }
    ]
@@ -1210,9 +1386,23 @@
    ],
    "layers": [
     {
+     "fx": "trap_rune",
+     "color": "#A8F568",
+     "scale": 1.1,
+     "lifetime": 4.0
+    },
+    {
      "fx": "zone_poison",
+     "color": "#6CE05A",
+     "scale": 1.0,
      "lifetime": 4.0,
-     "color": "#9BF07A"
+     "delay": 0.12
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "color": "#7CF26A",
+     "scale": 0.5,
+     "delay": 0.15
     }
    ]
   },
@@ -1242,18 +1432,27 @@
    ],
    "layers": [
     {
+     "fx": "trap_rune",
+     "color": "#9AE878",
+     "scale": 1.0,
+     "lifetime": 3.0
+    },
+    {
      "fx": "earth_spikes",
-     "color": "#7CF2A8",
-     "scale": 0.9
+     "color": "#6CE08A",
+     "scale": 1.0,
+     "delay": 0.1
     },
     {
      "fx": "binbun:claw",
-     "scale": 0.8,
+     "color": "#B8FF9E",
+     "scale": 0.85,
      "offset": [
       0,
-      0.6,
+      0.7,
       0
-     ]
+     ],
+     "delay": 0.12
     }
    ]
   },
@@ -1285,19 +1484,31 @@
    ],
    "layers": [
     {
-     "fx": "earth_plates",
-     "color": "#E0A070",
-     "scale": 1.3
-    },
-    {
-     "fx": "earth_plates",
-     "delay": 0.2,
+     "fx": "meteor_rock",
+     "color": "#C9945E",
+     "scale": 1.45,
      "offset": [
       0,
-      0,
-      -3.6
+      1.3,
+      -0.4
      ],
-     "scale": 1.1
+     "travel": 15.0,
+     "spin": 8.0,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "binbun:explosion_ground",
+     "color": "#B87E48",
+     "delay": 0.25,
+     "scale": 0.58,
+     "at": "target"
+    },
+    {
+     "fx": "binbun:shatter",
+     "color": "#E6BE8A",
+     "delay": 0.28,
+     "scale": 0.65,
+     "at": "target"
     }
    ]
   },
@@ -1361,16 +1572,32 @@
    ],
    "layers": [
     {
+     "fx": "zone_shadow",
+     "color": "#5B3AA8",
+     "scale": 1.15,
+     "lifetime": 3.5
+    },
+    {
      "fx": "vortex",
-     "lifetime": 2.0,
+     "lifetime": 3.5,
      "color": "#9C8CFF",
      "spin": -6
     },
     {
      "fx": "shockwave_ring",
-     "delay": 1.9,
-     "scale": 0.8,
+     "delay": 0.55,
+     "scale": 0.9,
      "color": "#C8B8FF"
+    },
+    {
+     "fx": "binbun:evil_ball",
+     "color": "#7A4CE0",
+     "offset": [
+      0,
+      1.0,
+      0
+     ],
+     "scale": 0.75
     }
    ]
   },
@@ -1397,16 +1624,32 @@
    "layers": [
     {
      "fx": "chain_hook",
-     "color": "#D8D8E0"
+     "color": "#DCE8FF",
+     "scale": 1.35,
+     "travel": 14.0,
+     "lifetime": 0.45
+    },
+    {
+     "fx": "binbun:mproj_javelin_1",
+     "color": "#9FD3FF",
+     "offset": [
+      0,
+      1.0,
+      -0.5
+     ],
+     "scale": 0.7
     },
     {
      "fx": "binbun:hit",
-     "delay": 0.25,
+     "color": "#E8F6FF",
+     "delay": 0.22,
      "offset": [
       0,
-      1,
-      -3
-     ]
+      1.0,
+      -3.0
+     ],
+     "scale": 0.8,
+     "at": "target"
     }
    ]
   },
@@ -1443,18 +1686,41 @@
    ],
    "layers": [
     {
-     "fx": "slash_whirl",
-     "scale": 0.8,
-     "lifetime": 0.35
+     "fx": "dash_streak",
+     "color": "#D8E4F0",
+     "scale": 1.1
+    },
+    {
+     "fx": "parry_glyph",
+     "color": "#FFE4A8",
+     "scale": 1.15,
+     "offset": [
+      0,
+      0.9,
+      -1.0
+     ],
+     "delay": 0.05
+    },
+    {
+     "fx": "binbun:shield",
+     "color": "#9FC8FF",
+     "scale": 0.5,
+     "offset": [
+      0,
+      1.0,
+      -1.2
+     ]
     },
     {
      "fx": "binbun:wide_flash_1",
+     "color": "#FFF4D2",
+     "scale": 0.7,
      "offset": [
       0,
-      1,
-      0
+      1.0,
+      -1.2
      ],
-     "scale": 0.8
+     "delay": 0.12
     }
    ]
   },
@@ -1642,6 +1908,12 @@
    "school": "rogue_martial_1",
    "layers": [
     {
+     "fx": "aura_wind",
+     "color": "#7FF0C8",
+     "scale": 0.9,
+     "lifetime": 0.65
+    },
+    {
      "fx": "dash_streak",
      "color": "#9FF2D8"
     },
@@ -1653,7 +1925,8 @@
     {
      "fx": "binbun:short_flash_3",
      "color": "#3FB894",
-     "delay": 0.18
+     "delay": 0.18,
+     "scale": 0.7
     }
    ]
   },
@@ -1798,12 +2071,24 @@
       0.0,
       0.6
      ],
-     "delay": 0.15
+     "delay": 0.14
+    },
+    {
+     "fx": "slash_cross",
+     "color": "#9FF2D8",
+     "scale": 1.05,
+     "offset": [
+      0,
+      0.9,
+      -1.5
+     ],
+     "delay": 0.14
     },
     {
      "fx": "binbun:short_flash_5",
      "color": "#E8FFF7",
-     "delay": 0.2
+     "delay": 0.2,
+     "scale": 0.7
     }
    ]
   },
@@ -1846,19 +2131,39 @@
    "school": "rogue_martial_2",
    "layers": [
     {
-     "fx": "thrust_streak",
-     "color": "#8E6BFF"
+     "fx": "aura_shadow",
+     "color": "#3B2A6E",
+     "scale": 0.65,
+     "lifetime": 0.45
     },
     {
-     "fx": "thrust_streak",
+     "fx": "slash_cross",
+     "color": "#8E6BFF",
+     "scale": 1.15,
+     "offset": [
+      0,
+      0.9,
+      -1.2
+     ],
+     "delay": 0.06
+    },
+    {
+     "fx": "slash_cross",
      "color": "#D9C8FF",
-     "delay": 0.1,
-     "yaw": 8.0
+     "scale": 0.95,
+     "offset": [
+      0,
+      0.9,
+      -1.4
+     ],
+     "yaw": 20.0,
+     "delay": 0.15
     },
     {
      "fx": "binbun:evil_projectile",
-     "color": "#3B2A6E",
-     "delay": 0.12
+     "color": "#5B3A8A",
+     "delay": 0.12,
+     "scale": 0.75
     }
    ]
   },
@@ -2070,9 +2375,21 @@
      "delay": 0.24
     },
     {
+     "fx": "claw_triple",
+     "color": "#B896FF",
+     "scale": 1.05,
+     "offset": [
+      0,
+      1.0,
+      -1.4
+     ],
+     "delay": 0.18
+    },
+    {
      "fx": "binbun:short_flash_6",
      "color": "#8E6BFF",
-     "delay": 0.3
+     "delay": 0.28,
+     "scale": 0.7
     }
    ]
   },
@@ -2114,24 +2431,40 @@
    "school": "rogue_martial_3",
    "layers": [
     {
-     "fx": "crystal_shard",
-     "scale": 1.4,
-     "color": "#7BE36A",
-     "yaw": -8.0,
-     "travel": 16.0
+     "fx": "spirit_sword",
+     "scale": 1.3,
+     "color": "#5CE052",
+     "yaw": -10.0,
+     "travel": 18.0,
+     "lifetime": 0.65
     },
     {
-     "fx": "crystal_shard",
-     "scale": 1.4,
+     "fx": "spirit_sword",
+     "scale": 1.3,
      "color": "#D6FF9E",
-     "travel": 16.0
+     "travel": 18.0,
+     "lifetime": 0.65
     },
     {
-     "fx": "crystal_shard",
-     "scale": 1.4,
+     "fx": "spirit_sword",
+     "scale": 1.3,
+     "color": "#5CE052",
+     "yaw": 10.0,
+     "travel": 18.0,
+     "lifetime": 0.65
+    },
+    {
+     "fx": "zone_poison",
+     "color": "#4AC948",
+     "scale": 0.55,
+     "lifetime": 0.7,
+     "delay": 0.18,
+     "at": "target"
+    },
+    {
+     "fx": "binbun:evil_projectile",
      "color": "#7BE36A",
-     "yaw": 8.0,
-     "travel": 16.0
+     "scale": 0.75
     }
    ]
   },
@@ -2208,18 +2541,27 @@
    "layers": [
     {
      "fx": "burst_rays",
-     "color": "#7BE36A"
+     "color": "#B8FF7A",
+     "scale": 1.2
+    },
+    {
+     "fx": "zone_poison",
+     "color": "#5CE052",
+     "scale": 1.3,
+     "lifetime": 0.9,
+     "delay": 0.04
     },
     {
      "fx": "binbun:explosion_air",
-     "color": "#D6FF9E",
+     "color": "#8CF25A",
      "delay": 0.05,
-     "scale": 0.55
+     "scale": 0.6
     },
     {
-     "fx": "shockwave_ring",
+     "fx": "binbun:evil_area",
      "color": "#2F7A3A",
-     "delay": 0.1
+     "delay": 0.08,
+     "scale": 0.65
     }
    ]
   },
@@ -2677,10 +3019,28 @@
      "delay": 0.08
     },
     {
+     "fx": "spirit_sword",
+     "scale": 1.3,
+     "color": "#CFEAFF",
+     "yaw": -8.0,
+     "travel": 16.0,
+     "delay": 0.06,
+     "lifetime": 0.45
+    },
+    {
      "fx": "thrust_streak",
      "color": "#9FD3FF",
      "yaw": -6.0,
      "delay": 0.16
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 1.3,
+     "color": "#E8F6FF",
+     "yaw": 8.0,
+     "travel": 16.0,
+     "delay": 0.18,
+     "lifetime": 0.45
     },
     {
      "fx": "thrust_streak",
@@ -2691,7 +3051,7 @@
     {
      "fx": "binbun:wide_flash_2",
      "color": "#3C6EA8",
-     "delay": 0.3,
+     "delay": 0.28,
      "scale": 0.6
     }
    ]
@@ -2703,19 +3063,32 @@
    "school": "knight_martial_2",
    "layers": [
     {
+     "fx": "chain_beam_link",
+     "color": "#BCE2FF",
+     "scale": 4.0,
+     "offset": [
+      0,
+      1.1,
+      0
+     ],
+     "lifetime": 0.55
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 1.45,
+     "color": "#E8F6FF",
+     "travel": 20.0,
+     "lifetime": 0.8
+    },
+    {
      "fx": "binbun:mproj_javelin_3",
      "color": "#9FD3FF",
      "travel": 18.0
     },
     {
-     "fx": "spirit_sword",
-     "scale": 1.3,
-     "color": "#E8F6FF",
-     "travel": 18.0
-    },
-    {
      "fx": "binbun:muzzle_flash_3",
-     "color": "#3C6EA8"
+     "color": "#3C6EA8",
+     "scale": 0.7
     }
    ]
   },
@@ -2791,12 +3164,22 @@
      "scale": 1.2,
      "color": "#3C6EA8",
      "yaw": 25.0,
-     "delay": 0.25
+     "delay": 0.22
+    },
+    {
+     "fx": "spirit_sword",
+     "scale": 1.3,
+     "color": "#CFEAFF",
+     "yaw": 25.0,
+     "travel": 14.0,
+     "delay": 0.22,
+     "lifetime": 0.45
     },
     {
      "fx": "binbun:mproj_javelin_4",
      "color": "#E8F6FF",
-     "delay": 0.3
+     "delay": 0.28,
+     "scale": 0.8
     }
    ]
   },
@@ -3515,6 +3898,13 @@
    "school": "mage_martial_2",
    "layers": [
     {
+     "fx": "zone_frost",
+     "color": "#7CE0FF",
+     "scale": 1.0,
+     "lifetime": 1.2,
+     "delay": 0.08
+    },
+    {
      "fx": "ice_spikes",
      "scale": 0.5,
      "color": "#8FE3FF",
@@ -3550,6 +3940,12 @@
      "fx": "dash_streak",
      "color": "#8FE3FF",
      "delay": 0.1
+    },
+    {
+     "fx": "binbun:shatter",
+     "color": "#D8F8FF",
+     "scale": 0.55,
+     "delay": 0.12
     }
    ]
   },
@@ -3594,24 +3990,55 @@
     {
      "fx": "orb_energy",
      "scale": 1.3,
-     "color": "#C9B6FF",
+     "color": "#FFF2A8",
      "yaw": -10.0,
-     "travel": 14.0
+     "travel": 15.0,
+     "spin": 12.0,
+     "lifetime": 0.85
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 1.3,
+     "color": "#FFFCE0",
+     "yaw": -5.0,
+     "travel": 15.0,
+     "spin": 18.0,
+     "delay": 0.04,
+     "lifetime": 0.85
+    },
+    {
+     "fx": "orb_energy",
+     "scale": 1.3,
+     "color": "#FFE07A",
+     "travel": 15.0,
+     "spin": 12.0,
+     "delay": 0.08,
+     "lifetime": 0.85
+    },
+    {
+     "fx": "crystal_shard",
+     "scale": 1.3,
+     "color": "#FFFCE0",
+     "yaw": 5.0,
+     "travel": 15.0,
+     "spin": 18.0,
+     "delay": 0.12,
+     "lifetime": 0.85
     },
     {
      "fx": "orb_energy",
      "scale": 1.3,
      "color": "#FFF2A8",
-     "travel": 14.0,
-     "delay": 0.08
+     "yaw": 10.0,
+     "travel": 15.0,
+     "spin": 12.0,
+     "delay": 0.16,
+     "lifetime": 0.85
     },
     {
-     "fx": "orb_energy",
-     "scale": 1.3,
-     "color": "#C9B6FF",
-     "yaw": 10.0,
-     "travel": 14.0,
-     "delay": 0.16
+     "fx": "binbun:mproj_basic_3",
+     "color": "#FFF4B8",
+     "scale": 0.75
     }
    ]
   },
@@ -3669,19 +4096,27 @@
    "layers": [
     {
      "fx": "vortex",
-     "scale": 1.2,
-     "color": "#C9B6FF"
+     "scale": 1.25,
+     "color": "#FFE48A",
+     "lifetime": 2.0
     },
     {
-     "fx": "shockwave_ring",
-     "scale": 0.8,
-     "color": "#6A4FD9",
-     "delay": 0.6
+     "fx": "rune_circle",
+     "scale": 1.3,
+     "color": "#FFF6C8",
+     "lifetime": 2.0
     },
     {
-     "fx": "binbun:evil_ball",
+     "fx": "burst_rays",
+     "scale": 0.9,
      "color": "#FFF2A8",
-     "delay": 0.1
+     "delay": 0.45
+    },
+    {
+     "fx": "binbun:short_flash_2",
+     "color": "#FFFCE0",
+     "delay": 0.1,
+     "scale": 0.7
     }
    ]
   },
@@ -3789,44 +4224,55 @@
    "school": "mage_martial_3",
    "layers": [
     {
+     "fx": "rune_circle",
+     "color": "#FFE999",
+     "scale": 1.3,
+     "lifetime": 0.9
+    },
+    {
      "fx": "orb_energy",
      "scale": 1.3,
      "color": "#FFF2A8",
      "yaw": -30.0,
-     "travel": 12.0
+     "travel": 13.0,
+     "lifetime": 0.85
     },
     {
      "fx": "orb_energy",
      "scale": 1.3,
-     "color": "#C9B6FF",
+     "color": "#FFE07A",
      "yaw": -15.0,
-     "travel": 12.0
+     "travel": 13.0,
+     "lifetime": 0.85
     },
     {
      "fx": "orb_energy",
      "scale": 1.3,
-     "color": "#FFF2A8",
-     "travel": 12.0
+     "color": "#FFFCE0",
+     "travel": 13.0,
+     "lifetime": 0.85
     },
     {
      "fx": "orb_energy",
      "scale": 1.3,
-     "color": "#C9B6FF",
+     "color": "#FFE07A",
      "yaw": 15.0,
-     "travel": 12.0
+     "travel": 13.0,
+     "lifetime": 0.85
     },
     {
      "fx": "orb_energy",
      "scale": 1.3,
      "color": "#FFF2A8",
      "yaw": 30.0,
-     "travel": 12.0
+     "travel": 13.0,
+     "lifetime": 0.85
     },
     {
      "fx": "burst_rays",
-     "scale": 0.6,
-     "color": "#6A4FD9",
-     "delay": 0.4,
+     "scale": 0.7,
+     "color": "#FFF2A8",
+     "delay": 0.35,
      "at": "target"
     }
    ]
@@ -4029,25 +4475,42 @@
      "tilt": 180.0
     },
     {
+     "fx": "aura_wind",
+     "color": "#8CE878",
+     "scale": 0.85,
+     "lifetime": 0.6
+    },
+    {
      "fx": "arrow_spectral",
      "scale": 1.5,
      "color": "#A6E36A",
-     "travel": 18.0,
-     "delay": 0.2
+     "yaw": -15.0,
+     "travel": 19.0,
+     "delay": 0.18,
+     "lifetime": 0.75
     },
     {
      "fx": "arrow_spectral",
      "scale": 1.5,
      "color": "#F3FFD0",
-     "travel": 18.0,
-     "delay": 0.35
+     "travel": 19.0,
+     "delay": 0.24,
+     "lifetime": 0.75
     },
     {
      "fx": "arrow_spectral",
      "scale": 1.5,
      "color": "#A6E36A",
-     "travel": 18.0,
-     "delay": 0.5
+     "yaw": 15.0,
+     "travel": 19.0,
+     "delay": 0.3,
+     "lifetime": 0.75
+    },
+    {
+     "fx": "binbun:muzzle_flash_2",
+     "color": "#CFFFD8",
+     "scale": 0.6,
+     "delay": 0.18
     }
    ]
   },
@@ -4090,13 +4553,23 @@
    "layers": [
     {
      "fx": "arrow_spectral",
-     "color": "#B6F04A",
+     "color": "#8FE84A",
      "travel": 24.0,
-     "scale": 1.5
+     "scale": 1.5,
+     "lifetime": 0.75
+    },
+    {
+     "fx": "mark_glyph",
+     "color": "#6C3FA8",
+     "scale": 0.85,
+     "delay": 0.2,
+     "lifetime": 1.4,
+     "at": "target"
     },
     {
      "fx": "binbun:evil_projectile",
-     "color": "#E9FF9E"
+     "color": "#B6F04A",
+     "scale": 0.85
     }
    ]
   },
@@ -4140,15 +4613,38 @@
    "layers": [
     {
      "fx": "dash_streak",
-     "scale": 0.8,
-     "color": "#E9FF9E"
+     "scale": 0.9,
+     "color": "#B89EFF"
     },
     {
      "fx": "aura_shadow",
-     "scale": 0.6,
+     "scale": 0.55,
      "color": "#5B3A8A",
-     "delay": 0.1,
-     "lifetime": 0.6
+     "lifetime": 0.5
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.4,
+     "color": "#B6F04A",
+     "yaw": -8.0,
+     "travel": 20.0,
+     "delay": 0.12,
+     "lifetime": 0.7
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.4,
+     "color": "#E9FF9E",
+     "yaw": 8.0,
+     "travel": 20.0,
+     "delay": 0.22,
+     "lifetime": 0.7
+    },
+    {
+     "fx": "binbun:muzzle_flash_5",
+     "color": "#8E6BFF",
+     "scale": 0.6,
+     "delay": 0.12
     }
    ]
   },
@@ -4184,39 +4680,68 @@
    "school": "ranger_martial_2",
    "layers": [
     {
+     "fx": "aura_shadow",
+     "color": "#4B2A7A",
+     "scale": 0.65,
+     "lifetime": 0.85
+    },
+    {
      "fx": "arrow_spectral",
-     "scale": 1.5,
+     "scale": 1.45,
+     "color": "#9F7CFF",
+     "yaw": -9.0,
+     "travel": 23.0,
+     "lifetime": 0.75
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.45,
      "color": "#B6F04A",
-     "yaw": -6.0,
-     "travel": 22.0
+     "yaw": 9.0,
+     "travel": 23.0,
+     "delay": 0.05,
+     "lifetime": 0.75
     },
     {
      "fx": "arrow_spectral",
-     "scale": 1.5,
+     "scale": 1.45,
+     "color": "#9F7CFF",
+     "yaw": -5.0,
+     "travel": 23.0,
+     "delay": 0.1,
+     "lifetime": 0.75
+    },
+    {
+     "fx": "arrow_spectral",
+     "scale": 1.45,
      "color": "#E9FF9E",
-     "yaw": 6.0,
-     "travel": 22.0,
-     "delay": 0.06
+     "yaw": 5.0,
+     "travel": 23.0,
+     "delay": 0.15,
+     "lifetime": 0.75
     },
     {
      "fx": "arrow_spectral",
-     "scale": 1.5,
-     "color": "#B6F04A",
-     "yaw": -3.0,
-     "travel": 22.0,
-     "delay": 0.12
+     "scale": 1.45,
+     "color": "#9F7CFF",
+     "yaw": -2.0,
+     "travel": 23.0,
+     "delay": 0.2,
+     "lifetime": 0.75
     },
     {
      "fx": "arrow_spectral",
-     "scale": 1.5,
+     "scale": 1.45,
      "color": "#E9FF9E",
-     "yaw": 3.0,
-     "travel": 22.0,
-     "delay": 0.18
+     "yaw": 2.0,
+     "travel": 23.0,
+     "delay": 0.25,
+     "lifetime": 0.75
     },
     {
      "fx": "binbun:muzzle_flash_5",
-     "color": "#5B3A8A"
+     "color": "#6C3FA8",
+     "scale": 0.7
     }
    ]
   },
@@ -4377,13 +4902,29 @@
    "layers": [
     {
      "fx": "arrow_spectral",
-     "color": "#7FE0FF",
+     "color": "#FFF3A8",
      "travel": 22.0,
-     "scale": 1.5
+     "scale": 1.5,
+     "lifetime": 0.8
+    },
+    {
+     "fx": "shockwave_ring",
+     "color": "#FFE794",
+     "scale": 0.75,
+     "delay": 0.22,
+     "at": "target"
     },
     {
      "fx": "binbun:mproj_basic_3",
-     "color": "#FFFFFF"
+     "color": "#FFFCE0",
+     "scale": 0.85
+    },
+    {
+     "fx": "binbun:short_flash_2",
+     "color": "#FFF6C8",
+     "scale": 0.65,
+     "delay": 0.24,
+     "at": "target"
     }
    ]
   },
@@ -5395,6 +5936,28 @@
     {
      "fx": "dash_streak",
      "color": "#FFE0C0"
+    },
+    {
+     "fx": "claw_triple",
+     "color": "#FF8A5A",
+     "scale": 0.95,
+     "offset": [
+      0.5,
+      0.8,
+      -1.2
+     ],
+     "delay": 0.25
+    },
+    {
+     "fx": "binbun:claw",
+     "color": "#FFE0C0",
+     "scale": 0.7,
+     "offset": [
+      0.5,
+      0.8,
+      -1.2
+     ],
+     "delay": 0.35
     }
    ]
   },
