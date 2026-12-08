@@ -223,6 +223,23 @@ func _capsule(radius: float, height: float) -> CapsuleShape3D:
     shape.height = height * body_scale
     return shape
 
+# Quay mặt theo hướng ngang. Bỏ qua khi hướng/vị trí không hợp lệ (look_at báo lỗi mỗi khung).
+var _bad_position_logged := false
+func _face(direction: Vector3) -> void:
+    var flat := Vector3(direction.x, 0.0, direction.z)
+    if not global_position.is_finite() or not flat.is_finite():
+        if not _bad_position_logged:
+            _bad_position_logged = true
+            push_warning("enemy %s: vị trí/hướng không hợp lệ %s %s" % [archetype_id, global_position, direction])
+        return
+    if flat.length_squared() < 0.0001:
+        return
+    var target_point := global_position + flat.normalized()
+    if target_point.is_equal_approx(global_position):
+        return
+    look_at(target_point, Vector3.UP)
+
+
 func setup(player: PrototypePlayer) -> void:
     target = player
     var definition := EnemyDB.get_def(archetype_id)
@@ -373,9 +390,9 @@ func _physics_process(delta: float) -> void:
     if not awakened and patrol_radius > 0.0:
         desired = _patrol_velocity()
     if awakened and distance > 0.01:
-        look_at(global_position + to_player.normalized(), Vector3.UP)
+        _face(to_player)
     elif desired.length_squared() > 0.01:
-        look_at(global_position + desired, Vector3.UP)
+        _face(desired)
     if visual != null and (awakened or patrol_radius > 0.0) and not just_awakened and visual.current_animation != "Skeletons_Awaken_Floor":
         visual.play(("Skeletons_Walking" if _is_bone() else "Running_A") if desired.length_squared() > 0.15 else "Idle_A")
     velocity.x = move_toward(velocity.x, desired.x, delta * 14.0)
@@ -475,7 +492,7 @@ func _return_to_spawn(delta: float) -> void:
         return
     var direction := _navigation_direction(_spawn_position, offset.normalized())
     if direction.length_squared() > 0.0:
-        look_at(global_position + direction, Vector3.UP)
+        _face(direction)
     velocity = direction * move_speed
     if visual != null:
         visual.play("Skeletons_Walking" if _is_bone() else "Walking_A")
@@ -537,7 +554,7 @@ func _begin_skill(skill: Dictionary) -> bool:
     if skill.get("rear_half", false):
         skill_direction = global_transform.basis.z
     else:
-        look_at(global_position + skill_direction, Vector3.UP)
+        _face(skill_direction)
     if archetype_id == "highland_ancient_dragon" and boss_phase == 2:
         destination.y = R7Layout.height(Vector2(destination.x, destination.z))
     skill_origin = origin
