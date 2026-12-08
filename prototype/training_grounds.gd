@@ -132,7 +132,7 @@ func _spawn_dummies() -> void:
 		dummies.append(dummy)
 
 func _spawn_roamer() -> void:
-	roamers.assign(roamers.filter(func(e: PrototypeEnemy) -> bool: return is_instance_valid(e) and not e.dead))
+	roamers.assign(roamers.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as PrototypeEnemy).dead))
 	var archetype: String = ROAMER_ARCHETYPES[randi() % ROAMER_ARCHETYPES.size()]
 	var at := ORIGIN + Vector3(randf_range(-10.0, 10.0), 0.2, randf_range(-14.0, -9.0))
 	var enemy: PrototypeEnemy = main._create_enemy(archetype, at, main.char_stats.level, "QuaiTap", "training")

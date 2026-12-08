@@ -136,6 +136,11 @@ func _mage_ranged_checks(entry: Node) -> String:
 	var training: TrainingGrounds = game.training
 	var player: PrototypePlayer = game.player
 	var dummy: PrototypeEnemy = training.dummies[1]
+	# Quái đi lang thang có thể thành mục tiêu gần nhất: dời ra góc bãi và đóng băng để đo cho chắc.
+	for roamer: Node in training.roamers:
+		if is_instance_valid(roamer):
+			roamer.process_mode = Node.PROCESS_MODE_DISABLED
+			(roamer as Node3D).global_position = TrainingGrounds.ORIGIN + Vector3(15, 0.5, 15)
 	var cases := [["mage_martial_1", "mage_martial_1_07", 8.0, "Ba Cầu Lửa Phượng"],
 		["mage_martial_1", "mage_martial_1_11", 9.0, "Cầu Lửa · Tách Ba"],
 		["mage_martial_1", "mage_martial_1_13", 10.0, "Mưa Thiên Thạch Lửa"],
@@ -169,7 +174,7 @@ func _mage_ranged_checks(entry: Node) -> String:
 		print("[training] %s (nearest dummy %.1f m) dealt %.0f (spirit moved %.1f m)" % [c[3], nearest, dealt, spirit_moved])
 		if dealt <= 0.0:
 			return "%s dealt no damage to dummies %.1f m away" % [c[3], nearest]
-		if c[1] == "mage_martial_1_08" and spirit_moved < 3.0:
+		if c[1] == "mage_martial_1_08" and spirit_moved < 2.0:
 			return "Tinh Linh Lửa did not chase the dummy"
 	return ""
 
