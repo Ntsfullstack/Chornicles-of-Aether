@@ -835,7 +835,9 @@ func _run_mechanic(mechanic: String, recipe: String, element: String, power: flo
             var ticks: float = maxf(1.0, ceilf(duration / (0.8 if mechanic == "summon" else 0.5)))
             # Tổng sát thương cả vùng ≈ (1,5 + 0,1×thời gian)× hệ số, chia đều cho các nhịp.
             var per_tick: float = power * (1.5 + 0.1 * duration) / ticks
-            _martial_zone(recipe, aimed if mechanic != "field" or reach <= 6.0 else origin, per_tick, school, element, mechanic,
+            # ground_target: vùng rơi xuống chỗ quái (mưa thiên thạch, sao băng) thay vì quanh chân người chơi.
+            var zone_at: Vector3 = aimed if mechanic != "field" or reach <= 6.0 or bool(values.get("ground_target", false)) else origin
+            _martial_zone(recipe, zone_at, per_tick, school, element, mechanic,
                 duration, radius, status if not status.is_empty() else ("slow" if mechanic == "trap" else ""), fx)
         "buff", "counter":
             SkillFxKitScript.play(effects_parent, recipe, origin, rotation.y, element)
@@ -851,11 +853,17 @@ func _run_mechanic(mechanic: String, recipe: String, element: String, power: flo
             var arc: float = float(values.get("arc", 360.0 if mechanic in ["ultimate", "control", "reaction"] else 140.0))
             if bool(values.get("fan", false)):
                 arc = minf(arc, 70.0)
+            # ground_target: nổ tại chỗ quái (sao chổi rơi) với bán kính radius, không phải quanh người chơi.
+            var ground: bool = bool(values.get("ground_target", false))
+            var burst_at: Vector3 = aimed if ground else origin
+            var burst_reach: float = float(values.get("radius", maxf(4.0, reach * 0.6))) if ground else reach
+            if ground:
+                arc = 360.0
             for hit: int in hits:
                 var hit_power: float = power / hits
                 if hit == hits - 1 and bool(values.get("final_crit", false)):
                     hit_power *= 1.5
-                _martial_burst(impact + 0.15 * hit, origin, facing, reach, arc, hit_power, school, element, 0,
+                _martial_burst(impact + 0.15 * hit, burst_at, facing, burst_reach, arc, hit_power, school, element, 0,
                     mechanic == "control" and hit == 0, status, status_time, fx)
 
 ## Hiệu ứng lên bản thân khi tung chiêu: hồi máu, khiên, buff, bất tử, hồi chiêu, và trạng thái vùng quanh người.
@@ -1054,6 +1062,8 @@ func _martial_zone(recipe: String, at: Vector3, power: float, school: String, el
         if not is_instance_valid(field) or field.is_queued_for_deletion() or not is_inside_tree():
             return
         elapsed += step
+        if mechanic == "summon":
+            at = _summon_step(field, at, step)
         for enemy: PrototypeEnemy in _martial_enemies():
             if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= radius + _body_radius(enemy):
                 _martial_hit(enemy, power, at, element, school, fx)
@@ -1063,6 +1073,32 @@ func _martial_zone(recipe: String, at: Vector3, power: float, school: String, el
             effect.dismiss()
     _martial_effects.erase(field)
     get_tree().create_timer(0.45, false).timeout.connect(field.queue_free)
+
+## Linh thể triệu hồi tự đuổi quái gần nhất quanh người chơi (≤ 12 m); không có quái thì bay theo người chơi.
+## Dời cả nút chứa (hiệu ứng là con của nó) trong nhịp này, trả về vị trí mới để tính sát thương.
+func _summon_step(field: Node3D, at: Vector3, step: float) -> Vector3:
+    var best: PrototypeEnemy = null
+    var best_distance: float = 12.0
+    for enemy: PrototypeEnemy in _martial_enemies():
+        if is_instance_valid(enemy) and not enemy.dead:
+            var gap: float = enemy.global_position.distance_to(global_position)
+            if gap < best_distance:
+                best_distance = gap
+                best = enemy
+    var goal: Vector3 = global_position + global_basis.x * 1.2
+    if best != null:
+        goal = best.global_position
+        var back: Vector3 = goal - at
+        back.y = 0.0
+        if back.length() > 0.8:
+            goal -= back.normalized() * 0.8
+    goal.y = global_position.y
+    var travel: Vector3 = goal - at
+    var dest: Vector3 = at + travel.limit_length(9.0 * step)
+    var tween := field.create_tween()
+    tween.tween_property(field, "global_position", dest, minf(step, 0.35)).set_trans(Tween.TRANS_SINE)
+    return dest
+
 
 func can_cast(id: String) -> bool:
     if stats == null or Elements.is_stunned(element_state) or float(cooldowns.get(id, 0.0)) > 0.0:

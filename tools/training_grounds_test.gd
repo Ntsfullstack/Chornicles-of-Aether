@@ -88,6 +88,9 @@ func _run() -> void:
 		return _fail("Training wrote a save file")
 	if not await _dash_hits_big_dummy(entry):
 		return _fail("Dash skill (Chém Chớp Nhoáng) dealt no damage to a large dummy")
+	var ranged_error: String = await _mage_ranged_checks(entry)
+	if not ranged_error.is_empty():
+		return _fail(ranged_error)
 	print("TRAINING GROUNDS TEST PASSED (%d casts)" % casts)
 	entry.queue_free()
 	await process_frame
@@ -122,6 +125,53 @@ func _dash_hits_big_dummy(entry: Node) -> bool:
 		return false
 	print("[training] dash dealt %.0f (skill=%s, dist=%.2f)" % [dealt, player.skill_id_for_button("skill_one"), player.global_position.distance_to(dummy.global_position)])
 	return dealt > 0.0
+
+## Chiêu pháp sư tầm xa phải trúng quái ở xa, vùng thiên thạch rơi chỗ quái, tinh linh tự đuổi quái.
+func _mage_ranged_checks(entry: Node) -> String:
+	var current: Node = entry.get_node_or_null("PrototypeMain")
+	current.training._switch_class("mage")
+	await process_frame
+	await process_frame
+	var game: Node = await _wait_game(entry, "mage")
+	var training: TrainingGrounds = game.training
+	var player: PrototypePlayer = game.player
+	var dummy: PrototypeEnemy = training.dummies[1]
+	var cases := [["mage_martial_1", "mage_martial_1_07", 8.0, "Ba Cầu Lửa Phượng"],
+		["mage_martial_1", "mage_martial_1_11", 9.0, "Cầu Lửa · Tách Ba"],
+		["mage_martial_1", "mage_martial_1_13", 10.0, "Mưa Thiên Thạch Lửa"],
+		["mage_martial_3", "mage_martial_3_10", 10.0, "Sao Băng Rơi"],
+		["mage_martial_1", "mage_martial_1_08", 7.0, "Tinh Linh Lửa"]]
+	for c: Array in cases:
+		for each: PrototypeEnemy in training.dummies:
+			each.health = each.maximum_health
+		training._equip_martial(c[0], c[1], "skill_one")
+		# Đứng xa hình nộm giữa, quay lưng về hai hình nộm bên (chúng ở phía trước theo trục z).
+		player.global_position = dummy.global_position + Vector3(0, 0, c[2])
+		player.look_at(Vector3(dummy.global_position.x, player.global_position.y, dummy.global_position.z))
+		for i: int in 3:
+			await physics_frame
+		player.skill_lock_time = 0.0
+		player.attack_cooldown = 0.0
+		var cast_at: Vector3 = player.global_position
+		player.skill(0)
+		var spirit_moved: float = 0.0
+		for i: int in 150:
+			await physics_frame
+			player.global_position = cast_at
+			for node: Node in game.get_children():
+				if node.name.begins_with("MartialSpirit"):
+					spirit_moved = maxf(spirit_moved, (node as Node3D).global_position.distance_to(cast_at))
+		var dealt: float = 0.0
+		var nearest: float = 99.0
+		for each: PrototypeEnemy in training.dummies:
+			dealt += each.maximum_health - each.health
+			nearest = minf(nearest, each.global_position.distance_to(cast_at))
+		print("[training] %s (nearest dummy %.1f m) dealt %.0f (spirit moved %.1f m)" % [c[3], nearest, dealt, spirit_moved])
+		if dealt <= 0.0:
+			return "%s dealt no damage to dummies %.1f m away" % [c[3], nearest]
+		if c[1] == "mage_martial_1_08" and spirit_moved < 3.0:
+			return "Tinh Linh Lửa did not chase the dummy"
+	return ""
 
 func _wait_game(entry: Node, class_id: String) -> Node:
 	for i: int in 900:

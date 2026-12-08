@@ -443,10 +443,12 @@
      "element": "fire",
      "slot": 7,
      "params": {
-      "range": 4.0,
-      "hits": 3
+      "range": 11.0,
+      "hits": 3,
+      "run": "projectile",
+      "pierce": 1
      },
-     "range": 4.0
+     "range": 11.0
     },
     {
      "id": "mage_martial_1_08",
@@ -686,8 +688,12 @@
      "params": {
       "status": "burn",
       "status_time": 3.0,
-      "run": "combo"
-     }
+      "run": "projectile",
+      "range": 12.0,
+      "fan": true,
+      "hits": 3
+     },
+     "range": 12.0
     },
     {
      "id": "mage_martial_1_12",
@@ -845,7 +851,8 @@
      "params": {
       "range": 14.0,
       "duration": 6.0,
-      "run": "field"
+      "run": "field",
+      "ground_target": true
      },
      "range": 14.0
     }
@@ -2305,7 +2312,8 @@
       "status": "slow",
       "status_time": 2.0,
       "run": "field",
-      "duration": 4.0
+      "duration": 4.0,
+      "ground_target": true
      },
      "range": 12.0
     },
