@@ -667,6 +667,18 @@ static func weapon_profile(weapon_class: String) -> Dictionary:
     return WeaponTypes.profile(weapon_class)
 
 
+# Động tác khi tung chiêu. "attack"/"dash"/"cast" là bí danh; còn lại là tên animation KayKit
+# (Melee_Block_Attack, Melee_2H_Attack_Spin, Jump_Full_Long, Ranged_Magic_Summon, Throw...).
+# Tên không có trong bộ animation thì lùi về đòn đánh của vũ khí đang cầm.
+func _play_skill_anim(animation: String) -> void:
+    if visual == null:
+        return
+    var resolved: String = {"dash": "Dodge_Forward", "cast": "Ranged_Magic_Shoot"}.get(animation, animation)
+    if resolved == "attack" or not visual.has_anim(resolved):
+        resolved = attack_animation(stats.active_weapon_class(), 1)
+    visual.play_once(resolved)
+
+
 static func attack_animation(weapon_class: String, step: int) -> String:
     var clips: Array = WeaponTypes.profile(weapon_class)["animations"]
     return str(clips[clampi(step - 1, 0, clips.size() - 1)])
@@ -770,11 +782,7 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     attack_serial += 1
     attack_cooldown = maxf(attack_cooldown, 0.45)
     var animation: String = str(profile.get("anim", "attack"))
-    if visual != null:
-        match animation:
-            "dash": visual.play_once("Dodge_Forward")
-            "cast": visual.play_once("Spellcast_Shoot")
-            _: visual.play_once(attack_animation(stats.active_weapon_class(), 1))
+    _play_skill_anim(animation)
     action_fired.emit(action_name)
     var mechanic: String = str(profile.get("mechanic", "combo"))
     var origin: Vector3 = global_position
@@ -1095,8 +1103,8 @@ func _cast(id: String, action_name: String) -> void:
     action_fired.emit(action_name)
     var anim := {"jump_slash": "Melee_1H_Attack_Jump_Chop", "whirlwind": "Melee_2H_Attack_Spin", "sky_dance": "Melee_2H_Attack_Spinning"}
     if visual != null:
-        var fallback: String = {"knight": "Melee_1H_Attack_Chop", "mage": "Spellcast_Shoot", "ranger": "Ranged_Bow_Release", "barbarian": "Melee_2H_Attack_Chop"}.get(stats.character_id, "Melee_1H_Attack_Chop")
-        visual.play_once(str(anim.get(id, fallback)))
+        var fallback: String = {"knight": "Melee_1H_Attack_Chop", "mage": "Ranged_Magic_Shoot", "ranger": "Ranged_Bow_Release", "barbarian": "Melee_2H_Attack_Chop"}.get(stats.character_id, "Melee_1H_Attack_Chop")
+        _play_skill_anim(str(d.get("anim", anim.get(id, fallback))))
     skill_lock_time = 1.2 if id == "whirlwind" else 0.7
     spinning_skill = id == "whirlwind"
     attack_serial += 1

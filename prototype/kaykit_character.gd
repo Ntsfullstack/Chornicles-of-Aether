@@ -182,6 +182,9 @@ func play(anim: String, blend: float = 0.15) -> void:
 	current_animation = anim
 	animation_player.play(full_name, blend)
 
+func has_anim(anim: String) -> bool:
+	return animation_player != null and not _resolve_animation(anim).is_empty()
+
 func play_once(anim: String, then: Callable = Callable()) -> void:
 	if animation_player == null:
 		return
