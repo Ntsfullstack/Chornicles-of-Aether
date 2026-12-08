@@ -61,7 +61,7 @@ func _run() -> void:
 	dummy.position = Vector3(0, 0, -7)
 	var cam := Camera3D.new()
 	world.add_child(cam)
-	cam.position = Vector3(9.0, 5.0, -3.5)
+	cam.position = Vector3(9.0, 5.0, -3.5) if OS.get_environment("REVIEW_CAM") != "behind" else Vector3(1.5, 11.0, 3.0)
 	cam.look_at(Vector3(0, 1.0, -3.5))
 	var stage := Node3D.new()
 	world.add_child(stage)

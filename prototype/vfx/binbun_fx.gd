@@ -141,8 +141,14 @@ static func _is_static_blast(key: String) -> bool:
             return true
     return false
 
-static func _is_flying_projectile(key: String) -> bool:
-    return key in ["fire_projectile", "evil_projectile"] or key.begins_with("mproj_basic_") or key.begins_with("mproj_javelin_") or key.begins_with("mproj_wave_")
+## Asset Binbun có hướng (đạn phép, chớp nòng/chớp lúc tung chiêu, lửa phóng, vệt chém) được vẽ hướng tới +X.
+static func _faces_plus_x(key: String) -> bool:
+    if key in ["fire_projectile", "evil_projectile", "fire_cast"]:
+        return true
+    for prefix: String in ["mproj_", "muzzle_flash_", "short_flash_", "wide_flash_", "big_flash_"]:
+        if key.begins_with(prefix):
+            return true
+    return false
 
 ## colors: [chính, phụ, tối]. Màu phụ/tối tự suy ra nếu thiếu.
 ## lifetime <= 0 -> dùng độ dài animation "main" của hiệu ứng.
@@ -176,10 +182,11 @@ static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], s
     if absf(scale - 1.0) > 0.001 and _is_static_blast(key):
         for node in fx.find_children("*", "GPUParticles3D", true, false):
             (node as GPUParticles3D).local_coords = true
-    # Đạn phép Binbun vẽ hướng bay theo +X (đuôi ở −X), còn mọi chỗ gọi ngắm theo −Z (look_at / yaw):
-    # xoay phần con 90° quanh Y để đầu đạn hướng −Z — trước đây cầu lửa bay ngang, đuôi lửa chĩa sang bên.
-    if _is_flying_projectile(key):
-        var turn := Basis(Vector3.UP, PI * 0.5)
+    # Asset có hướng vẽ tới +X, còn mọi chỗ gọi ngắm theo −Z (look_at / yaw): xoay phần con 90° quanh Y.
+    # Trước đây cầu lửa bay ngang, chớp năng lượng lúc tung chiêu nằm vuông góc hướng nhìn.
+    # Vệt chém "slash" thì ngược lại: quét về −X.
+    if _faces_plus_x(key) or key == "slash":
+        var turn := Basis(Vector3.UP, PI * 0.5 if key != "slash" else -PI * 0.5)
         for child in fx.get_children():
             if child is Node3D:
                 (child as Node3D).transform = Transform3D(turn, Vector3.ZERO) * (child as Node3D).transform
