@@ -141,6 +141,9 @@ static func _is_static_blast(key: String) -> bool:
             return true
     return false
 
+static func _is_flying_projectile(key: String) -> bool:
+    return key in ["fire_projectile", "evil_projectile"] or key.begins_with("mproj_basic_") or key.begins_with("mproj_javelin_") or key.begins_with("mproj_wave_")
+
 ## colors: [chính, phụ, tối]. Màu phụ/tối tự suy ra nếu thiếu.
 ## lifetime <= 0 -> dùng độ dài animation "main" của hiệu ứng.
 static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], scale := 1.0, yaw := 0.0, lifetime := 0.0, speed := 1.0) -> Node3D:
@@ -173,6 +176,13 @@ static func spawn(parent: Node, key: String, pos: Vector3, colors: Array = [], s
     if absf(scale - 1.0) > 0.001 and _is_static_blast(key):
         for node in fx.find_children("*", "GPUParticles3D", true, false):
             (node as GPUParticles3D).local_coords = true
+    # Đạn phép Binbun vẽ hướng bay theo +X (đuôi ở −X), còn mọi chỗ gọi ngắm theo −Z (look_at / yaw):
+    # xoay phần con 90° quanh Y để đầu đạn hướng −Z — trước đây cầu lửa bay ngang, đuôi lửa chĩa sang bên.
+    if _is_flying_projectile(key):
+        var turn := Basis(Vector3.UP, PI * 0.5)
+        for child in fx.get_children():
+            if child is Node3D:
+                (child as Node3D).transform = Transform3D(turn, Vector3.ZERO) * (child as Node3D).transform
     if "one_shot" in fx:
         fx.one_shot = true
     if "autoplay" in fx:
