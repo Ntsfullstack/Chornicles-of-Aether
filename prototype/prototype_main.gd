@@ -115,6 +115,9 @@ var world_map: PrototypeWorldMap
 var hud_debug_frames: int = 0
 var selected_character_id := "rogue"
 var start_fresh := false
+## Phòng Tập (chỉ bản debug): xem prototype/training_grounds.gd.
+var training_mode := false
+var training: TrainingGrounds
 var vibration_enabled := true
 var previous_health := -1.0
 var in_dungeon := false
@@ -372,6 +375,11 @@ func _ready() -> void:
         _enter_dungeon()
     else:
         _queue_save()
+    if training_mode:
+        training = TrainingGrounds.new()
+        training.name = "TrainingGrounds"
+        add_child(training)
+        training.setup(self)
     booted = true
     if boot_async:
         set_process(true)
@@ -849,7 +857,7 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     return at
 
 func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: bool) -> bool:
-    if in_instance() or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
+    if training_mode or in_instance() or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
     if current == r7_map and zone.region != HIGHLAND:

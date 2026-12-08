@@ -83,6 +83,7 @@ func _show_menu() -> void:
     menu.save_data = SaveSystem.load_data()
     menu.continue_requested.connect(_start_game)
     menu.new_game_requested.connect(_begin_onboarding)
+    menu.training_requested.connect(func() -> void: _start_game("rogue", true, "", true))
     layer.add_child(menu)
 
 func _apply_theme(n: Node) -> void:
@@ -181,7 +182,16 @@ func _on_character_confirmed(id: String) -> void:
 
 var _game_started: bool = false
 
-func _start_game(id: String, new_game := false, player_name: String = "") -> void:
+## Phòng Tập: đổi lớp bằng cách dựng lại game với lớp mới (bản lưu vẫn tắt).
+func restart_training(id: String) -> void:
+    for child: Node in get_children():
+        if child.get("training_mode") == true:
+            child.queue_free()
+    await get_tree().process_frame
+    _game_started = false
+    _start_game(id, true, "", true)
+
+func _start_game(id: String, new_game := false, player_name: String = "", training := false) -> void:
     # Chặn bấm đúp "Tiếp tục"/"Chọn": trước đây mỗi lần bấm tạo thêm một ván chồng lên nhau.
     if _game_started:
         return
@@ -214,6 +224,10 @@ func _start_game(id: String, new_game := false, player_name: String = "") -> voi
         await get_tree().process_frame
     var game: Node = packed.instantiate()
     game.start_fresh = new_game
+    game.training_mode = training
+    if training:
+        # Tắt lưu trước khi dựng game: Phòng Tập không được ghi đè hành trình thật.
+        SaveSystem.enabled = false
     # Dựng thế giới rải qua nhiều khung hình (thanh tải chạy theo từng vùng) — chặn liền một mạch thì iPhone
     # đứng hình quá lâu và bị iOS giết app.
     game.boot_async = true
@@ -225,7 +239,7 @@ func _start_game(id: String, new_game := false, player_name: String = "") -> voi
     if not game.booted:
         await game.boot_finished
     print("[entry] game loaded in %d ms" % (Time.get_ticks_msec() - started_ms))
-    if new_game:
+    if new_game and not training:
         game._save_game()
     (loading.bar as ProgressBar).value = 100.0
     # Giữ màn tải thêm chút cho vài khung đầu (biên dịch shader, dựng cỏ) rồi mờ dần.

@@ -6,6 +6,7 @@ const SETTINGS_PATH := "user://settings.json"
 
 signal new_game_requested
 signal continue_requested(character_id: String)
+signal training_requested
 
 var save_data: Dictionary
 var continue_button: Button
@@ -73,6 +74,9 @@ func _build() -> void:
     continue_button = _button("TIẾP TỤC", _continue_game, true)
     menu_column.add_child(continue_button)
     menu_column.add_child(_button("CHƠI MỚI", _new_game, true))
+    if OS.is_debug_build():
+        # Chỉ bản debug: Phòng Tập thử mọi kỹ năng của mọi lớp, không đụng tới bản lưu.
+        menu_column.add_child(_button("PHÒNG TẬP", training_requested.emit, false))
     menu_column.add_child(_button("CÀI ĐẶT", _open_settings, false))
     menu_column.add_child(_button("GHI CÔNG", _open_credits, false))
     if not OS.has_feature("mobile"):

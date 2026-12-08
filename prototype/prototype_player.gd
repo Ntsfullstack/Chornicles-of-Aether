@@ -46,6 +46,10 @@ var dodge_cooldown: float = 0.0
 const QUICK_POTION_COOLDOWN: float = 1.3
 var quick_potion_cooldown: float = 0.0
 var cooldowns: Dictionary = {"jump_slash": 0.0, "whirlwind": 0.0, "sky_dance": 0.0}
+## Phòng Tập (chỉ bản debug): không hồi chiêu, mana luôn đầy, không mất máu.
+var training_mode: bool = false
+## Phòng Tập: ép nút ULTI dùng tuyệt kỹ lớp này (rỗng = theo cấp đã học như bình thường).
+var ultimate_override: String = ""
 var _martial_buff_time: float = 0.0
 var _martial_parry_time: float = 0.0
 var _martial_reflect: float = 0.0
@@ -147,6 +151,8 @@ func refresh_stats(fill := false) -> void:
         if level > 0 and level >= best_level:
             best_level = level
             ultimate_id = ult
+    if not ultimate_override.is_empty() and ultimate_override in ult_ids:
+        ultimate_id = ultimate_override
     var martial_one: String = stats.equipped_martial_node("skill_one")
     var martial_two: String = stats.equipped_martial_node("skill_two")
     var martial_ultimate: String = stats.equipped_martial_node("ultimate")
@@ -207,7 +213,10 @@ func _physics_process(delta: float) -> void:
     combo_time = maxf(0.0, combo_time - delta)
     since_hit += delta
     for k in cooldowns:
-        cooldowns[k] = maxf(0.0, float(cooldowns[k]) - delta)
+        cooldowns[k] = 0.0 if training_mode else maxf(0.0, float(cooldowns[k]) - delta)
+    if training_mode and energy < max_energy:
+        energy = max_energy
+        energy_changed.emit(energy, max_energy)
     _martial_buff_time = maxf(0.0, _martial_buff_time - delta)
     _martial_parry_time = maxf(0.0, _martial_parry_time - delta)
     _martial_shield_time = maxf(0.0, _martial_shield_time - delta)
@@ -1281,6 +1290,8 @@ func heal(amount: float) -> void:
 
 
 func take_damage(amount: float, source: Vector3, element: String = "", attacker: Node3D = null) -> float:
+    if training_mode:
+        return 0.0
     if _martial_parry_time > 0.0:
         _martial_parry_time = 0.0
         if is_instance_valid(attacker) and attacker is PrototypeEnemy:

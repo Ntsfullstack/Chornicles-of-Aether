@@ -125,7 +125,12 @@ static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, eleme
         var s := scale * float(layer.get("scale", 1.0))
         var delay := float(layer.get("delay", 0.0))
         if delay > 0.0 and parent.is_inside_tree():
-            parent.get_tree().create_timer(delay).timeout.connect(_play_layer.bind(parent, layer, at, layer_yaw, color, s))
+            # Nơi chứa có thể đã bị xoá trước khi hết hẹn giờ (rời hầm ngục, nạp lại game): bỏ qua lớp đó.
+            var parent_ref: WeakRef = weakref(parent)
+            parent.get_tree().create_timer(delay).timeout.connect(func() -> void:
+                var holder: Node = parent_ref.get_ref() as Node
+                if holder != null and holder.is_inside_tree():
+                    _play_layer(holder, layer, at, layer_yaw, color, s))
             continue
         var node := _play_layer(parent, layer, at, layer_yaw, color, s)
         if node != null:
