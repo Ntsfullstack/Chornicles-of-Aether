@@ -51,12 +51,20 @@ func setup(game: Node) -> void:
 	main._show_combat_text("Phòng Tập · %s" % CharacterDB.display_name(stats.character_id))
 
 func _process(_delta: float) -> void:
-	# Hình nộm không bao giờ chết: tụt dưới nửa máu thì hồi đầy.
-	for dummy: PrototypeEnemy in dummies:
-		if is_instance_valid(dummy) and not dummy.dead and dummy.health < dummy.maximum_health * 0.5:
+	# Hình nộm không bao giờ chết (tụt dưới nửa máu thì hồi đầy) và đứng yên tại chỗ: đòn hất văng từng đẩy
+	# hình nộm rơi khỏi mép bãi, các chiêu sau đó không còn gì để trúng.
+	for index: int in dummies.size():
+		var dummy: PrototypeEnemy = dummies[index]
+		if not is_instance_valid(dummy) or dummy.dead:
+			continue
+		if dummy.health < dummy.maximum_health * 0.5:
 			dummy.health = dummy.maximum_health
 			if dummy.health_bar != null:
 				dummy.health_bar.value = dummy.health
+		var home: Vector3 = ORIGIN + DUMMY_SPOTS[index]
+		if Vector2(dummy.global_position.x - home.x, dummy.global_position.z - home.z).length() > 0.05 or dummy.global_position.y < home.y - 1.0:
+			dummy.global_position = home
+			dummy.velocity = Vector3.ZERO
 
 # ---------- Bãi tập ----------
 func _build_arena() -> void:
@@ -81,6 +89,16 @@ func _build_arena() -> void:
 	body.add_child(shape)
 	body.position = floor_piece.position
 	arena.add_child(body)
+	# Tường vô hình quanh bãi: quái/hình nộm bị hất văng không rơi khỏi mép.
+	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var wall := StaticBody3D.new()
+		var wall_shape := CollisionShape3D.new()
+		var wall_box := BoxShape3D.new()
+		wall_box.size = Vector3(0.5 if side.x != 0.0 else FLOOR_SIZE, 6.0, 0.5 if side.z != 0.0 else FLOOR_SIZE)
+		wall_shape.shape = wall_box
+		wall.add_child(wall_shape)
+		wall.position = side * (FLOOR_SIZE * 0.5 + 0.25) + Vector3(0, 3.0, 0)
+		arena.add_child(wall)
 	# Vòng đo tầm: 4 m và 8 m quanh chỗ đứng để ước lượng tầm đánh của kỹ năng.
 	var line := StandardMaterial3D.new()
 	line.albedo_color = Color("#E9D7AE")
