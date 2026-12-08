@@ -105,7 +105,7 @@ func _fail(message: String) -> void:
 func _wait_game(entry: Node) -> Node:
     for i: int in 600:
         var game: Node = entry.get_node_or_null("PrototypeMain")
-        if game != null and game.get("char_stats") != null:
+        if game != null and game.get("char_stats") != null and bool(game.get("booted")):
             return game
         await process_frame
     return null

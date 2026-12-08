@@ -191,7 +191,31 @@ var _last_saved_position := Vector3.INF
 func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
     return village_root != null and village_root._is_path_or_square(position, margin)
 
+## Màn tải bật boot_async: dựng thế giới rải qua nhiều khung hình (mỗi vùng một khung) thay vì chặn luồng chính
+## liền vài giây — trên iPhone đứng hình quá lâu thì iOS giết app. Tool/test không bật nên vẫn dựng đồng bộ.
+signal boot_progress(fraction: float, step: String)
+signal boot_finished
+var boot_async := false
+var booted := false
+var _boot_ms: int = 0
+const BOOT_STEPS := 16.0
+var _boot_step_index := 0
+
+## Log thời gian + bộ nhớ từng bước dựng thế giới (đọc trong godot.log trên điện thoại khi màn tải treo/văng).
+func _boot_mark(step: String) -> void:
+    print("[boot] %s +%d ms, mem %.0f MB" % [step, Time.get_ticks_msec() - _boot_ms,
+        Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+    _boot_step_index += 1
+    boot_progress.emit(minf(float(_boot_step_index) / BOOT_STEPS, 1.0), step)
+    if boot_async:
+        await get_tree().process_frame
+
 func _ready() -> void:
+    _boot_ms = Time.get_ticks_msec()
+    if boot_async:
+        set_process(false)
+        set_physics_process(false)
+        set_process_unhandled_input(false)
     quest_manager = QuestManagerScript.new(world_data)
     vibration_enabled = bool(MainMenu.read_settings()["vibration"])
     var saved := {} if start_fresh else SaveSystem.load_data()
@@ -204,6 +228,7 @@ func _ready() -> void:
         selected_character_id = "rogue"
     _setup_environment()
     var capture_region := str(get_meta("capture_region", ""))
+    await _boot_mark("environment")
     if capture_region == "dungeon_lighthouse":
         _build_dungeon_arena()
         _set_dungeon_mood(true)
@@ -213,6 +238,7 @@ func _ready() -> void:
         village_root.name = "Village"
         village_root.build(self)
         npcs.assign(village_root.npcs)
+        await _boot_mark("village")
     if capture_region.is_empty():
         foraging = ForagingScript.new()
         foraging.build(self)
@@ -232,42 +258,52 @@ func _ready() -> void:
         race_folk = RaceFolk.new()
         race_folk.build(self)
         npcs.append_array(race_folk.interactions)
+        await _boot_mark("world props")
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
         r1_root.build(self, not capture_region.is_empty())
         world_streamer = r1_root.streamer
+        await _boot_mark("r1")
     if capture_region.is_empty() or capture_region == COAST:
         r2_root = R2Scene.instantiate() as R2Builder
         r2_root.build(self, not capture_region.is_empty())
         npcs.append_array(r2_root.npcs)
+        await _boot_mark("r2")
     if capture_region.is_empty() or capture_region == SWAMP:
         r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as R3Builder
         r3_root.build(self, not capture_region.is_empty())
         npcs.append_array(r3_root.npcs)
+        await _boot_mark("r3")
     if capture_region.is_empty() or capture_region == PEAK:
         r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
         r4_root.build(self, not capture_region.is_empty())
         npcs.append_array(r4_root.npcs)
+        await _boot_mark("r4")
     if capture_region.is_empty() or capture_region == ISLES:
         r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as R5Builder
         r5_root.build(self, not capture_region.is_empty())
         npcs.append_array(r5_root.npcs)
+        await _boot_mark("r5")
     if capture_region.is_empty() or capture_region == SANCTUARY:
         r6_root = load("res://world/regions/r6_temple/region.tscn").instantiate() as R6Builder
         r6_root.build(self, not capture_region.is_empty())
         npcs.append_array(r6_root.npcs)
+        await _boot_mark("r6")
     if capture_region.is_empty() or capture_region == HIGHLAND:
         r7_root = load("res://world/regions/r7_highland/region.tscn").instantiate() as R7Builder
         r7_root.build(self, not capture_region.is_empty())
         npcs.append_array(r7_root.npcs)
+        await _boot_mark("r7")
     if capture_region.is_empty() or capture_region == MUSHROOM:
         r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as R8Builder
         r8_root.build(self, not capture_region.is_empty())
         npcs.append_array(r8_root.npcs)
+        await _boot_mark("r8")
     if capture_region.is_empty() or capture_region == SNOWFIELD:
         r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as R9Builder
         r9_root.build(self, not capture_region.is_empty())
         npcs.append_array(r9_root.npcs)
+        await _boot_mark("r9")
     if not capture_region.is_empty():
         return
     route_seals = RouteSeals.new()
@@ -280,6 +316,7 @@ func _ready() -> void:
     _build_attack_range_ring()
     _build_fire_seals()
     _load_forest_floor()
+    await _boot_mark("player+floor")
     if saved.has("world_position"):
         player.validate_loaded_position()
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
@@ -298,6 +335,7 @@ func _ready() -> void:
     _apply_mystic_world_state()
     _sync_coast_progress()
     _build_ui()
+    await _boot_mark("ui")
     var router_for_select := get_node_or_null("/root/Router")
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
     if SaveSystem.enabled and saved.is_empty() and not selected_from_entry:
@@ -308,6 +346,7 @@ func _ready() -> void:
     world_streamer.chunk_loaded.connect(_on_forest_chunk_changed)
     world_streamer.chunk_unloaded.connect(_on_forest_chunk_changed)
     _build_enemies()
+    await _boot_mark("enemies")
     player.refresh_stats(true)
     _sync_awakening_aura()
     _update_progress_hud()
@@ -333,6 +372,13 @@ func _ready() -> void:
         _enter_dungeon()
     else:
         _queue_save()
+    booted = true
+    if boot_async:
+        set_process(true)
+        set_physics_process(true)
+        set_process_unhandled_input(true)
+    print("[boot] done +%d ms" % (Time.get_ticks_msec() - _boot_ms))
+    boot_finished.emit()
 
 func _process(_delta: float) -> void:
     if player == null:
@@ -2596,7 +2642,7 @@ func _notification(what: int) -> void:
         attack_range_ring.hide()
     # Mobile: lưu ngay khi app bị đẩy xuống nền hoặc đóng.
     if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-        if char_stats != null:
+        if char_stats != null and (booted or not boot_async):
             _save_game()
 
 func _quest_text() -> String:

@@ -214,7 +214,16 @@ func _start_game(id: String, new_game := false, player_name: String = "") -> voi
         await get_tree().process_frame
     var game: Node = packed.instantiate()
     game.start_fresh = new_game
+    # Dựng thế giới rải qua nhiều khung hình (thanh tải chạy theo từng vùng) — chặn liền một mạch thì iPhone
+    # đứng hình quá lâu và bị iOS giết app.
+    game.boot_async = true
+    var bar := loading.bar as ProgressBar
+    game.boot_progress.connect(func(fraction: float, _step: String) -> void:
+        if is_instance_valid(bar):
+            bar.value = 75.0 + 23.0 * fraction)
     add_child(game)
+    if not game.booted:
+        await game.boot_finished
     print("[entry] game loaded in %d ms" % (Time.get_ticks_msec() - started_ms))
     if new_game:
         game._save_game()
