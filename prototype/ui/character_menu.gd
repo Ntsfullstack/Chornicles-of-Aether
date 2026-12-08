@@ -1013,10 +1013,9 @@ func _skill_row(id: String) -> Control:
         slots.add_theme_constant_override("separation", 6)
         actions.add_child(slots)
         for slot: int in [1, 2]:
-            var current: String = stats.equipped_skill_one() if slot == 1 else stats.equipped_skill_two()
             var assign := Button.new()
             assign.custom_minimum_size = Vector2(107, 48)
-            assign.disabled = id == current
+            assign.disabled = stats.class_skill_in_slot("skill_one" if slot == 1 else "skill_two", id)
             assign.text = ("Ở KN%d" if assign.disabled else "Gắn KN%d") % slot
             if slot == 1:
                 assign.pressed.connect(func(): stats.equip_skill_one(id))

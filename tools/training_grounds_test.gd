@@ -61,6 +61,20 @@ func _run() -> void:
 					await physics_frame
 				if float(player.cooldowns.get(node_id, 0.0)) > 0.0:
 					return _fail("%s: cooldown not cleared for %s" % [class_id, node_id])
+		# Gắn Chiến Kỹ vào KN1 rồi gắn kỹ năng lớp từ tab Kỹ năng: kỹ năng lớp phải đè được.
+		var stats: CharacterStats = game.char_stats
+		var class_skill: String = stats.skill_slot_options()[0]
+		var first_school: String = str((MartialArtsDB.schools(class_id)[0] as Dictionary).get("id", ""))
+		var other_node: String = ""
+		for node_value: Variant in MartialArtsDB.active_nodes(class_id, first_school):
+			var candidate: String = str((node_value as Dictionary).get("id", ""))
+			if str((node_value as Dictionary).get("kind", "")) != "ultimate" and candidate != class_skill:
+				other_node = candidate
+				break
+		training._equip_martial(first_school, other_node, "skill_one")
+		stats._equipped_skill_one = class_skill
+		if not stats.equip_skill_one(class_skill) or player.skill_id_for_button("skill_one") != class_skill:
+			return _fail("%s: class skill could not replace martial node in KN1 (%s)" % [class_id, player.skill_id_for_button("skill_one")])
 		var hp_before: float = player.health
 		player.take_damage(500.0, player.global_position + Vector3.FORWARD)
 		if player.health < hp_before:
@@ -72,11 +86,42 @@ func _run() -> void:
 		print("[training] %s ok" % class_id)
 	if FileAccess.file_exists(SaveSystem.path):
 		return _fail("Training wrote a save file")
+	if not await _dash_hits_big_dummy(entry):
+		return _fail("Dash skill (Chém Chớp Nhoáng) dealt no damage to a large dummy")
 	print("TRAINING GROUNDS TEST PASSED (%d casts)" % casts)
 	entry.queue_free()
 	await process_frame
 	SaveSystem.enabled = true
 	quit(0)
+
+## Đòn lướt phải trúng quái thân to (trước đây tầm trúng cố định 1,25 m tính cả chiều cao nên trượt hình nộm).
+func _dash_hits_big_dummy(entry: Node) -> bool:
+	var current: Node = entry.get_node_or_null("PrototypeMain")
+	current.training._switch_class("rogue")
+	await process_frame
+	await process_frame
+	var game: Node = await _wait_game(entry, "rogue")
+	var training: TrainingGrounds = game.training
+	var player: PrototypePlayer = game.player
+	training._equip_class_skill("rogue_wave14_active_1", "skill_one")
+	var dummy: PrototypeEnemy = training.dummies[1]
+	player.global_position = dummy.global_position + Vector3(0, 0, 3.0)
+	player.look_at(Vector3(dummy.global_position.x, player.global_position.y, dummy.global_position.z))
+	for i: int in 3:
+		await physics_frame
+	player.skill_lock_time = 0.0
+	player.attack_cooldown = 0.0
+	player.skill(0)
+	for i: int in 40:
+		await physics_frame
+	var dealt: float = 0.0
+	for each: PrototypeEnemy in training.dummies:
+		dealt += each.maximum_health - each.health
+	if not is_equal_approx(Engine.time_scale, 1.0):
+		print("[training] time_scale stuck at %.2f after class switch" % Engine.time_scale)
+		return false
+	print("[training] dash dealt %.0f (skill=%s, dist=%.2f)" % [dealt, player.skill_id_for_button("skill_one"), player.global_position.distance_to(dummy.global_position)])
+	return dealt > 0.0
 
 func _wait_game(entry: Node, class_id: String) -> Node:
 	for i: int in 900:

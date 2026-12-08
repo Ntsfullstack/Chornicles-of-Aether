@@ -477,9 +477,20 @@ func equipped_skill_two() -> String:
 
 
 ## Gắn vào ô KN1; nếu kỹ năng đang ở ô KN2 thì hai ô đổi chỗ cho nhau.
+## Gắn kỹ năng lớp vào ô KN1/KN2 sẽ gỡ Chiến Kỹ đang chiếm ô đó (Chiến Kỹ được ưu tiên khi bắn chiêu,
+## nên trước đây kỹ năng lớp gắn vào không bao giờ hiện ra).
+func class_skill_in_slot(slot: String, id: String) -> bool:
+	var current: String = equipped_skill_one() if slot == "skill_one" else equipped_skill_two()
+	return id == current and equipped_martial_node(slot).is_empty()
+
+
 func equip_skill_one(id: String) -> bool:
-	if id == equipped_skill_one() or skill_level(id) <= 0 or id not in skill_slot_options():
+	if class_skill_in_slot("skill_one", id) or skill_level(id) <= 0 or id not in skill_slot_options():
 		return false
+	martial_bindings["skill_one"] = ""
+	if id == equipped_skill_one():
+		changed.emit()
+		return true
 	var previous: String = equipped_skill_one()
 	if id == equipped_skill_two():
 		_equipped_skill_two = previous
@@ -489,8 +500,12 @@ func equip_skill_one(id: String) -> bool:
 
 
 func equip_skill_two(id: String) -> bool:
-	if id == equipped_skill_two() or skill_level(id) <= 0 or id not in skill_slot_options():
+	if class_skill_in_slot("skill_two", id) or skill_level(id) <= 0 or id not in skill_slot_options():
 		return false
+	martial_bindings["skill_two"] = ""
+	if id == equipped_skill_two():
+		changed.emit()
+		return true
 	if id == equipped_skill_one():
 		_equipped_skill_one = equipped_skill_two()
 	_equipped_skill_two = id

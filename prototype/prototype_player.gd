@@ -931,7 +931,11 @@ func _resolve_martial_dash(from: Vector3) -> void:
         if not is_instance_valid(enemy) or enemy.dead or hit_ids.has(enemy.get_instance_id()):
             continue
         var foot: Vector3 = Geometry3D.get_closest_point_to_segment(enemy.global_position, from, global_position)
-        if enemy.global_position.distance_to(foot) > 1.25:
+        # Người chơi va vào thân quái rồi dừng trước nó, nên tầm trúng phải cộng bán kính thân quái
+        # (trước đây cố định 1,25 m: quái to như hình nộm/golem không bao giờ dính đòn lướt).
+        # Đo theo mặt phẳng ngang: tâm quái thấp/cao hơn người chơi không được làm trượt đòn.
+        var gap: Vector3 = enemy.global_position - foot
+        if absf(gap.y) > 2.0 or Vector2(gap.x, gap.z).length() > 0.8 + _body_radius(enemy):
             continue
         hit_ids[enemy.get_instance_id()] = true
         var fx: Dictionary = _martial_dash.get("fx", {})

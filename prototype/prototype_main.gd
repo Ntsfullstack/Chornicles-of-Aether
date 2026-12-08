@@ -2646,6 +2646,11 @@ func _queue_save() -> void:
     get_tree().create_timer(1.0, true).timeout.connect(_save_game)
 
 func _notification(what: int) -> void:
+    # Game bị gỡ giữa lúc khựng đòn (đổi lớp ở Phòng Tập, thoát ra menu): bộ hẹn giờ trả tốc độ chết theo game,
+    # nên phải tự trả Engine.time_scale về 1, không thì menu/ván sau chạy chậm 8%.
+    if what == NOTIFICATION_EXIT_TREE and _hit_stop_active:
+        Engine.time_scale = 1.0
+        _hit_stop_active = false
     if what == NOTIFICATION_PAUSED and is_instance_valid(attack_range_ring):
         attack_range_ring.hide()
     # Mobile: lưu ngay khi app bị đẩy xuống nền hoặc đóng.
