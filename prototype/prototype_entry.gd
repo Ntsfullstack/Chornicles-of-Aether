@@ -273,7 +273,7 @@ func _show_loading() -> Dictionary:
     tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     box.add_child(tip)
-    layer.add_child(root)
+    # _base_overlay() đã gắn root vào layer — gắn lần nữa sẽ báo lỗi "already has a parent".
     return {"root": root, "bar": bar, "label": label}
 
 func _base_overlay() -> Control:
