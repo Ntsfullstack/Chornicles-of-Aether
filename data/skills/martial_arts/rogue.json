@@ -464,7 +464,7 @@
      },
      "vfx_recipe": "rogue_martial_1_08",
      "icon": "res://assets/icons/skills/rogue_martial_1_08.png",
-     "anim": "attack",
+     "anim": "Throw",
      "mechanic": "projectile",
      "element": "wood",
      "slot": 8,
