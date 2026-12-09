@@ -40,12 +40,13 @@ static var _shared_shader_mats: Dictionary = {}
 ## Linh thể dùng được trong lớp biến thể: {"fx": "spirit:wolf"} -> [model, anim gợi ý].
 ## [model, animation, hệ số cỡ]: hươu/bò/ngựa gốc to gấp đôi nhân vật nên thu nhỏ về cỡ ngang sói.
 const SPIRITS := {
-    "wolf": ["res://assets/quaternius/animals/Wolf.gltf", "Gallop", 1.0],
-    "stag": ["res://assets/quaternius/animals/Stag.gltf", "Gallop", 0.55],
-    "fox": ["res://assets/quaternius/animals/Fox.gltf", "Gallop", 1.0],
-    "bull": ["res://assets/quaternius/animals/Bull.gltf", "Gallop", 0.42],
-    "horse": ["res://assets/quaternius/animals/Horse_White.gltf", "Gallop", 0.8],
-    "deer": ["res://assets/quaternius/animals/Deer.gltf", "Idle", 0.65],
+    "wolf": ["res://assets/quaternius/animals/Wolf.gltf", "Gallop", 0.9],
+    "stag": ["res://assets/quaternius/animals/Stag.gltf", "Gallop", 0.6],
+    "fox": ["res://assets/quaternius/animals/Fox.gltf", "Gallop", 0.85],
+    "bull": ["res://assets/quaternius/animals/Bull.gltf", "Gallop", 0.52],
+    "horse": ["res://assets/quaternius/animals/Horse_White.gltf", "Gallop", 0.65],
+    "deer": ["res://assets/quaternius/animals/Deer.gltf", "Gallop", 0.65],
+    "husky": ["res://assets/quaternius/animals/Husky.gltf", "Gallop", 0.85],
     "ghost": ["", "", 1.0],
     "smoke": ["", "", 1.0],
     "mist": ["", "", 1.0],
@@ -77,6 +78,13 @@ const SPIRITS := {
     "time_clock": ["", "", 1.0],
     "gravity_abyss": ["", "", 1.0],
     "rogue_blades": ["", "", 1.0],
+    "ranger_arrow": ["", "", 1.0],
+    "ranger_rain": ["", "", 1.0],
+    "ranger_trap": ["", "", 1.0],
+    "ranger_beast": ["", "", 1.0],
+    "barb_axe": ["", "", 1.0],
+    "barb_earth": ["", "", 1.0],
+    "barb_beast": ["", "", 1.0],
 }
 
 ## Điều khiển bổ sung thuần hình ảnh (không va chạm, không AI):
@@ -154,7 +162,7 @@ class _FxController extends SkillFxNode:
             var inv := 1.0 - u
             global_position = inv * inv * pounce_start + 2.0 * inv * u * pounce_ctrl + u * u * pounce_end
             var vel := 2.0 * inv * (pounce_ctrl - pounce_start) + 2.0 * u * (pounce_end - pounce_ctrl)
-            var look_dir := Vector3(vel.x, vel.y * 0.2, vel.z)
+            var look_dir := Vector3(vel.x, 0.0, vel.z)
             if look_dir.length_squared() > 0.0001:
                 look_at(global_position + look_dir.normalized(), Vector3.UP)
             return
@@ -306,7 +314,9 @@ static func play(parent: Node, id: String, pos: Vector3, yaw: float = 0.0, eleme
             "spirit:spear_fx", "spirit:chain_lightning", "spirit:holy_mace", "spirit:angel_wings", "spirit:holy_pillar",
             "spirit:holy_sun", "spirit:guardian_aura", "spirit:oathbreaker", "spirit:aether_chain", "spirit:earth_clamp",
             "spirit:comet_fall", "spirit:fire_wall", "spirit:fire_volley", "spirit:mage_wisp", "spirit:ice_crystal",
-            "spirit:star_fx", "spirit:storm_cloud", "spirit:time_clock", "spirit:gravity_abyss", "spirit:rogue_blades"
+            "spirit:star_fx", "spirit:storm_cloud", "spirit:time_clock", "spirit:gravity_abyss", "spirit:rogue_blades",
+            "spirit:ranger_arrow", "spirit:ranger_rain", "spirit:ranger_trap", "spirit:ranger_beast",
+            "spirit:barb_axe", "spirit:barb_earth", "spirit:barb_beast"
         ]
         if zone_lifetime > 0.0 and ((is_custom_spirit and not original.has("lifetime")) or (not is_custom_spirit and (src.begins_with("spirit:") or src.begins_with("zone_") or src.begins_with("summon_") or src in ["trap_jaws", "trap_rune"]))):
             layer = original.duplicate()
@@ -424,6 +434,20 @@ static func _play_layer(parent: Node, layer: Dictionary, at: Vector3, yaw: float
         return _spawn_gravity_abyss(parent, layer, at, yaw, color, s, life)
     if src == "spirit:rogue_blades":
         return _spawn_rogue_blades(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:ranger_arrow":
+        return _spawn_ranger_arrow(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:ranger_rain":
+        return _spawn_ranger_rain(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:ranger_trap":
+        return _spawn_ranger_trap(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:ranger_beast":
+        return _spawn_ranger_beast(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:barb_axe":
+        return _spawn_barb_axe(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:barb_earth":
+        return _spawn_barb_earth(parent, layer, at, yaw, color, s, life, hit_pos)
+    if src == "spirit:barb_beast":
+        return _spawn_barb_beast(parent, layer, at, yaw, color, s, life, hit_pos)
     if src.begins_with("binbun:"):
         var colors: Array = [color, color.darkened(0.25), color.darkened(0.6)]
         return BinbunFX.spawn(parent, src.substr(7), at, colors, s, yaw, maxf(life, 0.0), float(layer.get("speed", 1.0)))
@@ -588,7 +612,12 @@ static func _spawn_orbit_layer(parent: Node, layer: Dictionary, src: String, at:
         return null
     inner.position = Vector3.ZERO
     inner.rotation = Vector3.ZERO
-    if bool(layer.get("model_flip", false)):
+    var already_flipped := false
+    if src.begins_with("spirit:"):
+        var spec_chk: Array = SPIRITS.get(src.substr(7), [])
+        if not spec_chk.is_empty() and str(spec_chk[0]).contains("quaternius/animals"):
+            already_flipped = true
+    if bool(layer.get("model_flip", false)) and not already_flipped:
         inner.rotation.y = PI
     if layer.has("tilt"):
         inner.rotate_object_local(Vector3.RIGHT, deg_to_rad(float(layer["tilt"])))
@@ -1578,36 +1607,105 @@ static func lightning(parent: Node, from: Vector3, to: Vector3, color: Color, li
     holder.global_transform = Transform3D.IDENTITY
     return holder
 
-## Linh thể triệu hồi từ một model có sẵn (thú Quaternius, xương KayKit...): áp shader ghost, chạy anim đầu tiên khớp tên.
+## Cấu hình chuẩn cho mọi linh thú Quaternius: 4 chân chạm đất, thân nằm ngang, đầu hướng −Z,
+## chạy animation lặp liên tục (Gallop/Run/Walk), vật liệu có khối 3D (toon lit) + viền linh hồn.
+static func _setup_animal_spirit(model: Node3D, model_path: String, color: Color,
+        anim_hint: String = "Gallop", anim_speed: float = 1.5, body_alpha: float = 0.78) -> StandardMaterial3D:
+    if model_path.contains("quaternius/animals"):
+        # Model thú Quaternius gốc quay mặt về +Z -> xoay PI quanh Y để đầu hướng −Z (phía trước).
+        model.rotation = Vector3(0.0, PI, 0.0)
+    var base_mat := StandardMaterial3D.new()
+    base_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+    base_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+    base_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    base_mat.albedo_color = Color(color.darkened(0.14), body_alpha)
+    base_mat.emission_enabled = true
+    base_mat.emission = color
+    base_mat.emission_energy_multiplier = 0.30
+    base_mat.roughness = 0.68
+    var rim_mat := ShaderMaterial.new()
+    rim_mat.shader = SPIRIT_SHADER
+    rim_mat.set_shader_parameter("noise_tex", TEX_FBM)
+    rim_mat.set_shader_parameter("intensity", 1.35)
+    rim_mat.set_shader_parameter("body_alpha", 0.08)
+    rim_mat.set_shader_parameter("rim_power", 2.2)
+    base_mat.next_pass = rim_mat
+    var rim_tint := color.lightened(0.28)
+    for node in model.find_children("*", "MeshInstance3D", true, false):
+        var mi := node as MeshInstance3D
+        mi.material_override = base_mat
+        mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        mi.set_instance_shader_parameter("tint", rim_tint)
+        mi.set_instance_shader_parameter("progress", 0.0)
+    var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+    if player != null:
+        var anims := player.get_animation_list()
+        var chosen := ""
+        var hint_l := anim_hint.to_lower()
+        # Ưu tiên khớp chính xác tên clip (vd. "Gallop" trước "Gallop_Jump")
+        for candidate: String in [hint_l, "gallop", "run", "walk", "idle"]:
+            if candidate.is_empty():
+                continue
+            for an in anims:
+                var al := String(an).to_lower()
+                if al == candidate or al.ends_with("|" + candidate):
+                    chosen = String(an)
+                    break
+            if not chosen.is_empty():
+                break
+        if chosen.is_empty():
+            for an in anims:
+                var al := String(an).to_lower()
+                if hint_l in al and not ("jump" in al or "death" in al or "hit" in al):
+                    chosen = String(an)
+                    break
+        if not chosen.is_empty():
+            var anim_res := player.get_animation(chosen)
+            if anim_res != null:
+                anim_res.loop_mode = Animation.LOOP_LINEAR
+            player.speed_scale = anim_speed
+            player.play(chosen)
+    return base_mat
+
+## Linh thể triệu hồi từ một model có sẵn (thú Quaternius, xương KayKit...): đứng 4 chân ngang, đầu −Z, lặp anim.
 static func spirit(parent: Node, model_path: String, pos: Vector3, color: Color, yaw: float = 0.0,
-        scale: float = 1.0, anim_hint: String = "Run", lifetime: float = 0.0) -> SkillFxNode:
+        scale: float = 1.0, anim_hint: String = "Gallop", lifetime: float = 0.0) -> SkillFxNode:
     if parent == null or not parent.is_inside_tree():
         return null
     var packed := load(model_path) as PackedScene
     if packed == null:
         return null
     var model := packed.instantiate() as Node3D
-    var mat := ShaderMaterial.new()
-    mat.shader = SPIRIT_SHADER
-    for node in model.find_children("*", "MeshInstance3D", true, false):
-        (node as MeshInstance3D).material_override = mat
-    var holder := SkillFxNode.new()
+    var holder := _FxController.new()
     holder.lifetime = lifetime
-    holder.grow_time = 0.25
-    holder.start_scale = 0.4 * scale
+    holder.grow_time = 0.18
+    holder.start_scale = 0.55 * scale
     holder.end_scale = scale
-    holder.fade_time = 0.4
-    holder.tint = color
+    holder.fade_time = 0.35
+    holder.tint = color.lightened(0.25)
+    holder.ghost_alpha = 0.78
+    if model_path.contains("quaternius/animals"):
+        var base_mat := _setup_animal_spirit(model, model_path, color, anim_hint, 1.5, 0.78)
+        holder.ghost_mats.append(base_mat)
+    else:
+        var mat := ShaderMaterial.new()
+        mat.shader = SPIRIT_SHADER
+        mat.set_shader_parameter("noise_tex", TEX_FBM)
+        for node in model.find_children("*", "MeshInstance3D", true, false):
+            (node as MeshInstance3D).material_override = mat
+        var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+        if player != null:
+            for anim_name in player.get_animation_list():
+                if anim_hint.to_lower() in String(anim_name).to_lower():
+                    var ar := player.get_animation(anim_name)
+                    if ar != null:
+                        ar.loop_mode = Animation.LOOP_LINEAR
+                    player.play(anim_name)
+                    break
     holder.add_child(model)
     parent.add_child(holder)
     holder.global_position = pos
     holder.rotation.y = yaw
-    var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-    if player != null:
-        for anim_name in player.get_animation_list():
-            if anim_hint.to_lower() in String(anim_name).to_lower():
-                player.play(anim_name)
-                break
     return holder
 
 ## Tàn ảnh của một nhân vật (lướt/ảo ảnh): sao chép mesh tĩnh tại tư thế hiện tại.
@@ -2566,13 +2664,14 @@ static func _spawn_taunt_mark(parent: Node, layer: Dictionary, at: Vector3, yaw:
             ctrl.arrows.append({"node": arr, "from": from_e, "to": to_c, "phase": float(k) * 0.5})
     return ctrl
 
-# 4. CHIẾN MÃ ÁNH SÁNG (Horse_White.gltf quay đúng hướng -Z, chạy Gallop, tô ánh sáng vàng rực)
+# 4. CHIẾN MÃ ÁNH SÁNG (Horse_White.gltf đứng 4 chân nằm ngang, đầu −Z, lặp Gallop, tô khối 3D ánh sáng vàng)
 class _LightMountFx extends SkillFxNode:
     var follow_ref: WeakRef = null
-    var follow_offset := Vector3(0.0, 0.0, -1.2)
+    var follow_offset := Vector3(1.05, 0.0, -0.85)
     var follow_time := 0.55
     var gallop_speed := 10.5
     var gallop_dir := Vector3.FORWARD
+    var curve_rate := -0.55
     var fade_mats: Array[Dictionary] = []
     var sparks: Array[Dictionary] = []
 
@@ -2584,16 +2683,18 @@ class _LightMountFx extends SkillFxNode:
             if host != null and is_instance_valid(host) and host.is_inside_tree():
                 var desired := host.global_position + Basis(Vector3.UP, host.rotation.y) * follow_offset
                 global_position = global_position.lerp(desired, clampf(14.0 * delta, 0.0, 1.0))
-                rotation.y = lerp_angle(rotation.y, host.rotation.y, clampf(14.0 * delta, 0.0, 1.0))
+                rotation.y = lerp_angle(rotation.y, host.rotation.y - deg_to_rad(20.0), clampf(14.0 * delta, 0.0, 1.0))
                 gallop_dir = Basis(Vector3.UP, rotation.y) * Vector3.FORWARD
         else:
+            rotation.y += curve_rate * delta
+            gallop_dir = Basis(Vector3.UP, rotation.y) * Vector3.FORWARD
             global_position += gallop_dir * gallop_speed * delta
         for sp: Dictionary in sparks:
             var node: Node3D = sp["node"]
             if not is_instance_valid(node):
                 continue
             var u := fmod(t * 2.8 + float(sp["phase"]), 1.0)
-            node.position = Vector3(float(sp["x"]), lerpf(0.15, 0.72, u), lerpf(0.4, 3.2, u))
+            node.position = Vector3(float(sp["x"]), lerpf(0.10, 0.52, u), lerpf(0.35, 2.4, u))
             node.scale = Vector3.ONE * lerpf(1.0, 0.15, u)
         for fm: Dictionary in fade_mats:
             var mat: StandardMaterial3D = fm["mat"]
@@ -2605,73 +2706,66 @@ static func _spawn_light_mount(parent: Node, layer: Dictionary, at: Vector3, yaw
     var ctrl := _LightMountFx.new()
     ctrl.lifetime = life if life > 0.0 else 1.5
     ctrl.grow_time = 0.12
-    ctrl.start_scale = 0.72
+    ctrl.start_scale = 0.78
     ctrl.end_scale = 1.0
     ctrl.fade_start = float(layer.get("fade_start", 0.74))
-    ctrl.follow_time = float(layer.get("follow_time", 0.55))
-    ctrl.gallop_speed = float(layer.get("travel", 9.5))
+    ctrl.follow_time = float(layer.get("follow_time", 0.42))
+    ctrl.gallop_speed = float(layer.get("travel", 8.5))
     ctrl.gallop_dir = Basis(Vector3.UP, yaw) * Vector3.FORWARD
     parent.add_child(ctrl)
     ctrl.global_position = at
     ctrl.rotation.y = yaw
     var horse_path := "res://assets/quaternius/animals/Horse_White.gltf"
     var packed := load(horse_path) as PackedScene
-    var base_mat := StandardMaterial3D.new()
-    base_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    base_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    base_mat.albedo_color = Color(color, 0.94)
-    var rim_mat := ShaderMaterial.new()
-    rim_mat.shader = SPIRIT_SHADER
-    rim_mat.set_shader_parameter("intensity", 2.2)
-    rim_mat.set_shader_parameter("body_alpha", 0.22)
-    rim_mat.set_shader_parameter("rim_power", 1.6)
-    base_mat.next_pass = rim_mat
-    ctrl.fade_mats.append({"mat": base_mat, "alpha": 0.94})
     if packed != null:
         var horse := packed.instantiate() as Node3D
-        # Horse_White.gltf gốc quay mặt về +Z -> xoay PI quanh Y để phi thẳng về phía trước (-Z)!
-        horse.rotation.y = PI
-        var hs := float(layer.get("horse_scale", 0.85)) * s
+        # Horse_White.gltf gốc cao ~4.8m -> scale 0.62 cho chiều cao ~2.4m (cao hơn hiệp sĩ 1.77m), 4 chân chạm đất, đầu −Z
+        var base_mat := _setup_animal_spirit(horse, horse_path, color, "Gallop", 1.75, 0.88)
+        ctrl.fade_mats.append({"mat": base_mat, "alpha": 0.88})
+        var hs := clampf(float(layer.get("horse_scale", 0.72)), 0.65, 0.74) * s
         horse.scale = Vector3.ONE * hs
-        for node in horse.find_children("*", "MeshInstance3D", true, false):
-            var mi := node as MeshInstance3D
-            mi.material_override = base_mat
-            mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         ctrl.add_child(horse)
-        var ap := horse.find_child("AnimationPlayer", true, false) as AnimationPlayer
-        if ap != null:
-            for anim_name in ap.get_animation_list():
-                if "gallop" in String(anim_name).to_lower():
-                    ap.speed_scale = 1.65
-                    ap.play(anim_name)
-                    break
-    # Hai dải ánh sáng vàng lướt dọc thân chiến mã + tia vó ngựa
-    var trail_mat := _make_fx_mat(Color("#FFF2A8"), 0.78, true)
-    ctrl.fade_mats.append({"mat": trail_mat, "alpha": 0.78})
-    for side_x: float in [-0.72, 0.72]:
+    # Vầng sáng chạm đất dưới 4 vó ngựa để thấy rõ ngựa chạy trên mặt đất
+    var hoof_mat := _make_fx_mat(Color("#FFD56A"), 0.55, true)
+    ctrl.fade_mats.append({"mat": hoof_mat, "alpha": 0.55})
+    var hoof_ring := MeshInstance3D.new()
+    var hrm := TorusMesh.new()
+    hrm.inner_radius = 0.65 * s
+    hrm.outer_radius = 1.05 * s
+    hrm.rings = 16
+    hoof_ring.mesh = hrm
+    hoof_ring.material_override = hoof_mat
+    hoof_ring.position = Vector3(0.0, 0.06, 0.1)
+    hoof_ring.scale = Vector3(0.85, 0.2, 1.35)
+    hoof_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    ctrl.add_child(hoof_ring)
+    # Hai dải ánh sáng mảnh hai bên sườn + tia vó ngựa
+    var trail_mat := _make_fx_mat(Color("#FFE07A"), 0.65, true)
+    ctrl.fade_mats.append({"mat": trail_mat, "alpha": 0.65})
+    for side_x: float in [-0.58, 0.58]:
         var rib := MeshInstance3D.new()
         var bm := BoxMesh.new()
-        bm.size = Vector3(0.08 * s, 0.28 * s, 2.8 * s)
+        bm.size = Vector3(0.05 * s, 0.18 * s, 2.2 * s)
         rib.mesh = bm
         rib.material_override = trail_mat
-        rib.position = Vector3(side_x * s, 1.15 * s, 0.65 * s)
+        rib.position = Vector3(side_x * s, 0.85 * s, 0.55 * s)
         rib.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         ctrl.add_child(rib)
     var spark_m := SphereMesh.new()
-    spark_m.radius = 0.14 * s
-    spark_m.height = 0.28 * s
+    spark_m.radius = 0.11 * s
+    spark_m.height = 0.22 * s
     for i in 10:
         var sp := MeshInstance3D.new()
         sp.mesh = spark_m
         sp.material_override = trail_mat
         sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         ctrl.add_child(sp)
-        ctrl.sparks.append({"node": sp, "x": (-0.45 if i % 2 == 0 else 0.45) * s, "phase": float(i) / 10.0})
+        ctrl.sparks.append({"node": sp, "x": (-0.38 if i % 2 == 0 else 0.38) * s, "phase": float(i) / 10.0})
     if bool(layer.get("follow", true)):
         var caster := _find_caster(parent, at)
         if caster != null:
             ctrl.follow_ref = weakref(caster)
-            ctrl.follow_offset = _vec(layer.get("offset", [0.0, 0.0, -1.25]))
+            ctrl.follow_offset = _vec(layer.get("offset", [1.05, 0.0, -0.85]))
     return ctrl
 
 # 5. PHÁO ĐÀI BẤT KHẢ XÂM / THÀNH TRÌ AETHER / VÙNG PHÁO ĐÀI (tường đá-thép, cột, mái vòm khiên, cờ, khiên góc)
@@ -5438,7 +5532,7 @@ class _MageWispFx extends SkillFxNode:
                 if fox_pounce_active and t < fox_pounce_dur:
                     var u := clampf(t / maxf(fox_pounce_dur, 0.05), 0.0, 1.0)
                     var inv := 1.0 - u
-                    var p_end := global_position
+                    var p_end := global_position + Vector3(1.55, 0.0, 0.0)
                     var world_p := inv * inv * fox_pounce_start + 2.0 * inv * u * fox_pounce_ctrl + u * u * p_end
                     var vel := 2.0 * inv * (fox_pounce_ctrl - fox_pounce_start) + 2.0 * u * (p_end - fox_pounce_ctrl)
                     fox_pivot.global_position = world_p
@@ -5447,18 +5541,14 @@ class _MageWispFx extends SkillFxNode:
                         fox_pivot.look_at(world_p + flat_v.normalized(), Vector3.UP)
                 else:
                     fox_pounce_active = false
-                    fox_pivot.position = Vector3(0.0, absf(sin(t * 7.5)) * 0.14, 0.0)
-                    var move_dir := global_position - fox_prev_world
-                    move_dir.y = 0.0
-                    if move_dir.length_squared() > 0.0004:
-                        var aim_w := fox_pivot.global_position + move_dir.normalized()
-                        fox_pivot.look_at(aim_w, Vector3.UP)
-                    else:
-                        var enemy := _find_nearest_enemy_world(12.0)
-                        if enemy != null:
-                            var look_w := Vector3(enemy.global_position.x, fox_pivot.global_position.y, enemy.global_position.z)
-                            if look_w.distance_squared_to(fox_pivot.global_position) > 0.04:
-                                fox_pivot.look_at(look_w, Vector3.UP)
+                    # Cáo Tuyết chạy vòng quanh điểm triệu hồi (4 chân chạm đất, thân nằm ngang, đầu theo hướng chạy)
+                    var ang := (t - fox_pounce_dur) * 2.15
+                    var orbit_r := 1.55
+                    var desired_w := global_position + Vector3(cos(ang) * orbit_r, 0.0, sin(ang) * orbit_r)
+                    fox_pivot.global_position = desired_w
+                    var tan_dir := Vector3(-sin(ang), 0.0, cos(ang))
+                    if tan_dir.length_squared() > 0.001:
+                        fox_pivot.look_at(desired_w + tan_dir, Vector3.UP)
                 fox_prev_world = global_position
                 # Hạt sương băng lấp lánh quanh đuôi cáo
                 for td: Dictionary in fox_trail_dots:
@@ -5466,7 +5556,7 @@ class _MageWispFx extends SkillFxNode:
                     if not is_instance_valid(dn):
                         continue
                     var cyc := fmod(t * 1.8 + float(td["phase"]), 1.0)
-                    dn.position = Vector3(sin(t * 5.0 + float(td["phase"]) * 6.0) * 0.35, 0.35 + cyc * 0.75, 0.75 + cyc * 1.4)
+                    dn.position = Vector3(sin(t * 5.0 + float(td["phase"]) * 6.0) * 0.25, 0.25 + cyc * 0.55, 0.65 + cyc * 1.1)
                     dn.scale = Vector3.ONE * (1.0 - cyc * 0.75)
         for fm: Dictionary in fade_mats:
             var mat: StandardMaterial3D = fm["mat"]
@@ -5652,44 +5742,26 @@ static func _spawn_mage_wisp(parent: Node, layer: Dictionary, at: Vector3, yaw: 
         ctrl.beam_hit = hit_star
         ctrl.refresh_geoms()
     else:
-        # snow_fox: Cáo Tuyết hướng đầu về phía trước/hướng di chuyển (model_flip = PI vì Fox.gltf hướng +Z)
+        # snow_fox: Cáo Tuyết 4 chân chạm đất, thân nằm ngang, đầu −Z, chạy vòng săn mục tiêu, khối 3D xanh băng
         var pivot := Node3D.new()
         ctrl.add_child(pivot)
         ctrl.fox_pivot = pivot
-        var packed := load("res://assets/quaternius/animals/Fox.gltf") as PackedScene
+        var fox_path := "res://assets/quaternius/animals/Fox.gltf"
+        var packed := load(fox_path) as PackedScene
         if packed != null:
             var model := packed.instantiate() as Node3D
-            var ice_mat := StandardMaterial3D.new()
-            ice_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-            ice_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-            ice_mat.albedo_color = Color(color.r, color.g, color.b, 0.86)
-            var rim_mat := ShaderMaterial.new()
-            rim_mat.shader = SPIRIT_SHADER
-            rim_mat.set_shader_parameter("intensity", 2.1)
-            rim_mat.set_shader_parameter("body_alpha", 0.22)
-            rim_mat.set_shader_parameter("rim_power", 1.8)
-            ice_mat.next_pass = rim_mat
-            ctrl.fade_mats.append({"mat": ice_mat, "alpha": 0.86})
-            for node in model.find_children("*", "MeshInstance3D", true, false):
-                var mi := node as MeshInstance3D
-                mi.material_override = ice_mat
-                mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-            model.rotation.y = PI
-            model.scale = Vector3.ONE * float(layer.get("fox_scale", 1.38))
+            var ice_tint := Color("#4FC2FF").lerp(color, 0.35)
+            var ice_mat := _setup_animal_spirit(model, fox_path, ice_tint, "Gallop", 1.55, 0.84)
+            ctrl.fade_mats.append({"mat": ice_mat, "alpha": 0.84})
+            model.scale = Vector3.ONE * clampf(float(layer.get("fox_scale", 0.82)) * 0.62, 0.72, 0.92)
             pivot.add_child(model)
-            var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-            if ap != null:
-                for anim_name in ap.get_animation_list():
-                    if "gallop" in String(anim_name).to_lower():
-                        ap.play(anim_name)
-                        break
-        # Pounce nhẹ từ phía pháp sư tới gốc nút triệu hồi (như Cáo Nọc Độc)
+        # Pounce nhẹ từ phía pháp sư tới vòng chạy quanh mục tiêu
         var caster := _find_caster(parent, at)
         if caster != null and caster.global_position.distance_to(at) > 0.8:
             var fwd := Basis(Vector3.UP, caster.rotation.y) * Vector3.FORWARD
             ctrl.fox_pounce_active = true
-            ctrl.fox_pounce_start = caster.global_position + fwd * 0.7 + Vector3(0.0, 0.35, 0.0)
-            ctrl.fox_pounce_ctrl = ctrl.fox_pounce_start.lerp(at, 0.5) + Vector3(0.0, 0.9, 0.0)
+            ctrl.fox_pounce_start = caster.global_position + fwd * 0.65 + Vector3(0.0, 0.15, 0.0)
+            ctrl.fox_pounce_ctrl = ctrl.fox_pounce_start.lerp(at + Vector3(1.55, 0.0, 0.0), 0.5) + Vector3(0.0, 0.65, 0.0)
             pivot.global_position = ctrl.fox_pounce_start
         # Hạt sương tuyết bay sau đuôi cáo
         var dot_m := BoxMesh.new()
@@ -7763,5 +7835,2523 @@ static func _spawn_rogue_blades(parent: Node, layer: Dictionary, at: Vector3, ya
             if i < 2:
                 _add_vine_segment(trap_root, a_p, c_p, 0.10, wire_mat)
         ctrl.add_child(_make_cpu_particles({"amount": 22, "lifetime": 0.85, "one_shot": false, "tex": K_SPARK_01, "size": 0.3, "shape": "ring", "radius": radius * 0.85, "inner_radius": 0.3, "direction": Vector3.UP, "spread": 35.0, "vel_min": 0.8, "vel_max": 2.2, "pos": Vector3(0, 0.35, 0)}, col2))
+    ctrl.refresh_geoms()
+    return ctrl
+
+
+# ==============================================================================
+# CÁC LỚP HIỆU ỨNG BỔ SUNG CHO XẠ THỦ (RANGER) & CHIẾN BINH (BARBARIAN)
+# ==============================================================================
+
+const ROCK_MODEL_PATH := "res://assets/kaykit/forest/models/Rock_2_C_Color1.gltf"
+const DOUBLE_AXE_PATH := "res://assets/quaternius/pirate/Weapon_DoubleAxe.gltf"
+
+static func _find_enemy_ahead(parent: Node, origin: Vector3, yaw: float, max_dist: float = 15.0) -> Node3D:
+    if parent == null or not parent.is_inside_tree():
+        return null
+    var fwd := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+    var best: Node3D = null
+    var best_score := INF
+    for e in parent.get_tree().get_nodes_in_group("prototype_enemies"):
+        if e is Node3D and is_instance_valid(e) and not bool(e.get("dead")):
+            var d_vec := (e as Node3D).global_position - origin
+            d_vec.y = 0.0
+            var dist := d_vec.length()
+            if dist <= max_dist and dist > 0.1:
+                var dot := fwd.dot(d_vec / dist)
+                var score := dist * (1.0 if dot > 0.2 else 2.4)
+                if score < best_score:
+                    best_score = score
+                    best = e as Node3D
+    return best
+
+static func _build_styled_arrow(length: float, shaft_mat: Material, head_mat: Material, fletch_mat: Material,
+        heavy_bolt: bool = false, vine_wrap: bool = false) -> Node3D:
+    ## Mũi tên/nỏ 3D rõ nét nhìn từ camera trên cao, đầu nhọn hướng −Z, đuôi lông ở +Z.
+    var root := Node3D.new()
+    var shaft := MeshInstance3D.new()
+    var sm := CylinderMesh.new()
+    sm.top_radius = (0.065 if heavy_bolt else 0.042) * length * 0.55
+    sm.bottom_radius = sm.top_radius * 1.15
+    sm.height = length
+    sm.radial_segments = 6
+    shaft.mesh = sm
+    shaft.material_override = shaft_mat
+    shaft.rotation.x = PI * 0.5
+    shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(shaft)
+    # Đầu mũi tên rộng, sắc, phát sáng để thấy rõ hướng bắn
+    var head := MeshInstance3D.new()
+    var hm := CylinderMesh.new()
+    hm.top_radius = 0.005
+    hm.bottom_radius = (0.19 if heavy_bolt else 0.15) * length * 0.55
+    hm.height = length * 0.34
+    hm.radial_segments = 4
+    head.mesh = hm
+    head.material_override = head_mat
+    head.rotation.x = -PI * 0.5
+    head.position = Vector3(0.0, 0.0, -length * 0.56)
+    head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(head)
+    # 3 cánh lông đuôi
+    var fin_m := BoxMesh.new()
+    fin_m.size = Vector3(0.025, (0.20 if heavy_bolt else 0.24) * length * 0.55, length * 0.30)
+    for k in 3:
+        var fin := MeshInstance3D.new()
+        fin.mesh = fin_m
+        fin.material_override = fletch_mat
+        fin.rotation.z = float(k) * TAU / 3.0
+        fin.position = Vector3(0.0, 0.0, length * 0.42)
+        fin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(fin)
+    # Vệt đuôi năng lượng kéo dài phía sau (+Z)
+    var trail := MeshInstance3D.new()
+    var tm := CylinderMesh.new()
+    tm.top_radius = 0.01
+    tm.bottom_radius = (0.12 if heavy_bolt else 0.09) * length * 0.55
+    tm.height = length * 1.15
+    tm.radial_segments = 6
+    trail.mesh = tm
+    trail.material_override = fletch_mat
+    trail.rotation.x = PI * 0.5
+    trail.position = Vector3(0.0, 0.0, length * 0.92)
+    trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(trail)
+    if vine_wrap:
+        # Gai/dây leo xoắn quanh thân tên (Mưa Tên Gai Rừng)
+        var thorn_m := CylinderMesh.new()
+        thorn_m.top_radius = 0.006
+        thorn_m.bottom_radius = 0.075
+        thorn_m.height = 0.34
+        thorn_m.radial_segments = 4
+        for j in 4:
+            var th := MeshInstance3D.new()
+            th.mesh = thorn_m
+            th.material_override = head_mat
+            var ang := float(j) * PI * 0.5
+            th.position = Vector3(cos(ang) * 0.09, sin(ang) * 0.09, -length * 0.22 + float(j) * length * 0.16)
+            th.rotation = Vector3(deg_to_rad(45.0), 0.0, ang)
+            th.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            root.add_child(th)
+    return root
+
+static func _make_rock_instance(scale_vec: Vector3, tint_col: Color, glow_col: Color = Color(0, 0, 0, 0)) -> Node3D:
+    var packed := load(ROCK_MODEL_PATH) as PackedScene
+    if packed != null:
+        var inst := packed.instantiate() as Node3D
+        var mat := StandardMaterial3D.new()
+        mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+        mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        mat.albedo_color = tint_col
+        mat.albedo_texture = TEX_VORONOI
+        mat.roughness = 0.88
+        if glow_col.a > 0.05:
+            mat.emission_enabled = true
+            mat.emission = glow_col
+            mat.emission_energy_multiplier = 0.55
+        for n in inst.find_children("*", "MeshInstance3D", true, false):
+            var mi := n as MeshInstance3D
+            mi.material_override = mat
+            mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        inst.scale = scale_vec
+        return inst
+    var fallback := MeshInstance3D.new()
+    fallback.mesh = _make_rock_mesh(0.65, 0.28, 709)
+    var fmat := StandardMaterial3D.new()
+    fmat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+    fmat.albedo_color = tint_col
+    fallback.material_override = fmat
+    fallback.scale = scale_vec
+    fallback.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    return fallback
+
+# 1. CÁC CHIÊU BẮN TÊN / NỎ / NẢY / HÚT MÁU / LÙI BẮN / LĂN BẮN (spirit:ranger_arrow)
+class _RangerArrowFx extends SkillFxNode:
+    var arrows: Array[Dictionary] = []
+    var bursts: Array[Dictionary] = []
+    var rings: Array[Dictionary] = []
+    var beams: Array[Dictionary] = []
+    var clouds: Array[Dictionary] = []
+    var fade_mats: Array[Dictionary] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        for a: Dictionary in arrows:
+            var node: Node3D = a["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(a["delay"])
+            var dur := float(a["dur"])
+            if lt < 0.0 or lt > dur + float(a.get("stick", 0.0)):
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.02), 0.0, 1.0)
+            var p0: Vector3 = a["p0"]
+            var p1: Vector3 = a["p1"]
+            var arc_h := float(a.get("arc", 0.0))
+            var pos := p0.lerp(p1, u)
+            pos.y += sin(u * PI) * arc_h
+            node.position = pos
+            var dir := (p1 - p0).normalized()
+            if dir.length_squared() > 0.001 and absf(dir.dot(Vector3.UP)) < 0.98:
+                node.look_at(node.global_position + global_transform.basis * dir, Vector3.UP)
+            if float(a.get("spin_z", 0.0)) != 0.0:
+                node.rotate_object_local(Vector3.FORWARD, t * float(a["spin_z"]))
+        for b: Dictionary in bursts:
+            var node: Node3D = b["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(b["delay"])
+            var dur := float(b["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            var s0 := float(b.get("s0", 0.2))
+            var s1 := float(b.get("s1", 1.8))
+            var eased := 1.0 - pow(1.0 - u, 2.5)
+            node.scale = Vector3.ONE * lerpf(s0, s1, eased)
+            if float(b.get("spin", 0.0)) != 0.0:
+                node.rotation.y = float(b["spin"]) * lt
+        for r: Dictionary in rings:
+            var node: Node3D = r["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(r["delay"])
+            var dur := float(r["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            var p0: Vector3 = r["p0"]
+            var p1: Vector3 = r["p1"]
+            node.position = p0.lerp(p1, u)
+            node.scale = Vector3.ONE * lerpf(float(r["s0"]), float(r["s1"]), u)
+            node.rotation.z = lt * float(r.get("roll", 0.0))
+        for bm: Dictionary in beams:
+            var node: Node3D = bm["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(bm["delay"])
+            if lt < 0.0 or lt > float(bm["dur"]):
+                node.visible = false
+                continue
+            node.visible = true
+            var pulse := 0.78 + 0.32 * sin(lt * 18.0)
+            node.scale = Vector3(pulse, pulse, float(bm["len"]))
+        for c: Dictionary in clouds:
+            var node: Node3D = c["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(c["delay"])
+            if lt < 0.0:
+                node.visible = false
+                continue
+            node.visible = true
+            var grow := 1.0 - pow(1.0 - clampf(lt / 0.45, 0.0, 1.0), 2.5)
+            var base_p: Vector3 = c["base"]
+            var ang := float(c["ang"]) + lt * float(c["swirl"])
+            var rad := float(c["r"]) * grow
+            node.position = base_p + Vector3(cos(ang) * rad, float(c["y"]) + sin(lt * 2.2 + float(c["phase"])) * 0.16, sin(ang) * rad)
+            node.scale = Vector3.ONE * float(c["size"]) * lerpf(0.25, 1.0, grow)
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _spawn_ranger_arrow(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "pierce_triple"))
+    var ctrl := _RangerArrowFx.new()
+    ctrl.lifetime = life if life > 0.0 else (1.55 if mode != "poison_cloud_arrow" else 4.8)
+    ctrl.grow_time = 0.02
+    ctrl.start_scale = 1.0
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.78))
+    parent.add_child(ctrl)
+    ctrl.global_position = at
+    ctrl.rotation.y = yaw
+    var col2 := Color(str(layer.get("color2", "#FFFFFF")))
+    var col3 := Color(str(layer.get("color3", "#2A5E22")))
+    var shaft_mat := _make_fx_mat(color, 0.96, false)
+    var head_mat := _make_fx_mat(col2, 0.98, true)
+    var fletch_mat := _make_fx_mat(color.lightened(0.2), 0.88, true)
+    var ring_mat := _make_fx_mat(col2, 0.85, true)
+    var dark_mat := _make_fx_mat(col3, 0.78, false)
+    ctrl.fade_mats = [
+        {"mat": shaft_mat, "alpha": 0.96}, {"mat": head_mat, "alpha": 0.98},
+        {"mat": fletch_mat, "alpha": 0.88}, {"mat": ring_mat, "alpha": 0.85}, {"mat": dark_mat, "alpha": 0.78},
+    ]
+    var dist_to_hit := 7.0
+    if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.8:
+        dist_to_hit = clampf(hit_pos.distance_to(at), 2.5, 13.0)
+    var ring_m := _build_ring_mesh(0.65, 1.05, 20)
+    var star_m := _build_star5_mesh(0.95, 0.36, 0.16)
+    if mode == "backstep_shot":
+        # Nhảy Lùi Bắn: sóng gió đạp lùi về SAU (+Z) + 4 vòng tốc độ giật lùi + mũi tên băng-rừng bắn về TRƯỚC (-Z) vào mục tiêu!
+        for k in 4:
+            var wr := MeshInstance3D.new()
+            wr.mesh = ring_m
+            wr.material_override = ring_mat
+            wr.rotation.x = PI * 0.5
+            wr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(wr)
+            var z0 := 0.3 + float(k) * 0.75
+            ctrl.rings.append({"node": wr, "p0": Vector3(0.0, 0.9, z0), "p1": Vector3(0.0, 0.9, z0 + 3.2), "s0": 0.55, "s1": 1.45, "delay": float(k) * 0.04, "dur": 0.42, "roll": 4.0})
+        # Mũi tên bắn về trước (-Z) sau nhịp đạp lùi nhẹ
+        var arr := _build_styled_arrow(1.95 * s, shaft_mat, head_mat, fletch_mat, false, false)
+        ctrl.add_child(arr)
+        ctrl.arrows.append({"node": arr, "p0": Vector3(0.0, 1.18, 0.6), "p1": Vector3(0.0, 1.05, -dist_to_hit), "delay": 0.08, "dur": 0.28, "stick": 0.22})
+        # Vòng làm chậm nở tại đích phía trước (-Z)
+        var imp := MeshInstance3D.new()
+        imp.mesh = _build_ring_mesh(0.55, 1.65, 24)
+        imp.material_override = head_mat
+        imp.position = Vector3(0.0, 0.15, -dist_to_hit)
+        imp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(imp)
+        ctrl.bursts.append({"node": imp, "s0": 0.2, "s1": 1.9, "delay": 0.32, "dur": 0.85, "spin": 2.4})
+        ctrl.add_child(_make_cpu_particles({"amount": 22, "lifetime": 0.55, "one_shot": true, "tex": K_SPARK_01, "size": 0.34, "direction": Vector3(0, 0.2, 1), "spread": 32.0, "vel_min": 4.0, "vel_max": 9.0, "pos": Vector3(0, 0.9, 0.4)}, col2))
+    elif mode == "backstep_phantom":
+        # Nhảy Lùi Bắn · Bóng Cung Thủ: bắn quạt 3 mũi tên xanh-vàng rực rỡ kèm vòng gió cắt + sao nổ ở cả 3 điểm
+        for idx in 3:
+            var ang_deg := (float(idx) - 1.0) * 19.0
+            var rad := deg_to_rad(ang_deg)
+            var d_end := Vector3(sin(rad) * (dist_to_hit + 2.5), 1.05, -cos(rad) * (dist_to_hit + 2.5))
+            var arr := _build_styled_arrow(1.85 * s, shaft_mat, head_mat, fletch_mat, false, false)
+            ctrl.add_child(arr)
+            ctrl.arrows.append({"node": arr, "p0": Vector3(0.0, 1.18, 0.2), "p1": d_end, "delay": 0.06 + float(idx) * 0.05, "dur": 0.26, "stick": 0.18})
+            var star := MeshInstance3D.new()
+            star.mesh = star_m
+            star.material_override = head_mat
+            star.position = d_end
+            star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(star)
+            ctrl.bursts.append({"node": star, "s0": 0.2, "s1": 1.55, "delay": 0.30 + float(idx) * 0.05, "dur": 0.52, "spin": 5.5})
+        var fan_arc := MeshInstance3D.new()
+        fan_arc.mesh = _build_crescent_mesh(2.6 * s, 1.4 * s, 90.0, 20)
+        fan_arc.material_override = ring_mat
+        fan_arc.position = Vector3(0.0, 1.1, -1.2)
+        fan_arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(fan_arc)
+        ctrl.bursts.append({"node": fan_arc, "s0": 0.45, "s1": 1.65, "delay": 0.08, "dur": 0.55})
+    elif mode == "pierce_triple":
+        # Ba Mũi Xuyên Rừng: 3 mũi liên tiếp tăng cỡ, mũi thứ 3 cực đại vàng-xanh chí mạng + sao nổ xuyên thấu
+        for i in 3:
+            var is_crit := i == 2
+            var alen := (2.65 if is_crit else 1.75) * s
+            var arr := _build_styled_arrow(alen, head_mat if is_crit else shaft_mat, head_mat, fletch_mat, is_crit, is_crit)
+            ctrl.add_child(arr)
+            var d_fly := 11.5 if is_crit else 9.5
+            var x_off := (-0.28 if i == 0 else (0.28 if i == 1 else 0.0))
+            ctrl.arrows.append({"node": arr, "p0": Vector3(x_off, 1.15, -0.3), "p1": Vector3(x_off, 1.1, -d_fly), "delay": float(i) * 0.17, "dur": 0.25, "spin_z": 10.0 if is_crit else 0.0})
+            if is_crit:
+                for rk in 4:
+                    var rr := MeshInstance3D.new()
+                    rr.mesh = ring_m
+                    rr.material_override = head_mat
+                    rr.rotation.x = PI * 0.5
+                    rr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    ctrl.add_child(rr)
+                    var zp := -2.0 - float(rk) * 2.2
+                    ctrl.rings.append({"node": rr, "p0": Vector3(0.0, 1.1, zp), "p1": Vector3(0.0, 1.1, zp - 0.5), "s0": 0.35, "s1": 1.75, "delay": 0.36 + float(rk) * 0.04, "dur": 0.55, "roll": 6.0})
+                var crit_star := MeshInstance3D.new()
+                crit_star.mesh = star_m
+                crit_star.material_override = head_mat
+                crit_star.position = Vector3(0.0, 1.15, -dist_to_hit)
+                crit_star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(crit_star)
+                ctrl.bursts.append({"node": crit_star, "s0": 0.3, "s1": 2.35, "delay": 0.44, "dur": 0.65, "spin": 7.0})
+    elif mode == "wind_cut_arrow":
+        # Mũi Tên Nạp Lực · Gió Cắt: đại tiễn gió cắt xuyên 16m + 6 lưỡi gió xoắn dọc đường bay
+        var giant := _build_styled_arrow(3.2 * s, shaft_mat, head_mat, fletch_mat, true, false)
+        ctrl.add_child(giant)
+        ctrl.arrows.append({"node": giant, "p0": Vector3(0.0, 1.18, -0.2), "p1": Vector3(0.0, 1.18, -16.0), "delay": 0.04, "dur": 0.42, "spin_z": 14.0})
+        var blade_m := _build_crescent_mesh(1.85 * s, 0.85 * s, 145.0, 20)
+        for k in 6:
+            var bl := MeshInstance3D.new()
+            bl.mesh = blade_m
+            bl.material_override = head_mat if k % 2 == 0 else fletch_mat
+            bl.position = Vector3(0.0, 1.12, -1.8 - float(k) * 2.15)
+            bl.rotation.z = deg_to_rad(55.0 if k % 2 == 0 else -55.0)
+            bl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(bl)
+            ctrl.bursts.append({"node": bl, "s0": 0.35, "s1": 1.65, "delay": 0.06 + float(k) * 0.05, "dur": 0.68, "spin": 4.2})
+    elif mode == "wind_dash_arrow":
+        # Mũi Tên Gió (ranger_wave14_active_1): tên gió dẫn đầu + đường hầm vòng gió xoáy theo đà lướt
+        var arr := _build_styled_arrow(2.3 * s, shaft_mat, head_mat, fletch_mat, false, false)
+        ctrl.add_child(arr)
+        ctrl.arrows.append({"node": arr, "p0": Vector3(0.0, 1.12, -0.4), "p1": Vector3(0.0, 1.12, -10.5), "delay": 0.0, "dur": 0.34, "spin_z": 12.0})
+        for k in 5:
+            var rr := MeshInstance3D.new()
+            rr.mesh = _build_ring_mesh(0.75, 1.12, 22)
+            rr.material_override = ring_mat if k % 2 == 0 else fletch_mat
+            rr.rotation.x = PI * 0.5
+            rr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(rr)
+            var z0 := -0.6 - float(k) * 1.45
+            ctrl.rings.append({"node": rr, "p0": Vector3(0.0, 1.05, z0), "p1": Vector3(0.0, 1.05, z0 - 1.2), "s0": 0.45, "s1": 1.55, "delay": float(k) * 0.05, "dur": 0.58, "roll": 7.5})
+        ctrl.add_child(_make_cpu_particles({"amount": 26, "lifetime": 0.65, "one_shot": true, "tex": K_TRACE_01, "size": 0.35, "direction": Vector3(0, 0.15, -1), "spread": 22.0, "vel_min": 5.0, "vel_max": 11.0, "pos": Vector3(0, 1.0, -0.5)}, col2))
+    elif mode == "venom_bolt":
+        # Mũi Nỏ Độc: mũi nỏ dày màu lục-tím bay tới đích + vũng độc & dấu phá giáp xoay tại đích
+        var bolt := _build_styled_arrow(1.85 * s, shaft_mat, head_mat, fletch_mat, true, false)
+        ctrl.add_child(bolt)
+        ctrl.arrows.append({"node": bolt, "p0": Vector3(0.0, 1.12, -0.3), "p1": Vector3(0.0, 1.02, -dist_to_hit), "delay": 0.02, "dur": 0.24, "stick": 0.22})
+        var splash := MeshInstance3D.new()
+        splash.mesh = _build_ring_mesh(0.35, 1.55, 22)
+        splash.material_override = head_mat
+        splash.position = Vector3(0.0, 0.14, -dist_to_hit)
+        splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(splash)
+        ctrl.bursts.append({"node": splash, "s0": 0.2, "s1": 1.8, "delay": 0.24, "dur": 0.78, "spin": -3.2})
+        ctrl.add_child(_make_cpu_particles({"amount": 22, "lifetime": 0.75, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.65, "size": 0.85, "direction": Vector3.UP, "spread": 55.0, "vel_min": 1.2, "vel_max": 3.5, "pos": Vector3(0, 0.65, -dist_to_hit)}, color))
+    elif mode == "vamp_bolt":
+        # Mũi Nỏ Độc · Hút Máu: mũi nỏ đỏ thẫm + 2 tia hút máu xoắn chảy NGƯỢC từ mục tiêu về người bắn!
+        var bolt := _build_styled_arrow(2.05 * s, shaft_mat, head_mat, fletch_mat, true, false)
+        ctrl.add_child(bolt)
+        ctrl.arrows.append({"node": bolt, "p0": Vector3(0.0, 1.14, -0.3), "p1": Vector3(0.0, 1.05, -dist_to_hit), "delay": 0.02, "dur": 0.22, "stick": 0.25})
+        # Tia nối hút máu dài từ mục tiêu về xạ thủ
+        var siphon_m := CylinderMesh.new()
+        siphon_m.top_radius = 0.09
+        siphon_m.bottom_radius = 0.16
+        siphon_m.height = 1.0
+        siphon_m.radial_segments = 8
+        var b_root := Node3D.new()
+        b_root.position = Vector3(0.0, 1.08, -dist_to_hit * 0.5)
+        var b_mesh := MeshInstance3D.new()
+        b_mesh.mesh = siphon_m
+        b_mesh.material_override = head_mat
+        b_mesh.rotation.x = PI * 0.5
+        b_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        b_root.add_child(b_mesh)
+        ctrl.add_child(b_root)
+        ctrl.beams.append({"node": b_root, "delay": 0.22, "dur": 0.85, "len": dist_to_hit})
+        # 5 giọt máu/nọc bay NGƯỢC từ đích (-dist_to_hit) về tay xạ thủ (0)
+        var orb_m := SphereMesh.new()
+        orb_m.radius = 0.22
+        orb_m.height = 0.44
+        for k in 5:
+            var orb := MeshInstance3D.new()
+            orb.mesh = orb_m
+            orb.material_override = head_mat if k % 2 == 0 else fletch_mat
+            orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(orb)
+            var sx := sin(float(k) * 1.7) * 0.65
+            ctrl.rings.append({"node": orb, "p0": Vector3(sx, 1.05, -dist_to_hit), "p1": Vector3(0.0, 1.1, -0.2), "s0": 1.1, "s1": 0.45, "delay": 0.24 + float(k) * 0.09, "dur": 0.42})
+    elif mode == "roll_double_bolt":
+        # Lăn Né: vòng khói lăn tím-lục tại chỗ lăn + 2 mũi nỏ kép bắn chéo trên đường lăn
+        var roll_r := MeshInstance3D.new()
+        roll_r.mesh = _build_ring_mesh(0.65, 1.35, 22)
+        roll_r.material_override = dark_mat
+        roll_r.position = Vector3(0.0, 0.22, -1.4)
+        roll_r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(roll_r)
+        ctrl.bursts.append({"node": roll_r, "s0": 0.4, "s1": 1.8, "delay": 0.02, "dur": 0.55, "spin": 5.0})
+        for i in 2:
+            var bolt := _build_styled_arrow(1.65 * s, shaft_mat, head_mat, fletch_mat, true, false)
+            ctrl.add_child(bolt)
+            var side_x := -0.65 if i == 0 else 0.65
+            ctrl.arrows.append({"node": bolt, "p0": Vector3(side_x, 0.95, -0.8 - float(i) * 1.2), "p1": Vector3(side_x * 0.2, 1.0, -dist_to_hit - 1.5), "delay": 0.12 + float(i) * 0.16, "dur": 0.22, "stick": 0.15})
+    elif mode == "rapid_fan8":
+        # Loạt Nỏ Liên Hoàn: 8 mũi nỏ liên tiếp trong 0.8s hình quạt hẹp 36 độ + chớp nỏ liên hồi
+        for i in 8:
+            var u_fan := (float(i) / 7.0) * 2.0 - 1.0
+            var rad := deg_to_rad(u_fan * 18.0)
+            var d_len := dist_to_hit + 2.2
+            var bolt := _build_styled_arrow(1.55 * s, shaft_mat, head_mat, fletch_mat, true, false)
+            ctrl.add_child(bolt)
+            var end_p := Vector3(sin(rad) * d_len, 1.02 + (float(i % 2) * 0.14 - 0.07), -cos(rad) * d_len)
+            ctrl.arrows.append({"node": bolt, "p0": Vector3(0.0, 1.12, -0.4), "p1": end_p, "delay": float(i) * 0.085, "dur": 0.22, "stick": 0.14})
+            if i % 2 == 0:
+                var fl := MeshInstance3D.new()
+                fl.mesh = star_m
+                fl.material_override = head_mat
+                fl.position = end_p
+                fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(fl)
+                ctrl.bursts.append({"node": fl, "s0": 0.15, "s1": 1.15, "delay": 0.20 + float(i) * 0.085, "dur": 0.35, "spin": 6.0})
+    elif mode == "poison_cloud_arrow":
+        # Mũi Tên Mây Độc: mũi tên lọ độc bay từ tay tới mục tiêu rồi vỡ tung thành đám mây độc dày đặc 4m!
+        var caster := _find_caster(parent, at)
+        var start_local := Vector3(0.0, 1.25, 3.8)
+        if caster != null and caster.global_position.distance_to(at) > 0.6:
+            start_local = ctrl.to_local(caster.global_position + Vector3(0.0, 1.2, 0.0))
+        var arr := _build_styled_arrow(1.9 * s, shaft_mat, head_mat, fletch_mat, true, false)
+        ctrl.add_child(arr)
+        ctrl.arrows.append({"node": arr, "p0": start_local, "p1": Vector3(0.0, 0.65, 0.0), "delay": 0.0, "dur": 0.22, "arc": 0.45})
+        # Vũng độc sáng trên đất + 10 cụm mây độc cuộn quanh tâm
+        var pool := MeshInstance3D.new()
+        pool.mesh = _make_ground_quad(7.6 * s)
+        pool.material_override = _get_shared_mat("ranger_poison_cloud_sh", SH_RUNE, {
+            "pattern_tex": TEX_SHOCKWAVE, "noise_tex": TEX_FBM, "sides": 6, "procedural_mix": 0.45,
+            "intensity": 1.6, "spin": -0.6, "distort_strength": 0.06, "fill": 0.22,
+        })
+        pool.position = Vector3(0.0, 0.10, 0.0)
+        _set_inst_tint(pool, color)
+        ctrl.add_child(pool)
+        var puff_m := SphereMesh.new()
+        puff_m.radius = 0.95
+        puff_m.height = 1.45
+        puff_m.radial_segments = 10
+        var puff_mat := _make_fx_mat(color.darkened(0.15), 0.56, false)
+        var puff_mat2 := _make_fx_mat(col3, 0.52, false)
+        ctrl.fade_mats.append({"mat": puff_mat, "alpha": 0.56})
+        ctrl.fade_mats.append({"mat": puff_mat2, "alpha": 0.52})
+        for i in 10:
+            var pf := MeshInstance3D.new()
+            pf.mesh = puff_m
+            pf.material_override = puff_mat if i % 2 == 0 else puff_mat2
+            pf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(pf)
+            ctrl.clouds.append({"node": pf, "base": Vector3.ZERO, "ang": float(i) * TAU / 10.0, "swirl": 0.65 if i % 2 == 0 else -0.5, "r": 1.1 + float(i % 3) * 0.95, "y": 0.55 + float(i % 2) * 0.55, "size": 0.85 + float(i % 3) * 0.28, "delay": 0.20, "phase": float(i)})
+        ctrl.add_child(_make_cpu_particles({"amount": 34, "lifetime": 1.25, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.55, "size": 1.45, "shape": "ring", "radius": 3.4 * s, "inner_radius": 0.3, "direction": Vector3.UP, "spread": 40.0, "vel_min": 0.5, "vel_max": 1.6, "pos": Vector3(0, 0.4, 0)}, color))
+    elif mode == "light_bounce" or mode == "purify_bounce":
+        # Mũi Tên Ánh Sáng / Thanh Tẩy: mũi tên bay tới địch 1 rồi nảy zích-zắc sang địch 2 & 3!
+        var is_purify := mode == "purify_bounce"
+        var pts: Array[Vector3] = [Vector3(0.0, 1.15, -0.3)]
+        var p1 := Vector3(0.0, 1.1, -dist_to_hit)
+        var p2 := Vector3(-2.6, 1.1, -dist_to_hit - 1.4)
+        var p3 := Vector3(2.6, 1.1, -dist_to_hit - 1.2)
+        if parent.is_inside_tree():
+            var found: Array[Node3D] = []
+            for e in parent.get_tree().get_nodes_in_group("prototype_enemies"):
+                if e is Node3D and is_instance_valid(e) and not bool(e.get("dead")):
+                    if (e as Node3D).global_position.distance_to(at) <= 13.0:
+                        found.append(e as Node3D)
+            found.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+                return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+            if found.size() >= 1:
+                p1 = ctrl.to_local(found[0].global_position + Vector3(0.0, 1.1, 0.0))
+            if found.size() >= 2:
+                p2 = ctrl.to_local(found[1].global_position + Vector3(0.0, 1.1, 0.0))
+            if found.size() >= 3:
+                p3 = ctrl.to_local(found[2].global_position + Vector3(0.0, 1.1, 0.0))
+        pts.append_array([p1, p2, p3])
+        for seg in 3:
+            var arr := _build_styled_arrow(1.95 * s, shaft_mat, head_mat, fletch_mat, is_purify, false)
+            ctrl.add_child(arr)
+            ctrl.arrows.append({"node": arr, "p0": pts[seg], "p1": pts[seg + 1], "delay": float(seg) * 0.22, "dur": 0.22})
+            var star := MeshInstance3D.new()
+            star.mesh = star_m
+            star.material_override = head_mat
+            star.position = pts[seg + 1]
+            star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(star)
+            ctrl.bursts.append({"node": star, "s0": 0.25, "s1": 1.8 if is_purify else 1.35, "delay": 0.20 + float(seg) * 0.22, "dur": 0.55, "spin": 5.0})
+            if is_purify:
+                # Thanh Tẩy: mỗi điểm nảy bùng cột sáng + vòng thanh tẩy thánh quang!
+                var pil := MeshInstance3D.new()
+                var pm := CylinderMesh.new()
+                pm.top_radius = 0.55
+                pm.bottom_radius = 0.85
+                pm.height = 5.2
+                pm.radial_segments = 14
+                pil.mesh = pm
+                pil.material_override = ring_mat
+                pil.position = Vector3(pts[seg + 1].x, 2.5, pts[seg + 1].z)
+                pil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(pil)
+                ctrl.bursts.append({"node": pil, "s0": 0.2, "s1": 1.25, "delay": 0.21 + float(seg) * 0.22, "dur": 0.62, "spin": 2.6})
+    elif mode == "quad_light_pillar":
+        # Bốn Mũi Tên Sáng: 4 mũi liên tiếp, mũi cuối gọi cột sáng khổng lồ giáng xuống từ trời!
+        for i in 4:
+            var arr := _build_styled_arrow((2.45 if i == 3 else 1.75) * s, shaft_mat, head_mat, fletch_mat, i == 3, false)
+            ctrl.add_child(arr)
+            var xo := (float(i) - 1.5) * 0.35
+            ctrl.arrows.append({"node": arr, "p0": Vector3(xo, 1.15, -0.3), "p1": Vector3(0.0, 1.05, -dist_to_hit), "delay": float(i) * 0.14, "dur": 0.22})
+        # Cột sáng giáng xuống từ trời tại mục tiêu sau mũi thứ 4
+        var beam_m := CylinderMesh.new()
+        beam_m.top_radius = 0.95 * s
+        beam_m.bottom_radius = 1.45 * s
+        beam_m.height = 11.0
+        beam_m.radial_segments = 18
+        var beam := MeshInstance3D.new()
+        beam.mesh = beam_m
+        beam.material_override = head_mat
+        beam.position = Vector3(0.0, 5.5, -dist_to_hit)
+        beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(beam)
+        ctrl.bursts.append({"node": beam, "s0": 0.25, "s1": 1.35, "delay": 0.62, "dur": 0.78, "spin": 2.4})
+        var halo := MeshInstance3D.new()
+        halo.mesh = _build_ring_mesh(0.9, 2.35, 26)
+        halo.material_override = ring_mat
+        halo.position = Vector3(0.0, 0.14, -dist_to_hit)
+        halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(halo)
+        ctrl.bursts.append({"node": halo, "s0": 0.25, "s1": 1.85, "delay": 0.62, "dur": 0.82, "spin": -3.0})
+    ctrl.refresh_geoms()
+    return ctrl
+
+# 2. MƯA TÊN RƠI TỪ TRỜI XUỐNG VÙNG MỤC TIÊU (spirit:ranger_rain)
+#    3 biến thể khác nhau rõ: thorn_rain (gai rừng), dark_rain (tên khói đen + nổ độc), pierce_rain (tên bạc xuyên đất)
+class _RangerRainFx extends SkillFxNode:
+    var drops: Array[Dictionary] = []
+    var fade_mats: Array[Dictionary] = []
+    var ground_rune: Node3D = null
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if ground_rune != null and is_instance_valid(ground_rune):
+            ground_rune.rotation.y = t * 0.75
+        for d: Dictionary in drops:
+            var arrow: Node3D = d["arrow"]
+            var impact: Node3D = d["impact"]
+            if not is_instance_valid(arrow):
+                continue
+            var spd := float(d["spd"])
+            var cyc := fmod(t * spd + float(d["phase"]), 1.0)
+            var p0: Vector3 = d["start"]
+            var p1: Vector3 = d["end"]
+            if cyc < 0.56:
+                var u := cyc / 0.56
+                arrow.visible = true
+                arrow.position = p0.lerp(p1, u)
+                if is_instance_valid(impact):
+                    impact.visible = false
+            elif cyc < 0.90:
+                var u2 := (cyc - 0.56) / 0.34
+                arrow.visible = bool(d.get("stick_ground", true))
+                arrow.position = p1
+                if is_instance_valid(impact):
+                    impact.visible = true
+                    impact.position = Vector3(p1.x, 0.16, p1.z)
+                    impact.scale = Vector3.ONE * lerpf(0.28, float(d["imp_s"]), 1.0 - pow(1.0 - u2, 2.0))
+            else:
+                arrow.visible = false
+                if is_instance_valid(impact):
+                    impact.visible = false
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _spawn_ranger_rain(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "thorn_rain"))
+    var center := at
+    if bool(layer.get("aim_enemy", false)):
+        if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.8:
+            center = hit_pos
+        else:
+            var enemy := _find_enemy_ahead(parent, at, yaw, 15.0)
+            if enemy != null:
+                center = enemy.global_position
+            else:
+                center = at + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -5.2)
+        center = ground_snap(parent, center)
+    var ctrl := _RangerRainFx.new()
+    ctrl.lifetime = life if life > 0.0 else (4.2 if mode == "thorn_rain" else 2.8)
+    ctrl.grow_time = 0.1
+    ctrl.start_scale = 1.0
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.84))
+    parent.add_child(ctrl)
+    ctrl.global_position = center
+    ctrl.rotation.y = yaw
+    var radius := float(layer.get("radius", 5.2)) * minf(s, 1.35)
+    var col2 := Color(str(layer.get("color2", "#F3FFD0")))
+    var shaft_mat := _make_fx_mat(color, 0.96, false)
+    var head_mat := _make_fx_mat(col2, 0.98, true)
+    var fletch_mat := _make_fx_mat(color.lightened(0.25), 0.90, true)
+    var imp_mat := _make_fx_mat(col2 if mode == "pierce_rain" else color, 0.92, true)
+    ctrl.fade_mats = [
+        {"mat": shaft_mat, "alpha": 0.96}, {"mat": head_mat, "alpha": 0.98},
+        {"mat": fletch_mat, "alpha": 0.90}, {"mat": imp_mat, "alpha": 0.92},
+    ]
+    # Vòng mục tiêu dưới đất khác nhau theo từng loại mưa tên
+    var rune_q := MeshInstance3D.new()
+    rune_q.mesh = _make_ground_quad(radius * 2.2)
+    rune_q.material_override = _get_shared_mat("ranger_rain_rune_" + mode, SH_RUNE, {
+        "pattern_tex": TEX_RUNE_ARCANE if mode == "thorn_rain" else (TEX_VORONOI if mode == "dark_rain" else TEX_SHOCKWAVE),
+        "noise_tex": TEX_FBM, "sides": 6 if mode == "thorn_rain" else (5 if mode == "dark_rain" else 8),
+        "procedural_mix": 0.35, "intensity": 1.8, "spin": 0.8 if mode != "dark_rain" else -0.9,
+        "distort_strength": 0.05, "fill": 0.16,
+    })
+    rune_q.position = Vector3(0.0, 0.10, 0.0)
+    _set_inst_tint(rune_q, color)
+    ctrl.add_child(rune_q)
+    ctrl.ground_rune = rune_q
+    var count := 28 if mode == "thorn_rain" else (24 if mode == "dark_rain" else 22)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = int(hash(mode + str(center.round()))) & 0xFFFF
+    var imp_mesh: Mesh
+    if mode == "thorn_rain":
+        # Hạt mầm nổ gai nhọn trồi lên
+        var cone := CylinderMesh.new()
+        cone.top_radius = 0.02
+        cone.bottom_radius = 0.42
+        cone.height = 1.65
+        cone.radial_segments = 5
+        imp_mesh = cone
+    elif mode == "dark_rain":
+        # Khối nổ khói độc đen-lục
+        var sph := SphereMesh.new()
+        sph.radius = 0.72
+        sph.height = 1.15
+        sph.radial_segments = 10
+        imp_mesh = sph
+    else:
+        # Vòng bạc xung kích xuyên đất
+        imp_mesh = _build_ring_mesh(0.28, 0.88, 16)
+    for i in count:
+        var ang := float(i) * 2.39996
+        var r := radius * sqrt(float(i + 1) / float(count))
+        var gx := cos(ang) * r
+        var gz := sin(ang) * r
+        var arrow := _build_styled_arrow(2.15 if mode == "pierce_rain" else 1.85, shaft_mat, head_mat, fletch_mat, mode == "dark_rain", mode == "thorn_rain")
+        # Chĩa thẳng xuống đất (đầu -Z hướng xuống -Y)
+        arrow.rotation.x = -PI * 0.5 + deg_to_rad(10.0)
+        ctrl.add_child(arrow)
+        var imp := MeshInstance3D.new()
+        imp.mesh = imp_mesh
+        imp.material_override = imp_mat
+        imp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(imp)
+        ctrl.drops.append({
+            "arrow": arrow, "impact": imp,
+            "start": Vector3(gx + rng.randf_range(-0.5, 0.5), 11.5 + rng.randf_range(0.0, 2.5), gz - 1.6),
+            "end": Vector3(gx, 0.55 if mode == "pierce_rain" else 0.42, gz),
+            "spd": rng.randf_range(1.15, 1.75),
+            "phase": rng.randf(),
+            "imp_s": 1.35 if mode == "thorn_rain" else (1.45 if mode == "dark_rain" else 1.55),
+            "stick_ground": mode != "dark_rain",
+        })
+    if mode == "thorn_rain":
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.9, "one_shot": false, "tex": K_STAR_07, "size": 0.38, "shape": "ring", "radius": radius * 0.9, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 45.0, "vel_min": 1.2, "vel_max": 3.6, "pos": Vector3(0, 0.3, 0)}, col2))
+    elif mode == "dark_rain":
+        ctrl.add_child(_make_cpu_particles({"amount": 36, "lifetime": 1.05, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.58, "size": 1.35, "shape": "ring", "radius": radius * 0.9, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 45.0, "vel_min": 0.8, "vel_max": 2.4, "pos": Vector3(0, 0.45, 0)}, Color("#4A1E6E")))
+    else:
+        ctrl.add_child(_make_cpu_particles({"amount": 30, "lifetime": 0.7, "one_shot": false, "tex": K_SPARK_01, "size": 0.34, "shape": "ring", "radius": radius * 0.9, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 30.0, "vel_min": 2.5, "vel_max": 6.5, "pos": Vector3(0, 0.25, 0)}, col2))
+    ctrl.refresh_geoms()
+    return ctrl
+
+# 3. CÁC BẪY RÕ VẬT THỂ TRÊN ĐẤT + KÍCH HOẠT KHÁC NHAU (spirit:ranger_trap)
+#    hunting_net (Lưới Săn), rune_bomb (Bẫy Rune Nổ), roll_traps (Lăn Né Rải Bẫy),
+#    rune_chain_grid (Lưới Rune Dây Chuyền), poison_trap (Bẫy Độc hàm sắt + khói độc), thorn_pillar (Cột Gai)
+class _RangerTrapFx extends SkillFxNode:
+    var mode := "hunting_net"
+    var net_root: Node3D = null
+    var mines: Array[Dictionary] = []
+    var spikes: Array[Dictionary] = []
+    var jaw_l: Node3D = null
+    var jaw_r: Node3D = null
+    var gas_puffs: Array[Dictionary] = []
+    var fade_mats: Array[Dictionary] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if mode == "hunting_net" and net_root != null and is_instance_valid(net_root):
+            # Lưới bay từ cao (y=3.4) chụp xuống đất (y=0.18) rồi siết chặt vào tâm
+            var drop_u := clampf(t / 0.26, 0.0, 1.0)
+            var eased := 1.0 - pow(1.0 - drop_u, 2.5)
+            net_root.position.y = lerpf(3.2, 0.16, eased)
+            var cinch := 1.0 - clampf((t - 0.26) / 0.35, 0.0, 1.0) * 0.18
+            net_root.scale = Vector3(cinch, 1.0, cinch)
+        for m: Dictionary in mines:
+            var disc: Node3D = m["disc"]
+            var blast: Node3D = m["blast"]
+            if not is_instance_valid(disc):
+                continue
+            var lt := t - float(m["delay"])
+            if lt < 0.0:
+                disc.visible = false
+                if is_instance_valid(blast):
+                    blast.visible = false
+                continue
+            disc.visible = true
+            disc.rotation.y = lt * 1.8
+            var period := float(m.get("period", 1.15))
+            var phase := fmod(lt, period)
+            if is_instance_valid(blast):
+                if phase >= period * 0.55 and phase <= period * 0.92:
+                    blast.visible = true
+                    var bu := (phase - period * 0.55) / (period * 0.37)
+                    blast.scale = Vector3.ONE * lerpf(0.35, float(m.get("blast_s", 2.2)), 1.0 - pow(1.0 - bu, 2.0))
+                else:
+                    blast.visible = false
+        for sp: Dictionary in spikes:
+            var node: Node3D = sp["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(sp["delay"])
+            if lt < 0.0:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / 0.22, 0.0, 1.0)
+            var eased := 1.0 - pow(1.0 - u, 3.0)
+            node.position.y = lerpf(-1.2, float(sp["h"]) * 0.45, eased)
+            node.scale = Vector3(1.0, lerpf(0.2, 1.0, eased), 1.0)
+        if mode == "poison_trap":
+            var snap_u := clampf((t - 0.18) / 0.14, 0.0, 1.0)
+            if jaw_l != null and is_instance_valid(jaw_l):
+                jaw_l.rotation.z = lerpf(deg_to_rad(-65.0), deg_to_rad(-14.0), snap_u)
+            if jaw_r != null and is_instance_valid(jaw_r):
+                jaw_r.rotation.z = lerpf(deg_to_rad(65.0), deg_to_rad(14.0), snap_u)
+            for gp: Dictionary in gas_puffs:
+                var pn: Node3D = gp["node"]
+                if not is_instance_valid(pn):
+                    continue
+                var lt := t - 0.24
+                if lt < 0.0:
+                    pn.visible = false
+                    continue
+                pn.visible = true
+                var gu := 1.0 - pow(1.0 - clampf(lt / 0.65, 0.0, 1.0), 2.0)
+                var ang := float(gp["ang"]) + lt * 0.6
+                var r := float(gp["r"]) * gu
+                pn.position = Vector3(cos(ang) * r, 0.45 + float(gp["y"]) * gu + sin(lt * 2.5 + float(gp["ang"])) * 0.15, sin(ang) * r)
+                pn.scale = Vector3.ONE * float(gp["size"]) * lerpf(0.2, 1.0, gu)
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _spawn_ranger_trap(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "hunting_net"))
+    var center := at
+    if bool(layer.get("aim_enemy", false)):
+        if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.6:
+            center = hit_pos
+        else:
+            var en := _find_enemy_ahead(parent, at, yaw, 12.0)
+            if en != null:
+                center = en.global_position
+            else:
+                center = at + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -3.5)
+        center = ground_snap(parent, center)
+    var ctrl := _RangerTrapFx.new()
+    ctrl.mode = mode
+    ctrl.lifetime = life if life > 0.0 else (2.4 if mode == "hunting_net" else 4.2)
+    ctrl.grow_time = 0.04
+    ctrl.start_scale = 1.0
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.84))
+    parent.add_child(ctrl)
+    ctrl.global_position = center
+    ctrl.rotation.y = yaw
+    var col2 := Color(str(layer.get("color2", "#F3FFD0")))
+    var rope_mat := _make_fx_mat(color, 0.95, false)
+    var glow_mat := _make_fx_mat(col2, 0.94, true)
+    var iron_mat := StandardMaterial3D.new()
+    iron_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+    iron_mat.albedo_color = Color("#464D58")
+    iron_mat.metallic = 0.6
+    iron_mat.roughness = 0.45
+    iron_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    ctrl.fade_mats = [
+        {"mat": rope_mat, "alpha": 0.95}, {"mat": glow_mat, "alpha": 0.94}, {"mat": iron_mat, "alpha": 0.96},
+    ]
+    if mode == "hunting_net":
+        # Lưới Săn: mạng lưới dây đan chéo 5x5 + 4 quả tạ góc chụp xuống trói chặt địch
+        var rad := 2.75 * s
+        var net := Node3D.new()
+        ctrl.add_child(net)
+        ctrl.net_root = net
+        for i in range(-2, 3):
+            var off := float(i) * (rad * 0.44)
+            var span := sqrt(maxf(0.2, rad * rad - off * off))
+            _add_vine_segment(net, Vector3(-span, 0.14, off), Vector3(span, 0.14, off), 0.065, rope_mat)
+            _add_vine_segment(net, Vector3(off, 0.14, -span), Vector3(off, 0.14, span), 0.065, rope_mat)
+        # Vòng viền lưới + 4 cọc nặng sắt ở 4 góc
+        var rim := MeshInstance3D.new()
+        rim.mesh = _build_ring_mesh(rad * 0.92, rad * 1.04, 24)
+        rim.material_override = glow_mat
+        rim.position.y = 0.14
+        rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        net.add_child(rim)
+        var weight_m := SphereMesh.new()
+        weight_m.radius = 0.24
+        weight_m.height = 0.36
+        for k in 4:
+            var a := float(k) * PI * 0.5 + PI * 0.25
+            var wt := MeshInstance3D.new()
+            wt.mesh = weight_m
+            wt.material_override = iron_mat
+            wt.position = Vector3(cos(a) * rad, 0.18, sin(a) * rad)
+            wt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            net.add_child(wt)
+    elif mode == "rune_bomb" or mode == "roll_traps" or mode == "rune_chain_grid":
+        # Bẫy Rune vật lý 3D trên đất (đĩa đá khắc phù văn + lõi pha lê nhô lên + vòng nổ định kỳ)
+        var positions: Array[Vector3] = []
+        var delays: Array[float] = []
+        if mode == "rune_bomb":
+            positions = [Vector3.ZERO, Vector3(-1.4, 0.0, -1.1), Vector3(1.4, 0.0, 1.1)]
+            delays = [0.0, 0.12, 0.24]
+        elif mode == "roll_traps":
+            positions = [Vector3(0.0, 0.0, 0.2), Vector3(0.0, 0.0, -2.1), Vector3(0.0, 0.0, -4.4)]
+            delays = [0.04, 0.18, 0.34]
+        else:
+            # Lưới Rune Dây Chuyền: 1 tâm + 6 đỉnh lục giác bán kính 4.5m nối nhau bằng tia năng lượng!
+            positions.append(Vector3.ZERO)
+            delays.append(0.0)
+            for k in 6:
+                var a := float(k) * TAU / 6.0
+                positions.append(Vector3(cos(a) * 4.4, 0.0, sin(a) * 4.4))
+                delays.append(0.08 + float(k) * 0.09)
+            for k in 6:
+                var pa: Vector3 = positions[k + 1]
+                var pb: Vector3 = positions[((k + 1) % 6) + 1]
+                _add_vine_segment(ctrl, Vector3(0.0, 0.22, 0.0), pa + Vector3(0.0, 0.22, 0.0), 0.075, glow_mat)
+                _add_vine_segment(ctrl, pa + Vector3(0.0, 0.22, 0.0), pb + Vector3(0.0, 0.22, 0.0), 0.065, rope_mat)
+        var disc_m := CylinderMesh.new()
+        disc_m.top_radius = 0.82
+        disc_m.bottom_radius = 0.96
+        disc_m.height = 0.16
+        disc_m.radial_segments = 6
+        var core_m := PrismMesh.new()
+        core_m.size = Vector3(0.45, 0.72, 0.45)
+        var blast_m := SphereMesh.new()
+        blast_m.radius = 0.85
+        blast_m.height = 1.4
+        blast_m.radial_segments = 12
+        for idx in positions.size():
+            var mp: Vector3 = positions[idx]
+            var holder := Node3D.new()
+            holder.position = mp + Vector3(0.0, 0.10, 0.0)
+            ctrl.add_child(holder)
+            var disc := MeshInstance3D.new()
+            disc.mesh = disc_m
+            disc.material_override = iron_mat
+            disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            holder.add_child(disc)
+            var rune_ring := MeshInstance3D.new()
+            rune_ring.mesh = _build_ring_mesh(0.88, 1.32, 18)
+            rune_ring.material_override = glow_mat
+            rune_ring.position.y = 0.06
+            rune_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            holder.add_child(rune_ring)
+            var core := MeshInstance3D.new()
+            core.mesh = core_m
+            core.material_override = glow_mat
+            core.position.y = 0.42
+            core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            holder.add_child(core)
+            var blast := MeshInstance3D.new()
+            blast.mesh = blast_m
+            blast.material_override = rope_mat
+            blast.position = mp + Vector3(0.0, 0.55, 0.0)
+            blast.visible = false
+            blast.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(blast)
+            ctrl.mines.append({
+                "disc": holder, "blast": blast, "delay": delays[idx],
+                "period": 0.95 if mode == "rune_chain_grid" else 1.25,
+                "blast_s": 2.4 if mode == "rune_chain_grid" else 1.95,
+            })
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.85, "one_shot": false, "tex": K_SPARK_01, "size": 0.36, "shape": "ring", "radius": 4.2 if mode == "rune_chain_grid" else 2.4, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 45.0, "vel_min": 1.2, "vel_max": 3.8, "pos": Vector3(0, 0.3, 0)}, col2))
+    elif mode == "poison_trap":
+        # Bẫy Độc (ranger_wave14_active_2): hàm bẫy sắt răng cưa sập lại + bình độc vỡ tung ra đám mây độc
+        var base_ring := MeshInstance3D.new()
+        base_ring.mesh = _build_ring_mesh(0.85, 1.22, 16)
+        base_ring.material_override = iron_mat
+        base_ring.position.y = 0.09
+        base_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(base_ring)
+        var tooth_m := CylinderMesh.new()
+        tooth_m.top_radius = 0.02
+        tooth_m.bottom_radius = 0.10
+        tooth_m.height = 0.42
+        tooth_m.radial_segments = 4
+        for side_i in 2:
+            var sgn := -1.0 if side_i == 0 else 1.0
+            var jaw := Node3D.new()
+            jaw.position = Vector3(sgn * 0.45, 0.14, 0.0)
+            ctrl.add_child(jaw)
+            var bar := MeshInstance3D.new()
+            var bm := BoxMesh.new()
+            bm.size = Vector3(0.22, 0.14, 1.55)
+            bar.mesh = bm
+            bar.material_override = iron_mat
+            bar.position = Vector3(sgn * 0.42, 0.0, 0.0)
+            bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            jaw.add_child(bar)
+            for tk in 4:
+                var th := MeshInstance3D.new()
+                th.mesh = tooth_m
+                th.material_override = glow_mat
+                th.position = Vector3(sgn * 0.42, 0.25, -0.56 + float(tk) * 0.37)
+                th.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                jaw.add_child(th)
+            if side_i == 0:
+                ctrl.jaw_l = jaw
+            else:
+                ctrl.jaw_r = jaw
+        var gas_mat := _make_fx_mat(color, 0.62, false)
+        ctrl.fade_mats.append({"mat": gas_mat, "alpha": 0.62})
+        var pm := SphereMesh.new()
+        pm.radius = 0.85
+        pm.height = 1.25
+        pm.radial_segments = 10
+        for i in 8:
+            var pn := MeshInstance3D.new()
+            pn.mesh = pm
+            pn.material_override = gas_mat
+            pn.visible = false
+            pn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(pn)
+            ctrl.gas_puffs.append({"node": pn, "ang": float(i) * TAU / 8.0, "r": 1.45 + float(i % 2) * 1.15, "y": 0.45 + float(i % 2) * 0.45, "size": 0.9 + float(i % 3) * 0.22})
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 1.1, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.56, "size": 1.25, "shape": "ring", "radius": 2.9, "inner_radius": 0.3, "direction": Vector3.UP, "spread": 40.0, "vel_min": 0.7, "vel_max": 1.9, "pos": Vector3(0, 0.35, 0)}, color))
+    elif mode == "thorn_pillar":
+        # Cột Gai (ranger_wave14_active_5): đĩa hạt gai + 7 cột gai gỗ-rêu nhọn đâm vút từ đất lên trời!
+        var seed_ring := MeshInstance3D.new()
+        seed_ring.mesh = _build_ring_mesh(1.1, 2.75, 22)
+        seed_ring.material_override = glow_mat
+        seed_ring.position.y = 0.09
+        seed_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(seed_ring)
+        var bark_mat := StandardMaterial3D.new()
+        bark_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        bark_mat.albedo_color = Color("#5A3E24")
+        bark_mat.emission_enabled = true
+        bark_mat.emission = color
+        bark_mat.emission_energy_multiplier = 0.32
+        bark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        ctrl.fade_mats.append({"mat": bark_mat, "alpha": 0.96})
+        for i in 7:
+            var is_center := i == 0
+            var ang := float(i - 1) * TAU / 6.0
+            var rad := 0.0 if is_center else 1.75 * s
+            var h := (3.5 if is_center else 2.45 + float(i % 2) * 0.55) * s
+            var sp := MeshInstance3D.new()
+            var cm := CylinderMesh.new()
+            cm.top_radius = 0.03
+            cm.bottom_radius = 0.38 if is_center else 0.28
+            cm.height = h
+            cm.radial_segments = 5
+            sp.mesh = cm
+            sp.material_override = bark_mat if i % 2 == 0 else rope_mat
+            sp.position = Vector3(cos(ang) * rad, -1.2, sin(ang) * rad)
+            if not is_center:
+                sp.rotation = Vector3(sin(ang) * 0.22, -ang, -cos(ang) * 0.22)
+            sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(sp)
+            ctrl.spikes.append({"node": sp, "h": h, "delay": 0.04 + float(i) * 0.045})
+    ctrl.refresh_geoms()
+    return ctrl
+
+# 4. LINH THÚ XẠ THỦ: ĐẠI BÀNG, DIỀU HÂU, CÓC ĐỘC, SÓI, NAI, VUA NAI, ĐÀN THÚ, HỢP THỂ THÚ THẦN (spirit:ranger_beast)
+class _RangerBeastFx extends SkillFxNode:
+    var mode := "spirit_eagle"
+    var main_pivot: Node3D = null
+    var wing_l: Node3D = null
+    var wing_r: Node3D = null
+    var movers: Array[Dictionary] = []
+    var spit_orbs: Array[Dictionary] = []
+    var follow_ref: WeakRef = null
+    var follow_offset := Vector3.ZERO
+    var follow_time := 999.0
+    var dash_dir := Vector3.FORWARD
+    var dash_speed := 0.0
+    var fade_mats: Array[Dictionary] = []
+    var prev_world := Vector3.ZERO
+    var aura_rings: Array[Node3D] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if mode == "spirit_eagle" or mode == "companion_hawk":
+            var is_hawk := mode == "companion_hawk"
+            if main_pivot != null and is_instance_valid(main_pivot):
+                var orbit_spd := 2.8 if is_hawk else 1.85
+                var ang := t * orbit_spd
+                var r := 1.45 if is_hawk else 1.95
+                # Nhịp sà xuống mổ mục tiêu định kỳ
+                var dive_cycle := fmod(t, 1.35 if is_hawk else 1.95)
+                var dive := 0.0
+                if dive_cycle > 0.75 and dive_cycle < 1.2:
+                    dive = sin((dive_cycle - 0.75) / 0.45 * PI)
+                var y := (3.1 if is_hawk else 2.65) - dive * (1.85 if is_hawk else 1.25)
+                var pos := Vector3(cos(ang) * r * (1.0 - dive * 0.65), y, sin(ang) * r * (1.0 - dive * 0.65))
+                main_pivot.position = pos
+                var tan_v := Vector3(-sin(ang), -dive * 0.35, cos(ang)).normalized()
+                if absf(tan_v.dot(Vector3.UP)) < 0.98:
+                    main_pivot.look_at(main_pivot.global_position + global_transform.basis * tan_v, Vector3.UP)
+                var flap := sin(t * (13.0 if is_hawk else 9.0)) * 0.48
+                if wing_l != null and is_instance_valid(wing_l):
+                    wing_l.rotation.z = flap + 0.18
+                if wing_r != null and is_instance_valid(wing_r):
+                    wing_r.rotation.z = -flap - 0.18
+        elif mode == "giant_toad":
+            if main_pivot != null and is_instance_valid(main_pivot):
+                var hop := absf(sin(t * 3.8))
+                main_pivot.position.y = hop * 0.42
+                main_pivot.scale = Vector3(1.0 + (1.0 - hop) * 0.10, 1.0 + hop * 0.12, 1.0 + (1.0 - hop) * 0.10)
+                var move_d := global_position - prev_world
+                move_d.y = 0.0
+                if move_d.length_squared() > 0.0004:
+                    main_pivot.look_at(main_pivot.global_position + move_d.normalized(), Vector3.UP)
+                prev_world = global_position
+            for sp: Dictionary in spit_orbs:
+                var orb: Node3D = sp["node"]
+                if not is_instance_valid(orb):
+                    continue
+                var cyc := fmod(t * 1.15 + float(sp["phase"]), 1.0)
+                if cyc < 0.52:
+                    var u := cyc / 0.52
+                    orb.visible = true
+                    var p0 := Vector3(0.0, 1.15, -0.85)
+                    var p1: Vector3 = sp["target"]
+                    var p := p0.lerp(p1, u)
+                    p.y += sin(u * PI) * 1.35
+                    orb.position = p
+                    orb.scale = Vector3.ONE * lerpf(0.6, 1.25, u)
+                else:
+                    orb.visible = false
+        elif mode == "spirit_wolf_summon" or mode == "stag_king":
+            if main_pivot != null and is_instance_valid(main_pivot):
+                var r := 1.45 if mode == "spirit_wolf_summon" else 1.75
+                var spd := 2.4 if mode == "spirit_wolf_summon" else 1.75
+                var ang := t * spd
+                var local_p := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+                main_pivot.position = local_p
+                var tan_v := Vector3(-sin(ang), 0.0, cos(ang))
+                main_pivot.look_at(main_pivot.global_position + global_transform.basis * tan_v, Vector3.UP)
+        elif mode == "wolf_pack_surround":
+            for mv: Dictionary in movers:
+                var node: Node3D = mv["node"]
+                if not is_instance_valid(node):
+                    continue
+                var ang := float(mv["ang0"]) + t * float(mv["spd"])
+                var r := float(mv["r"])
+                node.position = Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+                var tan_v := Vector3(-sin(ang), 0.0, cos(ang)) * (1.0 if float(mv["spd"]) >= 0.0 else -1.0)
+                node.look_at(node.global_position + global_transform.basis * tan_v, Vector3.UP)
+        elif mode == "deer_dash" or mode == "stag_mount_dash" or mode == "beast_god_form":
+            if follow_ref != null and t <= follow_time:
+                var host := follow_ref.get_ref() as Node3D
+                if host != null and is_instance_valid(host) and host.is_inside_tree():
+                    var desired := host.global_position + Basis(Vector3.UP, host.rotation.y) * follow_offset
+                    global_position = global_position.lerp(desired, clampf(16.0 * delta, 0.0, 1.0))
+                    rotation.y = lerp_angle(rotation.y, host.rotation.y, clampf(14.0 * delta, 0.0, 1.0))
+                    dash_dir = Basis(Vector3.UP, rotation.y) * Vector3.FORWARD
+            elif dash_speed > 0.0:
+                global_position += dash_dir * dash_speed * delta
+            for ar: Node3D in aura_rings:
+                if is_instance_valid(ar):
+                    ar.rotation.y = t * 2.2
+        elif mode == "wild_stampede" or mode == "wild_hunt_pack" or mode == "spirit_wolf_strike":
+            for mv: Dictionary in movers:
+                var node: Node3D = mv["node"]
+                if not is_instance_valid(node):
+                    continue
+                var lt := t - float(mv["delay"])
+                if lt < 0.0:
+                    node.visible = false
+                    continue
+                node.visible = true
+                var p0: Vector3 = mv["p0"]
+                var dir: Vector3 = mv["dir"]
+                var spd := float(mv["spd"])
+                node.position = p0 + dir * spd * lt
+                node.look_at(node.global_position + global_transform.basis * dir, Vector3.UP)
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _build_raptor_bird(body_mat: Material, wing_mat: Material, beak_mat: Material, scale_f: float, hawk: bool) -> Dictionary:
+    var root := Node3D.new()
+    # Thân chim săn mồi khí động học nằm ngang, đầu hướng −Z
+    var body := MeshInstance3D.new()
+    var bm := SphereMesh.new()
+    bm.radius = 0.34 * scale_f
+    bm.height = 1.25 * scale_f
+    bm.radial_segments = 10
+    body.mesh = bm
+    body.material_override = body_mat
+    body.rotation.x = PI * 0.5
+    body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(body)
+    # Đầu + mỏ khoằm hướng −Z
+    var head := MeshInstance3D.new()
+    var hm := SphereMesh.new()
+    hm.radius = 0.24 * scale_f
+    hm.height = 0.48 * scale_f
+    head.mesh = hm
+    head.material_override = body_mat
+    head.position = Vector3(0.0, 0.14 * scale_f, -0.68 * scale_f)
+    head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(head)
+    var beak := MeshInstance3D.new()
+    var bkm := CylinderMesh.new()
+    bkm.top_radius = 0.01
+    bkm.bottom_radius = 0.10 * scale_f
+    bkm.height = 0.36 * scale_f
+    bkm.radial_segments = 5
+    beak.mesh = bkm
+    beak.material_override = beak_mat
+    beak.rotation.x = -PI * 0.55
+    beak.position = Vector3(0.0, 0.10 * scale_f, -0.96 * scale_f)
+    beak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(beak)
+    # Đuôi quạt lông ở +Z
+    var fmesh := _build_feather_mesh(0.95 * scale_f, 0.28 * scale_f)
+    for tk in 3:
+        var tf := MeshInstance3D.new()
+        tf.mesh = fmesh
+        tf.material_override = wing_mat
+        tf.rotation = Vector3(PI * 0.5, deg_to_rad((float(tk) - 1.0) * 24.0), 0.0)
+        tf.position = Vector3(0.0, 0.04 * scale_f, 0.56 * scale_f)
+        tf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(tf)
+    # Hai cánh lớn mở rộng sang trái/phải ghép từ nhiều lông vũ
+    var wl := Node3D.new()
+    wl.position = Vector3(-0.22 * scale_f, 0.08 * scale_f, -0.10 * scale_f)
+    root.add_child(wl)
+    var wr := Node3D.new()
+    wr.position = Vector3(0.22 * scale_f, 0.08 * scale_f, -0.10 * scale_f)
+    root.add_child(wr)
+    var span_mesh := _build_feather_mesh((1.85 if not hawk else 1.55) * scale_f, 0.52 * scale_f)
+    for side_i in 2:
+        var sgn := -1.0 if side_i == 0 else 1.0
+        var wp: Node3D = wl if side_i == 0 else wr
+        for k in 4:
+            var fe := MeshInstance3D.new()
+            fe.mesh = span_mesh
+            fe.material_override = wing_mat if k % 2 == 0 else body_mat
+            fe.rotation = Vector3(PI * 0.5, sgn * deg_to_rad(86.0 - float(k) * 14.0), 0.0)
+            fe.position = Vector3(sgn * float(k) * 0.16 * scale_f, 0.0, float(k) * 0.14 * scale_f)
+            fe.scale = Vector3.ONE * (1.0 - float(k) * 0.14)
+            fe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            wp.add_child(fe)
+    return {"root": root, "wl": wl, "wr": wr}
+
+static func _build_giant_toad(body_mat: Material, sac_mat: Material, eye_mat: Material, scale_f: float) -> Node3D:
+    var root := Node3D.new()
+    # Thân cóc bè, ngồi 4 chân chạm đất y=0, đầu hướng −Z
+    var torso := MeshInstance3D.new()
+    var tm := SphereMesh.new()
+    tm.radius = 0.88 * scale_f
+    tm.height = 1.15 * scale_f
+    tm.radial_segments = 14
+    torso.mesh = tm
+    torso.material_override = body_mat
+    torso.scale = Vector3(1.15, 0.85, 1.25)
+    torso.position = Vector3(0.0, 0.62 * scale_f, 0.08 * scale_f)
+    torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(torso)
+    # Đầu & miệng rộng hướng −Z
+    var head := MeshInstance3D.new()
+    var hm := SphereMesh.new()
+    hm.radius = 0.58 * scale_f
+    hm.height = 0.72 * scale_f
+    head.mesh = hm
+    head.material_override = body_mat
+    head.scale = Vector3(1.25, 0.82, 1.05)
+    head.position = Vector3(0.0, 0.76 * scale_f, -0.78 * scale_f)
+    head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(head)
+    # 2 mắt lồi sáng vàng-lục
+    var em := SphereMesh.new()
+    em.radius = 0.19 * scale_f
+    em.height = 0.36 * scale_f
+    for sgn: float in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        eye.mesh = em
+        eye.material_override = eye_mat
+        eye.position = Vector3(sgn * 0.42 * scale_f, 1.08 * scale_f, -0.92 * scale_f)
+        eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(eye)
+    # 5 túi nọc phát sáng trên lưng cóc
+    var sm := SphereMesh.new()
+    sm.radius = 0.24 * scale_f
+    sm.height = 0.38 * scale_f
+    for k in 5:
+        var ang := float(k) * TAU / 5.0
+        var sac := MeshInstance3D.new()
+        sac.mesh = sm
+        sac.material_override = sac_mat
+        sac.position = Vector3(cos(ang) * 0.48 * scale_f, 1.12 * scale_f, 0.10 * scale_f + sin(ang) * 0.45 * scale_f)
+        sac.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(sac)
+    # 4 chân cóc chạm đất (2 chân sau đùi to gập, 2 chân trước chống phía trước)
+    var leg_m := SphereMesh.new()
+    leg_m.radius = 0.32 * scale_f
+    leg_m.height = 0.65 * scale_f
+    for sgn: float in [-1.0, 1.0]:
+        var hind := MeshInstance3D.new()
+        hind.mesh = leg_m
+        hind.material_override = body_mat
+        hind.scale = Vector3(0.9, 0.75, 1.35)
+        hind.position = Vector3(sgn * 0.92 * scale_f, 0.28 * scale_f, 0.48 * scale_f)
+        hind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(hind)
+        var front := MeshInstance3D.new()
+        front.mesh = leg_m
+        front.material_override = body_mat
+        front.scale = Vector3(0.65, 0.9, 0.75)
+        front.position = Vector3(sgn * 0.68 * scale_f, 0.26 * scale_f, -0.66 * scale_f)
+        front.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(front)
+    return root
+
+static func _spawn_ranger_beast(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "spirit_eagle"))
+    var ctrl := _RangerBeastFx.new()
+    ctrl.mode = mode
+    ctrl.lifetime = life if life > 0.0 else (10.0 if mode == "beast_god_form" else 2.6)
+    ctrl.grow_time = 0.14
+    ctrl.start_scale = 0.78
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.85))
+    parent.add_child(ctrl)
+    var spawn_pos := at
+    if mode == "wolf_pack_surround" and hit_pos.is_finite() and hit_pos.distance_to(at) > 0.6:
+        spawn_pos = hit_pos
+    ctrl.global_position = spawn_pos
+    ctrl.rotation.y = yaw
+    ctrl.prev_world = spawn_pos
+    var col2 := Color(str(layer.get("color2", "#FFF4B8")))
+    if mode == "spirit_eagle" or mode == "companion_hawk":
+        var is_hawk := mode == "companion_hawk"
+        var body_mat := StandardMaterial3D.new()
+        body_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        body_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        body_mat.albedo_color = Color(color.darkened(0.1), 0.88)
+        body_mat.emission_enabled = true
+        body_mat.emission = color
+        body_mat.emission_energy_multiplier = 0.45
+        var rim := ShaderMaterial.new()
+        rim.shader = SPIRIT_SHADER
+        rim.set_shader_parameter("noise_tex", TEX_FBM)
+        rim.set_shader_parameter("intensity", 1.55)
+        rim.set_shader_parameter("body_alpha", 0.1)
+        rim.set_shader_parameter("rim_power", 2.0)
+        body_mat.next_pass = rim
+        var wing_mat := _make_fx_mat(col2, 0.88, true)
+        var beak_mat := _make_fx_mat(Color("#FFD44A"), 0.96, false)
+        ctrl.fade_mats = [{"mat": body_mat, "alpha": 0.88}, {"mat": wing_mat, "alpha": 0.88}, {"mat": beak_mat, "alpha": 0.96}]
+        var bird := _build_raptor_bird(body_mat, wing_mat, beak_mat, (1.15 if is_hawk else 1.38) * minf(s, 1.3), is_hawk)
+        var pivot: Node3D = bird["root"]
+        ctrl.add_child(pivot)
+        ctrl.main_pivot = pivot
+        ctrl.wing_l = bird["wl"]
+        ctrl.wing_r = bird["wr"]
+        # Dấu ấn thợ săn trên đất dưới chim
+        var mark_q := MeshInstance3D.new()
+        mark_q.mesh = _make_ground_quad(3.8 if is_hawk else 4.6)
+        mark_q.material_override = _get_shared_mat("ranger_bird_mark_" + mode, SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_VORONOI, "sides": 4 if is_hawk else 6,
+            "procedural_mix": 0.35, "intensity": 1.85, "spin": 1.1 if is_hawk else -0.7, "distort_strength": 0.03, "fill": 0.14,
+        })
+        mark_q.position.y = 0.10
+        _set_inst_tint(mark_q, col2 if is_hawk else color)
+        ctrl.add_child(mark_q)
+        ctrl.add_child(_make_cpu_particles({"amount": 18, "lifetime": 0.85, "one_shot": false, "tex": K_STAR_07, "size": 0.32, "shape": "ring", "radius": 1.6, "inner_radius": 0.3, "direction": Vector3.DOWN, "spread": 45.0, "vel_min": 0.8, "vel_max": 2.2, "pos": Vector3(0, 2.4, 0)}, col2))
+    elif mode == "giant_toad":
+        var body_mat := StandardMaterial3D.new()
+        body_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        body_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        body_mat.albedo_color = Color(color.darkened(0.25), 0.92)
+        body_mat.emission_enabled = true
+        body_mat.emission = color
+        body_mat.emission_energy_multiplier = 0.26
+        var rim := ShaderMaterial.new()
+        rim.shader = SPIRIT_SHADER
+        rim.set_shader_parameter("noise_tex", TEX_FBM)
+        rim.set_shader_parameter("intensity", 1.35)
+        rim.set_shader_parameter("body_alpha", 0.08)
+        rim.set_shader_parameter("rim_power", 2.2)
+        body_mat.next_pass = rim
+        var sac_mat := _make_fx_mat(Color("#B6FF3A"), 0.95, true)
+        var eye_mat := _make_fx_mat(Color("#FFE84A"), 0.98, true)
+        var spit_mat := _make_fx_mat(Color("#7CFF3E"), 0.94, true)
+        ctrl.fade_mats = [{"mat": body_mat, "alpha": 0.92}, {"mat": sac_mat, "alpha": 0.95}, {"mat": eye_mat, "alpha": 0.98}, {"mat": spit_mat, "alpha": 0.94}]
+        var toad := _build_giant_toad(body_mat, sac_mat, eye_mat, 1.15 * minf(s, 1.3))
+        ctrl.add_child(toad)
+        ctrl.main_pivot = toad
+        # 3 tia nọc phun định kỳ về phía trước
+        var om := SphereMesh.new()
+        om.radius = 0.24
+        om.height = 0.42
+        for k in 3:
+            var orb := MeshInstance3D.new()
+            orb.mesh = om
+            orb.material_override = spit_mat
+            orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(orb)
+            ctrl.spit_orbs.append({"node": orb, "phase": float(k) / 3.0, "target": Vector3((float(k) - 1.0) * 1.1, 0.4, -3.6)})
+        ctrl.add_child(_make_cpu_particles({"amount": 22, "lifetime": 1.0, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.5, "size": 1.0, "shape": "ring", "radius": 1.8, "inner_radius": 0.3, "direction": Vector3.UP, "spread": 40.0, "vel_min": 0.6, "vel_max": 1.8, "pos": Vector3(0, 0.35, 0)}, color))
+    elif mode == "spirit_wolf_summon" or mode == "stag_king":
+        var path := "res://assets/quaternius/animals/Wolf.gltf" if mode == "spirit_wolf_summon" else "res://assets/quaternius/animals/Stag.gltf"
+        var packed := load(path) as PackedScene
+        if packed != null:
+            var pivot := Node3D.new()
+            ctrl.add_child(pivot)
+            ctrl.main_pivot = pivot
+            var model := packed.instantiate() as Node3D
+            var bmat := _setup_animal_spirit(model, path, color, "Gallop", 1.55, 0.84)
+            ctrl.fade_mats.append({"mat": bmat, "alpha": 0.84})
+            model.scale = Vector3.ONE * (0.95 if mode == "spirit_wolf_summon" else 0.72) * minf(s, 1.25)
+            pivot.add_child(model)
+        var ring_q := MeshInstance3D.new()
+        ring_q.mesh = _make_ground_quad(4.6 if mode == "stag_king" else 3.6)
+        ring_q.material_override = _get_shared_mat("ranger_summon_ring_" + mode, SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_FBM, "sides": 6, "procedural_mix": 0.3,
+            "intensity": 1.9, "spin": 0.9, "distort_strength": 0.04, "fill": 0.14,
+        })
+        ring_q.position.y = 0.09
+        _set_inst_tint(ring_q, col2 if mode == "stag_king" else color)
+        ctrl.add_child(ring_q)
+    elif mode == "wolf_pack_surround":
+        var packed := load("res://assets/quaternius/animals/Wolf.gltf") as PackedScene
+        if packed != null:
+            for k in 2:
+                var pivot := Node3D.new()
+                ctrl.add_child(pivot)
+                var model := packed.instantiate() as Node3D
+                var bmat := _setup_animal_spirit(model, "res://assets/quaternius/animals/Wolf.gltf", color if k == 0 else col2, "Gallop", 1.7, 0.84)
+                ctrl.fade_mats.append({"mat": bmat, "alpha": 0.84})
+                model.scale = Vector3.ONE * 0.88
+                pivot.add_child(model)
+                ctrl.movers.append({"node": pivot, "ang0": float(k) * PI, "r": 1.95, "spd": 3.0})
+    elif mode == "deer_dash" or mode == "stag_mount_dash":
+        var is_stag := mode == "stag_mount_dash"
+        var path := "res://assets/quaternius/animals/Stag.gltf" if is_stag else "res://assets/quaternius/animals/Deer.gltf"
+        var packed := load(path) as PackedScene
+        ctrl.follow_time = 0.55 if not is_stag else 0.75
+        ctrl.dash_speed = 9.5
+        ctrl.dash_dir = Basis(Vector3.UP, yaw) * Vector3.FORWARD
+        if packed != null:
+            var model := packed.instantiate() as Node3D
+            var bmat := _setup_animal_spirit(model, path, color, "Gallop", 1.75, 0.86)
+            ctrl.fade_mats.append({"mat": bmat, "alpha": 0.86})
+            model.scale = Vector3.ONE * (0.72 if is_stag else 0.68)
+            ctrl.add_child(model)
+        var caster := _find_caster(parent, at)
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_offset = Vector3(0.95, 0.0, -0.65)
+        if is_stag:
+            # Khiên hào quang thần thú miễn sát thương quanh người cưỡi nai
+            var dome := MeshInstance3D.new()
+            var dm := SphereMesh.new()
+            dm.radius = 1.65
+            dm.height = 2.6
+            dm.radial_segments = 16
+            dome.mesh = dm
+            var dmat := _make_fx_mat(col2, 0.24, true)
+            ctrl.fade_mats.append({"mat": dmat, "alpha": 0.24})
+            dome.material_override = dmat
+            dome.position = Vector3(-0.95, 1.15, 0.65)
+            dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(dome)
+            ctrl.aura_rings.append(dome)
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.9, "one_shot": false, "tex": K_STAR_07, "size": 0.35, "shape": "ring", "radius": 1.3, "inner_radius": 0.2, "direction": Vector3.UP, "spread": 45.0, "vel_min": 0.9, "vel_max": 2.4, "pos": Vector3(0, 0.35, 0.5)}, col2))
+    elif mode == "wild_stampede" or mode == "wild_hunt_pack" or mode == "spirit_wolf_strike":
+        var specs: Array = []
+        if mode == "wild_stampede":
+            specs = [
+                ["res://assets/quaternius/animals/Stag.gltf", 0.68, Vector3(0.0, 0.0, -0.5), Vector3(0, 0, -1), 11.5, 0.0, color],
+                ["res://assets/quaternius/animals/Wolf.gltf", 0.92, Vector3(-2.1, 0.0, 0.6), Vector3(0.05, 0, -1).normalized(), 12.0, 0.08, col2],
+                ["res://assets/quaternius/animals/Fox.gltf", 0.88, Vector3(2.1, 0.0, 0.6), Vector3(-0.05, 0, -1).normalized(), 12.0, 0.14, Color("#96FFDA")],
+                ["res://assets/quaternius/animals/Deer.gltf", 0.68, Vector3(-3.6, 0.0, 1.6), Vector3(0.10, 0, -1).normalized(), 11.0, 0.22, color],
+            ]
+        elif mode == "wild_hunt_pack":
+            specs = [
+                ["res://assets/quaternius/animals/Wolf.gltf", 0.96, Vector3(0.0, 0.0, -0.4), Vector3(0, 0, -1), 11.5, 0.0, color],
+                ["res://assets/quaternius/animals/Husky.gltf", 0.90, Vector3(-2.4, 0.0, 0.8), Vector3(0.22, 0, -1).normalized(), 12.0, 0.06, col2],
+                ["res://assets/quaternius/animals/Wolf.gltf", 0.90, Vector3(2.4, 0.0, 0.8), Vector3(-0.22, 0, -1).normalized(), 12.0, 0.10, color.lightened(0.2)],
+                ["res://assets/quaternius/animals/Husky.gltf", 0.86, Vector3(-1.4, 0.0, 1.9), Vector3(0.12, 0, -1).normalized(), 12.5, 0.18, col2],
+                ["res://assets/quaternius/animals/Wolf.gltf", 0.86, Vector3(1.4, 0.0, 1.9), Vector3(-0.12, 0, -1).normalized(), 12.5, 0.22, color],
+            ]
+        else:
+            # spirit_wolf_strike (on_hit của Hợp Thể Thú Thần): 1 sói linh hồn lao vút qua mục tiêu
+            specs = [["res://assets/quaternius/animals/Wolf.gltf", 0.82, Vector3(0.0, 0.0, 1.8), Vector3(0, 0, -1), 9.5, 0.0, color]]
+        for sp in specs:
+            var packed := load(str(sp[0])) as PackedScene
+            if packed == null:
+                continue
+            var pivot := Node3D.new()
+            ctrl.add_child(pivot)
+            var model := packed.instantiate() as Node3D
+            var bmat := _setup_animal_spirit(model, str(sp[0]), sp[6], "Gallop", 1.85, 0.86)
+            ctrl.fade_mats.append({"mat": bmat, "alpha": 0.86})
+            model.scale = Vector3.ONE * float(sp[1])
+            pivot.add_child(model)
+            ctrl.movers.append({"node": pivot, "p0": sp[2], "dir": sp[3], "spd": float(sp[4]), "delay": float(sp[5])})
+    elif mode == "beast_god_form":
+        # Hợp Thể Thú Thần (10s): bám theo người chơi, bao bởi hình Vua Nai Thần lớn bán trong suốt + vòng phù văn thú thần + đôi cánh linh quang
+        var caster := _find_caster(parent, at)
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_offset = Vector3.ZERO
+            ctrl.follow_time = ctrl.lifetime
+        var stag_p := load("res://assets/quaternius/animals/Stag.gltf") as PackedScene
+        if stag_p != null:
+            var stag := stag_p.instantiate() as Node3D
+            var smat := _setup_animal_spirit(stag, "res://assets/quaternius/animals/Stag.gltf", color, "Gallop", 1.35, 0.56)
+            ctrl.fade_mats.append({"mat": smat, "alpha": 0.56})
+            stag.scale = Vector3.ONE * 0.78
+            stag.position = Vector3(0.0, 0.0, 0.35)
+            ctrl.add_child(stag)
+        # Vòng phù văn thần thú xoay dưới chân + 2 vòng hào quang nâng quanh thân
+        var rune_q := MeshInstance3D.new()
+        rune_q.mesh = _make_ground_quad(5.4)
+        rune_q.material_override = _get_shared_mat("ranger_beast_god_rune", SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_FBM, "sides": 6, "procedural_mix": 0.35,
+            "intensity": 2.2, "spin": 1.0, "distort_strength": 0.04, "fill": 0.16,
+        })
+        rune_q.position.y = 0.10
+        _set_inst_tint(rune_q, color)
+        ctrl.add_child(rune_q)
+        ctrl.aura_rings.append(rune_q)
+        var band := MeshInstance3D.new()
+        band.mesh = _make_band_mesh(1.25, 1.65, 2.4, 24, 1.4)
+        band.material_override = _get_shared_mat("ranger_beast_god_band", SH_ENERGY, {
+            "noise_tex": TEX_STREAKS, "intensity": 1.65, "speed": 1.4, "fade_power": 1.2,
+        })
+        band.position.y = 0.15
+        _set_inst_tint(band, col2)
+        ctrl.add_child(band)
+        ctrl.aura_rings.append(band)
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 1.1, "one_shot": false, "tex": K_STAR_08, "size": 0.42, "shape": "ring", "radius": 1.75, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 25.0, "vel_min": 1.4, "vel_max": 3.2, "pos": Vector3(0, 0.3, 0)}, col2))
+    ctrl.refresh_geoms()
+    return ctrl
+
+
+# 5. ĐÒN RÌU NẶNG, LỐC RÌU, LƯỠI RÌU LỬA, LAO KHÁT MÁU, ĐÀ MÁU, CUỒNG THẦN TRĂNG MÁU (spirit:barb_axe)
+class _BarbAxeFx extends SkillFxNode:
+    var mode := "triple_heavy_axe"
+    var slashes: Array[Dictionary] = []
+    var flying_axes: Array[Dictionary] = []
+    var orbits: Array[Dictionary] = []
+    var debris: Array[Dictionary] = []
+    var follow_ref: WeakRef = null
+    var follow_time := 0.0
+    var spin_nodes: Array[Node3D] = []
+    var fade_mats: Array[Dictionary] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if follow_ref != null and t <= follow_time:
+            var host := follow_ref.get_ref() as Node3D
+            if host != null and is_instance_valid(host) and host.is_inside_tree():
+                global_position = global_position.lerp(host.global_position, clampf(16.0 * delta, 0.0, 1.0))
+                rotation.y = lerp_angle(rotation.y, host.rotation.y, clampf(14.0 * delta, 0.0, 1.0))
+        for sl: Dictionary in slashes:
+            var node: Node3D = sl["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(sl["delay"])
+            var dur := float(sl["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            var eased := 1.0 - pow(1.0 - u, 2.5)
+            node.scale = Vector3.ONE * lerpf(float(sl["s0"]), float(sl["s1"]), eased)
+            node.rotation.y = float(sl.get("y0", 0.0)) + lerpf(float(sl.get("sweep0", -0.8)), float(sl.get("sweep1", 0.8)), eased)
+        for fa: Dictionary in flying_axes:
+            var node: Node3D = fa["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(fa["delay"])
+            var dur := float(fa["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            var p0: Vector3 = fa["p0"]
+            var p1: Vector3 = fa["p1"]
+            node.position = p0.lerp(p1, u)
+            node.rotation.x = lt * float(fa.get("spin_x", -16.0))
+        for ob: Dictionary in orbits:
+            var node: Node3D = ob["node"]
+            if not is_instance_valid(node):
+                continue
+            var ang := float(ob["ang0"]) + t * float(ob["spd"])
+            var r := float(ob["r"])
+            node.position = Vector3(cos(ang) * r, float(ob["y"]), sin(ang) * r)
+            node.rotation.y = -ang
+        for db: Dictionary in debris:
+            var node: Node3D = db["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(db["delay"])
+            if lt < 0.0:
+                node.visible = false
+                continue
+            node.visible = true
+            var p0: Vector3 = db["p0"]
+            var vel: Vector3 = db["vel"]
+            var pos := p0 + vel * lt + Vector3(0.0, -7.5 * lt * lt, 0.0)
+            if pos.y < 0.14:
+                pos.y = 0.14
+            node.position = pos
+            node.rotation += Vector3(4.0, 3.0, 2.5) * delta
+        for sn: Node3D in spin_nodes:
+            if is_instance_valid(sn):
+                sn.rotation.y = t * 2.4
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _spawn_barb_axe(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, _hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "triple_heavy_axe"))
+    var ctrl := _BarbAxeFx.new()
+    ctrl.mode = mode
+    ctrl.lifetime = life if life > 0.0 else (12.0 if mode == "blood_moon_god" else (2.5 if mode == "axe_whirlwind" else 1.55))
+    ctrl.grow_time = 0.03
+    ctrl.start_scale = 1.0
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.80))
+    parent.add_child(ctrl)
+    ctrl.global_position = at
+    ctrl.rotation.y = yaw
+    var col2 := Color(str(layer.get("color2", "#FFB27A")))
+    var col3 := Color(str(layer.get("color3", "#7A1610")))
+    var slash_mat := _make_fx_mat(color, 0.94, true)
+    var core_mat := _make_fx_mat(col2, 0.96, true)
+    var dark_mat := _make_fx_mat(col3, 0.88, false)
+    ctrl.fade_mats = [{"mat": slash_mat, "alpha": 0.94}, {"mat": core_mat, "alpha": 0.96}, {"mat": dark_mat, "alpha": 0.88}]
+    var caster := _find_caster(parent, at)
+    if mode == "triple_heavy_axe":
+        # Ba Nhát Rìu Nặng: 3 nhát tăng dần cỡ, nhát 3 bổ dọc chẻ đất tung đá vụn + vết nứt đỏ rực!
+        var cfg := [
+            [0.04, 0.34, 0.85, 1.45, -1.1, 0.9, deg_to_rad(28.0)],
+            [0.28, 0.38, 1.05, 1.80, 1.2, -1.0, deg_to_rad(-24.0)],
+            [0.54, 0.58, 1.25, 2.35, -0.3, 0.3, deg_to_rad(86.0)],
+        ]
+        for i in 3:
+            var c: Array = cfg[i]
+            var sl := MeshInstance3D.new()
+            sl.mesh = _build_crescent_mesh((2.2 + float(i) * 0.45) * s, (1.05 + float(i) * 0.2) * s, 145.0, 22)
+            sl.material_override = core_mat if i == 2 else slash_mat
+            sl.position = Vector3(0.0, 1.15 if i < 2 else 1.35, -1.35 - float(i) * 0.25)
+            sl.rotation.z = float(c[6])
+            sl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(sl)
+            ctrl.slashes.append({"node": sl, "delay": float(c[0]), "dur": float(c[1]), "s0": float(c[2]), "s1": float(c[3]), "sweep0": float(c[4]), "sweep1": float(c[5])})
+        # Khe nứt + 8 mảnh đá văng ở nhát thứ 3
+        var crack := MeshInstance3D.new()
+        var cbm := BoxMesh.new()
+        cbm.size = Vector3(0.62, 0.14, 4.6)
+        crack.mesh = cbm
+        crack.material_override = core_mat
+        crack.position = Vector3(0.0, 0.10, -2.8)
+        crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(crack)
+        ctrl.slashes.append({"node": crack, "delay": 0.56, "dur": 0.90, "s0": 0.25, "s1": 1.15, "sweep0": 0.0, "sweep1": 0.0})
+        for k in 8:
+            var ang := float(k) * TAU / 8.0
+            var rock := _make_rock_instance(Vector3.ONE * randf_range(0.28, 0.52), Color("#6E5442"), color)
+            ctrl.add_child(rock)
+            ctrl.debris.append({"node": rock, "delay": 0.58, "p0": Vector3(0.0, 0.35, -2.5), "vel": Vector3(cos(ang) * 3.8, 5.2 + float(k % 3) * 1.1, sin(ang) * 3.8)})
+    elif mode == "fire_axe_wave":
+        # Bổ Mạnh · Lưỡi Rìu Lửa: rìu đôi bốc lửa xoay dọc phóng 10m kèm lưỡi chém lửa khổng lồ!
+        var holder := Node3D.new()
+        ctrl.add_child(holder)
+        var axe_p := load(DOUBLE_AXE_PATH) as PackedScene
+        if axe_p != null:
+            var axe := axe_p.instantiate() as Node3D
+            axe.scale = Vector3.ONE * 2.2 * s
+            for n in axe.find_children("*", "MeshInstance3D", true, false):
+                (n as MeshInstance3D).material_override = core_mat
+                (n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            holder.add_child(axe)
+        var blade := MeshInstance3D.new()
+        blade.mesh = _build_crescent_mesh(2.45 * s, 1.15 * s, 150.0, 22)
+        blade.material_override = slash_mat
+        blade.rotation.z = PI * 0.5
+        blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        holder.add_child(blade)
+        ctrl.flying_axes.append({"node": holder, "p0": Vector3(0.0, 1.35, -0.6), "p1": Vector3(0.0, 1.15, -10.5), "delay": 0.05, "dur": 0.62, "spin_x": -18.0})
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 0.75, "one_shot": true, "tex": K_FLAME_01, "size": 0.72, "direction": Vector3(0, 0.25, -1), "spread": 20.0, "vel_min": 5.0, "vel_max": 12.0, "pos": Vector3(0, 0.85, -0.6)}, color))
+    elif mode == "axe_whirlwind":
+        # Lốc Rìu: 2 rìu chiến đôi bốc lửa xoay cuồng quanh chiến binh 2.5s + 2 tầng xoáy lửa đỏ-cam
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_time = ctrl.lifetime
+        var axe_p := load(DOUBLE_AXE_PATH) as PackedScene
+        for k in 2:
+            var piv := Node3D.new()
+            ctrl.add_child(piv)
+            if axe_p != null:
+                var axe := axe_p.instantiate() as Node3D
+                axe.scale = Vector3.ONE * 1.95
+                axe.rotation.z = PI * 0.5
+                for n in axe.find_children("*", "MeshInstance3D", true, false):
+                    (n as MeshInstance3D).material_override = core_mat if k == 0 else slash_mat
+                    (n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                piv.add_child(axe)
+            var arc := MeshInstance3D.new()
+            arc.mesh = _build_crescent_mesh(2.55, 1.45, 130.0, 20)
+            arc.material_override = slash_mat
+            arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            piv.add_child(arc)
+            ctrl.orbits.append({"node": piv, "ang0": float(k) * PI, "r": 1.65, "y": 1.05, "spd": 10.5})
+        var band := MeshInstance3D.new()
+        band.mesh = _make_band_mesh(1.9, 3.2, 1.85, 24, 1.8)
+        band.material_override = _get_shared_mat("barb_axe_whirl_band", SH_ENERGY, {
+            "noise_tex": TEX_STREAKS, "intensity": 1.8, "speed": 2.6, "fade_power": 1.1,
+        })
+        band.position.y = 0.2
+        _set_inst_tint(band, color)
+        ctrl.add_child(band)
+        ctrl.spin_nodes.append(band)
+        ctrl.add_child(_make_cpu_particles({"amount": 30, "lifetime": 0.65, "one_shot": false, "tex": K_SPARK_01, "size": 0.36, "shape": "ring", "radius": 2.9, "inner_radius": 1.2, "direction": Vector3.UP, "spread": 40.0, "vel_min": 1.4, "vel_max": 3.5, "pos": Vector3(0, 0.3, 0)}, col2))
+    elif mode == "blood_dash" or mode == "undying_dash" or mode == "blood_momentum":
+        # Lao Khát Máu / Không Gục Ngã / Đà Máu: 3 kiểu lao rõ khác biệt!
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_time = 0.55 if mode != "undying_dash" else 1.05
+        var cone := MeshInstance3D.new()
+        var cm := CylinderMesh.new()
+        cm.top_radius = 0.15
+        cm.bottom_radius = 1.35 if mode == "undying_dash" else 1.05
+        cm.height = 3.2
+        cm.radial_segments = 14
+        cone.mesh = cm
+        cone.material_override = slash_mat
+        cone.rotation.x = -PI * 0.5
+        cone.position = Vector3(0.0, 1.05, -0.55)
+        cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(cone)
+        if mode == "undying_dash":
+            # Khiên bất khuất vàng-đỏ + 2 sừng chiến thần bao quanh người trong lúc bất tử
+            var sh := MeshInstance3D.new()
+            var shm := SphereMesh.new()
+            shm.radius = 1.55
+            shm.height = 2.5
+            shm.radial_segments = 16
+            sh.mesh = shm
+            var sh_mat := _make_fx_mat(Color("#FFD25A"), 0.34, true)
+            ctrl.fade_mats.append({"mat": sh_mat, "alpha": 0.34})
+            sh.material_override = sh_mat
+            sh.position.y = 1.1
+            sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(sh)
+            var heal_r := MeshInstance3D.new()
+            heal_r.mesh = _build_ring_mesh(1.2, 2.2, 22)
+            heal_r.material_override = _make_fx_mat(Color("#66FF7A"), 0.78, true)
+            heal_r.position.y = 0.16
+            heal_r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(heal_r)
+            ctrl.spin_nodes.append(heal_r)
+        elif mode == "blood_momentum":
+            # Đà Máu: vòng xoáy máu sôi + 6 mảnh lửa máu bắn tung phía sau
+            for k in 4:
+                var rr := MeshInstance3D.new()
+                rr.mesh = _build_ring_mesh(0.85, 1.45, 20)
+                rr.material_override = dark_mat if k % 2 == 0 else slash_mat
+                rr.rotation.x = PI * 0.5
+                rr.position = Vector3(0.0, 1.0, 0.4 + float(k) * 0.85)
+                rr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(rr)
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.6, "one_shot": false, "tex": K_FLAME_01 if mode != "blood_dash" else K_TRACE_01, "size": 0.58, "direction": Vector3(0, 0.2, 1), "spread": 32.0, "vel_min": 3.0, "vel_max": 7.5, "pos": Vector3(0, 0.9, 0.3)}, color))
+    elif mode == "blood_moon_god":
+        # Cuồng Thần Trăng Máu (12s): Vầng Trăng Máu đỏ rực treo sau lưng + cột lửa cuồng nộ + vòng phù văn máu bám theo người suốt 12s!
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_time = ctrl.lifetime
+        var moon := MeshInstance3D.new()
+        var mm := SphereMesh.new()
+        mm.radius = 1.15
+        mm.height = 2.3
+        mm.radial_segments = 18
+        moon.mesh = mm
+        var moon_mat := _make_fx_mat(Color("#FF2A2A"), 0.88, true)
+        ctrl.fade_mats.append({"mat": moon_mat, "alpha": 0.88})
+        moon.material_override = moon_mat
+        moon.scale = Vector3(1.0, 1.0, 0.25)
+        moon.position = Vector3(0.0, 2.75, 0.95)
+        moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(moon)
+        var moon_halo := _make_billboard_halo(3.6, K_FLARE_01, Color("#FF4A2A"), 2.1)
+        moon_halo.position = Vector3(0.0, 2.75, 0.92)
+        ctrl.add_child(moon_halo)
+        var band := MeshInstance3D.new()
+        band.mesh = _make_band_mesh(1.15, 1.75, 2.55, 24, 1.8)
+        band.material_override = _get_shared_mat("barb_blood_moon_band", SH_ENERGY, {
+            "noise_tex": TEX_FLAME_WISP, "intensity": 1.9, "speed": 1.9, "fade_power": 1.15,
+        })
+        band.position.y = 0.12
+        _set_inst_tint(band, color)
+        ctrl.add_child(band)
+        ctrl.spin_nodes.append(band)
+        var rune_q := MeshInstance3D.new()
+        rune_q.mesh = _make_ground_quad(5.2)
+        rune_q.material_override = _get_shared_mat("barb_blood_moon_rune", SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_FBM, "sides": 5, "procedural_mix": 0.4,
+            "intensity": 2.2, "spin": -1.1, "distort_strength": 0.05, "fill": 0.18,
+        })
+        rune_q.position.y = 0.10
+        _set_inst_tint(rune_q, Color("#FF3422"))
+        ctrl.add_child(rune_q)
+        ctrl.add_child(_make_cpu_particles({"amount": 34, "lifetime": 0.95, "one_shot": false, "tex": K_FLAME_01, "size": 0.65, "shape": "ring", "radius": 1.5, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 25.0, "vel_min": 1.8, "vel_max": 4.2, "pos": Vector3(0, 0.25, 0)}, Color("#FF4E2A")))
+    elif mode == "blood_moon_on_hit":
+        # Hiệu ứng mỗi đòn đánh của Cuồng Thần Trăng Máu: vụ nổ lửa máu gọn, sắc
+        var ring := MeshInstance3D.new()
+        ring.mesh = _build_ring_mesh(0.55, 1.95, 22)
+        ring.material_override = slash_mat
+        ring.position.y = 0.25
+        ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(ring)
+        ctrl.slashes.append({"node": ring, "delay": 0.0, "dur": 0.45, "s0": 0.35, "s1": 1.65, "sweep0": 0.0, "sweep1": 1.8})
+        ctrl.add_child(_make_cpu_particles({"amount": 18, "lifetime": 0.45, "one_shot": true, "tex": K_FLAME_01, "size": 0.65, "direction": Vector3.UP, "spread": 65.0, "vel_min": 2.5, "vel_max": 6.5, "pos": Vector3(0, 0.5, 0)}, color))
+    ctrl.refresh_geoms()
+    return ctrl
+
+# 6. ĐẤT ĐÁ, BÚA CHẤN, KHE NỨT, CỘT ĐÁ, ĐỘNG ĐẤT, NÚI SỤP, TẢNG ĐÁ LĂN/NÉM, TRỐNG TRẬN (spirit:barb_earth)
+class _BarbEarthFx extends SkillFxNode:
+    var mode := "boulder_throw"
+    var rocks: Array[Dictionary] = []
+    var rings: Array[Dictionary] = []
+    var projectile_rock: Node3D = null
+    var proj_p0 := Vector3.ZERO
+    var proj_p1 := Vector3.ZERO
+    var proj_dur := 0.38
+    var proj_arc := 1.65
+    var mountain_node: Node3D = null
+    var drum_head: Node3D = null
+    var drum_wave: Node3D = null
+    var follow_ref: WeakRef = null
+    var follow_time := 0.0
+    var fade_mats: Array[Dictionary] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if follow_ref != null and t <= follow_time:
+            var host := follow_ref.get_ref() as Node3D
+            if host != null and is_instance_valid(host) and host.is_inside_tree():
+                global_position = global_position.lerp(host.global_position, clampf(16.0 * delta, 0.0, 1.0))
+                rotation.y = lerp_angle(rotation.y, host.rotation.y, clampf(14.0 * delta, 0.0, 1.0))
+        if projectile_rock != null and is_instance_valid(projectile_rock):
+            if mode == "boulder_roll":
+                projectile_rock.rotation.x -= 11.5 * delta
+            elif mode == "boulder_throw" or mode == "boulder_meteor":
+                var u := clampf(t / maxf(proj_dur, 0.05), 0.0, 1.0)
+                if t <= proj_dur + 0.05:
+                    projectile_rock.visible = true
+                    var pos := proj_p0.lerp(proj_p1, u)
+                    pos.y += sin(u * PI) * proj_arc
+                    projectile_rock.position = pos
+                    projectile_rock.rotation += Vector3(-9.5, 4.5, 3.0) * delta
+                else:
+                    projectile_rock.visible = false
+        if mountain_node != null and is_instance_valid(mountain_node):
+            # Núi Sụp: 0..0.48s mọc núi khổng lồ, 0.48..0.85s rung vỡ rồi sụp xuống!
+            if t < 0.50:
+                var gu := 1.0 - pow(1.0 - clampf(t / 0.44, 0.0, 1.0), 3.0)
+                mountain_node.visible = true
+                mountain_node.scale = Vector3(1.0, lerpf(0.08, 1.0, gu), 1.0)
+                mountain_node.position.y = lerpf(-1.5, 0.0, gu)
+            elif t < 0.88:
+                var cu := (t - 0.50) / 0.38
+                mountain_node.visible = true
+                mountain_node.position = Vector3(sin(t * 58.0) * 0.25, lerpf(0.0, -3.5, cu * cu), cos(t * 52.0) * 0.25)
+                mountain_node.scale = Vector3(1.0 + cu * 0.35, maxf(0.05, 1.0 - cu * 0.9), 1.0 + cu * 0.35)
+            else:
+                mountain_node.visible = false
+        if drum_head != null and is_instance_valid(drum_head):
+            var beat := fmod(t, 0.65) / 0.65
+            var pulse := 1.0 + sin(beat * PI) * 0.16 if beat < 0.35 else 1.0
+            drum_head.scale = Vector3(pulse, 1.0, pulse)
+            if drum_wave != null and is_instance_valid(drum_wave):
+                drum_wave.scale = Vector3.ONE * lerpf(0.4, 3.8, beat)
+        for rk: Dictionary in rocks:
+            var node: Node3D = rk["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(rk["delay"])
+            if lt < 0.0:
+                node.visible = false
+                continue
+            node.visible = true
+            var kind := str(rk.get("kind", "erupt"))
+            if kind == "erupt":
+                var u := 1.0 - pow(1.0 - clampf(lt / 0.22, 0.0, 1.0), 3.0)
+                var base_p: Vector3 = rk["p0"]
+                var shake := sin(t * 28.0 + float(rk.get("phase", 0.0))) * float(rk.get("quake", 0.0))
+                node.position = Vector3(base_p.x, lerpf(-1.4, base_p.y, u) + shake, base_p.z)
+            elif kind == "debris":
+                var p0: Vector3 = rk["p0"]
+                var vel: Vector3 = rk["vel"]
+                var pos := p0 + vel * lt + Vector3(0.0, -9.5 * lt * lt, 0.0)
+                if pos.y < 0.16:
+                    pos.y = 0.16
+                node.position = pos
+                node.rotation += Vector3(5.0, 3.5, 4.0) * delta
+        for rg: Dictionary in rings:
+            var node: Node3D = rg["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(rg["delay"])
+            var dur := float(rg["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            node.scale = Vector3.ONE * lerpf(float(rg["s0"]), float(rg["s1"]), 1.0 - pow(1.0 - u, 2.2))
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _spawn_barb_earth(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "boulder_throw"))
+    var center := at
+    if bool(layer.get("aim_enemy", false)):
+        if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.6:
+            center = hit_pos
+        else:
+            var en := _find_enemy_ahead(parent, at, yaw, 13.0)
+            if en != null:
+                center = en.global_position
+            else:
+                center = at + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, -4.2)
+        center = ground_snap(parent, center)
+    var ctrl := _BarbEarthFx.new()
+    ctrl.mode = mode
+    ctrl.lifetime = life if life > 0.0 else (4.2 if mode in ["stone_pillars", "earthquake", "war_drum"] else 1.7)
+    ctrl.grow_time = 0.03
+    ctrl.start_scale = 1.0
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.82))
+    parent.add_child(ctrl)
+    ctrl.global_position = center
+    ctrl.rotation.y = yaw
+    var col2 := Color(str(layer.get("color2", "#FFE2B0")))
+    var rock_tint := Color(str(layer.get("rock_color", "#8E7358")))
+    var lava_glow := Color(str(layer.get("lava_color", "#FF5418"))) if mode in ["hammer_lava", "boulder_meteor", "mountain_collapse", "colossus_slam"] else Color(0, 0, 0, 0)
+    var ring_mat := _make_fx_mat(color, 0.90, true)
+    var core_mat := _make_fx_mat(col2, 0.95, true)
+    ctrl.fade_mats = [{"mat": ring_mat, "alpha": 0.90}, {"mat": core_mat, "alpha": 0.95}]
+    var caster := _find_caster(parent, at)
+    if mode == "boulder_throw":
+        # Ném Tảng Đá (barbarian_wave14_active_2): tảng đá thật 3D bay từ tay tới mục tiêu rồi vỡ tung thành 12 mảnh vụn!
+        var dist := 6.5
+        if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.8:
+            dist = clampf(hit_pos.distance_to(at), 2.2, 10.5)
+        var boulder := _make_rock_instance(Vector3(1.15, 1.05, 1.15) * s, rock_tint)
+        ctrl.add_child(boulder)
+        ctrl.projectile_rock = boulder
+        ctrl.proj_p0 = Vector3(0.0, 1.85, -0.4)
+        ctrl.proj_p1 = Vector3(0.0, 0.55, -dist)
+        ctrl.proj_dur = 0.36
+        ctrl.proj_arc = 1.55
+        # Vòng va chạm + 12 mảnh đá vỡ văng tung toé khi trúng mục tiêu
+        var imp := MeshInstance3D.new()
+        imp.mesh = _build_ring_mesh(0.55, 1.85, 22)
+        imp.material_override = ring_mat
+        imp.position = Vector3(0.0, 0.14, -dist)
+        imp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(imp)
+        ctrl.rings.append({"node": imp, "delay": 0.35, "dur": 0.72, "s0": 0.25, "s1": 1.85})
+        for k in 12:
+            var a := float(k) * TAU / 12.0
+            var frag := _make_rock_instance(Vector3.ONE * randf_range(0.24, 0.48), rock_tint)
+            ctrl.add_child(frag)
+            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.35, "p0": Vector3(0.0, 0.55, -dist), "vel": Vector3(cos(a) * randf_range(3.2, 6.2), randf_range(4.2, 7.2), sin(a) * randf_range(3.2, 6.2))})
+        ctrl.add_child(_make_cpu_particles({"amount": 26, "lifetime": 0.85, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.58, "size": 1.15, "direction": Vector3.UP, "spread": 70.0, "vel_min": 1.5, "vel_max": 4.2, "pos": Vector3(0, 0.4, -dist)}, Color("#B89A78")))
+    elif mode == "boulder_roll":
+        # Tảng Đá Lăn: tảng đá khổng lồ lăn vòng tròn ngay phía trước chiến binh cùng bụi đá văng tung
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_time = 0.65
+        var boulder := _make_rock_instance(Vector3(1.65, 1.65, 1.65) * s, rock_tint)
+        boulder.position = Vector3(0.0, 1.05, -0.35)
+        ctrl.add_child(boulder)
+        ctrl.projectile_rock = boulder
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 0.75, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.62, "size": 1.1, "direction": Vector3(0, 0.4, 1), "spread": 45.0, "vel_min": 2.0, "vel_max": 5.5, "pos": Vector3(0, 0.35, 0.6)}, Color("#C4A47E")))
+    elif mode == "boulder_meteor":
+        # Tảng Đá Lăn · Thiên Thạch: thiên thạch bốc lửa rơi thẳng từ trời (y=10m) nện nát mặt đất!
+        var meteor := _make_rock_instance(Vector3(1.95, 1.85, 1.95) * s, Color("#563222"), Color("#FF5A1A"))
+        ctrl.add_child(meteor)
+        ctrl.projectile_rock = meteor
+        ctrl.proj_p0 = Vector3(0.0, 10.5, 1.4)
+        ctrl.proj_p1 = Vector3(0.0, 0.45, -2.5)
+        ctrl.proj_dur = 0.34
+        ctrl.proj_arc = 0.0
+        var crater := MeshInstance3D.new()
+        crater.mesh = _build_ring_mesh(0.95, 2.85, 26)
+        crater.material_override = ring_mat
+        crater.position = Vector3(0.0, 0.14, -2.5)
+        crater.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(crater)
+        ctrl.rings.append({"node": crater, "delay": 0.33, "dur": 0.95, "s0": 0.3, "s1": 1.9})
+        for k in 12:
+            var a := float(k) * TAU / 12.0
+            var frag := _make_rock_instance(Vector3.ONE * randf_range(0.32, 0.58), Color("#5E3826"), Color("#FF5A1A"))
+            ctrl.add_child(frag)
+            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.33, "p0": Vector3(0.0, 0.45, -2.5), "vel": Vector3(cos(a) * 5.6, randf_range(5.5, 8.8), sin(a) * 5.6)})
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 0.85, "one_shot": true, "tex": K_FLAME_01, "size": 0.95, "direction": Vector3.UP, "spread": 70.0, "vel_min": 2.5, "vel_max": 7.5, "pos": Vector3(0, 0.5, -2.5)}, Color("#FF6422")))
+    elif mode == "hammer_twin" or mode == "hammer_lava" or mode == "hammer_five":
+        # Búa Lở Núi (2 cú) / Dung Nham (2 cú phun dung nham) / Năm Nhát Búa Chấn (5 vòng mở rộng dần)
+        var count := 5 if mode == "hammer_five" else 2
+        var is_lava := mode == "hammer_lava"
+        for i in count:
+            var dl := float(i) * (0.18 if count == 5 else 0.34)
+            var rad := (1.6 + float(i) * 0.95) * s
+            var rg := MeshInstance3D.new()
+            rg.mesh = _build_ring_mesh(rad * 0.55, rad, 24)
+            rg.material_override = core_mat if i == count - 1 else ring_mat
+            rg.position = Vector3(0.0, 0.14, -2.0)
+            rg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(rg)
+            ctrl.rings.append({"node": rg, "delay": dl, "dur": 0.58, "s0": 0.28, "s1": 1.35})
+            for k in (4 if count == 5 else 6):
+                var a := float(k) * TAU / float(4 if count == 5 else 6) + float(i) * 0.5
+                var rnode := _make_rock_instance(Vector3.ONE * (0.34 + float(i) * 0.08), rock_tint, lava_glow)
+                ctrl.add_child(rnode)
+                ctrl.rocks.append({"node": rnode, "kind": "debris", "delay": dl, "p0": Vector3(0.0, 0.3, -2.0), "vel": Vector3(cos(a) * (2.6 + float(i) * 0.8), 4.2 + float(i) * 0.6, sin(a) * (2.6 + float(i) * 0.8))})
+            if is_lava:
+                # Phun cột dung nham rực lửa tại mỗi cú nện
+                var geyser := MeshInstance3D.new()
+                var gm := CylinderMesh.new()
+                gm.top_radius = 0.95
+                gm.bottom_radius = 0.45
+                gm.height = 3.2 + float(i) * 1.1
+                gm.radial_segments = 10
+                geyser.mesh = gm
+                geyser.material_override = ring_mat
+                geyser.position = Vector3(0.0, 1.4, -2.0)
+                geyser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(geyser)
+                ctrl.rings.append({"node": geyser, "delay": dl + 0.02, "dur": 0.65, "s0": 0.3, "s1": 1.3})
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 0.9, "one_shot": true, "tex": K_FLAME_01 if is_lava else K_SMOKE_04, "alpha_blend": not is_lava, "opacity": 0.62, "size": 1.15, "direction": Vector3.UP, "spread": 65.0, "vel_min": 2.0, "vel_max": 5.5, "pos": Vector3(0, 0.35, -2.0)}, Color("#FF5A1C") if is_lava else Color("#BFA07A")))
+    elif mode == "fissure_line" or mode == "chain_quake":
+        # Khe Nứt Địa Chấn (8m đường thẳng đá nứt) / Địa Chấn Dây Chuyền (4 điểm nổ chấn nối hàng)
+        var steps := 6 if mode == "fissure_line" else 4
+        var spacing := 1.35 if mode == "fissure_line" else 2.05
+        for i in steps:
+            var z := -1.2 - float(i) * spacing
+            var dl := float(i) * (0.06 if mode == "fissure_line" else 0.13)
+            var crack := MeshInstance3D.new()
+            var cbm := BoxMesh.new()
+            cbm.size = Vector3(0.75 if mode == "fissure_line" else 1.45, 0.12, spacing * 0.95)
+            crack.mesh = cbm
+            crack.material_override = core_mat if i % 2 == 0 else ring_mat
+            crack.position = Vector3(0.0, 0.09, z)
+            crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(crack)
+            ctrl.rings.append({"node": crack, "delay": dl, "dur": 1.05, "s0": 0.25, "s1": 1.1})
+            for side_x: float in [-0.75, 0.75]:
+                var slab := _make_rock_instance(Vector3(0.55, 0.95 + float(i) * 0.12, 0.65), rock_tint, lava_glow)
+                slab.rotation = Vector3(deg_to_rad(-16.0), float(i) * 0.8, side_x * 0.35)
+                ctrl.add_child(slab)
+                ctrl.rocks.append({"node": slab, "kind": "erupt", "delay": dl, "p0": Vector3(side_x, 0.35, z)})
+            if mode == "chain_quake":
+                var rg := MeshInstance3D.new()
+                rg.mesh = _build_ring_mesh(0.65, 1.75, 20)
+                rg.material_override = ring_mat
+                rg.position = Vector3(0.0, 0.14, z)
+                rg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                ctrl.add_child(rg)
+                ctrl.rings.append({"node": rg, "delay": dl, "dur": 0.62, "s0": 0.3, "s1": 1.45})
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 0.95, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.56, "size": 1.25, "direction": Vector3(0, 0.8, -0.4), "spread": 45.0, "vel_min": 1.8, "vel_max": 4.8, "pos": Vector3(0, 0.35, -3.5)}, Color("#C4A57B")))
+    elif mode == "stone_pillars":
+        # Rừng Cột Đá: 9 cột đá khổng lồ cao 2.4-3.8m mọc trồi lên thành vòng rừng đá chặn đường!
+        for i in 9:
+            var is_c := i == 0
+            var ang := float(i - 1) * TAU / 8.0
+            var r := 0.0 if is_c else (2.4 + float(i % 2) * 1.45) * minf(s, 1.25)
+            var h := (3.5 if is_c else 2.25 + float(i % 3) * 0.55)
+            var pil := _make_rock_instance(Vector3(0.82, h * 0.92, 0.82), rock_tint)
+            pil.rotation = Vector3(sin(ang) * 0.12, ang, -cos(ang) * 0.12)
+            ctrl.add_child(pil)
+            ctrl.rocks.append({"node": pil, "kind": "erupt", "delay": float(i) * 0.045, "p0": Vector3(cos(ang) * r, 0.0, sin(ang) * r)})
+        ctrl.add_child(_make_cpu_particles({"amount": 30, "lifetime": 1.0, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.5, "size": 1.3, "shape": "ring", "radius": 3.8, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 40.0, "vel_min": 0.7, "vel_max": 2.0, "pos": Vector3(0, 0.25, 0)}, Color("#BFA07A")))
+    elif mode == "earthquake":
+        # Động Đất: 16 phiến đá rung chấn nhấp nhô liên tục + vòng nứt đất 10m + bụi mù suốt 4s!
+        var rune_q := MeshInstance3D.new()
+        rune_q.mesh = _make_ground_quad(10.5)
+        rune_q.material_override = _get_shared_mat("barb_earthquake_ground", SH_RUNE, {
+            "pattern_tex": TEX_VORONOI, "noise_tex": TEX_FBM, "sides": 7, "procedural_mix": 0.4,
+            "intensity": 1.85, "spin": 0.35, "distort_strength": 0.06, "fill": 0.20,
+        })
+        rune_q.position.y = 0.10
+        _set_inst_tint(rune_q, color)
+        ctrl.add_child(rune_q)
+        for i in 14:
+            var a := float(i) * 2.39996
+            var r := 4.8 * sqrt(float(i + 1) / 14.0)
+            var slab := _make_rock_instance(Vector3(0.75, 0.85 + float(i % 3) * 0.35, 0.75), rock_tint)
+            slab.rotation = Vector3(randf_range(-0.3, 0.3), a, randf_range(-0.3, 0.3))
+            ctrl.add_child(slab)
+            ctrl.rocks.append({"node": slab, "kind": "erupt", "delay": float(i) * 0.03, "p0": Vector3(cos(a) * r, 0.1, sin(a) * r), "quake": 0.28, "phase": float(i) * 1.1})
+        ctrl.add_child(_make_cpu_particles({"amount": 40, "lifetime": 1.1, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.56, "size": 1.55, "shape": "ring", "radius": 5.2, "inner_radius": 0.6, "direction": Vector3.UP, "spread": 45.0, "vel_min": 1.0, "vel_max": 2.8, "pos": Vector3(0, 0.3, 0)}, Color("#C4A478")))
+    elif mode == "mountain_collapse":
+        # Núi Sụp: dựng ngọn núi đá khổng lồ cao 5.5m rồi đập vỡ nát văng 18 tảng đá + sóng chấn 14m!
+        var mtn := Node3D.new()
+        ctrl.add_child(mtn)
+        ctrl.mountain_node = mtn
+        var peak := _make_rock_instance(Vector3(2.8, 4.2, 2.8), rock_tint, Color("#FF9A3C"))
+        mtn.add_child(peak)
+        for k in 4:
+            var a := float(k) * PI * 0.5 + 0.4
+            var side := _make_rock_instance(Vector3(1.85, 2.55, 1.85), rock_tint.darkened(0.15))
+            side.position = Vector3(cos(a) * 1.9, 0.0, sin(a) * 1.9)
+            mtn.add_child(side)
+        var shock := MeshInstance3D.new()
+        shock.mesh = _build_ring_mesh(1.5, 5.2, 28)
+        shock.material_override = core_mat
+        shock.position.y = 0.16
+        shock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(shock)
+        ctrl.rings.append({"node": shock, "delay": 0.50, "dur": 0.95, "s0": 0.3, "s1": 1.65})
+        for k in 18:
+            var a := float(k) * TAU / 18.0
+            var frag := _make_rock_instance(Vector3.ONE * randf_range(0.45, 0.85), rock_tint, Color("#FF8828"))
+            ctrl.add_child(frag)
+            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.52, "p0": Vector3(cos(a) * 1.2, 2.2, sin(a) * 1.2), "vel": Vector3(cos(a) * randf_range(4.5, 9.2), randf_range(5.5, 9.5), sin(a) * randf_range(4.5, 9.2))})
+        ctrl.add_child(_make_cpu_particles({"amount": 42, "lifetime": 1.2, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.65, "size": 1.85, "shape": "ring", "radius": 4.2, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 70.0, "vel_min": 2.0, "vel_max": 6.5, "pos": Vector3(0, 0.5, 0)}, Color("#C6A47A")))
+    elif mode == "war_drum":
+        # Trống Trận (barbarian_wave14_active_5): Trống gỗ bọc da thật trên giá chéo + sóng rung theo nhịp trống!
+        var wood_mat := StandardMaterial3D.new()
+        wood_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        wood_mat.albedo_color = Color("#6B3A1E")
+        wood_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        var skin_mat := StandardMaterial3D.new()
+        skin_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        skin_mat.albedo_color = Color("#E8C48A")
+        skin_mat.emission_enabled = true
+        skin_mat.emission = color
+        skin_mat.emission_energy_multiplier = 0.42
+        skin_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        ctrl.fade_mats.append({"mat": wood_mat, "alpha": 0.96})
+        ctrl.fade_mats.append({"mat": skin_mat, "alpha": 0.96})
+        var body := MeshInstance3D.new()
+        var bm := CylinderMesh.new()
+        bm.top_radius = 0.85
+        bm.bottom_radius = 0.72
+        bm.height = 1.35
+        bm.radial_segments = 14
+        body.mesh = bm
+        body.material_override = wood_mat
+        body.position.y = 0.88
+        body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(body)
+        var head := MeshInstance3D.new()
+        var hm := CylinderMesh.new()
+        hm.top_radius = 0.92
+        hm.bottom_radius = 0.92
+        hm.height = 0.14
+        hm.radial_segments = 16
+        head.mesh = hm
+        head.material_override = skin_mat
+        head.position.y = 1.56
+        head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(head)
+        ctrl.drum_head = head
+        for k in 4:
+            var a := float(k) * PI * 0.5
+            _add_vine_segment(ctrl, Vector3(cos(a) * 1.15, 0.0, sin(a) * 1.15), Vector3(cos(a) * 0.65, 1.5, sin(a) * 0.65), 0.09, wood_mat)
+        var wave := MeshInstance3D.new()
+        wave.mesh = _build_ring_mesh(0.75, 1.15, 24)
+        wave.material_override = core_mat
+        wave.position.y = 0.14
+        wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(wave)
+        ctrl.drum_wave = wave
+        ctrl.add_child(_make_cpu_particles({"amount": 26, "lifetime": 0.85, "one_shot": false, "tex": K_SPARK_01, "size": 0.36, "shape": "ring", "radius": 3.4, "inner_radius": 0.8, "direction": Vector3.UP, "spread": 35.0, "vel_min": 1.2, "vel_max": 3.2, "pos": Vector3(0, 0.3, 0)}, col2))
+    elif mode == "colossus_slam":
+        # Cú Đập Khổng Lồ (barbarian_wave14_active_6): hố chấn động lớn + 6 tia nứt phóng xạ + đá & lửa phản ứng bùng lên!
+        var shock := MeshInstance3D.new()
+        shock.mesh = _build_ring_mesh(1.2, 4.4, 28)
+        shock.material_override = core_mat
+        shock.position.y = 0.16
+        shock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(shock)
+        ctrl.rings.append({"node": shock, "delay": 0.18, "dur": 0.85, "s0": 0.25, "s1": 1.65})
+        for k in 6:
+            var a := float(k) * TAU / 6.0
+            var ray := MeshInstance3D.new()
+            var rbm := BoxMesh.new()
+            rbm.size = Vector3(0.45, 0.14, 4.8)
+            ray.mesh = rbm
+            ray.material_override = ring_mat
+            ray.position = Vector3(cos(a) * 2.4, 0.12, sin(a) * 2.4)
+            ray.rotation.y = -a + PI * 0.5
+            ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(ray)
+            ctrl.rings.append({"node": ray, "delay": 0.20, "dur": 0.88, "s0": 0.2, "s1": 1.15})
+        for k in 14:
+            var a := float(k) * TAU / 14.0
+            var frag := _make_rock_instance(Vector3.ONE * randf_range(0.35, 0.65), rock_tint, Color("#FF7C22"))
+            ctrl.add_child(frag)
+            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.20, "p0": Vector3(0.0, 0.4, 0.0), "vel": Vector3(cos(a) * 6.2, randf_range(5.2, 8.8), sin(a) * 6.2)})
+        ctrl.add_child(_make_cpu_particles({"amount": 36, "lifetime": 1.0, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.62, "size": 1.5, "shape": "ring", "radius": 3.5, "inner_radius": 0.4, "direction": Vector3.UP, "spread": 60.0, "vel_min": 2.0, "vel_max": 5.5, "pos": Vector3(0, 0.35, 0)}, Color("#D4B082")))
+    ctrl.refresh_geoms()
+    return ctrl
+
+# 7. THÚ CHIẾN BINH: GOLEM ĐÁ, TIẾNG GẦM, VUỐT SÓI, BÒ RỪNG HÚC/GIẪM ĐẠP, BẦY SÓI HỒN, VUA DÃ THÚ (spirit:barb_beast)
+class _BarbBeastFx extends SkillFxNode:
+    var mode := "stone_golem"
+    var golem_root: Node3D = null
+    var arm_l: Node3D = null
+    var arm_r: Node3D = null
+    var movers: Array[Dictionary] = []
+    var orbits: Array[Dictionary] = []
+    var waves: Array[Dictionary] = []
+    var claws: Array[Dictionary] = []
+    var follow_ref: WeakRef = null
+    var follow_offset := Vector3.ZERO
+    var follow_time := 0.0
+    var dash_dir := Vector3.FORWARD
+    var dash_speed := 0.0
+    var prev_world := Vector3.ZERO
+    var spin_nodes: Array[Node3D] = []
+    var fade_mats: Array[Dictionary] = []
+
+    func _process(delta: float) -> void:
+        var t := _t + delta
+        var out_a := SkillFxKit._fade_factor(t, lifetime, fade_start, _dismiss_at, fade_time)
+        if mode == "stone_golem" and golem_root != null and is_instance_valid(golem_root):
+            golem_root.position.y = absf(sin(t * 3.2)) * 0.14
+            var sw := sin(t * 4.4)
+            if arm_l != null and is_instance_valid(arm_l):
+                arm_l.rotation.x = sw * 0.65 - 0.3
+            if arm_r != null and is_instance_valid(arm_r):
+                arm_r.rotation.x = -sw * 0.65 - 0.3
+            var mv := global_position - prev_world
+            mv.y = 0.0
+            if mv.length_squared() > 0.0004:
+                golem_root.look_at(golem_root.global_position + mv.normalized(), Vector3.UP)
+            prev_world = global_position
+        if follow_ref != null and t <= follow_time:
+            var host := follow_ref.get_ref() as Node3D
+            if host != null and is_instance_valid(host) and host.is_inside_tree():
+                var desired := host.global_position + Basis(Vector3.UP, host.rotation.y) * follow_offset
+                global_position = global_position.lerp(desired, clampf(16.0 * delta, 0.0, 1.0))
+                rotation.y = lerp_angle(rotation.y, host.rotation.y, clampf(14.0 * delta, 0.0, 1.0))
+                dash_dir = Basis(Vector3.UP, rotation.y) * Vector3.FORWARD
+        elif dash_speed > 0.0:
+            global_position += dash_dir * dash_speed * delta
+        for m: Dictionary in movers:
+            var node: Node3D = m["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(m["delay"])
+            if lt < 0.0:
+                node.visible = false
+                continue
+            node.visible = true
+            var p0: Vector3 = m["p0"]
+            var dir: Vector3 = m["dir"]
+            node.position = p0 + dir * float(m["spd"]) * lt
+            node.look_at(node.global_position + global_transform.basis * dir, Vector3.UP)
+        for ob: Dictionary in orbits:
+            var node: Node3D = ob["node"]
+            if not is_instance_valid(node):
+                continue
+            var ang := float(ob["ang0"]) + t * float(ob["spd"])
+            var r := float(ob["r"])
+            node.position = Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+            var tan_v := Vector3(-sin(ang), 0.0, cos(ang)) * (1.0 if float(ob["spd"]) >= 0.0 else -1.0)
+            node.look_at(node.global_position + global_transform.basis * tan_v, Vector3.UP)
+        for w: Dictionary in waves:
+            var node: Node3D = w["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(w["delay"])
+            var dur := float(w["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            node.scale = Vector3.ONE * lerpf(float(w["s0"]), float(w["s1"]), 1.0 - pow(1.0 - u, 2.2))
+        for cl: Dictionary in claws:
+            var node: Node3D = cl["node"]
+            if not is_instance_valid(node):
+                continue
+            var lt := t - float(cl["delay"])
+            var dur := float(cl["dur"])
+            if lt < 0.0 or lt > dur:
+                node.visible = false
+                continue
+            node.visible = true
+            var u := clampf(lt / maxf(dur, 0.05), 0.0, 1.0)
+            node.scale = Vector3.ONE * lerpf(0.45, float(cl["s1"]), 1.0 - pow(1.0 - u, 2.5))
+            node.rotation.y = lerpf(float(cl["y0"]), float(cl["y1"]), u)
+        for sn: Node3D in spin_nodes:
+            if is_instance_valid(sn):
+                sn.rotation.y = t * 2.0
+        for fm: Dictionary in fade_mats:
+            var mat: StandardMaterial3D = fm["mat"]
+            if mat != null:
+                mat.albedo_color.a = float(fm["alpha"]) * out_a
+        super._process(delta)
+
+static func _build_triple_claw_node(radius: float, mat: Material) -> Node3D:
+    var root := Node3D.new()
+    for i in 3:
+        var arc := MeshInstance3D.new()
+        arc.mesh = _build_crescent_mesh(radius, radius * 0.68, 125.0, 18)
+        arc.material_override = mat
+        arc.position.y = (float(i) - 1.0) * 0.34
+        arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(arc)
+    return root
+
+static func _build_stone_golem_node(rock_tint: Color, rune_col: Color, scale_f: float) -> Dictionary:
+    var root := Node3D.new()
+    # Thân đá đồ sộ + đầu đá mắt sáng + lõi rune ngực + 2 tay nắm đấm đá + 2 chân chạm y=0, hướng −Z
+    var chest := _make_rock_instance(Vector3(1.18, 1.05, 0.85) * scale_f, rock_tint, rune_col * 0.25)
+    chest.position = Vector3(0.0, 0.95 * scale_f, 0.0)
+    root.add_child(chest)
+    var head := _make_rock_instance(Vector3(0.62, 0.52, 0.56) * scale_f, rock_tint.darkened(0.12))
+    head.position = Vector3(0.0, 1.88 * scale_f, -0.14 * scale_f)
+    root.add_child(head)
+    var eye_mat := _make_fx_mat(rune_col, 0.98, true)
+    var em := SphereMesh.new()
+    em.radius = 0.11 * scale_f
+    em.height = 0.18 * scale_f
+    for sgn: float in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        eye.mesh = em
+        eye.material_override = eye_mat
+        eye.position = Vector3(sgn * 0.20 * scale_f, 2.08 * scale_f, -0.44 * scale_f)
+        eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(eye)
+    var core := MeshInstance3D.new()
+    var cm := PrismMesh.new()
+    cm.size = Vector3(0.45, 0.58, 0.28) * scale_f
+    core.mesh = cm
+    core.material_override = eye_mat
+    core.position = Vector3(0.0, 1.38 * scale_f, -0.48 * scale_f)
+    core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(core)
+    var al := Node3D.new()
+    al.position = Vector3(-0.95 * scale_f, 1.55 * scale_f, 0.0)
+    root.add_child(al)
+    var ar := Node3D.new()
+    ar.position = Vector3(0.95 * scale_f, 1.55 * scale_f, 0.0)
+    root.add_child(ar)
+    for side_i in 2:
+        var ap: Node3D = al if side_i == 0 else ar
+        var upper := _make_rock_instance(Vector3(0.48, 0.65, 0.48) * scale_f, rock_tint)
+        upper.position = Vector3(0.0, -0.52 * scale_f, 0.0)
+        ap.add_child(upper)
+        var fist := _make_rock_instance(Vector3(0.62, 0.62, 0.66) * scale_f, rock_tint.darkened(0.15), rune_col * 0.35)
+        fist.position = Vector3(0.0, -1.08 * scale_f, -0.18 * scale_f)
+        ap.add_child(fist)
+    for sgn: float in [-1.0, 1.0]:
+        var leg := _make_rock_instance(Vector3(0.52, 0.78, 0.58) * scale_f, rock_tint.darkened(0.18))
+        leg.position = Vector3(sgn * 0.42 * scale_f, 0.0, 0.0)
+        root.add_child(leg)
+    return {"root": root, "al": al, "ar": ar, "eye_mat": eye_mat}
+
+static func _spawn_barb_beast(parent: Node, layer: Dictionary, at: Vector3, yaw: float, color: Color, s: float, life: float, _hit_pos: Vector3) -> SkillFxNode:
+    var mode := str(layer.get("mode", "stone_golem"))
+    var ctrl := _BarbBeastFx.new()
+    ctrl.mode = mode
+    ctrl.lifetime = life if life > 0.0 else (10.0 if mode == "beast_king_form" else (6.0 if mode == "war_roar" else 2.2))
+    ctrl.grow_time = 0.08
+    ctrl.start_scale = 0.82
+    ctrl.end_scale = 1.0
+    ctrl.fade_start = float(layer.get("fade_start", 0.84))
+    parent.add_child(ctrl)
+    ctrl.global_position = at
+    ctrl.rotation.y = yaw
+    ctrl.prev_world = at
+    var col2 := Color(str(layer.get("color2", "#FFE0C0")))
+    var main_mat := _make_fx_mat(color, 0.94, true)
+    var core_mat := _make_fx_mat(col2, 0.96, true)
+    ctrl.fade_mats = [{"mat": main_mat, "alpha": 0.94}, {"mat": core_mat, "alpha": 0.96}]
+    var caster := _find_caster(parent, at)
+    if mode == "stone_golem":
+        var g := _build_stone_golem_node(Color("#7E6B58"), color, 1.18 * minf(s, 1.25))
+        ctrl.add_child(g["root"])
+        ctrl.golem_root = g["root"]
+        ctrl.arm_l = g["al"]
+        ctrl.arm_r = g["ar"]
+        ctrl.fade_mats.append({"mat": g["eye_mat"], "alpha": 0.98})
+        var rune_q := MeshInstance3D.new()
+        rune_q.mesh = _make_ground_quad(4.6)
+        rune_q.material_override = _get_shared_mat("barb_golem_rune", SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_VORONOI, "sides": 6, "procedural_mix": 0.35,
+            "intensity": 1.8, "spin": 0.65, "distort_strength": 0.04, "fill": 0.14,
+        })
+        rune_q.position.y = 0.09
+        _set_inst_tint(rune_q, color)
+        ctrl.add_child(rune_q)
+    elif mode == "war_roar" or mode == "beast_roar" or mode == "rending_roar":
+        # 3 kiểu Tiếng Gầm rõ sóng âm khác nhau!
+        if caster != null and mode == "war_roar":
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_time = ctrl.lifetime
+        for k in 3:
+            var w := MeshInstance3D.new()
+            if mode == "war_roar":
+                var sm := SphereMesh.new()
+                sm.radius = 1.15
+                sm.height = 1.5
+                sm.radial_segments = 18
+                w.mesh = sm
+            elif mode == "beast_roar":
+                w.mesh = _build_ring_mesh(0.65, 1.35, 10)
+            else:
+                w.mesh = _build_star5_mesh(1.55, 0.72, 0.16)
+            var wmat := _make_fx_mat(color if k % 2 == 0 else col2, 0.55 if mode == "war_roar" else 0.88, true)
+            ctrl.fade_mats.append({"mat": wmat, "alpha": 0.55 if mode == "war_roar" else 0.88})
+            w.material_override = wmat
+            w.position.y = 1.15 if mode != "rending_roar" else 0.65
+            w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(w)
+            ctrl.waves.append({"node": w, "delay": float(k) * 0.16, "dur": 0.72, "s0": 0.35, "s1": 3.6 + float(k) * 0.85})
+        if mode == "war_roar":
+            # Hào quang chiến trận bám theo người 6s
+            var aura := MeshInstance3D.new()
+            aura.mesh = _make_band_mesh(1.05, 1.45, 2.2, 20, 1.2)
+            aura.material_override = _get_shared_mat("barb_war_roar_aura", SH_ENERGY, {
+                "noise_tex": TEX_FLAME_WISP, "intensity": 1.65, "speed": 1.6, "fade_power": 1.2,
+            })
+            aura.position.y = 0.12
+            _set_inst_tint(aura, color)
+            ctrl.add_child(aura)
+            ctrl.spin_nodes.append(aura)
+        elif mode == "beast_roar":
+            # Sói gầm linh thể thoáng hiện phía trên chiến binh tạo hoảng sợ
+            var wp := load("res://assets/quaternius/animals/Wolf.gltf") as PackedScene
+            if wp != null:
+                var wf := wp.instantiate() as Node3D
+                var wm := _setup_animal_spirit(wf, "res://assets/quaternius/animals/Wolf.gltf", color, "Attack", 1.35, 0.62)
+                ctrl.fade_mats.append({"mat": wm, "alpha": 0.62})
+                wf.scale = Vector3.ONE * 1.12
+                wf.position = Vector3(0.0, 0.0, -1.2)
+                ctrl.add_child(wf)
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.7, "one_shot": true, "tex": K_SPARK_01, "size": 0.38, "shape": "ring", "radius": 2.4, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 75.0, "vel_min": 2.5, "vel_max": 6.5, "pos": Vector3(0, 1.0, 0)}, col2))
+    elif mode == "wolf_claws" or mode == "blood_moon_claws" or mode == "frenzy_rend5":
+        # Vuốt Sói (3 vết cào) / Trăng Máu (vết cào đỏ + tia hút máu) / Chuỗi Cào Xé (5 nhát + nhảy bổ)
+        var hits := 5 if mode == "frenzy_rend5" else 3
+        for i in hits:
+            var is_fin := mode == "frenzy_rend5" and i == 4
+            var cl := _build_triple_claw_node((2.45 if is_fin else (2.25 if mode == "blood_moon_claws" else 1.85)) * s, core_mat if i % 2 == 1 else main_mat)
+            cl.position = Vector3(0.0, 1.12, -1.35)
+            cl.rotation.z = deg_to_rad(38.0 if i % 2 == 0 else -38.0) if not is_fin else deg_to_rad(90.0)
+            ctrl.add_child(cl)
+            ctrl.claws.append({"node": cl, "delay": float(i) * (0.13 if hits == 5 else 0.16), "dur": 0.42, "s1": 1.65 if is_fin else 1.35, "y0": -0.75 if i % 2 == 0 else 0.75, "y1": 0.75 if i % 2 == 0 else -0.75})
+        if mode == "blood_moon_claws":
+            var moon_r := MeshInstance3D.new()
+            moon_r.mesh = _build_ring_mesh(1.1, 2.25, 24)
+            moon_r.material_override = main_mat
+            moon_r.position.y = 0.18
+            moon_r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(moon_r)
+            ctrl.waves.append({"node": moon_r, "delay": 0.08, "dur": 0.75, "s0": 1.5, "s1": 0.35})
+        elif mode == "frenzy_rend5":
+            var slam := MeshInstance3D.new()
+            slam.mesh = _build_ring_mesh(0.75, 2.55, 24)
+            slam.material_override = core_mat
+            slam.position = Vector3(0.0, 0.14, -1.8)
+            slam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(slam)
+            ctrl.waves.append({"node": slam, "delay": 0.56, "dur": 0.65, "s0": 0.25, "s1": 1.65})
+    elif mode == "bull_charge" or mode == "wolf_leap":
+        var is_bull := mode == "bull_charge"
+        var path := "res://assets/quaternius/animals/Bull.gltf" if is_bull else "res://assets/quaternius/animals/Wolf.gltf"
+        var packed := load(path) as PackedScene
+        ctrl.follow_time = 0.52
+        ctrl.dash_speed = 10.5
+        ctrl.dash_dir = Basis(Vector3.UP, yaw) * Vector3.FORWARD
+        if packed != null:
+            var model := packed.instantiate() as Node3D
+            var bmat := _setup_animal_spirit(model, path, color, "Gallop", 1.85, 0.86)
+            ctrl.fade_mats.append({"mat": bmat, "alpha": 0.86})
+            model.scale = Vector3.ONE * (0.62 if is_bull else 0.96)
+            ctrl.add_child(model)
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_offset = Vector3(0.85 if is_bull else 0.75, 0.0, -0.75)
+        ctrl.add_child(_make_cpu_particles({"amount": 28, "lifetime": 0.75, "one_shot": false, "tex": K_SMOKE_04 if is_bull else K_TRACE_01, "alpha_blend": is_bull, "opacity": 0.55, "size": 1.1 if is_bull else 0.42, "direction": Vector3(0, 0.3, 1), "spread": 35.0, "vel_min": 2.0, "vel_max": 5.5, "pos": Vector3(0, 0.35, 0.7)}, col2))
+    elif mode == "bull_stampede":
+        # Đàn Bò Rừng Giẫm Đạp: 4 con bò rừng thật lao thành đàn càn quét 14m + bụi đất tung mù!
+        var bp := load("res://assets/quaternius/animals/Bull.gltf") as PackedScene
+        if bp != null:
+            var formation := [
+                [Vector3(0.0, 0.0, -0.4), 0.66, 0.0, color],
+                [Vector3(-2.3, 0.0, 0.8), 0.58, 0.08, col2],
+                [Vector3(2.3, 0.0, 0.8), 0.58, 0.14, color.darkened(0.15)],
+                [Vector3(-1.2, 0.0, 2.2), 0.56, 0.22, col2],
+            ]
+            for f in formation:
+                var piv := Node3D.new()
+                ctrl.add_child(piv)
+                var model := bp.instantiate() as Node3D
+                var bm := _setup_animal_spirit(model, "res://assets/quaternius/animals/Bull.gltf", f[3], "Gallop", 1.9, 0.88)
+                ctrl.fade_mats.append({"mat": bm, "alpha": 0.88})
+                model.scale = Vector3.ONE * float(f[1])
+                piv.add_child(model)
+                ctrl.movers.append({"node": piv, "p0": f[0], "dir": Vector3(0, 0, -1), "spd": 11.5, "delay": float(f[2])})
+        ctrl.add_child(_make_cpu_particles({"amount": 38, "lifetime": 1.0, "one_shot": false, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.58, "size": 1.4, "shape": "ring", "radius": 3.4, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 45.0, "vel_min": 1.0, "vel_max": 3.2, "pos": Vector3(0, 0.3, -2.5)}, Color("#C69B6A")))
+    elif mode == "wolf_pack_summon" or mode == "wolf_phantom_bite":
+        # Bầy Sói Hồn (3 sói thật chạy vòng săn quanh gốc nút) / Sói Ảo (1 sói ảo chạy vây cắn 4s)
+        var wp := load("res://assets/quaternius/animals/Wolf.gltf") as PackedScene
+        var cnt := 3 if mode == "wolf_pack_summon" else 1
+        if wp != null:
+            for k in cnt:
+                var piv := Node3D.new()
+                ctrl.add_child(piv)
+                var model := wp.instantiate() as Node3D
+                var wm := _setup_animal_spirit(model, "res://assets/quaternius/animals/Wolf.gltf", color if k % 2 == 0 else col2, "Gallop", 1.75, 0.84)
+                ctrl.fade_mats.append({"mat": wm, "alpha": 0.84})
+                model.scale = Vector3.ONE * (0.92 if k == 0 else 0.82)
+                piv.add_child(model)
+                ctrl.orbits.append({"node": piv, "ang0": float(k) * TAU / float(cnt), "r": 1.55 + float(k) * 0.45, "spd": 2.4 if k % 2 == 0 else -2.1})
+    elif mode == "beast_king_form":
+        # Vua Dã Thú (10s): bao quanh chiến binh bằng hình Bò Rừng Thần khổng lồ bán trong suốt + hào quang dã thú + vòng rung đất suốt 10s!
+        if caster != null:
+            ctrl.follow_ref = weakref(caster)
+            ctrl.follow_offset = Vector3.ZERO
+            ctrl.follow_time = ctrl.lifetime
+        var bp := load("res://assets/quaternius/animals/Bull.gltf") as PackedScene
+        if bp != null:
+            var bull := bp.instantiate() as Node3D
+            var bm := _setup_animal_spirit(bull, "res://assets/quaternius/animals/Bull.gltf", color, "Gallop", 1.25, 0.52)
+            ctrl.fade_mats.append({"mat": bm, "alpha": 0.52})
+            bull.scale = Vector3.ONE * 0.72
+            bull.position = Vector3(0.0, 0.0, 0.35)
+            ctrl.add_child(bull)
+        var band := MeshInstance3D.new()
+        band.mesh = _make_band_mesh(1.35, 1.95, 2.65, 24, 1.5)
+        band.material_override = _get_shared_mat("barb_beast_king_band", SH_ENERGY, {
+            "noise_tex": TEX_FLAME_WISP, "intensity": 1.85, "speed": 1.7, "fade_power": 1.15,
+        })
+        band.position.y = 0.14
+        _set_inst_tint(band, color)
+        ctrl.add_child(band)
+        ctrl.spin_nodes.append(band)
+        var rune_q := MeshInstance3D.new()
+        rune_q.mesh = _make_ground_quad(5.6)
+        rune_q.material_override = _get_shared_mat("barb_beast_king_rune", SH_RUNE, {
+            "pattern_tex": TEX_RUNE_ARCANE, "noise_tex": TEX_FBM, "sides": 8, "procedural_mix": 0.4,
+            "intensity": 2.1, "spin": 0.95, "distort_strength": 0.05, "fill": 0.16,
+        })
+        rune_q.position.y = 0.10
+        _set_inst_tint(rune_q, col2)
+        ctrl.add_child(rune_q)
+        ctrl.add_child(_make_cpu_particles({"amount": 32, "lifetime": 1.0, "one_shot": false, "tex": K_SPARK_01, "size": 0.42, "shape": "ring", "radius": 1.85, "inner_radius": 0.5, "direction": Vector3.UP, "spread": 30.0, "vel_min": 1.6, "vel_max": 3.8, "pos": Vector3(0, 0.25, 0)}, col2))
+    elif mode == "beast_king_on_hit":
+        # Hiệu ứng mỗi đòn đánh của Vua Dã Thú: sóng xung kích dã thú + vết cào bùng nổ
+        var ring := MeshInstance3D.new()
+        ring.mesh = _build_ring_mesh(0.75, 2.35, 24)
+        ring.material_override = main_mat
+        ring.position.y = 0.16
+        ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(ring)
+        ctrl.waves.append({"node": ring, "delay": 0.0, "dur": 0.48, "s0": 0.3, "s1": 1.55})
+        var cl := _build_triple_claw_node(1.75, core_mat)
+        cl.position.y = 1.0
+        ctrl.add_child(cl)
+        ctrl.claws.append({"node": cl, "delay": 0.0, "dur": 0.36, "s1": 1.4, "y0": -0.6, "y1": 0.6})
     ctrl.refresh_geoms()
     return ctrl
