@@ -6421,24 +6421,28 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "dash_streak",
-          "color": "#FF7A3C"
+          "fx": "spirit:fire_wall",
+          "mode": "trail",
+          "color": "#FF7A3C",
+          "color2": "#FFE899",
+          "color3": "#C42E14",
+          "length": 7.0,
+          "lifetime": 2.8
         },
         {
-          "fx": "zone_fire",
-          "scale": 0.5,
-          "color": "#B8301A",
-          "offset": [
-            0.0,
-            0.0,
-            -2.0
-          ],
-          "delay": 0.1,
-          "lifetime": 2.0
+          "fx": "dash_streak",
+          "color": "#FF9844",
+          "scale": 1.15
         },
         {
           "fx": "binbun:short_flash_4",
-          "color": "#FFD27A"
+          "color": "#FFD27A",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "scale": 0.8
         }
       ]
     },
@@ -6449,20 +6453,19 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "zone_fire",
-          "scale": 1.2,
-          "color": "#FF7A3C"
+          "fx": "spirit:fire_wall",
+          "mode": "ring",
+          "color": "#FF7A32",
+          "color2": "#FFF09A",
+          "color3": "#C42410",
+          "radius": 4.6,
+          "count": 28
         },
         {
           "fx": "binbun:fire_area",
-          "color": "#FFD27A",
-          "delay": 0.05,
-          "scale": 0.7
-        },
-        {
-          "fx": "shockwave_ring",
-          "color": "#B8301A",
-          "delay": 0.1
+          "color": "#FF9A44",
+          "scale": 1.15,
+          "delay": 0.05
         }
       ]
     },
@@ -6473,29 +6476,25 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FF7A3C",
-          "travel": 16.0
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFD27A",
-          "travel": 16.0,
-          "delay": 0.15
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FF7A3C",
-          "travel": 16.0,
-          "delay": 0.3
+          "fx": "spirit:fire_volley",
+          "mode": "phoenix_triple",
+          "color": "#FF7228",
+          "color2": "#FFF2A2",
+          "color3": "#D42A12",
+          "reach": 11.0,
+          "lifetime": 1.85
         },
         {
           "fx": "binbun:fire_projectile",
-          "color": "#B8301A",
-          "delay": 0.3
+          "at": "target",
+          "offset": [
+            0.0,
+            0.75,
+            0.0
+          ],
+          "color": "#FF8C36",
+          "scale": 0.55,
+          "delay": 0.96
         }
       ]
     },
@@ -6506,31 +6505,21 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "summon_wisp",
-          "color": "#FF7A3C",
-          "scale": 1.4
+          "fx": "spirit:mage_wisp",
+          "mode": "fire_wisps",
+          "color": "#FF6E24",
+          "color2": "#FFF6B0"
         },
         {
-          "fx": "summon_wisp",
-          "scale": 1.0,
-          "color": "#FFD27A",
+          "fx": "binbun:muzzle_flash_1",
+          "at": "caster",
           "offset": [
-            1.0,
-            0.5,
-            0.0
+            0.0,
+            1.15,
+            -0.7
           ],
-          "delay": 0.1
-        },
-        {
-          "fx": "summon_wisp",
-          "scale": 1.0,
-          "color": "#B8301A",
-          "offset": [
-            -1.0,
-            0.5,
-            0.0
-          ],
-          "delay": 0.2
+          "color": "#FFAA44",
+          "scale": 0.65
         }
       ]
     },
@@ -6541,24 +6530,25 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "orb_energy",
-          "color": "#FF7A3C",
-          "travel": 16.0,
-          "scale": 1.3
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 0.8,
-          "color": "#FFD27A",
-          "delay": 0.3,
-          "at": "target"
+          "fx": "spirit:fire_volley",
+          "mode": "split_fan",
+          "color": "#FF6822",
+          "color2": "#FFF4A8",
+          "color3": "#C82810",
+          "reach": 12.0,
+          "lifetime": 1.55
         },
         {
           "fx": "binbun:explosion_air",
-          "color": "#B8301A",
-          "delay": 0.3,
+          "at": "target",
+          "color": "#FF983A",
+          "offset": [
+            0.0,
+            0.85,
+            0.0
+          ],
           "scale": 0.55,
-          "at": "target"
+          "delay": 0.76
         }
       ]
     },
@@ -6569,19 +6559,28 @@
       "school": "mage_martial_1",
       "layers": [
         {
+          "fx": "spirit:fire_wall",
+          "mode": "phoenix_feathers",
+          "color": "#FF6A28",
+          "color2": "#FFF2A4",
+          "color3": "#B82210",
+          "count": 14,
+          "lifetime": 1.75
+        },
+        {
           "fx": "dash_streak",
-          "color": "#B8301A"
+          "color": "#FFB654",
+          "scale": 1.1
         },
         {
-          "fx": "shockwave_ring",
-          "scale": 1.2,
-          "color": "#FF7A3C",
-          "delay": 0.15
-        },
-        {
-          "fx": "binbun:fire",
+          "fx": "binbun:muzzle_flash_2",
           "color": "#FFD27A",
-          "delay": 0.2
+          "offset": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "scale": 0.85
         }
       ]
     },
@@ -6592,43 +6591,20 @@
       "school": "mage_martial_1",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.0,
-          "color": "#FF7A3C"
+          "fx": "spirit:comet_fall",
+          "mode": "meteor_rain",
+          "color": "#FF6A22",
+          "color2": "#FFF09E",
+          "color3": "#481008",
+          "sky_h": 17.5,
+          "radius": 6.6,
+          "count": 10
         },
         {
-          "fx": "meteor_rock",
-          "scale": 1.3,
-          "color": "#FFD27A",
-          "delay": 0.3
-        },
-        {
-          "fx": "meteor_rock",
-          "scale": 1.3,
-          "color": "#B8301A",
-          "offset": [
-            3.0,
-            0.0,
-            2.0
-          ],
-          "delay": 0.7
-        },
-        {
-          "fx": "meteor_rock",
-          "scale": 1.3,
-          "color": "#FFD27A",
-          "offset": [
-            -3.0,
-            0.0,
-            -1.0
-          ],
-          "delay": 1.1
-        },
-        {
-          "fx": "binbun:explosion_nuke",
-          "color": "#FF7A3C",
-          "delay": 1.3,
-          "scale": 0.5
+          "fx": "binbun:explosion_ground",
+          "color": "#FF7A28",
+          "scale": 0.72,
+          "delay": 0.45
         }
       ]
     },
@@ -6639,14 +6615,24 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "crystal_shard",
-          "color": "#8FE3FF",
-          "travel": 18.0,
-          "scale": 1.4
+          "fx": "spirit:ice_crystal",
+          "mode": "icicle",
+          "color": "#8CE8FF",
+          "color2": "#F4FEFF",
+          "color3": "#2B7EC4",
+          "reach": 10.0,
+          "lifetime": 1.05
         },
         {
           "fx": "binbun:mproj_basic_1",
-          "color": "#F0FCFF"
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#D4F8FF",
+          "scale": 0.72
         }
       ]
     },
@@ -6657,15 +6643,22 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "zone_frost",
-          "scale": 1.2,
-          "color": "#8FE3FF"
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_ground",
+          "color": "#94EAFF",
+          "color2": "#F5FEFF",
+          "color3": "#3484C8",
+          "radius": 4.8
         },
         {
-          "fx": "rune_circle",
-          "scale": 0.9,
-          "color": "#2F7FBF",
-          "delay": 0.05
+          "fx": "binbun:short_flash_1",
+          "color": "#DDF9FF",
+          "offset": [
+            0.0,
+            0.35,
+            0.0
+          ],
+          "scale": 0.85
         }
       ]
     },
@@ -6676,20 +6669,33 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "ice_spikes",
-          "scale": 0.6,
-          "color": "#F0FCFF"
+          "fx": "spirit:ghost",
+          "color": "#A6EEFF",
+          "alpha": 0.9,
+          "scale": 1.06,
+          "lifetime": 1.25,
+          "fade_start": 0.75
         },
         {
-          "fx": "dash_streak",
-          "color": "#8FE3FF",
-          "delay": 0.05
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_trail",
+          "color": "#8EE6FF",
+          "color2": "#F4FEFF",
+          "color3": "#2F80C4",
+          "length": 8.0,
+          "break_t": 1.15,
+          "lifetime": 2.0
         },
         {
           "fx": "binbun:shatter",
-          "color": "#2F7FBF",
-          "delay": 0.1,
-          "scale": 0.5
+          "color": "#CCF6FF",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "scale": 0.75,
+          "delay": 1.15
         }
       ]
     },
@@ -6700,16 +6706,25 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "ice_spikes",
-          "scale": 1.1,
-          "color": "#8FE3FF"
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_cage",
+          "color": "#8EE6FF",
+          "color2": "#F0FCFF",
+          "color3": "#2C78BE",
+          "radius": 1.85,
+          "at": "target"
         },
         {
-          "fx": "shield_dome",
-          "scale": 0.6,
-          "color": "#F0FCFF",
-          "delay": 0.05,
-          "lifetime": 1.8
+          "fx": "binbun:hit",
+          "color": "#C4F4FF",
+          "offset": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "scale": 0.8,
+          "delay": 0.08,
+          "at": "target"
         }
       ]
     },
@@ -6720,20 +6735,23 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "slash_wave",
-          "color": "#8FE3FF",
-          "yaw": -20.0
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_crescents",
+          "color": "#8AE4FF",
+          "color2": "#F4FEFF",
+          "color3": "#2A72B8",
+          "reach": 7.5,
+          "lifetime": 0.95
         },
         {
-          "fx": "slash_wave",
-          "color": "#F0FCFF",
-          "delay": 0.1
-        },
-        {
-          "fx": "slash_wave",
-          "color": "#8FE3FF",
-          "yaw": 20.0,
-          "delay": 0.2
+          "fx": "binbun:slash",
+          "color": "#B8F0FF",
+          "offset": [
+            0.0,
+            1.05,
+            -0.8
+          ],
+          "scale": 0.85
         }
       ]
     },
@@ -6744,17 +6762,22 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "spirit:fox",
-          "color": "#F0FCFF",
-          "travel": 3.0,
-          "lifetime": 2.4
+          "fx": "spirit:mage_wisp",
+          "mode": "snow_fox",
+          "color": "#A6EEFF",
+          "color2": "#F6FEFF",
+          "fox_scale": 1.4
         },
         {
-          "fx": "zone_frost",
-          "scale": 0.5,
-          "color": "#8FE3FF",
-          "delay": 0.1,
-          "lifetime": 1.5
+          "fx": "binbun:short_flash_3",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.95,
+            -0.75
+          ],
+          "color": "#D6F8FF",
+          "scale": 0.72
         }
       ]
     },
@@ -6765,27 +6788,23 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "zone_frost",
-          "scale": 1.6,
-          "color": "#8FE3FF"
+          "fx": "spirit:ice_crystal",
+          "mode": "blizzard",
+          "color": "#94EAFF",
+          "color2": "#F6FEFF",
+          "color3": "#2B78C0",
+          "radius": 5.8
         },
         {
-          "fx": "tornado",
-          "scale": 0.9,
-          "color": "#F0FCFF",
-          "delay": 0.2
-        },
-        {
-          "fx": "ice_spikes",
-          "scale": 1.8,
-          "color": "#2F7FBF",
-          "delay": 1.0
-        },
-        {
-          "fx": "binbun:shatter",
-          "scale": 0.8,
-          "color": "#8FE3FF",
-          "delay": 1.1
+          "fx": "binbun:wide_flash_2",
+          "color": "#D4F7FF",
+          "offset": [
+            0.0,
+            0.8,
+            0.0
+          ],
+          "scale": 1.05,
+          "delay": 0.12
         }
       ]
     },
@@ -6796,25 +6815,26 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "crystal_shard",
-          "color": "#2F7FBF",
-          "travel": 18.0,
-          "scale": 1.4
+          "fx": "spirit:ice_crystal",
+          "mode": "snowflake_bloom",
+          "at": "target",
+          "color": "#8EE8FF",
+          "color2": "#F6FEFF",
+          "color3": "#2B7AC2",
+          "radius": 3.0,
+          "lifetime": 1.85
         },
         {
-          "fx": "zone_frost",
-          "scale": 0.7,
-          "color": "#8FE3FF",
-          "lifetime": 1.2,
-          "delay": 0.3,
-          "at": "target"
-        },
-        {
-          "fx": "binbun:shatter",
-          "color": "#F0FCFF",
-          "delay": 0.3,
-          "scale": 0.5,
-          "at": "target"
+          "fx": "binbun:impact2",
+          "at": "target",
+          "color": "#DCF9FF",
+          "offset": [
+            0.0,
+            0.7,
+            0.0
+          ],
+          "scale": 0.88,
+          "delay": 0.22
         }
       ]
     },
@@ -6825,54 +6845,66 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "zone_frost",
-          "color": "#7CE0FF",
-          "scale": 1.0,
-          "lifetime": 1.2,
-          "delay": 0.08
-        },
-        {
-          "fx": "ice_spikes",
-          "scale": 0.5,
-          "color": "#8FE3FF",
+          "fx": "spirit:ghost",
+          "color": "#A6EEFF",
+          "alpha": 0.9,
+          "scale": 1.04,
           "offset": [
-            1.0,
             0.0,
-            0.0
-          ]
-        },
-        {
-          "fx": "ice_spikes",
-          "scale": 0.5,
-          "color": "#F0FCFF",
-          "offset": [
-            -1.0,
             0.0,
             0.0
           ],
-          "delay": 0.05
+          "delay": 0.0,
+          "lifetime": 0.84,
+          "fade_start": 0.72
         },
         {
-          "fx": "ice_spikes",
-          "scale": 0.5,
-          "color": "#2F7FBF",
+          "fx": "spirit:ghost",
+          "color": "#9CE8FF",
+          "alpha": 0.9,
+          "scale": 1.04,
           "offset": [
             0.0,
             0.0,
-            1.0
+            -2.8
           ],
-          "delay": 0.1
+          "delay": 0.14,
+          "lifetime": 0.95,
+          "fade_start": 0.72
         },
         {
-          "fx": "dash_streak",
-          "color": "#8FE3FF",
-          "delay": 0.1
+          "fx": "spirit:ghost",
+          "color": "#B8F4FF",
+          "alpha": 0.9,
+          "scale": 1.04,
+          "offset": [
+            0.0,
+            0.0,
+            -5.6
+          ],
+          "delay": 0.28,
+          "lifetime": 1.08,
+          "fade_start": 0.72
         },
         {
-          "fx": "binbun:shatter",
-          "color": "#D8F8FF",
-          "scale": 0.55,
-          "delay": 0.12
+          "fx": "spirit:ice_crystal",
+          "mode": "triple_statue_shatter",
+          "color": "#8AE4FF",
+          "color2": "#F4FEFF",
+          "color3": "#2A7AC2",
+          "length": 8.0,
+          "lifetime": 2.1
+        },
+        {
+          "fx": "binbun:big_impact2",
+          "color": "#D4F7FF",
+          "offset": [
+            0.0,
+            0.8,
+            -2.8
+          ],
+          "scale": 0.75,
+          "delay": 1.04
         }
       ]
     },
@@ -6883,28 +6915,24 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.0,
-          "color": "#2F7FBF"
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_prison",
+          "color": "#8CE8FF",
+          "color2": "#F4FEFF",
+          "color3": "#246DB4",
+          "radius": 6.5,
+          "break_t": 1.28
         },
         {
-          "fx": "ice_spikes",
-          "scale": 1.6,
-          "color": "#8FE3FF",
-          "delay": 0.2
-        },
-        {
-          "fx": "shield_dome",
-          "scale": 1.3,
-          "color": "#F0FCFF",
-          "delay": 0.3,
-          "lifetime": 3.0
-        },
-        {
-          "fx": "binbun:shatter",
-          "scale": 1.0,
-          "color": "#8FE3FF",
-          "delay": 1.6
+          "fx": "binbun:big_impact",
+          "color": "#CCF5FF",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "scale": 0.9,
+          "delay": 1.3
         }
       ]
     },
@@ -6915,57 +6943,24 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFF2A8",
-          "yaw": -10.0,
-          "travel": 15.0,
-          "spin": 12.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "crystal_shard",
-          "scale": 1.3,
-          "color": "#FFFCE0",
-          "yaw": -5.0,
-          "travel": 15.0,
-          "spin": 18.0,
-          "delay": 0.04,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFE07A",
-          "travel": 15.0,
-          "spin": 12.0,
-          "delay": 0.08,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "crystal_shard",
-          "scale": 1.3,
-          "color": "#FFFCE0",
-          "yaw": 5.0,
-          "travel": 15.0,
-          "spin": 18.0,
-          "delay": 0.12,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFF2A8",
-          "yaw": 10.0,
-          "travel": 15.0,
-          "spin": 12.0,
-          "delay": 0.16,
-          "lifetime": 0.85
+          "fx": "spirit:star_fx",
+          "mode": "spiral_stars",
+          "color": "#D4C2FF",
+          "color2": "#FFF4A4",
+          "color3": "#7858E6",
+          "reach": 10.0,
+          "lifetime": 1.25
         },
         {
           "fx": "binbun:mproj_basic_3",
-          "color": "#FFF4B8",
-          "scale": 0.75
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#FFF2A8",
+          "scale": 0.72
         }
       ]
     },
@@ -6976,18 +6971,21 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "zone_storm",
-          "scale": 1.1,
-          "color": "#C9B6FF"
+          "fx": "spirit:storm_cloud",
+          "mode": "cloud_strikes",
+          "color": "#C4B0FF",
+          "radius": 4.8
         },
         {
-          "fx": "lightning_strike_ground",
-          "color": "#FFF2A8",
-          "delay": 0.3
-        },
-        {
-          "fx": "rune_circle",
-          "color": "#6A4FD9"
+          "fx": "binbun:zap",
+          "color": "#E4D8FF",
+          "offset": [
+            0.0,
+            1.2,
+            0.0
+          ],
+          "scale": 0.95,
+          "delay": 0.16
         }
       ]
     },
@@ -6998,20 +6996,23 @@
       "school": "mage_martial_3",
       "layers": [
         {
+          "fx": "spirit:star_fx",
+          "mode": "portal_pair",
+          "color": "#C9B6FF",
+          "color2": "#FFF4A8",
+          "color3": "#5B3ED0",
+          "dist": 7.4,
+          "lifetime": 1.85
+        },
+        {
           "fx": "binbun:portal",
-          "color": "#C9B6FF"
-        },
-        {
-          "fx": "rune_circle",
-          "scale": 0.7,
-          "color": "#FFF2A8",
-          "delay": 0.05
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 0.6,
-          "color": "#6A4FD9",
-          "delay": 0.2
+          "color": "#C9B6FF",
+          "offset": [
+            0.0,
+            1.1,
+            -0.35
+          ],
+          "scale": 0.95
         }
       ]
     },
@@ -7022,28 +7023,22 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "vortex",
-          "scale": 1.25,
-          "color": "#FFE48A",
-          "lifetime": 2.0
-        },
-        {
-          "fx": "rune_circle",
-          "scale": 1.3,
-          "color": "#FFF6C8",
-          "lifetime": 2.0
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 0.9,
-          "color": "#FFF2A8",
-          "delay": 0.45
+          "fx": "spirit:gravity_abyss",
+          "mode": "black_hole",
+          "color": "#B08EFF",
+          "color2": "#FFF0A6",
+          "radius": 4.0
         },
         {
           "fx": "binbun:short_flash_2",
-          "color": "#FFFCE0",
-          "delay": 0.1,
-          "scale": 0.7
+          "color": "#F4E8FF",
+          "offset": [
+            0.0,
+            1.05,
+            0.0
+          ],
+          "scale": 0.85,
+          "delay": 0.08
         }
       ]
     },
@@ -7054,37 +7049,22 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "binbun:zap",
-          "color": "#C9B6FF",
-          "at": "target"
+          "fx": "spirit:storm_cloud",
+          "mode": "chain_bounce",
+          "color": "#B8A0FF",
+          "lifetime": 1.35
         },
         {
-          "fx": "lightning_strike_ground",
-          "color": "#FFF2A8",
-          "delay": 0.1,
-          "at": "target"
-        },
-        {
-          "fx": "lightning_strike_ground",
-          "color": "#C9B6FF",
+          "fx": "binbun:hit2",
+          "at": "target",
+          "color": "#FFF4B0",
           "offset": [
-            2.0,
             0.0,
-            1.0
+            1.1,
+            0.0
           ],
-          "delay": 0.2,
-          "at": "target"
-        },
-        {
-          "fx": "lightning_strike_ground",
-          "color": "#6A4FD9",
-          "offset": [
-            -2.0,
-            0.0,
-            1.0
-          ],
-          "delay": 0.3,
-          "at": "target"
+          "scale": 0.95,
+          "delay": 0.08
         }
       ]
     },
@@ -7095,21 +7075,21 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "rune_circle_summon",
-          "color": "#6A4FD9"
+          "fx": "spirit:mage_wisp",
+          "mode": "star_spirit",
+          "color": "#C8B2FF",
+          "color2": "#FFF4AA"
         },
         {
-          "fx": "summon_wisp",
-          "scale": 1.1,
-          "color": "#C9B6FF",
-          "delay": 0.3
-        },
-        {
-          "fx": "chain_beam_link",
-          "scale": 0.8,
-          "color": "#FFF2A8",
-          "delay": 0.5,
-          "lifetime": 1.5
+          "fx": "binbun:muzzle_flash_3",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.25,
+            -0.75
+          ],
+          "color": "#EFE2FF",
+          "scale": 0.7
         }
       ]
     },
@@ -7120,27 +7100,24 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 1.8,
-          "color": "#FFF2A8"
-        },
-        {
-          "fx": "meteor_rock",
-          "scale": 2.0,
-          "color": "#C9B6FF",
-          "delay": 0.4
-        },
-        {
-          "fx": "vortex",
-          "scale": 1.6,
-          "color": "#6A4FD9",
-          "delay": 0.9
+          "fx": "spirit:comet_fall",
+          "mode": "star_meteor",
+          "color": "#C2A6FF",
+          "color2": "#FFF4A8",
+          "color3": "#5C36C8",
+          "sky_h": 18.0,
+          "radius": 5.8
         },
         {
           "fx": "binbun:big_flash_4",
-          "scale": 0.84,
-          "color": "#C9B6FF",
-          "delay": 0.9
+          "color": "#D4C2FF",
+          "offset": [
+            0.0,
+            0.8,
+            0.0
+          ],
+          "scale": 0.92,
+          "delay": 0.48
         }
       ]
     },
@@ -7151,56 +7128,24 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "rune_circle",
-          "color": "#FFE999",
-          "scale": 1.3,
-          "lifetime": 0.9
+          "fx": "spirit:star_fx",
+          "mode": "constellation_7",
+          "color": "#D0BEFF",
+          "color2": "#FFF4A4",
+          "color3": "#7454E0",
+          "lifetime": 1.95
         },
         {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFF2A8",
-          "yaw": -30.0,
-          "travel": 13.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFE07A",
-          "yaw": -15.0,
-          "travel": 13.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFFCE0",
-          "travel": 13.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFE07A",
-          "yaw": 15.0,
-          "travel": 13.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "orb_energy",
-          "scale": 1.3,
-          "color": "#FFF2A8",
-          "yaw": 30.0,
-          "travel": 13.0,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 0.7,
-          "color": "#FFF2A8",
-          "delay": 0.35,
-          "at": "target"
+          "fx": "binbun:wide_flash_4",
+          "at": "target",
+          "color": "#FFF2AE",
+          "offset": [
+            0.0,
+            1.5,
+            0.0
+          ],
+          "scale": 0.82,
+          "delay": 0.45
         }
       ]
     },
@@ -7211,24 +7156,24 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "binbun:portal",
-          "color": "#6A4FD9"
+          "fx": "spirit:star_fx",
+          "mode": "twin_portal_beam",
+          "color": "#C8B0FF",
+          "color2": "#FFF2A4",
+          "color3": "#6240D8",
+          "dist": 7.6,
+          "lifetime": 2.2
         },
         {
-          "fx": "binbun:portal",
-          "color": "#C9B6FF",
+          "fx": "binbun:wide_flash_5",
+          "color": "#E6DAFF",
           "offset": [
             0.0,
-            0.0,
-            -6.0
+            1.4,
+            -3.8
           ],
-          "delay": 0.1
-        },
-        {
-          "fx": "chain_beam_link",
-          "color": "#FFF2A8",
-          "delay": 0.2,
-          "lifetime": 1.2
+          "scale": 0.92,
+          "delay": 0.16
         }
       ]
     },
@@ -7239,29 +7184,22 @@
       "school": "mage_martial_3",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.4,
-          "color": "#C9B6FF",
-          "spin": 0.6
+          "fx": "spirit:time_clock",
+          "color": "#9EBAD6",
+          "color2": "#EAF5FF",
+          "color3": "#48627E",
+          "radius": 5.0,
+          "lifetime": 2.5
         },
         {
-          "fx": "rune_circle",
-          "scale": 1.6,
-          "color": "#FFF2A8",
-          "spin": -1.2,
-          "delay": 0.1
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 2.2,
-          "color": "#6A4FD9",
-          "delay": 0.4
-        },
-        {
-          "fx": "sky_pillar",
-          "scale": 1.6,
-          "color": "#C9B6FF",
-          "delay": 0.6
+          "fx": "binbun:charge",
+          "color": "#C6DEF2",
+          "offset": [
+            0.0,
+            0.18,
+            0.0
+          ],
+          "scale": 0.78
         }
       ]
     },
@@ -9300,6 +9238,317 @@
           ],
           "scale": 0.72,
           "delay": 0.46
+        }
+      ]
+    },
+    "fire_bolt": {
+      "name": "Quả Cầu Lửa",
+      "element": "fire",
+      "tags": [
+        "fire",
+        "projectile",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:fire_volley",
+          "mode": "single_bolt",
+          "color": "#FF7A28",
+          "color2": "#FFF2A6",
+          "color3": "#D43214",
+          "reach": 8.0,
+          "lifetime": 1.15
+        },
+        {
+          "fx": "binbun:fire_cast",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#FF8C38",
+          "scale": 0.62
+        }
+      ]
+    },
+    "frost_ring": {
+      "name": "Vòng Băng",
+      "element": "water",
+      "tags": [
+        "frost",
+        "aoe",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:ice_crystal",
+          "mode": "frost_ring",
+          "color": "#8EE6FF",
+          "color2": "#F2FDFF",
+          "color3": "#2B78C4",
+          "radius": 4.0,
+          "lifetime": 1.6
+        },
+        {
+          "fx": "binbun:wide_flash_1",
+          "color": "#B8F2FF",
+          "offset": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "scale": 0.85,
+          "delay": 0.06
+        }
+      ]
+    },
+    "aether_beam": {
+      "name": "Tia Aether",
+      "element": "light",
+      "tags": [
+        "light",
+        "beam",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:star_fx",
+          "mode": "aether_beam",
+          "color": "#9CE8FF",
+          "color2": "#FFF8C8",
+          "color3": "#5C8BFF",
+          "length": 8.5,
+          "lifetime": 1.25
+        },
+        {
+          "fx": "binbun:wide_flash_3",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.25,
+            -0.9
+          ],
+          "color": "#C4F2FF",
+          "scale": 0.72
+        }
+      ]
+    },
+    "lighthouse_fall": {
+      "name": "Thiên Thạch Hải Đăng",
+      "element": "fire",
+      "tags": [
+        "fire",
+        "meteor",
+        "ultimate",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:comet_fall",
+          "mode": "lighthouse",
+          "at": "target",
+          "color": "#FFAE3A",
+          "color2": "#FFF8D0",
+          "color3": "#8F260A",
+          "sky_h": 20.0,
+          "radius": 4.6,
+          "lifetime": 2.4
+        },
+        {
+          "fx": "binbun:big_flash_3",
+          "at": "target",
+          "color": "#FFE08A",
+          "offset": [
+            0.0,
+            0.7,
+            0.0
+          ],
+          "scale": 0.85,
+          "delay": 0.76
+        }
+      ]
+    },
+    "mage_wave14_active_1": {
+      "name": "Nhịp Phép Thuật",
+      "element": "fire",
+      "tags": [
+        "fire",
+        "arcane",
+        "projectile",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:fire_volley",
+          "mode": "arcane_rhythm",
+          "color": "#FF4FA0",
+          "color2": "#FFE89C",
+          "color3": "#FF7E30",
+          "reach": 9.0,
+          "lifetime": 1.45
+        },
+        {
+          "fx": "binbun:mproj_wave_1",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.7
+          ],
+          "color": "#FF7CC0",
+          "scale": 0.75
+        }
+      ]
+    },
+    "mage_wave14_active_2": {
+      "name": "Giáo Băng",
+      "element": "water",
+      "tags": [
+        "ice",
+        "spear",
+        "projectile",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:ice_crystal",
+          "mode": "ice_spear",
+          "color": "#74D8FF",
+          "color2": "#F2FEFF",
+          "color3": "#226AB8",
+          "reach": 10.5,
+          "lifetime": 1.35
+        },
+        {
+          "fx": "binbun:mproj_javelin_1",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.2,
+            -0.7
+          ],
+          "color": "#A6EAFF",
+          "scale": 0.85
+        }
+      ]
+    },
+    "mage_wave14_active_3": {
+      "name": "Tường Lửa",
+      "element": "fire",
+      "tags": [
+        "fire",
+        "wall",
+        "field",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:fire_wall",
+          "mode": "wall",
+          "color": "#FF6820",
+          "color2": "#FFF098",
+          "color3": "#B81E0E",
+          "width": 8.4,
+          "count": 22
+        },
+        {
+          "fx": "binbun:fire",
+          "color": "#FF8C36",
+          "scale": 1.35,
+          "delay": 0.04
+        }
+      ]
+    },
+    "mage_wave14_active_4": {
+      "name": "Giếng Trọng Lực",
+      "element": "dark",
+      "tags": [
+        "dark",
+        "gravity",
+        "field",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:gravity_abyss",
+          "mode": "deep_well",
+          "color": "#7E52E8",
+          "color2": "#D6C4FF",
+          "radius": 4.0
+        },
+        {
+          "fx": "binbun:evil_ball",
+          "color": "#8E60F4",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "scale": 0.72
+        }
+      ]
+    },
+    "mage_wave14_active_5": {
+      "name": "Ký Hiệu Bão",
+      "element": "metal",
+      "tags": [
+        "electric",
+        "trap",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:storm_cloud",
+          "mode": "storm_sigil",
+          "color": "#9ED2FF",
+          "radius": 3.5
+        },
+        {
+          "fx": "binbun:lightning_ball",
+          "color": "#B8E0FF",
+          "offset": [
+            0.0,
+            0.75,
+            0.0
+          ],
+          "scale": 0.75,
+          "delay": 0.1
+        }
+      ]
+    },
+    "mage_wave14_active_6": {
+      "name": "Sao Chổi Hư Không",
+      "element": "dark",
+      "tags": [
+        "dark",
+        "comet",
+        "ultimate",
+        "mage"
+      ],
+      "layers": [
+        {
+          "fx": "spirit:comet_fall",
+          "mode": "void_comet",
+          "at": "target",
+          "color": "#9B3CFF",
+          "color2": "#E8B8FF",
+          "color3": "#1A0526",
+          "sky_h": 18.5,
+          "radius": 4.8,
+          "lifetime": 2.3
+        },
+        {
+          "fx": "binbun:explosion_nuke",
+          "at": "target",
+          "color": "#A64AFF",
+          "offset": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "scale": 0.62,
+          "delay": 0.48
         }
       ]
     }
