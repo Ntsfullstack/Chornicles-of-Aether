@@ -131,6 +131,8 @@ func _open_settings() -> void:
     popup.body.add_child(grid)
     _setting_slider(grid, "Âm lượng nhạc", "music")
     _setting_slider(grid, "Âm lượng hiệu ứng", "sfx")
+    for slider: Node in grid.find_children("*", "HSlider", true, false):
+        style_slider(slider as HSlider)
     var label := CozyTheme.label_style(Label.new(), 22, CozyTheme.INK, false, 0)
     label.text = "Rung khi trúng đòn"
     grid.add_child(label)
@@ -239,6 +241,7 @@ static func volume_row(caption: String, key: String) -> HBoxContainer:
     slider.value = float(read_settings().get(key, 0.8))
     slider.custom_minimum_size = Vector2(300, 42)
     slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    style_slider(slider)
     row.add_child(slider)
     var value := CozyTheme.label_style(Label.new(), 20, CozyTheme.WOOD_DARK, true, 0)
     value.text = "%d%%" % roundi(slider.value * 100.0)
@@ -248,6 +251,20 @@ static func volume_row(caption: String, key: String) -> HBoxContainer:
         value.text = "%d%%" % roundi(v * 100.0)
         store_setting(key, v))
     return row
+
+## Ray gỗ tối + phần đã kéo màu vàng, đủ dày để thấy và bấm trên điện thoại
+## (style thanh trượt của theme có ray cao 0 px nên chỉ còn núm hình thoi).
+static func style_slider(slider: HSlider) -> void:
+    var track := StyleBoxFlat.new()
+    track.bg_color = Color("#5A3519")
+    track.set_corner_radius_all(8)
+    track.content_margin_top = 8
+    track.content_margin_bottom = 8
+    var fill := track.duplicate() as StyleBoxFlat
+    fill.bg_color = Color("#F2B632")
+    slider.add_theme_stylebox_override("slider", track)
+    slider.add_theme_stylebox_override("grabber_area", fill)
+    slider.add_theme_stylebox_override("grabber_area_highlight", fill)
 
 ## Ghi một khoá cài đặt (giữ nguyên các khoá khác) và áp âm lượng ngay.
 static func store_setting(key: String, value: Variant) -> void:

@@ -26,6 +26,10 @@ func _run() -> void:
 	game.training._toggle_panel()
 	await create_timer(0.4).timeout
 	await _shot(out + "/3_panel.png")
+	game.training._toggle_panel()
+	game._open_menu()
+	await create_timer(0.5).timeout
+	await _shot(out + "/4_pause_menu.png")
 	SaveSystem.enabled = true
 	quit(0)
 
