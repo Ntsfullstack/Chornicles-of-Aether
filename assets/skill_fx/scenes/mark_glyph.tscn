@@ -1,21 +1,31 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_cv358"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_rjulf"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_sf4cc"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_qoxr0"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="3_gk5mi"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/magic_05.png" id="4_f4p6k"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="5_q8sjf"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/soft_glow.png" id="6_2w0ix"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y7eoy"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v5jpl"]
 render_priority = 0
-shader = ExtResource("2_rjulf")
-shader_parameter/intensity = 2.6
+shader = ExtResource("2_qoxr0")
+shader_parameter/core_color = null
+shader_parameter/pattern_tex = ExtResource("4_f4p6k")
+shader_parameter/noise_tex = ExtResource("3_gk5mi")
+shader_parameter/intensity = 1.9
 shader_parameter/spin = 1.5
 shader_parameter/sides = 3
 shader_parameter/ticks = null
 shader_parameter/glyphs = 3.0
-shader_parameter/fill = 0.3
+shader_parameter/fill = 0.2
+shader_parameter/distort_strength = null
+shader_parameter/noise_scroll = null
+shader_parameter/procedural_mix = 0.3
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_jiw6b"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_a1v27"]
 _surfaces = [{
-"aabb": AABB(-0.35, -0.35, 0, 0.7, 0.7, 1e-05),
+"aabb": AABB(-0.41, -0.41, 0, 0.82, 0.82, 1e-05),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -23,20 +33,62 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("MzOzPjMzs74AAAAAMzOzvjMzs74AAAAAMzOzPjMzsz4AAAAAMzOzvjMzsz4AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+"vertex_data": PackedByteArray("hevRPoXr0b4AAAAAhevRvoXr0b4AAAAAhevRPoXr0T4AAAAAhevRvoXr0T4AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
 }]
 
-[node name="MarkGlyph" type="Node3D" unique_id=530241000]
-script = ExtResource("1_cv358")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j8r8w"]
+render_priority = 0
+shader = ExtResource("5_q8sjf")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_2w0ix")
+shader_parameter/noise_tex = ExtResource("3_gk5mi")
+shader_parameter/intensity = 0.95
+shader_parameter/core_boost = 0.9
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 0.6
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = 0.02
+shader_parameter/edge_soft = 0.05
+shader_parameter/head_fade = 0.05
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = true
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_mjfgg"]
+_surfaces = [{
+"aabb": AABB(-0.475, -0.475, 0, 0.95, 0.95, 1e-05),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("MzPzPjMz874AAAAAMzPzvjMz874AAAAAMzPzPjMz8z4AAAAAMzPzvjMz8z4AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+
+[node name="MarkGlyph" type="Node3D" unique_id=1586940439]
+script = ExtResource("1_sf4cc")
 lifetime = 0.0
 grow_time = 0.15
-start_scale = 0.3
+start_scale = 0.35
+overshoot = 0.12
 fade_time = 0.2
 billboard = true
 bob_amplitude = 0.05
 category = "status"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1009718442]
-material_override = SubResource("ShaderMaterial_y7eoy")
+[node name="Glyph" type="MeshInstance3D" parent="." unique_id=254134858]
+material_override = SubResource("ShaderMaterial_v5jpl")
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_jiw6b")
+mesh = SubResource("ArrayMesh_a1v27")
+
+[node name="Glow" type="MeshInstance3D" parent="." unique_id=303963793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+material_override = SubResource("ShaderMaterial_j8r8w")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_mjfgg")

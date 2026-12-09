@@ -102,7 +102,7 @@
     "buff_rise": {
       "category": "buff",
       "desc": "3 vòng sáng bay lên (cường hoá)",
-      "lifetime": 0.9,
+      "lifetime": 0.92,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/buff_rise.tscn",
       "tags": [
@@ -114,7 +114,7 @@
     "burst_rays": {
       "category": "impact",
       "desc": "Tia sáng toả tròn (chí mạng/phản đòn)",
-      "lifetime": 0.35,
+      "lifetime": 0.36,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/burst_rays.tscn",
       "tags": [
@@ -154,7 +154,7 @@
     "claw_triple": {
       "category": "melee",
       "desc": "Ba vết cào song song",
-      "lifetime": 0.3,
+      "lifetime": 0.32,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/claw_triple.tscn",
       "tags": [
@@ -193,7 +193,7 @@
     "downward_smash": {
       "category": "melee",
       "desc": "Đập xuống: cột sáng + vòng chấn",
-      "lifetime": 0.45,
+      "lifetime": 0.48,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/downward_smash.tscn",
       "tags": [
@@ -206,7 +206,7 @@
     "earth_plates": {
       "category": "ground",
       "desc": "Dãy phiến đá trồi theo đường thẳng 5 m",
-      "lifetime": 1.0,
+      "lifetime": 1.05,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/earth_plates.tscn",
       "tags": [
@@ -219,7 +219,7 @@
     "earth_spikes": {
       "category": "ground",
       "desc": "Gai đá trồi lên quanh tâm (hất tung)",
-      "lifetime": 1.2,
+      "lifetime": 1.25,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/earth_spikes.tscn",
       "tags": [
@@ -245,7 +245,7 @@
     "heal_bloom": {
       "category": "buff",
       "desc": "Đoá hoa ánh sáng nở dưới chân (hồi máu)",
-      "lifetime": 1.1,
+      "lifetime": 1.15,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/heal_bloom.tscn",
       "tags": [
@@ -324,7 +324,7 @@
     "parry_glyph": {
       "category": "defense",
       "desc": "Ấn đỡ đòn lục giác dựng trước mặt",
-      "lifetime": 0.35,
+      "lifetime": 0.36,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/parry_glyph.tscn",
       "tags": [
@@ -378,7 +378,7 @@
     "shockwave_ring": {
       "category": "ground",
       "desc": "Sóng chấn lan ra bán kính 3 m",
-      "lifetime": 0.5,
+      "lifetime": 0.52,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/shockwave_ring.tscn",
       "tags": [
@@ -391,7 +391,7 @@
     "sky_pillar": {
       "category": "ground",
       "desc": "Cột sáng giáng từ trời xuống",
-      "lifetime": 0.9,
+      "lifetime": 0.92,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/sky_pillar.tscn",
       "tags": [
@@ -405,7 +405,7 @@
     "slash_crescent": {
       "category": "melee",
       "desc": "Vệt chém ngang 150° trước mặt",
-      "lifetime": 0.32,
+      "lifetime": 0.34,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/slash_crescent.tscn",
       "tags": [
@@ -418,7 +418,7 @@
     "slash_cross": {
       "category": "melee",
       "desc": "Hai vệt chém chéo hình chữ X",
-      "lifetime": 0.4,
+      "lifetime": 0.42,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/slash_cross.tscn",
       "tags": [
@@ -430,7 +430,7 @@
     "slash_wave": {
       "category": "melee",
       "desc": "Kiếm khí hình cung bay thẳng",
-      "lifetime": 0.7,
+      "lifetime": 0.72,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/slash_wave.tscn",
       "tags": [
@@ -443,7 +443,7 @@
     "slash_whirl": {
       "category": "melee",
       "desc": "Vòng chém xoáy quanh người",
-      "lifetime": 0.5,
+      "lifetime": 0.52,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/slash_whirl.tscn",
       "tags": [
@@ -512,7 +512,7 @@
     "thrust_streak": {
       "category": "melee",
       "desc": "Mũi đâm xuyên thẳng 3 m",
-      "lifetime": 0.28,
+      "lifetime": 0.3,
       "persistent": false,
       "scene": "res://assets/skill_fx/scenes/thrust_streak.tscn",
       "tags": [

@@ -1,22 +1,33 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_r36vr"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_y7o3u"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_crystal.gdshader" id="3_toxi0"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_1ob8l"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_7s5rt"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="3_bhkhr"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/magic_03.png" id="4_5tdkc"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_crystal.gdshader" id="5_c0gki"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_voronoi.png" id="6_yexwh"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle.gdshader" id="7_jss1y"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/star_07.png" id="8_5fkr4"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ux0ni"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y7mtn"]
 render_priority = 0
-shader = ExtResource("2_y7o3u")
-shader_parameter/intensity = 1.6
+shader = ExtResource("2_7s5rt")
+shader_parameter/core_color = null
+shader_parameter/pattern_tex = ExtResource("4_5tdkc")
+shader_parameter/noise_tex = ExtResource("3_bhkhr")
+shader_parameter/intensity = 1.55
 shader_parameter/spin = null
 shader_parameter/sides = 3
 shader_parameter/ticks = null
 shader_parameter/glyphs = 9.0
 shader_parameter/fill = null
+shader_parameter/distort_strength = null
+shader_parameter/noise_scroll = null
+shader_parameter/procedural_mix = 0.35
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_wc20a"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_pjq53"]
 _surfaces = [{
-"aabb": AABB(-0.9, 0, -0.9, 1.8, 1e-05, 1.8),
+"aabb": AABB(-1, 0, -1, 2, 1e-05, 2),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -24,40 +35,90 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("ZmZmPwAAAABmZmY/ZmZmvwAAAABmZmY/ZmZmPwAAAABmZma/ZmZmvwAAAABmZma/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("AACAPwAAAAAAAIA/AACAvwAAAAAAAIA/AACAPwAAAAAAAIC/AACAvwAAAAAAAIC/AID//////78AgP//////vwCA//////+/AID//////78=")
 }]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ob8l"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7ff4h"]
 render_priority = 0
-shader = ExtResource("3_toxi0")
-shader_parameter/base_color = Color(0.9, 0.9, 1, 1)
-shader_parameter/glow = 2.5
+shader = ExtResource("5_c0gki")
+shader_parameter/base_color = Color(0.9, 0.92, 1, 1)
+shader_parameter/detail_tex = ExtResource("6_yexwh")
+shader_parameter/noise_tex = ExtResource("3_bhkhr")
+shader_parameter/glow = 2.2
+shader_parameter/vein_glow = 1.4
 shader_parameter/rim_power = null
 shader_parameter/height = 1.0
+shader_parameter/tex_scale = null
 shader_parameter/use_vertex_color = null
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_7s5rt"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_e6rw1"]
 top_radius = 0.0
 bottom_radius = 0.18
-height = 0.35
+height = 0.38
 radial_segments = 4
 rings = 1
 
-[node name="TrapRune" type="Node3D" unique_id=61785997]
-script = ExtResource("1_r36vr")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6qqpn"]
+render_priority = 0
+shader = ExtResource("7_jss1y")
+shader_parameter/particle_tex = ExtResource("8_5fkr4")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.8
+shader_parameter/use_tint = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_rxykt"]
+material = SubResource("ShaderMaterial_6qqpn")
+size = Vector2(0.18, 0.18)
+
+[sub_resource type="Curve" id="Curve_qbf0t"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_ifwtx"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="TrapRune" type="Node3D" unique_id=1239708475]
+script = ExtResource("1_1ob8l")
 lifetime = 0.0
-grow_time = 0.2
+grow_time = 0.18
+start_scale = 0.5
+overshoot = 0.1
 fade_time = 0.25
 spin_speed = 0.5
 category = "trap"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1443944106]
-material_override = SubResource("ShaderMaterial_ux0ni")
+[node name="Rune" type="MeshInstance3D" parent="." unique_id=478966181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("ShaderMaterial_y7mtn")
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_wc20a")
+mesh = SubResource("ArrayMesh_pjq53")
 
-[node name="Core" type="MeshInstance3D" parent="." unique_id=1453931601]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-material_override = SubResource("ShaderMaterial_1ob8l")
+[node name="Core" type="MeshInstance3D" parent="." unique_id=38230986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+material_override = SubResource("ShaderMaterial_7ff4h")
 cast_shadow = 0
-mesh = SubResource("CylinderMesh_7s5rt")
+mesh = SubResource("CylinderMesh_e6rw1")
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=1006862189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 0.85
+explosiveness = 0.08
+randomness = 0.35
+local_coords = true
+mesh = SubResource("QuadMesh_rxykt")
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.1
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_qbf0t")
+color_ramp = SubResource("Gradient_ifwtx")

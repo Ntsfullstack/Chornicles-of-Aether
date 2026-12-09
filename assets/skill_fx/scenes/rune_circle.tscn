@@ -1,21 +1,31 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_nhm5h"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_a8ols"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_wno4q"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_yxpc0"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="3_4824j"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/rune_arcane.png" id="4_e3iyp"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle.gdshader" id="5_u4pos"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/star_07.png" id="6_wb17h"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_23is6"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oossr"]
 render_priority = 0
-shader = ExtResource("2_a8ols")
-shader_parameter/intensity = null
+shader = ExtResource("2_yxpc0")
+shader_parameter/core_color = null
+shader_parameter/pattern_tex = ExtResource("4_e3iyp")
+shader_parameter/noise_tex = ExtResource("3_4824j")
+shader_parameter/intensity = 1.55
 shader_parameter/spin = null
 shader_parameter/sides = 6
 shader_parameter/ticks = null
 shader_parameter/glyphs = null
-shader_parameter/fill = null
+shader_parameter/fill = 0.12
+shader_parameter/distort_strength = 0.025
+shader_parameter/noise_scroll = null
+shader_parameter/procedural_mix = 0.38
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_i761t"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_h2a7a"]
 _surfaces = [{
-"aabb": AABB(-1.5, 0, -1.5, 3, 1e-05, 3),
+"aabb": AABB(-1.7, 0, -1.7, 3.4, 1e-05, 3.4),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -23,19 +33,66 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AADAPwAAAAAAAMA/AADAvwAAAAAAAMA/AADAPwAAAAAAAMC/AADAvwAAAAAAAMC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("mpnZPwAAAACamdk/mpnZvwAAAACamdk/mpnZPwAAAACamdm/mpnZvwAAAACamdm/AID//////78AgP//////vwCA//////+/AID//////78=")
 }]
 
-[node name="RuneCircle" type="Node3D" unique_id=446905137]
-script = ExtResource("1_nhm5h")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jpvtw"]
+render_priority = 0
+shader = ExtResource("5_u4pos")
+shader_parameter/particle_tex = ExtResource("6_wb17h")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.8
+shader_parameter/use_tint = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_wasvw"]
+material = SubResource("ShaderMaterial_jpvtw")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Curve" id="Curve_l7ryk"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_jbc31"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="RuneCircle" type="Node3D" unique_id=1289183137]
+script = ExtResource("1_wno4q")
 lifetime = 0.0
-grow_time = 0.25
-start_scale = 0.4
-fade_time = 0.3
+grow_time = 0.24
+start_scale = 0.42
+fade_time = 0.32
 category = "ground"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=202199222]
+[node name="Rune" type="MeshInstance3D" parent="." unique_id=2005491978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
-material_override = SubResource("ShaderMaterial_23is6")
+material_override = SubResource("ShaderMaterial_oossr")
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_i761t")
+mesh = SubResource("ArrayMesh_h2a7a")
+
+[node name="Motes" type="CPUParticles3D" parent="." unique_id=2116711247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 0.95
+explosiveness = 0.08
+randomness = 0.35
+local_coords = true
+mesh = SubResource("QuadMesh_wasvw")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.25
+emission_ring_radius = 1.4
+emission_ring_inner_radius = 0.3
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.25, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_l7ryk")
+color_ramp = SubResource("Gradient_jbc31")

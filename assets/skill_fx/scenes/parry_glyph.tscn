@@ -1,21 +1,33 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_varcf"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_0enty"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_kwpad"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_rune.gdshader" id="2_3hn85"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="3_27bnq"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/rune_arcane.png" id="4_ism1j"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="5_bdcgg"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/star_08.png" id="6_sroy0"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle.gdshader" id="7_s041l"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/spark_01.png" id="8_44uf5"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mb7lw"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1hivm"]
 render_priority = 0
-shader = ExtResource("2_0enty")
-shader_parameter/intensity = 3.0
-shader_parameter/spin = 3.0
+shader = ExtResource("2_3hn85")
+shader_parameter/core_color = null
+shader_parameter/pattern_tex = ExtResource("4_ism1j")
+shader_parameter/noise_tex = ExtResource("3_27bnq")
+shader_parameter/intensity = 2.1
+shader_parameter/spin = 2.6
 shader_parameter/sides = 6
 shader_parameter/ticks = null
 shader_parameter/glyphs = null
 shader_parameter/fill = null
+shader_parameter/distort_strength = null
+shader_parameter/noise_scroll = null
+shader_parameter/procedural_mix = 0.4
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_tj7kc"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_17mxi"]
 _surfaces = [{
-"aabb": AABB(-0.9, -0.9, 0, 1.8, 1.8, 1e-05),
+"aabb": AABB(-1, -1, 0, 2, 2, 1e-05),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -23,20 +35,106 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("ZmZmP2ZmZr8AAAAAZmZmv2ZmZr8AAAAAZmZmP2ZmZj8AAAAAZmZmv2ZmZj8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+"vertex_data": PackedByteArray("AACAPwAAgL8AAAAAAACAvwAAgL8AAAAAAACAPwAAgD8AAAAAAACAvwAAgD8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
 }]
 
-[node name="ParryGlyph" type="Node3D" unique_id=2036780688]
-script = ExtResource("1_varcf")
-lifetime = 0.35
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yfhdd"]
+render_priority = 0
+shader = ExtResource("5_bdcgg")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_sroy0")
+shader_parameter/noise_tex = ExtResource("3_27bnq")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.9
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 0.6
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = 0.02
+shader_parameter/edge_soft = 0.05
+shader_parameter/head_fade = 0.05
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = true
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0q88x"]
+_surfaces = [{
+"aabb": AABB(-0.8, -0.8, 0, 1.6, 1.6, 1e-05),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("zcxMP83MTL8AAAAAzcxMv83MTL8AAAAAzcxMP83MTD8AAAAAzcxMv83MTD8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sho0v"]
+render_priority = 0
+shader = ExtResource("7_s041l")
+shader_parameter/particle_tex = ExtResource("8_44uf5")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.8
+shader_parameter/use_tint = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_x1fxa"]
+material = SubResource("ShaderMaterial_sho0v")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Curve" id="Curve_ujtgb"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_mvwtl"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="ParryGlyph" type="Node3D" unique_id=1657429764]
+script = ExtResource("1_kwpad")
+lifetime = 0.36
 grow_time = 0.06
-start_scale = 0.5
+start_scale = 0.48
 end_scale = 1.15
+overshoot = 0.15
 fade_start = 0.4
 category = "defense"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1019743578]
+[node name="Glyph" type="MeshInstance3D" parent="." unique_id=2028951295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.7)
-material_override = SubResource("ShaderMaterial_mb7lw")
+material_override = SubResource("ShaderMaterial_1hivm")
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_tj7kc")
+mesh = SubResource("ArrayMesh_17mxi")
+
+[node name="Flash" type="MeshInstance3D" parent="." unique_id=1590486867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.72)
+material_override = SubResource("ShaderMaterial_yfhdd")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_0q88x")
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=1712550250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.7)
+cast_shadow = 0
+amount = 18
+lifetime = 0.32
+one_shot = true
+explosiveness = 0.85
+randomness = 0.35
+local_coords = true
+mesh = SubResource("QuadMesh_x1fxa")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 0.2, -1)
+spread = 120.0
+gravity = Vector3(0, -3.5, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 6.0
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_ujtgb")
+color_ramp = SubResource("Gradient_mvwtl")
