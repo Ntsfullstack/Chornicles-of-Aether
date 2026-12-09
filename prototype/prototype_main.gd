@@ -3847,6 +3847,8 @@ func _achievement_metrics() -> Dictionary:
 
 
 func _check_achievements() -> void:
+    if training_mode:
+        return  # Phòng Tập đẩy cấp lên 30 giả: không tính thành tựu (bảng thông báo che hiệu ứng khi thử chiêu).
     var fresh: Array[Dictionary] = Achievements.evaluate(char_stats, _achievement_metrics())
     for definition: Dictionary in fresh:
         var reward: Dictionary = definition.get("reward", {})
