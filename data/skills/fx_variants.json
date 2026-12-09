@@ -6419,21 +6419,25 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "dash_streak",
-          "color": "#F3FFD0",
-          "tilt": 180.0
-        },
-        {
-          "fx": "arrow_spectral",
-          "color": "#A6E36A",
-          "travel": 20.0,
-          "delay": 0.15,
-          "scale": 1.5
+          "fx": "spirit:ranger_arrow",
+          "mode": "backstep_shot",
+          "color": "#7FE05A",
+          "color2": "#E8FFBA",
+          "color3": "#3E7A26",
+          "scale": 1.05,
+          "lifetime": 1.45
         },
         {
           "fx": "binbun:muzzle_flash_1",
-          "color": "#4F8A2A",
-          "delay": 0.15
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#B6F46E",
+          "scale": 0.65,
+          "delay": 0.08
         }
       ]
     },
@@ -6444,20 +6448,25 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "trap_jaws",
-          "scale": 1.2,
-          "color": "#A6E36A"
-        },
-        {
-          "fx": "rune_circle",
-          "scale": 0.6,
-          "color": "#4F8A2A",
-          "delay": 0.05
+          "fx": "spirit:ranger_trap",
+          "mode": "hunting_net",
+          "aim_enemy": true,
+          "color": "#94DC58",
+          "color2": "#ECFFB8",
+          "scale": 1.05,
+          "lifetime": 2.4
         },
         {
           "fx": "binbun:hit",
-          "color": "#F3FFD0",
-          "delay": 0.05
+          "at": "target",
+          "offset": [
+            0.0,
+            0.7,
+            0.0
+          ],
+          "color": "#B8F274",
+          "scale": 0.75,
+          "delay": 0.24
         }
       ]
     },
@@ -6468,24 +6477,25 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#A6E36A",
-          "travel": 22.0,
-          "scale": 1.5
+          "fx": "spirit:ranger_arrow",
+          "mode": "pierce_triple",
+          "color": "#6EE04C",
+          "color2": "#FFF4A4",
+          "color3": "#34721E",
+          "scale": 1.06,
+          "lifetime": 1.4
         },
         {
-          "fx": "arrow_spectral",
-          "color": "#F3FFD0",
-          "travel": 22.0,
-          "delay": 0.12,
-          "scale": 1.5
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.5,
-          "color": "#4F8A2A",
-          "travel": 22.0,
-          "delay": 0.24
+          "fx": "binbun:short_flash_4",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.7
+          ],
+          "color": "#DCFF88",
+          "scale": 0.72,
+          "delay": 0.34
         }
       ]
     },
@@ -6496,20 +6506,22 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "mark_glyph",
-          "color": "#A6E36A",
-          "lifetime": 2.0
+          "fx": "spirit:ranger_beast",
+          "mode": "spirit_eagle",
+          "color": "#7AE660",
+          "color2": "#FFF2A2",
+          "scale": 1.05
         },
         {
-          "fx": "summon_wisp",
-          "scale": 0.8,
-          "color": "#F3FFD0",
+          "fx": "binbun:wide_flash_1",
+          "at": "caster",
           "offset": [
             0.0,
-            2.0,
-            0.0
+            1.4,
+            -0.6
           ],
-          "delay": 0.1
+          "color": "#D4FF98",
+          "scale": 0.68
         }
       ]
     },
@@ -6520,20 +6532,25 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "scale": 1.6,
-          "color": "#A6E36A",
-          "travel": 26.0
-        },
-        {
-          "fx": "slash_wave",
-          "scale": 1.2,
-          "color": "#F3FFD0",
-          "delay": 0.05
+          "fx": "spirit:ranger_arrow",
+          "mode": "wind_cut_arrow",
+          "color": "#5CF2A0",
+          "color2": "#E4FFEC",
+          "color3": "#227848",
+          "scale": 1.12,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:muzzle_flash_4",
-          "color": "#4F8A2A"
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.18,
+            -0.8
+          ],
+          "color": "#A4FFCA",
+          "scale": 0.85,
+          "delay": 0.04
         }
       ]
     },
@@ -6544,47 +6561,38 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "dash_streak",
-          "color": "#4F8A2A",
-          "tilt": 180.0
+          "fx": "spirit:ghost",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.0,
+            0.25
+          ],
+          "color": "#8EF068",
+          "scale": 1.04,
+          "alpha": 0.76,
+          "lifetime": 1.25
         },
         {
-          "fx": "aura_wind",
-          "color": "#8CE878",
-          "scale": 0.85,
-          "lifetime": 0.6
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.5,
-          "color": "#A6E36A",
-          "yaw": -15.0,
-          "travel": 19.0,
-          "delay": 0.18,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.5,
-          "color": "#F3FFD0",
-          "travel": 19.0,
-          "delay": 0.24,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.5,
-          "color": "#A6E36A",
-          "yaw": 15.0,
-          "travel": 19.0,
-          "delay": 0.3,
-          "lifetime": 0.75
+          "fx": "spirit:ranger_arrow",
+          "mode": "backstep_phantom",
+          "color": "#8EE85C",
+          "color2": "#FFF6B2",
+          "color3": "#3B7A22",
+          "scale": 1.08,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:muzzle_flash_2",
-          "color": "#CFFFD8",
-          "scale": 0.6,
-          "delay": 0.18
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#D2FF8A",
+          "scale": 0.72,
+          "delay": 0.08
         }
       ]
     },
@@ -6595,27 +6603,24 @@
       "school": "ranger_martial_1",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.0,
-          "color": "#4F8A2A"
+          "fx": "spirit:ranger_rain",
+          "mode": "thorn_rain",
+          "aim_enemy": true,
+          "radius": 5.5,
+          "color": "#64D942",
+          "color2": "#E8FFA6",
+          "scale": 1.05
         },
         {
-          "fx": "arrow_rain",
-          "scale": 2.0,
-          "color": "#A6E36A",
-          "delay": 0.2
-        },
-        {
-          "fx": "arrow_rain",
-          "scale": 2.0,
-          "color": "#F3FFD0",
-          "delay": 0.6
-        },
-        {
-          "fx": "earth_spikes",
-          "scale": 1.6,
-          "color": "#A6E36A",
-          "delay": 1.0
+          "fx": "binbun:big_flash_1",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.6,
+            -0.5
+          ],
+          "color": "#B8FF7A",
+          "scale": 0.65
         }
       ]
     },
@@ -6626,24 +6631,24 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#8FE84A",
-          "travel": 24.0,
-          "scale": 1.5,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "mark_glyph",
-          "color": "#6C3FA8",
-          "scale": 0.85,
-          "delay": 0.2,
-          "lifetime": 1.4,
-          "at": "target"
+          "fx": "spirit:ranger_arrow",
+          "mode": "venom_bolt",
+          "color": "#96EB36",
+          "color2": "#E4FF8E",
+          "color3": "#4E2A78",
+          "scale": 1.08,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:evil_projectile",
-          "color": "#B6F04A",
-          "scale": 0.85
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.12,
+            -0.7
+          ],
+          "color": "#A6F444",
+          "scale": 0.55
         }
       ]
     },
@@ -6654,28 +6659,22 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "trap_rune",
-          "color": "#B6F04A",
-          "offset": [
-            -1.5,
-            0.0,
-            0.0
-          ]
+          "fx": "spirit:ranger_trap",
+          "mode": "rune_bomb",
+          "color": "#B248F2",
+          "color2": "#CCFF58",
+          "scale": 1.05
         },
         {
-          "fx": "trap_rune",
-          "color": "#E9FF9E",
-          "delay": 0.1
-        },
-        {
-          "fx": "trap_rune",
-          "color": "#B6F04A",
+          "fx": "binbun:impact",
           "offset": [
-            1.5,
             0.0,
+            0.55,
             0.0
           ],
-          "delay": 0.2
+          "color": "#B6F04A",
+          "scale": 0.78,
+          "delay": 0.45
         }
       ]
     },
@@ -6686,39 +6685,25 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "dash_streak",
-          "scale": 0.9,
-          "color": "#B89EFF"
-        },
-        {
-          "fx": "aura_shadow",
-          "scale": 0.55,
-          "color": "#5B3A8A",
-          "lifetime": 0.5
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.4,
-          "color": "#B6F04A",
-          "yaw": -8.0,
-          "travel": 20.0,
-          "delay": 0.12,
-          "lifetime": 0.7
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.4,
-          "color": "#E9FF9E",
-          "yaw": 8.0,
-          "travel": 20.0,
-          "delay": 0.22,
-          "lifetime": 0.7
+          "fx": "spirit:ranger_arrow",
+          "mode": "roll_double_bolt",
+          "color": "#A2EA3E",
+          "color2": "#EAFF98",
+          "color3": "#563084",
+          "scale": 1.06,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:muzzle_flash_5",
-          "color": "#8E6BFF",
-          "scale": 0.6,
-          "delay": 0.12
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.0,
+            -0.7
+          ],
+          "color": "#B8F250",
+          "scale": 0.68,
+          "delay": 0.14
         }
       ]
     },
@@ -6729,21 +6714,23 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#B6F04A",
-          "travel": 14.0,
-          "scale": 1.5
-        },
-        {
-          "fx": "zone_poison",
-          "color": "#E9FF9E",
-          "delay": 0.5
+          "fx": "spirit:ranger_arrow",
+          "mode": "poison_cloud_arrow",
+          "color": "#78DC32",
+          "color2": "#DCFF7E",
+          "color3": "#4D2674",
+          "scale": 1.05
         },
         {
           "fx": "binbun:evil_area",
-          "color": "#5B3A8A",
-          "delay": 0.5,
-          "scale": 0.6
+          "offset": [
+            0.0,
+            0.25,
+            0.0
+          ],
+          "color": "#7FE838",
+          "scale": 0.82,
+          "delay": 0.22
         }
       ]
     },
@@ -6754,68 +6741,25 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "aura_shadow",
-          "color": "#4B2A7A",
-          "scale": 0.65,
-          "lifetime": 0.85
+          "fx": "spirit:ranger_arrow",
+          "mode": "rapid_fan8",
+          "color": "#A8F03A",
+          "color2": "#ECFFA0",
+          "color3": "#5E328E",
+          "scale": 1.04,
+          "lifetime": 1.45
         },
         {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#9F7CFF",
-          "yaw": -9.0,
-          "travel": 23.0,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#B6F04A",
-          "yaw": 9.0,
-          "travel": 23.0,
-          "delay": 0.05,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#9F7CFF",
-          "yaw": -5.0,
-          "travel": 23.0,
-          "delay": 0.1,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#E9FF9E",
-          "yaw": 5.0,
-          "travel": 23.0,
-          "delay": 0.15,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#9F7CFF",
-          "yaw": -2.0,
-          "travel": 23.0,
-          "delay": 0.2,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "arrow_spectral",
-          "scale": 1.45,
-          "color": "#E9FF9E",
-          "yaw": 2.0,
-          "travel": 23.0,
-          "delay": 0.25,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "binbun:muzzle_flash_5",
-          "color": "#6C3FA8",
-          "scale": 0.7
+          "fx": "binbun:muzzle_flash_6",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.12,
+            -0.7
+          ],
+          "color": "#C6FF66",
+          "scale": 0.74,
+          "delay": 0.08
         }
       ]
     },
@@ -6826,22 +6770,21 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "rune_circle_summon",
-          "scale": 0.9,
-          "color": "#E9FF9E"
+          "fx": "spirit:ranger_beast",
+          "mode": "giant_toad",
+          "color": "#58B830",
+          "color2": "#CEFF52",
+          "scale": 1.05
         },
         {
-          "fx": "summon_golem_core",
-          "scale": 0.8,
-          "color": "#B6F04A",
-          "delay": 0.2
-        },
-        {
-          "fx": "zone_poison",
-          "scale": 0.6,
-          "color": "#5B3A8A",
-          "delay": 0.4,
-          "lifetime": 2.0
+          "fx": "binbun:shatter",
+          "offset": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "color": "#8CF238",
+          "scale": 0.72
         }
       ]
     },
@@ -6852,27 +6795,27 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "zone_shadow",
-          "scale": 1.6,
-          "color": "#E9FF9E"
-        },
-        {
-          "fx": "arrow_rain",
-          "scale": 1.6,
-          "color": "#B6F04A",
-          "delay": 0.2
+          "fx": "spirit:ranger_rain",
+          "mode": "dark_rain",
+          "at": "target",
+          "aim_enemy": true,
+          "radius": 4.8,
+          "color": "#6428A4",
+          "color2": "#AEFF44",
+          "scale": 1.05,
+          "lifetime": 2.4
         },
         {
           "fx": "binbun:evil_ball",
-          "scale": 1.3,
-          "color": "#5B3A8A",
-          "delay": 0.5
-        },
-        {
-          "fx": "zone_poison",
-          "scale": 1.6,
-          "color": "#B6F04A",
-          "delay": 0.6
+          "at": "target",
+          "offset": [
+            0.0,
+            0.65,
+            0.0
+          ],
+          "color": "#7E32C4",
+          "scale": 0.85,
+          "delay": 0.35
         }
       ]
     },
@@ -6883,21 +6826,24 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#5B3A8A",
-          "travel": 24.0,
-          "scale": 1.5
+          "fx": "spirit:ranger_arrow",
+          "mode": "vamp_bolt",
+          "color": "#E6285A",
+          "color2": "#FF7EA4",
+          "color3": "#541634",
+          "scale": 1.1,
+          "lifetime": 1.45
         },
         {
-          "fx": "chain_beam_link",
-          "scale": 0.7,
-          "color": "#B6F04A",
-          "delay": 0.3,
-          "lifetime": 0.8
-        },
-        {
-          "fx": "binbun:evil_projectile",
-          "color": "#E9FF9E"
+          "fx": "binbun:mproj_basic_1",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.12,
+            -0.75
+          ],
+          "color": "#FF3C6A",
+          "scale": 0.65
         }
       ]
     },
@@ -6908,31 +6854,29 @@
       "school": "ranger_martial_2",
       "layers": [
         {
+          "fx": "spirit:ranger_trap",
+          "mode": "roll_traps",
+          "color": "#A446EE",
+          "color2": "#D8FF62",
+          "scale": 1.02,
+          "lifetime": 2.6
+        },
+        {
           "fx": "dash_streak",
-          "scale": 0.8,
-          "color": "#B6F04A"
+          "color": "#C4FF64",
+          "scale": 1.15
         },
         {
-          "fx": "trap_rune",
-          "scale": 0.7,
-          "color": "#E9FF9E",
+          "fx": "binbun:short_flash_5",
+          "at": "caster",
           "offset": [
             0.0,
-            0.0,
-            1.0
+            0.85,
+            -0.6
           ],
-          "delay": 0.1
-        },
-        {
-          "fx": "trap_rune",
-          "scale": 0.7,
-          "color": "#5B3A8A",
-          "offset": [
-            0.0,
-            0.0,
-            -1.0
-          ],
-          "delay": 0.25
+          "color": "#B856FF",
+          "scale": 0.72,
+          "delay": 0.16
         }
       ]
     },
@@ -6943,28 +6887,24 @@
       "school": "ranger_martial_2",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.2,
-          "color": "#B6F04A"
-        },
-        {
-          "fx": "trap_rune",
-          "scale": 1.6,
-          "color": "#E9FF9E",
-          "delay": 0.2
-        },
-        {
-          "fx": "chain_beam_link",
-          "scale": 1.5,
-          "color": "#5B3A8A",
-          "delay": 0.4,
-          "lifetime": 1.5
+          "fx": "spirit:ranger_trap",
+          "mode": "rune_chain_grid",
+          "aim_enemy": true,
+          "color": "#9E3CEB",
+          "color2": "#CAFF4E",
+          "scale": 1.05
         },
         {
           "fx": "binbun:explosion_ground",
-          "scale": 0.77,
-          "color": "#B6F04A",
-          "delay": 0.9
+          "at": "target",
+          "offset": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "color": "#B8FF44",
+          "scale": 0.72,
+          "delay": 0.45
         }
       ]
     },
@@ -6975,30 +6915,24 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#FFF3A8",
-          "travel": 22.0,
-          "scale": 1.5,
-          "lifetime": 0.8
-        },
-        {
-          "fx": "shockwave_ring",
-          "color": "#FFE794",
-          "scale": 0.75,
-          "delay": 0.22,
-          "at": "target"
+          "fx": "spirit:ranger_arrow",
+          "mode": "light_bounce",
+          "color": "#58CCFF",
+          "color2": "#FFFFFF",
+          "color3": "#2B6EB8",
+          "scale": 1.08,
+          "lifetime": 1.45
         },
         {
           "fx": "binbun:mproj_basic_3",
-          "color": "#FFFCE0",
-          "scale": 0.85
-        },
-        {
-          "fx": "binbun:short_flash_2",
-          "color": "#FFF6C8",
-          "scale": 0.65,
-          "delay": 0.24,
-          "at": "target"
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#96E8FF",
+          "scale": 0.68
         }
       ]
     },
@@ -7009,15 +6943,21 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "color": "#7FE0FF",
-          "travel": 6.0,
-          "lifetime": 2.2
+          "fx": "spirit:ranger_beast",
+          "mode": "spirit_wolf_summon",
+          "color": "#5EC8FF",
+          "color2": "#E8FAFF",
+          "scale": 1.05
         },
         {
-          "fx": "rune_circle_summon",
-          "scale": 0.7,
-          "color": "#FFFFFF"
+          "fx": "binbun:short_flash_3",
+          "offset": [
+            0.0,
+            0.85,
+            0.0
+          ],
+          "color": "#A4ECFF",
+          "scale": 0.78
         }
       ]
     },
@@ -7028,20 +6968,29 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:deer",
-          "color": "#FFFFFF",
-          "travel": 8.0,
-          "lifetime": 1.0
-        },
-        {
-          "fx": "dash_streak",
-          "color": "#7FE0FF"
+          "fx": "spirit:ranger_beast",
+          "mode": "deer_dash",
+          "color": "#6AE4CC",
+          "color2": "#E4FFF8",
+          "scale": 1.05,
+          "lifetime": 1.45
         },
         {
           "fx": "heal_bloom",
-          "scale": 0.6,
-          "color": "#3E8FD0",
-          "delay": 0.2
+          "color": "#8CFFDA",
+          "scale": 0.95,
+          "delay": 0.12
+        },
+        {
+          "fx": "binbun:wide_flash_2",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.0,
+            -0.6
+          ],
+          "color": "#A2FFF0",
+          "scale": 0.65
         }
       ]
     },
@@ -7052,32 +7001,30 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "scale": 0.8,
-          "color": "#7FE0FF",
-          "offset": [
-            2.0,
-            0.0,
-            0.0
-          ],
-          "yaw": -90.0,
-          "lifetime": 1.6
-        },
-        {
-          "fx": "spirit:wolf",
-          "scale": 0.8,
-          "color": "#FFFFFF",
-          "offset": [
-            -2.0,
-            0.0,
-            0.0
-          ],
-          "yaw": 90.0,
-          "lifetime": 1.6
+          "fx": "spirit:ranger_beast",
+          "mode": "wolf_pack_surround",
+          "color": "#5EC4FF",
+          "color2": "#C2F2FF",
+          "scale": 1.05,
+          "lifetime": 2.2
         },
         {
           "fx": "shockwave_ring",
-          "color": "#3E8FD0",
+          "at": "target",
+          "color": "#98E8FF",
+          "scale": 1.35,
+          "delay": 0.25
+        },
+        {
+          "fx": "binbun:impact2",
+          "at": "target",
+          "offset": [
+            0.0,
+            0.75,
+            0.0
+          ],
+          "color": "#80DCFF",
+          "scale": 0.76,
           "delay": 0.3
         }
       ]
@@ -7089,31 +7036,25 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#7FE0FF",
-          "travel": 22.0,
-          "scale": 1.5
+          "fx": "spirit:ranger_arrow",
+          "mode": "quad_light_pillar",
+          "color": "#60D4FF",
+          "color2": "#FFF8C6",
+          "color3": "#3278C4",
+          "scale": 1.08,
+          "lifetime": 1.65
         },
         {
-          "fx": "arrow_spectral",
-          "color": "#FFFFFF",
-          "travel": 22.0,
-          "delay": 0.1,
-          "scale": 1.5
-        },
-        {
-          "fx": "arrow_spectral",
-          "color": "#7FE0FF",
-          "travel": 22.0,
-          "delay": 0.2,
-          "scale": 1.5
-        },
-        {
-          "fx": "sky_pillar",
-          "scale": 0.6,
-          "color": "#3E8FD0",
-          "delay": 0.4,
-          "at": "target"
+          "fx": "binbun:mproj_javelin_1",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.15,
+            -0.75
+          ],
+          "color": "#B8F4FF",
+          "scale": 0.66,
+          "delay": 0.42
         }
       ]
     },
@@ -7124,21 +7065,28 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:stag",
-          "scale": 1.3,
-          "color": "#7FE0FF",
-          "travel": 5.0,
-          "lifetime": 2.4
+          "fx": "spirit:ranger_beast",
+          "mode": "stag_king",
+          "color": "#64D4FF",
+          "color2": "#FFF4B0",
+          "scale": 1.05
         },
         {
           "fx": "heal_bloom",
-          "color": "#FFFFFF",
-          "delay": 0.3
+          "at": "caster",
+          "color": "#A4FFE0",
+          "scale": 1.15,
+          "delay": 0.2
         },
         {
           "fx": "binbun:charge",
-          "color": "#3E8FD0",
-          "delay": 0.1
+          "offset": [
+            0.0,
+            0.6,
+            0.0
+          ],
+          "color": "#B8F2FF",
+          "scale": 0.82
         }
       ]
     },
@@ -7149,40 +7097,24 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "color": "#7FE0FF",
-          "travel": 10.0,
-          "lifetime": 1.8
-        },
-        {
-          "fx": "spirit:stag",
-          "color": "#FFFFFF",
-          "offset": [
-            2.0,
-            0.0,
-            0.0
-          ],
-          "travel": 10.0,
-          "delay": 0.15,
-          "lifetime": 1.8
-        },
-        {
-          "fx": "spirit:fox",
-          "color": "#3E8FD0",
-          "offset": [
-            -2.0,
-            0.0,
-            0.0
-          ],
-          "travel": 10.0,
-          "delay": 0.3,
-          "lifetime": 1.8
+          "fx": "spirit:ranger_beast",
+          "mode": "wild_stampede",
+          "color": "#5CCEFF",
+          "color2": "#FFF4B4",
+          "scale": 1.08,
+          "lifetime": 1.75
         },
         {
           "fx": "binbun:wide_flash_5",
-          "color": "#7FE0FF",
-          "delay": 0.2,
-          "scale": 0.6
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.1,
+            -1.2
+          ],
+          "color": "#B4F4FF",
+          "scale": 0.85,
+          "delay": 0.14
         }
       ]
     },
@@ -7193,21 +7125,24 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "arrow_spectral",
-          "color": "#FFFFFF",
-          "travel": 22.0,
-          "scale": 1.5
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 0.6,
-          "color": "#3E8FD0",
-          "delay": 0.3,
-          "at": "target"
+          "fx": "spirit:ranger_arrow",
+          "mode": "purify_bounce",
+          "color": "#7AE6FF",
+          "color2": "#FFF29E",
+          "color3": "#3B82D2",
+          "scale": 1.12,
+          "lifetime": 1.55
         },
         {
           "fx": "binbun:short_flash_1",
-          "color": "#7FE0FF"
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.18,
+            -0.75
+          ],
+          "color": "#FFF6B8",
+          "scale": 0.76
         }
       ]
     },
@@ -7218,19 +7153,24 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "spirit:stag",
-          "color": "#3E8FD0",
-          "lifetime": 4.0
+          "fx": "spirit:ranger_beast",
+          "mode": "stag_mount_dash",
+          "color": "#7CE0FF",
+          "color2": "#FFF4A6",
+          "scale": 1.08,
+          "lifetime": 3.2
         },
         {
-          "fx": "aura_holy",
-          "scale": 0.7,
-          "color": "#7FE0FF",
-          "lifetime": 4.0
-        },
-        {
-          "fx": "dash_streak",
-          "color": "#FFFFFF"
+          "fx": "binbun:shield",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.05,
+            0.0
+          ],
+          "color": "#B4F6FF",
+          "scale": 0.52,
+          "delay": 0.1
         }
       ]
     },
@@ -7241,28 +7181,24 @@
       "school": "ranger_martial_3",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.0,
-          "color": "#3E8FD0"
+          "fx": "spirit:ranger_beast",
+          "mode": "beast_god_form",
+          "at": "caster",
+          "color": "#64DAFF",
+          "color2": "#FFF2A2",
+          "scale": 1.08,
+          "lifetime": 10.0
         },
         {
-          "fx": "spirit:horse",
-          "scale": 0.9,
-          "color": "#7FE0FF",
-          "lifetime": 3.0
-        },
-        {
-          "fx": "aura_holy",
-          "scale": 1.6,
-          "color": "#FFFFFF",
-          "delay": 0.2,
-          "lifetime": 3.0
-        },
-        {
-          "fx": "sky_pillar",
-          "scale": 1.4,
-          "color": "#7FE0FF",
-          "delay": 0.4
+          "fx": "binbun:portal",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.25,
+            0.0
+          ],
+          "color": "#8CE8FF",
+          "scale": 0.82
         }
       ]
     },
@@ -7273,21 +7209,24 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "dash_streak",
-          "scale": 1.2,
-          "color": "#FF5A3C"
-        },
-        {
-          "fx": "aura_flame",
-          "scale": 0.7,
-          "color": "#FFB27A",
-          "delay": 0.1,
-          "lifetime": 0.6
+          "fx": "spirit:barb_axe",
+          "mode": "blood_dash",
+          "color": "#FF3628",
+          "color2": "#FFAE74",
+          "color3": "#7A1010",
+          "scale": 1.08,
+          "lifetime": 1.15
         },
         {
           "fx": "binbun:big_impact2",
-          "color": "#8A1E12",
-          "delay": 0.3
+          "offset": [
+            0.0,
+            0.85,
+            -2.2
+          ],
+          "color": "#FF4830",
+          "scale": 0.78,
+          "delay": 0.25
         }
       ]
     },
@@ -7298,27 +7237,24 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "slash_whirl",
-          "scale": 1.4,
-          "color": "#FF5A3C"
-        },
-        {
-          "fx": "slash_whirl",
-          "scale": 1.4,
-          "color": "#FFB27A",
-          "tilt": 20.0,
-          "delay": 0.3
-        },
-        {
-          "fx": "slash_whirl",
-          "scale": 1.4,
-          "color": "#FF5A3C",
-          "tilt": -20.0,
-          "delay": 0.6
+          "fx": "spirit:barb_axe",
+          "mode": "axe_whirlwind",
+          "color": "#FF4E2A",
+          "color2": "#FFD280",
+          "color3": "#8A1810",
+          "scale": 1.08
         },
         {
           "fx": "binbun:swing",
-          "color": "#8A1E12"
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.05,
+            0.0
+          ],
+          "color": "#FF6A38",
+          "scale": 1.1,
+          "delay": 0.15
         }
       ]
     },
@@ -7329,28 +7265,25 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "slash_crescent",
-          "scale": 1.4,
-          "color": "#FF5A3C",
-          "tilt": -60.0
+          "fx": "spirit:barb_axe",
+          "mode": "triple_heavy_axe",
+          "color": "#FF4424",
+          "color2": "#FFC470",
+          "color3": "#7C180E",
+          "scale": 1.1,
+          "lifetime": 1.55
         },
         {
-          "fx": "slash_crescent",
-          "scale": 1.4,
-          "color": "#FFB27A",
-          "tilt": 60.0,
-          "delay": 0.2
-        },
-        {
-          "fx": "downward_smash",
-          "scale": 1.2,
-          "color": "#FF5A3C",
-          "delay": 0.4
-        },
-        {
-          "fx": "earth_plates",
-          "color": "#8A1E12",
-          "delay": 0.45
+          "fx": "binbun:slash",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.1,
+            -1.4
+          ],
+          "color": "#FF6234",
+          "scale": 1.05,
+          "delay": 0.55
         }
       ]
     },
@@ -7361,18 +7294,24 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "shockwave_ring",
-          "scale": 1.6,
-          "color": "#FF5A3C"
-        },
-        {
-          "fx": "aura_flame",
-          "color": "#FFB27A",
-          "lifetime": 2.0
+          "fx": "spirit:barb_beast",
+          "mode": "war_roar",
+          "at": "caster",
+          "color": "#FF5628",
+          "color2": "#FFD278",
+          "scale": 1.08,
+          "lifetime": 6.0
         },
         {
           "fx": "binbun:charge",
-          "color": "#8A1E12"
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "color": "#FF763A",
+          "scale": 0.95
         }
       ]
     },
@@ -7383,20 +7322,24 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "slash_wave",
-          "scale": 1.4,
-          "color": "#FF5A3C",
-          "tilt": 90.0,
-          "travel": 12.0
+          "fx": "spirit:barb_axe",
+          "mode": "fire_axe_wave",
+          "color": "#FF5A24",
+          "color2": "#FFE084",
+          "color3": "#8E1E0E",
+          "scale": 1.12,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:fire",
-          "color": "#FFB27A",
-          "delay": 0.1
-        },
-        {
-          "fx": "downward_smash",
-          "color": "#8A1E12"
+          "offset": [
+            0.0,
+            0.35,
+            -2.2
+          ],
+          "color": "#FF7230",
+          "scale": 0.95,
+          "delay": 0.14
         }
       ]
     },
@@ -7407,20 +7350,25 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "dash_streak",
-          "scale": 1.2,
-          "color": "#8A1E12"
+          "fx": "spirit:barb_axe",
+          "mode": "undying_dash",
+          "color": "#FF2E2E",
+          "color2": "#FFE278",
+          "color3": "#861214",
+          "scale": 1.1,
+          "lifetime": 1.45
         },
         {
-          "fx": "aura_flame",
-          "scale": 0.9,
-          "color": "#FF5A3C",
-          "lifetime": 0.8
-        },
-        {
-          "fx": "burst_rays",
-          "color": "#FFB27A",
-          "delay": 0.3
+          "fx": "binbun:shield",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.05,
+            0.0
+          ],
+          "color": "#FFB448",
+          "scale": 0.56,
+          "delay": 0.06
         }
       ]
     },
@@ -7431,28 +7379,25 @@
       "school": "barbarian_martial_1",
       "layers": [
         {
-          "fx": "aura_flame",
-          "scale": 2.0,
-          "color": "#FF5A3C",
-          "lifetime": 3.0
-        },
-        {
-          "fx": "burst_rays",
-          "scale": 2.0,
-          "color": "#FFB27A",
-          "delay": 0.2
-        },
-        {
-          "fx": "zone_fire",
-          "scale": 1.8,
-          "color": "#8A1E12",
-          "delay": 0.3
+          "fx": "spirit:barb_axe",
+          "mode": "blood_moon_god",
+          "at": "caster",
+          "color": "#FF2E22",
+          "color2": "#FFC868",
+          "color3": "#6E0C0C",
+          "scale": 1.1,
+          "lifetime": 12.0
         },
         {
           "fx": "binbun:explosion_nuke",
-          "color": "#FF5A3C",
-          "delay": 0.5,
-          "scale": 0.5
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.35,
+            0.0
+          ],
+          "color": "#FF3C28",
+          "scale": 0.34
         }
       ]
     },
@@ -7463,19 +7408,24 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "downward_smash",
-          "color": "#D9A86A"
+          "fx": "spirit:barb_earth",
+          "mode": "hammer_twin",
+          "color": "#E6A856",
+          "color2": "#FFE6B0",
+          "rock_color": "#8E7358",
+          "scale": 1.08,
+          "lifetime": 1.45
         },
         {
-          "fx": "earth_plates",
-          "scale": 0.7,
-          "color": "#7A5230",
-          "delay": 0.1
-        },
-        {
-          "fx": "downward_smash",
-          "color": "#FFE2B0",
-          "delay": 0.3
+          "fx": "binbun:impact",
+          "offset": [
+            0.0,
+            0.45,
+            -2.0
+          ],
+          "color": "#F0B868",
+          "scale": 0.88,
+          "delay": 0.34
         }
       ]
     },
@@ -7486,39 +7436,24 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "earth_plates",
-          "color": "#D9A86A",
-          "offset": [
-            0.0,
-            0.0,
-            -2.0
-          ]
-        },
-        {
-          "fx": "earth_plates",
-          "color": "#FFE2B0",
-          "offset": [
-            0.0,
-            0.0,
-            -4.0
-          ],
-          "delay": 0.12
-        },
-        {
-          "fx": "earth_plates",
-          "color": "#D9A86A",
-          "offset": [
-            0.0,
-            0.0,
-            -6.0
-          ],
-          "delay": 0.24
+          "fx": "spirit:barb_earth",
+          "mode": "fissure_line",
+          "color": "#DF9E4C",
+          "color2": "#FFE4A6",
+          "rock_color": "#82684E",
+          "scale": 1.08,
+          "lifetime": 1.6
         },
         {
           "fx": "binbun:explosion_ground",
-          "color": "#7A5230",
-          "delay": 0.3,
-          "scale": 0.55
+          "offset": [
+            0.0,
+            0.25,
+            -3.5
+          ],
+          "color": "#E6A856",
+          "scale": 0.78,
+          "delay": 0.24
         }
       ]
     },
@@ -7529,19 +7464,24 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "meteor_rock",
-          "scale": 1.3,
-          "color": "#D9A86A",
-          "travel": 9.0
-        },
-        {
-          "fx": "dash_streak",
-          "color": "#FFE2B0"
+          "fx": "spirit:barb_earth",
+          "mode": "boulder_roll",
+          "color": "#D49B54",
+          "color2": "#FFE0A4",
+          "rock_color": "#8C7258",
+          "scale": 1.08,
+          "lifetime": 1.15
         },
         {
           "fx": "binbun:big_impact",
-          "color": "#7A5230",
-          "delay": 0.5
+          "offset": [
+            0.0,
+            0.55,
+            -2.4
+          ],
+          "color": "#E4AC62",
+          "scale": 0.78,
+          "delay": 0.28
         }
       ]
     },
@@ -7552,31 +7492,23 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "earth_spikes",
-          "scale": 1.3,
-          "color": "#D9A86A"
+          "fx": "spirit:barb_earth",
+          "mode": "stone_pillars",
+          "color": "#CFA05E",
+          "color2": "#FFE4B2",
+          "rock_color": "#7E6752",
+          "scale": 1.05
         },
         {
-          "fx": "earth_spikes",
-          "scale": 0.9,
-          "color": "#FFE2B0",
+          "fx": "binbun:shatter",
           "offset": [
-            1.5,
             0.0,
-            1.0
+            0.4,
+            0.0
           ],
-          "delay": 0.15
-        },
-        {
-          "fx": "earth_spikes",
-          "scale": 0.9,
-          "color": "#7A5230",
-          "offset": [
-            -1.5,
-            0.0,
-            -1.0
-          ],
-          "delay": 0.3
+          "color": "#DDA862",
+          "scale": 0.88,
+          "delay": 0.14
         }
       ]
     },
@@ -7587,31 +7519,24 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "downward_smash",
-          "color": "#D9A86A"
+          "fx": "spirit:barb_earth",
+          "mode": "hammer_five",
+          "color": "#E6AA54",
+          "color2": "#FFF0B8",
+          "rock_color": "#846A50",
+          "scale": 1.08,
+          "lifetime": 1.75
         },
         {
-          "fx": "shockwave_ring",
-          "color": "#FFE2B0",
-          "delay": 0.12
-        },
-        {
-          "fx": "shockwave_ring",
-          "scale": 1.3,
-          "color": "#D9A86A",
-          "delay": 0.24
-        },
-        {
-          "fx": "shockwave_ring",
-          "scale": 1.6,
-          "color": "#FFE2B0",
-          "delay": 0.36
-        },
-        {
-          "fx": "shockwave_ring",
-          "scale": 1.9,
-          "color": "#7A5230",
-          "delay": 0.48
+          "fx": "binbun:wide_flash_3",
+          "offset": [
+            0.0,
+            0.45,
+            -2.0
+          ],
+          "color": "#FFE096",
+          "scale": 0.85,
+          "delay": 0.72
         }
       ]
     },
@@ -7622,19 +7547,21 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "rune_circle_summon",
-          "color": "#7A5230"
+          "fx": "spirit:barb_beast",
+          "mode": "stone_golem",
+          "color": "#F2B854",
+          "color2": "#FFF0B8",
+          "scale": 1.06
         },
         {
-          "fx": "summon_golem_core",
-          "scale": 1.3,
-          "color": "#D9A86A",
-          "delay": 0.2
-        },
-        {
-          "fx": "earth_plates",
-          "color": "#FFE2B0",
-          "delay": 0.2
+          "fx": "binbun:short_flash_2",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "color": "#FFD278",
+          "scale": 0.82
         }
       ]
     },
@@ -7645,27 +7572,25 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "earth_plates",
-          "scale": 2.0,
-          "color": "#D9A86A"
+          "fx": "spirit:barb_earth",
+          "mode": "earthquake",
+          "aim_enemy": true,
+          "color": "#DE9A46",
+          "color2": "#FFE09E",
+          "rock_color": "#7C644C",
+          "scale": 1.06
         },
         {
-          "fx": "shockwave_ring",
-          "scale": 2.2,
-          "color": "#FFE2B0",
-          "delay": 0.2
-        },
-        {
-          "fx": "earth_spikes",
-          "scale": 1.8,
-          "color": "#7A5230",
-          "delay": 0.5
-        },
-        {
-          "fx": "binbun:explosion_ground",
-          "scale": 0.88,
-          "color": "#D9A86A",
-          "delay": 0.6
+          "fx": "binbun:explosion_air",
+          "at": "target",
+          "offset": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "color": "#E8A652",
+          "scale": 0.92,
+          "delay": 0.25
         }
       ]
     },
@@ -7676,21 +7601,25 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "downward_smash",
-          "color": "#7A5230"
-        },
-        {
-          "fx": "zone_fire",
-          "scale": 0.7,
-          "color": "#D9A86A",
-          "delay": 0.1,
-          "lifetime": 1.5
+          "fx": "spirit:barb_earth",
+          "mode": "hammer_lava",
+          "color": "#FF5C1E",
+          "color2": "#FFD86C",
+          "rock_color": "#5C3A28",
+          "lava_color": "#FF4C14",
+          "scale": 1.1,
+          "lifetime": 1.55
         },
         {
           "fx": "binbun:fire_area",
-          "color": "#FFE2B0",
-          "delay": 0.1,
-          "scale": 0.7
+          "offset": [
+            0.0,
+            0.22,
+            -2.0
+          ],
+          "color": "#FF6422",
+          "scale": 0.88,
+          "delay": 0.34
         }
       ]
     },
@@ -7701,21 +7630,24 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "sky_pillar",
-          "scale": 0.5,
-          "color": "#FFE2B0"
+          "fx": "spirit:barb_earth",
+          "mode": "boulder_meteor",
+          "color": "#FF6E26",
+          "color2": "#FFE282",
+          "rock_color": "#643E2A",
+          "scale": 1.1,
+          "lifetime": 1.55
         },
         {
-          "fx": "meteor_rock",
-          "scale": 1.2,
-          "color": "#D9A86A",
-          "delay": 0.3
-        },
-        {
-          "fx": "shockwave_ring",
-          "scale": 1.6,
-          "color": "#7A5230",
-          "delay": 0.6
+          "fx": "binbun:big_flash_3",
+          "offset": [
+            0.0,
+            0.55,
+            -2.5
+          ],
+          "color": "#FF8E3C",
+          "scale": 0.82,
+          "delay": 0.34
         }
       ]
     },
@@ -7726,27 +7658,26 @@
       "school": "barbarian_martial_2",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 2.2,
-          "color": "#7A5230"
+          "fx": "spirit:barb_earth",
+          "mode": "mountain_collapse",
+          "aim_enemy": true,
+          "color": "#F0A248",
+          "color2": "#FFE49C",
+          "rock_color": "#7A6048",
+          "scale": 1.1,
+          "lifetime": 1.85
         },
         {
-          "fx": "earth_spikes",
-          "scale": 2.6,
-          "color": "#D9A86A",
-          "delay": 0.2
-        },
-        {
-          "fx": "earth_plates",
-          "scale": 2.4,
-          "color": "#FFE2B0",
-          "delay": 0.6
-        },
-        {
-          "fx": "binbun:explosion_nuke",
-          "scale": 0.7,
-          "color": "#D9A86A",
-          "delay": 0.9
+          "fx": "binbun:big_flash_6",
+          "at": "target",
+          "offset": [
+            0.0,
+            1.1,
+            0.0
+          ],
+          "color": "#FFC86E",
+          "scale": 0.95,
+          "delay": 0.52
         }
       ]
     },
@@ -7757,21 +7688,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "claw_triple",
-          "scale": 1.2,
-          "color": "#FF8A5A"
-        },
-        {
-          "fx": "claw_triple",
-          "scale": 1.2,
-          "color": "#FFE0C0",
-          "yaw": 30.0,
-          "delay": 0.15
+          "fx": "spirit:barb_beast",
+          "mode": "wolf_claws",
+          "color": "#FF7646",
+          "color2": "#FFE2BC",
+          "scale": 1.08,
+          "lifetime": 1.2
         },
         {
           "fx": "binbun:claw",
-          "color": "#6E2E1E",
-          "delay": 0.2
+          "offset": [
+            0.0,
+            1.05,
+            -1.4
+          ],
+          "color": "#FF8A5A",
+          "scale": 0.95,
+          "delay": 0.24
         }
       ]
     },
@@ -7782,20 +7715,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "spirit:bull",
-          "color": "#FF8A5A",
-          "travel": 10.0,
-          "lifetime": 1.0
+          "fx": "spirit:barb_beast",
+          "mode": "bull_charge",
+          "color": "#FF7E42",
+          "color2": "#FFE0A8",
+          "scale": 1.08,
+          "lifetime": 1.45
         },
         {
-          "fx": "dash_streak",
-          "scale": 1.3,
-          "color": "#FFE0C0"
-        },
-        {
-          "fx": "binbun:big_impact2",
-          "color": "#6E2E1E",
-          "delay": 0.4
+          "fx": "binbun:impact2",
+          "offset": [
+            0.0,
+            0.75,
+            -2.4
+          ],
+          "color": "#FF9458",
+          "scale": 0.86,
+          "delay": 0.28
         }
       ]
     },
@@ -7806,15 +7742,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "scale": 0.9,
-          "color": "#FFE0C0",
-          "travel": 8.0,
-          "lifetime": 0.8
+          "fx": "spirit:barb_beast",
+          "mode": "wolf_leap",
+          "color": "#FF8450",
+          "color2": "#FFE6C4",
+          "scale": 1.06,
+          "lifetime": 1.25
         },
         {
-          "fx": "dash_streak",
-          "color": "#FF8A5A"
+          "fx": "binbun:muzzle_flash_2",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.95,
+            -0.7
+          ],
+          "color": "#FFA672",
+          "scale": 0.72
         }
       ]
     },
@@ -7825,20 +7769,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "shockwave_ring",
-          "scale": 1.6,
-          "color": "#FF8A5A"
-        },
-        {
-          "fx": "burst_rays",
-          "color": "#FFE0C0",
-          "delay": 0.05
+          "fx": "spirit:barb_beast",
+          "mode": "beast_roar",
+          "color": "#FF6436",
+          "color2": "#FFD8A4",
+          "scale": 1.08,
+          "lifetime": 1.65
         },
         {
           "fx": "binbun:evil_area",
-          "color": "#6E2E1E",
-          "delay": 0.1,
-          "scale": 0.6
+          "offset": [
+            0.0,
+            0.28,
+            0.0
+          ],
+          "color": "#E64E2E",
+          "scale": 0.88,
+          "delay": 0.14
         }
       ]
     },
@@ -7849,30 +7796,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "claw_triple",
-          "color": "#FF8A5A"
+          "fx": "spirit:barb_beast",
+          "mode": "frenzy_rend5",
+          "color": "#FF6A3C",
+          "color2": "#FFE0B4",
+          "scale": 1.1,
+          "lifetime": 1.45
         },
         {
-          "fx": "claw_triple",
-          "color": "#FFE0C0",
-          "yaw": -40.0,
-          "delay": 0.12
-        },
-        {
-          "fx": "claw_triple",
-          "color": "#FF8A5A",
-          "yaw": 40.0,
-          "delay": 0.24
-        },
-        {
-          "fx": "slash_cross",
-          "color": "#FFE0C0",
-          "delay": 0.36
-        },
-        {
-          "fx": "downward_smash",
-          "color": "#6E2E1E",
-          "delay": 0.5
+          "fx": "binbun:hit",
+          "offset": [
+            0.0,
+            1.0,
+            -1.6
+          ],
+          "color": "#FF8A56",
+          "scale": 0.92,
+          "delay": 0.55
         }
       ]
     },
@@ -7883,34 +7823,21 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "color": "#FF8A5A",
-          "offset": [
-            1.5,
-            0.0,
-            0.0
-          ],
-          "travel": 5.0,
-          "lifetime": 2.2
+          "fx": "spirit:barb_beast",
+          "mode": "wolf_pack_summon",
+          "color": "#FF824C",
+          "color2": "#FFE2B8",
+          "scale": 1.05
         },
         {
-          "fx": "spirit:wolf",
-          "color": "#FFE0C0",
+          "fx": "binbun:short_flash_4",
           "offset": [
-            -1.5,
             0.0,
+            0.75,
             0.0
           ],
-          "travel": 5.0,
-          "delay": 0.15,
-          "lifetime": 2.2
-        },
-        {
-          "fx": "spirit:wolf",
-          "color": "#6E2E1E",
-          "travel": 5.0,
-          "delay": 0.3,
-          "lifetime": 2.2
+          "color": "#FFA872",
+          "scale": 0.78
         }
       ]
     },
@@ -7921,40 +7848,24 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "spirit:bull",
-          "color": "#FF8A5A",
-          "travel": 12.0,
-          "lifetime": 1.6
+          "fx": "spirit:barb_beast",
+          "mode": "bull_stampede",
+          "color": "#FF763A",
+          "color2": "#FFE0A4",
+          "scale": 1.08,
+          "lifetime": 1.75
         },
         {
-          "fx": "spirit:bull",
-          "color": "#FFE0C0",
+          "fx": "binbun:wide_flash_6",
+          "at": "caster",
           "offset": [
-            2.5,
             0.0,
-            0.0
+            0.95,
+            -1.4
           ],
-          "travel": 12.0,
-          "delay": 0.15,
-          "lifetime": 1.6
-        },
-        {
-          "fx": "spirit:bull",
-          "color": "#6E2E1E",
-          "offset": [
-            -2.5,
-            0.0,
-            0.0
-          ],
-          "travel": 12.0,
-          "delay": 0.3,
-          "lifetime": 1.6
-        },
-        {
-          "fx": "earth_plates",
-          "scale": 1.6,
-          "color": "#FF8A5A",
-          "delay": 0.4
+          "color": "#FFB26E",
+          "scale": 0.88,
+          "delay": 0.16
         }
       ]
     },
@@ -7965,21 +7876,23 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "claw_triple",
-          "scale": 1.3,
-          "color": "#6E2E1E"
-        },
-        {
-          "fx": "aura_flame",
-          "scale": 0.6,
-          "color": "#FF8A5A",
-          "delay": 0.1,
-          "lifetime": 0.8
+          "fx": "spirit:barb_beast",
+          "mode": "blood_moon_claws",
+          "color": "#EE2448",
+          "color2": "#FF98AA",
+          "scale": 1.12,
+          "lifetime": 1.35
         },
         {
           "fx": "binbun:hit2",
-          "color": "#FFE0C0",
-          "delay": 0.2
+          "offset": [
+            0.0,
+            1.05,
+            -1.4
+          ],
+          "color": "#FF4866",
+          "scale": 0.92,
+          "delay": 0.22
         }
       ]
     },
@@ -7990,48 +7903,30 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "spirit:wolf",
-          "scale": 0.9,
-          "color": "#6E2E1E",
-          "travel": 8.0,
-          "lifetime": 0.8
-        },
-        {
-          "fx": "spirit:wolf",
-          "scale": 0.7,
-          "color": "#FF8A5A",
-          "offset": [
-            1.0,
-            0.0,
-            0.0
-          ],
-          "lifetime": 3.0
+          "fx": "spirit:barb_beast",
+          "mode": "wolf_phantom_bite",
+          "at": "target",
+          "color": "#FF7A48",
+          "color2": "#FFD8A6",
+          "scale": 1.05,
+          "lifetime": 4.0
         },
         {
           "fx": "dash_streak",
-          "color": "#FFE0C0"
+          "color": "#FFA06A",
+          "scale": 1.2
         },
         {
-          "fx": "claw_triple",
-          "color": "#FF8A5A",
-          "scale": 0.95,
+          "fx": "binbun:short_flash_1",
+          "at": "target",
           "offset": [
-            0.5,
-            0.8,
-            -1.2
+            0.0,
+            0.9,
+            0.0
           ],
-          "delay": 0.25
-        },
-        {
-          "fx": "binbun:claw",
-          "color": "#FFE0C0",
-          "scale": 0.7,
-          "offset": [
-            0.5,
-            0.8,
-            -1.2
-          ],
-          "delay": 0.35
+          "color": "#FFB47E",
+          "scale": 0.74,
+          "delay": 0.18
         }
       ]
     },
@@ -8042,28 +7937,24 @@
       "school": "barbarian_martial_3",
       "layers": [
         {
-          "fx": "rune_circle",
-          "scale": 1.6,
-          "color": "#FF8A5A"
+          "fx": "spirit:barb_beast",
+          "mode": "beast_king_form",
+          "at": "caster",
+          "color": "#FF6832",
+          "color2": "#FFE092",
+          "scale": 1.08,
+          "lifetime": 10.0
         },
         {
-          "fx": "spirit:bull",
-          "scale": 1.8,
-          "color": "#FFE0C0",
-          "lifetime": 3.0
-        },
-        {
-          "fx": "aura_flame",
-          "scale": 2.2,
-          "color": "#6E2E1E",
-          "delay": 0.2,
-          "lifetime": 3.0
-        },
-        {
-          "fx": "binbun:explosion_ground",
-          "scale": 0.88,
-          "color": "#FF8A5A",
-          "delay": 0.4
+          "fx": "binbun:portal",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.25,
+            0.0
+          ],
+          "color": "#FF7E3A",
+          "scale": 0.88
         }
       ]
     },
@@ -8759,6 +8650,410 @@
           ],
           "scale": 0.62,
           "delay": 0.48
+        }
+      ]
+    },
+    "ranger_beast_god_hit": {
+      "name": "Linh Thú Trợ Kích",
+      "element": "light",
+      "gen": "martial",
+      "school": "ranger_martial_3",
+      "layers": [
+        {
+          "fx": "spirit:ranger_beast",
+          "mode": "spirit_wolf_strike",
+          "color": "#74E2FF",
+          "color2": "#FFF8C8",
+          "scale": 1.0,
+          "lifetime": 0.68
+        },
+        {
+          "fx": "binbun:hit2",
+          "offset": [
+            0.0,
+            0.85,
+            0.0
+          ],
+          "color": "#B4F4FF",
+          "scale": 0.65
+        }
+      ]
+    },
+    "ranger_wave14_active_1": {
+      "name": "Mũi Tên Gió",
+      "element": "wood",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_arrow",
+          "mode": "wind_dash_arrow",
+          "color": "#68F088",
+          "color2": "#EEFFD8",
+          "color3": "#2C8A46",
+          "scale": 1.06,
+          "lifetime": 1.25
+        },
+        {
+          "fx": "binbun:muzzle_flash_3",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.12,
+            -0.7
+          ],
+          "color": "#B6FFCA",
+          "scale": 0.68
+        }
+      ]
+    },
+    "ranger_wave14_active_2": {
+      "name": "Bẫy Độc",
+      "element": "wood",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_trap",
+          "mode": "poison_trap",
+          "color": "#6AE434",
+          "color2": "#D8FF76",
+          "scale": 1.05
+        },
+        {
+          "fx": "binbun:explosion_air",
+          "offset": [
+            0.0,
+            0.55,
+            0.0
+          ],
+          "color": "#7EFF42",
+          "scale": 0.72,
+          "delay": 0.24
+        }
+      ]
+    },
+    "ranger_wave14_active_3": {
+      "name": "Diều Hâu Đồng Hành",
+      "element": "wood",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_beast",
+          "mode": "companion_hawk",
+          "color": "#E6A83A",
+          "color2": "#B8FF78",
+          "scale": 1.05
+        },
+        {
+          "fx": "binbun:short_flash_6",
+          "offset": [
+            0.0,
+            1.4,
+            0.0
+          ],
+          "color": "#FFE47A",
+          "scale": 0.68
+        }
+      ]
+    },
+    "ranger_wave14_active_4": {
+      "name": "Mưa Xuyên Thấu",
+      "element": "wood",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_rain",
+          "mode": "pierce_rain",
+          "radius": 4.2,
+          "color": "#C2E6FF",
+          "color2": "#FFFFFF",
+          "scale": 1.05
+        },
+        {
+          "fx": "binbun:mproj_javelin_2",
+          "at": "caster",
+          "offset": [
+            0.0,
+            1.6,
+            -0.5
+          ],
+          "color": "#E2F6FF",
+          "scale": 0.65
+        }
+      ]
+    },
+    "ranger_wave14_active_5": {
+      "name": "Cột Gai",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_trap",
+          "mode": "thorn_pillar",
+          "color": "#76D844",
+          "color2": "#E4FF92",
+          "scale": 1.05
+        },
+        {
+          "fx": "binbun:claw",
+          "offset": [
+            0.0,
+            0.85,
+            0.0
+          ],
+          "color": "#94EE56",
+          "scale": 0.85,
+          "delay": 0.14
+        }
+      ]
+    },
+    "ranger_wave14_active_6": {
+      "name": "Cuộc Săn Hoang Dã",
+      "element": "wood",
+      "gen": "wave14",
+      "school": "ranger_wave14",
+      "layers": [
+        {
+          "fx": "spirit:ranger_beast",
+          "mode": "wild_hunt_pack",
+          "color": "#5CE678",
+          "color2": "#FFF08A",
+          "scale": 1.08,
+          "lifetime": 1.7
+        },
+        {
+          "fx": "binbun:big_flash_2",
+          "at": "target",
+          "offset": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "color": "#B8FF86",
+          "scale": 0.82,
+          "delay": 0.3
+        }
+      ]
+    },
+    "barbarian_blood_moon_hit": {
+      "name": "Nổ Lửa Trăng Máu",
+      "element": "fire",
+      "gen": "martial",
+      "school": "barbarian_martial_1",
+      "layers": [
+        {
+          "fx": "spirit:barb_axe",
+          "mode": "blood_moon_on_hit",
+          "color": "#FF3C22",
+          "color2": "#FFD26E",
+          "scale": 1.0,
+          "lifetime": 0.58
+        },
+        {
+          "fx": "binbun:fire_cast",
+          "offset": [
+            0.0,
+            0.65,
+            0.0
+          ],
+          "color": "#FF5628",
+          "scale": 0.62
+        }
+      ]
+    },
+    "barbarian_beast_king_hit": {
+      "name": "Sóng Xung Kích Vua Dã Thú",
+      "element": "dark",
+      "gen": "martial",
+      "school": "barbarian_martial_3",
+      "layers": [
+        {
+          "fx": "spirit:barb_beast",
+          "mode": "beast_king_on_hit",
+          "color": "#FF7A3A",
+          "color2": "#FFE69E",
+          "scale": 1.0,
+          "lifetime": 0.56
+        },
+        {
+          "fx": "binbun:muzzle_flash_6",
+          "offset": [
+            0.0,
+            0.7,
+            0.0
+          ],
+          "color": "#FFB266",
+          "scale": 0.65
+        }
+      ]
+    },
+    "barbarian_wave14_active_1": {
+      "name": "Tiếng Gầm Xé Toạc",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_beast",
+          "mode": "rending_roar",
+          "color": "#E6A84C",
+          "color2": "#FFF0B4",
+          "scale": 1.08,
+          "lifetime": 1.45
+        },
+        {
+          "fx": "binbun:zap",
+          "offset": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "color": "#FFD878",
+          "scale": 0.85,
+          "delay": 0.12
+        }
+      ]
+    },
+    "barbarian_wave14_active_2": {
+      "name": "Ném Tảng Đá",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_earth",
+          "mode": "boulder_throw",
+          "at": "caster",
+          "color": "#DCA254",
+          "color2": "#FFE4A6",
+          "rock_color": "#8E7458",
+          "scale": 1.08,
+          "lifetime": 1.45
+        },
+        {
+          "fx": "binbun:short_flash_5",
+          "at": "target",
+          "offset": [
+            0.0,
+            0.65,
+            0.0
+          ],
+          "color": "#E8B66E",
+          "scale": 0.82,
+          "delay": 0.35
+        }
+      ]
+    },
+    "barbarian_wave14_active_3": {
+      "name": "Đà Máu",
+      "element": "fire",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_axe",
+          "mode": "blood_momentum",
+          "color": "#E62228",
+          "color2": "#FF986A",
+          "color3": "#6A0C12",
+          "scale": 1.08,
+          "lifetime": 1.25
+        },
+        {
+          "fx": "binbun:muzzle_flash_5",
+          "at": "caster",
+          "offset": [
+            0.0,
+            0.95,
+            -0.7
+          ],
+          "color": "#FF4838",
+          "scale": 0.78
+        }
+      ]
+    },
+    "barbarian_wave14_active_4": {
+      "name": "Địa Chấn Dây Chuyền",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_earth",
+          "mode": "chain_quake",
+          "color": "#E09E4A",
+          "color2": "#FFE6A8",
+          "rock_color": "#866C52",
+          "scale": 1.08,
+          "lifetime": 1.65
+        },
+        {
+          "fx": "binbun:wide_flash_4",
+          "offset": [
+            0.0,
+            0.45,
+            -3.2
+          ],
+          "color": "#FFD078",
+          "scale": 0.85,
+          "delay": 0.26
+        }
+      ]
+    },
+    "barbarian_wave14_active_5": {
+      "name": "Trống Trận",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_earth",
+          "mode": "war_drum",
+          "color": "#F08C34",
+          "color2": "#FFE088",
+          "scale": 1.06
+        },
+        {
+          "fx": "binbun:short_flash_3",
+          "offset": [
+            0.0,
+            1.55,
+            0.0
+          ],
+          "color": "#FFC262",
+          "scale": 0.75
+        }
+      ]
+    },
+    "barbarian_wave14_active_6": {
+      "name": "Cú Đập Khổng Lồ",
+      "element": "earth",
+      "gen": "wave14",
+      "school": "barbarian_wave14",
+      "layers": [
+        {
+          "fx": "spirit:barb_earth",
+          "mode": "colossus_slam",
+          "color": "#EE9638",
+          "color2": "#FFE89A",
+          "rock_color": "#7E6248",
+          "scale": 1.12,
+          "lifetime": 1.7
+        },
+        {
+          "fx": "binbun:big_flash_4",
+          "offset": [
+            0.0,
+            0.85,
+            0.0
+          ],
+          "color": "#FFC464",
+          "scale": 0.92,
+          "delay": 0.2
         }
       ]
     }
