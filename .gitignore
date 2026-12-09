@@ -13,3 +13,4 @@ output/
 .plans/ornament-attempt-*/
 __pycache__/
 build/
+dd/
