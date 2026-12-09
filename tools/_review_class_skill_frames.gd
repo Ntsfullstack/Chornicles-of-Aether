@@ -45,7 +45,8 @@ func _run() -> void:
 		else:
 			t._equip_martial(str(job.school), str(job.id), slot)
 		var d: PrototypeEnemy = t.dummies[1]
-		p.global_position = d.global_position + Vector3(0, 0, 4.0)
+		# REVIEW_SIDE=1: đứng cạnh bên hình nộm → hướng phía trước nằm ngang màn hình, thấy dáng con vật/đạn từ một bên.
+		p.global_position = d.global_position + (Vector3(4.0, 0, 0) if OS.has_environment("REVIEW_SIDE") else Vector3(0, 0, 4.0))
 		p.velocity = Vector3.ZERO
 		p.look_at(Vector3(d.global_position.x, p.global_position.y, d.global_position.z))
 		await create_timer(1.2).timeout
