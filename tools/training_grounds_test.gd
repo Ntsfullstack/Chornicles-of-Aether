@@ -91,6 +91,9 @@ func _run() -> void:
 	var volume_error: String = await _pause_menu_volume(entry)
 	if not volume_error.is_empty():
 		return _fail(volume_error)
+	var buff_error: String = await _transform_on_hit(entry)
+	if not buff_error.is_empty():
+		return _fail(buff_error)
 	var ranged_error: String = await _mage_ranged_checks(entry)
 	if not ranged_error.is_empty():
 		return _fail(ranged_error)
@@ -149,6 +152,56 @@ func _pause_menu_volume(entry: Node) -> String:
 	for popup: Node in game.popup_layer.get_children():
 		popup.queue_free()
 	await process_frame
+	return ""
+
+## Chiêu biến hình (Vua Dã Thú, Cuồng Thần Trăng Máu, Hợp Thể Thú Thần): đòn đánh thường lúc biến hình phải kích vụ nổ/linh thú.
+func _transform_on_hit(entry: Node) -> String:
+	for c: Array in [["barbarian", "barbarian_martial_3", "barbarian_martial_3_13", "Vua Dã Thú"],
+			["barbarian", "barbarian_martial_1", "barbarian_martial_1_13", "Cuồng Thần Trăng Máu"],
+			["ranger", "ranger_martial_3", "ranger_martial_3_13", "Hợp Thể Thú Thần"]]:
+		var current: Node = entry.get_node_or_null("PrototypeMain")
+		if current.char_stats.character_id != c[0]:
+			current.training._switch_class(c[0])
+			await process_frame
+			await process_frame
+		var game: Node = await _wait_game(entry, c[0])
+		var training: TrainingGrounds = game.training
+		var player: PrototypePlayer = game.player
+		for roamer: Node in training.roamers:
+			if is_instance_valid(roamer):
+				roamer.process_mode = Node.PROCESS_MODE_DISABLED
+				(roamer as Node3D).global_position = TrainingGrounds.ORIGIN + Vector3(15, 0.5, 15)
+		var dummy: PrototypeEnemy = training.dummies[1]
+		training._equip_martial(c[1], c[2], "ultimate")
+		var totals: Array[float] = []
+		for buffed: bool in [true, false]:
+			player.global_position = dummy.global_position + Vector3(0, 0, 2.2)
+			player.look_at(Vector3(dummy.global_position.x, player.global_position.y, dummy.global_position.z))
+			for i: int in 3:
+				await physics_frame
+			if buffed:
+				player.skill_lock_time = 0.0
+				player.attack_cooldown = 0.0
+				player.ultimate()
+				for i: int in 60:
+					await physics_frame
+			else:
+				player._martial_buff_time = 0.0
+			for each: PrototypeEnemy in training.dummies:
+				each.health = each.maximum_health
+			player.attack_cooldown = 0.0
+			player.combo_time = 0.0
+			seed(7)
+			player.attack()
+			for i: int in 30:
+				await physics_frame
+			var dealt: float = 0.0
+			for each: PrototypeEnemy in training.dummies:
+				dealt += each.maximum_health - each.health
+			totals.append(dealt)
+		print("[training] %s: basic attack %.0f buffed vs %.0f plain" % [c[3], totals[0], totals[1]])
+		if totals[0] < totals[1] * 1.4:
+			return "%s: basic attacks during the transform do not trigger its on-hit effect" % c[3]
 	return ""
 
 ## Chiêu pháp sư tầm xa phải trúng quái ở xa, vùng thiên thạch rơi chỗ quái, tinh linh tự đuổi quái.

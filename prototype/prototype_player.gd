@@ -661,6 +661,24 @@ func _weapon_hit(serial: int, delay: float, weapon_class: String, finisher: bool
             target.velocity.y = maxf(target.velocity.y, 4.8)
     if finisher and weapon_class == "one_hand_shield":
         invulnerable_time = maxf(invulnerable_time, 0.24)
+    if _martial_buff_time > 0.0 and not targets.is_empty():
+        _buff_on_hit(targets[0].global_position)
+
+
+## Hiệu ứng của chiêu biến hình đang bật khi đòn đánh thường trúng: hút máu + vụ nổ/linh thú tại mục tiêu.
+func _buff_on_hit(at: Vector3) -> void:
+    var steal: float = float(_martial_buff.get("lifesteal", 0.0))
+    if steal > 0.0:
+        heal(max_health * steal * 0.1)
+    var recipe: String = str(_martial_buff.get("on_hit", ""))
+    if recipe.is_empty():
+        return
+    var element: String = str(_martial_buff.get("element", "none"))
+    SkillFxKitScript.play(get_parent(), recipe, at, rotation.y, element)
+    var radius: float = float(_martial_buff.get("on_hit_radius", 2.5))
+    for enemy: PrototypeEnemy in _martial_enemies():
+        if is_instance_valid(enemy) and not enemy.dead and enemy.global_position.distance_to(at) <= radius + _body_radius(enemy):
+            _martial_hit(enemy, float(_martial_buff.get("on_hit_power", 1.0)), at, element, str(_martial_buff.get("school", "")))
 
 
 static func weapon_profile(weapon_class: String) -> Dictionary:
@@ -877,6 +895,13 @@ func _martial_support(values: Dictionary, mechanic: String, origin: Vector3, rea
     for key: String in ["buff_damage", "buff_dodge", "buff_dr", "lifesteal"]:
         if values.has(key) and (key != "lifesteal" or mechanic == "buff"):
             buff[key] = float(values[key])
+    # Biến hình (Hợp Thể Thú Thần, Cuồng Thần, Vua Dã Thú): mỗi đòn đánh thường trúng quái kích một hiệu ứng vùng.
+    if values.has("on_hit"):
+        buff["on_hit"] = str(values["on_hit"])
+        buff["on_hit_power"] = float(values.get("power", 1.0)) * float(values.get("on_hit_power", 0.2))
+        buff["on_hit_radius"] = float(values.get("on_hit_radius", 2.5))
+        buff["element"] = element
+        buff["school"] = school
     if not buff.is_empty():
         _martial_buff = buff
         _martial_buff_time = float(values.get("duration", 4.0))

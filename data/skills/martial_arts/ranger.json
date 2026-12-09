@@ -2534,7 +2534,9 @@
      "params": {
       "duration": 10.0,
       "run": "buff",
-      "buff_damage": 0.3
+      "buff_damage": 0.3,
+      "on_hit": "ranger_spirit_wolf",
+      "on_hit_radius": 2.5
      }
     }
    ]
