@@ -1491,83 +1491,21 @@
       ],
       "layers": [
         {
-          "fx": "trap_jaws",
-          "color": "#1098F0",
-          "scale": 1.3,
+          "fx": "spirit:rogue_blades",
+          "mode": "snare_trap",
+          "color": "#26C2FF",
+          "color2": "#B4F6FF",
+          "radius": 3.4,
+          "scale": 1.08,
           "lifetime": 4.0
-        },
-        {
-          "fx": "trap_rune",
-          "color": "#58E0FF",
-          "scale": 1.25,
-          "delay": 0.04,
-          "lifetime": 4.0
-        },
-        {
-          "fx": "zone_frost",
-          "color": "#0A7ACC",
-          "scale": 0.85,
-          "lifetime": 3.9
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#38CCFF",
-          "scale": 0.72,
-          "yaw": 45.0,
-          "offset": [
-            0.0,
-            -0.85,
-            0.0
-          ],
-          "delay": 0.06,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#74ECFF",
-          "scale": 0.72,
-          "yaw": 135.0,
-          "offset": [
-            0.0,
-            -0.85,
-            0.0
-          ],
-          "delay": 0.06,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#38CCFF",
-          "scale": 0.72,
-          "yaw": 225.0,
-          "offset": [
-            0.0,
-            -0.85,
-            0.0
-          ],
-          "delay": 0.06,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#74ECFF",
-          "scale": 0.72,
-          "yaw": 315.0,
-          "offset": [
-            0.0,
-            -0.85,
-            0.0
-          ],
-          "delay": 0.06,
-          "lifetime": 0.85
         },
         {
           "fx": "binbun:mproj_wave_3",
           "color": "#28C2FF",
-          "scale": 0.85,
+          "scale": 0.92,
           "offset": [
             0.0,
-            0.35,
+            0.45,
             0.0
           ],
           "delay": 0.05
@@ -2721,217 +2659,23 @@
       "school": "rogue_martial_1",
       "layers": [
         {
-          "fx": "slash_crescent",
-          "color": "#30D8BC",
-          "scale": 1.85,
-          "offset": [
-            0.0,
-            0.2,
-            -0.25
-          ],
-          "delay": 0.0,
-          "lifetime": 0.42
+          "fx": "spirit:rogue_blades",
+          "mode": "fan_blades",
+          "color": "#42ECD4",
+          "color2": "#E6FFF9",
+          "scale": 1.15,
+          "lifetime": 0.95
         },
         {
           "fx": "binbun:wide_flash_2",
-          "color": "#26C8AC",
-          "scale": 0.95,
+          "color": "#30D8BC",
+          "scale": 1.0,
           "offset": [
             0.0,
-            1.15,
-            -0.5
+            1.25,
+            -0.7
           ],
           "delay": 0.02
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#1CC4A8",
-          "scale": 2.05,
-          "scale_xyz": [
-            1.5,
-            1.3,
-            1.4
-          ],
-          "yaw": -36.0,
-          "offset": [
-            -0.55,
-            1.35,
-            -0.5
-          ],
-          "travel": 7.5,
-          "delay": 0.02,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#4CE8CE",
-          "scale": 2.05,
-          "scale_xyz": [
-            1.5,
-            1.3,
-            1.4
-          ],
-          "yaw": -18.0,
-          "offset": [
-            -0.28,
-            1.35,
-            -0.6
-          ],
-          "travel": 7.5,
-          "delay": 0.02,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#94FFF2",
-          "scale": 2.15,
-          "scale_xyz": [
-            1.5,
-            1.3,
-            1.4
-          ],
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            1.35,
-            -0.65
-          ],
-          "travel": 7.5,
-          "delay": 0.02,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#4CE8CE",
-          "scale": 2.05,
-          "scale_xyz": [
-            1.5,
-            1.3,
-            1.4
-          ],
-          "yaw": 18.0,
-          "offset": [
-            0.28,
-            1.35,
-            -0.6
-          ],
-          "travel": 7.5,
-          "delay": 0.02,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#1CC4A8",
-          "scale": 2.05,
-          "scale_xyz": [
-            1.5,
-            1.3,
-            1.4
-          ],
-          "yaw": 36.0,
-          "offset": [
-            0.55,
-            1.35,
-            -0.5
-          ],
-          "travel": 7.5,
-          "delay": 0.02,
-          "lifetime": 0.85
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#28D6BA",
-          "scale": 1.15,
-          "scale_xyz": [
-            1.25,
-            1.0,
-            1.35
-          ],
-          "yaw": -36.0,
-          "offset": [
-            -0.4,
-            0.25,
-            -0.2
-          ],
-          "travel": 6.5,
-          "delay": 0.04,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#5CECE0",
-          "scale": 1.15,
-          "scale_xyz": [
-            1.25,
-            1.0,
-            1.35
-          ],
-          "yaw": -18.0,
-          "offset": [
-            -0.2,
-            0.25,
-            -0.2
-          ],
-          "travel": 6.5,
-          "delay": 0.04,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#9CFFF4",
-          "scale": 1.25,
-          "scale_xyz": [
-            1.25,
-            1.0,
-            1.35
-          ],
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            0.25,
-            -0.2
-          ],
-          "travel": 6.5,
-          "delay": 0.04,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#5CECE0",
-          "scale": 1.15,
-          "scale_xyz": [
-            1.25,
-            1.0,
-            1.35
-          ],
-          "yaw": 18.0,
-          "offset": [
-            0.2,
-            0.25,
-            -0.2
-          ],
-          "travel": 6.5,
-          "delay": 0.04,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#28D6BA",
-          "scale": 1.15,
-          "scale_xyz": [
-            1.25,
-            1.0,
-            1.35
-          ],
-          "yaw": 36.0,
-          "offset": [
-            0.4,
-            0.25,
-            -0.2
-          ],
-          "travel": 6.5,
-          "delay": 0.04,
-          "lifetime": 0.5
         }
       ]
     },
@@ -3292,118 +3036,24 @@
       "school": "rogue_martial_2",
       "layers": [
         {
-          "fx": "aura_shadow",
-          "color": "#380E78",
-          "scale": 0.9,
-          "lifetime": 0.55
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#621EE8",
-          "scale": 1.55,
-          "scale_xyz": [
-            2.4,
-            2.0,
-            1.45
-          ],
-          "offset": [
-            -0.45,
-            0.38,
-            -0.1
-          ],
-          "yaw": -8.0,
-          "delay": 0.0,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#9B5CFF",
-          "scale": 1.9,
-          "scale_xyz": [
-            1.4,
-            1.3,
-            1.3
-          ],
-          "offset": [
-            -0.45,
-            1.45,
-            -0.3
-          ],
-          "yaw": -8.0,
-          "travel": 9.5,
-          "delay": 0.0,
-          "lifetime": 0.48
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#B06EFF",
-          "scale": 1.65,
-          "scale_xyz": [
-            2.6,
-            2.2,
-            1.55
-          ],
-          "offset": [
-            0.45,
-            0.42,
-            -0.2
-          ],
-          "yaw": 8.0,
-          "delay": 0.12,
-          "lifetime": 0.55
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#D4A8FF",
-          "scale": 2.0,
-          "scale_xyz": [
-            1.4,
-            1.3,
-            1.3
-          ],
-          "offset": [
-            0.45,
-            1.48,
-            -0.3
-          ],
-          "yaw": 8.0,
-          "travel": 10.5,
-          "delay": 0.12,
-          "lifetime": 0.5
+          "fx": "spirit:rogue_blades",
+          "mode": "shadow_stab",
+          "color": "#8838FF",
+          "color2": "#E2BEFF",
+          "color3": "#3B0E84",
+          "scale": 1.12,
+          "lifetime": 0.85
         },
         {
           "fx": "binbun:evil_projectile",
-          "color": "#742CFF",
+          "color": "#7A2EFF",
           "scale": 1.15,
           "offset": [
             0.0,
-            1.25,
+            1.35,
             -0.6
           ],
-          "delay": 0.06
-        },
-        {
-          "fx": "binbun:evil_ball",
-          "color": "#5416C8",
-          "scale": 0.85,
-          "offset": [
-            0.0,
-            1.2,
-            -3.2
-          ],
-          "delay": 0.18
-        },
-        {
-          "fx": "burst_rays",
-          "color": "#BC84FF",
-          "scale": 1.2,
-          "offset": [
-            0.0,
-            1.25,
-            -3.0
-          ],
-          "delay": 0.22,
-          "lifetime": 0.38
+          "delay": 0.04
         }
       ]
     },
@@ -3537,106 +3187,25 @@
       "school": "rogue_martial_2",
       "layers": [
         {
-          "fx": "chain_hook",
-          "color": "#6E28F2",
-          "scale": 1.35,
-          "yaw": -26.0,
-          "delay": 0.0,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#9A56FF",
-          "scale": 1.4,
-          "yaw": 0.0,
-          "delay": 0.04,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "chain_hook",
-          "color": "#6E28F2",
-          "scale": 1.35,
-          "yaw": 26.0,
-          "delay": 0.08,
-          "lifetime": 0.75
-        },
-        {
-          "fx": "chain_beam_link",
-          "color": "#4A14B0",
-          "scale": 1.2,
-          "scale_xyz": [
-            1.1,
-            1.1,
-            3.2
-          ],
-          "yaw": -26.0,
-          "offset": [
-            0.0,
-            1.0,
-            -0.4
-          ],
-          "delay": 0.08,
-          "lifetime": 1.15
-        },
-        {
-          "fx": "chain_beam_link",
-          "color": "#7E38FF",
-          "scale": 1.2,
-          "scale_xyz": [
-            1.1,
-            1.1,
-            3.4
-          ],
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            1.0,
-            -0.4
-          ],
-          "delay": 0.1,
-          "lifetime": 1.15
-        },
-        {
-          "fx": "chain_beam_link",
-          "color": "#4A14B0",
-          "scale": 1.2,
-          "scale_xyz": [
-            1.1,
-            1.1,
-            3.2
-          ],
-          "yaw": 26.0,
-          "offset": [
-            0.0,
-            1.0,
-            -0.4
-          ],
-          "delay": 0.12,
-          "lifetime": 1.15
-        },
-        {
-          "fx": "vortex",
-          "color": "#4C16B0",
-          "scale": 1.35,
-          "offset": [
-            0.0,
-            0.0,
-            -2.2
-          ],
-          "spin": 12.0,
-          "delay": 0.12,
-          "lifetime": 1.1
+          "fx": "spirit:rogue_blades",
+          "mode": "shadow_chains",
+          "color": "#8B42FF",
+          "color2": "#D8B2FF",
+          "color3": "#300A6E",
+          "scale": 1.12,
+          "lifetime": 1.4
         },
         {
           "fx": "binbun:charge",
+          "at": "target",
           "color": "#7E38FF",
-          "scale": 0.95,
+          "scale": 1.05,
           "offset": [
             0.0,
             1.0,
-            -2.4
+            0.0
           ],
-          "delay": 0.16
+          "delay": 0.12
         }
       ]
     },
@@ -4109,130 +3678,22 @@
       "school": "rogue_martial_2",
       "layers": [
         {
-          "fx": "aura_shadow",
-          "color": "#340C72",
-          "scale": 0.9,
-          "lifetime": 0.65
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#6A24F0",
-          "scale": 1.55,
-          "scale_xyz": [
-            2.2,
-            1.9,
-            1.45
-          ],
-          "yaw": -12.0,
-          "offset": [
-            -0.35,
-            0.35,
-            0.0
-          ],
-          "delay": 0.0,
-          "lifetime": 0.48
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#3CE628",
-          "scale": 1.55,
-          "scale_xyz": [
-            2.2,
-            1.9,
-            1.45
-          ],
-          "yaw": 12.0,
-          "offset": [
-            0.35,
-            0.4,
-            -0.1
-          ],
-          "delay": 0.06,
-          "lifetime": 0.5
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#6BFF36",
-          "scale": 1.85,
-          "offset": [
-            -0.4,
-            1.4,
-            -0.3
-          ],
-          "yaw": -10.0,
-          "travel": 9.5,
-          "delay": 0.04,
-          "lifetime": 0.46
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#8E48FF",
-          "scale": 1.85,
-          "offset": [
-            0.4,
-            1.4,
-            -0.3
-          ],
-          "yaw": 10.0,
-          "travel": 9.5,
-          "delay": 0.08,
-          "lifetime": 0.46
-        },
-        {
-          "fx": "slash_cross",
-          "color": "#4EE834",
-          "scale": 1.65,
-          "offset": [
-            0.0,
-            0.1,
-            -1.6
-          ],
-          "delay": 0.14,
-          "lifetime": 0.48
-        },
-        {
-          "fx": "claw_triple",
-          "color": "#7E38FF",
-          "scale": 1.7,
-          "offset": [
-            0.5,
-            0.05,
-            -1.7
-          ],
-          "delay": 0.18,
-          "lifetime": 0.45
-        },
-        {
-          "fx": "zone_poison",
-          "color": "#2EC420",
+          "fx": "spirit:rogue_blades",
+          "mode": "venom_fang_stab",
+          "color": "#56F234",
+          "color2": "#9A48FF",
           "scale": 1.15,
-          "offset": [
-            0.0,
-            0.0,
-            -2.2
-          ],
-          "delay": 0.16,
-          "lifetime": 1.4
+          "lifetime": 1.05
         },
         {
           "fx": "binbun:impact",
-          "color": "#5CE836",
-          "scale": 1.05,
-          "offset": [
-            0.0,
-            0.95,
-            -2.2
-          ],
-          "delay": 0.16
-        },
-        {
-          "fx": "binbun:claw",
-          "color": "#78FF3E",
-          "scale": 1.25,
+          "at": "target",
+          "color": "#68FF3C",
+          "scale": 1.1,
           "offset": [
             0.0,
             1.05,
-            -2.2
+            0.0
           ],
           "delay": 0.16
         }
@@ -4449,135 +3910,24 @@
       "school": "rogue_martial_3",
       "layers": [
         {
-          "fx": "slash_crescent",
-          "color": "#36D826",
-          "scale": 1.35,
-          "offset": [
-            0.0,
-            0.15,
-            -0.25
-          ],
-          "delay": 0.0,
-          "lifetime": 0.34
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#2CC820",
-          "scale": 1.8,
-          "scale_xyz": [
-            1.35,
-            1.2,
-            1.3
-          ],
-          "yaw": -14.0,
-          "offset": [
-            -0.3,
-            1.25,
-            -0.4
-          ],
-          "travel": 8.5,
-          "delay": 0.03,
-          "lifetime": 0.72
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#7CFF38",
-          "scale": 1.9,
-          "scale_xyz": [
-            1.35,
-            1.2,
-            1.3
-          ],
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            1.25,
-            -0.5
-          ],
-          "travel": 8.5,
-          "delay": 0.03,
-          "lifetime": 0.72
-        },
-        {
-          "fx": "spirit_sword",
-          "color": "#2CC820",
-          "scale": 1.8,
-          "scale_xyz": [
-            1.35,
-            1.2,
-            1.3
-          ],
-          "yaw": 14.0,
-          "offset": [
-            0.3,
-            1.25,
-            -0.4
-          ],
-          "travel": 8.5,
-          "delay": 0.03,
-          "lifetime": 0.72
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#44E030",
-          "scale": 0.95,
-          "yaw": -14.0,
-          "offset": [
-            -0.2,
-            0.25,
-            -0.2
-          ],
-          "travel": 7.5,
-          "delay": 0.04,
-          "lifetime": 0.42
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#88FF46",
-          "scale": 1.0,
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            0.25,
-            -0.2
-          ],
-          "travel": 7.5,
-          "delay": 0.04,
-          "lifetime": 0.42
-        },
-        {
-          "fx": "thrust_streak",
-          "color": "#44E030",
-          "scale": 0.95,
-          "yaw": 14.0,
-          "offset": [
-            0.2,
-            0.25,
-            -0.2
-          ],
-          "travel": 7.5,
-          "delay": 0.04,
-          "lifetime": 0.42
-        },
-        {
-          "fx": "zone_poison",
-          "at": "target",
-          "color": "#32C424",
-          "scale": 0.85,
-          "delay": 0.18,
-          "lifetime": 1.1
+          "fx": "spirit:rogue_blades",
+          "mode": "viper_darts",
+          "color": "#48E82E",
+          "color2": "#B6FF68",
+          "scale": 1.12,
+          "lifetime": 0.95
         },
         {
           "fx": "binbun:hit",
           "at": "target",
           "color": "#74FF3A",
-          "scale": 0.88,
+          "scale": 0.95,
           "offset": [
             0.0,
             1.0,
             0.0
           ],
-          "delay": 0.18
+          "delay": 0.22
         }
       ]
     },
@@ -4692,7 +4042,7 @@
           "color": "#147218",
           "color2": "#7CFF38",
           "thorn_color": "#C438FF",
-          "scale": 1.15,
+          "scale": 1.48,
           "shoot_time": 0.22,
           "coil_start": 0.18,
           "coil_grow": 0.3,
@@ -4845,66 +4195,24 @@
       "school": "rogue_martial_3",
       "layers": [
         {
-          "fx": "zone_poison",
-          "color": "#30C424",
-          "scale": 1.05,
-          "lifetime": 7.8
+          "fx": "spirit:rogue_blades",
+          "mode": "acid_rain",
+          "color": "#48EE2E",
+          "color2": "#A4FF5C",
+          "radius": 5.2,
+          "scale": 1.1,
+          "lifetime": 4.5
         },
         {
           "fx": "binbun:big_flash_6",
           "color": "#44E62E",
-          "scale": 0.72,
+          "scale": 0.85,
           "delay": 0.08,
           "offset": [
             0.0,
             0.5,
             0.0
           ]
-        },
-        {
-          "fx": "arrow_rain",
-          "color": "#68FF3A",
-          "scale": 0.95,
-          "delay": 0.05,
-          "lifetime": 1.25
-        },
-        {
-          "fx": "arrow_rain",
-          "color": "#3CE02C",
-          "scale": 0.95,
-          "offset": [
-            0.45,
-            0.0,
-            -0.35
-          ],
-          "delay": 0.55,
-          "lifetime": 1.25
-        },
-        {
-          "fx": "arrow_rain",
-          "color": "#98FF54",
-          "scale": 0.95,
-          "offset": [
-            -0.45,
-            0.0,
-            0.35
-          ],
-          "delay": 1.1,
-          "lifetime": 1.25
-        },
-        {
-          "fx": "shockwave_ring",
-          "color": "#56EE34",
-          "scale": 0.95,
-          "delay": 0.25,
-          "lifetime": 0.65
-        },
-        {
-          "fx": "shockwave_ring",
-          "color": "#2EC424",
-          "scale": 1.12,
-          "delay": 0.85,
-          "lifetime": 0.72
         }
       ]
     },
@@ -4915,61 +4223,12 @@
       "school": "rogue_martial_3",
       "layers": [
         {
-          "fx": "crystal_shard",
-          "color": "#32D824",
-          "scale": 1.85,
-          "scale_xyz": [
-            1.3,
-            1.3,
-            1.5
-          ],
-          "yaw": -18.0,
-          "offset": [
-            -0.3,
-            1.2,
-            -0.4
-          ],
-          "travel": 9.0,
-          "delay": 0.03,
-          "lifetime": 0.68
-        },
-        {
-          "fx": "crystal_shard",
-          "color": "#88FF46",
-          "scale": 1.95,
-          "scale_xyz": [
-            1.3,
-            1.3,
-            1.5
-          ],
-          "yaw": 0.0,
-          "offset": [
-            0.0,
-            1.2,
-            -0.5
-          ],
-          "travel": 9.0,
-          "delay": 0.03,
-          "lifetime": 0.68
-        },
-        {
-          "fx": "crystal_shard",
-          "color": "#32D824",
-          "scale": 1.85,
-          "scale_xyz": [
-            1.3,
-            1.3,
-            1.5
-          ],
-          "yaw": 18.0,
-          "offset": [
-            0.3,
-            1.2,
-            -0.4
-          ],
-          "travel": 9.0,
-          "delay": 0.03,
-          "lifetime": 0.68
+          "fx": "spirit:rogue_blades",
+          "mode": "homing_darts",
+          "color": "#3EE028",
+          "color2": "#B8FF6A",
+          "scale": 1.12,
+          "lifetime": 1.15
         },
         {
           "fx": "binbun:mproj_basic_2",
@@ -4977,61 +4236,10 @@
           "scale": 1.0,
           "offset": [
             0.0,
-            1.2,
+            1.25,
             -0.5
           ],
           "delay": 0.04
-        },
-        {
-          "fx": "chain_beam_link",
-          "at": "target",
-          "color": "#58F236",
-          "scale": 1.1,
-          "scale_xyz": [
-            1.3,
-            1.3,
-            2.8
-          ],
-          "yaw": 90.0,
-          "offset": [
-            0.0,
-            1.05,
-            0.0
-          ],
-          "delay": 0.22,
-          "lifetime": 0.58
-        },
-        {
-          "fx": "chain_beam_link",
-          "at": "target",
-          "color": "#8CFF4A",
-          "scale": 1.1,
-          "scale_xyz": [
-            1.3,
-            1.3,
-            2.8
-          ],
-          "yaw": -90.0,
-          "offset": [
-            0.0,
-            1.05,
-            0.0
-          ],
-          "delay": 0.26,
-          "lifetime": 0.58
-        },
-        {
-          "fx": "burst_rays",
-          "at": "target",
-          "color": "#74FF3E",
-          "scale": 1.15,
-          "offset": [
-            0.0,
-            1.05,
-            0.0
-          ],
-          "delay": 0.24,
-          "lifetime": 0.42
         }
       ]
     },
@@ -5332,30 +4540,30 @@
           "fx": "spirit:shield_emblem",
           "mode": "front",
           "follow": true,
-          "color": "#C48A28",
-          "color2": "#FFE69E",
-          "shield_w": 1.85,
-          "shield_h": 2.15,
-          "forward_z": -1.55,
-          "height": 1.1,
-          "lifetime": 0.78,
-          "alpha": 0.94,
-          "tilt": -28.0
+          "steel_rush": true,
+          "color": "#D69830",
+          "color2": "#FFF0A8",
+          "shield_w": 2.0,
+          "shield_h": 2.3,
+          "forward_z": -1.42,
+          "height": 1.72,
+          "lifetime": 0.85,
+          "alpha": 0.96
         },
         {
           "fx": "dash_streak",
           "color": "#FFF4D2",
-          "scale": 1.25
+          "scale": 1.35
         },
         {
           "fx": "binbun:impact2",
           "color": "#E9CF8E",
           "offset": [
             0.0,
-            0.9,
-            -1.8
+            0.95,
+            -2.0
           ],
-          "scale": 0.85,
+          "scale": 0.95,
           "delay": 0.22
         }
       ]
@@ -5403,35 +4611,37 @@
           "fx": "spirit:shield_emblem",
           "mode": "front",
           "follow": true,
-          "color": "#C4D6EB",
-          "color2": "#FFF4D2",
-          "shield_w": 1.3,
-          "shield_h": 1.6,
-          "forward_z": -1.05,
-          "lifetime": 0.95
+          "parry_dome": true,
+          "color": "#A8C8F0",
+          "color2": "#FFF2B8",
+          "shield_w": 1.9,
+          "shield_h": 2.2,
+          "forward_z": -1.35,
+          "height": 1.72,
+          "lifetime": 1.15
         },
         {
           "fx": "guard_stance_aura",
           "color": "#FFE8A8",
-          "scale": 1.15,
-          "lifetime": 0.85
+          "scale": 1.3,
+          "lifetime": 1.0
         },
         {
           "fx": "burst_rays",
           "color": "#FFD36B",
-          "scale": 1.2,
-          "delay": 0.32
+          "scale": 1.55,
+          "delay": 0.28
         },
         {
           "fx": "binbun:short_flash_2",
           "color": "#FFF4D2",
           "offset": [
             0.0,
-            1.1,
+            1.15,
             -1.0
           ],
-          "scale": 0.78,
-          "delay": 0.34
+          "scale": 0.92,
+          "delay": 0.3
         }
       ]
     },
@@ -5622,46 +4832,46 @@
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.2,
+          "distance": 5.8,
           "color": "#1E88FF",
           "color2": "#F0FAFF",
-          "side_x": -0.22,
-          "height": 1.08,
+          "side_x": -0.68,
+          "height": 1.55,
           "delay": 0.0,
-          "lifetime": 0.36
+          "lifetime": 0.56
         },
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.4,
+          "distance": 6.0,
           "color": "#38A4FF",
           "color2": "#FFFFFF",
-          "side_x": 0.22,
-          "height": 1.18,
-          "delay": 0.18,
-          "lifetime": 0.38
+          "side_x": 0.68,
+          "height": 1.65,
+          "delay": 0.2,
+          "lifetime": 0.58
         },
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.8,
+          "distance": 6.6,
           "color": "#1E88FF",
           "color2": "#FFFFFF",
           "side_x": 0.0,
-          "height": 1.12,
-          "delay": 0.36,
-          "lifetime": 0.44
+          "height": 1.6,
+          "delay": 0.4,
+          "lifetime": 0.68
         },
         {
           "fx": "binbun:muzzle_flash_1",
           "color": "#9FD3FF",
           "offset": [
             0.0,
-            1.1,
+            1.35,
             -0.7
           ],
-          "scale": 0.65,
-          "delay": 0.36
+          "scale": 0.85,
+          "delay": 0.4
         }
       ]
     },
@@ -5887,42 +5097,42 @@
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.2,
+          "distance": 5.8,
           "color": "#1E88FF",
           "color2": "#E8F7FF",
-          "side_x": -0.22,
-          "height": 1.08,
+          "side_x": -0.68,
+          "height": 1.55,
           "delay": 0.0,
-          "lifetime": 0.34
+          "lifetime": 0.52
         },
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.4,
+          "distance": 6.0,
           "color": "#38A4FF",
           "color2": "#FFFFFF",
-          "side_x": 0.22,
-          "height": 1.18,
-          "delay": 0.16,
-          "lifetime": 0.34
+          "side_x": 0.68,
+          "height": 1.65,
+          "delay": 0.18,
+          "lifetime": 0.54
         },
         {
           "fx": "spirit:spear_fx",
           "mode": "thrust",
-          "distance": 5.8,
+          "distance": 6.6,
           "color": "#1E88FF",
           "color2": "#FFFFFF",
           "side_x": 0.0,
-          "height": 1.12,
-          "delay": 0.32,
-          "lifetime": 0.42
+          "height": 1.6,
+          "delay": 0.36,
+          "lifetime": 0.64
         },
         {
           "fx": "spirit:chain_lightning",
           "color": "#6CE4FF",
-          "scale": 1.15,
+          "scale": 1.28,
           "delay": 0.34,
-          "lifetime": 0.62
+          "lifetime": 0.82
         },
         {
           "fx": "binbun:zap",
@@ -5930,10 +5140,10 @@
           "color": "#9CE4FF",
           "offset": [
             0.0,
-            1.0,
+            1.1,
             0.0
           ],
-          "scale": 0.95,
+          "scale": 1.05,
           "delay": 0.36
         }
       ]
@@ -6021,18 +5231,18 @@
           "color": "#FFD859",
           "forward": 2.3,
           "use_hit": true,
-          "scale": 1.05,
-          "delay": 0.04,
-          "lifetime": 0.88
+          "scale": 1.18,
+          "delay": 0.02,
+          "lifetime": 0.98
         },
         {
           "fx": "spirit:holy_mace",
           "color": "#FFF0A8",
           "forward": 2.4,
           "use_hit": true,
-          "scale": 1.24,
-          "delay": 0.32,
-          "lifetime": 0.95
+          "scale": 1.38,
+          "delay": 0.34,
+          "lifetime": 1.08
         },
         {
           "fx": "binbun:hit2",
@@ -6040,11 +5250,11 @@
           "color": "#FFE58A",
           "offset": [
             0.0,
-            0.9,
+            1.0,
             0.0
           ],
-          "scale": 0.92,
-          "delay": 0.34
+          "scale": 1.0,
+          "delay": 0.36
         }
       ]
     },
@@ -6059,20 +5269,19 @@
           "mode": "front",
           "follow": true,
           "dawn_rays": true,
-          "color": "#E87A24",
+          "color": "#F08224",
           "color2": "#FFF4C4",
-          "shield_w": 1.85,
-          "shield_h": 2.25,
-          "forward_z": -1.45,
-          "height": 1.18,
+          "shield_w": 2.05,
+          "shield_h": 2.42,
+          "forward_z": -1.35,
+          "height": 1.85,
           "lifetime": 6.0,
-          "alpha": 0.94,
-          "tilt": -28.0
+          "alpha": 0.96
         },
         {
           "fx": "aura_holy",
           "color": "#FFE58A",
-          "scale": 0.65,
+          "scale": 0.85,
           "lifetime": 6.0
         },
         {
@@ -6080,10 +5289,10 @@
           "color": "#FFD278",
           "offset": [
             0.0,
-            1.1,
+            1.15,
             -1.1
           ],
-          "scale": 0.62,
+          "scale": 0.78,
           "delay": 0.04
         }
       ]
@@ -6174,36 +5383,36 @@
           "color": "#FFE58A",
           "forward": 2.2,
           "use_hit": true,
-          "scale": 0.9,
+          "scale": 1.02,
           "delay": 0.0,
-          "lifetime": 0.75
+          "lifetime": 0.88
         },
         {
           "fx": "spirit:holy_mace",
           "color": "#FFD255",
           "forward": 2.3,
           "use_hit": true,
-          "scale": 1.15,
-          "delay": 0.24,
-          "lifetime": 0.85
+          "scale": 1.28,
+          "delay": 0.26,
+          "lifetime": 0.98
         },
         {
           "fx": "spirit:holy_mace",
           "color": "#FFFFFF",
           "forward": 2.4,
           "use_hit": true,
-          "scale": 1.4,
-          "delay": 0.48,
-          "lifetime": 1.05
+          "scale": 1.55,
+          "delay": 0.52,
+          "lifetime": 1.18
         },
         {
           "fx": "spirit:holy_pillar",
           "at": "target",
           "mode": "smite",
-          "radius": 1.85,
+          "radius": 2.15,
           "color": "#FFD95A",
-          "delay": 0.5,
-          "lifetime": 1.15
+          "delay": 0.54,
+          "lifetime": 1.25
         },
         {
           "fx": "binbun:big_flash_1",
@@ -6211,11 +5420,11 @@
           "color": "#FFE58A",
           "offset": [
             0.0,
-            0.8,
+            0.9,
             0.0
           ],
-          "scale": 0.78,
-          "delay": 0.52
+          "scale": 0.9,
+          "delay": 0.56
         }
       ]
     },
@@ -6319,10 +5528,10 @@
           "forward": 2.3,
           "use_hit": true,
           "heal_ring": true,
-          "heal_radius": 4.0,
-          "scale": 1.05,
-          "delay": 0.04,
-          "lifetime": 0.95
+          "heal_radius": 4.2,
+          "scale": 1.18,
+          "delay": 0.02,
+          "lifetime": 1.05
         },
         {
           "fx": "spirit:holy_mace",
@@ -6330,10 +5539,10 @@
           "forward": 2.4,
           "use_hit": true,
           "heal_ring": true,
-          "heal_radius": 4.2,
-          "scale": 1.22,
+          "heal_radius": 4.5,
+          "scale": 1.36,
           "delay": 0.34,
-          "lifetime": 1.05
+          "lifetime": 1.15
         },
         {
           "fx": "binbun:short_flash_4",
@@ -6341,10 +5550,10 @@
           "color": "#76FFAE",
           "offset": [
             0.0,
-            0.9,
+            1.0,
             0.0
           ],
-          "scale": 0.78,
+          "scale": 0.92,
           "delay": 0.36
         }
       ]
@@ -6711,7 +5920,7 @@
           "color": "#8EE6FF",
           "color2": "#F0FCFF",
           "color3": "#2C78BE",
-          "radius": 1.85,
+          "radius": 2.35,
           "at": "target"
         },
         {
@@ -8924,30 +8133,31 @@
         {
           "fx": "slash_crescent",
           "color": "#FFE39A",
-          "scale": 1.32,
-          "roll": 90.0,
+          "scale": 1.85,
+          "tilt": -28.0,
+          "roll": 35.0,
           "offset": [
             0.0,
-            1.05,
-            -0.9
+            1.45,
+            -1.1
           ],
-          "lifetime": 0.36
+          "lifetime": 0.46
         },
         {
           "fx": "downward_smash",
           "at": "target",
           "color": "#FFD26A",
-          "scale": 1.05,
-          "delay": 0.1
+          "scale": 1.35,
+          "delay": 0.06
         },
         {
           "fx": "spirit:armor_shatter",
           "at": "target",
-          "color": "#E9CF8E",
-          "count": 20,
-          "scale": 1.1,
-          "delay": 0.1,
-          "lifetime": 1.25
+          "color": "#FFD264",
+          "count": 22,
+          "scale": 1.25,
+          "delay": 0.06,
+          "lifetime": 1.4
         },
         {
           "fx": "binbun:shatter",
@@ -8955,11 +8165,11 @@
           "color": "#FFF4D2",
           "offset": [
             0.0,
-            0.9,
+            1.0,
             0.0
           ],
-          "scale": 0.9,
-          "delay": 0.12
+          "scale": 1.05,
+          "delay": 0.1
         }
       ]
     },
@@ -9019,41 +8229,41 @@
           "fx": "spirit:shield_emblem",
           "mode": "front",
           "follow": true,
-          "color": "#3878C8",
+          "plow": true,
+          "color": "#3082E8",
           "color2": "#FFF4D2",
-          "shield_w": 1.85,
-          "shield_h": 2.18,
-          "forward_z": -1.55,
-          "height": 1.12,
-          "lifetime": 0.72,
-          "alpha": 0.94,
-          "tilt": -28.0
+          "shield_w": 2.05,
+          "shield_h": 2.38,
+          "forward_z": -1.45,
+          "height": 1.72,
+          "lifetime": 0.82,
+          "alpha": 0.96
         },
         {
           "fx": "dash_streak",
           "color": "#C4E2FF",
-          "scale": 1.18
+          "scale": 1.32
         },
         {
           "fx": "burst_rays",
           "color": "#FFE49E",
           "offset": [
             0.0,
-            1.0,
+            1.1,
             -2.4
           ],
-          "scale": 1.15,
-          "delay": 0.24
+          "scale": 1.35,
+          "delay": 0.22
         },
         {
           "fx": "binbun:wide_flash_1",
           "color": "#FFF4D2",
           "offset": [
             0.0,
-            1.0,
+            1.05,
             -1.8
           ],
-          "scale": 0.72,
+          "scale": 0.88,
           "delay": 0.2
         }
       ]
@@ -9134,20 +8344,20 @@
       "layers": [
         {
           "fx": "spirit:aether_chain",
-          "color": "#2490FF",
-          "distance": 5.0,
-          "scale": 1.25,
-          "lifetime": 0.82
+          "color": "#2498FF",
+          "distance": 5.4,
+          "scale": 1.32,
+          "lifetime": 0.96
         },
         {
           "fx": "binbun:mproj_javelin_2",
           "color": "#9FD3FF",
           "offset": [
             0.0,
-            1.05,
+            1.25,
             -0.7
           ],
-          "scale": 0.68,
+          "scale": 0.82,
           "delay": 0.02
         }
       ]
@@ -9188,14 +8398,14 @@
       "layers": [
         {
           "fx": "spirit:earth_clamp",
-          "color": "#E2B26B",
-          "scale": 1.12,
+          "color": "#F2BC64",
+          "scale": 1.2,
           "lifetime": 3.0
         },
         {
           "fx": "earth_spikes",
-          "color": "#C49150",
-          "scale": 1.05,
+          "color": "#D49E52",
+          "scale": 1.35,
           "delay": 0.08
         },
         {
@@ -9206,7 +8416,7 @@
             0.4,
             0.0
           ],
-          "scale": 0.65,
+          "scale": 0.8,
           "delay": 0.06
         }
       ]
@@ -9224,8 +8434,8 @@
           "fx": "spirit:oathbreaker",
           "at": "target",
           "color": "#FFD85E",
-          "scale": 1.15,
-          "lifetime": 1.65
+          "scale": 1.25,
+          "lifetime": 1.85
         },
         {
           "fx": "binbun:lightning_ball",
@@ -9233,11 +8443,11 @@
           "color": "#FFE080",
           "offset": [
             0.0,
-            1.1,
+            1.15,
             0.0
           ],
-          "scale": 0.72,
-          "delay": 0.46
+          "scale": 0.92,
+          "delay": 0.44
         }
       ]
     },
@@ -9449,8 +8659,8 @@
           "color": "#FF6820",
           "color2": "#FFF098",
           "color3": "#B81E0E",
-          "width": 8.4,
-          "count": 22
+          "width": 8.8,
+          "count": 24
         },
         {
           "fx": "binbun:fire",
@@ -9502,7 +8712,7 @@
           "fx": "spirit:storm_cloud",
           "mode": "storm_sigil",
           "color": "#9ED2FF",
-          "radius": 3.5
+          "radius": 4.2
         },
         {
           "fx": "binbun:lightning_ball",
