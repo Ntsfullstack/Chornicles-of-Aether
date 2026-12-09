@@ -2267,6 +2267,8 @@ func _open_menu() -> void:
     Sfx.ui(&"ui_open")
     var popup := ModalPopup.open(popup_layer, "Menu tạm dừng", 720)
     popup.body.add_child(_make_label("Tiến trình tự lưu khi có thay đổi.\nCấp %d · %d vàng · %d vật phẩm" % [char_stats.level, char_stats.gold, char_stats.inventory.size()]))
+    popup.body.add_child(MainMenu.volume_row("Âm lượng nhạc", "music"))
+    popup.body.add_child(MainMenu.volume_row("Âm lượng hiệu ứng", "sfx"))
     var graphics_label := _make_label("Đồ hoạ (máy yếu chọn Thấp để mượt hơn)")
     popup.body.add_child(graphics_label)
     popup.body.add_child(GraphicsSettings.picker(apply_graphics))

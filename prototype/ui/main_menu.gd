@@ -224,6 +224,45 @@ func _setting_slider(parent: GridContainer, caption: String, key: String) -> voi
         value.text = "%d%%" % roundi(v * 100.0)
         _save_settings())
 
+## Thanh âm lượng dùng chung cho menu chính và menu tạm dừng trong game: đổi là nghe ngay và lưu vào settings.json.
+static func volume_row(caption: String, key: String) -> HBoxContainer:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 14)
+    var label := CozyTheme.label_style(Label.new(), 22, CozyTheme.INK, false, 0)
+    label.text = caption
+    label.custom_minimum_size = Vector2(230, 0)
+    row.add_child(label)
+    var slider := HSlider.new()
+    slider.min_value = 0.0
+    slider.max_value = 1.0
+    slider.step = 0.05
+    slider.value = float(read_settings().get(key, 0.8))
+    slider.custom_minimum_size = Vector2(300, 42)
+    slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(slider)
+    var value := CozyTheme.label_style(Label.new(), 20, CozyTheme.WOOD_DARK, true, 0)
+    value.text = "%d%%" % roundi(slider.value * 100.0)
+    value.custom_minimum_size = Vector2(70, 0)
+    row.add_child(value)
+    slider.value_changed.connect(func(v: float) -> void:
+        value.text = "%d%%" % roundi(v * 100.0)
+        store_setting(key, v))
+    return row
+
+## Ghi một khoá cài đặt (giữ nguyên các khoá khác) và áp âm lượng ngay.
+static func store_setting(key: String, value: Variant) -> void:
+    var current := read_settings()
+    current[key] = value
+    var tree := Engine.get_main_loop() as SceneTree
+    var state: Node = tree.root.get_node_or_null("GameState") if tree != null else null
+    if state != null and key in ["music", "sfx"]:
+        state.set_setting(key, clampf(float(value), 0.0, 1.0))
+    if not SaveSystem.enabled:
+        return
+    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+    if file != null:
+        file.store_string(JSON.stringify(current, "\t"))
+
 static func read_settings() -> Dictionary:
     var defaults := {"music": 0.8, "sfx": 0.8, "vibration": true}
     if FileAccess.file_exists(SETTINGS_PATH):

@@ -88,6 +88,9 @@ func _run() -> void:
 		return _fail("Training wrote a save file")
 	if not await _dash_hits_big_dummy(entry):
 		return _fail("Dash skill (Chém Chớp Nhoáng) dealt no damage to a large dummy")
+	var volume_error: String = await _pause_menu_volume(entry)
+	if not volume_error.is_empty():
+		return _fail(volume_error)
 	var ranged_error: String = await _mage_ranged_checks(entry)
 	if not ranged_error.is_empty():
 		return _fail(ranged_error)
@@ -125,6 +128,28 @@ func _dash_hits_big_dummy(entry: Node) -> bool:
 		return false
 	print("[training] dash dealt %.0f (skill=%s, dist=%.2f)" % [dealt, player.skill_id_for_button("skill_one"), player.global_position.distance_to(dummy.global_position)])
 	return dealt > 0.0
+
+## Menu tạm dừng trong game có thanh âm lượng nhạc/hiệu ứng, kéo là đổi âm lượng bus ngay.
+func _pause_menu_volume(entry: Node) -> String:
+	var game: Node = entry.get_node_or_null("PrototypeMain")
+	game._open_menu()
+	await process_frame
+	var sliders: Array[Node] = game.popup_layer.find_children("*", "HSlider", true, false)
+	if sliders.size() < 2:
+		return "Pause menu has %d volume sliders, expected 2" % sliders.size()
+	(sliders[0] as HSlider).value = 0.3
+	(sliders[1] as HSlider).value = 0.0
+	var music_db: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
+	var sfx_muted: bool = AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX"))
+	print("[training] pause menu volume: music %.1f dB, sfx muted %s" % [music_db, sfx_muted])
+	if absf(music_db - linear_to_db(0.3)) > 0.1 or not sfx_muted:
+		return "Pause menu sliders did not change the audio buses"
+	(sliders[0] as HSlider).value = 0.8
+	(sliders[1] as HSlider).value = 0.8
+	for popup: Node in game.popup_layer.get_children():
+		popup.queue_free()
+	await process_frame
+	return ""
 
 ## Chiêu pháp sư tầm xa phải trúng quái ở xa, vùng thiên thạch rơi chỗ quái, tinh linh tự đuổi quái.
 func _mage_ranged_checks(entry: Node) -> String:
