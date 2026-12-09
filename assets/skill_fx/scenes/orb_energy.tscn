@@ -1,82 +1,165 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_nvdgd"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_4rs54"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_tuegf"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_ohf6m"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_voronoi.png" id="3_okr3g"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="4_llcgu"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/soft_glow.png" id="5_apm0x"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle.gdshader" id="6_bbnvl"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wxgg4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xiahk"]
 render_priority = 0
-shader = ExtResource("2_4rs54")
+shader = ExtResource("2_ohf6m")
 shader_parameter/core_color = null
-shader_parameter/intensity = 2.4
-shader_parameter/edge_soft = 0.01
-shader_parameter/scroll_speed = null
+shader_parameter/main_tex = ExtResource("3_okr3g")
+shader_parameter/noise_tex = ExtResource("4_llcgu")
+shader_parameter/intensity = 1.65
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 2.4
 shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.01
 shader_parameter/head_fade = 0.01
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = true
+shader_parameter/rim_power = 2.0
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
 
-[sub_resource type="SphereMesh" id="SphereMesh_vdjcx"]
+[sub_resource type="SphereMesh" id="SphereMesh_1b0a1"]
 radius = 0.32
 height = 0.64
 radial_segments = 16
 rings = 10
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tuegf"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1s731"]
 render_priority = 0
-shader = ExtResource("2_4rs54")
+shader = ExtResource("2_ohf6m")
 shader_parameter/core_color = null
-shader_parameter/intensity = 4.0
-shader_parameter/edge_soft = 0.01
+shader_parameter/main_tex = ExtResource("4_llcgu")
+shader_parameter/noise_tex = ExtResource("4_llcgu")
+shader_parameter/intensity = 2.6
+shader_parameter/core_boost = 1.0
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
 shader_parameter/scroll_speed = null
 shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.01
 shader_parameter/head_fade = 0.01
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
 
-[sub_resource type="SphereMesh" id="SphereMesh_ohf6m"]
-radius = 0.14
-height = 0.28
+[sub_resource type="SphereMesh" id="SphereMesh_3jcgh"]
+radius = 0.16
+height = 0.32
 radial_segments = 10
 rings = 6
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_okr3g"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8nk1m"]
 render_priority = 0
-shader = ExtResource("2_4rs54")
+shader = ExtResource("2_ohf6m")
 shader_parameter/core_color = null
-shader_parameter/intensity = 2.0
-shader_parameter/edge_soft = null
-shader_parameter/scroll_speed = null
+shader_parameter/main_tex = ExtResource("5_apm0x")
+shader_parameter/noise_tex = ExtResource("4_llcgu")
+shader_parameter/intensity = 1.45
+shader_parameter/core_boost = 0.9
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 0.6
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.01
+shader_parameter/distort_strength = 0.02
+shader_parameter/edge_soft = 0.05
+shader_parameter/head_fade = 0.05
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = true
+shader_parameter/alpha_power = null
 
-[sub_resource type="TorusMesh" id="TorusMesh_llcgu"]
-inner_radius = 0.36
-outer_radius = 0.42
-rings = 24
-ring_segments = 4
+[sub_resource type="ArrayMesh" id="ArrayMesh_agbmq"]
+_surfaces = [{
+"aabb": AABB(-0.575, -0.575, 0, 1.15, 1.15, 1e-05),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("MzMTPzMzE78AAAAAMzMTvzMzE78AAAAAMzMTPzMzEz8AAAAAMzMTvzMzEz8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
+}]
 
-[node name="OrbEnergy" type="Node3D" unique_id=1049119200]
-script = ExtResource("1_nvdgd")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_siv1f"]
+render_priority = 0
+shader = ExtResource("6_bbnvl")
+shader_parameter/particle_tex = ExtResource("5_apm0x")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.8
+shader_parameter/use_tint = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_2181i"]
+material = SubResource("ShaderMaterial_siv1f")
+size = Vector2(0.26, 0.26)
+
+[sub_resource type="Curve" id="Curve_k7uyn"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_f30o3"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="OrbEnergy" type="Node3D" unique_id=1260798659]
+script = ExtResource("1_tuegf")
 lifetime = 0.0
 grow_time = 0.1
-fade_time = 0.2
-spin_speed = 4.0
+start_scale = 0.5
+overshoot = 0.12
+fade_time = 0.22
+spin_speed = 3.5
 category = "projectile"
 
-[node name="Shell" type="MeshInstance3D" parent="." unique_id=763868146]
-material_override = SubResource("ShaderMaterial_wxgg4")
+[node name="Shell" type="MeshInstance3D" parent="." unique_id=1234285171]
+material_override = SubResource("ShaderMaterial_xiahk")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_vdjcx")
+mesh = SubResource("SphereMesh_1b0a1")
 
-[node name="Core" type="MeshInstance3D" parent="." unique_id=1949220493]
-material_override = SubResource("ShaderMaterial_tuegf")
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1491426525]
+material_override = SubResource("ShaderMaterial_1s731")
 cast_shadow = 0
-mesh = SubResource("SphereMesh_ohf6m")
+mesh = SubResource("SphereMesh_3jcgh")
 
-[node name="Orbit" type="MeshInstance3D" parent="." unique_id=263564926]
-transform = Transform3D(1, 0, 0, 0, 0.4535961, -0.8912074, 0, 0.8912074, 0.4535961, 0, 0, 0)
-material_override = SubResource("ShaderMaterial_okr3g")
+[node name="Halo" type="MeshInstance3D" parent="." unique_id=154598156]
+material_override = SubResource("ShaderMaterial_8nk1m")
 cast_shadow = 0
-mesh = SubResource("TorusMesh_llcgu")
+mesh = SubResource("ArrayMesh_agbmq")
+
+[node name="Trail" type="CPUParticles3D" parent="." unique_id=1566103441]
+cast_shadow = 0
+amount = 24
+lifetime = 0.36
+explosiveness = 0.08
+randomness = 0.35
+mesh = SubResource("QuadMesh_2181i")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 0, 1)
+spread = 35.0
+gravity = Vector3(0, 0.4, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.5
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_k7uyn")
+color_ramp = SubResource("Gradient_f30o3")

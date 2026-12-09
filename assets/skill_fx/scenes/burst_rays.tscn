@@ -1,173 +1,39 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_aueri"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_mgh7b"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_byqxt"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_o13g1"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xxo4i"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_qmlcr"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fln00"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_cw4ti"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bcpeb"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_3fhdd"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yfdhr"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_6ys0n"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2lphp"]
-render_priority = 0
-shader = ExtResource("2_mgh7b")
-shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
-shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
-shader_parameter/sweep = null
-shader_parameter/use_fresnel = null
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_oen5c"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
-"format": 34359742487,
-"index_count": 6,
-"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
-}]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_fln00"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_cw4ti"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/star_08.png" id="3_bcpeb"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="4_3fhdd"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/shockwave_ring.png" id="5_yfdhr"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/trace_01.png" id="6_6ys0n"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle.gdshader" id="7_2lphp"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/spark_01.png" id="8_oen5c"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_um21f"]
 render_priority = 0
-shader = ExtResource("2_mgh7b")
+shader = ExtResource("2_cw4ti")
 shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
+shader_parameter/main_tex = ExtResource("3_bcpeb")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 2.0
+shader_parameter/core_boost = 0.9
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 0.6
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
+shader_parameter/distort_strength = 0.02
+shader_parameter/edge_soft = 0.05
+shader_parameter/head_fade = 0.05
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = true
+shader_parameter/alpha_power = null
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_1x1mr"]
 _surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
+"aabb": AABB(-1.1, -1.1, 0, 2.2, 2.2, 1e-05),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -175,24 +41,34 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("zcyMP83MjL8AAAAAzcyMv83MjL8AAAAAzcyMP83MjD8AAAAAzcyMv83MjD8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g7dp2"]
 render_priority = 0
-shader = ExtResource("2_mgh7b")
+shader = ExtResource("2_cw4ti")
 shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
-shader_parameter/scroll_speed = null
+shader_parameter/main_tex = ExtResource("5_yfdhr")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.35
+shader_parameter/core_boost = 0.9
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = 0.6
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
+shader_parameter/distort_strength = 0.02
+shader_parameter/edge_soft = 0.05
+shader_parameter/head_fade = 0.05
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = true
+shader_parameter/alpha_power = null
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_pp27d"]
 _surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
+"aabb": AABB(-1.4, -1.4, 0, 2.8, 2.8, 1e-05),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -200,24 +76,34 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("MzOzPzMzs78AAAAAMzOzvzMzs78AAAAAMzOzPzMzsz8AAAAAMzOzvzMzsz8AAAAA/3//f////7//f/9/////v/9//3////+//3//f////78=")
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_r4rrk"]
 render_priority = 0
-shader = ExtResource("2_mgh7b")
+shader = ExtResource("2_cw4ti")
 shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
 shader_parameter/scroll_speed = null
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_du0eo"]
 _surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
+"aabb": AABB(-0.14, 0, -1.0238162, 0.28, 1e-05, 2.0476325),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -225,24 +111,34 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("KVwPPgAAAABpDIM/KVwPvgAAAABpDIM/KVwPPgAAAABpDIO/KVwPvgAAAABpDIO/AID//////78AgP//////vwCA//////+/AID//////78=")
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xlgsp"]
 render_priority = 0
-shader = ExtResource("2_mgh7b")
+shader = ExtResource("2_cw4ti")
 shader_parameter/core_color = null
-shader_parameter/intensity = 3.2
-shader_parameter/edge_soft = 0.9
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
 shader_parameter/scroll_speed = null
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.45
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_bfnrr"]
 _surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
+"aabb": AABB(-0.14, 0, -0.9582442, 0.28, 1e-05, 1.9164884),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -250,73 +146,328 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("KVwPPgAAAAB+T3U/KVwPvgAAAAB+T3U/KVwPPgAAAAB+T3W/KVwPvgAAAAB+T3W/AID//////78AgP//////vwCA//////+/AID//////78=")
 }]
 
-[node name="BurstRays" type="Node3D" unique_id=290936946]
-script = ExtResource("1_aueri")
-lifetime = 0.35
-grow_time = 0.08
-start_scale = 0.3
-fade_start = 0.3
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6fwie"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_s53jd"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -0.85250956, 0.28, 1e-05, 1.7050191),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAAARPlo/KVwPvgAAAAARPlo/KVwPPgAAAAARPlq/KVwPvgAAAAARPlq/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ihrf"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_xuqva"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -1.0408219, 0.28, 1e-05, 2.0816438),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAACnOYU/KVwPvgAAAACnOYU/KVwPPgAAAACnOYW/KVwPvgAAAACnOYW/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v328n"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1jafn"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -1.1674572, 0.28, 1e-05, 2.3349144),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAAA9b5U/KVwPvgAAAAA9b5U/KVwPPgAAAAA9b5W/KVwPvgAAAAA9b5W/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nr5xk"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_3opfm"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -1.1867685, 0.28, 1e-05, 2.373537),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAAAI6Jc/KVwPvgAAAAAI6Jc/KVwPPgAAAAAI6Je/KVwPvgAAAAAI6Je/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_86kjv"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_jbftx"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -1.108386, 0.28, 1e-05, 2.216772),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAACY340/KVwPvgAAAACY340/KVwPPgAAAACY342/KVwPvgAAAACY342/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_guibo"]
+render_priority = 0
+shader = ExtResource("2_cw4ti")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("6_6ys0n")
+shader_parameter/noise_tex = ExtResource("4_3fhdd")
+shader_parameter/intensity = 1.8
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = null
+shader_parameter/scroll_speed = null
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.45
+shader_parameter/head_fade = 0.3
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_i2moo"]
+_surfaces = [{
+"aabb": AABB(-0.14, 0, -1.0763828, 0.28, 1e-05, 2.1527655),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("KVwPPgAAAADpxok/KVwPvgAAAADpxok/KVwPPgAAAADpxom/KVwPvgAAAADpxom/AID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qimfn"]
+render_priority = 0
+shader = ExtResource("7_2lphp")
+shader_parameter/particle_tex = ExtResource("8_oen5c")
+shader_parameter/intensity = 1.7
+shader_parameter/core_boost = 0.8
+shader_parameter/use_tint = null
+
+[sub_resource type="QuadMesh" id="QuadMesh_60b2v"]
+material = SubResource("ShaderMaterial_qimfn")
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="Curve" id="Curve_clslq"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_5mryi"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="BurstRays" type="Node3D" unique_id=2073646492]
+script = ExtResource("1_fln00")
+lifetime = 0.36
+grow_time = 0.06
+start_scale = 0.35
+overshoot = 0.15
+fade_start = 0.32
 category = "impact"
 
-[node name="Ray0" type="MeshInstance3D" parent="." unique_id=687871851]
-transform = Transform3D(0.11926916, -0.013223723, 5.780273e-10, 0, -4.371139e-08, -1, 0.22736438, 2.0506752, -8.963785e-08, 0.89451873, 1, 0.09917792)
-material_override = SubResource("ShaderMaterial_byqxt")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_o13g1")
-
-[node name="Ray1" type="MeshInstance3D" parent="." unique_id=1895682637]
-transform = Transform3D(0.094208494, -0.07432873, 3.2490122e-09, 0, -4.371139e-08, -1, 1.4142944, 1.7925577, -7.835518e-08, 0.70656365, 1, 0.5574655)
-material_override = SubResource("ShaderMaterial_xxo4i")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_qmlcr")
-
-[node name="Ray2" type="MeshInstance3D" parent="." unique_id=438763236]
-transform = Transform3D(0.021519087, -0.11805477, 5.1603375e-09, 0, -4.371139e-08, -1, 1.900197, 0.34636894, -1.5140268e-08, 0.16139321, 1, 0.8854107)
-material_override = SubResource("ShaderMaterial_fln00")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_cw4ti")
-
-[node name="Ray3" type="MeshInstance3D" parent="." unique_id=1592493622]
-transform = Transform3D(-0.042970352, -0.11204262, 4.8975384e-09, 0, -4.371139e-08, -1, 2.0889022, -0.8011314, 3.501857e-08, -0.32227767, 1, 0.84031963)
-material_override = SubResource("ShaderMaterial_bcpeb")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_3fhdd")
-
-[node name="Ray4" type="MeshInstance3D" parent="." unique_id=772882553]
-transform = Transform3D(-0.10102472, -0.06476115, 2.8307996e-09, 0, -4.371139e-08, -1, 1.2453637, -1.9427159, 8.491881e-08, -0.75768536, 1, 0.48570862)
-material_override = SubResource("ShaderMaterial_yfdhr")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_6ys0n")
-
-[node name="Ray5" type="MeshInstance3D" parent="." unique_id=1823668214]
-transform = Transform3D(-0.11837743, 0.019666795, -8.596629e-10, 0, -4.371139e-08, -1, -0.30944267, -1.8625826, 8.141607e-08, -0.88783073, 1, -0.14750093)
-material_override = SubResource("ShaderMaterial_2lphp")
-cast_shadow = 0
-mesh = SubResource("ArrayMesh_oen5c")
-
-[node name="Ray6" type="MeshInstance3D" parent="." unique_id=558022349]
-transform = Transform3D(-0.090390146, 0.07892794, -3.4500498e-09, 0, -4.371139e-08, -1, -1.158121, -1.3263077, 5.797475e-08, -0.67792606, 1, -0.59195966)
+[node name="StarFlash" type="MeshInstance3D" parent="." unique_id=84586093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 material_override = SubResource("ShaderMaterial_um21f")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_1x1mr")
 
-[node name="Ray7" type="MeshInstance3D" parent="." unique_id=1641183151]
-transform = Transform3D(-0.021840908, 0.11799565, -5.157754e-09, 0, -4.371139e-08, -1, -2.0053384, -0.37118664, 1.6225083e-08, -0.16380668, 1, -0.88496745)
+[node name="BurstRing" type="MeshInstance3D" parent="." unique_id=1970787440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 material_override = SubResource("ShaderMaterial_g7dp2")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_pp27d")
 
-[node name="Ray8" type="MeshInstance3D" parent="." unique_id=248816496]
-transform = Transform3D(0.04831282, 0.10984476, -4.801467e-09, 0, -4.371139e-08, -1, -1.89195, 0.83213294, -3.6373685e-08, 0.36234608, 1, -0.82383573)
+[node name="Ray0" type="MeshInstance3D" parent="." unique_id=1284652393]
+transform = Transform3D(0.9855144, -0.16959167, 7.413087e-09, 0, -4.371139e-08, -1, 0.16959167, 0.9855144, -4.3078202e-08, 0.88696295, 1, 0.15263247)
 material_override = SubResource("ShaderMaterial_r4rrk")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_du0eo")
 
-[node name="Ray9" type="MeshInstance3D" parent="." unique_id=1076876460]
-transform = Transform3D(0.107522644, 0.05328114, -2.3289926e-09, 0, -4.371139e-08, -1, -1.0999103, 2.2196457, -9.70238e-08, 0.8064199, 1, -0.39960846)
+[node name="Ray1" type="MeshInstance3D" parent="." unique_id=2120661922]
+transform = Transform3D(0.7056673, -0.70854336, 3.0971414e-08, 0, -4.371139e-08, -1, 0.70854336, 0.7056673, -3.0845698e-08, 0.63510054, 1, 0.63768893)
 material_override = SubResource("ShaderMaterial_xlgsp")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_bfnrr")
+
+[node name="Ray2" type="MeshInstance3D" parent="." unique_id=546252741]
+transform = Transform3D(-0.17960387, -0.983739, 4.3000597e-08, 0, -4.371139e-08, -1, 0.983739, -0.17960387, 7.850734e-09, -0.16164343, 1, 0.88536507)
+material_override = SubResource("ShaderMaterial_6fwie")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_s53jd")
+
+[node name="Ray3" type="MeshInstance3D" parent="." unique_id=1473169534]
+transform = Transform3D(-0.78955376, -0.6136814, 2.6824864e-08, 0, -4.371139e-08, -1, 0.6136814, -0.78955376, 3.4512492e-08, -0.7105983, 1, 0.55231327)
+material_override = SubResource("ShaderMaterial_2ihrf")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_xuqva")
+
+[node name="Ray4" type="MeshInstance3D" parent="." unique_id=1140020673]
+transform = Transform3D(-0.984477, 0.17551385, -7.671954e-09, 0, -4.371139e-08, -1, -0.17551385, -0.984477, 4.3032856e-08, -0.8860292, 1, -0.15796256)
+material_override = SubResource("ShaderMaterial_v328n")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_1jafn")
+
+[node name="Ray5" type="MeshInstance3D" parent="." unique_id=419556944]
+transform = Transform3D(-0.56613106, 0.82431525, -3.6031963e-08, 0, -4.371139e-08, -1, -0.82431525, -0.56613106, 2.4746374e-08, -0.509518, 1, -0.7418836)
+material_override = SubResource("ShaderMaterial_nr5xk")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_3opfm")
+
+[node name="Ray6" type="MeshInstance3D" parent="." unique_id=445253100]
+transform = Transform3D(0.12819394, 0.9917491, -4.335073e-08, 0, -4.371139e-08, -1, -0.9917491, 0.12819394, -5.6035354e-09, 0.11537439, 1, -0.89257425)
+material_override = SubResource("ShaderMaterial_86kjv")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_jbftx")
+
+[node name="Ray7" type="MeshInstance3D" parent="." unique_id=2122160430]
+transform = Transform3D(0.7738629, 0.6333532, -2.7684747e-08, 0, -4.371139e-08, -1, -0.6333532, 0.7738629, -3.3826623e-08, 0.6964766, 1, -0.5700178)
+material_override = SubResource("ShaderMaterial_guibo")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_i2moo")
+
+[node name="Sparks" type="CPUParticles3D" parent="." unique_id=465167539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+cast_shadow = 0
+amount = 22
+lifetime = 0.34
+one_shot = true
+explosiveness = 0.85
+randomness = 0.35
+local_coords = true
+mesh = SubResource("QuadMesh_60b2v")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_clslq")
+color_ramp = SubResource("Gradient_5mryi")

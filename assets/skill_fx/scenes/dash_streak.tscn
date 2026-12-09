@@ -1,23 +1,38 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_bppae"]
-[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_bqu3m"]
+[ext_resource type="Script" path="res://assets/skill_fx/skill_fx_node.gd" id="1_1kjf0"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_energy.gdshader" id="2_iduhg"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/trace_01.png" id="3_222vv"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_streaks.png" id="4_uuond"]
+[ext_resource type="Texture2D" path="res://assets/skill_fx/textures/noise_fbm.png" id="5_22mwv"]
+[ext_resource type="Shader" path="res://assets/skill_fx/shaders/fx_particle_alpha.gdshader" id="6_2oofq"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kenney_particles/smoke_04.png" id="7_fkk08"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ohuo5"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2webg"]
 render_priority = 0
-shader = ExtResource("2_bqu3m")
+shader = ExtResource("2_iduhg")
 shader_parameter/core_color = null
-shader_parameter/intensity = 2.0
-shader_parameter/edge_soft = null
-shader_parameter/scroll_speed = null
+shader_parameter/main_tex = ExtResource("3_222vv")
+shader_parameter/noise_tex = ExtResource("4_uuond")
+shader_parameter/intensity = 1.5
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = Vector2(0, -1)
+shader_parameter/scroll_speed = 5.5
 shader_parameter/noise_scale = null
-shader_parameter/head_fade = 0.3
+shader_parameter/distort_strength = 0.1
+shader_parameter/edge_soft = 0.35
+shader_parameter/head_fade = 0.25
 shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
 shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_y5ip3"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_f0qm1"]
 _surfaces = [{
-"aabb": AABB(-0.5, 0, -0.5, 1, 1e-05, 1),
+"aabb": AABB(-0.575, 0, -2.6, 1.15, 1e-05, 5.2),
 "attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
 "format": 34359742487,
 "index_count": 6,
@@ -25,19 +40,104 @@ _surfaces = [{
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 4,
-"vertex_data": PackedByteArray("AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AID//////78AgP//////vwCA//////+/AID//////78=")
+"vertex_data": PackedByteArray("MzMTPwAAAABmZiZAMzMTvwAAAABmZiZAMzMTPwAAAABmZibAMzMTvwAAAABmZibAAID//////78AgP//////vwCA//////+/AID//////78=")
 }]
 
-[node name="DashStreak" type="Node3D" unique_id=161513032]
-script = ExtResource("1_bppae")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_frt3h"]
+render_priority = 0
+shader = ExtResource("2_iduhg")
+shader_parameter/core_color = null
+shader_parameter/main_tex = ExtResource("4_uuond")
+shader_parameter/noise_tex = ExtResource("5_22mwv")
+shader_parameter/intensity = 1.2
+shader_parameter/core_boost = null
+shader_parameter/uv_scale = null
+shader_parameter/scroll_dir = Vector2(0, -1)
+shader_parameter/scroll_speed = 7.0
+shader_parameter/noise_scale = null
+shader_parameter/distort_strength = null
+shader_parameter/edge_soft = 0.4
+shader_parameter/head_fade = 0.25
+shader_parameter/sweep = null
+shader_parameter/cyl_soft = null
+shader_parameter/use_fresnel = null
+shader_parameter/rim_power = null
+shader_parameter/billboard_quad = null
+shader_parameter/alpha_power = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_oyk4x"]
+_surfaces = [{
+"aabb": AABB(-0.3, 0, -2.2, 0.6, 1e-05, 4.4),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAAAAAACAPwAAgD8AAAAAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAQADAAIA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("mpmZPgAAAADNzAxAmpmZvgAAAADNzAxAmpmZPgAAAADNzAzAmpmZvgAAAADNzAzAAID//////78AgP//////vwCA//////+/AID//////78=")
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f74hs"]
+render_priority = 0
+shader = ExtResource("6_2oofq")
+shader_parameter/particle_tex = ExtResource("7_fkk08")
+shader_parameter/noise_tex = ExtResource("5_22mwv")
+shader_parameter/opacity = 0.42
+shader_parameter/tint_mix = 0.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_di1tp"]
+material = SubResource("ShaderMaterial_f74hs")
+size = Vector2(0.42, 0.42)
+
+[sub_resource type="Curve" id="Curve_a0dep"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_hyrcw"]
+offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.72, 1, 1, 1, 0)
+
+[node name="DashStreak" type="Node3D" unique_id=2146761375]
+script = ExtResource("1_1kjf0")
 lifetime = 0.45
 grow_time = 0.05
-start_scale = 1.0
-fade_start = 0.2
+start_scale = 0.9
+fade_start = 0.22
 category = "melee"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1947329649]
-transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0.08, 2.5)
-material_override = SubResource("ShaderMaterial_ohuo5")
+[node name="Streak" type="MeshInstance3D" parent="." unique_id=322458389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 2.5)
+material_override = SubResource("ShaderMaterial_2webg")
 cast_shadow = 0
-mesh = SubResource("ArrayMesh_y5ip3")
+mesh = SubResource("ArrayMesh_f0qm1")
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=848139169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 2.3)
+material_override = SubResource("ShaderMaterial_frt3h")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_oyk4x")
+
+[node name="Dust" type="CPUParticles3D" parent="." unique_id=417040267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2.2)
+cast_shadow = 0
+amount = 14
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.85
+randomness = 0.35
+local_coords = true
+mesh = SubResource("QuadMesh_di1tp")
+emission_shape = 3
+emission_box_extents = Vector3(0.35, 0.15, 2)
+direction = Vector3(0, 0.4, 1)
+spread = 40.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+damping_min = 1.2
+damping_max = 2.2
+scale_amount_min = 0.6
+scale_amount_max = 1.35
+scale_amount_curve = SubResource("Curve_a0dep")
+color_ramp = SubResource("Gradient_hyrcw")
