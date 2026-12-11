@@ -315,7 +315,7 @@
      "legacy": true,
      "description": "Kỹ năng gốc của lớp, nâng cấp trong tab Kỹ năng.",
      "requires": [],
-     "vfx_recipe": "legacy:root_trap",
+     "vfx_recipe": "ranger_root_trap_vines",
      "icon": "res://assets/icons/skills/ranger_root_trap.png",
      "anim": "Interact",
      "stats_by_level": {

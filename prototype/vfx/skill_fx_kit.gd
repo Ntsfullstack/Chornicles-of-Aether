@@ -8833,6 +8833,40 @@ static func _spawn_ranger_trap(parent: Node, layer: Dictionary, at: Vector3, yaw
             sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             ctrl.add_child(sp)
             ctrl.spikes.append({"node": sp, "h": h, "delay": 0.04 + float(i) * 0.045})
+    elif mode == "root_trap":
+        # Bẫy Rễ (root_trap): vòng bẫy xanh trên đất + 8 rễ cây gỗ nâu-lục trồi lên ôm chặt vào tâm!
+        var root_ring := MeshInstance3D.new()
+        root_ring.mesh = _build_ring_mesh(1.35, 2.85, 24)
+        root_ring.material_override = glow_mat
+        root_ring.position.y = 0.09
+        root_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        ctrl.add_child(root_ring)
+        var bark_mat := StandardMaterial3D.new()
+        bark_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+        bark_mat.albedo_color = Color("#5A3E24")
+        bark_mat.emission_enabled = true
+        bark_mat.emission = color
+        bark_mat.emission_energy_multiplier = 0.38
+        bark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        ctrl.fade_mats.append({"mat": bark_mat, "alpha": 0.96})
+        for i in 8:
+            var ang := float(i) * TAU / 8.0
+            var rad := 2.25 * s
+            var h := (2.15 + float(i % 2) * 0.45) * s
+            var rt := MeshInstance3D.new()
+            var cm := CylinderMesh.new()
+            cm.top_radius = 0.05
+            cm.bottom_radius = 0.26
+            cm.height = h
+            cm.radial_segments = 6
+            rt.mesh = cm
+            rt.material_override = bark_mat if i % 2 == 0 else rope_mat
+            rt.position = Vector3(cos(ang) * rad, -1.0, sin(ang) * rad)
+            # Nghiêng vào trong tâm để tạo dáng rễ cây quấn trói mục tiêu
+            rt.rotation = Vector3(-sin(ang) * 0.42, -ang, cos(ang) * 0.42)
+            rt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            ctrl.add_child(rt)
+            ctrl.spikes.append({"node": rt, "h": h, "delay": 0.04 + float(i) * 0.035})
     ctrl.refresh_geoms()
     return ctrl
 
@@ -9165,7 +9199,7 @@ static func _spawn_ranger_beast(parent: Node, layer: Dictionary, at: Vector3, ya
         var eye_mat := _make_fx_mat(Color("#FFE84A"), 0.98, true)
         var spit_mat := _make_fx_mat(Color("#7CFF3E"), 0.94, true)
         ctrl.fade_mats = [{"mat": body_mat, "alpha": 0.92}, {"mat": sac_mat, "alpha": 0.95}, {"mat": eye_mat, "alpha": 0.98}, {"mat": spit_mat, "alpha": 0.94}]
-        var toad := _build_giant_toad(body_mat, sac_mat, eye_mat, 1.15 * minf(s, 1.3))
+        var toad := _build_giant_toad(body_mat, sac_mat, eye_mat, 1.65 * minf(s, 1.35))
         ctrl.add_child(toad)
         ctrl.main_pivot = toad
         # 3 tia nọc phun định kỳ về phía trước
@@ -9190,7 +9224,7 @@ static func _spawn_ranger_beast(parent: Node, layer: Dictionary, at: Vector3, ya
             var model := packed.instantiate() as Node3D
             var bmat := _setup_animal_spirit(model, path, color, "Gallop", 1.55, 0.84)
             ctrl.fade_mats.append({"mat": bmat, "alpha": 0.84})
-            model.scale = Vector3.ONE * (0.95 if mode == "spirit_wolf_summon" else 0.72) * minf(s, 1.25)
+            model.scale = Vector3.ONE * (0.95 if mode == "spirit_wolf_summon" else 1.02) * minf(s, 1.25)
             pivot.add_child(model)
         var ring_q := MeshInstance3D.new()
         ring_q.mesh = _make_ground_quad(4.6 if mode == "stag_king" else 3.6)
@@ -9740,13 +9774,13 @@ static func _spawn_barb_earth(parent: Node, layer: Dictionary, at: Vector3, yaw:
         var dist := 6.5
         if hit_pos.is_finite() and hit_pos.distance_to(at) > 0.8:
             dist = clampf(hit_pos.distance_to(at), 2.2, 10.5)
-        var boulder := _make_rock_instance(Vector3(1.15, 1.05, 1.15) * s, rock_tint)
+        var boulder := _make_rock_instance(Vector3(1.45, 1.35, 1.45) * s, rock_tint)
         ctrl.add_child(boulder)
         ctrl.projectile_rock = boulder
-        ctrl.proj_p0 = Vector3(0.0, 1.85, -0.4)
+        ctrl.proj_p0 = Vector3(0.0, 1.95, -0.4)
         ctrl.proj_p1 = Vector3(0.0, 0.55, -dist)
-        ctrl.proj_dur = 0.36
-        ctrl.proj_arc = 1.55
+        ctrl.proj_dur = 0.44
+        ctrl.proj_arc = 1.85
         # Vòng va chạm + 12 mảnh đá vỡ văng tung toé khi trúng mục tiêu
         var imp := MeshInstance3D.new()
         imp.mesh = _build_ring_mesh(0.55, 1.85, 22)
@@ -9754,12 +9788,12 @@ static func _spawn_barb_earth(parent: Node, layer: Dictionary, at: Vector3, yaw:
         imp.position = Vector3(0.0, 0.14, -dist)
         imp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         ctrl.add_child(imp)
-        ctrl.rings.append({"node": imp, "delay": 0.35, "dur": 0.72, "s0": 0.25, "s1": 1.85})
+        ctrl.rings.append({"node": imp, "delay": 0.43, "dur": 0.72, "s0": 0.25, "s1": 1.85})
         for k in 12:
             var a := float(k) * TAU / 12.0
             var frag := _make_rock_instance(Vector3.ONE * randf_range(0.24, 0.48), rock_tint)
             ctrl.add_child(frag)
-            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.35, "p0": Vector3(0.0, 0.55, -dist), "vel": Vector3(cos(a) * randf_range(3.2, 6.2), randf_range(4.2, 7.2), sin(a) * randf_range(3.2, 6.2))})
+            ctrl.rocks.append({"node": frag, "kind": "debris", "delay": 0.43, "p0": Vector3(0.0, 0.55, -dist), "vel": Vector3(cos(a) * randf_range(3.2, 6.2), randf_range(4.2, 7.2), sin(a) * randf_range(3.2, 6.2))})
         ctrl.add_child(_make_cpu_particles({"amount": 26, "lifetime": 0.85, "one_shot": true, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.58, "size": 1.15, "direction": Vector3.UP, "spread": 70.0, "vel_min": 1.5, "vel_max": 4.2, "pos": Vector3(0, 0.4, -dist)}, Color("#B89A78")))
     elif mode == "boulder_roll":
         # Tảng Đá Lăn: tảng đá khổng lồ lăn vòng tròn ngay phía trước chiến binh cùng bụi đá văng tung
@@ -10235,11 +10269,11 @@ static func _spawn_barb_beast(parent: Node, layer: Dictionary, at: Vector3, yaw:
         var hits := 5 if mode == "frenzy_rend5" else 3
         for i in hits:
             var is_fin := mode == "frenzy_rend5" and i == 4
-            var cl := _build_triple_claw_node((2.45 if is_fin else (2.25 if mode == "blood_moon_claws" else 1.85)) * s, core_mat if i % 2 == 1 else main_mat)
+            var cl := _build_triple_claw_node((2.45 if is_fin else (2.25 if mode == "blood_moon_claws" else 2.35)) * s, core_mat if i % 2 == 1 else main_mat)
             cl.position = Vector3(0.0, 1.12, -1.35)
             cl.rotation.z = deg_to_rad(38.0 if i % 2 == 0 else -38.0) if not is_fin else deg_to_rad(90.0)
             ctrl.add_child(cl)
-            ctrl.claws.append({"node": cl, "delay": float(i) * (0.13 if hits == 5 else 0.16), "dur": 0.42, "s1": 1.65 if is_fin else 1.35, "y0": -0.75 if i % 2 == 0 else 0.75, "y1": 0.75 if i % 2 == 0 else -0.75})
+            ctrl.claws.append({"node": cl, "delay": float(i) * (0.13 if hits == 5 else 0.16), "dur": 0.52, "s1": 1.65 if is_fin else 1.45, "y0": -0.75 if i % 2 == 0 else 0.75, "y1": 0.75 if i % 2 == 0 else -0.75})
         if mode == "blood_moon_claws":
             var moon_r := MeshInstance3D.new()
             moon_r.mesh = _build_ring_mesh(1.1, 2.25, 24)

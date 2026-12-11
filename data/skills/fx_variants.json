@@ -9056,6 +9056,28 @@
           "delay": 0.2
         }
       ]
+    },
+    "ranger_root_trap_vines": {
+      "name": "Bẫy Rễ",
+      "element": "wood",
+      "gen": "martial",
+      "school": "ranger_martial_1",
+      "layers": [
+        {
+          "fx": "spirit:ranger_trap",
+          "mode": "root_trap",
+          "color": "#58C848",
+          "color2": "#B8FF96",
+          "scale": 1.12,
+          "lifetime": 2.4
+        },
+        {
+          "fx": "heal_bloom",
+          "color": "#74E65C",
+          "scale": 0.85,
+          "delay": 0.14
+        }
+      ]
     }
   }
 }
