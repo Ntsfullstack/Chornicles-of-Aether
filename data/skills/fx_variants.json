@@ -6508,9 +6508,9 @@
         {
           "fx": "spirit:ranger_beast",
           "mode": "spirit_eagle",
-          "color": "#7AE660",
-          "color2": "#FFF2A2",
-          "scale": 1.05
+          "color": "#4EE88A",
+          "color2": "#F0FFF6",
+          "scale": 1.06
         },
         {
           "fx": "binbun:wide_flash_1",
@@ -6520,8 +6520,8 @@
             1.4,
             -0.6
           ],
-          "color": "#D4FF98",
-          "scale": 0.68
+          "color": "#C8FFE0",
+          "scale": 0.42
         }
       ]
     },
@@ -6772,19 +6772,24 @@
         {
           "fx": "spirit:ranger_beast",
           "mode": "giant_toad",
-          "color": "#58B830",
-          "color2": "#CEFF52",
-          "scale": 1.05
+          "offset": [
+            1.85,
+            0.0,
+            2.15
+          ],
+          "color": "#44B832",
+          "color2": "#B84CFF",
+          "scale": 1.08
         },
         {
           "fx": "binbun:shatter",
           "offset": [
-            0.0,
+            1.85,
             0.45,
-            0.0
+            2.15
           ],
           "color": "#8CF238",
-          "scale": 0.72
+          "scale": 0.62
         }
       ]
     },
@@ -7549,19 +7554,24 @@
         {
           "fx": "spirit:barb_beast",
           "mode": "stone_golem",
+          "offset": [
+            2.15,
+            0.0,
+            1.85
+          ],
           "color": "#F2B854",
           "color2": "#FFF0B8",
-          "scale": 1.06
+          "scale": 1.08
         },
         {
           "fx": "binbun:short_flash_2",
           "offset": [
-            0.0,
-            0.9,
-            0.0
+            2.15,
+            1.1,
+            1.85
           ],
           "color": "#FFD278",
-          "scale": 0.82
+          "scale": 0.78
         }
       ]
     },
