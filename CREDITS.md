@@ -80,3 +80,7 @@ QAL v1.0 (https://quaternius.com/license.html): dùng miễn phí trong game cá
 ## RPG Weapons (Free) + Treasure (Free)
 - `assets/rpg_weapons/` (73 model, 10 loại × 7 bậc) và `assets/treasure/` (rương, xu, đá quý, nhẫn, chìa khoá, cuộn giấy) — bản Free, tải từ itch.io. Zip **không kèm file license**: cần xác nhận tác giả + điều khoản trên trang tải trước khi phát hành.
 - `assets/food/` — Food Mega Pack (Free), cùng nguồn/tác giả với RPG Weapons + Treasure; zip **không kèm license** → cần xác nhận trước khi phát hành.
+
+## Thú triệu hồi (assets/summons_src/)
+- `quaternius_frog.glb` — "Frog" của **Quaternius**, license **CC0 1.0** (https://poly.pizza/m/9Z2V8fpazF).
+- `sherkiz_hawk.glb` — "Hawk Lp Rigged" của **Sherkiz**, license **CC BY 3.0** (https://poly.pizza/m/RkN6MEbP6g) — **bắt buộc ghi công** trong màn Credits và trang store. Đã chỉnh sửa (tô màu linh hồn, đổi tỉ lệ).
