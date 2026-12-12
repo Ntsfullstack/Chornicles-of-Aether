@@ -7943,7 +7943,10 @@ static func _make_rock_instance(scale_vec: Vector3, tint_col: Color, glow_col: C
         mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
         mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
         mat.albedo_color = tint_col
-        mat.albedo_texture = TEX_VORONOI
+        # noise_voronoi là texture đóng gói nhiều kênh (xanh/tím) — dùng fbm xám, triplanar vì UV atlas KayKit dồn một điểm
+        mat.albedo_texture = TEX_FBM
+        mat.uv1_triplanar = true
+        mat.uv1_scale = Vector3.ONE * 0.9
         mat.roughness = 0.88
         if glow_col.a > 0.05:
             mat.emission_enabled = true
