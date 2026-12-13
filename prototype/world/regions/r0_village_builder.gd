@@ -12,6 +12,8 @@ const VILLAGE_PLAZA := Rect2(-13.0, -2.5, 18.0, 15.0)
 const VILLAGE_ROAD_HALF := 6.0
 const MEGA_VILLAGE := "res://assets/quaternius/medieval_village/"
 const FANTASY_PROPS := "res://assets/quaternius/fantasy_props/"
+const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
+const CUSTOM_ENV := "res://assets/custom/environment/"
 
 var village_map: MapAreaScript
 var fade_occluders: Array[Node3D] = []
@@ -31,8 +33,7 @@ func build(host: Node3D) -> void:
     # Viền rừng (cây lớn) quanh bản đồ.
     # Cây viền + cỏ hoa MegaKit: world/regions/r0_village/nature.json (tools/world/scatter_nature.gd).
     add_child(NatureVegetation.new().setup("r0_village"))
-    for pos in [Vector3(12.0, 0.0, 22.0), Vector3(18.0, 0.0, -7.0), Vector3(-17.0, 0.0, -7.0), Vector3(8.0, 0.0, -9.0), Vector3(-5.0, 0.0, -18.0), Vector3(-22.0, 0.0, 9.0)]:
-        _add_rock(pos)
+    _add_village_rocks()
     _build_village()
     _add_pack_showcase()
     _build_graveyard()
@@ -42,6 +43,7 @@ func build(host: Node3D) -> void:
     if not host.has_meta("capture_region"):
         _add_village_ambient_audio()
     _build_north_gate()
+    _add_village_custom_props()
     _build_boundary()
     _batch_static_scenery()
     _add_npcs(host)
@@ -224,15 +226,22 @@ func _build_village_extra_landmarks() -> void:
     _add_env(HEX_EXTRA + "wheelbarrow.gltf", Vector3(-23.7, 0.0, -9.1), -20.0, 4.3, true)
     _add_fence_line(Vector3(17.5, 0.0, 12.7), Vector3(17.5, 0.0, 7.8))
     _add_fence_line(Vector3(26.8, 0.0, 14.0), Vector3(26.8, 0.0, 8.2))
-    for x: float in [-29.0, -27.5, -26.0]:
-        var soil := BoxMesh.new()
-        soil.size = Vector3(1.1, 0.06, 6.0)
-        var row := MeshInstance3D.new()
-        row.mesh = soil
-        row.material_override = _material(Color("#856444"))
-        row.position = Vector3(x, 0.025, -11.7)
-        row.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        add_child(row)
+    var soil_box := BoxMesh.new()
+    soil_box.size = Vector3(1.1, 0.06, 6.0)
+    var soil_mm := MultiMesh.new()
+    soil_mm.transform_format = MultiMesh.TRANSFORM_3D
+    soil_mm.mesh = soil_box
+    soil_mm.instance_count = 3
+    var soil_xs: Array[float] = [-29.0, -27.5, -26.0]
+    for si in soil_xs.size():
+        soil_mm.set_instance_transform(si, Transform3D(Basis.IDENTITY, Vector3(soil_xs[si], 0.025, -11.7)))
+    var soil_node := MultiMeshInstance3D.new()
+    soil_node.name = "FarmSoilRows"
+    soil_node.multimesh = soil_mm
+    soil_node.material_override = _material(Color("#856444"))
+    soil_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    soil_node.visibility_range_end = 44.0
+    add_child(soil_node)
     _add_prop_multimesh(HEX_EXTRA + "haybale.gltf",
         [Vector3(-25, 0, -9), Vector3(-26.5, 0, -8), Vector3(24.4, 0, 14.0)], 4.1, "VillageHay", true)
     _add_prop_multimesh(HEX_EXTRA + "barrel.gltf",
@@ -294,7 +303,7 @@ func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech
         _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
 
 func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String,
-        collide: bool = false) -> void:
+        collide: bool = false, keep_materials: bool = false) -> void:
     var packed := load(path) as PackedScene
     if packed == null:
         return
@@ -303,9 +312,32 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     if mesh_node == null or mesh_node.mesh == null:
         source.free()
         return
+    var mesh := mesh_node.mesh.duplicate() as Mesh
+    if keep_materials and path.begins_with(CUSTOM_ENV):
+        var is_moss_rock := path.contains("ENV_Rock_Moss")
+        var rock_shader := preload("res://world/shared/vegetation.gdshader") if is_moss_rock else null
+        for s in mesh.get_surface_count():
+            var sm := mesh.surface_get_material(s)
+            if sm is StandardMaterial3D:
+                if is_moss_rock:
+                    var rmat := ShaderMaterial.new()
+                    rmat.shader = rock_shader
+                    rmat.set_shader_parameter("wind", 0.0)
+                    rmat.set_shader_parameter("occlude", false)
+                    rmat.set_shader_parameter("use_vertex_color", true)
+                    rmat.set_shader_parameter("sun_wrap", 0.35)
+                    rmat.set_shader_parameter("color", sm.albedo_color)
+                    rmat.set_shader_parameter("textured", sm.albedo_texture != null)
+                    if sm.albedo_texture != null:
+                        rmat.set_shader_parameter("albedo", sm.albedo_texture)
+                    mesh.surface_set_material(s, rmat)
+                else:
+                    var dup := sm.duplicate() as StandardMaterial3D
+                    dup.vertex_color_use_as_albedo = true
+                    mesh.surface_set_material(s, dup)
     var multi := MultiMesh.new()
     multi.transform_format = MultiMesh.TRANSFORM_3D
-    multi.mesh = mesh_node.mesh
+    multi.mesh = mesh
     multi.instance_count = positions.size()
     for index in positions.size():
         var yaw := index * 0.83
@@ -318,11 +350,12 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     var batch := MultiMeshInstance3D.new()
     batch.name = label
     batch.multimesh = multi
-    KayKitCharacter.apply_toon(source)
-    batch.material_override = mesh_node.material_override
+    if not keep_materials:
+        KayKitCharacter.apply_toon(source)
+        batch.material_override = mesh_node.material_override
     batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    batch.visibility_range_end = 58.0
-    batch.visibility_range_end_margin = 6.0
+    batch.visibility_range_end = 46.0 if not label.begins_with("Boundary") else 68.0
+    batch.visibility_range_end_margin = 5.0
     add_child(batch)
     source.free()
 
@@ -407,8 +440,8 @@ func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value:
     KayKitCharacter.apply_toon(instance)
     if not cast_shadow:
         for mesh_node: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
-            mesh_node.visibility_range_end = 58.0
-            mesh_node.visibility_range_end_margin = 6.0
+            mesh_node.visibility_range_end = 42.0
+            mesh_node.visibility_range_end_margin = 5.0
             mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     var filename := path.get_file().to_lower()
     if filename.begins_with("building_") or filename.begins_with("crypt"):
@@ -485,8 +518,41 @@ func _add_tree(position: Vector3) -> void:
         body.add_child(collider)
         add_child(body)
 
-func _add_rock(position: Vector3) -> void:
-    _add_env("res://assets/kaykit/forest/models/Rock_1_D_Color1.gltf", position, fmod(position.x * 53.0, 360.0), 1.5, true)
+func _add_village_rocks() -> void:
+    # Gom 6 tảng đá nội khu làng thành 2 MultiMesh phủ rêu (tiết kiệm 4 draw call).
+    _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_01.glb", [
+        Vector3(12.0, -0.1, 22.0),
+        Vector3(-17.0, -0.1, -7.0),
+        Vector3(-5.0, -0.1, -18.0),
+    ], 1.08, "VillageRocks_MossA", true, true)
+    _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_03.glb", [
+        Vector3(18.0, -0.1, -7.0),
+        Vector3(8.0, -0.1, -9.0),
+        Vector3(-22.0, -0.1, 9.0),
+    ], 1.02, "VillageRocks_MossB", true, true)
+
+
+func _add_village_custom_props() -> void:
+    var gate := _world_data.poi_position("village_north")
+    _add_prop_multimesh(CUSTOM_ENV + "wooden_signpost.glb", [
+        gate + Vector3(6.6, -0.02, -3.2),
+    ], 0.95, "VillageSignposts", false, true)
+    _add_prop_multimesh(CUSTOM_ENV + "fallen_log_moss.glb", [
+        Vector3(-24.5, -0.03, -15.0),
+        Vector3(23.0, -0.03, -18.5),
+    ], 1.0, "VillageFallenLogs", false, true)
+    _add_prop_multimesh(CUSTOM_ENV + "mossy_stump.glb", [
+        Vector3(-25.0, -0.03, 18.5),
+        Vector3(16.5, -0.03, -24.0),
+    ], 1.0, "VillageStumps", false, true)
+    _add_prop_multimesh(NATURE + "Bush_Common_Flowers.gltf", [
+        gate + Vector3(-8.5, 0.0, 2.5),
+        gate + Vector3(8.5, 0.0, 2.8),
+        Vector3(-14.5, 0.0, -5.0),
+        Vector3(-12.8, 0.0, 14.5),
+        Vector3(14.5, 0.0, 11.0),
+        Vector3(9.5, 0.0, -14.0),
+    ], 0.95, "VillageFlowerBushes", false, true)
 
 func _build_north_gate() -> void:
     var at := _world_data.poi_position("village_north")
@@ -496,27 +562,27 @@ func _build_north_gate() -> void:
         _add_fence_line(at + Vector3(side * 7.4, 0, 0), at + Vector3(side * 14.4, 0, 0))
 
 func _build_boundary() -> void:
-    var rock := K + "forest/models/Rock_1_D_Color1.gltf"
+    # Gộp toàn bộ đá biên giới (Đông/Tây/Bắc/Nam) thành 2 MultiMesh phủ rêu (giảm 3 draw call).
+    var rock_ew := CUSTOM_ENV + "rocks/ENV_Rock_Moss_01.glb"
+    var rock_ns := CUSTOM_ENV + "rocks/ENV_Rock_Moss_03.glb"
+    var bank_all: Array[Vector3] = []
+    var ns_all: Array[Vector3] = []
     for side: float in [-1.0, 1.0]:
         if side < 0.0:
             _box_collision(Vector3(-35, 1.7, 0), Vector3(2, 6, 70))
         # The R2 builder closes the east seam except for the gate.
         _box_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
-        var bank: Array[Vector3] = []
         for i in 9:
             var z: float = (i - 4) * 7.7
             if side < 0.0 or absf(z - CoastLayout.GATE_Z) >= CoastLayout.GATE_HALF + 2.0:
-                bank.append(Vector3(side * 34, -0.36, z))
-        _add_prop_multimesh(rock, bank, 3.5, "BoundaryRocks")
-        var north: Array[Vector3] = []
+                bank_all.append(Vector3(side * 34, -0.22, z))
         for i in 4:
-            north.append(Vector3(side * (11 + i * 7.0), -0.36, -35))
-        _add_prop_multimesh(rock, north, 3.8, "NorthRocks")
+            ns_all.append(Vector3(side * (11 + i * 7.0), -0.22, -35))
     _box_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
-    var south: Array[Vector3] = []
     for i in 10:
-        south.append(Vector3((i - 4.5) * 7, -0.36, 34))
-    _add_prop_multimesh(rock, south, 3.5, "SouthRocks")
+        ns_all.append(Vector3((i - 4.5) * 7, -0.22, 34))
+    _add_prop_multimesh(rock_ew, bank_all, 2.35, "BoundaryRocks_EW", false, true)
+    _add_prop_multimesh(rock_ns, ns_all, 2.40, "BoundaryRocks_NS", false, true)
 
 func _box_collision(at: Vector3, size: Vector3, yaw: float = 0.0) -> void:
     var body := StaticBody3D.new()

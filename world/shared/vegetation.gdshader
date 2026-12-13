@@ -15,6 +15,9 @@ varying float local_height;
 // Đổi màu lá (vd. lá thu cam) giữ sáng tối của texture.
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float tint_amount = 0.0;
+// Hỗ trợ Vertex Color AO + gradient tán cây (Blender stylized trees).
+uniform bool use_vertex_color = false;
+uniform float sun_wrap = 0.0;
 // Cây sát camera mờ dần (dither) để camera không chui vào tán.
 uniform bool occlude = true;  // tắt cho cỏ/hoa: bỏ qua đục lỗ quanh nhân vật + mờ sát camera
 const float NEAR_FADE_START = 10.0;
@@ -71,6 +74,9 @@ void fragment() {
     }
     }
     vec3 albedo_rgb = sample_color.rgb;
+    if (use_vertex_color) {
+        albedo_rgb *= COLOR.rgb;
+    }
     if (tint_amount > 0.0) {
         float lum = dot(albedo_rgb, vec3(0.299, 0.587, 0.114));
         albedo_rgb = mix(albedo_rgb, tint.rgb * (0.55 + lum * 1.1), tint_amount);
@@ -87,5 +93,14 @@ void fragment() {
 void light() {
     float lambert = dot(NORMAL, LIGHT);
     float band = mix(0.49, 1.0, smoothstep(0.06, 0.44, lambert));
-    DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR.rgb / PI;
+    if (sun_wrap > 0.0) {
+        float wrap = smoothstep(-0.25, 0.65, lambert);
+        vec3 shadow_tint = vec3(0.42, 0.50, 0.58);
+        vec3 lit_tint = vec3(1.06, 1.04, 0.96);
+        vec3 toon_col = mix(shadow_tint, lit_tint, smoothstep(0.08, 0.52, lambert));
+        float rim = pow(clamp(1.0 - max(dot(NORMAL, VIEW), 0.0), 0.0, 1.0), 2.6) * wrap;
+        DIFFUSE_LIGHT += (toon_col + vec3(0.24, 0.22, 0.10) * rim * sun_wrap) * ATTENUATION * LIGHT_COLOR.rgb / PI;
+    } else {
+        DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR.rgb / PI;
+    }
 }

@@ -11,6 +11,7 @@ const LOG_A := "res://assets/kaykit/resources/models/Wood_Log_A.gltf"
 const LOG_B := "res://assets/kaykit/resources/models/Wood_Log_B.gltf"
 const DECK_TILE := "res://assets/kaykit/dungeon/models/floor_wood_large.gltf"
 const LANTERN := "res://assets/kaykit/halloween/models/post_lantern.gltf"
+const CUSTOM_ENV := "res://assets/custom/environment/"
 const H := "res://assets/kaykit/halloween/models/"
 const D := "res://assets/kaykit/dungeon/models/"
 const P := "res://assets/kaykit/hexagon/decoration/props/"
@@ -37,7 +38,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _scatter = Scatter.load_points()
     var graphics := GraphicsSettings.profile()
     density_tier = int(graphics["density_tier"])
-    canopy_range = float(graphics["canopy_range"])
+    canopy_range = minf(float(graphics["canopy_range"]), 68.0)
     _ground_material.shader = GROUNDS
     _ground_material.set_shader_parameter("splat", load(Layout.DIR + "splat.png"))
     NaturePalette.apply(_ground_material)
@@ -59,6 +60,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _camp(capture)
     _viewpoint()
     _gate(capture)
+    _forest_custom_props(capture)
     _flush_props()
     # Mở khe cổng đầm lầy ở tường tây. Hai đoạn tường vẫn chặn mép rừng còn cổng có lối đi.
     _box_collision(Vector3(-78.5, 10, -140), Vector3(1.5, 38, 110))
@@ -96,19 +98,29 @@ func _make_chunk(coord: Vector2i, data: Chunk) -> Node3D:
     _add_trunks(chunk, coord)
     return chunk
 
-## Thân cây có va chạm khớp đúng cây đang hiện theo mật độ đồ hoạ.
+## Thân cây có va chạm khớp đúng cây đang hiện theo mật độ đồ hoạ (-25% giảm 1/4 mật độ + Liễu/Hoa).
 func _add_trunks(chunk: Node3D, coord: Vector2i) -> void:
     var trunks := StaticBody3D.new()
     trunks.name = "Trunks"
     chunk.add_child(trunks)
     var plants: Dictionary = _scatter.get(Scatter.key(coord), {})
+    var origin := _bounds.position + Vector2(coord * _chunk_size)
+    var trunk_by_id: Dictionary = {}
+    for sp: Dictionary in Scatter.SPECIES:
+        trunk_by_id[str(sp.id)] = float(sp.get("trunk", 0.0))
     for species: Dictionary in Scatter.SPECIES:
-        var trunk_radius := float(species.get("trunk", 0.0))
-        if trunk_radius <= 0.0:
+        var base_id := str(species.id)
+        if float(species.get("trunk", 0.0)) <= 0.0:
             continue
-        for point: Array in plants.get(species.id, []):
+        for point: Array in plants.get(base_id, []):
             if not _visible_tier(point):
                 continue
+            var wx := origin.x + float(point[0])
+            var wz := origin.y + float(point[2])
+            if not _keep_point(base_id, wx, wz):
+                continue
+            var eff_id := _effective_species_id(base_id, wx, wz)
+            var trunk_radius := float(trunk_by_id.get(eff_id, species.get("trunk", 0.0)))
             var size := float(point[4])
             var cylinder := CylinderShape3D.new()
             cylinder.radius = trunk_radius * size
@@ -121,11 +133,32 @@ func _add_trunks(chunk: Node3D, coord: Vector2i) -> void:
 func _visible_tier(point: Array) -> bool:
     return point.size() < 6 or int(point[5]) <= density_tier
 
+func _point_hash(species_id: String, wx: float, wz: float) -> int:
+    return absi((int(round(wx * 13.7)) * 73856093) ^ (int(round(wz * 17.3)) * 19349663) ^ species_id.hash())
+
+## Giảm 1/4 (-25%) mật độ rải một cách tất định để tối ưu hiệu năng đồ hoạ cao (khớp thân cây 1-1).
+func _keep_point(species_id: String, wx: float, wz: float) -> bool:
+    return (_point_hash(species_id, wx, wz) % 4) != 0
+
+## Phân bổ thêm 2 loài cây mới (Liễu Rủ ven suối/trảng & Cây Hoa Anh Đào điểm xuyết) từ điểm rải sồi.
+func _effective_species_id(species_id: String, wx: float, wz: float) -> String:
+    var h := _point_hash(species_id, wx, wz)
+    if species_id == "oak_b":
+        if absf(wz - Layout.stream_z(wx)) < 18.0 or (h % 5) == 0:
+            return "willow"
+    elif species_id == "oak_c":
+        if (h % 4) == 1:
+            return "blossom"
+    elif species_id == "oak_a":
+        if (h % 6) == 2:
+            return "blossom"
+    return species_id
+
 ## Đổi mức đồ hoạ khi đang chơi: dựng lại cây cỏ + thân cây của các chunk đang nạp.
 func set_graphics(level: String) -> void:
     var graphics := GraphicsSettings.profile(level)
     density_tier = int(graphics["density_tier"])
-    canopy_range = float(graphics["canopy_range"])
+    canopy_range = minf(float(graphics["canopy_range"]), 68.0)
     _scattered_meshes.clear()
     for coord: Vector2i in streamer.active_chunks:
         var chunk: Node3D = streamer.active_chunks[coord]
@@ -139,7 +172,8 @@ func set_graphics(level: String) -> void:
 func _queue_vegetation(coord: Vector2i) -> void:
     if _dirty_vegetation.is_empty():
         _rebuild_vegetation.call_deferred()
-    _dirty_vegetation[Vector2i(coord.x >> 1, coord.y >> 1)] = true
+    # Gom thành siêu ô 4x4 chunk (128m) để giảm ~50+ draw call ở Cổng Bắc & Quảng Trường.
+    _dirty_vegetation[Vector2i(coord.x >> 2, coord.y >> 2)] = true
 
 # Ground, navigation and collision still stream independently in 32 m chunks.
 func _rebuild_vegetation() -> void:
@@ -149,25 +183,48 @@ func _rebuild_vegetation() -> void:
             remove_child(previous)
             previous.queue_free()
             _vegetation_batches.erase(tile)
-        var first := tile * 2
+        var first := tile * 4
         var batch := Node3D.new()
         batch.name = "Vegetation_%d_%d" % [tile.x, tile.y]
         var origin := _bounds.position + Vector2(first * _chunk_size)
         batch.position = Vector3(origin.x, 0.0, origin.y)
-        for species: Dictionary in Scatter.SPECIES:
-            var points: Array[Transform3D] = []
-            for z in 2:
-                for x in 2:
-                    var chunk := first + Vector2i(x, z)
-                    if not streamer.active_chunks.has(chunk):
+        var grouped: Dictionary = {}
+        for z in 4:
+            for x in 4:
+                var chunk := first + Vector2i(x, z)
+                if not streamer.active_chunks.has(chunk):
+                    continue
+                var plants: Dictionary = _scatter.get(Scatter.key(chunk), {})
+                for species: Dictionary in Scatter.SPECIES:
+                    var base_id := str(species.id)
+                    var list: Array = plants.get(base_id, [])
+                    if list.is_empty():
                         continue
-                    var plants: Dictionary = _scatter.get(Scatter.key(chunk), {})
-                    for point: Array in plants.get(species.id, []):
+                    for point: Array in list:
                         if not _visible_tier(point):
                             continue
-                        var at := Vector3(float(point[0]) + x * _chunk_size, point[1], float(point[2]) + z * _chunk_size)
-                        var basis := Basis(Vector3.UP, float(point[3])).scaled(Vector3.ONE * float(point[4]))
-                        points.append(Transform3D(basis, at))
+                        var lx := float(point[0]) + x * _chunk_size
+                        var lz := float(point[2]) + z * _chunk_size
+                        var wx := origin.x + lx
+                        var wz := origin.y + lz
+                        if not _keep_point(base_id, wx, wz):
+                            continue
+                        var eff_id := _effective_species_id(base_id, wx, wz)
+                        var sc := float(point[4])
+                        if eff_id == "willow":
+                            sc *= 1.04
+                        elif eff_id == "blossom":
+                            sc *= 0.94
+                        elif eff_id == "flowers_a" or eff_id == "flowers_b":
+                            sc *= 1.45
+                        var at := Vector3(lx, float(point[1]), lz)
+                        var basis := Basis(Vector3.UP, float(point[3])).scaled(Vector3.ONE * sc)
+                        var arr: Array[Transform3D] = grouped.get(eff_id, [] as Array[Transform3D])
+                        arr.append(Transform3D(basis, at))
+                        grouped[eff_id] = arr
+        for species: Dictionary in Scatter.SPECIES:
+            var sid := str(species.id)
+            var points: Array[Transform3D] = grouped.get(sid, [] as Array[Transform3D])
             if not points.is_empty():
                 _add_vegetation(batch, species, points)
         if batch.get_child_count() > 0:
@@ -222,19 +279,24 @@ func _vegetation_mesh(species: Dictionary) -> Mesh:
         model.free()
         return null
     var mesh := source.mesh.duplicate() as Mesh
+    var is_custom_tree := str(species.path).begins_with(CUSTOM_ENV)
     for surface in mesh.get_surface_count():
         var original := mesh.surface_get_material(surface) as StandardMaterial3D
         var material := ShaderMaterial.new()
         material.shader = VEGETATION
         material.set_shader_parameter("fade_distance", canopy_range if str(species.group) == "canopy" else float(species.get("range", 0.0)))
         material.set_shader_parameter("wind", float(species.wind))
+        if is_custom_tree:
+            material.set_shader_parameter("use_vertex_color", true)
+            if original != null and original.resource_name.begins_with("Lea"):
+                material.set_shader_parameter("sun_wrap", 0.55)
         if species.has("leaf_tint") and original != null and original.resource_name.begins_with("Lea"):
             material.set_shader_parameter("tint", Color(str(species.leaf_tint)))
             material.set_shader_parameter("tint_amount", 0.9)
         if str(species.group) == "ground":
             material.set_shader_parameter("occlude", false)
-        if str(species.get("cover", "")) == "grass":
-            material.set_shader_parameter("ground_blend", 0.75)
+        if str(species.get("cover", "")) == "grass" and not str(species.id).begins_with("flowers"):
+            material.set_shader_parameter("ground_blend", 0.52 if is_custom_tree else 0.75)
             material.set_shader_parameter("ground_color", NaturePalette.GRASS_A)
         if original != null:
             material.set_shader_parameter("color", original.albedo_color)
@@ -289,10 +351,20 @@ func _bridge(capture: bool) -> void:
         handrails.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.3, 0.3, (length - 0.4) / 1.35)), at + Vector3(x, 0.95, 0.0)))
     _piece_multimesh(LOG_B, posts, "Cọc lan can")
     _piece_multimesh(LOG_B, handrails, "Tay vịn")
-    # Hai cột đèn lồng ở hai đầu cầu (chéo nhau).
+    # Hai cột đèn lồng ở hai đầu cầu (chéo nhau) + ánh sáng ấm nhẹ.
     if not capture:
-        _prop(LANTERN, at + Vector3(-width * 0.5 - 0.4, 0.0, length * 0.5 + 0.3), 0.55, 0.0)
-        _prop(LANTERN, at + Vector3(width * 0.5 + 0.4, 0.0, -length * 0.5 - 0.3), 0.55, PI)
+        var l1 := at + Vector3(-width * 0.5 - 0.4, 0.0, length * 0.5 + 0.3)
+        var l2 := at + Vector3(width * 0.5 + 0.4, 0.0, -length * 0.5 - 0.3)
+        _prop(LANTERN, l1, 0.55, 0.0)
+        _prop(LANTERN, l2, 0.55, PI)
+        for lp: Vector3 in [l1, l2]:
+            var omni := OmniLight3D.new()
+            omni.position = lp + Vector3(0.0, 1.35, 0.0)
+            omni.light_color = Color("#FFBE6B")
+            omni.light_energy = 1.15
+            omni.omni_range = 6.0
+            omni.shadow_enabled = false
+            add_child(omni)
     # Va chạm: mặt cầu phẳng + tường hai bên (lan can phía trên, kéo xuống tận lòng suối để
     # không chui vào gầm cầu từ dốc bờ).
     _box_collision(at - Vector3.UP * 0.08, Vector3(width, 0.16, length))
@@ -316,7 +388,9 @@ func _meteor(capture: bool) -> void:
     for i in 7:
         var angle := float(i) * TAU / 7.0 + 0.1
         var offset := Vector3(cos(angle), 0, sin(angle))
-        _prop(Scatter.NATURE + "Rock_Medium_2.gltf", at + offset * 7.6, 1.45, angle)
+        var rock_file := "rocks/ENV_Rock_Moss_0%d.glb" % ((i % 3) + 1)
+        var rock_scale := 1.25 + float((i * 37) % 10) * 0.042
+        _prop(CUSTOM_ENV + rock_file, at + offset * 7.6, rock_scale, angle * 1.7)
     for i in 5:
         var shard := CylinderMesh.new()
         shard.top_radius = 0.0
@@ -375,16 +449,81 @@ func _viewpoint() -> void:
     _prop(H + "bench.gltf", at + Vector3(-2.5, 0, -2.4), 1.25, PI * 0.75)
     _prop(H + "post_lantern.gltf", at + Vector3(2.8, 0, -1.0), 1.1, 0.0)
     for i in 3:
-        _prop(Scatter.NATURE + "Rock_Medium_1.gltf", at + Vector3(-4.8, 0, -2.8 + i * 3.1), 1.25, float(i))
+        var vp_rock := "rocks/ENV_Rock_Moss_0%d.glb" % ((i % 3) + 1)
+        _prop(CUSTOM_ENV + vp_rock, at + Vector3(-4.8, 0, -2.8 + i * 3.1), 1.15 + float(i) * 0.12, float(i) * 1.4)
 
 func _gate(capture: bool) -> void:
     var at := _world.poi_position("lighthouse_gate")
     _prop(D + "wall_doorway_sides.gltf", at + Vector3(0, 0, -3.5), 1.55, 0.0)
     for side: float in [-1.0, 1.0]:
         _prop(D + "torch_lit.gltf", at + Vector3(side * 3.1, 1.7, -3.0), 1.0, 0.0)
-        _prop(Scatter.NATURE + "Rock_Medium_2.gltf", at + Vector3(side * 5.4, 0, -4.5), 2.7, side)
+        _prop(CUSTOM_ENV + ("rocks/ENV_Rock_Moss_01.glb" if side < 0.0 else "rocks/ENV_Rock_Moss_03.glb"), at + Vector3(side * 5.4, 0, -4.5), 2.55, side * 1.3)
     if not capture:
         SkillVFX.portal(self, at + Vector3(0, 0, -3.05), [Color("#DDB9FF"), Color("#4C2679")], 1.5)
+
+
+func _forest_custom_props(_capture: bool) -> void:
+    # Tích hợp 4 prop Blender 5.3 + bụi hoa + đá cuội ven suối vào R1 (gom MultiMesh trong _flush_props).
+    var htex := load(Layout.DIR + "heightmap.png") as Texture2D
+    var hmap: Image = htex.get_image() if htex != null else null
+    var snap := func(x: float, z: float, fallback_y: float = 0.0) -> Vector3:
+        if hmap == null:
+            return Vector3(x, fallback_y, z)
+        return Vector3(x, Layout.baked_height(hmap, Vector2(x, z) - _bounds.position), z)
+
+    var bridge := _world.poi_position("forest_bridge")
+    var crater := _world.poi_position("meteor_crater")
+    var camp := _world.poi_position("forest_bandit_camp")
+    var entrance := _world.poi_position("forest_entrance")
+
+    # 1. Biển chỉ đường gỗ tại đầu nam cầu gỗ (tách khỏi mố đá)
+    _prop(CUSTOM_ENV + "wooden_signpost.glb", snap.call(bridge.x + 4.6, bridge.z + 7.4, bridge.y) - Vector3.UP * 0.04, 0.92, -0.45)
+
+    # 2. Cụm lá súng & hoa sen nổi dọc Suối Lam (tránh lòng cầu |x| < 4.8)
+    for lx: float in [-34.0, -24.5, -16.0, -9.2, 8.8, 15.5, 23.0, 31.5]:
+        var sz := Layout.stream_z(lx) + sin(lx * 0.7) * 0.85
+        _prop(CUSTOM_ENV + "lily_pad_cluster.glb", Vector3(lx, Layout.WATER_Y + 0.06, sz), 1.05 + fmod(absf(lx), 0.25), lx * 0.6)
+
+    # 3. Đá phủ rêu & mố đá hai đầu cầu gỗ (gọn sát bờ nước, không đè cột đèn)
+    for side: float in [-1.0, 1.0]:
+        var rx := bridge.x + side * 2.95
+        _prop(CUSTOM_ENV + ("rocks/ENV_Rock_Moss_01.glb" if side < 0.0 else "rocks/ENV_Rock_Moss_03.glb"),
+            snap.call(rx, bridge.z + 4.9, bridge.y) - Vector3.UP * 0.14, 0.62, side * 1.1)
+        _prop(CUSTOM_ENV + ("rocks/ENV_Rock_Moss_03.glb" if side < 0.0 else "rocks/ENV_Rock_Moss_01.glb"),
+            snap.call(rx, bridge.z - 4.9, bridge.y) - Vector3.UP * 0.14, 0.60, -side * 0.9)
+    for i in 16:
+        var px := -28.0 + float(i) * 3.7
+        if absf(px - bridge.x) < 4.5:
+            continue
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var pz := Layout.stream_z(px) + side * (4.1 + float(i % 3) * 0.45)
+        var peb := "Pebble_Round_1.gltf" if i % 2 == 0 else "Pebble_Round_3.gltf"
+        _prop(Scatter.NATURE + peb, snap.call(px, pz) - Vector3.UP * 0.03, 0.95 + float(i % 3) * 0.18, float(i) * 1.1)
+
+    # 4. Thân cây đổ rêu nấm & gốc cây rêu quanh Hố Sao Băng, Cầu, Trại (tránh đường mòn & rương)
+    for spec: Array in [
+        [crater.x - 9.2, crater.z + 4.5, 0.55, 1.05],
+        [bridge.x - 7.8, bridge.z + 7.2, -0.4, 1.0],
+        [camp.x + 7.2, camp.z + 7.6, 1.1, 0.98],
+    ]:
+        _prop(CUSTOM_ENV + "fallen_log_moss.glb", snap.call(float(spec[0]), float(spec[1])) - Vector3.UP * 0.04, float(spec[3]), float(spec[2]))
+    for spec: Array in [
+        [crater.x + 8.8, crater.z + 5.2, 0.4, 1.05],
+        [bridge.x + 7.4, bridge.z - 6.8, 1.9, 1.0],
+        [entrance.x - 6.6, entrance.z - 3.5, 2.7, 1.0],
+    ]:
+        _prop(CUSTOM_ENV + "mossy_stump.glb", snap.call(float(spec[0]), float(spec[1])) - Vector3.UP * 0.04, float(spec[3]), float(spec[2]))
+
+    # 5. Bụi có hoa (Bush_Common_Flowers) tạo điểm nhấn ven đường, cầu & hố sao băng (nằm trên cỏ)
+    for spec: Array in [
+        [crater.x - 6.8, crater.z + 6.4, 0.95],
+        [crater.x + 7.2, crater.z - 6.2, 1.05],
+        [bridge.x - 5.2, bridge.z + 6.8, 0.95],
+        [bridge.x + 5.6, bridge.z - 6.4, 1.0],
+        [entrance.x - 7.6, entrance.z + 2.4, 0.9],
+        [camp.x + 6.4, camp.z - 6.2, 0.95],
+    ]:
+        _prop(Scatter.NATURE + "Bush_Common_Flowers.gltf", snap.call(float(spec[0]), float(spec[1])), float(spec[2]), float(spec[0]) * 0.7)
 
 func _prop(path: String, at: Vector3, size: float, yaw: float) -> void:
     var transforms: Array = _batched_props.get(path, [])
@@ -402,7 +541,9 @@ func _flush_props() -> void:
         if scene == null:
             continue
         var source := scene.instantiate() as Node3D
-        KayKitCharacter.apply_toon(source, null, false)
+        var is_custom := path.begins_with(CUSTOM_ENV) or path.ends_with("Bush_Common_Flowers.gltf")
+        if not is_custom:
+            KayKitCharacter.apply_toon(source, null, false)
         var meshes: Array[Node] = source.find_children("*", "MeshInstance3D", true, false)
         for node in meshes:
             var mesh_node := node as MeshInstance3D
@@ -413,9 +554,32 @@ func _flush_props() -> void:
                 for transform: Transform3D in _batched_props[path]:
                     camp_surface.append_from(mesh_node.mesh, 0, transform * _local_to(mesh_node, source))
                 continue
+            var batch_mesh := mesh_node.mesh
+            if path.begins_with(CUSTOM_ENV):
+                batch_mesh = mesh_node.mesh.duplicate() as Mesh
+                var is_moss_rock := path.contains("ENV_Rock_Moss")
+                for s in batch_mesh.get_surface_count():
+                    var sm := batch_mesh.surface_get_material(s)
+                    if sm is StandardMaterial3D:
+                        if is_moss_rock:
+                            var rmat := ShaderMaterial.new()
+                            rmat.shader = VEGETATION
+                            rmat.set_shader_parameter("wind", 0.0)
+                            rmat.set_shader_parameter("occlude", false)
+                            rmat.set_shader_parameter("use_vertex_color", true)
+                            rmat.set_shader_parameter("sun_wrap", 0.35)
+                            rmat.set_shader_parameter("color", sm.albedo_color)
+                            rmat.set_shader_parameter("textured", sm.albedo_texture != null)
+                            if sm.albedo_texture != null:
+                                rmat.set_shader_parameter("albedo", sm.albedo_texture)
+                            batch_mesh.surface_set_material(s, rmat)
+                        else:
+                            var dup := sm.duplicate() as StandardMaterial3D
+                            dup.vertex_color_use_as_albedo = true
+                            batch_mesh.surface_set_material(s, dup)
             var multi := MultiMesh.new()
             multi.transform_format = MultiMesh.TRANSFORM_3D
-            multi.mesh = mesh_node.mesh
+            multi.mesh = batch_mesh
             var transforms: Array = _batched_props[path]
             multi.instance_count = transforms.size()
             var bounds := AABB()
@@ -428,7 +592,8 @@ func _flush_props() -> void:
             var batch := MultiMeshInstance3D.new()
             batch.name = "R1PropBatch_%s" % path.get_file().get_basename()
             batch.multimesh = multi
-            batch.material_override = mesh_node.material_override
+            if not is_custom:
+                batch.material_override = mesh_node.material_override
             batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             add_child(batch)
         source.free()

@@ -51,12 +51,15 @@ void fragment() {
     float total = max(dot(w, vec4(1.0)), 0.001);
     w /= total;
 
-    // Cỏ: 3 tông xanh loang (giống làng).
-    vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.3, 0.6, n));
-    grass = mix(grass, grass_c.rgb, smoothstep(0.62, 0.8, n2) * 0.5);
+    // Cỏ: 3 tông xanh + vùng sáng tối macro + hạt cọ vẽ tay (giống làng, bớt bệt xanh).
+    float macro = fbm(p * 0.055 + 7.3);
+    float blade = noise(p * 2.8) * 0.65 + noise(p * 6.8) * 0.35;
+    vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.26, 0.64, n * 0.68 + macro * 0.32));
+    grass = mix(grass, grass_c.rgb, smoothstep(0.56, 0.82, n2 * 0.65 + macro * 0.35) * 0.52);
+    grass *= mix(0.92, 1.07, blade);
     // Đất đường mòn: 2 tông + sỏi lấm tấm (giống làng).
     vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
-    dirt *= 0.92 + 0.16 * noise(p * 4.0);
+    dirt *= 0.91 + 0.18 * noise(p * 4.0);
     vec3 stone = rock.rgb * (0.88 + 0.24 * noise(p * 2.5));
     // Vách đá: vách tây cạnh lối Đầm Lầy + mọi mặt đá dốc (pháp tuyến thế giới từ đạo hàm).
     // Màu ở không gian linear (đã tối hơn bản sRGB) — đá nâu xám ấm có vân + rêu, không bạc trắng dưới nắng.
@@ -71,15 +74,17 @@ void fragment() {
     stone = mix(stone, mix(weathered, grass_b.rgb * 0.75, moss * 0.6), swamp_cliff);
     vec3 beach = sand.rgb * (0.94 + 0.12 * noise(p * 3.0));
 
-    // Viền đường răng cưa mềm theo noise thay vì mép trơn của splat.
+    // Viền đường răng cưa mềm theo noise + dải rêu chuyển tiếp giữa cỏ và đường đất.
     float edge = (n2 - 0.5) * 0.5;
     float path = smoothstep(0.30, 0.62, w.g + edge);
+    float path_rim = path * (1.0 - path) * 4.0;
     float rocky = smoothstep(0.30, 0.62, w.b + edge * 0.6);
     float sandy = smoothstep(0.25, 0.60, w.a + edge * 0.6);
     vec3 col = grass;
     col = mix(col, beach, sandy);
     col = mix(col, stone, rocky);
     col = mix(col, dirt, path);
+    col = mix(col, grass_b.rgb * 0.86, path_rim * 0.28);
     ALBEDO = col;
     ROUGHNESS = 0.95;
 }

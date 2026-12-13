@@ -5,6 +5,7 @@ extends Node3D
 
 const Species := preload("res://prototype/world/nature_species.gd")
 const VEGETATION := preload("res://world/shared/vegetation.gdshader")
+const CUSTOM_ENV := "res://assets/custom/environment/"
 
 var region: String = ""
 var species: Array = []
@@ -70,6 +71,9 @@ func _rebuild() -> void:
     add_child(_trunks)
     var tiles: Dictionary = data.get("tiles", {})
     var tile_size: float = float(data.get("tile_size", 48.0))
+    if region == "r0_village":
+        _rebuild_r0_merged(tiles)
+        return
     for key: String in tiles:
         var parts := key.split("_")
         var offset: float = float(data.get("offset", 0.0))
@@ -101,6 +105,81 @@ func _rebuild() -> void:
             _tiles.add_child(tile)
         else:
             tile.free()
+
+
+func _r0_hash(spec_id: String, x: float, z: float) -> int:
+    return absi((int(round(x * 13.7)) * 73856093) ^ (int(round(z * 17.3)) * 19349663) ^ spec_id.hash())
+
+
+## R0 Làng Lam Vụ (70x70m): gộp 4 ô thành 1 batch duy nhất (-17 draw calls), giảm 1/4 mật độ,
+## phân bổ thêm Liễu Rủ & Cây Hoa Anh Đào + hoa đa sắc để đồng bộ với Rừng Lam Vụ.
+func _rebuild_r0_merged(tiles: Dictionary) -> void:
+    var tile := Node3D.new()
+    tile.name = "Tile_R0_All"
+    var grouped: Dictionary = {}
+    var spec_by_id: Dictionary = {}
+    for spec: Dictionary in species:
+        spec_by_id[str(spec.id)] = spec
+    for key: String in tiles:
+        var per_species: Dictionary = tiles[key]
+        for spec: Dictionary in species:
+            var base_id := str(spec.id)
+            var points: Array = per_species.get(base_id, [])
+            if points.is_empty():
+                continue
+            for p: Array in points:
+                if p.size() >= 6 and int(p[5]) > density_tier:
+                    continue
+                var px := float(p[0])
+                var py := float(p[1])
+                var pz := float(p[2])
+                var h := _r0_hash(base_id, px, pz)
+                # Giảm 1/4 (-25%) mật độ để tối ưu hiệu năng ở đồ hoạ cao.
+                if (h % 4) == 0:
+                    continue
+                var eff_id := base_id
+                if base_id == "oak_a" and (h % 5) == 1:
+                    eff_id = "blossom"
+                elif base_id == "oak_b" and (h % 5) == 2:
+                    eff_id = "willow"
+                elif base_id == "flowers_a" and (h % 2) == 1:
+                    eff_id = "flowers_b"
+                var eff_spec: Dictionary = spec_by_id.get(eff_id, spec)
+                var sc := float(p[4])
+                if eff_id == "flowers_a" or eff_id == "flowers_b":
+                    sc *= 1.45
+                elif eff_id == "oak_a" or eff_id == "oak_b":
+                    sc *= 0.88
+                elif eff_id == "willow":
+                    sc *= 0.90
+                elif eff_id == "blossom":
+                    sc *= 0.86
+                var at := Vector3(px, py, pz)
+                var arr: Array[Transform3D] = grouped.get(eff_id, [] as Array[Transform3D])
+                arr.append(Transform3D(Basis(Vector3.UP, float(p[3])).scaled(Vector3.ONE * sc), at))
+                grouped[eff_id] = arr
+                var trunk_radius := float(eff_spec.get("trunk", 0.0))
+                if trunk_radius > 0.0:
+                    var cylinder := CylinderShape3D.new()
+                    cylinder.radius = trunk_radius * sc
+                    cylinder.height = sc * 2.2
+                    var col := CollisionShape3D.new()
+                    col.shape = cylinder
+                    col.position = at + Vector3.UP * cylinder.height * 0.5
+                    _trunks.add_child(col)
+    # Thêm 1 Liễu Rủ điểm nhấn góc nam-tây làng chung batch MultiMesh (0 draw call thừa).
+    var hero_willow: Array[Transform3D] = grouped.get("willow", [] as Array[Transform3D])
+    hero_willow.append(Transform3D(Basis(Vector3.UP, -0.7).scaled(Vector3.ONE * 0.92), Vector3(-15.5, 0.0, 22.5)))
+    grouped["willow"] = hero_willow
+    for spec: Dictionary in species:
+        var sid := str(spec.id)
+        var transforms: Array[Transform3D] = grouped.get(sid, [] as Array[Transform3D])
+        if not transforms.is_empty():
+            _add_multimesh(tile, spec, transforms)
+    if tile.get_child_count() > 0:
+        _tiles.add_child(tile)
+    else:
+        tile.free()
 
 
 func _range_for(spec: Dictionary) -> float:
@@ -150,12 +229,17 @@ func _mesh_for(spec: Dictionary) -> Mesh:
         model.free()
         return null
     var mesh := source.mesh.duplicate() as Mesh
+    var is_custom := str(spec.path).begins_with(CUSTOM_ENV)
     for surface in mesh.get_surface_count():
         var original := mesh.surface_get_material(surface) as StandardMaterial3D
         var material := ShaderMaterial.new()
         material.shader = VEGETATION
         material.set_shader_parameter("fade_distance", _range_for(spec))
         material.set_shader_parameter("wind", float(spec.wind))
+        if is_custom:
+            material.set_shader_parameter("use_vertex_color", true)
+            if original != null and original.resource_name.begins_with("Lea"):
+                material.set_shader_parameter("sun_wrap", 0.55)
         if original != null:
             material.set_shader_parameter("color", original.albedo_color)
             material.set_shader_parameter("textured", original.albedo_texture != null)
@@ -167,8 +251,8 @@ func _mesh_for(spec: Dictionary) -> Mesh:
                 material.set_shader_parameter("tint_amount", 0.9)
         if str(spec.group) == "ground":
             material.set_shader_parameter("occlude", false)
-            if str(spec.get("cover", "")) == "grass" and not str(spec.id).begins_with("mushroom"):
-                material.set_shader_parameter("ground_blend", 0.7)
+            if str(spec.get("cover", "")) == "grass" and not str(spec.id).begins_with("mushroom") and not str(spec.id).begins_with("flowers"):
+                material.set_shader_parameter("ground_blend", 0.52 if is_custom else 0.7)
                 material.set_shader_parameter("ground_color", NaturePalette.GRASS_A if region != "r3_swamp" else Color("#4E5A34"))
         mesh.surface_set_material(surface, material)
     model.free()

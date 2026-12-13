@@ -50,19 +50,24 @@ void fragment() {
 	float n = fbm(p * 0.18);
 	float n2 = fbm(p * 0.9 + 17.0);
 
-	// Cỏ: 3 tông xanh loang theo noise.
-	vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.3, 0.6, n));
-	grass = mix(grass, grass_c.rgb, smoothstep(0.62, 0.8, n2) * 0.5);
+	// Cỏ: 3 tông xanh + vùng sáng tối macro + hạt cọ vẽ tay (khớp Rừng Lam Vụ, bớt bệt).
+	float macro = fbm(p * 0.055 + 7.3);
+	float blade = noise(p * 2.8) * 0.65 + noise(p * 6.8) * 0.35;
+	vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.26, 0.64, n * 0.68 + macro * 0.32));
+	grass = mix(grass, grass_c.rgb, smoothstep(0.56, 0.82, n2 * 0.65 + macro * 0.35) * 0.52);
+	grass *= mix(0.92, 1.07, blade);
 
-	// Đường đất: viền răng cưa mềm theo noise thay vì cắt thẳng.
+	// Đường đất: viền răng cưa mềm + dải chuyển tiếp rêu ấm quanh mép đường.
 	float edge = (n2 - 0.5) * 1.4;
 	float path_mask = 1.0 - smoothstep(path_half_width - 0.4 + edge, path_half_width + 0.5 + edge, abs(p.x));
 	float side_path = (1.0 - smoothstep(east_road.z - 0.4 + edge, east_road.z + 0.5 + edge, abs(p.y - east_road.y)))
 		* smoothstep(east_road.x - 1.5, east_road.x + 1.5, p.x);
 	path_mask = max(path_mask, side_path);
+	float path_rim = path_mask * (1.0 - path_mask) * 4.0;
 	vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
-	dirt *= 0.92 + 0.16 * noise(p * 4.0);  // sỏi lấm tấm
+	dirt *= 0.91 + 0.18 * noise(p * 4.0);  // sỏi lấm tấm
 	vec3 col = mix(grass, dirt, path_mask);
+	col = mix(col, grass_b.rgb * 0.86, path_rim * 0.28);
 
 	// Quảng trường: lát đá so le, mạch vữa tối.
 	vec2 d = max(square_rect.xy - p, p - square_rect.zw);
