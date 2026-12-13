@@ -9265,13 +9265,13 @@ static func _spawn_ranger_beast(parent: Node, layer: Dictionary, at: Vector3, ya
         var pivot := Node3D.new()
         ctrl.add_child(pivot)
         ctrl.main_pivot = pivot
-        ctrl.base_pivot_scale = Vector3.ONE * (1.16 * minf(s, 1.25))
+        ctrl.base_pivot_scale = Vector3.ONE * (1.45 * minf(s, 1.25))
         pivot.scale = ctrl.base_pivot_scale
         var packed := load(EAGLE_MODEL_PATH) as PackedScene
         if packed != null:
             var model := packed.instantiate() as Node3D
             pivot.add_child(model)
-            _style_summon_eagle(model, Color("#56F2A2"), Color("#42FFA6"), 0.65, Color("#D8FFF0"), 1.42, 0.08)
+            _style_summon_eagle(model, Color("#2BA86C"), Color("#26C97E"), 0.28, Color("#D8FFF0"), 1.42, 0.02)
             var ap := _find_summon_anim_player(model)
             if ap != null:
                 var fly_anim := _resolve_summon_anim(ap, "Fly")
