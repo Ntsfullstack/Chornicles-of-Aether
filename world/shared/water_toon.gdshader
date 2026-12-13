@@ -165,16 +165,18 @@ void fragment() {
 	vec3 caustics = caustics2 * (1.0 - depth);
 	#endif
 	
-	// Edge Foam
+	// Edge Foam (broken up by animated foam texture so shoreline isn't a solid polygon edge)
 	float edge_foam_depth = clamp((world_dpos.y - world_pos.y + edge_foam_depth_size)/edge_foam_depth_size, 0.0, 1.0);
+	float edge_ripple = texture(foam_texture, world_pos.xz * 0.35 + TIME * wave_velocity * 1.4).r;
+	edge_foam_depth *= (0.45 + 0.55 * edge_ripple);
 	
 	// Wave Foam
 	float wave_foam = wave;
 	float foam = max(edge_foam_depth, wave_foam * wave_foam_amount);
 	
-	float foam_shape = 1.0 - texture(foam_texture, world_pos.xz* 0.5).r;
-	foam = clamp((foam - foam_start) / (foam_end - foam_start), 0.0, 1.0);
-	foam = clamp((foam - foam_shape) / (1.0 - foam_shape), 0.0, 1.0);
+	float foam_shape = 1.0 - texture(foam_texture, world_pos.xz * 0.5 - TIME * wave_velocity * 0.8).r;
+	foam = clamp((foam - foam_start) / max(foam_end - foam_start, 0.01), 0.0, 1.0);
+	foam = clamp((foam - foam_shape) / max(1.0 - foam_shape, 0.01), 0.0, 1.0);
 	foam = pow(foam, foam_exponent);
 	
 	vec3 flat_color = mix(depth_color, surface_color, depth).rgb;
