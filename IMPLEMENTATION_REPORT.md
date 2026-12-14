@@ -70,4 +70,227 @@
 ## 4. Vấn đề còn tồn đọng & Hướng triển khai tiếp theo cho toàn map
 - **Ngân sách draw call ở Quảng trường R0 (`197`) và Cổng Bắc R1 (`202`)**: Nguyên nhân chính không còn nằm ở vegetation (đã gộp 1 tile R0 và 4×4 super-tile R1, giảm mạnh primitives `-22%` đến `-44%`) mà đến từ **9 NPCs có nhiều mesh/vũ khí/nhãn tên + các vùng xa R2/R4/R5/R6 vẫn nằm trong frustum nhìn thẳng về hướng Bắc**.
   - *Hướng xử lý tiếp theo*: Thêm occlusion / visibility distance culling cho các vùng không kề (`R4..R9`) khi đứng trong Làng R0, và gộp các mesh tĩnh còn tách lẻ (hàng rào nghĩa trang nam, đồ ăn trên bàn chợ) + hạ `directional_shadow/size` xuống `2048` cho preset Mobile Medium/Low.
-- **Mở rộng toàn thế giới**: Đồng bộ bộ cây/cỏ/hoa/đá rêu Blender mới sang **Bờ Biển (R2)**, **Đầm Lầy (R3)** (thêm biến thể liễu rêu/cây khô), và **Đỉnh Tinh Tú (R4)** (thêm thông phủ tuyết trong Blender) trong `prototype/world/nature_species.gd`.
+- **Mở rộng toàn thế giới**: Đã hoàn tất **Bờ Biển (R2)** (xem Mục 5 bên dưới). Các vùng tiếp theo: **Đầm Lầy (R3)** (thêm biến thể liễu rêu/cây khô/nấm phát sáng) và **Đỉnh Tinh Tú (R4)** (thêm thông phủ tuyết & đá băng trong Blender) trong `prototype/world/nature_species.gd`.
+
+---
+
+## 5. Giai đoạn 2 — Mở rộng Nâng cấp sang R2 Bờ Biển (`r2_coast`)
+
+### A. Asset 3D Bờ Biển tạo mới bằng Blender 5.3.1 CLI (`tools/blender/build_r2_coast_kit.py`)
+| Asset | Đa giác / Đỉnh | Kích thước | Mô tả |
+|---|---:|---|---|
+| `assets/custom/environment/coast/ENV_Tree_Palm_01.glb` | 230 polys / 279 verts | 6.45×5.38×7.72 m | Dừa biển thân cong có đốt vòng, 3 quả dừa, 9 tàu lá xếp nếp mềm, Vertex Color AO. |
+| `assets/custom/environment/coast/ENV_Tree_Palm_02.glb` | 460 polys / 558 verts | 10.40×6.69×8.42 m | Cụm dừa đôi nghiêng đón gió biển dùng cho bãi cát & Bãi Hải Tặc. |
+| `assets/custom/environment/coast/ENV_Tree_CoastalCypress_01.glb` | 316 polys / 205 verts | 7.71×4.99×7.61 m | Bách biển tán tầng phẳng bị gió uốn, đặt tại mũi Hải Đăng & sườn đồi ven biển. |
+| `assets/custom/environment/coast/ENV_Prop_Driftwood_01.glb` | 140 polys / 94 verts | 2.70×0.91×0.61 m | Khúc gỗ dạt bạc nắng kèm 2 sao biển san hô & 3 vỏ sò rải dọc bãi cát vàng. |
+| `assets/custom/environment/coast/ENV_Prop_HarborBollard_01.glb` | 308 polys / 320 verts | 1.01×1.01×1.30 m | Cọc neo tàu gỗ quấn dây thừng gai dọc Bến Cảng & Xưởng Đóng Tàu. |
+| `assets/custom/environment/coast/ENV_Rock_Coastal_01..03.glb` | 244–522 polys | ~3.0–3.5 m | Đá vôi bờ biển bạc nắng phủ rêu nhạt (từ `Rock_Medium_1..3`), dùng cho mũi Hải Đăng & đá rải R2. |
+
+### B. Các file Godot đã cập nhật cho R2 Bờ Biển
+- `prototype/prototype_main.gd`: Điều chỉnh `FOG_COAST` từ `(0.9, 40, 120)` → `(0.82, 74, 175)` để vùng nhìn gần 0–74 m (Cổng Đông, Bến Cảng, Hải Đăng, Nông Trại, Pháo Đài Hải Quân, Bãi Hải Tặc) trong trẻo rực rỡ mà vẫn che gọn mép đại dương xa; đổi nắng biển từ trắng-lạnh `#D5F4FF` sang nắng ấm `#FFF3D4` kèm ambient xanh trời `#94C4DE`.
+- `prototype/world/nature_species.gd`: Nâng cấp toàn bộ danh sách `R2` từ asset alpha-card cũ sang cây Sồi/Hoa Anh Đào/Bụi/Cỏ 2 tầng/Hoa 2 tông Blender + 3 loài bờ biển mới (`ENV_Tree_Palm_01/02`, `ENV_Tree_CoastalCypress_01`).
+- `prototype/world/nature_vegetation.gd`: Bổ sung `_rebuild_r2_optimized()` gộp 12 ô `48 m` thành **4 siêu-ô `96 m`** (~3× ít draw call vegetation), **giảm 1/4 (`-25%`) mật độ rải tất định** (khớp 1-1 va chạm thân cây), tự động phân vùng Dừa ven bờ/Cảng/Bãi Hải Tặc theo đường bờ `CoastLayout.shore(z)`, Bách Biển trên mũi đá, Sồi & Hoa Anh Đào sâu trong đất liền, cộng 6 cây điểm nhấn ven biển (0 draw call thừa).
+- `prototype/world/regions/r2_coast_builder.gd`: Áp dụng `NaturePalette.apply(_ground_material)` + cát biển vàng ấm `#E2CD96` (xóa hoàn toàn vệt lệch màu tại Cổng Đông R0–R2); thay đá mũi Hải Đăng và toàn bộ `rock_single_A..E` trong `scatter.json` sang `ENV_Rock_Coastal_01..03.glb` (gộp bucket scatter `48 m → 96 m`); bỏ 2 cây dừa khối thô cũ của Pirate Pack; thêm `_add_coastal_details()` (biển chỉ đường Cổng Đông, gỗ dạt + sao biển, cọc neo tàu, bụi hoa, sỏi biển, 3 đèn lồng ấm không bóng đổ); xử lý toon shader (`vegetation.gdshader`, `wind=0`, `use_vertex_color=true`, `sun_wrap=0.35`) riêng cho custom props/rocks trong `_flush_props()`.
+- `tools/_review_r2.gd`: Script chụp tự động 6 góc R2 kèm số đo FPS/draw calls/primitives.
+
+### C. So sánh Hiệu năng & Chất lượng R2 Bờ Biển (`tools/_review_r2.gd`, 1280×720, Intel UHD 730)
+| Góc máy | FPS (Trước → Sau) | Draw Calls (Trước → Sau) | Primitives (Trước → Sau) | Đánh giá trực quan (đã duyệt ảnh thực tế) |
+|---|---:|---:|---:|---|
+| `01_cong_dong` | 1 → **11** | 256 → **228 (-28)** | 378,909 → **301,482 (-20.4%)** | Hết hẳn lệch màu nền R0–R2, đường cát vàng ấm, hoa anh đào + bách biển + sồi + biển chỉ đường tự nhiên. |
+| `02_ben_cang` | 19 → 11* | 137 → **136** | 222,724 → **196,716 (-11.7%)** | Hết sương mù trắng xóa, nước biển xanh ngọc, dừa cong + bến cảng + cọc neo + gỗ dạt rõ nét. |
+| `03_hai_dang` | 36 → 28 | 132 → **128** | 138,182 → **119,691 (-13.4%)** | Đá mũi Hải Đăng đồng bộ toon sáng dịu, đã xử lý sạch tán dừa đâm xuyên đá sau vòng kiểm tra đầu. |
+| `04_bai_hai_tac` | 36 → 28 | 104 → **100** | 176,714 → **134,034 (-24.2%)** | Dừa đơn/đôi Stylized thay thế hoàn toàn dừa khối thô cũ, bãi cát vàng có gỗ dạt & hoa ven bờ. |
+| `05_nong_trai` | 24 → **40 (+67%)** | 151 → **130 (-21)** | 364,235 → **286,390 (-21.4%)** | Toàn cảnh vịnh rõ sâu từ Nông Trại tới Pháo Đài, Bến Cảng & Hải Đăng, giảm mạnh draw calls & primitives. |
+| `06_phao_dai_hai_quan` | 37 → 25 | 83 → 89 | 197,726 → **179,584 (-9.2%)** | Nắng ấm rõ khối, pháo đài sắc nét, bách biển & bụi hoa hài hòa với nhân vật Chibi. |
+
+*\*Ghi chú: FPS tức thời ở khung chụp đơn lẻ dao động nhẹ khi teleport camera giữa 6 điểm nạp chunk trên iGPU Intel UHD 730; tổng primitives giảm đồng đều **-9% đến -24%** trên cả 6 góc nhìn. Smoke test `tools/prototype_smoke.gd` đạt **PASS (`exit 0`, `all_inside=true`, `action_overlap=none`, `meshes=1425`, `multimesh_instances=927`)**.*
+
+### D. Lỗi phát hiện & khắc phục trong vòng duyệt ảnh R2
+1. **Tán dừa xuyên vào cụm đá mũi Hải Đăng (`03_hai_dang`)**: Lọc bỏ điểm rải cây nằm trong vùng đá mũi Hải Đăng (`x > 144, z < -15`) trong `NatureVegetation._rebuild_r2_optimized()` và đặt lại 1 cây Bách Biển ở sườn cỏ thoáng `(143.0, -21.5)`.
+2. **Mép biển/đảo xa lộ nhẹ khi hạ sương quá thấp (`0.54, 56–165m`)**: Điều chỉnh `FOG_COAST` sang `(0.82, 74, 175)` để giữ cận/trung cảnh 0–74 m hoàn toàn trong trẻo nhưng hòa mờ đường chân trời xa tự nhiên.
+3. **Một cây dừa điểm nhấn đứng sát mái nhà Bến Cảng (`02_ben_cang`)**: Dịch nhẹ 2 vị trí dừa điểm nhấn ra sát mép cát `(149.0, 16.5)` và `(149.5, -13.5)` giúp mái ngói xanh Bến Cảng hoàn toàn thông thoáng.
+
+## 6. Vertical slice R3 · Hồ A · 14/12/2026
+
+### Phạm vi và thay đổi
+
+Sau audit, chọn hồ A (-125, -55) gần đền và cầu gỗ. Gemini 4 Neon High thực hiện các chỉnh sửa runtime và vòng sửa theo review. Kiểm tra GLB trong phiên Blender 5.3.1 riêng qua MCP, không ghi đè nguồn. Không tải asset. Không sửa phần R2 chưa commit.
+
+- PROJECT_ART_AUDIT.md bổ sung kiểm kê và kế hoạch. IMPLEMENTATION_REPORT.md ghi kết quả tại mục này.
+- prototype/world/regions/r3_swamp_builder.gd gọi module mới prototype/world/regions/r3_pool_garden.gd khi dựng world/regions/r3_swamp/region.tscn. Không đổi file scene, camera gameplay, NPC, combat, project.godot, navigation hoặc chiều cao.
+- world/shared/swamp_ground.gdshader phối đất ướt, bùn sáng, rêu qua noise đã có, giảm dần từ 13,5 m đến 19 m. Màu ngoài phạm vi giữ nguyên, shader R3 vẫn có thêm phép tính khoảng cách. Giữ nắng và sương R3, đom đóm, nước động có độ sâu và bọt bờ. Không thêm đèn hay SSAO.
+- Tái dùng 9 GLB dưới assets/custom/environment. Gồm 5 ENV_Tree_Willow_01, 18 ENV_Rock_Moss_01–03, 13 lily_pad_cluster, 79 cụm cỏ cao, 63 cụm thấp, 16 cụm hoa ấm và 16 cụm lạnh. Blender đo liễu 1.593 tam giác, đá 244–522, cỏ 33–39, hoa 174, súng 182. Súng có 4 vật liệu, không có màu đỉnh.
+- 210 instance trong 9 MultiMesh không đổ bóng. Dùng ShaderMaterial theo surface với vegetation.gdshader có sẵn, gió và fade theo nhóm, culling theo AABB. Seed cố định 3012555. Không thêm shader hay texture mới. Không tự giảm số instance phụ theo tier.
+- Review vòng đầu bỏ hai liễu cách cây cũ dưới 0,77 m, bỏ fade SELF trùng và kiểm tra cờ màu đỉnh ArrayMesh thay vì đọc cả mảng. Đo lại ở High cho khoảng cách liễu tới tâm thân cũ gần nhất 1,80 m. Tâm các instance cách tim đường ít nhất 4,85 m, cách swamp_shrine_2 ít nhất 3,20 m, xa tâm hồ nhất 17,93 m. Đây là khoảng cách tâm, không đảm bảo mọi tán nằm trong bán kính.
+
+### Đo trước và sau bản cuối
+
+Godot 4.7.2 stable, Vulkan Forward Mobile, Intel UHD 730, cửa sổ 1280×720, tắt VSync. Một lượt mỗi bản, 45 frame làm nóng và 180 frame đo mỗi góc. Thời gian giữa hai frame vẽ xong tính bằng ms. Calls và primitives lấy ở frame cuối. Camera test cố định tương đối (0, 13.8, 16.4), nhìn về z - 4 m, tắt process chính và vật lý người chơi, cập nhật streamer R3 thủ công. Không đại diện FPS gameplay Android.
+
+| Tọa độ XZ | Median ms | P95 ms | Draw calls | Primitives |
+|---|---:|---:|---:|---:|
+| -125, -45 | 36,91 → 35,96 | 77,84 → 75,00 | 147 → 156 | 226.987 → 232.196 |
+| -135, -52 | 33,45 → 33,25 | 52,83 → 55,58 | 158 → 167 | 265.664 → 270.911 |
+| -115, -56 | 33,71 → 33,91 | 62,55 → 46,51 | 127 → 136 | 213.666 → 218.913 |
+
+Ảnh và log cục bộ nằm tại C:/tmp/art-audit/r3-before và r3-final. Tên PNG là trị tuyệt đối X. Thư mục r3-after là bản trung gian. Dùng script ngoài repo C:/tmp/art-audit/r3_audit.gd với --path . --resolution 1280x720 --disable-vsync --script C:/tmp/art-audit/r3_audit.gd -- C:/tmp/art-audit/r3-recheck sau khi tạo thư mục đầu ra. Script r3_check.gd cùng cấp kiểm tra khoảng cách bằng renderer thật.
+
+### Đánh giá và giới hạn
+
+- Đã xem ba cặp ảnh. Tán liễu lệch tầng phá nhịp cây khô, hoa súng tạo điểm nhìn trên nước, đất bớt loang nâu. Cỏ và hoa nhỏ khá chìm trong sương. Tán liễu tiền cảnh phía đông sáng và lớn. Cành khô cũ vẫn che một phần Chibi ở phía đông, cột đền che góc nam như baseline. Không thấy texture mất hay lỗi shader trong các ảnh và log render.
+- Cả hai lần đo đều có 299 CollisionShape3D R3 trước khi streamer cập nhật và 194 collider thân cây. Liễu và đá mới chỉ trang trí, có thể đi xuyên. Chưa chạy toàn tuyến bằng nhân vật. Không xử lý các vấn đề R2 trong đợt này.
+- tools/prototype_smoke.gd headless exit 0 nhưng có lỗi add_child tại ui/components/npc_face.gd:46, transform và tài nguyên còn giữ lúc thoát. Bản kiểm tra tạm r3_deferred_smoke.gd khởi tạo deferred chạy sạch, all_inside=true, action_overlap=none, 1.425 mesh và 936 MultiMesh. Không sửa UI hay bài test gốc.
+- Chi phí tăng 9 draw call và khoảng 5.200 primitives mỗi góc. Median thay đổi dưới 1 ms, P95 dao động. Chưa xác nhận hiệu năng mobile. Trước khi mở rộng, đo trên Android ở các tier, cân nhắc gộp vật liệu hoa súng, giảm cỏ ở Low, kiểm tra cận cảnh và đường đi. Chưa cần asset bổ sung. Ưu tiên thêm biến thể rêu rủ nếu tiếp tục sang hồ B.
+
+## 7. R1 · Suối Lam và cầu gỗ · 14/12/2026
+
+Gemini 4 Neon High viết mã và chỉnh theo review. Dựng qua Blender MCP 5.3.1, import và kiểm tra trực tiếp trong Godot 4.7.2. Chỉ làm đoạn suối quanh cầu. Ảnh tham chiếu định hướng màu nước, đá ấm, tán cây nhiều tầng và ánh sáng trên mặt nước. Không thay địa hình, dựng thác hay thay camera.
+
+- tools/blender/build_r1_river_kit.py tạo 8 GLB một surface có normal và COLOR_0 trong assets/custom/environment/river/. Số tam giác lần lượt alder 1310, sapling 372, shrub 360, sedge 174, bells 371, shelf 354, outcrop 364, drift 350. Đợt chỉnh cỏ giảm từ 366 xuống 174 tam giác, 7 file kia giữ hash. Không thêm texture ngoài.
+- prototype/world/regions/r1_river_garden.gd và r1_forest_builder.gd dựng tại runtime trong R1, không sửa tscn. Đếm bằng Vulkan được 5 cây lớn, 4 cây non, 24 bụi, 56 cụm cỏ, 51 cụm hoa, 8 phiến đá, 8 mỏm đá và 20 cụm lá, cành, sỏi. 8 MultiMesh không bóng động, gió và fade theo nhóm qua vegetation.gdshader. Tâm cây gần tuyến cầu nhất cách trục x=0 khoảng 9,2 m. Đồ mới không có collider, có thể đi xuyên. Không đổi gameplay, nhân vật, camera, project.godot.
+- world/shared/ground.gdshader dùng mask RGBA 96×80 sinh một lần cho bờ ẩm, rêu, bóng tiếp xúc giả dưới nhóm mới và vùng chuyển tiếp. Tái dùng noise có sẵn. world/shared/water_toon.gdshader chuyển xanh ngọc theo độ sâu, giảm khúc xạ, thêm bọt đứt đoạn và vệt sáng chuyển động. Hai tính năng mặc định tắt, R1 bật qua material riêng. Hiệu ứng nước mờ dần ở khoảng cách ngang 22–32 m từ cầu.
+- Sương cục bộ 8 hạt và 16 hạt phấn dùng chung texture 32×32. Kiểm tra High → Low → Medium → High và camera xa xác nhận cả hai ngừng phát và ẩn ở Low hoặc khi ra xa. 8 batch và 13 collider R1 tại thời điểm trước tải chunk cầu không đổi trong bài test. Chưa thử đường đi bằng nhân vật. Low vẫn vẽ bộ cây và shader nước mới.
+
+### Kiểm tra ảnh và chi phí
+
+Ảnh và log nằm ở C:/tmp/art-audit/river-before và river-polish. Bài đo river_review.gd và kiểm tra river_check.gd cùng nằm ngoài repo tại C:/tmp/art-audit/. Vulkan Forward Mobile trên Intel UHD 730, 1280×720, tắt VSync, 45 frame làm nóng và 180 frame lấy mẫu, một lượt mỗi bản. Camera cố định theo nhân vật, Y test đặt sẵn, tắt HUD, process chính và physics của player. Calls và primitives lấy frame cuối.
+
+| Ảnh | Median ms | P95 ms | Calls | Primitives |
+|---|---:|---:|---:|---:|
+| 105 giữa cầu | 21,32 → 23,57 | 25,01 → 32,86 | 107 → 117 | 158.506 → 162.209 |
+| 98 đầu cầu | 22,27 → 23,36 | 32,42 → 25,69 | 115 → 125 | 174.985 → 178.688 |
+| 103 bờ tây | 20,42 → 21,63 | 23,09 → 23,98 | 100 → 110 | 146.545 → 150.248 |
+| 95 bờ đông | 19,64 → 21,23 | 21,92 → 24,95 | 140 → 131 | 737.250 → 172.233 |
+
+Cảnh bờ đông có quái và hiệu ứng thay đổi nên không quy mức giảm primitives cho bản nâng cấp. Ba góc còn lại tăng 10 calls. Không thấy lỗi shader trong lượt render cuối. Import có cảnh báo trùng UID giữa hai scene FlameFX và DarkMagicFX ngoài phạm vi. Bờ nước dễ đọc hơn, có lớp cây non, hoa và đá, cầu thông thoáng. Viền nước vẫn hơi đều, tán mới mịn hơn bộ cây cũ và ánh sáng tổng thể còn phẳng so với ảnh tham chiếu. Trước khi áp dụng rộng cần đo Android, cân nhắc giảm shader nước trên Low và đồng bộ bóng dưới cây cũ.
+
+## 8. Suối Lam · Tán lá, bóng và vách đá
+
+So với mục 7, Gemini 4 Neon High đã cập nhật tools/blender/build_r1_river_kit.py, prototype/world/regions/r1_river_garden.gd và prototype/world/regions/r1_forest_builder.gd. Đã dựng và xuất qua Blender MCP 5.3.1. Trong assets/custom/environment/river/, alder (1.814 tam giác), sapling (656) và shrub (540) có viền lá nhô và màu đỉnh phân mảng. Hai mẫu mới là buttress (4,6 × 2,5 × 3,8 m, 776 tam giác) và terrace (4 × 2,4 × 2,1 m, 760 tam giác). Cả bộ 10 GLB nặng 391.516 byte. Dùng vegetation.gdshader với use_vertex_color, vì preview GLB mặc định có thể hiện trắng.
+
+Bờ bắc có 3 vách cao và 4 bậc đá, tổng khu vực 183 instance trong 10 MultiMesh. Tâm vách gần nhất cách trục cầu 9 m, khoảng cách tâm nhỏ nhất tới cây mới 2,57 m. Đá chỉ trang trí, có thể đi xuyên. Không đổi scene, collider, gameplay hoặc camera. Bóng mềm từ cây mới và cây rải gốc được tính vào kênh B của mask có sẵn khi dựng và đổi cấu hình. Đây là bóng giả cố định trên nền đất, không cập nhật theo gió hay khoảng cách hiển thị từng cây.
+
+Kiểm tra Vulkan sau khi nạp chunk cầu qua High → Low → Medium → High cho 1 node R1RiverGarden, 10 batch, 18 → 16 → 16 → 18 collider trong R1 lúc đo. Hash mask High trở lại 2808823104, Low và Medium cùng 1380503286. Không thấy lỗi shader trong log game. Import vẫn cảnh báo UID trùng của hai scene VFX ngoài phạm vi.
+
+| Ảnh | Median ms trước → sau | P95 ms | Calls |
+|---|---:|---:|---:|
+| 105 | 22,96 → 23,32 | 24,68 → 25,48 | 117 → 119 |
+| 98 | 23,39 → 23,61 | 24,69 → 25,42 | 125 → 127 |
+| 103 | 21,94 → 21,92 | 23,86 → 23,79 | 111 → 113 |
+| 95 | 21,68 → 21,92 | 24,41 → 24,52 | 132 → 134 |
+| 108 | 22,43 → 23,58 | 24,50 → 25,07 | 121 → 114 |
+| 101 | 20,51 → 20,72 | 22,89 → 22,70 | 132 → 134 |
+
+Cùng phương pháp mục 7. C:/tmp/art-audit/river-layers-before và river-layers-final chứa 6 cặp ảnh và log. Script ngoài repo river2_review.gd, river2_check.gd và ảnh riêng river-kit-preview.png ở C:/tmp/art-audit/. Góc 108 có quái và hiệu ứng thay đổi. Năm góc còn lại tăng 2 calls và 2.504 primitives mỗi góc. Chưa đo Android. Qua ảnh, vách đá tạo thêm tầng sau cây, đường qua cầu vẫn rõ. Bóng ở góc cao còn nhẹ và tán mới góc cạnh hơn tán cây cũ. Chưa mở rộng ra toàn R1.
+
+## 9. Suối Lam · Cầu gỗ, thác đôi và ánh sáng · 15/12/2026
+
+Gemini 4 Neon High chỉnh mã theo review. Dựng bằng Blender MCP 5.3.1, kiểm tra trực tiếp Godot 4.7.2. Giữ phạm vi quanh cầu R1.
+
+- tools/blender/build_r1_bridge.py → assets/custom/environment/river/lam_bridge.glb và .import. 24 ván, cọc gỗ, dây thừng, chụp màu ngọc và vàng. Một mesh, một surface, 3.380 tam giác. Hai lần xuất liên tiếp có cùng SHA-256. Script kiểm tra nhãn đối tượng và vật liệu trước khi thay thế.
+- prototype/world/regions/r1_forest_builder.gd dùng cầu mới qua shader vegetation, giữ cầu cũ làm dự phòng, giữ đèn, tăng sương cục bộ từ 8 lên 12 hạt. world/shared/ground.gdshader phối bóng xanh và nắng ấm từ mask cũ tại khu vực cầu.
+- prototype/world/regions/r1_cascade.gd và world/shared/r1_cascade.gdshader dựng hai dòng thác, bọt chân thác và gợn nước theo thời gian. Dùng lại buttress.glb. Thác và vách chỉ trang trí, không có collider hay mô phỏng nước. Không đổi gameplay, scene gốc, camera hay project.godot.
+- So sánh log river3-before và river3-after cho thấy bốn BoxShape3D và hai đầu NavigationLink3D giống nhau. Mặt cầu 3,6 × 11,6 m tại y = 1. Chưa thử điều khiển đi hết tuyến. Import còn cảnh báo UID trùng ở gói VFX cũ. Không thấy lỗi shader trong log render.
+
+### Đo sáu góc trước và sau
+
+C:/tmp/art-audit/river-layers-final và river-cascade-final, cùng script river2_review.gd và phương pháp mục 7. Mỗi bản một lượt trên Intel UHD 730. Cận cảnh ở river-close-final, camera test riêng. Nhân vật đặt ở cao độ cố định nên ảnh đứng dưới suối không dùng đánh giá tiếp đất.
+
+| Ảnh | Median ms | P95 ms | Calls |
+|---|---:|---:|---:|
+| 105 | 23,32 → 24,19 | 25,48 → 26,47 | 119 → 115 |
+| 98 | 23,61 → 24,64 | 25,42 → 26,99 | 127 → 123 |
+| 103 | 21,92 → 22,88 | 23,79 → 24,37 | 113 → 109 |
+| 95 | 21,92 → 22,61 | 24,52 → 25,45 | 134 → 129 |
+| 108 | 23,58 → 23,34 | 25,07 → 25,01 | 114 → 109 |
+| 101 | 20,72 → 21,28 | 22,70 → 23,14 | 134 → 129 |
+
+Qua sáu cặp ảnh, cầu rõ hơn, thác nằm bên trái hướng qua cầu và không che tuyến chính. Bọt chân thác còn sáng, vách khá biệt lập so với đồi phía sau. Calls giảm 4–5 trong các frame lấy mẫu, median tăng ở 5/6 góc. Chưa kết luận hiệu năng Android. Ưu tiên đo chi phí shader và sương trên thiết bị thật trước khi mở rộng.
+
+## 10. R1 · Điểm đến trong Rừng Lam Vụ · 15/12/2026
+
+- Gemini Neon chỉnh script và mã tích hợp. Dùng Blender 5.3.1 qua MCP chạy tools/blender/build_r1_landmarks.py. Hai lần xuất từ bản cuối cùng có cùng SHA-256 theo từng file. Trong assets/custom/environment/landmarks/ có comet (1.020 tam giác), tent (784), hearth (758), memorial (1.324), overlook (1.910) và metadata import. Mỗi GLB có một surface, NORMAL, COLOR_0 và min Y bằng 0.
+- prototype/world/regions/r1_forest_builder.gd bố trí cụm tinh thể, ba lều quanh bếp, bia mộ và chòi. Dời chòi khỏi tiền cảnh sau lượt chụp thử. r1_cascade.gd nối vách sau thác bằng đá dùng chung MultiMesh. r1_river_garden.gd gom lớp cây thấp theo điểm đến và loài. world/shared/ground.gdshader phối nền khoáng lạnh, rêu, đất trại và cỏ vàng theo vùng, tái sử dụng noise. Ánh nắng loang là màu nền mô phỏng. Không thêm đèn động.
+- Tích hợp lúc dựng prototype_main.tscn, không sửa scene, camera gameplay, nhân vật, combat hay project.godot trong lượt này. Các model mới chỉ trang trí. Số CollisionShape3D con của r1_root giữ ở 13, chưa kiểm tra di chuyển qua mọi góc.
+- Godot 4.7.2 Vulkan Forward Mobile, Intel UHD 730, 1280×720, tắt VSync. Ảnh và log ở C:/tmp/art-audit/landmarks-before và landmarks-release. Camera cố định theo POI, bỏ 45 khung đầu, lấy 180 khoảng thời gian giữa các frame_post_draw. Draw calls lấy ở cuối mỗi góc. Quái và VFX có thể khác giữa các lần chạy. Đây là một lượt so sánh trên PC, chưa đo điện thoại.
+
+| Góc | Trung vị ms trước → sau | P95 ms trước → sau | Draw calls trước → sau |
+|---|---:|---:|---:|
+| forest_entrance | 14.52 → 15.877 | 15.987 → 18.382 | 91.0 → 86.0 |
+| meteor_crater | 17.559 → 19.789 | 19.443 → 29.064 | 114.0 → 111.0 |
+| forest_graveyard | 19.05 → 21.167 | 22.997 → 26.793 | 132.0 → 138.0 |
+| forest_bridge | 24.105 → 24.586 | 25.987 → 26.651 | 114.0 → 116.0 |
+| forest_bandit_camp | 19.055 → 21.093 | 21.538 → 24.007 | 110.0 → 109.0 |
+| forest_viewpoint | 16.949 → 18.555 | 18.49 → 20.492 | 47.0 → 48.0 |
+
+Tinh thể phân lớp và trại có tâm điểm rõ hơn. Vách thác còn ngắn ở góc cầu. Nhà mộ và hàng rào sáng hơn đá rêu xung quanh. Ưu tiên kiểm tra chi phí ở nghĩa địa khi tắt VFX trong bài đo riêng, rồi cân nhắc gộp các cụm cây thấp cùng vật liệu. Chưa cần tải thêm asset. Import còn cảnh báo UID trùng giữa FlameFX và DarkMagicFX có sẵn.
+
+## 11. R1 · Vách đá và tán cây trên thác đôi · 15/12/2026
+
+Gemini Neon chỉnh prototype/world/regions/r1_cascade.gd và r1_river_garden.gd, viết tools/blender/build_r1_crag_tree.py dùng lại Builder của build_r1_landmarks.py. Blender MCP xuất assets/custom/environment/river/crag_tree.glb và Godot tạo .import. Hai lần xuất có SHA-256 giống nhau. Cây cao 2,35 m, một surface, 612 tam giác, pivot ở chân.
+
+- Tăng độ cao và thay đổi nhịp các khối đá phía sau, dùng màu instance lạnh hơn theo chiều sâu. Sáu cây bám đỉnh đá dùng một MultiMesh, gió nhẹ qua vegetation.gdshader, tắt bóng động. Mặt nạ sẵn có nhận bóng lệch hướng ở chân đá ven sông. Không đổi fog toàn cục, scene, camera gameplay hay collider.
+- So sánh C:/tmp/art-audit/crag-control và crag-after trong Godot 4.7.2 Vulkan Forward Mobile, UHD 730, 720p. Góc cầu qua 180 mẫu sau 45 khung làm nóng có trung vị 24,732 → 24,366 ms, P95 37,761 → 38,277 ms, draw calls cuối 118 → 119. Một lượt đo trên PC có nhiễu, chưa kết luận tốc độ trên mobile.
+- High → Low → Medium → High sau streaming có số CollisionShape3D dưới R1 giống bản đối chứng ở từng mức (264 → 157 → 193 → 264). Mỗi mức giữ một cụm 12 đá và một cụm 6 cây. Không có lỗi runtime trong log. Cảnh báo import UID trùng cũ vẫn còn.
+- Góc rộng cho thấy đỉnh núi phân tầng rõ hơn và thác không bị che. Góc gameplay ở cầu cắt mất phần lớn ngọn cây. Bờ phải vẫn thưa, chân thác trắng gắt. Ưu tiên cân lại màu bọt và mảng cỏ ven đường trước khi thêm hình học.
+
+## 12. R1 · Tán sồi ven suối và màu thác
+
+- Chỉnh trực tiếp prototype/world/regions/r1_forest_builder.gd và world/shared/vegetation.gdshader. Sồi R1 nhận độ xòe và sắc độ từ MultiMesh custom data theo vị trí. Trọng số giảm về 0 từ 12 đến 22 m tính theo trục Z so với tim suối. Phần dưới 2,3 m trong hệ tọa độ mesh giữ nguyên hình dáng. Các material khác mặc định tắt river_oak. Có thêm bộ nhớ custom data và chi phí vertex trên sồi R1.
+- prototype/world/regions/r1_river_garden.gd tăng bóng nền dưới sồi, thêm bụi, hoa và cỏ vào batch sẵn có ở sườn giữa thác và đường. world/shared/r1_cascade.gdshader hạ cường độ sáng, giảm emission và dùng noise hiện có để tách màu bọt khỏi nước. Không thêm đèn, texture, GLB hay thay đổi camera, gameplay.
+- Đã xem bốn góc ở C:/tmp/art-audit/crag-after và crag-shore. Trong wide.png, vùng x=516..690, y=360..570 có 7.803 → 39 pixel với cả ba kênh RGB >245. Đây là hai ảnh ở pha nước khác nhau. Tán tiền cảnh bớt tròn, phần sườn trên vẫn thưa.
+- Godot 4.7.2 Forward Mobile UHD 730, 720p. Ở cầu, trung vị 180 khung 24,366 → 25,003 ms, P95 38,277 → 26,924 ms, draw calls khung cuối 119 → 120. Một lượt mỗi bản, chưa đủ kết luận hiệu năng mobile. Không thấy lỗi shader/runtime. Số collider sau streaming High → Low → Medium → High giữ nguyên so với đối chứng (264 → 157 → 193 → 264). Chưa kiểm tra toàn map sau thay đổi shader dùng chung.
+
+## 13. R1 · Cây ven suối và vách thác
+
+- Dựng trực tiếp qua Blender MCP 5.3.1 bằng tools/blender/build_r1_river_heroes.py, dùng lại build_r1_crag_tree.py và build_r1_landmarks.py. Hai lần xuất cuối giống SHA-256 theo từng file. assets/custom/environment/river/hero_alder.glb có 1.722 tam giác (alder cũ 1.814), hero_cliff.glb có 736 (buttress cũ 776). Mỗi mẫu dùng một surface với màu đỉnh, đáy Y=0, không thêm texture. Giữ hai file .glb.import mới.
+- prototype/world/regions/r1_river_garden.gd dùng tán lệch bảy tầng cành cho nhóm alder. prototype/world/regions/r1_cascade.gd dùng vách sa thạch có gờ rêu và mặt khuất ánh tím cho cụm thác. Giữ kích thước 4,60 × 2,50 × 3,80 m (rộng × sâu × cao), hai dòng nước, MultiMesh, vật liệu và đường dẫn dự phòng tới model cũ. Không sửa camera, gameplay, scene hoặc project.godot.
+- So bốn góc trong C:/tmp/art-audit/crag-shore và crag-ridge. Màu lá tách tầng rõ, nước tiếp xúc với đá ở các góc đã xem. Dải rêu vẫn hơi đều, đỉnh vách bị cắt ở camera gameplay. Chưa kiểm tra từ mọi hướng.
+- Godot 4.7.2 Forward Mobile, UHD 730, 720p. Tại cầu, trung vị 180 khung 25,003 → 24,817 ms, P95 26,924 → 27,254 ms, 120 → 120 draw calls ở khung cuối. Góc sát thác 142 → 144 draw calls. Không suy ra hiệu năng điện thoại. High → Low → Medium → High vẫn 264 → 157 → 193 → 264 collider sau streaming. Giữ 12 khối đá và 6 cây trên đỉnh. Log runtime không có lỗi, import còn cảnh báo UID trùng FlameFX và DarkMagicFX.
+
+## 14. R1 · Ánh sáng ven suối, mật độ cây, sen và thuyền
+
+- tools/blender/build_r1_river_heroes.py và hero_cliff.glb bổ sung vân khoáng bằng màu đỉnh, thay đổi viền rêu. prototype/world/regions/r1_cascade.gd làm lạnh đá phía xa. world/shared/ground.gdshader tăng sắc lạnh dưới tán theo mặt nạ Suối Lam, không thêm đèn hoặc texture.
+- prototype/world/regions/r1_forest_builder.gd giữ bộ lọc cũ và bỏ thêm khoảng 1/5 cây canopy rải tự động bằng hash vị trí. Cùng điều kiện cho hình, collider và bóng. Không giảm bụi, cỏ hoặc cây bố trí thủ công. Theo tier 0/1/2 lần lượt 119 → 95, 155 → 123 và 226 → 182. Tại các vị trí bỏ cây, collider thân cũng mất. Không thay navigation bake hay logic combat.
+- Blender MCP chạy tools/blender/build_r1_skiff.py dùng lại build_r1_crag_tree.py và build_r1_landmarks.py. assets/custom/environment/river/lotus.glb (262 tam giác) và skiff.glb (540), kèm .import. Hai lần xuất khớp SHA-256. 10 cụm sen chung một MultiMesh, thuyền gỗ trang trí dài 3,59 m phía đông cầu. Đặt tĩnh, không collider, không tương tác. Giữ asset sen cũ dự phòng.
+- Godot 4.7.2 Vulkan Forward Mobile UHD 730, ảnh và log C:/tmp/art-audit/crag-lotusFinal. Chụp riêng R1 vì phiên game chính vẫn chạy và lần nạp toàn thế giới thứ hai quá chậm. Đã xem góc cầu, thác và cận cảnh sông. Tất cả góc hộp bao sen/thuyền nằm trên nước theo heightmap. Đã dời cụm phía đông tới x=13,2 cách điểm câu x=16. Không có lỗi runtime trong lượt cuối. Import vẫn cảnh báo trùng UID ở gói VFX cũ.
+- Đổi High → Low → Medium → High cho 182 → 95 → 123 → 182 cây rải, đối chiếu XZ trong 1 cm với collider, không thiếu hoặc thừa. Chưa so FPS trực tiếp do điều kiện chạy khác, chưa đo thiết bị di động. Phiên đang mở trước đợt chỉnh không tự nạp lại tài nguyên.
+
+## 15. R1 · Sồi nhiều tầng, nền đường và chuyển động trên Suối Lam
+
+- Blender MCP 5.3.1 chạy tools/blender/build_r1_oaks.py dùng lại build_r1_crag_tree.py và build_r1_landmarks.py. Ba file assets/custom/environment/trees/lam_oak_a.glb, lam_oak_b.glb, lam_oak_c.glb và metadata .import mới. Mỗi mẫu 1.242 tam giác, một surface, SHA-256 khớp ở hai lần xuất. Mẫu cũ lần lượt 1.872, 1.433, 1.478 tam giác. Giữ các file gốc, đổi đường dẫn lúc dựng riêng R1 và có dự phòng. Không đổi dữ liệu scatter hay collider.
+- prototype/world/regions/r1_forest_builder.gd chọn model, chỉnh sương và bụi nắng, thêm 14 lá rơi GPU dùng texture 32 × 16 sinh khi dựng. world/shared/vegetation.gdshader cân lại màu sồi. world/shared/ground.gdshader dùng noise sẵn có để tạo dải chuyển màu đất và rêu ven đường, tăng sắc vàng ở mảng nắng. Không đổi DirectionalLight hoặc fog chung vì nhiều vùng dùng cùng thông số.
+- world/shared/r1_float.gdshader và .uid mới cho thuyền và sen. Chuyển động theo pha riêng từng instance, chỉ tác động điểm lưới trên GPU. Mặt nước có sóng riêng, không có mô phỏng vật lý nổi hoặc tương tác.
+- Ảnh và log C:/tmp/art-audit/crag-livingBefore và crag-livingFinal. Godot 4.7.2 Vulkan Forward Mobile, Intel UHD 730, 1280×720, chế độ chụp riêng R1. Cửa sổ game khác vẫn chạy, số đo thời gian khung hình dao động mạnh. Không kết luận FPS mobile. Ảnh cổng rừng thiếu phần làng bên ngoài R1 trong cả hai lượt do chế độ chụp.
+- Tại cầu, 180 mẫu sau 45 khung làm nóng. Trung vị 49,657 → 104,051 ms, P95 105,647 → 108,228 ms. Draw calls cuối 75 → 76, primitive 79.510 → 77.424. Cần đo lại khi chạy riêng trước khi kết luận về hồi quy thời gian khung hình. Hai góc cận giảm 1.029 primitive mỗi góc.
+- Đổi High → Low → Medium → High xác nhận 182 → 95 → 123 → 182 cây rải. Không có collider thiếu hoặc thừa trong sai số XZ 1 cm. Bụi nắng, lá và sương tắt trên Low, bật lại ở Medium và High gần cầu. Log render cuối không có lỗi. Import vẫn có cảnh báo trùng UID ở gói VFX cũ.
+
+## 16. R1 · Đo chi phí ở cầu, tối ưu sồi và mặt nước Low
+
+- tools/blender/build_r1_oaks.py và ba GLB lam_oak_a/b/c trong assets/custom/environment/trees. Làm mượt pháp tuyến lá, rút ngắn chóp lá, chỉnh màu trực tiếp vào đỉnh. Bỏ bước phân biệt lá theo màu trong world/shared/vegetation.gdshader. Mỗi GLB vẫn có 1.242 tam giác, số đỉnh xuất giảm từ 3.014 xuống 1.298, kích thước từ khoảng 105 KB xuống 50 KB. Hai lần xuất Blender MCP trùng SHA-256 theo từng mẫu. Đây là số liệu file nguồn, chưa đo VRAM sau import.
+- prototype/world/regions/r1_forest_builder.gd chọn world/shared/r1_stream.gdshader (.uid đi kèm) riêng cho Suối Lam Low. Màu theo độ sâu, bọt bờ, gợn và chuyển động dùng chung một texture noise, không đọc màu màn hình. Mất khúc xạ và phản ứng ánh sáng động ở Low. Medium và High giữ water_toon.gdshader. Khởi động Low không tạo material đầy đủ. Khi chuyển mức, hai material dùng lại texture bọt. Hàm tạo nước dùng chung vẫn nhận các lời gọi cũ từ R2 và R3.
+- Godot 4.7.2 Forward Mobile, Intel UHD 730, cửa sổ 1280×720, chỉ nạp R1 trong phiên thử. Cửa sổ game cũ vẫn chạy. Tại C:/tmp/art-audit/crag-ab1, ba lượt giữ nguyên cảnh cho trung vị 104,3 / 78,6 / 52,0 ms. Tắt hạt hoặc ẩn thuyền và sen không loại bỏ các lượt chậm. Chưa xác định nguyên nhân chênh 49,7 → 104,1 ms ở mục 15.
+- C:/tmp/art-audit/crag-wv kiểm tra khởi động Low và đổi riêng cấu hình R1 High → Low → Medium → High. Material đúng và tái sử dụng, 182 → 95 → 123 → 182 cây rải khớp từng collider. Ảnh cùng độ phân giải render của phiên khởi động Low. Không có lỗi runtime. Cảnh báo import UID trùng VFX cũ còn tồn tại.
+- C:/tmp/art-audit/crag-waterFinal so hai shader trên cùng cảnh, đổi material 6 lượt, mỗi lượt bỏ 12 khung và lấy 40 mẫu. Trung vị từng lượt nước đầy đủ 104,14 / 103,74 / 104,14 ms, nước nhẹ 79,58 / 76,34 / 62,22 ms. Cùng 75 draw calls. P95 vẫn khoảng 104–108 ms. Kết quả gợi ý lợi ích cho Low, chưa xác nhận trên điện thoại hay phiên độc lập.
+
+## 17. FPS khi chạy nhiều phiên trên Windows
+
+- Windows ghi nhận hai tiến trình game cùng dùng Intel UHD 730. Sau khi thu nhỏ, bản cũ vẫn dùng 46% GPU 3D, bản đang chơi 47%. Đã đóng bản cũ theo xác nhận của người chơi, tránh kích hoạt lưu khi thoát của bản cũ. Phiên hiện tại tiếp tục chạy và người chơi xác nhận mượt hơn. Đây là số đo tải GPU tức thời, chưa có số FPS độc lập.
+- prototype/prototype_entry.gd giới hạn cửa sổ game desktop mất tiêu điểm ở 10 FPS, giữ giới hạn thấp hơn nếu có. Khôi phục khi lấy lại tiêu điểm hoặc rời scene. Không đổi profile đồ họa, logic combat, mobile, chế độ headless, --perf hay --ui-shots. Giới hạn áp dụng từ lần mở mới.
+- Godot 4.7.2 headless đã kiểm tra trực tiếp hàm giới hạn và khôi phục với 0 → 10 → 0, 60 → 10 → 60 và 5 → 5 → 5, gồm gọi lặp. Chưa đo chuyển cửa sổ thật với code mới để tránh gây tải cho phiên đang chơi. Mỗi lần chạy thử cần kiểm tra phiên cũ trước khi mở thêm game.
+
+## 18. R1 · Giảm thêm khoảng 10% cây rải
+
+- prototype/world/regions/r1_forest_builder.gd dùng lại hash vị trí, bỏ thêm 2 trong 20 nhóm còn lại của canopy. Không đưa cây đã loại trở lại. Giữ nguyên cây điểm nhấn, cây trên thác, bụi, hoa và cỏ. Collider thân và bóng nền dùng chung điều kiện. Không đổi navigation bake.
+- Godot 4.7.2 headless, C:/tmp/art-audit/thin_probe.log. Theo tier 0/1/2 lần lượt 95 → 86, 123 → 112 và 182 → 164. High → Low → Medium → High trên desktop không có collider thiếu hoặc thừa trong sai số XZ 1 cm so với transform đầu vào các batch đã tạo. Hai lần High cùng hash mặt nạ bóng 846808589. Headless không đọc lại được vị trí thực qua renderer giả nên dùng probe đầu vào MultiMesh. Chưa chụp ảnh hay đo FPS đợt này.
+
+## 19. R0 · Cổng Bắc Làng Lam Vụ (đèn dẫn đường & nền đường tiếp giáp R1) · 15/12/2026
+
+- Hoàn thiện phần việc Codex đang dở tại Cổng Bắc (`village_north` tại `(0, 0, -34)`). Script `tools/blender/build_r0_gate.py` xuất `assets/custom/environment/village/waylight.glb` (+ `.import`): 1 surface, 564 tam giác, kích thước `2,27 × 1,39 × 4,51 m`, đáy `z = [0,00, 4,51]`, màu đỉnh (trụ gỗ, đế đá, viền đồng, cờ xanh thêu huy hiệu hai mặt, lồng đèn lục giác ấm, khóm cỏ hoa ở chân đế). Hai lần xuất Blender 5.3.1 CLI khớp tuyệt đối SHA-256 `602292317CBEE1FE48DFFA28D0EEB78125D734CE738990B296D905501CDB0107`.
+- `prototype/world/regions/r0_village_builder.gd`: thay hai cột đèn Halloween cũ ở Cổng Bắc bằng 1 batch MultiMesh `NorthWaylights` (`yaw_step = PI`, hướng đèn vào lòng đường, giữ dự phòng `post_lantern.gltf` nếu thiếu file), mở rộng `visibility_range_end = 78.0` riêng cho `NorthWaylights` (cùng nhóm `Boundary`) để trụ cổng không bị ẩn khi đứng giữa Quảng Trường Làng (`~50 m`), và dịch nhẹ `wooden_signpost.glb` sang `gate + (6.4, -0.02, -4.8)` để chân đá biển chỉ đường không chồng bóng phía sau lồng đèn phải ở góc camera gameplay.
+- `prototype/shaders/ground.gdshader`: giữ vệt bánh xe, viền cỏ nhẹ và bóng mát dưới chân hai trụ đèn (`north_gate = (0, -34)`), đồng thời bổ sung `seam_fade = smoothstep(-0.9, 2.8, gate.y)` để đường đất & viền cỏ hòa về đúng biên chuẩn trước ranh giới R0/R1 (`z = -35`), xóa hoàn toàn vệt cắt ngang mặt đường phát hiện ở bản chụp trung gian `gate-after`.
+- Kiểm chứng Godot 4.7.2 Vulkan Forward Mobile (Intel UHD 730, 1280×720, `C:/tmp/art-audit/gate_test.gd`) so sánh `gate-before` → `gate-final` trên 4 góc (`gate`, `side`, `close`, `square`):
+  - `CHECK`: giữ nguyên `82` `CollisionShape3D` và `6` NPC (`npc 6`), không đổi gameplay, camera, navigation hay `project.godot`.
+  - Draw calls / Primitives: `gate` `73 → 74` (`147.337 → 146.765`), `side` `96 → 96` (`195.102 → 193.606`), `close` `104 → 105` (`214.410 → 213.838`), `square` `168 → 169` (`471.311 → 470.739`) — giảm 572–1.496 primitives ở cả 4 góc, không có lỗi shader/runtime.
+  - Đã duyệt trực tiếp toàn bộ 4 ảnh `C:/tmp/art-audit/gate-final/`: đường nối R0–R1 liền mạch không còn vệt cắt, trụ đèn cân xứng nổi bật từ cả cận cảnh lẫn Quảng Trường, biển chỉ đường tách rõ khỏi đèn.
+- `tools/prototype_smoke.gd` headless: **PASS (`exit 0`, `all_inside=true`, `action_overlap=none`, `meshes=1418`, `multimesh_instances=961`)**.

@@ -4,6 +4,7 @@ extends Node3D
 ## dựng MultiMesh theo ô 48 m × loài, thân cây có va chạm, lọc theo bậc mật độ đồ hoạ.
 
 const Species := preload("res://prototype/world/nature_species.gd")
+const CoastLayout := preload("res://prototype/world/regions/r2_layout.gd")
 const VEGETATION := preload("res://world/shared/vegetation.gdshader")
 const CUSTOM_ENV := "res://assets/custom/environment/"
 
@@ -73,6 +74,9 @@ func _rebuild() -> void:
     var tile_size: float = float(data.get("tile_size", 48.0))
     if region == "r0_village":
         _rebuild_r0_merged(tiles)
+        return
+    if region == "r2_coast":
+        _rebuild_r2_optimized(tiles)
         return
     for key: String in tiles:
         var parts := key.split("_")
@@ -180,6 +184,113 @@ func _rebuild_r0_merged(tiles: Dictionary) -> void:
         _tiles.add_child(tile)
     else:
         tile.free()
+
+
+## R2 Bờ Biển (160x120m): gộp 12 ô 48m → 4 siêu-ô 96m (~3x ít draw calls), giảm 1/4 (-25%) mật độ,
+## phân vùng tự nhiên Dừa ven bờ/Cảng/Bãi Hải Tặc, Bách Biển trên mũi đá Hải Đăng, Sồi & Hoa Đào sâu trong đất liền.
+func _rebuild_r2_optimized(tiles: Dictionary) -> void:
+    var spec_by_id: Dictionary = {}
+    for spec: Dictionary in species:
+        spec_by_id[str(spec.id)] = spec
+    var super_tiles: Dictionary = {}
+    for key: String in tiles:
+        var per_species: Dictionary = tiles[key]
+        for spec: Dictionary in species:
+            var base_id := str(spec.id)
+            var points: Array = per_species.get(base_id, [])
+            if points.is_empty():
+                continue
+            for p: Array in points:
+                if p.size() >= 6 and int(p[5]) > density_tier:
+                    continue
+                var px := float(p[0])
+                var py := float(p[1])
+                var pz := float(p[2])
+                var h := _r0_hash(base_id, px, pz)
+                # Giảm 1/4 (-25%) mật độ thảm thực vật để tối ưu hiệu năng Mobile.
+                if (h % 4) == 0:
+                    continue
+                var eff_id := base_id
+                var sc := float(p[4])
+                if base_id == "oak" or base_id == "oak_b" or base_id == "pine":
+                    # Tránh đặt cây đâm xuyên vào cụm đá lớn quanh mũi Hải Đăng.
+                    if px > 144.0 and pz < -15.0:
+                        continue
+                    var dist_shore: float = CoastLayout.shore(pz) - px
+                    if dist_shore < 34.0:
+                        if pz < -14.0 and (h % 3) == 0:
+                            eff_id = "pine"
+                        else:
+                            eff_id = "palm_a" if (h % 2) == 0 else "palm_b"
+                    elif px > 102.0 and (h % 5) < 2:
+                        eff_id = "palm_a" if (h % 2) == 0 else "palm_b"
+                    elif base_id != "pine" and (h % 6) == 1:
+                        eff_id = "blossom"
+                    if eff_id == "oak" or eff_id == "oak_b":
+                        sc *= 0.92
+                    elif eff_id == "blossom":
+                        sc *= 0.88
+                    elif eff_id == "pine":
+                        sc *= 0.96
+                    elif eff_id == "palm_b":
+                        sc *= 0.94
+                elif eff_id == "flowers_a" or eff_id == "flowers_b":
+                    sc *= 1.55
+                elif eff_id == "grass":
+                    sc *= 1.15
+                elif eff_id == "grass_wispy":
+                    sc *= 1.12
+                var eff_spec: Dictionary = spec_by_id.get(eff_id, spec)
+                _r2_add_instance(super_tiles, eff_id, eff_spec, Vector3(px, py, pz), float(p[3]), sc)
+    # 6 cây dừa & bách biển điểm nhấn ven bờ Bến Cảng, Hải Đăng & Bãi Hải Tặc (0 draw call thừa).
+    for hero: Array in [
+        ["palm_a", 133.0, 35.0, 0.4, 1.08],
+        ["palm_b", 143.0, 39.0, -0.6, 1.02],
+        ["palm_a", 147.5, 25.5, 1.2, 1.04],
+        ["palm_b", 149.0, 16.5, -1.1, 0.98],
+        ["palm_a", 149.5, -13.5, 0.8, 1.04],
+        ["pine", 143.0, -21.5, 1.6, 0.98],
+    ]:
+        var sid := str(hero[0])
+        var hx := float(hero[1])
+        var hz := float(hero[2])
+        var hy := CoastLayout.baked_height(Vector2(hx, hz))
+        var hspec: Dictionary = spec_by_id.get(sid, {})
+        if not hspec.is_empty():
+            _r2_add_instance(super_tiles, sid, hspec, Vector3(hx, hy, hz), float(hero[3]), float(hero[4]))
+    for cell: Vector2i in super_tiles:
+        var tile := Node3D.new()
+        tile.name = "Tile_R2_%d_%d" % [cell.x, cell.y]
+        var grouped: Dictionary = super_tiles[cell]
+        for spec: Dictionary in species:
+            var sid := str(spec.id)
+            var transforms: Array[Transform3D] = grouped.get(sid, [] as Array[Transform3D])
+            if not transforms.is_empty():
+                _add_multimesh(tile, spec, transforms)
+        if tile.get_child_count() > 0:
+            _tiles.add_child(tile)
+        else:
+            tile.free()
+
+
+func _r2_add_instance(super_tiles: Dictionary, eff_id: String, eff_spec: Dictionary,
+        at: Vector3, yaw: float, sc: float) -> void:
+    var cell := Vector2i(floori((at.x - CoastLayout.BOUNDS.position.x) / 96.0),
+        floori((at.z - CoastLayout.BOUNDS.position.y) / 96.0))
+    var grouped: Dictionary = super_tiles.get(cell, {})
+    var arr: Array[Transform3D] = grouped.get(eff_id, [] as Array[Transform3D])
+    arr.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at))
+    grouped[eff_id] = arr
+    super_tiles[cell] = grouped
+    var trunk_radius := float(eff_spec.get("trunk", 0.0))
+    if trunk_radius > 0.0:
+        var cylinder := CylinderShape3D.new()
+        cylinder.radius = trunk_radius * sc
+        cylinder.height = sc * 2.2
+        var col := CollisionShape3D.new()
+        col.shape = cylinder
+        col.position = at + Vector3.UP * cylinder.height * 0.5
+        _trunks.add_child(col)
 
 
 func _range_for(spec: Dictionary) -> float:

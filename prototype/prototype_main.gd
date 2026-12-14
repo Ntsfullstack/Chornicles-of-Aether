@@ -38,8 +38,8 @@ const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forg
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
 const FOG_VILLAGE := Vector3(0.42, 52.0, 165.0)
 const FOG_FOREST := Vector3(0.44, 42.0, 128.0)
-# Biển: sương dày hơn ở xa để che mép mặt nước ngoài ranh giới vùng.
-const FOG_COAST := Vector3(0.9, 40.0, 120.0)
+# Biển: giữ tầm gần 0..74m trong trẻo rực rỡ, sương dày dần ở xa (74..175m) để che mép vùng biển & đảo xa.
+const FOG_COAST := Vector3(0.82, 74.0, 175.0)
 const FOG_DUNGEON := Vector3(0.85, 10.0, 42.0)
 const PaletteScript: GDScript = preload("res://ui/theme/palette.gd")
 const ActionButtonScript: GDScript = preload("res://prototype/action_button.gd")
@@ -3362,12 +3362,12 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
     _sky_day = day
     if not is_equal_approx(day, day_before):
         _apply_sky(day)
-    sun_light.light_color = Color("#FFF2D8").lerp(Color("#FFE9C2"), _forest_light).lerp(Color("#D5F4FF"), _coast_light)
-    sun_light.light_energy = lerpf(1.08, 1.24, _forest_light)
-    world_environment.ambient_light_color = Color("#89A0C8").lerp(Color("#9EC2E2"), _forest_light)
-    world_environment.ambient_light_energy = lerpf(0.36, 0.46, _forest_light)
-    world_environment.adjustment_saturation = lerpf(0.98, 1.03, _forest_light)
-    world_environment.fog_light_color = Color("#8598BC").lerp(Color("#C4DDEB"), _forest_light).lerp(Color("#A9D4DE"), _coast_light)
+    sun_light.light_color = Color("#FFF2D8").lerp(Color("#FFE9C2"), _forest_light).lerp(Color("#FFF3D4"), _coast_light)
+    sun_light.light_energy = lerpf(lerpf(1.08, 1.24, _forest_light), 1.18, _coast_light)
+    world_environment.ambient_light_color = Color("#89A0C8").lerp(Color("#9EC2E2"), _forest_light).lerp(Color("#94C4DE"), _coast_light)
+    world_environment.ambient_light_energy = lerpf(lerpf(0.36, 0.46, _forest_light), 0.44, _coast_light)
+    world_environment.adjustment_saturation = lerpf(lerpf(0.98, 1.03, _forest_light), 1.04, _coast_light)
+    world_environment.fog_light_color = Color("#8598BC").lerp(Color("#C4DDEB"), _forest_light).lerp(Color("#B4DCE8"), _coast_light)
     var fog: Vector3 = FOG_VILLAGE.lerp(FOG_FOREST, _forest_light).lerp(FOG_COAST, _coast_light)
     if in_swamp:
         fog = Vector3(0.92, 15.0, 65.0)

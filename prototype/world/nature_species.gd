@@ -6,6 +6,7 @@ extends RefCounted
 const N := "res://assets/quaternius/stylized_nature/glTF/"
 const CT := "res://assets/custom/environment/trees/"
 const CF := "res://assets/custom/environment/foliage/"
+const CC := "res://assets/custom/environment/coast/"
 
 const R0 := [
     {"id": "oak_a", "path": CT + "r1_oak_a.glb", "spacing": 6.0, "cover": "border",
@@ -27,26 +28,32 @@ const R0 := [
 ]
 
 const R2 := [
-    {"id": "oak", "path": N + "CommonTree_2.gltf", "spacing": 6.5, "cover": "forest",
-        "group": "canopy", "scale": 0.95, "trunk": 0.36, "wind": 0.008, "range": 80.0, "rarity": 0.5},
-    {"id": "oak_b", "path": N + "CommonTree_3.gltf", "spacing": 6.5, "cover": "forest",
-        "group": "canopy", "scale": 0.9, "trunk": 0.34, "wind": 0.008, "range": 80.0, "rarity": 0.4},
-    {"id": "pine", "path": N + "Pine_5.gltf", "spacing": 6.5, "cover": "forest",
-        "group": "canopy", "scale": 0.95, "trunk": 0.33, "wind": 0.004, "range": 80.0, "rarity": 0.45},
-    {"id": "bush", "path": N + "Bush_Common.gltf", "spacing": 3.4, "cover": "grass",
-        "group": "shrub", "scale": 1.0, "wind": 0.014, "range": 54.0, "rarity": 0.16, "leaf_tint": "#6A9A34"},
+    {"id": "oak", "path": CT + "r1_oak_a.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.95, "trunk": 0.36, "wind": 0.006, "range": 72.0, "rarity": 0.5},
+    {"id": "oak_b", "path": CT + "r1_oak_c.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.92, "trunk": 0.34, "wind": 0.006, "range": 72.0, "rarity": 0.4},
+    {"id": "pine", "path": CC + "ENV_Tree_CoastalCypress_01.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.95, "trunk": 0.34, "wind": 0.005, "range": 72.0, "rarity": 0.45},
+    {"id": "palm_a", "path": CC + "ENV_Tree_Palm_01.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 1.0, "trunk": 0.32, "wind": 0.007, "range": 76.0, "rarity": 0.5},
+    {"id": "palm_b", "path": CC + "ENV_Tree_Palm_02.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.96, "trunk": 0.36, "wind": 0.007, "range": 76.0, "rarity": 0.4},
+    {"id": "blossom", "path": CT + "ENV_Tree_Blossom_01.glb", "spacing": 6.5, "cover": "forest",
+        "group": "canopy", "scale": 0.9, "trunk": 0.35, "wind": 0.006, "range": 72.0, "rarity": 0.2},
+    {"id": "bush", "path": CT + "r1_bush.glb", "spacing": 3.4, "cover": "grass",
+        "group": "shrub", "scale": 1.0, "wind": 0.012, "range": 46.0, "rarity": 0.16},
     {"id": "fern", "path": N + "Fern_1.gltf", "spacing": 3.4, "cover": "forest",
-        "group": "shrub", "scale": 0.75, "wind": 0.03, "range": 46.0, "rarity": 0.4},
+        "group": "shrub", "scale": 0.75, "wind": 0.025, "range": 40.0, "rarity": 0.4},
     {"id": "beach_plant", "path": N + "Plant_7_Big.gltf", "spacing": 2.4, "cover": "sand",
-        "group": "ground", "scale": 1.2, "wind": 0.05, "range": 32.0, "rarity": 0.35},
-    {"id": "flowers_a", "path": N + "Flower_3_Group.gltf", "spacing": 1.5, "cover": "grass",
-        "group": "ground", "scale": 0.6, "wind": 0.06, "range": 30.0, "rarity": 0.1},
-    {"id": "flowers_b", "path": N + "Flower_4_Group.gltf", "spacing": 1.5, "cover": "grass",
-        "group": "ground", "scale": 0.5, "wind": 0.06, "range": 30.0, "rarity": 0.07},
-    {"id": "grass", "path": N + "Grass_Common_Short.gltf", "spacing": 1.65, "cover": "grass",
-        "group": "ground", "scale": 1.0, "wind": 0.11, "range": 32.0, "rarity": 0.65},
-    {"id": "grass_wispy", "path": N + "Grass_Wispy_Short.gltf", "spacing": 1.65, "cover": "grass",
-        "group": "ground", "scale": 0.85, "wind": 0.1, "range": 30.0, "rarity": 0.2},
+        "group": "ground", "scale": 1.2, "wind": 0.045, "range": 30.0, "rarity": 0.35},
+    {"id": "flowers_a", "path": CF + "ENV_Flower_Cluster_Warm_01.glb", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.95, "wind": 0.045, "range": 28.0, "rarity": 0.1},
+    {"id": "flowers_b", "path": CF + "ENV_Flower_Cluster_Cool_01.glb", "spacing": 1.5, "cover": "grass",
+        "group": "ground", "scale": 0.9, "wind": 0.045, "range": 28.0, "rarity": 0.07},
+    {"id": "grass", "path": CF + "ENV_Grass_Clump_Short_01.glb", "spacing": 1.65, "cover": "grass",
+        "group": "ground", "scale": 1.15, "wind": 0.08, "range": 28.0, "rarity": 0.65},
+    {"id": "grass_wispy", "path": CF + "ENV_Grass_Clump_Tall_01.glb", "spacing": 1.65, "cover": "grass",
+        "group": "ground", "scale": 1.05, "wind": 0.08, "range": 28.0, "rarity": 0.2},
 ]
 
 const R3 := [

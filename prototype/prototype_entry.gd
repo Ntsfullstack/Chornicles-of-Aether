@@ -15,8 +15,32 @@ var splash_active := false
 var body_label: Label
 var title_label: Label
 var action_button: Button
+const BACKGROUND_FPS := 10
+var _previous_fps := -1
+
+func _limit_background_rendering() -> void:
+    if _previous_fps != -1:
+        return
+    var limit := Engine.max_fps
+    if limit == 0 or limit > BACKGROUND_FPS:
+        _previous_fps = limit
+        Engine.max_fps = BACKGROUND_FPS
+
+func _restore_frame_limit() -> void:
+    if _previous_fps != -1 and Engine.max_fps == BACKGROUND_FPS:
+        Engine.max_fps = _previous_fps
+    _previous_fps = -1
+
+func _exit_tree() -> void:
+    _restore_frame_limit()
 
 func _ready() -> void:
+    if OS.has_feature("pc") and DisplayServer.get_name() != "headless" and not _perf_mode() and not _arg("--ui-shots"):
+        var window := get_window()
+        window.focus_exited.connect(_limit_background_rendering)
+        window.focus_entered.connect(_restore_frame_limit)
+        if not window.has_focus():
+            _limit_background_rendering()
     layer = CanvasLayer.new()
     layer.layer = 200
     # Theme không truyền qua CanvasLayer -> gắn cho từng Control con.

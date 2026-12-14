@@ -13,6 +13,7 @@ uniform vec4 stone_b : source_color = vec4(0.590, 0.540, 0.480, 1.0);
 uniform vec4 grout : source_color = vec4(0.36, 0.32, 0.33, 1.0);
 uniform vec3 east_road = vec3(1000.0, 0.0, 0.0);
 uniform float path_half_width = 6.0;
+uniform vec2 north_gate = vec2(0.0, -34.0);
 uniform vec4 square_rect = vec4(-13.0, -2.5, 5.0, 12.5); // xmin, zmin, xmax, zmax
 
 varying vec3 world_pos;
@@ -68,6 +69,22 @@ void fragment() {
 	dirt *= 0.91 + 0.18 * noise(p * 4.0);  // sỏi lấm tấm
 	vec3 col = mix(grass, dirt, path_mask);
 	col = mix(col, grass_b.rgb * 0.86, path_rim * 0.28);
+
+	// North approach: worn wheel tracks, a grassy shoulder and shade under the posts.
+	// Fade road wear/shoulder back to 0 before the R0/R1 seam (p.y = -35, gate.y = -1) so no horizontal cut appears.
+	vec2 gate = vec2(abs(p.x - north_gate.x), p.y - north_gate.y);
+	if (gate.y < 16.0 && gate.x < 12.0) {
+		float seam_fade = smoothstep(-0.9, 2.8, gate.y);
+		float influence = seam_fade * (1.0 - smoothstep(5.0, 16.0, gate.y)) * (1.0 - smoothstep(8.0, 12.0, gate.x));
+		float wear = 1.0 - smoothstep(0.08, 0.36, abs(gate.x - 1.25 - edge * 0.36));
+		float shoulder = smoothstep(path_half_width - 1.8, path_half_width + 0.1, gate.x + edge);
+		vec3 earth = mix(dirt_b.rgb * 0.73, dirt_a.rgb, smoothstep(0.24, 0.76, n2 * 0.65 + blade * 0.35));
+		col = mix(col, earth, influence * path_mask * (0.34 + wear * 0.34));
+		col = mix(col, grass_b.rgb, influence * shoulder * path_mask * 0.68);
+		vec2 foot = gate - vec2(6.8, 1.0);
+		float shade = 1.0 - smoothstep(0.1, 2.9, dot(foot, foot));
+		col *= mix(vec3(1.0), vec3(0.45, 0.61, 0.72), shade);
+	}
 
 	// Quảng trường: lát đá so le, mạch vữa tối.
 	vec2 d = max(square_rect.xy - p, p - square_rect.zw);

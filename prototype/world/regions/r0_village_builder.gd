@@ -63,6 +63,8 @@ func _add_ground() -> void:
     var material := ShaderMaterial.new()
     material.shader = preload("res://prototype/shaders/ground.gdshader")
     material.set_shader_parameter("path_half_width", VILLAGE_ROAD_HALF)
+    var north := _world_data.poi_position("village_north")
+    material.set_shader_parameter("north_gate", Vector2(north.x, north.z))
     material.set_shader_parameter("square_rect", Vector4(
         VILLAGE_PLAZA.position.x, VILLAGE_PLAZA.position.y, VILLAGE_PLAZA.end.x, VILLAGE_PLAZA.end.y))
     material.set_shader_parameter("east_road", Vector3(19.0, CoastLayout.GATE_Z, 2.5))
@@ -303,7 +305,7 @@ func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech
         _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
 
 func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String,
-        collide: bool = false, keep_materials: bool = false) -> void:
+        collide: bool = false, keep_materials: bool = false, yaw_step: float = 0.83) -> void:
     var packed := load(path) as PackedScene
     if packed == null:
         return
@@ -340,7 +342,7 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     multi.mesh = mesh
     multi.instance_count = positions.size()
     for index in positions.size():
-        var yaw := index * 0.83
+        var yaw := index * yaw_step
         var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value)
         var placement := Transform3D(basis, positions[index])
         multi.set_instance_transform(index, placement * mesh_node.transform)
@@ -354,7 +356,7 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
         KayKitCharacter.apply_toon(source)
         batch.material_override = mesh_node.material_override
     batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    batch.visibility_range_end = 46.0 if not label.begins_with("Boundary") else 68.0
+    batch.visibility_range_end = 78.0 if (label.begins_with("Boundary") or label == "NorthWaylights") else 46.0
     batch.visibility_range_end_margin = 5.0
     add_child(batch)
     source.free()
@@ -535,7 +537,7 @@ func _add_village_rocks() -> void:
 func _add_village_custom_props() -> void:
     var gate := _world_data.poi_position("village_north")
     _add_prop_multimesh(CUSTOM_ENV + "wooden_signpost.glb", [
-        gate + Vector3(6.6, -0.02, -3.2),
+        gate + Vector3(6.4, -0.02, -4.8),
     ], 0.95, "VillageSignposts", false, true)
     _add_prop_multimesh(CUSTOM_ENV + "fallen_log_moss.glb", [
         Vector3(-24.5, -0.03, -15.0),
@@ -556,9 +558,14 @@ func _add_village_custom_props() -> void:
 
 func _build_north_gate() -> void:
     var at := _world_data.poi_position("village_north")
+    var waylight := CUSTOM_ENV + "village/waylight.glb"
+    var posts: Array[Vector3] = [at + Vector3(-6.8, 0, 1), at + Vector3(6.8, 0, 1)]
+    if ResourceLoader.exists(waylight):
+        _add_prop_multimesh(waylight, posts, 1.0, "NorthWaylights", false, true, PI)
+    else:
+        for pos in posts:
+            _add_env(K + "halloween/models/post_lantern.gltf", pos, 0.0, 1.65, false)
     for side in [-1.0, 1.0]:
-        _add_env(K + "halloween/models/post_lantern.gltf", at + Vector3(side * 6.8, 0, 1),
-            0.0, 1.65, false)
         _add_fence_line(at + Vector3(side * 7.4, 0, 0), at + Vector3(side * 14.4, 0, 0))
 
 func _build_boundary() -> void:

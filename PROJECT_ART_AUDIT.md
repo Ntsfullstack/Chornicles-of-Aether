@@ -1,5 +1,27 @@
 # PROJECT ART AUDIT — Chronicles of Aether
 
+## Cập nhật 14/12/2026 · Bờ hồ A, R3
+
+Các mục ghi ngày 13/12 bên dưới là baseline lịch sử. Workspace tại 02c060a còn có R2 chưa commit. Máy hiện có Godot 4.7.2 stable, renderer Mobile, Blender 5.3 và Antigravity CLI với MCP blender. Kiểm kê assets/ gồm 1.664 glTF, 414 GLB, 214 OBJ, 4 FBX, 1.788 PNG, 606 scene, 128 TRES và 87 shader. Đây là số file trên đĩa, không phải lượng tài nguyên nạp.
+
+### Dependency và asset sử dụng
+
+prototype_entry → prototype_main → các builder R0–R9. R0 dựng làng bằng code, R1 và R2 đã dùng bộ môi trường Blender. R0 và R2 đã gộp ô nên mô tả 48 m bên dưới chỉ còn đúng với dữ liệu nguồn. R3 dùng world/regions/r3_swamp/region.tscn → r3_swamp_builder.gd → WorldStreamer, chunk 32 m và r3_layout.gd. Builder tạo landmark, nước, props, NatureVegetation, cầu gỗ và NPC. Không chỉnh độ cao vì mesh, va chạm, điều hướng và kiểm tra lội nước cùng phụ thuộc địa hình.
+
+| Nhóm | Đang được gọi ở R3 | Đánh giá và ưu tiên |
+|---|---|---|
+| Đất, bờ, đá | swamp_ground.gdshader, rock_medium_2.tscn | Có gò và bùn theo cao độ nhưng thiếu phân sắc rìa hồ. Giữ gò, phối đá ENV_Rock_Moss từ R0/R1 với rêu và cỏ thấp. |
+| Cây và bụi | DeadTree_1/3, TwistedTree_3, Fern_1, Plant_1_Big | Cành trơ tạo bản sắc nhưng thiếu tầng tán mềm. Giữ thân có va chạm, thêm liễu ven hồ ở vị trí ngoài lối đi. |
+| Thảm thấp | Mushroom_Laetiporus, Grass_Wispy_Tall, Grass_Common_Short qua nature.json | Ít điểm màu. Tái dùng cụm hoa và cỏ custom theo mảng, tránh phủ kín bờ. |
+| Đạo cụ | root_2_001, building_tent_green, post_lantern, cầu gỗ | Giữ bố cục, tránh chồng lối đi. Biển gỗ, gốc cây và thân đổ đã có trong kho. Không cần thêm hàng rào hay thùng ở hồ. |
+| Hiệu ứng | Murkwater → R1Builder.toon_water_material, depth, foam, sương và ánh sáng theo vùng | Giữ shader nước động và ánh sáng chung. Tạo chiều sâu cục bộ qua màu đất và tán lá. Tránh thêm đèn, SSAO, hạt và lớp trong suốt. |
+
+Danh sách R3 dựa trên nhánh build và bảng species, số instance tùy tier và chunk. Không suy diễn OBJ, FBX hoặc toàn bộ model marketplace đều đang được vẽ. Các mục thiếu ở phần 3E cũ đã có GLB nội bộ. Nếu cần thêm biến thể về sau, tìm “stylized swamp sedge clump” hoặc “low poly hanging moss” trên Quaternius, Fab hoặc Sketchfab và kiểm tra giấy phép trước.
+
+### Kế hoạch thử nghiệm
+
+Giới hạn quanh POOL_A (-125, -55), ưu tiên silhouette liễu, cụm hoa và cỏ, đá rêu rồi chuyển sắc đất ẩm. Tái dùng lily_pad_cluster của R1. Đo cùng camera trước/sau, kiểm tra collider, culling và số surface. Nếu chi phí cao, giảm nhóm vật liệu và mật độ trước khi nhân rộng. Chỉ xem xét hồ B và các vùng tiếp theo sau khi đo trên máy đích.
+
 > **Ngày kiểm tra**: 2026-12-13  
 > **Phiên bản Godot**: `4.7.2.stable` (`config/features = ["4.7", "Mobile"]` trong `project.godot`)  
 > **Renderer**: `renderer/rendering_method = "mobile"` (Vulkan Forward Mobile), `import_etc2_astc = true`, `msaa_3d = 0`, `screen_space_aa = 1` (FXAA), `directional_shadow/size = 4096`, `soft_shadow_filter_quality = 3`.  

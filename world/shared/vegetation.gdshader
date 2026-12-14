@@ -6,6 +6,7 @@ uniform vec4 color : source_color = vec4(1.0);
 uniform bool textured = false;
 uniform bool alpha_cutout = false;
 uniform float wind = 0.0;
+uniform bool river_oak = false;
 uniform float fade_distance = 0.0;
 // Cỏ/hoa: gốc hoà vào màu nền, ngọn sáng hơn (kiểu cỏ vẽ tay).
 uniform float ground_blend = 0.0;
@@ -33,6 +34,17 @@ void vertex() {
     vec3 at = MODEL_MATRIX[3].xyz;
     distance_to_camera = distance(at, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
     float height = max(VERTEX.y, 0.0);
+    if (river_oak) {
+        // Bend upper limbs together with the crown. Leave the collision trunk untouched.
+        float reach = smoothstep(2.3, 6.5, height) * INSTANCE_CUSTOM.b;
+        float spread = INSTANCE_CUSTOM.r;
+        VERTEX.x += reach * (VERTEX.x * mix(-0.08, 0.24, spread) + (spread - 0.5) * 0.86);
+        VERTEX.y -= reach * spread * 0.88;
+        float crown = smoothstep(2.5, 8.2, height);
+        vec3 shade = mix(vec3(0.46, 0.66, 0.75), vec3(0.72, 0.77, 0.51), INSTANCE_CUSTOM.g);
+        vec3 sun = mix(vec3(0.77, 0.95, 0.91), vec3(1.09, 1.0, 0.69), INSTANCE_CUSTOM.g);
+        COLOR.rgb *= mix(vec3(1.0), mix(shade, sun, crown), INSTANCE_CUSTOM.b);
+    }
     local_height = VERTEX.y;
     float sway = sin(at.x * 0.39 + at.z * 0.17 + TIME * 1.6) * wind * height * height;
     VERTEX.xz += vec2(sway, sway * 0.45);

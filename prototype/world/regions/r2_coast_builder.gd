@@ -9,6 +9,9 @@ const VFX: GDScript = preload("res://prototype/vfx.gd")
 const Resident := preload("res://prototype/world/village_resident.gd")
 const EXTRA: String = "res://assets/kaykit/hexagon_extra/"
 const NATURE: String = "res://assets/quaternius/stylized_nature/glTF/"
+const CUSTOM_ENV: String = "res://assets/custom/environment/"
+const COAST_ENV: String = CUSTOM_ENV + "coast/"
+const VEGETATION: Shader = preload("res://world/shared/vegetation.gdshader")
 const SEA_EXTENT: float = 5000.0
 const PIRATE: String = "res://assets/quaternius/pirate/"
 
@@ -39,6 +42,8 @@ func build(host: Node3D, capture: bool = false) -> void:
     _chunk_size = _world.chunk_size(Layout.ID)
     _ground_material = ShaderMaterial.new()
     _ground_material.shader = Ground
+    NaturePalette.apply(_ground_material)
+    _ground_material.set_shader_parameter("sand", Color("#E2CD96"))
     _ground_material.set_shader_parameter("splat", load(Layout.DIR + "splat.png"))
     streamer.name = "CoastStreamer"
     streamer.configure(_bounds, _chunk_size, Layout.chunk_path, _make_chunk)
@@ -48,6 +53,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _add_pirate_pack(capture)
     _add_food_decor()
     _add_scatter()
+    _add_coastal_details()
     add_child(NatureVegetation.new().setup("r2_coast"))
     if not capture:
         _build_npcs()
@@ -130,10 +136,9 @@ func _water() -> void:
         water.add_child(pane)
 
 func _add_pirate_pack(capture: bool) -> void:
+    # Hai cây dừa cũ ở Bãi Hải Tặc được thay bằng ENV_Tree_Palm_01/02 trong NatureVegetation (0 draw call thừa).
     for item: Array in [
         [PIRATE + "Ship_Small.gltf", Vector3(161.0, 0.0, 8.0), 4.8, -0.4],
-        [PIRATE + "Environment_PalmTree_1.gltf", Vector3(133.0, 0.0, 35.0), 3.2, 0.1],
-        [PIRATE + "Environment_PalmTree_3.gltf", Vector3(143.0, 0.0, 39.0), 3.5, -0.2],
         [PIRATE + "Prop_Chest_Closed.gltf", Vector3(146.0, 0.0, 44.0), 1.3, 0.0],
     ]:
         if ResourceLoader.exists(str(item[0])):
@@ -256,22 +261,22 @@ func _lighthouse(capture: bool) -> void:
 
 func _build_lighthouse_rock() -> void:
     # Leave the ramp from (146, -22) to (165, -28) on the baked terrain.
-    # The larger silhouettes sit on either flank, with their bases buried into the slope.
+    # Sun-bleached coastal cliff boulders (ENV_Rock_Coastal_01..03) sit on either flank.
     for spec: Array in [
-        [NATURE + "Rock_Medium_2.gltf", 144.0, -32.0, 3.4, -0.9, 0.4],
-        [NATURE + "Rock_Medium_3.gltf", 153.0, -32.7, 3.6, -1.1, -0.8],
-        [NATURE + "Rock_Medium_2.gltf", 162.0, -34.0, 3.2, -1.2, 0.6],
-        [NATURE + "Rock_Medium_3.gltf", 167.5, -21.5, 2.9, -1.4, 1.8],
-        [NATURE + "Rock_Medium_2.gltf", 174.8, -24.5, 3.8, -0.9, -0.2],
-        [NATURE + "Rock_Medium_3.gltf", 177.5, -31.0, 3.3, -0.9, 1.2],
-        [NATURE + "Rock_Medium_1.gltf", 152.5, -15.7, 3.0, -0.6, 1.35],
-        [NATURE + "Rock_Medium_2.gltf", 161.5, -17.8, 2.8, -0.7, -0.45],
-        [NATURE + "Rock_Medium_3.gltf", 149.7, -27.8, 1.8, -0.2, 1.1],
-        [NATURE + "Rock_Medium_1.gltf", 155.7, -20.6, 1.7, -0.25, -0.8],
-        [NATURE + "Rock_Medium_2.gltf", 166.0, -24.0, 1.6, -0.3, 2.2],
-        [NATURE + "Rock_Medium_1.gltf", 152.2, -29.7, 1.3, -0.5, 0.7],
-        [NATURE + "Rock_Medium_1.gltf", 158.5, -20.0, 1.45, -0.5, 1.6],
-        [NATURE + "Rock_Medium_1.gltf", 172.5, -23.4, 1.5, -0.4, 2.75],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 144.0, -32.0, 3.4, -0.9, 0.4],
+        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 153.0, -32.7, 3.6, -1.1, -0.8],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 162.0, -34.0, 3.2, -1.2, 0.6],
+        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 167.5, -21.5, 2.9, -1.4, 1.8],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 174.8, -24.5, 3.8, -0.9, -0.2],
+        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 177.5, -31.0, 3.3, -0.9, 1.2],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 152.5, -15.7, 3.0, -0.6, 1.35],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 161.5, -17.8, 2.8, -0.7, -0.45],
+        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 149.7, -27.8, 1.8, -0.2, 1.1],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 155.7, -20.6, 1.7, -0.25, -0.8],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 166.0, -24.0, 1.6, -0.3, 2.2],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 152.2, -29.7, 1.3, -0.5, 0.7],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 158.5, -20.0, 1.45, -0.5, 1.6],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 172.5, -23.4, 1.5, -0.4, 2.75],
     ]:
         var at: Vector3 = _grounded(Vector3(spec[1], 0.0, spec[2]))
         at.y += float(spec[4])
@@ -280,7 +285,7 @@ func _build_lighthouse_rock() -> void:
     for at: Vector2 in [Vector2(147, -26), Vector2(151, -26.7), Vector2(154, -28.4),
             Vector2(155, -21), Vector2(158.5, -21.8), Vector2(162, -23.3),
             Vector2(164.5, -31.1), Vector2(166, -24.9), Vector2(168.4, -24.5)]:
-        _place("LighthouseRock", NATURE + "Grass_Common_Short.gltf", at, 0.36, at.x)
+        _place("LighthouseRock", CUSTOM_ENV + "foliage/ENV_Grass_Clump_Short_01.glb", at, 0.85, at.x)
 
 func light_beacon(show_effect: bool = false) -> void:
     if beacon.visible:
@@ -366,17 +371,90 @@ func _add_scatter() -> void:
     if not points is Array:
         push_error("Missing R2 scatter. Run gen_r2_maps.gd.")
         return
+    const ROCK_MAP := {
+        "rock_single_A": COAST_ENV + "ENV_Rock_Coastal_01.glb",
+        "rock_single_B": COAST_ENV + "ENV_Rock_Coastal_02.glb",
+        "rock_single_C": COAST_ENV + "ENV_Rock_Coastal_03.glb",
+        "rock_single_D": COAST_ENV + "ENV_Rock_Coastal_01.glb",
+        "rock_single_E": COAST_ENV + "ENV_Rock_Coastal_02.glb",
+    }
     for row: Array in points:
         var section: String = row[0]
+        var file_name: String = str(row[1])
         var at: Vector2 = Vector2(row[2], row[3])
+        var sz: float = float(row[4])
         if section == "WaterPlants":
-            _prop(section, row[1], Vector3(at.x, Layout.WATER_Y + 0.04, at.y), row[4], row[5])
+            _prop(section, file_name, Vector3(at.x, Layout.WATER_Y + 0.04, at.y), sz, float(row[5]))
         else:
-            if section == "Scatter" and str(row[1]).begins_with("tree"):
-                continue  # cây lục giác cũ → cây MegaKit (NatureVegetation)
+            if section == "Scatter" and file_name.begins_with("tree"):
+                continue  # cây lục giác cũ → cây MegaKit/Blender (NatureVegetation)
+            if ROCK_MAP.has(file_name):
+                file_name = str(ROCK_MAP[file_name])
+                sz *= 0.24  # ENV_Rock_Coastal đã rộng ~3.2m ở scale 1.0
             if section == "Scatter":
-                section += "_%d_%d" % [floori((at.x - _bounds.position.x) / 48.0), floori((at.y - _bounds.position.y) / 48.0)]
-            _place(section, row[1], at, row[4], row[5])
+                section += "_%d_%d" % [floori((at.x - _bounds.position.x) / 96.0), floori((at.y - _bounds.position.y) / 96.0)]
+            _place(section, file_name, at, sz, float(row[5]))
+
+
+## Điểm nhấn bản sắc Bờ Biển: biển chỉ đường Cổng Đông, cọc neo dây thừng Bến Cảng,
+## khúc gỗ dạt + sao biển san hô trên bãi cát, bụi hoa ven lối và đèn lồng ấm quanh bến.
+func _add_coastal_details() -> void:
+    if ResourceLoader.exists(CUSTOM_ENV + "wooden_signpost.glb"):
+        _place("CoastalDetails", CUSTOM_ENV + "wooden_signpost.glb", Vector2(43.5, Layout.GATE_Z + 4.8), 1.08, -0.35)
+    # Gỗ dạt + sao biển & vỏ sò rải dọc bãi cát vàng (tránh cầu cảng).
+    if ResourceLoader.exists(COAST_ENV + "ENV_Prop_Driftwood_01.glb"):
+        for entry: Array in [
+            [147.0, 18.0, 1.15, 0.35],
+            [149.5, 29.0, 1.05, -0.55],
+            [144.5, 42.5, 1.10, 0.85],
+            [149.0, -14.0, 1.00, -0.25],
+            [156.5, -18.5, 0.95, 1.15],
+        ]:
+            _place("CoastalDetails", COAST_ENV + "ENV_Prop_Driftwood_01.glb",
+                Vector2(float(entry[0]), float(entry[1])), float(entry[2]), float(entry[3]))
+    # Cọc neo gỗ quấn dây thừng dọc Bến Cảng & Xưởng Đóng Tàu.
+    if ResourceLoader.exists(COAST_ENV + "ENV_Prop_HarborBollard_01.glb"):
+        for entry: Array in [
+            [150.5, -4.5, 1.05, 0.2],
+            [151.5, 1.5, 1.05, -0.4],
+            [151.0, 6.5, 1.05, 0.7],
+            [144.5, -7.5, 1.00, 1.1],
+            [144.0, 7.8, 1.00, -0.9],
+        ]:
+            _place("CoastalDetails", COAST_ENV + "ENV_Prop_HarborBollard_01.glb",
+                Vector2(float(entry[0]), float(entry[1])), float(entry[2]), float(entry[3]), true)
+    # Bụi hoa sắc màu tại Cổng Đông, Quảng trường Bến Cảng, Nông Trại và Pháo Đài Hải Quân.
+    if ResourceLoader.exists(NATURE + "Bush_Common_Flowers.gltf"):
+        for entry: Array in [
+            [41.5, Layout.GATE_Z - 4.2, 0.95, 0.4],
+            [41.5, Layout.GATE_Z + 4.4, 0.90, -1.1],
+            [115.5, -3.5, 0.92, 0.7],
+            [124.5, 6.8, 0.88, 2.2],
+            [76.5, 29.5, 0.94, -0.5],
+            [90.5, -18.5, 0.88, 1.4],
+        ]:
+            _place("CoastalDetails", NATURE + "Bush_Common_Flowers.gltf",
+                Vector2(float(entry[0]), float(entry[1])), float(entry[2]), float(entry[3]))
+    # Sỏi biển ven mép nước & mũi Hải Đăng.
+    if ResourceLoader.exists(NATURE + "Pebble_Round_1.gltf"):
+        for entry: Array in [
+            [149.0, 15.0, 1.1, 0.5],
+            [148.0, 23.0, 0.95, -1.0],
+            [147.0, 34.0, 1.15, 1.8],
+            [151.5, -12.5, 1.0, 0.9],
+            [157.0, -24.5, 1.2, -0.4],
+        ]:
+            _place("CoastalDetails", NATURE + "Pebble_Round_1.gltf",
+                Vector2(float(entry[0]), float(entry[1])), float(entry[2]), float(entry[3]))
+    # Đèn ấm nhẹ tại Bến Cảng & Bãi Hải Tặc (không bóng đổ để giữ hiệu năng Mobile).
+    for lamp_pos: Vector2 in [Vector2(147.0, 0.5), Vector2(124.0, -2.0), Vector2(138.0, 41.5)]:
+        var light := OmniLight3D.new()
+        light.position = _grounded(Vector3(lamp_pos.x, 0.0, lamp_pos.y)) + Vector3.UP * 2.8
+        light.light_color = Color("#FFBE6B")
+        light.light_energy = 1.15
+        light.omni_range = 12.0
+        light.shadow_enabled = false
+        add_child(light)
 
 func _add_food_decor() -> void:
     for display: Array in [
@@ -537,7 +615,12 @@ func _flush_props() -> void:
             push_error("Missing coast prop: " + path)
             continue
         var source: Node3D = scene.instantiate() as Node3D
-        KayKitCharacter.apply_toon(source)
+        var is_custom := path.begins_with(CUSTOM_ENV)
+        var keep_native := path.ends_with("wooden_signpost.glb") or path.ends_with("Bush_Common_Flowers.gltf")
+        if is_custom and not keep_native:
+            _apply_custom_toon(source)
+        elif not keep_native:
+            KayKitCharacter.apply_toon(source)
         var transforms: Array = _props[key]
         for mesh_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
             if mesh_node.mesh == null:
@@ -549,7 +632,7 @@ func _flush_props() -> void:
                     var footprint: Vector3 = bounds.size * Vector3(0.73, 0.5, 0.73)
                     _box_collision(bounds.position + Vector3(bounds.size.x, footprint.y, bounds.size.z) * 0.5,
                         footprint.max(Vector3(0.65, 1.5, 0.65)))
-            if transforms.size() > 1:
+            if transforms.size() > 1 or is_custom or keep_native:
                 _piece_multimesh(mesh_node, transforms, local, file_name.get_file().get_basename(), str(key[0]))
                 continue
             var material: ShaderMaterial = mesh_node.material_override as ShaderMaterial
@@ -575,6 +658,28 @@ func _flush_props() -> void:
         add_child(mesh)
     _props.clear()
     _solid_props.clear()
+
+func _apply_custom_toon(root: Node3D) -> void:
+    for mesh_node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+        if mesh_node.mesh == null:
+            continue
+        var mesh := mesh_node.mesh.duplicate() as Mesh
+        for surface in mesh.get_surface_count():
+            var original := mesh.surface_get_material(surface) as StandardMaterial3D
+            var material := ShaderMaterial.new()
+            material.shader = VEGETATION
+            material.set_shader_parameter("wind", 0.0)
+            material.set_shader_parameter("occlude", false)
+            material.set_shader_parameter("use_vertex_color", true)
+            material.set_shader_parameter("sun_wrap", 0.35)
+            if original != null:
+                material.set_shader_parameter("color", original.albedo_color)
+                material.set_shader_parameter("textured", original.albedo_texture != null)
+                if original.albedo_texture != null:
+                    material.set_shader_parameter("albedo", original.albedo_texture)
+            mesh.surface_set_material(surface, material)
+        mesh_node.mesh = mesh
+
 
 func _piece_multimesh(source: MeshInstance3D, transforms: Array, local: Transform3D,
         label: String, section: String) -> void:

@@ -2,6 +2,7 @@ class_name R3SwampBuilder
 extends "res://prototype/world/regions/region_builder.gd"
 
 const Layout := preload("res://prototype/world/regions/r3_layout.gd")
+const PoolGarden := preload("res://prototype/world/regions/r3_pool_garden.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/swamp_ground.gdshader")
 const R1Builder := preload("res://prototype/world/regions/r1_forest_builder.gd")
@@ -34,6 +35,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_swamp_landmarks()
     _build_fog_water()
     _build_swamp_props()
+    PoolGarden.build(self, _world)
     add_child(NatureVegetation.new().setup("r3_swamp"))
     _build_boardwalks()
     _build_npcs(host, capture)

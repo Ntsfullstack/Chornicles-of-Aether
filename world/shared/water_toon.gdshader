@@ -24,6 +24,10 @@ uniform float bottom_tint_mix = 0.4;
 uniform vec3 north_coast_bank = vec3(0.0); // forest east edge, coast north edge, inshore sea start
 uniform float north_coast_shelf_width = 0.0;
 
+group_uniforms StreamClarity;
+uniform float stream_clarity : hint_range(0.0, 1.0, 0.01) = 0.0;
+uniform vec3 stream_clarity_zone = vec3(0.0, 22.0, 32.0); // center_x, full_half_width, fade_end
+
 group_uniforms Roughness;
 uniform float surface_roughness : hint_range(0.0, 1.0, 0.01) = 0.05;
 uniform float foam_roughness : hint_range(0.0, 1.0, 0.01) = 0.05;
@@ -125,12 +129,14 @@ void vertex(){
 void fragment() {
 	float wave = sample_wave(wave_texture, world_pos.xz, wave_velocity, wave_softness).r;
 	wave = smoothstep(0.0,1.0,wave);
+	float r1_fade = stream_clarity * (1.0 - smoothstep(stream_clarity_zone.y, stream_clarity_zone.z, abs(world_pos.x - stream_clarity_zone.x)));
 	
 	vec2 screen_uv = SCREEN_UV;
 	
 	// Refraction
 	#if USE_REFRACTION
-	screen_uv += ((pow(wave, refraction_exponent)*2.0 - 0.5) * 0.01 * refraction_amount);
+	float refr_scale = mix(1.0, 0.42, r1_fade);
+	screen_uv += ((pow(wave, refraction_exponent)*2.0 - 0.5) * 0.01 * refraction_amount * refr_scale);
 	
 	vec4 world_dpos = sample_world_dpos(screen_uv, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	
@@ -179,6 +185,13 @@ void fragment() {
 	foam = clamp((foam - foam_shape) / max(1.0 - foam_shape, 0.01), 0.0, 1.0);
 	foam = pow(foam, foam_exponent);
 	
+	vec2 wave_nxy = vec2(0.0);
+	#if !USE_UNSHADED
+	vec3 wave_normal_map = sample_wave(wave_normal_texture, world_pos.xz, wave_velocity, wave_softness).rgb;
+	wave_nxy = wave_normal_map.xy * 2.0 - 1.0;
+	NORMAL_MAP = mix(wave_normal_map, vec3(0.5, 0.5, 1.0), r1_fade * 0.68);
+	#endif
+
 	vec3 flat_color = mix(depth_color, surface_color, depth).rgb;
 	
 	vec4 screen = texture(screen_texture, screen_uv);
@@ -188,14 +201,52 @@ void fragment() {
 	#endif
 	color = mix(flat_color, color, bottom_tint_mix * depth);
 	color = mix(color, surface_color.rgb, wave * wave_highlight);
-	color = mix(color, foam_color.rgb, foam);
+	vec3 eff_foam_color = foam_color.rgb;
+	if (r1_fade > 0.001) {
+		float local_depth = max(world_pos.y - world_dpos.y, 0.0);
+		float shallow = 1.0 - smoothstep(0.02, 0.90, local_depth);
+		float deep_t = smoothstep(0.24, 1.35, local_depth);
+
+		vec3 r1_shallow = vec3(0.11, 0.72, 0.57);
+		vec3 r1_mid = vec3(0.028, 0.36, 0.43);
+		vec3 r1_deep = vec3(0.004, 0.145, 0.22);
+		vec3 r1_body = mix(mix(r1_mid, r1_deep, deep_t), r1_shallow, shallow * 0.86);
+
+		float r1_bed_mix = clamp(0.045 + shallow * 0.46, 0.0, 0.56);
+		vec3 r1_color = mix(r1_body, screen.rgb, r1_bed_mix);
+		r1_color = mix(r1_color, r1_shallow, shallow * 0.22 + wave * 0.06);
+
+		vec2 flow_dir = vec2(0.968, 0.252);
+		vec2 perp_dir = vec2(-0.252, 0.968);
+		float u_flow = dot(world_pos.xz, flow_dir);
+		float v_flow = dot(world_pos.xz, perp_dir);
+
+		float shore_dist = local_depth + (edge_ripple - 0.5) * 0.09 + (wave - 0.5) * 0.05;
+		float shore_break = smoothstep(0.26, 0.68, edge_ripple * 0.72 + (1.0 - foam_shape) * 0.28);
+		float shore_line = (1.0 - smoothstep(0.02, 0.17, shore_dist)) * shore_break;
+		float shore_wisp = smoothstep(0.08, 0.16, shore_dist) * (1.0 - smoothstep(0.18, 0.30, shore_dist))
+			* smoothstep(0.56, 0.82, edge_ripple) * 0.45;
+		float streak_wave = sin(v_flow * 2.35 + wave * 3.8 + sin(u_flow * 0.38 + TIME * 0.52) * 1.6);
+		float streak_break = smoothstep(0.46, 0.80, (1.0 - foam_shape) * 0.65 + edge_ripple * 0.35);
+		float r1_streaks = smoothstep(0.76, 0.96, streak_wave) * streak_break * smoothstep(0.12, 0.55, local_depth) * 0.14;
+		float r1_foam = clamp((shore_line + shore_wisp) * 0.85 + r1_streaks, 0.0, 1.0);
+
+		float g1 = sin(u_flow * 0.95 + TIME * 1.15 + wave * 4.5 + wave_nxy.x * 2.2)
+			* cos(v_flow * 3.8 + wave * 1.4 + wave_nxy.y * 2.4);
+		float glint_mask = smoothstep(0.71, 0.94, g1) * smoothstep(0.32, 0.78, edge_ripple);
+		float fresnel = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		float glint = glint_mask * mix(0.45, 0.95, fresnel * sqrt(fresnel)) * (1.0 - r1_foam);
+		vec3 glint_col = vec3(0.95, 0.98, 0.89);
+
+		color = mix(color, r1_color, r1_fade);
+		foam = mix(foam, r1_foam, r1_fade);
+		eff_foam_color = mix(eff_foam_color, vec3(0.97, 0.93, 0.82), r1_fade);
+		color = mix(color, glint_col, glint * 0.48 * r1_fade);
+		EMISSION = glint_col * (glint * 0.16 * r1_fade);
+	}
+	color = mix(color, eff_foam_color, foam);
 	
-	#if !USE_UNSHADED
-	vec3 wave_normal_map = sample_wave(wave_normal_texture, world_pos.xz, wave_velocity, wave_softness).rgb;
-	NORMAL_MAP = wave_normal_map;
-	#endif
-	
-	ROUGHNESS = mix(surface_roughness, foam_roughness, foam);
+	ROUGHNESS = mix(mix(surface_roughness, 0.12, r1_fade), foam_roughness, foam);
 	
 	ALBEDO = color;
 	//ALBEDO = vec3(NORMAL.xy * 1.0 -fresnel, 0.0);
