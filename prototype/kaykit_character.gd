@@ -388,25 +388,49 @@ static func apply_toon(node: Node, texture: Texture2D = null, outline: bool = fa
 			continue
 		if child is MeshInstance3D and not child.has_meta("merged_toon"):
 			var mesh_instance := child as MeshInstance3D
-			var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
-			var shader_material := ShaderMaterial.new()
-			shader_material.shader = TOON_SHADER
-			var albedo := texture
-			if albedo == null and source_material != null:
-				albedo = source_material.albedo_texture
-			shader_material.set_shader_parameter("use_texture", albedo != null)
-			shader_material.set_shader_parameter("hit_flash", 0.0)
-			if albedo != null:
-				shader_material.set_shader_parameter("albedo_texture", albedo)
-			elif source_material != null:
-				shader_material.set_shader_parameter("base_color", source_material.albedo_color)
-			if outline:
-				var outline_material := ShaderMaterial.new()
-				outline_material.shader = OUTLINE_SHADER
-				outline_material.set_shader_parameter("outline_width", outline_width)
-				shader_material.next_pass = outline_material
-				shader_material.set_meta("character_outline", outline_material)
-			mesh_instance.material_override = shader_material
+			var surf_count := mesh_instance.mesh.get_surface_count() if mesh_instance.mesh != null else 0
+			if surf_count > 1 and texture == null:
+				for s in surf_count:
+					var sm := mesh_instance.get_active_material(s) as StandardMaterial3D
+					if sm != null and sm.emission_enabled:
+						continue
+					var s_mat := ShaderMaterial.new()
+					s_mat.shader = TOON_SHADER
+					var salbedo := sm.albedo_texture if sm != null else null
+					s_mat.set_shader_parameter("use_texture", salbedo != null)
+					s_mat.set_shader_parameter("hit_flash", 0.0)
+					if salbedo != null:
+						s_mat.set_shader_parameter("albedo_texture", salbedo)
+					elif sm != null:
+						s_mat.set_shader_parameter("base_color", sm.albedo_color)
+					if outline:
+						var o_mat := ShaderMaterial.new()
+						o_mat.shader = OUTLINE_SHADER
+						o_mat.set_shader_parameter("outline_width", outline_width)
+						s_mat.next_pass = o_mat
+						s_mat.set_meta("character_outline", o_mat)
+					mesh_instance.set_surface_override_material(s, s_mat)
+				mesh_instance.set_meta("merged_toon", true)
+			else:
+				var source_material := mesh_instance.get_active_material(0) as StandardMaterial3D
+				var shader_material := ShaderMaterial.new()
+				shader_material.shader = TOON_SHADER
+				var albedo := texture
+				if albedo == null and source_material != null:
+					albedo = source_material.albedo_texture
+				shader_material.set_shader_parameter("use_texture", albedo != null)
+				shader_material.set_shader_parameter("hit_flash", 0.0)
+				if albedo != null:
+					shader_material.set_shader_parameter("albedo_texture", albedo)
+				elif source_material != null:
+					shader_material.set_shader_parameter("base_color", source_material.albedo_color)
+				if outline:
+					var outline_material := ShaderMaterial.new()
+					outline_material.shader = OUTLINE_SHADER
+					outline_material.set_shader_parameter("outline_width", outline_width)
+					shader_material.next_pass = outline_material
+					shader_material.set_meta("character_outline", outline_material)
+				mesh_instance.material_override = shader_material
 		if child.get_child_count() > 0:
 			apply_toon(child, texture, outline, outline_width)
 
@@ -457,7 +481,9 @@ func _toon_materials() -> Array[ShaderMaterial]:
 			result.append(mesh.material_override as ShaderMaterial)
 		elif mesh.has_meta("merged_toon"):
 			for index in mesh.mesh.get_surface_count():
-				result.append(mesh.get_surface_override_material(index) as ShaderMaterial)
+				var sm := mesh.get_surface_override_material(index)
+				if sm is ShaderMaterial:
+					result.append(sm as ShaderMaterial)
 	return result
 
 func _load_library(key: String, path: String) -> AnimationLibrary:
