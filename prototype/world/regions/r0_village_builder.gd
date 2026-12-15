@@ -16,6 +16,8 @@ const FANTASY_PROPS := "res://assets/quaternius/fantasy_props/"
 const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
 const CUSTOM_ENV := "res://assets/custom/environment/"
 const POLISHED := "res://assets/custom/village_polished/"
+const GOLD_ROCKS := "res://assets/custom/environment/river/"
+const GOLD_ROCK_TINT := Color("#D3C2A6")
 ## Vertex color của bản polish trung tính ~0.85 (để cạnh lồi sáng lên được): bù lại độ sáng.
 const POLISHED_TINT := Color(1.18, 1.16, 1.12)
 
@@ -346,11 +348,25 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     var mesh := mesh_node.mesh.duplicate() as Mesh
     if keep_materials and path.begins_with(CUSTOM_ENV):
         var is_moss_rock := path.contains("ENV_Rock_Moss")
-        var rock_shader := preload("res://world/shared/vegetation.gdshader") if is_moss_rock else null
+        # Đá sa thạch vàng mặt cỏ của rừng R1 (buttress/terrace): cùng shader + tint như r1_cascade.
+        var is_gold_rock := path.contains("/environment/river/")
+        var rock_shader := preload("res://world/shared/vegetation.gdshader") if is_moss_rock or is_gold_rock else null
         for s in mesh.get_surface_count():
             var sm := mesh.surface_get_material(s)
             if sm is StandardMaterial3D:
-                if is_moss_rock:
+                if is_gold_rock:
+                    var gmat := ShaderMaterial.new()
+                    gmat.shader = rock_shader
+                    gmat.set_shader_parameter("wind", 0.0)
+                    gmat.set_shader_parameter("occlude", false)
+                    gmat.set_shader_parameter("use_vertex_color", true)
+                    gmat.set_shader_parameter("sun_wrap", 0.35)
+                    gmat.set_shader_parameter("color", sm.albedo_color * GOLD_ROCK_TINT)
+                    gmat.set_shader_parameter("textured", sm.albedo_texture != null)
+                    if sm.albedo_texture != null:
+                        gmat.set_shader_parameter("albedo", sm.albedo_texture)
+                    mesh.surface_set_material(s, gmat)
+                elif is_moss_rock:
                     var rmat := ShaderMaterial.new()
                     rmat.shader = rock_shader
                     rmat.set_shader_parameter("wind", 0.0)
@@ -642,17 +658,22 @@ func _add_tree(position: Vector3) -> void:
         add_child(body)
 
 func _add_village_rocks() -> void:
-    # Gom 6 tảng đá nội khu làng thành 2 MultiMesh phủ rêu (tiết kiệm 4 draw call).
+    # Đá nội khu: khối sa thạch vàng mặt cỏ như rừng R1 ở các khoảng sân trống,
+    # giữ 2 tảng rêu nhỏ sát đường (khối vàng to sẽ lấn đường/xe chợ).
+    _add_prop_multimesh(GOLD_ROCKS + "buttress.glb", [
+        Vector3(9.0, -0.2, 27.5),
+        Vector3(-19.0, -0.2, -7.5),
+        Vector3(-27.5, -0.2, 9.5),
+    ], 0.85, "VillageRocks_GoldButtress", true, true, 0.83, 0.18)
+    _add_prop_multimesh(GOLD_ROCKS + "terrace.glb", [
+        Vector3(23.0, -0.25, -9.0),
+        Vector3(-25.0, -0.25, 30.0),
+        Vector3(28.0, -0.25, 3.0 + 8.5),
+    ], 0.95, "VillageRocks_GoldTerrace", true, true, 0.83, 0.18)
     _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_01.glb", [
-        Vector3(9.0, -0.1, 27.5),
-        Vector3(-19.0, -0.1, -7.5),
         Vector3(-5.0, -0.1, -18.0),
-    ], 1.08, "VillageRocks_MossA", true, true, 0.83, 0.28)
-    _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_03.glb", [
-        Vector3(23.0, -0.1, -9.0),
         Vector3(8.0, -0.1, -9.0),
-        Vector3(-27.5, -0.1, 9.5),
-    ], 1.02, "VillageRocks_MossB", true, true, 0.83, 0.28)
+    ], 1.05, "VillageRocks_Moss", true, true, 0.83, 0.28)
 
 
 func _add_village_custom_props() -> void:

@@ -478,3 +478,25 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
   - `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS.
   - Đã xem ảnh từ trên xuống và các shot `02_quang_truong`, `05_quan_tro`.
   - Góc camera cố định của `tools/_review_village.gd` (lò rèn, chuồng ngựa) vẫn theo vị trí cũ, nên cần chỉnh nếu dùng để so sánh tiếp.
+
+## 26. R0 · Tháp đồng hồ, đá vàng kiểu rừng, palette nhà KayKit · 16/12/2026
+
+- **Tháp đồng hồ toà thị chính:**
+  - `village_house_kit._build_tower`: thân tháp 2×2 ô MegaKit nhô lên từ nóc mái, lùi sau đầu hồi. Chân tháp chìm trong mái.
+  - Tầng đồng hồ nằm trọn trên nóc. Trên cùng là `Roof_Tower_RoundTiles`.
+  - Mặt đồng hồ dựng bằng code (kit không có), toon shader: mặt kem, viền vàng đồng, 12 vạch, kim 10:10, gắn ở mặt trước, trái và phải.
+- **R2 · Mỏm đá hải đăng:**
+  - 14 tảng `ENV_Rock_Coastal` (scale tới 3,8) không có va chạm, nên nhân vật đi lọt vào trong khối đá và bị che kín.
+  - Thêm trụ va chạm bằng 70% bề ngang nhỏ nhất của mỗi tảng (`_coastal_rock_collider`).
+  - Kiểm tra bằng bản đồ quét: lối lên hải đăng, Alden và rương vẫn thông.
+- **Đá làng:**
+  - 6 tảng rêu xám nội khu đổi thành 3 `buttress` + 3 `terrace` (sa thạch vàng mặt cỏ của rừng R1, tint `#D3C2A6`, cùng shader với `r1_cascade`), đặt ở các khoảng sân trống.
+  - Giữ 2 tảng rêu nhỏ sát đường.
+- **Palette nhà KayKit đã polish:**
+  - `tools/art/recolor_village_palette.gd` chỉnh bản sao `assets/custom/village_polished/hexagons_medieval.png`.
+  - Xanh dương đậm (mái, cờ) thành ngói đất nung; đỏ tươi và hồng thành đỏ gạch trầm; xanh lá chói thành rêu; nước giữ hue; cả bảng hạ ~10% độ rực.
+  - Asset KayKit gốc không đổi.
+- **Kiểm chứng:**
+  - `gate_test`: 84 collider (+2 tảng đá), 6 NPC. Smoke test: PASS.
+  - GPU góc `square`: 12,0–12,1 ms.
+  - Đã xem ảnh review 03, 04, 06.
