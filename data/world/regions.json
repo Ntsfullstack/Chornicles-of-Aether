@@ -34,9 +34,9 @@
           "id": "npc_bram",
           "type": "shop",
           "pos": [
-            9.2,
+            9.9,
             0.0,
-            -1.0
+            -4.8
           ],
           "name": "Bram"
         },
@@ -44,9 +44,9 @@
           "id": "npc_hagan",
           "type": "forge",
           "pos": [
-            -14.4,
+            -15.9,
             0.0,
-            6.0
+            14.0
           ],
           "name": "Hagan"
         },
@@ -177,9 +177,9 @@
           "id": "townhall",
           "type": "townhall",
           "pos": [
-            -11.6,
+            -12.6,
             0,
-            -2.2
+            -8.5
           ],
           "name": "Tòa thị chính"
         },
@@ -187,9 +187,9 @@
           "id": "shrine",
           "type": "shrine",
           "pos": [
-            -10.6,
+            -10.0,
             0,
-            -9.8
+            -21.5
           ],
           "name": "Đền Lam Vụ"
         },
@@ -197,9 +197,9 @@
           "id": "stables",
           "type": "stables",
           "pos": [
-            22,
+            25.0,
             0,
-            16.2
+            22.2
           ],
           "name": "Chuồng ngựa"
         },
@@ -207,9 +207,9 @@
           "id": "workshop",
           "type": "workshop",
           "pos": [
-            -23,
+            -28.0,
             0,
-            -2.5
+            2.0
           ],
           "name": "Xưởng Hagan"
         },
@@ -217,9 +217,9 @@
           "id": "tavern",
           "type": "tavern",
           "pos": [
-            13.5,
+            14.0,
             0,
-            6
+            10.0
           ],
           "name": "Quán Sương Mờ"
         },

@@ -413,3 +413,68 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
 
 - Draw calls +4 ở mọi góc (2 loài mới, 1 batch đá kê, mẫu đá viền thứ 3). GPU góc `square` 11,2–11,4 ms.
 - `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS. Không lỗi shader hoặc script.
+
+## 24. R0 · Nhà làng từ low-poly lên polished stylized: MegaKit + KayKit polish bằng Blender · 16/12/2026
+
+### Nhà ở: dựng lại bằng Quaternius Medieval Village MegaKit
+
+- Áp dụng cho Nhà A, Nhà B, lò rèn, xưởng, quán trọ và toà thị chính.
+- `prototype/world/village_house_kit.gd` lắp nhà từ các mảnh MegaKit trên lưới tường 2 m, cao 3,12 m mỗi tầng.
+  - Spec gồm: số ô rộng/sâu, số tầng, vật liệu tầng trệt và tầng trên, ô đặt cửa, cửa sổ `[mặt, ô, tầng]`, ống khói, dây leo.
+  - Gốc nằm ở tâm footprint, cửa chính ở +Z (cùng quy ước model KayKit cũ), nên giữ nguyên vị trí và góc xoay của từng nhà.
+- `r0_village_builder._add_kit_house` giữ nguyên footprint bản đồ, `_footprints` (lối mòn, AO, chi tiết chân tường) và collider hộp theo kích thước tường.
+- Vật liệu PBR của MegaKit (albedo + normal + roughness + metallic, hai mặt) được đổi sang `toon.gdshader`, chỉ dùng albedo và cull mặt sau.
+  - Mục đích: đồng bộ ánh sáng toon của làng và giảm từ 4 lần đọc texture xuống 1.
+  - Mỗi vật liệu dùng chung một ShaderMaterial. Kính và dây leo giữ nguyên vật liệu gốc.
+- Batch:
+  - Vật liệu cùng tên và cùng texture được gộp chung, vì mỗi file `.gltf` mang bản vật liệu riêng.
+  - Chỉ tường, mái và ống khói đổ bóng.
+  - Mesh gộp có LOD (`with_lods`).
+
+### Công trình đặc thù: KayKit polish bằng Blender
+
+- `tools/blender/polish_kaykit_building.py`, chạy headless bằng Blender 5.3. Áp dụng cho chợ, chuồng ngựa, miếu, giếng, cối xay gió và tháp canh.
+- Các bước xử lý:
+  - Gộp đỉnh trùng.
+  - Vát 1 segment cho cạnh lồi ≥ 30°, chỉ ở nơi hai mặt kề cùng ô màu palette để không lem màu atlas. Harden normals và weighted normal.
+  - Vertex color = AO (Cycles bake) × độ cong (Dirty Vertex Colors: cạnh lồi sáng, khe tối) × gradient tối dần xuống chân tường.
+  - Giữ hierarchy và tên node, nên cánh quạt cối xay vẫn quay.
+- Xuất ra `assets/custom/village_polished/`. Asset gốc không bị sửa.
+- `_add_building` tự dùng bản polish nếu có, bật `character_vertex_color`, `character_tint` 1,18 và `surface_detail`.
+- `toon.gdshader`: uniform mới `surface_detail` (mặc định 0, các vật thể khác không đổi).
+  - Thêm vân gỗ kéo dọc thớ cho màu nâu và vết loang 2 tầng cho tường và mái, theo world-space, dùng `value_noise_tex`.
+  - Đo được không tốn thêm GPU.
+
+### Kiểm chứng (Intel UHD 730, 1280×720, High)
+
+- GPU góc `square`: 11,2–11,4 ms trước, 12,1–12,4 ms sau, tức +~1 ms cho toàn bộ nhà.
+  - Nếu giữ PBR gốc của MegaKit: 14,5–15,6 ms.
+  - Nếu vát 2 segment: polish tốn ~+0,5 ms.
+- Draw calls review: 124/212/117/177/190/176, trước là 120/194/99/159/175/158.
+- `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS. Không lỗi shader hoặc script.
+- Ảnh review đã xem trực tiếp: `02_quang_truong`, `04_chuong_ngua`, `05_quan_tro`.
+- Còn mở:
+  - Toà thị chính mất tháp đồng hồ của bản KayKit (có thể thêm `Roof_Tower_RoundTiles`).
+  - Ở góc camera rất gần lò rèn (`03_lo_ren_xuong`), mái nhà che NPC.
+
+## 25. R0 · Giãn mật độ nhà trong làng · 16/12/2026
+
+Ảnh từ trên xuống (ortho 74 m) cho thấy xưởng, lò rèn và toà thị chính dính nhau, toà thị chính lấn quảng trường, còn chợ, quán trọ, Nhà B và bãi quây ngựa xếp sát nhau. Nửa nam làng thì trống. Nhà được dời **theo cụm**: đạo cụ, NPC, âm thanh và hàng rào của nhà nào dời cùng một độ lệch với nhà đó.
+
+| Cụm | Cũ | Mới |
+|---|---|---|
+| Toà thị chính (POI `townhall`) | (-11.6, -2.2) | (-12.6, -8.5), lùi khỏi quảng trường |
+| Miếu (POI `shrine`, điểm hồi sinh đi theo) | (-10.6, -9.8) | (-10, -21.5) |
+| Xưởng (POI `workshop`) | (-23, -2.5) | (-28, 2) |
+| Lò rèn + đe, đá mài, bàn vũ khí, Hagan (POI `npc_hagan`) | (-19.5, 4) | (-21, 12) |
+| Nhà A + gỗ xẻ | (-18.5, 14.5) | (-19, 26) |
+| Chợ + quầy, xe, Bram (POI `npc_bram`), Kiên | (12.8, -1.2) | (13.5, -5) |
+| Quán trọ + bàn ghế, Nevan, Linh (POI `tavern`) | (13.5, 6) | (14, 10); Bà Maren ra trước hiên (trước đây kẹt trong tường) |
+| Nhà B | (12.5, 16.5) | (13, 22) |
+| Chuồng ngựa + bãi quây, ngựa, máng, Odo, Pia (POI `stables`) | (22, 16.2) | (25, 22.2) |
+
+- Đá và bụi hoa nằm trong footprint mới được dời ra ngoài.
+- Kiểm chứng:
+  - `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS.
+  - Đã xem ảnh từ trên xuống và các shot `02_quang_truong`, `05_quan_tro`.
+  - Góc camera cố định của `tools/_review_village.gd` (lò rèn, chuồng ngựa) vẫn theo vị trí cũ, nên cần chỉnh nếu dùng để so sánh tiếp.

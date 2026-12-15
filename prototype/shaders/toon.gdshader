@@ -18,6 +18,10 @@ uniform bool character_mist = false;
 global uniform vec3 occlusion_target;
 varying vec3 world_position;
 varying float character_height;
+// >0: chi tiết bề mặt vẽ tay theo world-space (vân gỗ / vết loang tường) cho công trình đã polish.
+uniform float surface_detail : hint_range(0.0, 1.0) = 0.0;
+varying vec3 world_normal;
+#include "res://world/shared/value_noise.gdshaderinc"
 
 // Gió: >0 làm cây/cỏ đung đưa. Biên độ tăng theo độ cao đỉnh (gốc đứng yên).
 uniform float wind = 0.0;
@@ -31,8 +35,11 @@ void vertex() {
 		VERTEX.x += sway * wind * h * h;
 		VERTEX.z += sway * wind * h * h * 0.6;
 	}
-	if (occlusion_enabled) {
+	if (occlusion_enabled || surface_detail > 0.0) {
 		world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	}
+	if (surface_detail > 0.0) {
+		world_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	}
 }
 
@@ -75,6 +82,19 @@ void fragment() {
 	if (character_mist && COLOR.a > 0.6) {
 		float density = smoothstep(0.03, 1.5, character_height) * 0.82;
 		if (bayer4(FRAGCOORD.xy) > density) discard;
+	}
+	if (surface_detail > 0.0) {
+		vec3 n = abs(normalize(world_normal));
+		bool flat_face = n.y > 0.7;
+		vec2 p = flat_face ? world_position.xz : (n.x > n.z ? world_position.zy : world_position.xy);
+		// gỗ: nâu/đỏ trầm (r > g > b, không quá sáng) -> vân kéo dọc thớ; còn lại: vết loang 2 tầng.
+		float lum = dot(albedo, vec3(0.299, 0.587, 0.114));
+		float wood = step(albedo.b + 0.04, albedo.g) * step(albedo.g, albedo.r) * (1.0 - smoothstep(0.42, 0.6, lum));
+		vec2 gp = flat_face ? vec2(p.y * 7.0, p.x * 0.9) : vec2(p.x * 7.0, p.y * 0.9);
+		float grain = noise(gp) * 0.7 + noise(gp * vec2(2.3, 1.0) + 17.0) * 0.3;
+		float blot = noise(p * 2.2) * 0.6 + noise(p * 9.0 + 31.0) * 0.4;
+		float d = mix(blot, grain, wood) - 0.5;
+		albedo *= 1.0 + d * mix(0.30, 0.55, wood) * surface_detail;
 	}
 	ALBEDO = mix(albedo, vec3(1.0), hit_flash * 0.82);
 	ROUGHNESS = 0.86;
