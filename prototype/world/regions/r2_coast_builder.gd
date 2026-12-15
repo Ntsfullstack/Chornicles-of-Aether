@@ -282,10 +282,37 @@ func _build_lighthouse_rock() -> void:
         at.y += float(spec[4])
         var stone: String = spec[0]
         _prop("LighthouseRock", stone, at, float(spec[3]), float(spec[5]), stone.begins_with("mountain"))
+        _coastal_rock_collider(stone, at, float(spec[3]), float(spec[5]))
     for at: Vector2 in [Vector2(147, -26), Vector2(151, -26.7), Vector2(154, -28.4),
             Vector2(155, -21), Vector2(158.5, -21.8), Vector2(162, -23.3),
             Vector2(164.5, -31.1), Vector2(166, -24.9), Vector2(168.4, -24.5)]:
         _place("LighthouseRock", CUSTOM_ENV + "foliage/ENV_Grass_Clump_Short_01.glb", at, 0.85, at.x)
+
+## Bounds (scale 1) của đá biển: [tâm x, tâm z, đáy y, cao, bề ngang nhỏ nhất].
+const COASTAL_ROCK_BOUNDS := {
+    "ENV_Rock_Coastal_01.glb": [-0.115, 0.345, -0.27, 2.26, 2.99],
+    "ENV_Rock_Coastal_02.glb": [-0.185, 0.08, -0.05, 1.90, 2.48],
+    "ENV_Rock_Coastal_03.glb": [-0.11, 0.85, -0.32, 2.32, 3.42],
+}
+
+## Đá mỏm hải đăng không có va chạm nên nhân vật đi lọt vào trong khối đá (scale tới 3,8 = cao >7 m)
+## và bị che kín như kẹt dưới mỏm đá. Trụ va chạm ôm phần thân đặc (70% bề ngang nhỏ nhất):
+## không chặn lối lên hải đăng, mép đá vẫn cho bước sát.
+func _coastal_rock_collider(stone: String, at: Vector3, size: float, yaw: float) -> void:
+    var bounds: Array = COASTAL_ROCK_BOUNDS.get(stone.get_file(), [])
+    if bounds.is_empty():
+        return
+    var shape := CylinderShape3D.new()
+    shape.radius = float(bounds[4]) * 0.5 * size * 0.7
+    shape.height = float(bounds[3]) * size
+    var centre := Basis(Vector3.UP, yaw) * Vector3(float(bounds[0]), 0.0, float(bounds[1])) * size
+    var body := StaticBody3D.new()
+    body.name = "CoastalRockCollider"
+    body.position = at + centre + Vector3.UP * (float(bounds[2]) + float(bounds[3]) * 0.5) * size
+    var collider := CollisionShape3D.new()
+    collider.shape = shape
+    body.add_child(collider)
+    add_child(body, true)
 
 func light_beacon(show_effect: bool = false) -> void:
     if beacon.visible:
