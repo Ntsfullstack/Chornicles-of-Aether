@@ -94,13 +94,17 @@ static func _combine(skeleton: Skeleton3D, parts: Array[Dictionary]) -> Dictiona
             var authored: Array = source.surface_get_arrays(surface)
             _append(groups[key]["arrays"], authored, remap, color,
                 part.get("transform", Transform3D.IDENTITY))
-    var mesh := ArrayMesh.new()
+    # The merged mesh is rebuilt at runtime, so it loses the LODs the importer made.
+    # Regenerate them once per model (cached in _geometry): distant villagers then
+    # draw ~1/4 of the triangles in the colour, outline and shadow passes.
+    var importer := ImporterMesh.new()
     var styles: Array[Texture2D] = []
     for group: Dictionary in groups.values():
         var arrays: Array = group["arrays"]
-        mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+        importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, "", Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
         styles.append(group["texture"])
-    return {"mesh": mesh, "skin": skin, "styles": styles}
+    importer.generate_lods(25.0, 60.0, [])
+    return {"mesh": importer.get_mesh(), "skin": skin, "styles": styles}
 
 static func _first_atlas(parts: Array[Dictionary]) -> Texture2D:
     for part: Dictionary in parts:

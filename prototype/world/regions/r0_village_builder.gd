@@ -24,6 +24,9 @@ var _windmill_fan: Node3D
 var _ambient: Array[VillageAmbientAudio] = []
 var _scenery_time: float
 var _world_data: WorldData
+var _ground_material: ShaderMaterial
+## Footprint công trình (tâm XZ, nửa kích thước, yaw, có lối mòn từ cửa) cho mask mặt đất.
+var _footprints: Array[Dictionary] = []
 
 func build(host: Node3D) -> void:
     host.add_child(self)
@@ -32,7 +35,8 @@ func build(host: Node3D) -> void:
     _add_ground()
     # Viền rừng (cây lớn) quanh bản đồ.
     # Cây viền + cỏ hoa MegaKit: world/regions/r0_village/nature.json (tools/world/scatter_nature.gd).
-    add_child(NatureVegetation.new().setup("r0_village"))
+    # Dựng sau khi có footprint nhà để gộp cỏ hoa chân tường vào cùng batch.
+    var nature := NatureVegetation.new()
     _add_village_rocks()
     _build_village()
     _add_pack_showcase()
@@ -44,6 +48,9 @@ func build(host: Node3D) -> void:
         _add_village_ambient_audio()
     _build_north_gate()
     _add_village_custom_props()
+    _bake_ground_detail()
+    _add_wall_base_details(nature)
+    add_child(nature.setup("r0_village"))
     _build_boundary()
     _batch_static_scenery()
     _add_npcs(host)
@@ -70,6 +77,7 @@ func _add_ground() -> void:
     material.set_shader_parameter("east_road", Vector3(19.0, CoastLayout.GATE_Z, 2.5))
     NaturePalette.apply(material)  # chỉ đặt các màu shader làng có (grass/dirt); rock/sand bị bỏ qua
     mesh.material_override = material
+    _ground_material = material
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     body.add_child(mesh)
     var road := Rect2(-VILLAGE_ROAD_HALF, village_map.bounds.position.y, VILLAGE_ROAD_HALF * 2, village_map.bounds.size.y)
@@ -305,7 +313,7 @@ func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech
         _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
 
 func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String,
-        collide: bool = false, keep_materials: bool = false, yaw_step: float = 0.83) -> void:
+        collide: bool = false, keep_materials: bool = false, yaw_step: float = 0.83, jitter: float = 0.0) -> void:
     var packed := load(path) as PackedScene
     if packed == null:
         return
@@ -328,6 +336,8 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
                     rmat.set_shader_parameter("occlude", false)
                     rmat.set_shader_parameter("use_vertex_color", true)
                     rmat.set_shader_parameter("sun_wrap", 0.35)
+                    rmat.set_shader_parameter("stone_lift", 0.5)
+                    rmat.set_shader_parameter("stone_lift_color", Color(0.74, 0.68, 0.58))
                     rmat.set_shader_parameter("color", sm.albedo_color)
                     rmat.set_shader_parameter("textured", sm.albedo_texture != null)
                     if sm.albedo_texture != null:
@@ -343,12 +353,18 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
     multi.instance_count = positions.size()
     for index in positions.size():
         var yaw := index * yaw_step
-        var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_value)
+        var size := scale_value
+        if jitter > 0.0:
+            # Ngẫu nhiên ổn định theo vị trí: góc xoay tự do, cỡ ±jitter, để không lặp mẫu.
+            var h := absi(hash(Vector2i(roundi(positions[index].x * 10.0), roundi(positions[index].z * 10.0))))
+            yaw = float(h % 6283) * 0.001
+            size *= 1.0 + jitter * (float((h / 6283) % 1000) * 0.002 - 1.0)
+        var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
         var placement := Transform3D(basis, positions[index])
         multi.set_instance_transform(index, placement * mesh_node.transform)
         if collide:
             var box := mesh_node.transform * mesh_node.get_aabb()
-            _box_collision(placement * box.get_center(), box.size * scale_value, yaw)
+            _box_collision(placement * box.get_center(), box.size * size, yaw)
     var batch := MultiMeshInstance3D.new()
     batch.name = label
     batch.multimesh = multi
@@ -449,6 +465,16 @@ func _add_env(path: String, position: Vector3, rotation_deg: float, scale_value:
     if filename.begins_with("building_") or filename.begins_with("crypt"):
         _add_map_footprint(village_map, instance,
             Color("#618080") if filename.contains("well") else Color("#9E6449"), filename.contains("well"))
+        if filename.begins_with("building_"):
+            var box := _local_aabb(instance)
+            var centre := instance.transform * box.get_center()
+            _footprints.append({
+                "centre": Vector2(centre.x, centre.z),
+                "half": Vector2(box.size.x, box.size.z) * scale_value * 0.5 * 0.86,
+                "yaw": instance.rotation.y,
+                "door": not (filename.contains("well") or filename.contains("watchtower")),
+                "decor": not filename.contains("well"),
+            })
     elif filename.begins_with("tree"):
         _add_map_footprint(village_map, instance, Color("#425942"), true)
     elif filename.begins_with("rock"):
@@ -526,12 +552,12 @@ func _add_village_rocks() -> void:
         Vector3(12.0, -0.1, 22.0),
         Vector3(-17.0, -0.1, -7.0),
         Vector3(-5.0, -0.1, -18.0),
-    ], 1.08, "VillageRocks_MossA", true, true)
+    ], 1.08, "VillageRocks_MossA", true, true, 0.83, 0.28)
     _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_03.glb", [
         Vector3(18.0, -0.1, -7.0),
         Vector3(8.0, -0.1, -9.0),
         Vector3(-22.0, -0.1, 9.0),
-    ], 1.02, "VillageRocks_MossB", true, true)
+    ], 1.02, "VillageRocks_MossB", true, true, 0.83, 0.28)
 
 
 func _add_village_custom_props() -> void:
@@ -570,8 +596,6 @@ func _build_north_gate() -> void:
 
 func _build_boundary() -> void:
     # Gộp toàn bộ đá biên giới (Đông/Tây/Bắc/Nam) thành 2 MultiMesh phủ rêu (giảm 3 draw call).
-    var rock_ew := CUSTOM_ENV + "rocks/ENV_Rock_Moss_01.glb"
-    var rock_ns := CUSTOM_ENV + "rocks/ENV_Rock_Moss_03.glb"
     var bank_all: Array[Vector3] = []
     var ns_all: Array[Vector3] = []
     for side: float in [-1.0, 1.0]:
@@ -588,8 +612,22 @@ func _build_boundary() -> void:
     _box_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
     for i in 10:
         ns_all.append(Vector3((i - 4.5) * 7, -0.22, 34))
-    _add_prop_multimesh(rock_ew, bank_all, 2.35, "BoundaryRocks_EW", false, true)
-    _add_prop_multimesh(rock_ns, ns_all, 2.40, "BoundaryRocks_NS", false, true)
+    # Chia đá viền cho cả 3 mẫu theo hash vị trí, lệch nhẹ khỏi hàng thẳng để không lặp nhịp 7 m.
+    var by_model: Array = [[], [], []]
+    for at: Vector3 in bank_all + ns_all:
+        var h := absi(hash(Vector2i(roundi(at.x), roundi(at.z))))
+        var along_x := absf(at.z) > 33.0
+        var shift := (float(h % 1000) * 0.002 - 1.0) * 1.8
+        var inward := float((h / 1000) % 1000) * 0.001 * 1.4
+        var moved := at + (Vector3(shift, 0.0, -signf(at.z) * inward) if along_x \
+            else Vector3(-signf(at.x) * inward, 0.0, shift))
+        (by_model[(h / 1000000) % 3] as Array).append(moved)
+    for index in 3:
+        var positions: Array[Vector3] = []
+        positions.assign(by_model[index])
+        if not positions.is_empty():
+            _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_0%d.glb" % (index + 1), positions,
+                2.35, "BoundaryRocks_%d" % (index + 1), false, true, 0.83, 0.22)
 
 func _box_collision(at: Vector3, size: Vector3, yaw: float = 0.0) -> void:
     var body := StaticBody3D.new()
@@ -795,6 +833,123 @@ func _add_grass_bushes() -> void:
 
     for data in [["res://assets/kaykit/forest/models/Bush_1_A_Color1.gltf", Vector3(-11.0, 0.0, 16.0)], ["res://assets/kaykit/forest/models/Bush_3_C_Color1.gltf", Vector3(11.0, 0.0, 18.0)], ["res://assets/kaykit/forest/models/Bush_4_F_Color1.gltf", Vector3(-17.0, 0.0, 12.0)]]:
         _add_model(data[0], data[1], Vector3.ONE * 1.2)
+
+## Cỏ cao, cỏ, hoa, dương xỉ, bụi nhỏ và đá kê dọc chân tường mỗi nhà (không chắn cửa, lối mòn,
+## đường hay quảng trường). Cây cỏ gộp vào batch NatureVegetation R0; đá kê thêm 1 MultiMesh.
+func _add_wall_base_details(nature: NatureVegetation) -> void:
+    var plants := {}
+    for id: String in ["grass_tall", "grass", "flowers_a", "flowers_b", "fern", "bush"]:
+        plants[id] = [] as Array[Transform3D]
+    var stones: Array[Vector3] = []
+    for fp: Dictionary in _footprints:
+        if not fp["decor"]:
+            continue
+        var centre: Vector2 = fp["centre"]
+        var yaw: float = fp["yaw"]
+        var half: Vector2 = fp["half"] + Vector2(0.45, 0.45)
+        var corners: Array[Vector2] = [Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
+            Vector2(half.x, half.y), Vector2(-half.x, half.y)]
+        for edge in 4:
+            var a: Vector2 = corners[edge]
+            var b: Vector2 = corners[(edge + 1) % 4]
+            var outward := (a + b).normalized()
+            var count := maxi(1, int(a.distance_to(b) / 1.15))
+            for k in count:
+                var local := a.lerp(b, (k + 0.5) / count)
+                var h := absi(hash(Vector3i(roundi(centre.x * 10.0), roundi(centre.y * 10.0), edge * 100 + k)))
+                if h % 100 < 38:
+                    continue
+                # Cạnh có cửa (+Z của model): chừa khoảng trống trước cửa.
+                if fp["door"] and edge == 2 and absf(local.x) < 1.7:
+                    continue
+                local += outward * (float((h / 100) % 100) * 0.005) \
+                    + (b - a).normalized() * (float((h / 10000) % 100) * 0.006 - 0.3)
+                var world := centre + local.rotated(-yaw)
+                var at := Vector3(world.x, 0.0, world.y)
+                if _is_path_or_square(at, 0.4) or absf(world.x) > 33.0 or absf(world.y) > 33.0:
+                    continue
+                var pick := (h / 1000000) % 100
+                var turn := float(h % 628) * 0.01
+                var size := 0.85 + float((h / 7) % 100) * 0.004
+                if pick >= 86:
+                    stones.append(at)
+                    continue
+                var id := "grass_tall" if pick < 30 else ("grass" if pick < 44 else \
+                    ("flowers_a" if pick < 52 else ("flowers_b" if pick < 60 else ("fern" if pick < 73 else "bush"))))
+                var scale_by := {"grass_tall": 1.05, "grass": 1.25, "flowers_a": 1.4, "flowers_b": 1.4,
+                    "fern": 0.7, "bush": 0.6}
+                (plants[id] as Array[Transform3D]).append(
+                    Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size * float(scale_by[id])), at))
+    nature.extra = plants
+    if not stones.is_empty():
+        _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_02.glb", stones, 0.34,
+            "VillageWallStones", false, true, 0.83, 0.35)
+
+## Mask chi tiết mặt đất R0 (4 px/m, 70×70 m) dựng từ footprint công trình:
+##   R = đất nện quanh móng nhà + lối mòn từ cửa ra đường/quảng trường gần nhất,
+##   G = bóng tiếp xúc chân tường. Shader ground.gdshader đọc 1 lần/pixel.
+const GROUND_DETAIL_PPM := 4
+const GROUND_DETAIL_HALF := 35.0
+
+func _bake_ground_detail() -> void:
+    if _ground_material == null or _footprints.is_empty():
+        return
+    var size := int(GROUND_DETAIL_HALF * 2.0) * GROUND_DETAIL_PPM
+    var data := PackedByteArray()
+    data.resize(size * size * 2)
+    for fp: Dictionary in _footprints:
+        var centre: Vector2 = fp["centre"]
+        var half: Vector2 = fp["half"]
+        var yaw: float = fp["yaw"]
+        _stamp_detail(data, size, centre, half.length() + 2.0,
+            func(w: Vector2) -> Vector2:
+                var q := (w - centre).rotated(yaw)
+                var d := (q.abs() - half)
+                var sdf := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
+                return Vector2(1.0 - smoothstep(-0.2, 2.2, sdf), 1.0 - smoothstep(-0.3, 1.5, sdf)))
+        if not fp["door"]:
+            continue
+        # Model gốc quay cửa về +Z: hướng cửa trong thế giới.
+        var forward := Vector2(sin(yaw), cos(yaw))
+        var start := centre + forward * (half.y + 0.2)
+        var length := 3.0
+        var reached := false
+        for step in range(2, 21):
+            var probe := start + forward * (step * 0.5)
+            if _is_path_or_square(Vector3(probe.x, 0.0, probe.y)):
+                length = step * 0.5 + 0.6
+                reached = true
+                break
+        var finish := start + forward * length
+        var fade_out := not reached
+        _stamp_detail(data, size, (start + finish) * 0.5, length * 0.5 + 1.5,
+            func(w: Vector2) -> Vector2:
+                var seg := finish - start
+                var t := clampf((w - start).dot(seg) / seg.length_squared(), 0.0, 1.0)
+                var dist := w.distance_to(start + seg * t)
+                var amount := 1.0 - smoothstep(0.55, 1.25, dist)
+                if fade_out:
+                    amount *= 1.0 - smoothstep(0.55, 1.0, t)
+                return Vector2(amount, 0.0))
+    var image := Image.create_from_data(size, size, false, Image.FORMAT_RG8, data)
+    _ground_material.set_shader_parameter("village_detail", ImageTexture.create_from_image(image))
+    _ground_material.set_shader_parameter("village_detail_rect",
+        Vector4(-GROUND_DETAIL_HALF, -GROUND_DETAIL_HALF, GROUND_DETAIL_HALF * 2.0, GROUND_DETAIL_HALF * 2.0))
+
+## Ghi max(giá trị) của shape (trả về Vector2 R,G trong 0..1) vào các pixel quanh centre.
+func _stamp_detail(data: PackedByteArray, size: int, centre: Vector2, radius: float, shape: Callable) -> void:
+    var ppm := float(GROUND_DETAIL_PPM)
+    var x0 := clampi(int((centre.x - radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
+    var x1 := clampi(int((centre.x + radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
+    var y0 := clampi(int((centre.y - radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
+    var y1 := clampi(int((centre.y + radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
+    for py in range(y0, y1 + 1):
+        var wz := (py + 0.5) / ppm - GROUND_DETAIL_HALF
+        for px in range(x0, x1 + 1):
+            var value: Vector2 = shape.call(Vector2((px + 0.5) / ppm - GROUND_DETAIL_HALF, wz))
+            var i := (py * size + px) * 2
+            data[i] = maxi(data[i], int(value.x * 255.0))
+            data[i + 1] = maxi(data[i + 1], int(value.y * 255.0))
 
 func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
     return absf(position.x) <= VILLAGE_ROAD_HALF + 0.5 + margin \

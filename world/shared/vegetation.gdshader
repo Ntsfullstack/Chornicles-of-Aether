@@ -16,6 +16,9 @@ varying float local_height;
 // Đổi màu lá (vd. lá thu cam) giữ sáng tối của texture.
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float tint_amount = 0.0;
+// Đá trong bối cảnh sáng (làng R0): tăng sáng vùng tối, giữ sắc độ rêu, ánh ấm nhẹ.
+uniform float stone_lift = 0.0;
+uniform vec4 stone_lift_color : source_color = vec4(0.70, 0.66, 0.58, 1.0);
 // Hỗ trợ Vertex Color AO + gradient tán cây (Blender stylized trees).
 uniform bool use_vertex_color = false;
 uniform float sun_wrap = 0.0;
@@ -49,6 +52,11 @@ void vertex() {
     float sway = sin(at.x * 0.39 + at.z * 0.17 + TIME * 1.6) * wind * height * height;
     VERTEX.xz += vec2(sway, sway * 0.45);
     world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    // Đã mờ hẳn (fragment sẽ discard toàn bộ): gộp mọi đỉnh về gốc cây để tam giác suy biến,
+    // GPU không raster/tô pixel nào. Ảnh không đổi; cây sau tầm fade_distance không còn tốn fill.
+    if (fade_distance > 0.0 && distance_to_camera >= fade_distance) {
+        VERTEX = vec3(0.0);
+    }
 }
 
 void fragment() {
@@ -92,6 +100,13 @@ void fragment() {
     if (tint_amount > 0.0) {
         float lum = dot(albedo_rgb, vec3(0.299, 0.587, 0.114));
         albedo_rgb = mix(albedo_rgb, tint.rgb * (0.55 + lum * 1.1), tint_amount);
+    }
+    if (stone_lift > 0.0) {
+        float lum = dot(albedo_rgb, vec3(0.299, 0.587, 0.114));
+        // Nhân sáng (giữ sắc độ: rêu vẫn xanh) mạnh hơn ở vùng tối, kèm chút ánh ấm của stone_lift_color.
+        float boost = 1.0 + stone_lift * (1.0 - smoothstep(0.10, 0.55, lum)) * 1.6;
+        vec3 warm = stone_lift_color.rgb / max(dot(stone_lift_color.rgb, vec3(0.299, 0.587, 0.114)), 0.01);
+        albedo_rgb *= boost * mix(vec3(1.0), warm, stone_lift * 0.35);
     }
     if (ground_blend > 0.0) {
         float t = smoothstep(0.0, blend_height, local_height);

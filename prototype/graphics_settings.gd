@@ -9,7 +9,9 @@ const PROFILES := {
     # density_tier: điểm rải có bậc ≤ giá trị này mới hiện (0 = 1/2, 1 = 2/3, 2 = toàn bộ).
     "low": {"density_tier": 0, "render_scale": 0.75, "shadow_distance": 30.0, "shadow_splits": 1, "canopy_range": 62.0, "shadow_atlas": 1024, "shadow_filter": 0},
     "medium": {"density_tier": 1, "render_scale": 0.85, "shadow_distance": 40.0, "shadow_splits": 2, "canopy_range": 78.0, "shadow_atlas": 2048, "shadow_filter": 1},
-    "high": {"density_tier": 2, "render_scale": 1.0, "shadow_distance": 48.0, "shadow_splits": 2, "canopy_range": 92.0, "shadow_atlas": 4096, "shadow_filter": 3},
+    # Atlas 2048 + lọc 2: ảnh gần như không khác 4096 + lọc 3 nhưng nhẹ hơn ~1,1 ms GPU
+    # (Intel UHD 730, 720p, Quảng Trường); kích thước atlas ảnh hưởng nhiều hơn mức lọc.
+    "high": {"density_tier": 2, "render_scale": 1.0, "shadow_distance": 48.0, "shadow_splits": 2, "canopy_range": 92.0, "shadow_atlas": 2048, "shadow_filter": 2},
 }
 
 

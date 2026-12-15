@@ -294,3 +294,122 @@ Gemini Neon chỉnh prototype/world/regions/r1_cascade.gd và r1_river_garden.gd
   - Draw calls / Primitives: `gate` `73 → 74` (`147.337 → 146.765`), `side` `96 → 96` (`195.102 → 193.606`), `close` `104 → 105` (`214.410 → 213.838`), `square` `168 → 169` (`471.311 → 470.739`) — giảm 572–1.496 primitives ở cả 4 góc, không có lỗi shader/runtime.
   - Đã duyệt trực tiếp toàn bộ 4 ảnh `C:/tmp/art-audit/gate-final/`: đường nối R0–R1 liền mạch không còn vệt cắt, trụ đèn cân xứng nổi bật từ cả cận cảnh lẫn Quảng Trường, biển chỉ đường tách rõ khỏi đèn.
 - `tools/prototype_smoke.gd` headless: **PASS (`exit 0`, `all_inside=true`, `action_overlap=none`, `meshes=1418`, `multimesh_instances=961`)**.
+
+## 20. R0 · Đo chi phí GPU ở Quảng Trường & tối ưu noise mặt đất · 16/12/2026
+
+Tiếp nối bước Codex dừng giữa chừng (góc `square`: 169 draw calls, ~471.000 primitives). Đo thời gian GPU thật (`viewport_get_measured_render_time_gpu`, trung bình 60 khung, Intel UHD 730, 1280×720, profile High) bằng cách ẩn lần lượt từng nhóm cảnh. Script ngoài repo: `C:/tmp/art-audit/r0_prof.gd`, `r0_gpu.gd`, `r0_gpu2.gd`, `r0_shots*.gd`.
+
+### Phát hiện
+
+- Primitives không phải nút thắt: ẩn toàn bộ 13 NPC bớt ~200.000 primitives nhưng chỉ giảm ~1 ms. Giảm thêm cây cũng sẽ không giúp nhiều.
+- Khoảng 9 ms là chi phí cố định (bóng nắng ~3–4 ms) và ~9 ms tỉ lệ theo số pixel (render scale 0,75 giảm ~4 ms). Khi chạy 1080p, phần pixel tăng ×2,25.
+- Mặt đất làng (1 mesh) tốn ~2,7 ms, 25 chunk mặt đất R1 ở nền xa tốn ~3,7 ms. Nguyên nhân là value noise tính thủ tục: mỗi pixel gọi 18–22 lần `noise()`, mỗi lần 4 phép hash.
+- Đã thử và loại bỏ hai giả thuyết. `discard` trong `toon.gdshader` không ảnh hưởng (thay bản không discard cho 143 vật liệu: không giảm). Không có đèn điểm nào.
+
+### Thay đổi
+
+- `tools/bake_value_noise.gd` → `world/shared/value_noise.png` (512×512 L8, lặp liền mạch, chu kỳ 64 ô, 8 texel/ô, nội suy smoothstep như cũ; import không nén + mipmap).
+- `world/shared/value_noise.gdshaderinc`: `noise(p)` = 1 lần lấy mẫu `global uniform sampler2D value_noise_tex` (đăng ký trong `[shader_globals]` của `project.godot`).
+- Thay `noise()` thủ tục bằng include trong `prototype/shaders/ground.gdshader`, `world/shared/ground.gdshader`, `stylized_sky`, `highland_ground`, `island_ground`, `mountain_ground`, `sky_ground` (cùng công thức). `fbm()` và mọi phép trộn màu giữ nguyên. Chỉ bộ số ngẫu nhiên khác, và octave cao mờ dần ở xa nhờ mipmap.
+- `prototype/vfx/character_mesh.gd`: mesh nhân vật/quái gộp lúc chạy bị mất LOD của importer. Nay sinh lại LOD qua `ImporterMesh.generate_lods` (~8 ms mỗi model, cache theo model; Mage 6.668 → 3.334 → 1.666 → 718 tam giác). Góc `square` giảm 470.739 → 425.391 primitives.
+
+### Kết quả góc `square`
+
+| | GPU | Draw calls | Primitives |
+|---|---:|---:|---:|
+| Trước | 17,6–18,1 ms | 169 | 470.739 |
+| Sau | 13,9–14,1 ms | 169 | 425.391 |
+
+- GPU giảm ~22% với cùng hình ảnh. Ảnh đối chiếu: `C:/tmp/art-audit/r0-noise/compare_path.png`, `gate_compare.png`, `r0-noise2/sky_compare.png`. Đường nối R0/R1 không có vệt cắt.
+- `gate_test.gd`: vẫn 82 collider, 6 NPC. Tất cả 7 shader biên dịch không lỗi. Boot game không thêm lỗi mới; 2 lỗi `!is_inside_tree` / `add_child` đã có từ trước. `tools/prototype_smoke.gd`: PASS (`all_inside=true`, `action_overlap=none`, `meshes=1418`, `multimesh_instances=961`).
+
+### Còn lại
+
+- Nền R1 nhìn từ làng vẫn tốn ~5 ms, chi phí rải đều trên nhiều vật thể. Có thể giảm bằng `visibility_range` hoặc HLOD cho chi tiết R1 khi người chơi ở R0.
+- Bóng nắng ~3,5 ms ở High. Cân nhắc `shadow_filter` 3 → 2 hoặc 1 (HARD tiết kiệm ~1,5–2 ms).
+- Chưa đo trên Android.
+
+## 21. Bóng nắng mức Cao & cây xa R1 nhìn từ làng · 16/12/2026
+
+### Bóng nắng (`prototype/graphics_settings.gd`)
+
+Đo lần thứ hai, sau khi shader đã biên dịch xong, góc `square` (GPU ms): 4096/lọc 3 = 13,91; 4096/lọc 2 = 14,06; 4096/lọc 1 = 13,78; 4096/HARD = 12,11; 2048/lọc 2 = 12,78; 2048/lọc 1 = 12,54. Kích thước atlas ảnh hưởng nhiều hơn mức lọc. Mức Cao trên PC đổi sang **atlas 2048 + lọc 2**: ảnh gần như không khác 4096/lọc 3, nhẹ hơn ~1,1 ms. Mức lọc 1 cho bóng nhạt hơn thấy rõ nên không chọn. Thấp, Vừa và profile mobile giữ nguyên. Ảnh: `C:/tmp/art-audit/shadow/compare.png`.
+
+### Cây xa (`world/shared/vegetation.gdshader`, `world/shared/r1_cascade.gdshader`)
+
+- Từ Quảng Trường, R1 tốn ~6 ms. Phần nặng nhất là tán cây ô `Vegetation_0_0` (`oak_a` 47 cây ~1,2 ms, `willow` ~0,45 ms, `oak_b` ~0,3 ms) dù các cây này cách camera 100–200 m.
+- Nguyên nhân: `fade_distance` chỉ `discard` ở fragment, nên cây đã mờ hẳn vẫn bị raster và tô từng pixel. `visibility_range` tính theo tâm cả ô 96 m nên không ẩn được từng cây.
+- Sửa: trong `vertex()`, khi `distance_to_camera >= fade_distance` thì `VERTEX = vec3(0.0)`. Tam giác suy biến, GPU không tạo pixel nào. Kết quả ảnh không đổi vì các pixel đó vốn bị discard hết. Áp dụng cho mọi vùng dùng shader cây (R0–R3, nature_vegetation) và khối thác R1.
+- Góc `square`: **12,85 → 10,8 ms**. Ảnh nền R1 trước/sau giống nhau (`C:/tmp/art-audit/r1cull/bg_compare.png`; ~3% pixel khác do gió và bóng mới). Trong rừng R1 (cầu Suối Lam 15,1 / 14,7–15,3 ms, rừng 13,5 / 13,4–13,5 ms) không chậm đi.
+- `gate_test.gd` vẫn 82 collider, 6 NPC. `tools/prototype_smoke.gd` PASS.
+
+### Tổng kết góc `square` (Intel UHD 730, 1280×720, High)
+
+| Bước | GPU |
+|---|---:|
+| Ban đầu | 17,6–18,1 ms |
+| Noise mặt đất bake sẵn + LOD nhân vật | 13,9–14,1 ms |
+| Bóng 2048/lọc 2 + cull cây đã mờ | 10,8–10,9 ms |
+
+Tổng cộng giảm ~40% với cùng hình ảnh.
+
+### Còn lại
+
+- R1 nhìn từ làng còn ~2–4 ms, rải đều trên ~50 batch prop và mặt nước.
+- Chưa đo trên Android.
+
+## 22. R0 · Nền đất Làng Lam Vụ: đất nện, lối mòn, bóng chân tường, quảng trường lát đá · 16/12/2026
+
+Theo brief Polished Stylized (mục 5.1 Terrain). So sánh 6 góc `tools/_review_village.gd` (1280×720) giữa `C:/tmp/art-audit/village-before` và `village-v3` (ảnh ghép `cmp_*.png`).
+
+### Vấn đề trước khi sửa
+
+Nhà đặt thẳng trên cỏ, không có nền đất hay bóng tiếp xúc. Quảng trường lát đá đều màu, mép sạch như cắt. Thảm cỏ một màu xanh chanh. Không có lối từ cửa nhà ra đường.
+
+### Thay đổi
+
+- `prototype/world/regions/r0_village_builder.gd`:
+  - `_add_env` ghi footprint xoay (tâm, nửa kích thước × 0,86, yaw) của mọi `building_*`. Giếng và tháp canh không có cửa.
+  - `_bake_ground_detail()` vẽ mask RG8 280×280 (4 px/m, 70×70 m) bằng SDF hộp xoay. R là đất nện quanh móng (2,2 m), cộng lối mòn từ cửa (+Z của model) đi tới đường hoặc quảng trường gần nhất (tối đa 10 m; không tới được thì mờ dần sau 3 m). G là bóng chân tường (1,5 m).
+  - 13 công trình, bake ~14 ms lúc dựng làng. Không thêm node, draw call hay collider.
+- `prototype/shaders/ground.gdshader`:
+  - Đọc `village_detail` (thêm 1 lần lấy mẫu; `hint_default_black` nên không ảnh hưởng nếu thiếu mask).
+  - Đất nện có viền vỡ theo noise, cỏ lấm tấm chen vào và dải cỏ thẫm ở mép. Bóng chân tường áp cả lên cỏ lẫn đá lát.
+  - Cỏ thêm mảng khô ấm và mảng râm mát theo noise lớn.
+  - Quảng trường: mép vỡ theo từng viên (bong ngẫu nhiên sát mép); mỗi viên có tông ấm/lạnh riêng; cạnh mòn tối nhẹ; ~8% viên sẫm cũ; rêu mọc ở mạch vữa, dày dần về phía mép.
+
+### Kiểm chứng
+
+- Draw calls 6 góc không đổi (116/190/95/155/171/154). GPU góc `square` 10,8 → 11,2–11,5 ms (+~0,4 ms).
+- `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS. Không lỗi shader.
+- Đã duyệt trực tiếp ảnh: lò rèn, quán trọ, chuồng ngựa, giếng có nền đất và lối mòn ra đường; mép quảng trường không còn viên lát lẻ loi giữa đường đất.
+
+### Còn lại cho R0
+
+- Đá xám KayKit (`rock_single_*`) quanh làng vẫn lệch tông với đá R1 (audit mục 3A).
+- Có thể thêm đá kê, cụm hoa hoặc bụi ở chân tường nhà (props MultiMesh) để tăng chi tiết tầng thấp.
+
+## 23. R0 · Đá làng & chi tiết chân tường · 16/12/2026
+
+So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_village.gd`, 1280×720). Ảnh ghép: `village-v6/cmp_03.png`.
+
+### Đá
+
+- Vấn đề cũ: đá rêu R0 hiện xám than rất tối giữa nền làng sáng. Chỉ dùng 2/3 mẫu. Đá viền xếp thẳng hàng, cách đều 7,7 m, cùng cỡ, góc xoay tăng đều nên dễ thấy lặp.
+- `world/shared/vegetation.gdshader`: thêm `stone_lift` / `stone_lift_color` (mặc định 0, các vùng khác không đổi). Shader nhân sáng mạnh hơn ở vùng tối và giữ sắc độ, nên rêu vẫn xanh; kèm chút ánh ấm. Bản đầu (kéo về màu cố định) làm đá thành sa thạch và mất rêu nên đã bỏ.
+- `r0_village_builder._add_prop_multimesh`: đá rêu R0 dùng `stone_lift = 0,5`. Tham số mới `jitter` cho góc xoay tự do và cỡ ±jitter, ổn định theo hash vị trí; collider theo cỡ thật.
+- Đá nội khu: `jitter 0,28`. Đá viền: chia theo hash cho cả 3 mẫu `ENV_Rock_Moss_01..03`, lệch dọc tối đa ±1,8 m và lùi vào trong tối đa 1,4 m, `jitter 0,22`.
+
+### Chân tường
+
+- Loài mới cho R0 trong `nature_species.gd`: `grass_tall` (`ENV_Grass_Clump_Tall_01`) và `fern` (`Fern_1`). Rarity 0 nên chỉ dùng cho điểm rải bằng code.
+- `NatureVegetation.extra`: điểm rải thêm theo loài, gộp vào batch R0.
+- `r0_village_builder._add_wall_base_details`: dọc 4 cạnh mỗi nhà (trừ giếng), cách tường 0,45–0,95 m, bước ~1,15 m, bỏ trống ~38%.
+  - Chừa 3,4 m trước cửa; không đặt trên đường, quảng trường hay ngoài biên.
+  - Chọn loài theo hash: cỏ cao 30%, cỏ 14%, hoa ấm/lạnh 16%, dương xỉ 13%, bụi nhỏ 13%, đá kê (`ENV_Rock_Moss_02` × 0,34) 14%.
+  - Cây cỏ không có collider. NatureVegetation giờ được dựng sau khi có footprint nhà.
+
+### Kiểm chứng
+
+- Draw calls +4 ở mọi góc (2 loài mới, 1 batch đá kê, mẫu đá viền thứ 3). GPU góc `square` 11,2–11,4 ms.
+- `gate_test.gd`: 82 collider, 6 NPC. `tools/prototype_smoke.gd`: PASS. Không lỗi shader hoặc script.

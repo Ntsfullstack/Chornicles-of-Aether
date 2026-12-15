@@ -56,6 +56,10 @@ void vertex() {
 		VERTEX.y += 0.010 * sin(TIME * 2.1 + wp.x * 0.85 + wp.z * 0.65);
 	}
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// Đã mờ hẳn: tam giác suy biến để không raster pixel nào (fragment vốn discard hết).
+	if (fade_distance > 0.0 && v_cam_dist >= fade_distance) {
+		VERTEX = vec3(0.0);
+	}
 }
 
 void fragment() {

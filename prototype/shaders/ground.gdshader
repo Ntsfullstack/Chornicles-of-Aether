@@ -15,6 +15,10 @@ uniform vec3 east_road = vec3(1000.0, 0.0, 0.0);
 uniform float path_half_width = 6.0;
 uniform vec2 north_gate = vec2(0.0, -34.0);
 uniform vec4 square_rect = vec4(-13.0, -2.5, 5.0, 12.5); // xmin, zmin, xmax, zmax
+// Mask bake lúc dựng làng (r0_village_builder._bake_ground_detail): R = đất nện quanh móng + lối mòn,
+// G = bóng tiếp xúc chân tường. Mặc định đen = không ảnh hưởng.
+uniform sampler2D village_detail : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 village_detail_rect = vec4(-35.0, -35.0, 70.0, 70.0);
 
 varying vec3 world_pos;
 
@@ -24,12 +28,7 @@ float hash(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
+#include "res://world/shared/value_noise.gdshaderinc"
 
 float fbm(vec2 p) {
 	float v = 0.0;
@@ -57,6 +56,9 @@ void fragment() {
 	vec3 grass = mix(grass_b.rgb, grass_a.rgb, smoothstep(0.26, 0.64, n * 0.68 + macro * 0.32));
 	grass = mix(grass, grass_c.rgb, smoothstep(0.56, 0.82, n2 * 0.65 + macro * 0.35) * 0.52);
 	grass *= mix(0.92, 1.07, blade);
+	// Mảng cỏ khô ấm + vùng cỏ râm mát để thảm cỏ bớt một màu xanh chanh.
+	grass = mix(grass, vec3(0.60, 0.64, 0.32), smoothstep(0.60, 0.80, macro) * 0.30);
+	grass = mix(grass, grass_b.rgb * vec3(0.86, 0.94, 1.0), smoothstep(0.42, 0.22, macro) * 0.32);
 
 	// Đường đất: viền răng cưa mềm + dải chuyển tiếp rêu ấm quanh mép đường.
 	float edge = (n2 - 0.5) * 1.4;
@@ -69,6 +71,14 @@ void fragment() {
 	dirt *= 0.91 + 0.18 * noise(p * 4.0);  // sỏi lấm tấm
 	vec3 col = mix(grass, dirt, path_mask);
 	col = mix(col, grass_b.rgb * 0.86, path_rim * 0.28);
+
+	// Đất nện quanh móng nhà và lối mòn ra cửa: viền vỡ theo noise, mép có dải cỏ thẫm.
+	vec2 detail = texture(village_detail, (p - village_detail_rect.xy) / village_detail_rect.zw).rg;
+	float trodden = smoothstep(0.22, 0.78, detail.r + (n2 - 0.5) * 0.7);
+	trodden *= 1.0 - smoothstep(0.58, 0.78, blade) * 0.4;  // cỏ lấm tấm chen vào đất nện
+	vec3 packed_earth = mix(dirt_b.rgb * 0.9, dirt_a.rgb * 0.97, 0.25 + 0.5 * blade);
+	col = mix(col, packed_earth, trodden * 0.74);
+	col = mix(col, grass_b.rgb * 0.76, trodden * (1.0 - trodden) * 0.8);
 
 	// North approach: worn wheel tracks, a grassy shoulder and shade under the posts.
 	// Fade road wear/shoulder back to 0 before the R0/R1 seam (p.y = -35, gate.y = -1) so no horizontal cut appears.
@@ -89,17 +99,35 @@ void fragment() {
 	// Quảng trường: lát đá so le, mạch vữa tối.
 	vec2 d = max(square_rect.xy - p, p - square_rect.zw);
 	float sq_dist = max(d.x, d.y);
-	float square_mask = 1.0 - smoothstep(-0.25 + edge * 0.3, 0.35 + edge * 0.3, sq_dist);
 	vec2 tile_uv = p / vec2(1.25, 0.95);
-	tile_uv.x += step(1.0, mod(floor(tile_uv.y), 2.0)) * 0.5;
+	float row_shift = step(1.0, mod(floor(tile_uv.y), 2.0)) * 0.5;
+	tile_uv.x += row_shift;
 	vec2 cell = floor(tile_uv);
 	vec2 f = fract(tile_uv);
+	float h1 = hash(cell);
+	float h2 = hash(cell + 11.3);
+	// Mép quảng trường vỡ theo từng viên: viên sát mép ngẫu nhiên bị bong, vài viên lấn ra cỏ.
+	vec2 cell_world = vec2((cell.x + 0.5 - row_shift) * 1.25, (cell.y + 0.5) * 0.95);
+	vec2 cd = max(square_rect.xy - cell_world, cell_world - square_rect.zw);
+	float cell_dist = max(cd.x, cd.y);
+	float square_mask = step(cell_dist, 0.12 - 1.15 * hash(cell + 3.7));
 	float mortar = smoothstep(0.03, 0.07, f.x) * smoothstep(0.03, 0.07, f.y);
-	vec3 stone = mix(stone_b.rgb, stone_a.rgb, hash(cell) * 0.75 + n2 * 0.25);
+	// Viên đá: tông ấm/lạnh theo viên, cạnh mòn tối nhẹ, vài viên sẫm cũ.
+	vec3 stone = mix(stone_b.rgb, stone_a.rgb, h1 * 0.75 + n2 * 0.25);
+	stone *= h2 > 0.62 ? vec3(1.05, 0.99, 0.90) : (h2 < 0.22 ? vec3(0.94, 0.97, 1.02) : vec3(1.0));
+	stone *= 1.0 - step(0.92, h1) * 0.13;
 	stone *= 0.9 + 0.2 * noise(p * 3.0);  // vân đá
-	stone = mix(stone, dirt_b.rgb, smoothstep(0.62, 0.85, n) * 0.35);  // đất bám mép
-	stone = mix(grout.rgb, stone, mortar);
+	float bevel = smoothstep(0.0, 0.10, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+	stone *= mix(0.86, 1.0, bevel);
+	stone = mix(stone, dirt_b.rgb, smoothstep(0.62, 0.85, n) * 0.35);  // đất bám
+	// Rêu/cỏ mọc ở mạch vữa, dày dần về phía mép và ở vùng ít người qua lại.
+	float moss = clamp(smoothstep(-3.5, 0.2, sq_dist) * 0.85 + (n - 0.55) * 1.4, 0.0, 1.0);
+	vec3 grout_col = mix(grout.rgb, grass_b.rgb * 0.82, moss);
+	stone = mix(stone, grass_b.rgb * 0.9, moss * (1.0 - bevel) * 0.45);
+	stone = mix(grout_col, stone, mortar);
 	col = mix(col, stone, square_mask);
+	// Bóng tiếp xúc chân tường (cả trên cỏ lẫn đá lát).
+	col *= 1.0 - detail.g * 0.42;
 
 	ALBEDO = col;
 	ROUGHNESS = 0.95;

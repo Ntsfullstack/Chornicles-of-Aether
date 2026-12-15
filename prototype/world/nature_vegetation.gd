@@ -14,6 +14,8 @@ var data: Dictionary = {}
 var density_tier: int = 2
 var canopy_scale: float = 1.0
 var _meshes: Dictionary = {}
+## Điểm rải thêm theo loài (id → Array[Transform3D]) gộp vào batch R0, vd. cây cỏ chân tường.
+var extra: Dictionary = {}
 var _tiles: Node3D
 var _trunks: StaticBody3D
 
@@ -171,6 +173,10 @@ func _rebuild_r0_merged(tiles: Dictionary) -> void:
                     col.shape = cylinder
                     col.position = at + Vector3.UP * cylinder.height * 0.5
                     _trunks.add_child(col)
+    for extra_id: String in extra:
+        var merged: Array[Transform3D] = grouped.get(extra_id, [] as Array[Transform3D])
+        merged.append_array(extra[extra_id])
+        grouped[extra_id] = merged
     # Thêm 1 Liễu Rủ điểm nhấn góc nam-tây làng chung batch MultiMesh (0 draw call thừa).
     var hero_willow: Array[Transform3D] = grouped.get("willow", [] as Array[Transform3D])
     hero_willow.append(Transform3D(Basis(Vector3.UP, -0.7).scaled(Vector3.ONE * 0.92), Vector3(-15.5, 0.0, 22.5)))

@@ -25,6 +25,11 @@ const R0 := [
         "group": "ground", "scale": 0.90, "wind": 0.045, "range": 28.0, "rarity": 0.08},
     {"id": "grass", "path": CF + "ENV_Grass_Clump_Short_01.glb", "spacing": 1.59, "cover": "grass",
         "group": "ground", "scale": 1.15, "wind": 0.08, "range": 28.0, "rarity": 0.7},
+    # Chỉ dùng cho điểm rải chân tường (r0_village_builder._wall_base_points), không có trong nature.json.
+    {"id": "grass_tall", "path": CF + "ENV_Grass_Clump_Tall_01.glb", "spacing": 1.6, "cover": "grass",
+        "group": "ground", "scale": 1.0, "wind": 0.07, "range": 30.0, "rarity": 0.0},
+    {"id": "fern", "path": N + "Fern_1.gltf", "spacing": 3.0, "cover": "grass",
+        "group": "ground", "scale": 1.0, "wind": 0.03, "range": 30.0, "rarity": 0.0},
 ]
 
 const R2 := [

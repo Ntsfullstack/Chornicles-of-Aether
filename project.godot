@@ -109,3 +109,7 @@ occlusion_target={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+value_noise_tex={
+"type": "sampler2D",
+"value": "res://world/shared/value_noise.png"
+}
