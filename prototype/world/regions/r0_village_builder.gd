@@ -221,7 +221,9 @@ func _build_village_extra_landmarks() -> void:
     _add_kit_house({"name": "Townhall", "width": 3, "depth": 4, "floors": 2, "ground": "brick", "upper": "grid",
         "door_slot": 1, "windows": [["front", 0, 0], ["front", 2, 0], ["front", 0, 1], ["front", 1, 1],
         ["front", 2, 1], ["left", 1, 0], ["left", 2, 1], ["right", 1, 0], ["right", 2, 1], ["back", 1, 1]],
-        "chimney": Vector2(-1.6, -2.2)}, _world_data.poi_position("townhall"), 15.0)
+        "chimney": Vector2(-1.6, -2.2),
+        "tower": {"z": 0.6, "lift": 1.56, "storeys": 2, "clocks": ["front", "left", "right"]}},
+        _world_data.poi_position("townhall"), 15.0)
     _add_building(HEX_EXTRA + "building_shrine_blue.gltf", _world_data.poi_position("shrine"), 25.0)
     _add_building(HEX_EXTRA + "building_stables_blue.gltf", _world_data.poi_position("stables"), 180.0)
     _add_kit_house({"name": "Workshop", "width": 3, "depth": 4, "ground": "brick", "door_slot": 1,
