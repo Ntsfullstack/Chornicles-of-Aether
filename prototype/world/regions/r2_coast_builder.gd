@@ -15,7 +15,6 @@ const VEGETATION: Shader = preload("res://world/shared/vegetation.gdshader")
 const SEA_EXTENT: float = 5000.0
 const PIRATE: String = "res://assets/quaternius/pirate/"
 const RiverGarden := preload("res://prototype/world/regions/r1_river_garden.gd")
-const LANTERN_POLISHED: String = "res://assets/custom/forest_polished/post_lantern.gltf"
 ## Nhà KayKit R2 đã polish trong Blender (tools/blender/polish_kaykit_building.py) + palette ấm của làng
 ## (tools/art/recolor_village_palette.gd). Prop KayKit chưa polish cũng dùng palette này cho khớp màu.
 const COAST_POLISHED: String = "res://assets/custom/coast_polished/"
@@ -130,7 +129,12 @@ func _water() -> void:
         Rect2(-SEA_EXTENT, forest.position.y, forest.position.x + SEA_EXTENT, north_span),
         Rect2(forest.end.x, forest.position.y, SEA_EXTENT - forest.end.x, north_span),
         Rect2(-SEA_EXTENT, village.position.y, village.position.x + SEA_EXTENT, village.size.y),
-        Rect2(shore_start, _bounds.position.y, SEA_EXTENT - shore_start, _bounds.size.y),
+        # Dải biển bờ đông chừa một ô cho cửa sông: ở đó mặt nước sông (độ sâu màu riêng) nối ra
+        # tới chỗ biển đã đủ sâu nên hai material trùng màu, không lộ đường nối.
+        Rect2(shore_start, _bounds.position.y, RIVER_MOUTH.position.x - shore_start, _bounds.size.y),
+        Rect2(RIVER_MOUTH.position.x, _bounds.position.y, RIVER_MOUTH.size.x, RIVER_MOUTH.position.y - _bounds.position.y),
+        Rect2(RIVER_MOUTH.position.x, RIVER_MOUTH.end.y, RIVER_MOUTH.size.x, _bounds.end.y - RIVER_MOUTH.end.y),
+        Rect2(RIVER_MOUTH.end.x, _bounds.position.y, SEA_EXTENT - RIVER_MOUTH.end.x, _bounds.size.y),
         Rect2(-SEA_EXTENT, village.end.y, _bounds.position.x + SEA_EXTENT, _bounds.end.y - village.end.y),
         Rect2(-SEA_EXTENT, _bounds.end.y, SEA_EXTENT * 2.0, SEA_EXTENT - _bounds.end.y),
     ]
@@ -783,12 +787,16 @@ func _boundary() -> void:
         var at: Vector2 = (a + b) * 0.5
         _box_collision(Vector3(at.x, 1.0, at.y), Vector3(a.distance_to(b) + 0.45, 9, 0.65), -(b - a).angle())
 
-## Sông Cửa Biển (Layout.RIVER_*): mặt nước dùng chung material biển (nối liền ở x = 145, nơi dải
-## biển bắt đầu), hồ nguồn, cầu gỗ lam_bridge của R1, lau sậy / sen / đá vàng / cây trăn ven bờ
-## dựng bằng RiverGarden._make_multimesh để cùng ngôn ngữ với suối rừng R1.
+## Sông Cửa Biển (Layout.RIVER_*): mặt nước dùng material biển nhưng độ sâu màu ngắn hơn (lòng sông
+## cạn vẫn ra sắc xanh sâu dần vào giữa dòng); nối ra biển ở ô RIVER_MOUTH, hồ nguồn, cầu vòm đá,
+## lau sậy / đá vàng / gỗ dạt / lá súng (RiverGarden._make_multimesh, cùng ngôn ngữ suối R1),
+## thuyền con neo bờ (shader nổi của R1) và sự sống trên sông (r2_river_life.gd).
 const RIVER_SEA_X: float = 145.0
+const RIVER_MOUTH: Rect2 = Rect2(145.0, 9.0, 23.0, 20.0)
 const RIVER_POND_RECT: Rect2 = Rect2(87.0, 7.0, 17.0, 20.0)
 const RIVER_KEEP_CLEAR: Array = [Vector2(140, 10), Vector2(131, 10), Vector2(123, 12), Vector2(112, 13)]
+const RiverLife := preload("res://prototype/world/regions/r2_river_life.gd")
+const RIVER_FLOAT := preload("res://world/shared/r1_float.gdshader")
 
 static func river_center_z(x: float) -> float:
     var line: PackedVector2Array = Layout.river_line()
@@ -803,18 +811,26 @@ func _river(capture: bool) -> void:
     var root := Node3D.new()
     root.name = "CoastRiver"
     add_child(root)
-    # Mặt nước: dải cắt dọc theo trục x (hai đầu thẳng đứng, khớp mép dải biển và mép hồ nguồn).
+    var water := _sea_material.duplicate() as ShaderMaterial
+    water.set_shader_parameter("depth_size", 1.15)
+    water.set_shader_parameter("bottom_tint_mix", 0.3)
+    # Mặt nước: dải cắt dọc theo trục x; từ RIVER_SEA_X trở ra là đúng ô RIVER_MOUTH đã chừa ở dải biển.
     var surface := SurfaceTool.new()
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
     surface.set_normal(Vector3.UP)
     var x0: float = RIVER_POND_RECT.end.x
-    var steps: int = ceili((RIVER_SEA_X - x0) / 1.5)
+    var x1: float = RIVER_MOUTH.end.x
+    var steps: int = ceili((x1 - x0) / 1.5)
     var prev: Array = []
     for i: int in steps + 1:
-        var x: float = lerpf(x0, RIVER_SEA_X, float(i) / float(steps))
-        var z: float = river_center_z(x)
-        var w: float = Layout.river_half_width(x) + 2.2
-        var row: Array = [Vector3(x, Layout.WATER_Y, z - w), Vector3(x, Layout.WATER_Y, z + w)]
+        var x: float = lerpf(x0, x1, float(i) / float(steps))
+        var row: Array
+        if x >= RIVER_SEA_X - 0.01:
+            row = [Vector3(x, Layout.WATER_Y, RIVER_MOUTH.position.y), Vector3(x, Layout.WATER_Y, RIVER_MOUTH.end.y)]
+        else:
+            var z: float = river_center_z(x)
+            var w: float = Layout.river_half_width(x) + 2.2
+            row = [Vector3(x, Layout.WATER_Y, z - w), Vector3(x, Layout.WATER_Y, z + w)]
         if not prev.is_empty():
             for v: Vector3 in [prev[0], row[0], prev[1], prev[1], row[0], row[1]]:
                 surface.set_uv(Vector2(v.x, v.z))
@@ -823,7 +839,7 @@ func _river(capture: bool) -> void:
     var ribbon := MeshInstance3D.new()
     ribbon.name = "RiverWater"
     ribbon.mesh = surface.commit()
-    ribbon.material_override = _sea_material
+    ribbon.material_override = water
     ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     root.add_child(ribbon)
     var pond := MeshInstance3D.new()
@@ -832,11 +848,16 @@ func _river(capture: bool) -> void:
     plane.size = RIVER_POND_RECT.size
     pond.mesh = plane
     pond.position = Vector3(RIVER_POND_RECT.get_center().x, Layout.WATER_Y, RIVER_POND_RECT.get_center().y)
-    pond.material_override = _sea_material
+    pond.material_override = water
     pond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     root.add_child(pond)
     _river_bridge(capture)
     _river_banks(root)
+    _river_boats(root)
+    root.add_child(RiverLife.new().setup(river_center_z))
+
+## Cầu vòm đá (tools/blender/make_river_assets.py): mặt cầu vồng HUMP ở giữa nhịp.
+const BRIDGE_HUMP: float = 0.5
 
 func _river_bridge(capture: bool) -> void:
     var c: Vector2 = Layout.BRIDGE_CENTER
@@ -846,15 +867,35 @@ func _river_bridge(capture: bool) -> void:
     var basis := Basis(Vector3.UP, yaw)
     var length: float = Layout.BRIDGE_HALF_LENGTH * 2.0
     var width: float = Layout.BRIDGE_HALF_WIDTH * 2.0
-    _prop("River", RiverGarden.DIR + "lam_bridge.glb", at, 1.0, yaw)
-    # Va chạm như cầu R1: mặt cầu, hai tường lan can, khối kín dưới nhịp (không chui gầm cầu).
-    _box_collision(at - Vector3.UP * 0.08, Vector3(width, 0.16, length), yaw)
+    _prop("River", RiverGarden.DIR + "stone_bridge.glb", at, 1.0, yaw)
+    # Mặt cầu cong: lưới tam giác theo đường vồng (trừ phần lát đá dày ~1 cm).
+    var faces := PackedVector3Array()
+    var walk: float = width * 0.5 - 0.36
+    var n: int = 16
+    for i: int in n:
+        var z0: float = -length * 0.5 + length * float(i) / float(n)
+        var z1: float = -length * 0.5 + length * float(i + 1) / float(n)
+        var y0: float = BRIDGE_HUMP * (1.0 - pow(2.0 * z0 / length, 2.0)) + 0.01
+        var y1: float = BRIDGE_HUMP * (1.0 - pow(2.0 * z1 / length, 2.0)) + 0.01
+        var a := Vector3(-walk - 0.2, y0, z0)
+        var b := Vector3(walk + 0.2, y0, z0)
+        var cc := Vector3(walk + 0.2, y1, z1)
+        var d := Vector3(-walk - 0.2, y1, z1)
+        faces.append_array([a, b, cc, a, cc, d])
+    var deck := ConcavePolygonShape3D.new()
+    deck.set_faces(faces)
+    var body := StaticBody3D.new()
+    body.name = "StoneBridgeDeck"
+    body.position = at
+    body.rotation.y = yaw
+    var shape := CollisionShape3D.new()
+    shape.shape = deck
+    body.add_child(shape)
+    add_child(body, true)
+    # Lan can (mặt trong ở ±walk), khối kín dưới nhịp (không chui gầm cầu).
     for side: float in [-1.0, 1.0]:
-        _box_collision(at + basis * Vector3(side * (width * 0.5 + 0.1), -0.25, 0.0), Vector3(0.2, 4.5, length), yaw)
+        _box_collision(at + basis * Vector3(side * (walk + 0.2), 0.0, 0.0), Vector3(0.4, 4.5, length), yaw)
     _box_collision(at - Vector3.UP * 1.65, Vector3(width, 3.0, length - 0.6), yaw)
-    for end: float in [-1.0, 1.0]:
-        var p: Vector2 = c + dir * end * (Layout.BRIDGE_HALF_LENGTH + 0.6) + Vector2(dir.y, -dir.x) * end * (width * 0.5 + 0.5)
-        _prop("River", LANTERN_POLISHED, _grounded(Vector3(p.x, 0, p.y)), 0.55, yaw + (PI if end > 0.0 else 0.0))
     if not capture:
         var link := NavigationLink3D.new()
         var a: Vector2 = c - dir * (Layout.BRIDGE_HALF_LENGTH + 0.8)
@@ -863,6 +904,48 @@ func _river_bridge(capture: bool) -> void:
         link.end_position = _grounded(Vector3(b.x, 0, b.y)) + Vector3.UP * 0.05
         add_child(link)
 
+## Thuyền con (skiff R1) neo sát bờ, dập dềnh bằng shader nổi; cọc neo trên bờ.
+func _river_boats(root: Node3D) -> void:
+    var skiffs: Array = []
+    var bollards: Array = []
+    for spec: Array in [[137.0, -1.0, 0.2], [113.5, 1.0, -0.15], [99.5, -1.0, 0.5], [149.5, 1.0, -0.25]]:
+        var x: float = float(spec[0])
+        var side: float = float(spec[1])
+        var z: float = river_center_z(x) + side * (Layout.river_half_width(x) - 1.0)
+        var tangent := Vector2(1.0, river_center_z(x + 0.5) - river_center_z(x - 0.5)).normalized()
+        # Mô hình skiff nằm dọc trục X.
+        var yaw: float = atan2(-tangent.y, tangent.x) + float(spec[2])
+        skiffs.append(Transform3D(Basis(Vector3.UP, yaw), Vector3(x, Layout.WATER_Y + 0.04 - 0.22, z)))
+        var post := Vector2(x + 1.2, z + side * 1.9)
+        bollards.append(post)
+    var scene := load(RiverGarden.DIR + "skiff.glb") as PackedScene
+    if scene != null:
+        var source := scene.instantiate()
+        var found := source.find_children("*", "MeshInstance3D", true, false)
+        if not found.is_empty():
+            var src := found.front() as MeshInstance3D
+            var local := _local_to(src, source as Node3D)
+            var floating := ShaderMaterial.new()
+            floating.shader = RIVER_FLOAT
+            floating.set_shader_parameter("boat", true)
+            var multi := MultiMesh.new()
+            multi.transform_format = MultiMesh.TRANSFORM_3D
+            multi.mesh = src.mesh
+            multi.instance_count = skiffs.size()
+            for i: int in skiffs.size():
+                multi.set_instance_transform(i, (skiffs[i] as Transform3D) * local)
+            multi.custom_aabb = AABB(Vector3(90, -2, 6), Vector3(70, 5, 26))
+            var node := MultiMeshInstance3D.new()
+            node.name = "River_skiff"
+            node.multimesh = multi
+            node.material_override = floating
+            node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            node.visibility_range_end = 90.0
+            root.add_child(node)
+        source.free()
+    for post: Vector2 in bollards:
+        if Layout.river_edge(post) > 0.4:
+            _place("River", COAST_ENV + "ENV_Prop_HarborBollard_01.glb", post, 0.9, post.x)
 func _river_clear(p: Vector2, radius: float) -> bool:
     if p.distance_to(Layout.BRIDGE_CENTER) < Layout.BRIDGE_HALF_LENGTH + 2.0:
         return false

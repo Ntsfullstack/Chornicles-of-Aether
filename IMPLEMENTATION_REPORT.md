@@ -559,3 +559,88 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
     | Hồ nguồn | 11,6 | 10,7 |
 
   - Đã bỏ cây trăn ven sông: cây sát camera bị hiệu ứng làm mờ dần đẩy GPU lên 21 ms.
+- **Điểm nhấn khu cảng:** `recolor_village_palette.gd` có thêm tham số `harbor`. Ở chế độ này, hai ô mái xanh dương (1,1) và (0,3) chuyển thành xanh lam biển trầm (h 0,56) thay vì đất nung.
+  - Chỉ áp cho palette R2 (`coast_polished/hexagons_medieval.png`); palette của làng không đổi.
+  - Khu cảng (biến thể `_blue`) mái xanh lam; nông trại mái rêu, hải tặc mái đỏ gạch, hải quân mái vàng.
+  - GPU không đổi.
+
+## 29. R2 · Cầu vòm đá, nước sông có độ sâu, thuyền và động vật · 16/12/2026
+
+- **Asset tự dựng bằng Blender** (`tools/blender/make_river_assets.py`, không dùng asset ngoài):
+  - `stone_bridge.glb`: cầu vòm đá gồm 15 viên vòm có viên khóa, mặt lát đá vồng 0,5 m, lan can xếp khối có đá ốp đầu tường, gờ chỉ, 4 trụ đầu cầu có chóp, đá chân vòm phủ rêu. Màu sa thạch ấm × AO (Cycles) nằm trong vertex color; 1 mesh, 15k tam giác.
+  - `duck.glb` (vịt trời), `duckling.glb` (vịt con vàng), `koi.glb` (cá chép koi).
+- **Cầu:** thay `lam_bridge` gỗ. Va chạm mặt cầu là `ConcavePolygonShape3D` cong theo độ vồng; tường lan can ở mép trong; khối kín dưới nhịp và `NavigationLink3D` giữ nguyên.
+- **Nước sông:** material riêng nhân bản từ material biển: `depth_size` 1,15 (biển 3,2), `bottom_tint_mix` 0,3, nên lòng sông cạn vẫn ra sắc xanh sâu dần vào giữa dòng.
+  - Dải biển bờ đông chừa ô `RIVER_MOUTH` (145..168 × 9..29). Mặt nước sông nối ra tới chỗ biển sâu khoảng 3,2 m, nơi hai material trùng màu, nên không thấy đường nối.
+- **Thuyền:** 4 thuyền con `skiff` neo sát bờ, dập dềnh bằng shader nổi của R1 (1 MultiMesh), có cọc neo trên bờ.
+- **Động vật** (`r2_river_life.gd`):
+  - Hai đàn vịt (vịt mẹ + 3 con, một ở hồ nguồn, một ở khúc giữa) và một cặp vịt gần cửa sông, bơi theo vòng kín, nhấp nhô.
+  - 4 cá koi lượn dưới mặt hồ. Cá thu nhảy khỏi mặt nước mỗi 2,5–5,5 s, có gợn sóng. Ếch ngồi trên lá súng ở hồ (animation Idle).
+  - Vịt, vịt con và koi mỗi loại một MultiMesh; chỉ cập nhật khi camera cách dưới 70 m.
+- **Kiểm chứng:**
+  - Đi bộ thật qua cầu: lên đỉnh vồng rồi sang bờ bên kia. Lội ngang sông: qua được. Smoke test: exit 0.
+  - GPU khu cầu tăng khoảng +1–2 ms (13,7 → 14,8–16,2 ms; nhiễu ±1 ms), thêm 6–9 draw call. Khu cảng không đổi.
+  - Đã xem ảnh bãi đá/cầu, cửa sông, khúc giữa và hồ nguồn.
+
+## 30. R2 · Chỉnh asset sông trực tiếp trong Blender (MCP) + tự review · 16/12/2026
+
+**Quy trình.** Điều khiển Blender đang mở (addon MCP, socket 127.0.0.1:9876). Mỗi vòng:
+
+1. Sửa asset trong scene review riêng `AssetReview` (không đụng file .blend của người dùng).
+2. Render EEVEE ở góc gần, góc ngang và góc trên cao (góc camera game).
+3. Tự review ảnh rồi sửa tiếp.
+
+Code cuối được chép về repo để dựng lại được.
+
+**Vịt trời / vịt con (4 vòng).**
+- Bản cũ ghép từ các khối cầu rời. Bản mới:
+  1. Ellipsoid chồng nhau.
+  2. Voxel remesh thành một khối liền.
+  3. Smooth.
+  4. Decimate.
+  5. Tô màu theo vùng.
+- Vịt trời có:
+  - đầu xanh ánh và vòng cổ trắng;
+  - ngực nâu;
+  - cánh nâu xám với mảng speculum xanh;
+  - đuôi đen-trắng;
+  - mỏ vàng chóp sẫm.
+- Vịt con: vàng, lưng đậm hơn, bụng nhạt hơn.
+
+**Koi (3 vòng).**
+- v2 bị thắt eo kiểu hạt lạc, mép đốm răng cưa, vây lưng dựng như sừng.
+- v4 có:
+  - thân thon liền mạch;
+  - đuôi chữ V và vây ngực xoè ngang, đọc rõ từ camera trên cao;
+  - đốm Kohaku: mũ đỏ, đốm lưng, mép mềm.
+- Trong game, koi được nâng sát mặt nước (−0,09 m) và phóng to 1,6 → 2,0, vì ở độ sâu −0,2 m nước làm trôi màu đỏ.
+
+**Cầu đá (4 vòng).**
+- Chóp trụ: thay khối icosphere lộ mặt bằng cổ thấp và hạt cầu tròn mượt.
+- Tường má: thêm đá ốp (ashlar) xếp so le. Viên sát vòng viên vòm và sát gờ chỉ được cắt thấp lại cho ôm theo. Khe lộ thân cầu sẫm phía sau đóng vai mạch vữa.
+- Lớp phong hoá theo đỉnh (thân cầu được cắt lưới 0,25 × 0,5 m để có đỉnh mà tô):
+  - loang đậm nhạt bằng 2 tầng noise;
+  - rêu loang trên mặt hướng lên (đá ốp đầu tường, nắp trụ, đá chân);
+  - vệt ẩm sẫm và dải rêu tảo sát mặt nước.
+- Bản rêu phủ kín mặt đá ốp (trông như nắp sơn xanh) bị loại sau review.
+- 15k → 23,5k tri, vẫn 1 mesh / 1 draw call.
+
+**File.**
+- Mới: `tools/blender/make_river_creatures.py`. Chạy headless ra đúng số tri như bản sửa live: 3234 / 1964 / 2490.
+- `tools/blender/make_river_assets.py`: nay chỉ dựng cầu. Bỏ hàm vịt/koi khối cầu cũ.
+- `r2_river_life.gd`: thông số koi.
+- `tools/_review_coast_play.gd`: thêm shot `13_cau_da`.
+
+**Kiểm chứng.**
+- Đã xem ảnh render Blender: `C:/tmp/art-audit/bmcp` 04–25.
+- Đã xem ảnh trong game: `C:/tmp/art-audit/r2_v30`, shot 10, 12, 13.
+- GPU (nhiễu ±1 ms):
+
+  | Khu | GPU |
+  |---|---|
+  | Cầu | 14,6 ms |
+  | Cửa sông | 15,9 ms |
+  | Khúc giữa | 13,8 ms |
+  | Hồ nguồn | 10,7 ms |
+
+- Smoke test: exit 0. Có lỗi `add_child`/`is_inside_tree` từ `ui/components/npc_face.gd` khi chụp mặt NPC ở chế độ headless; file này không bị đổi và lỗi không liên quan tới sông.

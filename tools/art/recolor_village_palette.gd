@@ -3,7 +3,8 @@ extends SceneTree
 ## xanh dương đậm (mái/cờ) -> ngói đất nung, đỏ tươi/hồng -> đỏ gạch trầm, xanh lá chói -> rêu,
 ## xanh nhạt (nước) giữ hue; cả bảng hạ ~10% độ rực, ấm nhẹ. Chỉ sửa bản sao trong
 ## assets/custom/village_polished/ (asset KayKit gốc không đổi).
-## godot --headless --path . --script res://tools/art/recolor_village_palette.gd -- <in.png> <out.png>
+## godot --headless --path . --script res://tools/art/recolor_village_palette.gd -- <in.png> <out.png> [harbor]
+## harbor: mái xanh dương giữ sắc biển (xanh lam trầm, như ván sơn làng chài) thay vì đất nung — điểm nhấn khu cảng R2.
 
 const TERRACOTTA := 0.035
 const BRICK := 0.015
@@ -13,6 +14,7 @@ func _initialize():
 	var args := OS.get_cmdline_user_args()
 	var img := Image.load_from_file(args[0])
 	img.convert(Image.FORMAT_RGBA8)
+	var harbor := args.size() > 2 and args[2] == "harbor"
 	var cw := img.get_width() / 8
 	var ch := img.get_height() / 4
 	for y in img.get_height():
@@ -23,6 +25,10 @@ func _initialize():
 			var s := c.s
 			var v := c.v
 			match cell:
+				Vector2i(1, 1), Vector2i(0, 3) when harbor:   # xanh dương đậm -> xanh lam biển trầm
+					h = 0.56
+					s = clampf(0.38 + s * 0.15, 0.0, 0.55)
+					v = clampf(0.2 + v * 0.45, 0.0, 0.66)
 				Vector2i(1, 1), Vector2i(0, 3):   # xanh dương đậm -> ngói đất nung
 					h = TERRACOTTA
 					s = clampf(s * 0.72, 0.0, 0.72)
