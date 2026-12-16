@@ -1176,9 +1176,9 @@
           "id": "coast_roaming_elite",
           "type": "spawn_zone",
           "pos": [
-            110,
-            0.974,
-            16
+            106,
+            0.95,
+            27
           ],
           "name": "Kẻ Cướp Ven Bờ",
           "enemy_table": [

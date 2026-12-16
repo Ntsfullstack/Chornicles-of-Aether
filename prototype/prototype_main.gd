@@ -2549,11 +2549,11 @@ func _load_game(data: Dictionary) -> void:
         var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
         var ground := Vector2(at.x, at.z)
         if at.is_finite() and r2_map.bounds.has_point(ground) and _coast_unlocked():
-            if not R2Layout.walkable(ground):
+            if not R2Layout.walkable(ground) and not R2Layout.on_bridge(ground):
                 var dry: Vector3 = world_data.poi_position("coast_entrance")
                 player.position = dry + Vector3.UP
             else:
-                player.position = Vector3(at.x, R2Layout.baked_height(ground) + 1.0, at.z)
+                player.position = Vector3(at.x, (R2Layout.BRIDGE_DECK_Y if R2Layout.on_bridge(ground) else R2Layout.baked_height(ground)) + 1.0, at.z)
         elif at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at

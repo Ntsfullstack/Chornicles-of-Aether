@@ -524,3 +524,38 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
     Chênh lệch nằm trong mức nhiễu; draw call giữ nguyên.
   - Đã xem ảnh 03 nghĩa địa, 04 cầu đá, 05 trại, 06 điểm ngắm.
   - Chưa đi thử bằng nhân vật trong game.
+
+## 28. R2 · Sông Cửa Biển, polish nhà và đá bờ biển · 16/12/2026
+
+- **Sông Cửa Biển** (`r2_layout.gd`):
+  - Hướng sông: từ cửa sông bờ đông (x≈154, z≈18) chảy vào giữa khu cảng và nông trại/bãi đá, kết thúc ở hồ nguồn dưới đồi (96.5, 16.9).
+  - Lòng sông: đường tâm Catmull-Rom, rộng 4,6 m ở nguồn và 9,2 m ở cửa biển. `height = _carve_river(base_height)`: lòng sông sâu −0,8 m, bờ dốc 4 m.
+  - Mép nước tính bằng `river_edge()`. `walkable()` loại phần lòng sông.
+  - Cầu `lam_bridge` (dùng lại từ R1) trên tuyến Cảng cá → Bãi đá. Hai đầu cầu có nền dốc lên mặt cầu (y 0,9). Va chạm gồm mặt cầu, hai lan can và khối kín dưới nhịp, cùng `NavigationLink3D`. Hai đầu cầu có cột đèn polish.
+  - Lội sông: `_is_coast_water` của player tính cả sông (lội chậm, có gợn nước). Vị trí lưu trên cầu được khôi phục lên mặt cầu.
+- **Dựng cảnh sông** (`r2_coast_builder._river*`):
+  - Mặt nước dùng chung material biển, nối liền với dải biển ở x=145. Hồ nguồn là một tấm nước riêng.
+  - Lau sậy, đá vàng `shelf`/`outcrop`/`buttress`/`terrace`, gỗ dạt và lá súng đều dựng bằng `RiverGarden._make_multimesh`, cùng material với suối R1.
+- **Dữ liệu bản đồ:**
+  - `gen_r2_maps.gd` sinh lại heightmap, splat (thêm bờ cát ven sông) và minimap (có sông). Bake lại terrain: 3 chunk thay đổi.
+  - `nature.json` không sinh lại (script hiện tại sẽ làm mất ~25% cây cỏ). Thay vào đó lọc bằng `tools/world/r2_river_filter_nature.gd`: bỏ 179 cây trong lòng sông, hạ độ cao 130 cây trên dốc bờ.
+  - POI `coast_roaming_elite` dời từ (110,16) sang (106,27) để không nằm trên bờ sông.
+- **Nhà R2:**
+  - 33 model KayKit polish bằng Blender vào `assets/custom/coast_polished/`, dùng palette ấm của làng.
+  - Prop KayKit còn lại đổi sang palette này. Batch tách theo cờ polish.
+- **Đá `ENV_Rock_Coastal`:** `stone_lift` ấm giống đá rêu R0/R1.
+- **Kiểm chứng:**
+  - Nhân vật đi qua cầu không rơi xuống nước. Lội ngang sông đến được bờ bên kia. Ở cửa sông, nhân vật sang được bờ bắc nhưng dừng cách đích 1,6 m (vướng cọc neo ở bến).
+  - Smoke test: exit 0.
+  - `coast_stream_test` kẹt ở cổng Đông (x≈34,7), giống hệt khi chạy trên code gốc, nên là lỗi có sẵn.
+  - GPU `tools/_review_coast_play.gd`, trước → sau (ms):
+
+    | Điểm | Trước | Sau |
+    |---|---|---|
+    | Cổng vào | 17,7 | 14,1 |
+    | Cảng cá | 14,5 | 12,4 |
+    | Bãi đá | 13,0 | 13,2 |
+    | Cửa sông | 20,8 | 15,6 |
+    | Hồ nguồn | 11,6 | 10,7 |
+
+  - Đã bỏ cây trăn ven sông: cây sát camera bị hiệu ứng làm mờ dần đẩy GPU lên 21 ms.

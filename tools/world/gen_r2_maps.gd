@@ -29,11 +29,15 @@ func _initialize() -> void:
             var path: float = 1.0 - smoothstep(1.6, 3.2, _route_distance(at, segments))
             var bank: float = Layout.shore(at.y) - at.x
             var beach: float = (1.0 - smoothstep(1.5, 12.0, bank)) * (1.0 - smoothstep(1.8, 3.0, h))
+            # Bờ cát/sỏi ven Sông Cửa Biển.
+            var river_edge: float = Layout.river_edge(at)
+            beach = maxf(beach, (1.0 - smoothstep(0.6, 2.8, river_edge)) * 0.9)
             var rock: float = smoothstep(2.8, 5.5, h) * (1.0 - path)
             splat.set_pixel(x, y, Color((1.0 - path) * (1.0 - beach) * (1.0 - rock), path, rock, beach * (1.0 - path)))
             var land: Color = Color("#637F53").lerp(Color("#B9A77B"), beach).lerp(Color("#6D7169"), rock)
             land = land.lightened(clampf(h / 13.0, 0.0, 0.28)).lerp(Color("#A88759"), path)
-            radar.set_pixel(x, y, Color("#2C6980").lerp(Color("#79B5B0"), 1.0 - smoothstep(-0.5, 9.0, -bank)) if bank < 0.0 else land)
+            var wet: bool = bank < 0.0 or river_edge < 0.0
+            radar.set_pixel(x, y, Color("#2C6980").lerp(Color("#79B5B0"), 1.0 - smoothstep(-0.5, 9.0, maxf(-bank, -river_edge * 2.0))) if wet else land)
     var scatter: Array[Array] = _scatter(world, segments)
     for path: String in [DIR + "heightmap.png", DIR + "splat.png", MAP_PATH]:
         var image: Image = heights if path.ends_with("heightmap.png") else (splat if path.ends_with("splat.png") else radar)

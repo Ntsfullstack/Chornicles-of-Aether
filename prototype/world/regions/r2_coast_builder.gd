@@ -14,6 +14,12 @@ const COAST_ENV: String = CUSTOM_ENV + "coast/"
 const VEGETATION: Shader = preload("res://world/shared/vegetation.gdshader")
 const SEA_EXTENT: float = 5000.0
 const PIRATE: String = "res://assets/quaternius/pirate/"
+const RiverGarden := preload("res://prototype/world/regions/r1_river_garden.gd")
+const LANTERN_POLISHED: String = "res://assets/custom/forest_polished/post_lantern.gltf"
+## Nhà KayKit R2 đã polish trong Blender (tools/blender/polish_kaykit_building.py) + palette ấm của làng
+## (tools/art/recolor_village_palette.gd). Prop KayKit chưa polish cũng dùng palette này cho khớp màu.
+const COAST_POLISHED: String = "res://assets/custom/coast_polished/"
+const POLISHED_TINT := Color(1.18, 1.16, 1.12)
 
 var streamer: WorldStreamer = WorldStreamer.new()
 var _world: WorldData
@@ -33,6 +39,7 @@ var _gate_visual: Node3D
 var _gate_hint: Node3D
 var _claim_nodes: Dictionary[String, Node3D] = {}
 var _chests: Dictionary[String, TreasureChest] = {}
+var _sea_material: ShaderMaterial
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -49,6 +56,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     streamer.configure(_bounds, _chunk_size, Layout.chunk_path, _make_chunk)
     add_child(streamer)
     _water()
+    _river(capture)
     _build_landmarks(capture)
     _add_pirate_pack(capture)
     _add_food_decor()
@@ -103,6 +111,7 @@ func _water() -> void:
     material.set_shader_parameter("wave_velocity", Vector2(0.048, 0.021))
     material.set_shader_parameter("bottom_tint_mix", 0.18)
     material.set_shader_parameter("refraction_amount", 0.15)
+    _sea_material = material
 
     # The sea wraps around R0/R1. The inshore start stays at x=145
     # inside R2. Beyond the coast, level quads share edges and world-space waves.
@@ -431,7 +440,7 @@ func _add_coastal_details() -> void:
     # Gỗ dạt + sao biển & vỏ sò rải dọc bãi cát vàng (tránh cầu cảng).
     if ResourceLoader.exists(COAST_ENV + "ENV_Prop_Driftwood_01.glb"):
         for entry: Array in [
-            [147.0, 18.0, 1.15, 0.35],
+            [150.5, 25.5, 1.15, 0.35],
             [149.5, 29.0, 1.05, -0.55],
             [144.5, 42.5, 1.10, 0.85],
             [149.0, -14.0, 1.00, -0.25],
@@ -634,9 +643,13 @@ func _prop(section: String, file_name: String, at: Vector3, size: float, yaw: fl
 
 func _flush_props() -> void:
     var batches: Dictionary = {}
+    var palette: Texture2D = load(COAST_POLISHED + "hexagons_medieval.png") as Texture2D if ResourceLoader.exists(COAST_POLISHED + "hexagons_medieval.png") else null
     for key: Array in _props:
         var file_name: String = str(key[1])
         var path: String = file_name if file_name.begins_with("res://") else EXTRA + file_name + ".gltf"
+        var polished := not file_name.begins_with("res://") and ResourceLoader.exists(COAST_POLISHED + file_name + ".gltf")
+        if polished:
+            path = COAST_POLISHED + file_name + ".gltf"
         var scene: PackedScene = load(path) as PackedScene
         if scene == null:
             push_error("Missing coast prop: " + path)
@@ -645,9 +658,11 @@ func _flush_props() -> void:
         var is_custom := path.begins_with(CUSTOM_ENV)
         var keep_native := path.ends_with("wooden_signpost.glb") or path.ends_with("Bush_Common_Flowers.gltf")
         if is_custom and not keep_native:
-            _apply_custom_toon(source)
+            _apply_custom_toon(source, path.contains("ENV_Rock_Coastal"))
         elif not keep_native:
             KayKitCharacter.apply_toon(source)
+            if path.begins_with(EXTRA) or polished:
+                _grade_kaykit(source, polished, palette)
         var transforms: Array = _props[key]
         for mesh_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
             if mesh_node.mesh == null:
@@ -664,7 +679,7 @@ func _flush_props() -> void:
                 continue
             var material: ShaderMaterial = mesh_node.material_override as ShaderMaterial
             var texture: Texture2D = material.get_shader_parameter("albedo_texture") as Texture2D
-            var batch_key: Array = [key[0], texture if texture != null else material]
+            var batch_key: Array = [key[0], texture if texture != null else material, polished]
             if not batches.has(batch_key):
                 var surface: SurfaceTool = SurfaceTool.new()
                 surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -686,7 +701,7 @@ func _flush_props() -> void:
     _props.clear()
     _solid_props.clear()
 
-func _apply_custom_toon(root: Node3D) -> void:
+func _apply_custom_toon(root: Node3D, warm_stone: bool = false) -> void:
     for mesh_node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
         if mesh_node.mesh == null:
             continue
@@ -699,6 +714,10 @@ func _apply_custom_toon(root: Node3D) -> void:
             material.set_shader_parameter("occlude", false)
             material.set_shader_parameter("use_vertex_color", true)
             material.set_shader_parameter("sun_wrap", 0.35)
+            if warm_stone:
+                # Cùng độ sáng ấm với đá rêu R0/R1 (đồng bộ tông đá giữa các vùng).
+                material.set_shader_parameter("stone_lift", 0.8)
+                material.set_shader_parameter("stone_lift_color", Color(0.82, 0.69, 0.50))
             if original != null:
                 material.set_shader_parameter("color", original.albedo_color)
                 material.set_shader_parameter("textured", original.albedo_texture != null)
@@ -763,3 +782,165 @@ func _boundary() -> void:
         var b: Vector2 = Vector2(Layout.safe_edge(z + 3), z + 3)
         var at: Vector2 = (a + b) * 0.5
         _box_collision(Vector3(at.x, 1.0, at.y), Vector3(a.distance_to(b) + 0.45, 9, 0.65), -(b - a).angle())
+
+## Sông Cửa Biển (Layout.RIVER_*): mặt nước dùng chung material biển (nối liền ở x = 145, nơi dải
+## biển bắt đầu), hồ nguồn, cầu gỗ lam_bridge của R1, lau sậy / sen / đá vàng / cây trăn ven bờ
+## dựng bằng RiverGarden._make_multimesh để cùng ngôn ngữ với suối rừng R1.
+const RIVER_SEA_X: float = 145.0
+const RIVER_POND_RECT: Rect2 = Rect2(87.0, 7.0, 17.0, 20.0)
+const RIVER_KEEP_CLEAR: Array = [Vector2(140, 10), Vector2(131, 10), Vector2(123, 12), Vector2(112, 13)]
+
+static func river_center_z(x: float) -> float:
+    var line: PackedVector2Array = Layout.river_line()
+    for i: int in line.size() - 1:
+        var a: Vector2 = line[i]
+        var b: Vector2 = line[i + 1]
+        if (x <= a.x and x >= b.x) or (x >= a.x and x <= b.x):
+            return lerpf(a.y, b.y, inverse_lerp(a.x, b.x, x)) if not is_equal_approx(a.x, b.x) else a.y
+    return line[line.size() - 1].y
+
+func _river(capture: bool) -> void:
+    var root := Node3D.new()
+    root.name = "CoastRiver"
+    add_child(root)
+    # Mặt nước: dải cắt dọc theo trục x (hai đầu thẳng đứng, khớp mép dải biển và mép hồ nguồn).
+    var surface := SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    surface.set_normal(Vector3.UP)
+    var x0: float = RIVER_POND_RECT.end.x
+    var steps: int = ceili((RIVER_SEA_X - x0) / 1.5)
+    var prev: Array = []
+    for i: int in steps + 1:
+        var x: float = lerpf(x0, RIVER_SEA_X, float(i) / float(steps))
+        var z: float = river_center_z(x)
+        var w: float = Layout.river_half_width(x) + 2.2
+        var row: Array = [Vector3(x, Layout.WATER_Y, z - w), Vector3(x, Layout.WATER_Y, z + w)]
+        if not prev.is_empty():
+            for v: Vector3 in [prev[0], row[0], prev[1], prev[1], row[0], row[1]]:
+                surface.set_uv(Vector2(v.x, v.z))
+                surface.add_vertex(v)
+        prev = row
+    var ribbon := MeshInstance3D.new()
+    ribbon.name = "RiverWater"
+    ribbon.mesh = surface.commit()
+    ribbon.material_override = _sea_material
+    ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(ribbon)
+    var pond := MeshInstance3D.new()
+    pond.name = "RiverSpringPond"
+    var plane := PlaneMesh.new()
+    plane.size = RIVER_POND_RECT.size
+    pond.mesh = plane
+    pond.position = Vector3(RIVER_POND_RECT.get_center().x, Layout.WATER_Y, RIVER_POND_RECT.get_center().y)
+    pond.material_override = _sea_material
+    pond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    root.add_child(pond)
+    _river_bridge(capture)
+    _river_banks(root)
+
+func _river_bridge(capture: bool) -> void:
+    var c: Vector2 = Layout.BRIDGE_CENTER
+    var dir: Vector2 = Layout.BRIDGE_DIR
+    var yaw: float = atan2(dir.x, dir.y)
+    var at := Vector3(c.x, Layout.BRIDGE_DECK_Y, c.y)
+    var basis := Basis(Vector3.UP, yaw)
+    var length: float = Layout.BRIDGE_HALF_LENGTH * 2.0
+    var width: float = Layout.BRIDGE_HALF_WIDTH * 2.0
+    _prop("River", RiverGarden.DIR + "lam_bridge.glb", at, 1.0, yaw)
+    # Va chạm như cầu R1: mặt cầu, hai tường lan can, khối kín dưới nhịp (không chui gầm cầu).
+    _box_collision(at - Vector3.UP * 0.08, Vector3(width, 0.16, length), yaw)
+    for side: float in [-1.0, 1.0]:
+        _box_collision(at + basis * Vector3(side * (width * 0.5 + 0.1), -0.25, 0.0), Vector3(0.2, 4.5, length), yaw)
+    _box_collision(at - Vector3.UP * 1.65, Vector3(width, 3.0, length - 0.6), yaw)
+    for end: float in [-1.0, 1.0]:
+        var p: Vector2 = c + dir * end * (Layout.BRIDGE_HALF_LENGTH + 0.6) + Vector2(dir.y, -dir.x) * end * (width * 0.5 + 0.5)
+        _prop("River", LANTERN_POLISHED, _grounded(Vector3(p.x, 0, p.y)), 0.55, yaw + (PI if end > 0.0 else 0.0))
+    if not capture:
+        var link := NavigationLink3D.new()
+        var a: Vector2 = c - dir * (Layout.BRIDGE_HALF_LENGTH + 0.8)
+        var b: Vector2 = c + dir * (Layout.BRIDGE_HALF_LENGTH + 0.8)
+        link.start_position = _grounded(Vector3(a.x, 0, a.y)) + Vector3.UP * 0.05
+        link.end_position = _grounded(Vector3(b.x, 0, b.y)) + Vector3.UP * 0.05
+        add_child(link)
+
+func _river_clear(p: Vector2, radius: float) -> bool:
+    if p.distance_to(Layout.BRIDGE_CENTER) < Layout.BRIDGE_HALF_LENGTH + 2.0:
+        return false
+    for spot: Vector2 in RIVER_KEEP_CLEAR:
+        if p.distance_to(spot) < 3.6 + radius:
+            return false
+    return Layout.BOUNDS.has_point(p)
+
+func _river_banks(root: Node3D) -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 20817
+    var groups: Dictionary = {}
+    var add := func(kind: String, p: Vector2, y: float, size: float, yaw: float) -> void:
+        var list: Array = groups.get(kind, [])
+        list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), Vector3(p.x, y, p.y)))
+        groups[kind] = list
+    var specs: Dictionary = RiverGarden.SPECS
+    # Lau sậy ven mép nước, hai bờ, so le.
+    var x: float = 101.0
+    while x < 152.0:
+        for side: float in [-1.0, 1.0]:
+            var jitter: float = rng.randf_range(-0.9, 0.9)
+            var px: float = x + jitter + (1.4 if side > 0.0 else 0.0)
+            var p := Vector2(px, river_center_z(px) + side * (Layout.river_half_width(px) + rng.randf_range(-0.4, 0.5)))
+            if _river_clear(p, 0.6) and rng.randf() < 0.8:
+                add.call("sedge", p, Layout.baked_height(p) + float(specs.sedge.sink), rng.randf_range(0.8, 1.25), rng.randf_range(-PI, PI))
+        x += rng.randf_range(2.6, 3.8)
+    # Đá vàng thấp nhô ra mép nước, thưa hơn.
+    x = 104.0
+    var flip: float = 1.0
+    while x < 150.0:
+        var kind: String = "shelf" if rng.randf() < 0.6 else "outcrop"
+        var p := Vector2(x, river_center_z(x) + flip * (Layout.river_half_width(x) + rng.randf_range(0.4, 1.3)))
+        if _river_clear(p, 1.2):
+            add.call(kind, p, Layout.baked_height(p) + float(specs[kind].sink), rng.randf_range(0.45, 0.7), rng.randf_range(-PI, PI))
+        flip = -flip
+        x += rng.randf_range(7.0, 11.0)
+    # Hồ nguồn: vách đá vàng phía đồi, sen trong hồ.
+    var spring: Vector2 = Layout.RIVER_SPRING
+    for spec: Array in [["buttress", 205.0, 0.7, 0.6], ["terrace", 250.0, 0.62, 2.1], ["outcrop", 160.0, 0.55, 4.0], ["shelf", 300.0, 0.6, 1.0]]:
+        var dir := Vector2.from_angle(deg_to_rad(float(spec[1])))
+        var p: Vector2 = spring + dir * (Layout.RIVER_SPRING_RADIUS + Layout.river_half_width(spring.x) + 0.9)
+        add.call(str(spec[0]), p, Layout.baked_height(p) + float(specs[spec[0]].sink), float(spec[2]), float(spec[3]))
+    for p: Vector2 in [Vector2(151.0, 21.5), Vector2(108.0, 22.0)]:
+        add.call("drift", p, Layout.baked_height(p) + float(specs.drift.sink), 0.9, rng.randf_range(-PI, PI))
+    for kind: String in groups:
+        var node: MultiMeshInstance3D = RiverGarden._make_multimesh(kind, RiverGarden.DIR + str(specs[kind].file),
+            specs[kind], groups[kind], "River_" + kind)
+        if node != null:
+            root.add_child(node)
+    # Lá súng trên mặt hồ nguồn và các khúc sông lặng.
+    var lilies: Array = []
+    for i: int in 7:
+        var p: Vector2 = spring + Vector2.from_angle(float(i) * 2.1) * rng.randf_range(1.0, 3.6)
+        lilies.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.0)), Vector3(p.x, Layout.WATER_Y + 0.02, p.y)))
+    for lx: float in [108.0, 117.5, 136.5, 143.0]:
+        var p := Vector2(lx, river_center_z(lx) + (Layout.river_half_width(lx) - 1.0) * (1.0 if int(lx) % 2 == 0 else -1.0))
+        lilies.append(Transform3D(Basis(Vector3.UP, lx).scaled(Vector3.ONE * 0.8), Vector3(p.x, Layout.WATER_Y + 0.02, p.y)))
+    var lily_spec := {"wrap": 0.45, "fade": 46.0, "occ": false, "wind": 0.0}
+    var lily: MultiMeshInstance3D = RiverGarden._make_multimesh("lily", CUSTOM_ENV + "lily_pad_cluster.glb", lily_spec, lilies, "River_lily")
+    if lily != null:
+        root.add_child(lily)
+
+## Nhà đã polish: AO/độ cong trong vertex color + vân bề mặt (như _add_building ở R0).
+## Prop KayKit thường: chỉ đổi sang palette đã chỉnh màu.
+func _grade_kaykit(source: Node3D, polished: bool, palette: Texture2D) -> void:
+    for mesh_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+        var materials: Array = [mesh_node.material_override]
+        if mesh_node.mesh != null:
+            for s: int in mesh_node.mesh.get_surface_count():
+                materials.append(mesh_node.get_surface_override_material(s))
+        for material: Variant in materials:
+            var shader_material := material as ShaderMaterial
+            if shader_material == null:
+                continue
+            if polished:
+                shader_material.set_shader_parameter("character_vertex_color", true)
+                shader_material.set_shader_parameter("character_tint", POLISHED_TINT)
+                shader_material.set_shader_parameter("surface_detail", 1.0)
+            elif palette != null and shader_material.get_shader_parameter("albedo_texture") != null:
+                shader_material.set_shader_parameter("albedo_texture", palette)

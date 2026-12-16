@@ -454,7 +454,10 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
 func _is_coast_water(at: Vector3) -> bool:
     if not coast_bounds.has_point(Vector2(at.x, at.z)):
         return false
-    return at.x > R2Layout.shore(at.z) - 0.5 and at.y < R2Layout.WATER_Y - 0.04
+    if at.y >= R2Layout.WATER_Y - 0.04:
+        return false
+    # Biển ngoài bờ + Sông Cửa Biển (lòng sông cạn, lội được).
+    return at.x > R2Layout.shore(at.z) - 0.5 or R2Layout.river_edge(Vector2(at.x, at.z)) < 0.6
 
 
 func _ground_hit(at: Vector3, in_terrain: bool) -> Dictionary:
