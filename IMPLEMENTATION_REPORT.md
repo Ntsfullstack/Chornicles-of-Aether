@@ -508,7 +508,7 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
   - Polish bằng `tools/blender/polish_kaykit_building.py` (bevel 0,018) vào bản sao `assets/custom/forest_polished/`. Asset gốc không đổi.
   - Palette chỉnh bằng `tools/art/recolor_forest_palette.gd`: đá xám lạnh thành đá cát ấm, xanh lá/teal thành rêu, đỏ/hồng thành đỏ gạch trầm.
   - `_prop` tự dùng bản polish nếu có. Shader toon bật `character_vertex_color`, `character_tint` và `surface_detail` giống nhà trong làng.
-- **Landmark tùy biến:** `_grade_landmark` / `_village_grade` grade vertex color lúc build. Lều trại cướp từ đỏ chói thành vải đỏ gạch trầm; mái chòi điểm ngắm từ cyan thành tông đất nung.
+- **Landmark tùy biến:** `_grade_landmark` / `_village_grade` grade vertex color lúc build. Lều trại cướp từ đỏ chói thành vải đỏ gạch trầm; mái chòi điểm ngắm từ cyan thành ngói đất nung (vertex color linear nên grade trong sRGB).
 - **Đá rêu:** `stone_lift` 0,8 với màu ấm `(0.82, 0.69, 0.50)`, cùng hướng với đá trong làng.
 - **Kiểm chứng:**
   - Smoke test: exit 0. Các dòng ERROR "Parent node is busy" có sẵn từ trước (chạy lại trên bản gốc vẫn có).

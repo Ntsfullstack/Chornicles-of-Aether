@@ -1165,10 +1165,11 @@ func _village_grade(c: Color) -> Color:
         h = 0.018
         s = clampf(s * 0.8, 0.0, 0.66)
         v *= 0.66
-    elif s > 0.25 and h > 0.42 and h < 0.70:         # cyan/xanh dương
-        h = 0.035
-        s = clampf(0.3 + s * 0.4, 0.0, 0.62)
-        v = clampf(0.3 + v * 0.45, 0.0, 0.78)
+    elif s > 0.25 and h > 0.42 and h < 0.70:         # cyan/xanh dương -> ngói đất nung
+        # Vertex color của landmark ở không gian linear: grade trong sRGB để ra đúng độ đậm.
+        var srgb := c.linear_to_srgb()
+        var tile := Color.from_hsv(0.035, clampf(0.5 + srgb.s * 0.2, 0.0, 0.68), clampf(0.42 + srgb.v * 0.3, 0.0, 0.72), c.a)
+        return tile.srgb_to_linear()
     else:
         s *= 0.9
     return Color.from_hsv(h, s, v, c.a)
