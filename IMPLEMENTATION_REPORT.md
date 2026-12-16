@@ -906,3 +906,61 @@ Code cuối được chép về repo để dựng lại được.
 **Còn tồn.**
 - Các prop KayKit rời trong 3 khu (đại bác vàng/đỏ, máy bắn đá, cờ lớn, xe đẩy cam ở nông trại, tàu đỏ lớn ở bãi hải tặc, đền đá nhỏ) chưa thay nên vẫn hơi chói so với nhà Blender mới.
 - Chi phí shader dither `occlude` khi nhà cao nằm sát trước camera (như `farm_cottage_b` tại `07_nong_trai`) vẫn chưa tối ưu (chung với mục 34).
+
+## 36. R3 · Đầm Lầy Sương Mực: 14 asset Blender nguyên bản thay KayKit/placeholder · 17/12/2026
+
+**Vấn đề.** Kiểm tra 11 góc gameplay (`C:/tmp/art-audit/b03_r3_swamp/before/`) cho thấy R3 có nhiều cụm công trình kiểu đồ chơi hoặc khối thô lạc tông:
+- Trại Elf / Trại Giáo Đồ 1 dùng 3 lều KayKit `building_tent_green` phóng to 3.2 lần (vải trắng-xanh lá chói, nơ đỏ) và 3 cột đèn Halloween phóng to 1.5 lần; Trại Giáo Đồ 2 và 3 hoàn toàn trống.
+- Bến Đò Đầm Lầy (`swamp_landing`) trống trơn, chỉ có thuyền KayKit trôi trên nước và biển gỗ phẳng; 2 Điểm Lưu Đầm Lầy (`swamp_shrine_1`, `swamp_shrine_2`) chưa có công trình mốc.
+- Toàn bộ cầu ván gỗ (`_build_boardwalks`) ghép từ khối `BoxMesh` nâu phẳng không vát cạnh, cọc vuông thô.
+- Nghĩa địa Sương Mực xếp 7 bia `prop_tomb_4` giống hệt nhau thành lưới vuông cứng; Tàn tích Đền Mực ghép từ `modular_temple` phẳng, xám đục, không có vân mực tím; Đấu trường Mẫu Thụ Mục Rữa dùng 14 hình trụ 6 cạnh nguyên thuỷ (`CylinderMesh`).
+
+**Asset (`tools/blender/make_swamp_assets.py`).**
+- Xuất 14 GLB nguyên bản vào `assets/custom/environment/swamp/` kèm `manifest.json` (tổng 30,936 tam giác; mọi nhà/prop ≤ 6k, landmark đền ≤ 9k; mỗi file 1 mesh, 1 material vertex color + Cycles AO bake, không texture ngoài, chân móng/cọc chìm sâu ≥ 0.45 m, bảng màu xanh ô-liu/mòng két trầm, gỗ ướt sẫm, đá xương nhạt, nhấn mực tím `#5B3F78`–`#7A5A9E` + ẩm/rêu nặng phần chân):
+  - **Nhà sàn & bến đò (3):** `swamp_stilt_hut_a` (5,200 tris — nhà sàn chính mái sậy phủ rêu, hàng hiên & bậc thang gỗ, ống khói, đèn lồng ấm, hũ mực), `swamp_stilt_hut_b` (4,528 tris — nhà sàn nhỏ/chòi lái đò có mái hiên vải nhuộm mực, quầy gỗ, mái chèo, cuộn dây), `swamp_ferry_pier` (4,764 tris — cầu tàu 6.6 × 3.0 m ván xô lệch, cọc tròn giằng chéo, cọc buộc dây, đèn lồng đầu bến).
+  - **Trại Giáo Đồ & chiếu sáng (3):** `swamp_cultist_tent` (1,820 tris — lều vải nhuộm mực tím sọc dọc phủ rêu ẩm trên khung cọc cong, đèn tím, lư mực), `swamp_ritual_totem` (1,348 tris — cột tế có sừng xương cong, mặt nạ khắc tinh thể tím, cờ vải rách), `swamp_lantern_post` (788 tris — cột đèn gỗ cong quấn thừng, đèn lồng sắt ánh vàng ấm).
+  - **Tàn tích Đền Mực & Điểm Lưu & Đấu trường (3):** `swamp_ink_temple` (5,300 tris — đài đá bậc thang nứt, 6 cột đá gãy cao thấp chừa góc camera `+X/+Z`, vòm đá sập nghiêng, bia đá khắc vòng ấn mực tím, bệ thờ chậu mực), `swamp_waystone_shrine` (732 tris — miếu đá Điểm Lưu móng sâu `-0.875 m`, mái đá vuông, tinh thể tím lơ lửng), `swamp_monolith` (684 tris — đá dựng góc cạnh khắc rãnh mực tím ăn chìm mặt đá, thay 14 trụ `CylinderMesh` ở Mẫu Thụ Mục Rữa).
+  - **Nghĩa địa & cầu ván gỗ (5):** `swamp_mausoleum` (3,552 tris — lăng mộ đá xương mái phiến rêu, cửa vòm song sắt, huy hiệu mực tím), `swamp_cemetery_gate` (1,276 tris — cổng 2 trụ đá có chóp kim tự tháp, vòm sắt uốn, hàng rào nhọn & cặp đèn tím), `swamp_grave_a` (300 tris) & `swamp_grave_b` (264 tris — hai kiểu bia mộ/cột đá khắc ấn mực), `swamp_boardwalk_segment` (380 tris — nhịp cầu ván 2.86 × 2.48 m 7 thanh gỗ vát cạnh + dầm + cọc tròn sâu `-1.75 m`).
+- Đã kiểm tra từng ảnh dựng Blender và bảng tổng hợp `C:/tmp/art-audit/b03_r3_swamp/contact_sheet.png` (có hộp chuẩn 1.7 m), sửa triệt để các lỗi phát hiện ở lượt dựng đầu (cọc giữa hiên chắn thang nhà sàn, viên vòm đền chưa xoay theo cung, vòng tròn bia đền lồi ra ngoài, bạt lều dạng bàn cờ, chóp mái miếu/cổng lệch 45°, vòng tím nổi khỏi thân đá monolith & bia obelisk).
+
+**Ghép vào Godot (`r3_swamp_builder.gd`, `_review_swamp_play.gd`).**
+- Gom theo loại vào `MultiMeshInstance3D` (riêng cầu ván dùng `chunked_multimesh` xoay xen kẽ `PI` quanh trục Y để cọc nhô luân phiên trái-phải), dùng `vegetation.gdshader` với `use_vertex_color = true`, `sun_wrap = 0.35`, bật `occlude` cho công trình cao và tắt cho cầu ván/bến đò/bia mộ thấp. Giữ nguyên fallback về asset cũ nếu thiếu GLB.
+- Bổ sung `tools/_review_swamp_play.gd` chụp đủ 11 góc camera gameplay `(+7, +10, +12)` kèm GPU/draw call/primitives và ảnh toàn cảnh từ trên xuống (`00_top_view.png`).
+
+**Bố cục.**
+- **Bến Đò Đầm Lầy (`swamp_landing`):** đặt `swamp_ferry_pier` tại `(-92, WATER_Y + 0.72, -91.4)` có sàn va chạm đi bộ ra sát thuyền mà không chạm mũi thuyền, chòi lái đò `swamp_stilt_hut_b` ở `(-98.2, -91.2)` (bờ tây bắc, không chắn camera `+X/+Z`).
+- **Nghĩa địa (`swamp_cemetery`):** đặt `swamp_mausoleum` tại `(-176.5, -75.5)` và `swamp_cemetery_gate` tại `(-173.4, -71.2)` (chỉ đặt va chạm 2 trụ bên, lối giữa rộng 3.2 m), rải 9 bia mộ tự nhiên chừa rõ rương dây leo `swamp_chest_02 (-171, -77)`, cổng hầm mộ `(-163, -64)` và cầu ván.
+- **Tàn tích Đền Mực (`swamp_temple`):** dịch nhẹ tâm đền sang `(poi.x + 1.0, poi.z - 4.5)` và nâng `+0.14 m` để tách dứt khoát khỏi đầu cầu ván và cỏ nền; giữ nguyên `PoolAGarden`.
+- **Trại Elf & 3 Trại Giáo Đồ:** thay 3 lều KayKit xanh bằng 2 nhà sàn Elf (`(-149.2, -59.5)`, `(-142.2, -54.8)`) + cụm Trại Giáo Đồ 1 phía tây ván gỗ (`(-162.2, -56.5)`), dựng mới cụm Trại Giáo Đồ 2 trên bờ bắc khô ráo quanh `(-133.5..-124.8, -102..-96.5)` và Trại Giáo Đồ 3 phía bắc-tây `(-195.8..-189.2, -51..-44.2)`; giữ hoàn toàn thông thoáng quanh Elowen, Seren, lửa trại và toàn bộ rương/POI trong `data/world/regions.json`.
+
+**Đo (cùng phiên, bản cũ → bản mới, Intel UHD 730, 1280×720, 2 lượt mỗi bản).**
+
+| Góc chụp | Bản cũ (ms / DC / prims) | Bản mới (ms / DC / prims) |
+|---|---|---|
+| `01_ben_do` | 18.87–23.02 ms / 89 / 151k | 15.16–23.34 ms / 90 / 168k |
+| `02_duong_van` | 19.86–22.62 ms / 108 / 192k | 16.56–20.53 ms / 108 / 232k |
+| `03_nghia_dia` | 18.62–20.74 ms / 84 / 130k | 13.75–14.76 ms / 81 / 152k |
+| `04_den_muc` | 29.78–30.19 ms / 177 / 310k | 18.83–20.89 ms / 172 / 334k |
+| `05_mau_thu` | 9.81–10.92 ms / 61 / 90k | 9.66–10.66 ms / 59 / 93k |
+| `06_trai_elf_1` | 16.67–17.28 ms / 163 / 414k | 18.60–27.11 ms / 159 / 443k |
+| `07_trai_2` | 15.00–15.39 ms / 80 / 153k | 15.61–15.76 ms / 81–82 / 174k |
+| `08_trai_3` | 14.27–14.78 ms / 80 / 163k | 14.51–14.75 ms / 80–81 / 176k |
+| `09_diem_luu_1` | 12.13–14.69 ms / 75 / 116k | 12.83–12.94 ms / 73 / 134k |
+| `10_diem_luu_2` | 17.06–17.15 ms / 146 / 255k | 19.33–19.80 ms / 143 / 281k |
+| `11_cong_suong` | 12.35–14.07 ms / 112 / 165k | 12.50–12.61 ms / 113 / 183k |
+
+- Draw call giảm nhẹ tại 6/11 góc chính (nhờ gộp MultiMesh và thay đền 6 surface bằng 1 mesh) và chỉ tăng 0–2 draw call ở các khu mới dựng thêm công trình. Thời gian GPU nhìn chung tương đương hoặc giảm nhẹ ở Nghĩa địa/Đền Mực, riêng `06_trai_elf_1` và `10_diem_luu_2` tăng ~2 ms (nằm gần biên nhiễu của Intel UHD 730) do thêm nhà sàn/miếu có shader `occlude` và tổng số tam giác tăng ~7–20%.
+
+**Kiểm tra.**
+- `world_route_test`: PASS (tường bịt, khoá cấp, đò Đầm Lầy, chỉ đường).
+- `smoke_test`: PASS.
+- `village_npc_test`: PASS.
+- `swamp_escape_test`: PASS (lối R1 → R3 đã bịt, 6 lối lên bờ).
+- `trial_fire_seal_test`: PASS (mở dây leo R1/R3).
+- `quest_npc_audit_test`: PASS (0 vấn đề).
+- `world_stream_test`: PASS.
+
+**Còn tồn.**
+- Thuyền đò (`route_seals.gd`: `boat.gltf` scale 4) và biển chỉ đường bảng phẳng tại `swamp_landing` chưa nằm trong phạm vi `r3_swamp_builder.gd` nên vẫn giữ bản cũ.
+- Ở các nút giao chữ X/V của cầu ván gỗ (như `03_nghia_dia`, `06_trai_elf_1`), các nhịp đầu cuối vẫn chồng cắt góc nhau theo hình học đường gấp khúc của `Layout.PATHS` (cần sàn nút giao riêng nếu muốn mượt hơn ở đợt sau).
+- Số primitives tổng tại `06_trai_elf_1` (443k, vốn đã 414k trước đợt này) chủ yếu đến từ thảm cây/cỏ `NatureVegetation` + `PoolAGarden` xung quanh, chưa thuộc phạm vi đợt công trình này.

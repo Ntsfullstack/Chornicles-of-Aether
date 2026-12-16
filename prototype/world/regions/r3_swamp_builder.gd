@@ -15,6 +15,8 @@ const TEMPLE := "res://assets/quaternius/modular_temple/"
 const Resident := preload("res://prototype/world/village_resident.gd")
 const TENT := "res://assets/kaykit/hexagon_extra/building_tent_green.gltf"
 const LANTERN := "res://assets/kaykit/halloween/models/post_lantern.gltf"
+const SWAMP_CUSTOM := "res://assets/custom/environment/swamp/"
+const VEGETATION := preload("res://world/shared/vegetation.gdshader")
 const VFX := preload("res://prototype/vfx.gd")
 
 var streamer := WorldStreamer.new()
@@ -67,16 +69,11 @@ func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     return chunk
 
 func _build_swamp_landmarks() -> void:
-    var cemetery := Vector2(-171, -69)
-    _add_asset("CemeteryGate", cemetery + Vector2(0, 6), CEMETERY + "arch_001.tscn", 3.0)
-    for i in 7:
-        var offset := Vector2(float((i % 4) - 2) * 2.5, -2.5 * floorf(float(i) / 4.0))
-        _add_asset("Grave_%d" % i, cemetery + offset, CEMETERY + "prop_tomb_4.tscn", 1.1)
+    _build_cemetery()
     _build_temple()
-    for i in 3:
-        var at := Vector2(-155.5 + i * 5.5, -55.5 - (i % 2) * 2.5)
-        _add_asset("ElfCampTent_%d" % i, at, TENT, 3.2)
-        _add_asset("ElfLantern_%d" % i, at + Vector2(1.1, 3), LANTERN, 1.5)
+    _build_camps_and_huts()
+    _build_ferry_landing()
+    _build_waystone_shrines()
     var campfire := _grounded(Vector2(-150, -49))
     var ring: Array[Transform3D] = []
     var rock: Mesh = _scaled_mesh(ROCKS + "rock_medium_2.tscn", 0.24)
@@ -93,22 +90,185 @@ func _build_swamp_landmarks() -> void:
         fire.position = campfire + Vector3.UP * 0.2
         fire.scale = Vector3.ONE * 0.55
         add_child(fire)
+    _build_boss_arena()
+    for at: Vector2 in [Vector2(-117, -58), Vector2(-156, -50), Vector2(-187, -116)]:
+        VFX.fireflies(self, _grounded(at) + Vector3.UP * 1.2, Vector3(5, 1.4, 5)).amount = 20
+
+func _build_cemetery() -> void:
+    var cemetery := Vector2(-171, -69)
+    var has_custom: bool = ResourceLoader.exists(SWAMP_CUSTOM + "swamp_mausoleum.glb")
+    if not has_custom:
+        _add_asset("CemeteryGate", cemetery + Vector2(0, 6), CEMETERY + "arch_001.tscn", 3.0)
+        for i in 7:
+            var offset := Vector2(float((i % 4) - 2) * 2.5, -2.5 * floorf(float(i) / 4.0))
+            _add_asset("Grave_%d" % i, cemetery + offset, CEMETERY + "prop_tomb_4.tscn", 1.1)
+        return
+    # Lăng mộ đặt phía tây bắc nghĩa địa (tránh rương swamp_chest_02 ở -171,-77 và không chắn camera +X/+Z).
+    var mausoleum_at := Vector2(-176.5, -75.5)
+    _place_swamp_batch("SwampMausoleum", "swamp_mausoleum.glb", [
+        _swamp_xform(mausoleum_at, 0.35, 1.0, -0.08),
+    ], true, 80.0)
+    _add_box_collider("SwampMausoleumCol", _grounded(mausoleum_at) + Vector3.UP * 1.8, Vector3(4.3, 3.6, 4.7), 0.35)
+    # Cổng nghĩa địa mở lối từ ván gỗ vào khu mộ (chỉ đặt va chạm 2 trụ bên, lối giữa rộng 3.2 m đi qua tự do).
+    var gate_at := Vector2(-173.4, -71.2)
+    var gate_yaw := 0.38
+    _place_swamp_batch("SwampCemeteryGate", "swamp_cemetery_gate.glb", [
+        _swamp_xform(gate_at, gate_yaw, 1.0, -0.05),
+    ], true, 75.0)
+    var gate_basis := Basis(Vector3.UP, gate_yaw)
+    for sx: float in [-1.0, 1.0]:
+        var pier_pos: Vector3 = _grounded(gate_at) + gate_basis * Vector3(sx * 2.15, 1.5, 0.0)
+        _add_box_collider("CemeteryPierCol_%d" % int(sx + 2), pier_pos, Vector3(2.2, 3.0, 1.0), gate_yaw)
+    # Cụm bia mộ rải tự nhiên (chừa rương -171,-77, lối ván gỗ và cổng hầm mộ -163,-64).
+    var graves_a: Array[Transform3D] = [
+        _swamp_xform(Vector2(-175.6, -68.4), 0.25, 1.02),
+        _swamp_xform(Vector2(-177.8, -69.6), 0.42, 0.94),
+        _swamp_xform(Vector2(-169.4, -73.2), -0.18, 1.05),
+        _swamp_xform(Vector2(-173.2, -74.6), 0.15, 0.96),
+        _swamp_xform(Vector2(-170.2, -71.6), -0.32, 0.92),
+    ]
+    var graves_b: Array[Transform3D] = [
+        _swamp_xform(Vector2(-176.8, -66.8), 0.50, 0.98),
+        _swamp_xform(Vector2(-168.6, -75.4), -0.25, 1.06),
+        _swamp_xform(Vector2(-172.5, -78.8), 0.12, 0.95),
+        _swamp_xform(Vector2(-175.2, -79.0), -0.45, 0.90),
+    ]
+    _place_swamp_batch("SwampGravesA", "swamp_grave_a.glb", graves_a, false, 60.0)
+    _place_swamp_batch("SwampGravesB", "swamp_grave_b.glb", graves_b, false, 60.0)
+
+func _build_camps_and_huts() -> void:
+    if not ResourceLoader.exists(SWAMP_CUSTOM + "swamp_stilt_hut_a.glb"):
+        for i in 3:
+            var at := Vector2(-155.5 + i * 5.5, -55.5 - (i % 2) * 2.5)
+            _add_asset("ElfCampTent_%d" % i, at, TENT, 3.2)
+            _add_asset("ElfLantern_%d" % i, at + Vector2(1.1, 3), LANTERN, 1.5)
+        return
+    # Trại Elf (sau lưng Elowen -154,-48 và Seren -147,-48): nhà sàn mái sậy thay 3 lều KayKit xanh.
+    var huts_a: Array[Array] = [
+        [Vector2(-149.2, -59.5), -0.05],
+    ]
+    var huts_b: Array[Array] = [
+        [Vector2(-142.2, -54.8), -0.45],  # Nhà thương nhân Elf
+        [Vector2(-98.2, -91.2), 0.48],    # Chòi lái đò ở Bến Đò Đầm Lầy
+        [Vector2(-133.5, -96.5), 0.50],   # Nhà sàn mép nước ở Trại Giáo Đồ 2
+    ]
+    var hut_a_xf: Array[Transform3D] = []
+    for spec: Array in huts_a:
+        var at: Vector2 = spec[0]
+        var yaw: float = float(spec[1])
+        hut_a_xf.append(_swamp_xform(at, yaw, 1.0, -0.05))
+        _add_box_collider("StiltHutACol", _grounded(at) + Vector3.UP * 2.1, Vector3(4.5, 4.2, 4.8), yaw)
+    _place_swamp_batch("SwampStiltHutsA", "swamp_stilt_hut_a.glb", hut_a_xf, true, 82.0)
+
+    var hut_b_xf: Array[Transform3D] = []
+    for idx in huts_b.size():
+        var spec: Array = huts_b[idx]
+        var at: Vector2 = spec[0]
+        var yaw: float = float(spec[1])
+        hut_b_xf.append(_swamp_xform(at, yaw, 1.0, -0.05))
+        _add_box_collider("StiltHutBCol_%d" % idx, _grounded(at) + Vector3.UP * 1.9, Vector3(3.9, 3.8, 4.2), yaw)
+    _place_swamp_batch("SwampStiltHutsB", "swamp_stilt_hut_b.glb", hut_b_xf, true, 82.0)
+
+    # 3 Trại Giáo Đồ (Trại 1 -156,-54; Trại 2 -128,-92; Trại 3 -192,-45): lều vải nhuộm mực tím + cột tế + đèn lồng.
+    var tents: Array[Array] = [
+        [Vector2(-162.2, -56.5), 0.55],   # Trại 1 (tây ván gỗ, không đè Elowen)
+        [Vector2(-126.8, -102.0), -0.15], # Trại 2 (bờ bắc khô ráo, chừa rương -120,-100)
+        [Vector2(-195.8, -48.5), 0.45],   # Trại 3 (tây bắc)
+        [Vector2(-189.2, -51.0), -0.35],  # Trại 3 (đông bắc, chừa rương -186,-42)
+    ]
+    var tent_xf: Array[Transform3D] = []
+    for idx in tents.size():
+        var spec: Array = tents[idx]
+        var at: Vector2 = spec[0]
+        var yaw: float = float(spec[1])
+        tent_xf.append(_swamp_xform(at, yaw, 1.0, -0.04))
+        _add_box_collider("CultistTentCol_%d" % idx, _grounded(at) + Vector3.UP * 1.4, Vector3(3.4, 2.8, 3.0), yaw)
+    _place_swamp_batch("SwampCultistTents", "swamp_cultist_tent.glb", tent_xf, true, 75.0)
+
+    var totems: Array[Array] = [
+        [Vector2(-159.2, -52.8), 0.42],
+        [Vector2(-129.8, -100.2), 0.25],
+        [Vector2(-192.8, -48.8), 0.10],
+    ]
+    var totem_xf: Array[Transform3D] = []
+    for idx in totems.size():
+        var spec: Array = totems[idx]
+        var at: Vector2 = spec[0]
+        totem_xf.append(_swamp_xform(at, float(spec[1]), 1.0, -0.05))
+        _add_cyl_collider("RitualTotemCol_%d" % idx, _grounded(at) + Vector3.UP * 1.6, 0.72, 3.2)
+    _place_swamp_batch("SwampRitualTotems", "swamp_ritual_totem.glb", totem_xf, true, 70.0)
+
+    var lanterns: Array[Array] = [
+        [Vector2(-151.3, -53.8), 0.20],   # Trại Elf / Trại 1
+        [Vector2(-146.4, -52.6), -0.35],
+        [Vector2(-158.0, -54.6), 0.75],
+        [Vector2(-94.8, -87.8), 0.60],    # Bến đò
+        [Vector2(-124.8, -98.0), -0.40],  # Trại 2
+        [Vector2(-194.2, -44.2), 0.80],   # Trại 3
+        [Vector2(-163.5, -66.8), -0.55],  # Cổng hầm mộ
+        [Vector2(-150.0, -79.4), 0.15],   # Đường Mực Tím
+        [Vector2(-118.0, -80.4), -0.25],  # Dọc cầu ván phía đông
+    ]
+    var lantern_xf: Array[Transform3D] = []
+    for spec: Array in lanterns:
+        lantern_xf.append(_swamp_xform(spec[0], float(spec[1]), 1.0, -0.04))
+    _place_swamp_batch("SwampLanternPosts", "swamp_lantern_post.glb", lantern_xf, false, 60.0)
+
+func _build_ferry_landing() -> void:
+    if not ResourceLoader.exists(SWAMP_CUSTOM + "swamp_ferry_pier.glb"):
+        return
+    # Cầu tàu Bến Đò Đầm Lầy vươn từ bờ (-92, -88.1) ra sát thuyền (-92, -94.7), mặt sàn y = WATER_Y + 0.72.
+    var pier_pos := Vector3(-92.0, Layout.WATER_Y + 0.72, -91.4)
+    _place_swamp_batch("SwampFerryPier", "swamp_ferry_pier.glb", [
+        Transform3D(Basis.IDENTITY, pier_pos),
+    ], false, 78.0)
+    _add_box_collider("SwampFerryPierDeck", pier_pos + Vector3(0.0, -0.10, 0.0), Vector3(3.0, 0.20, 6.6), 0.0)
+
+func _build_waystone_shrines() -> void:
+    if not ResourceLoader.exists(SWAMP_CUSTOM + "swamp_waystone_shrine.glb"):
+        return
+    var shrines: Array[Array] = [
+        [Vector2(-182.0, -73.4), 0.05],   # Điểm Lưu Đầm Lầy 1 (-182, -71)
+        [Vector2(-133.5, -53.4), 0.18],   # Điểm Lưu Đầm Lầy 2 (-133, -51)
+    ]
+    var xforms: Array[Transform3D] = []
+    for idx in shrines.size():
+        var spec: Array = shrines[idx]
+        var at: Vector2 = spec[0]
+        var y: float = maxf(Layout.WATER_Y + 0.10, Layout.height(at))
+        xforms.append(Transform3D(Basis(Vector3.UP, float(spec[1])), Vector3(at.x, y, at.y)))
+        _add_cyl_collider("WaystoneShrineCol_%d" % idx, Vector3(at.x, y + 1.5, at.y), 0.95, 3.0)
+    _place_swamp_batch("SwampWaystoneShrines", "swamp_waystone_shrine.glb", xforms, true, 75.0)
+
+func _build_boss_arena() -> void:
     var boss := _grounded(Vector2(-190, -120))
+    if ResourceLoader.exists(SWAMP_CUSTOM + "swamp_monolith.glb"):
+        var pillars: Array[Transform3D] = []
+        for i in 16:
+            if i in [3, 4]:
+                continue
+            var ang: float = i * TAU / 16.0
+            var offset := Vector2.from_angle(ang) * 8.0
+            var at := _grounded(Vector2(boss.x, boss.z) + offset)
+            var sc: float = 0.88 + 0.14 * sin(float(i) * 2.1)
+            var yaw: float = -ang + PI * 0.5 + 0.25 * sin(float(i) * 1.7)
+            pillars.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at - Vector3.UP * 0.08))
+            _add_cyl_collider("BossMonolithCol_%d" % i, at + Vector3.UP * 1.3, 0.65 * sc, 2.8 * sc)
+        _place_swamp_batch("RootMotherArena", "swamp_monolith.glb", pillars, true, 82.0)
+        return
     var stones := CylinderMesh.new()
     stones.top_radius = 0.46
     stones.bottom_radius = 0.72
     stones.height = 1.95
     stones.radial_segments = 6
-    var pillars: Array[Transform3D] = []
+    var fallback: Array[Transform3D] = []
     for i in 16:
         if i in [3, 4]:
             continue
         var offset := Vector2.from_angle(i * TAU / 16.0) * 8.0
         var at := _grounded(Vector2(boss.x, boss.z) + offset)
-        pillars.append(Transform3D(Basis(Vector3.UP, i * 0.73), at + Vector3.UP * 0.92))
-    _add_multimesh(self, "RootMotherArena", stones, pillars, _swamp_material(Color("#3D4944")))
-    for at: Vector2 in [Vector2(-117, -58), Vector2(-156, -50), Vector2(-187, -116)]:
-        VFX.fireflies(self, _grounded(at) + Vector3.UP * 1.2, Vector3(5, 1.4, 5)).amount = 20
+        fallback.append(Transform3D(Basis(Vector3.UP, i * 0.73), at + Vector3.UP * 0.92))
+    _add_multimesh(self, "RootMotherArena", stones, fallback, _swamp_material(Color("#3D4944")))
 
 # Đền đổ nát ghép từ Modular Temple: gộp mọi mảnh thành 1 mesh, mỗi màu gốc 1 surface (≈6 draw call).
 const TEMPLE_SCALE: float = 1.6
@@ -119,8 +279,40 @@ const TEMPLE_MOSS: Dictionary = {
 
 func _build_temple() -> void:
     var poi: Vector3 = _world.poi_position("swamp_temple")
-    var center := Vector2(poi.x, poi.z) + Vector2(0, -4)
-    var base: Vector3 = _grounded(center) + Vector3.UP * 0.12
+    var center := Vector2(poi.x + 1.0, poi.z - 4.5)
+    var base: Vector3 = _grounded(center) + Vector3.UP * 0.14
+    if ResourceLoader.exists(SWAMP_CUSTOM + "swamp_ink_temple.glb"):
+        _place_swamp_batch("SwampTemple", "swamp_ink_temple.glb", [
+            Transform3D(Basis.IDENTITY, base),
+        ], true, 85.0)
+        var col_root := StaticBody3D.new()
+        col_root.name = "SwampTempleCollision"
+        add_child(col_root)
+        # 6 cột đá (khớp toạ độ trong make_swamp_assets.py, trục Godot Z = -Blender Y).
+        for c: Array in [[-2.85, -2.65, 5.2], [2.85, -2.65, 5.2], [-2.95, 0.20, 4.3], [2.95, 0.20, 2.7], [-2.85, 2.65, 2.1], [2.85, 2.65, 1.5]]:
+            var c_shape := CylinderShape3D.new()
+            c_shape.radius = 0.56
+            c_shape.height = float(c[2])
+            var c_col := CollisionShape3D.new()
+            c_col.shape = c_shape
+            c_col.position = base + Vector3(float(c[0]), float(c[2]) * 0.5 + 0.5, float(c[1]))
+            col_root.add_child(c_col)
+        # Bia đá hậu đài + bàn thờ trung tâm
+        var stele_box := BoxShape3D.new()
+        stele_box.size = Vector3(3.3, 3.8, 0.85)
+        var stele_col := CollisionShape3D.new()
+        stele_col.shape = stele_box
+        stele_col.position = base + Vector3(0.0, 2.3, -2.85)
+        col_root.add_child(stele_col)
+        var altar_box := BoxShape3D.new()
+        altar_box.size = Vector3(2.1, 1.5, 1.55)
+        var altar_col := CollisionShape3D.new()
+        altar_col.shape = altar_box
+        altar_col.position = base + Vector3(0.0, 0.85, -0.55)
+        col_root.add_child(altar_col)
+        return
+    center = Vector2(poi.x, poi.z) + Vector2(0, -4)
+    base = _grounded(center) + Vector3.UP * 0.12
     # [file, x, y, z (đơn vị module), yaw độ, nghiêng độ]
     var parts: Array[Array] = []
     var missing: Array[Vector2i] = [Vector2i(-2, 2), Vector2i(1, 2), Vector2i(1, -2)]
@@ -346,11 +538,13 @@ func _build_boardwalks() -> void:
     var root := Node3D.new()
     root.name = "RaisedBoardwalks"
     add_child(root)
+    var use_custom: bool = ResourceLoader.exists(SWAMP_CUSTOM + "swamp_boardwalk_segment.glb")
     var deck := BoxMesh.new()
     deck.size = Vector3.ONE
     var wood: StandardMaterial3D = _swamp_material(Color("#604731"))
     var pieces: Array[Transform3D] = []
     var posts: Array[Transform3D] = []
+    var segments: Array[Transform3D] = []
     var deck_body := StaticBody3D.new()
     root.add_child(deck_body)
     for edge in range(1, Layout.PATHS.size()):
@@ -360,18 +554,23 @@ func _build_boardwalks() -> void:
         for i in count:
             var from := _deck_point(start.lerp(end, float(i) / count))
             var to := _deck_point(start.lerp(end, float(i + 1) / count))
-            var middle: Vector3 = (from + to) * 0.5
+            var surface_mid: Vector3 = (from + to) * 0.5
             var length: float = from.distance_to(to)
             var direction: Vector3 = (to - from).normalized()
             var basis := Basis.looking_at(direction)
             var dimensions := Vector3(2.45, 0.16, length + 0.09)
-            middle -= basis.y * 0.08
+            var middle: Vector3 = surface_mid - basis.y * 0.08
             var support := CollisionShape3D.new()
             var shape := BoxShape3D.new()
             shape.size = dimensions
             support.shape = shape
             support.transform = Transform3D(basis, middle)
             deck_body.add_child(support)
+            if use_custom:
+                var flip_basis := basis * Basis(Vector3.UP, PI) if (i % 2 == 1) else basis
+                var seg_basis := flip_basis * Basis.from_scale(Vector3(1.0, 1.0, (length + 0.08) / 2.86))
+                segments.append(Transform3D(seg_basis, surface_mid))
+                continue
             for strip in 7:
                 var local := (float(strip) - 3.0) * length / 7.0
                 var at: Vector3 = middle + direction * local
@@ -383,8 +582,110 @@ func _build_boardwalks() -> void:
                     var height: float = maxf(0.3, at.y - ground + 0.18)
                     at.y = ground + height * 0.5
                     posts.append(Transform3D(Basis.from_scale(Vector3(0.26, height, 0.26)), at))
+    if use_custom:
+        var loaded: Dictionary = _load_swamp_mesh("swamp_boardwalk_segment.glb", false)
+        if not loaded.is_empty():
+            var local_xf: Transform3D = loaded["local"]
+            if local_xf != Transform3D.IDENTITY:
+                for idx in segments.size():
+                    segments[idx] = segments[idx] * local_xf
+            chunked_multimesh(root, "SwampBoardwalk", loaded["mesh"] as Mesh, segments, null, 72.0, false)
+            return
     _add_multimesh(root, "WoodDeck", deck, pieces, wood)
     _add_multimesh(root, "WoodPiles", deck, posts, _swamp_material(Color("#433329")))
+
+func _swamp_xform(at: Vector2, yaw: float = 0.0, sc: float = 1.0, y_offset: float = 0.0) -> Transform3D:
+    return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), _grounded(at) + Vector3.UP * y_offset)
+
+func _load_swamp_mesh(file_name: String, occlude: bool) -> Dictionary:
+    var path := SWAMP_CUSTOM + file_name
+    if not ResourceLoader.exists(path):
+        return {}
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return {}
+    var model := packed.instantiate() as Node3D
+    if model == null:
+        return {}
+    var meshes: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
+    if model is MeshInstance3D:
+        meshes.push_front(model)
+    var chosen: MeshInstance3D = null
+    for item: Node in meshes:
+        var mi := item as MeshInstance3D
+        if mi != null and mi.mesh != null:
+            chosen = mi
+            break
+    if chosen == null:
+        model.free()
+        return {}
+    var mesh := chosen.mesh.duplicate() as Mesh
+    var local_xf: Transform3D = _model_transform(chosen, model)
+    for s in mesh.get_surface_count():
+        var mat := ShaderMaterial.new()
+        mat.shader = VEGETATION
+        mat.set_shader_parameter("wind", 0.0)
+        mat.set_shader_parameter("occlude", occlude)
+        mat.set_shader_parameter("use_vertex_color", true)
+        mat.set_shader_parameter("sun_wrap", 0.35)
+        mat.set_shader_parameter("color", Color.WHITE)
+        mesh.surface_set_material(s, mat)
+    model.free()
+    return {"mesh": mesh, "local": local_xf}
+
+func _place_swamp_batch(label: String, file_name: String, transforms: Array[Transform3D],
+        occlude: bool, range_end: float) -> void:
+    if transforms.is_empty():
+        return
+    var loaded: Dictionary = _load_swamp_mesh(file_name, occlude)
+    if loaded.is_empty():
+        return
+    var mesh := loaded["mesh"] as Mesh
+    var local_xf: Transform3D = loaded["local"]
+    var multi := MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = mesh
+    multi.instance_count = transforms.size()
+    var bounds := AABB()
+    var mesh_aabb: AABB = mesh.get_aabb()
+    for i in transforms.size():
+        var xf: Transform3D = transforms[i] * local_xf
+        multi.set_instance_transform(i, xf)
+        var box: AABB = xf * mesh_aabb
+        bounds = box if i == 0 else bounds.merge(box)
+    multi.custom_aabb = bounds.grow(0.35)
+    var node := MultiMeshInstance3D.new()
+    node.name = label
+    node.multimesh = multi
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    if range_end > 0.0:
+        node.visibility_range_end = range_end + bounds.size.length() * 0.5
+        node.visibility_range_end_margin = 4.0
+    add_child(node)
+
+func _add_box_collider(node_name: String, at: Vector3, size: Vector3, yaw: float = 0.0) -> void:
+    var body := StaticBody3D.new()
+    body.name = node_name
+    body.position = at
+    body.rotation.y = yaw
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = size
+    shape.shape = box
+    body.add_child(shape)
+    add_child(body)
+
+func _add_cyl_collider(node_name: String, at: Vector3, radius: float, height: float) -> void:
+    var body := StaticBody3D.new()
+    body.name = node_name
+    body.position = at
+    var shape := CollisionShape3D.new()
+    var cyl := CylinderShape3D.new()
+    cyl.radius = radius
+    cyl.height = height
+    shape.shape = cyl
+    body.add_child(shape)
+    add_child(body)
 
 func _deck_point(at: Vector2) -> Vector3:
     var lift: float = 0.24 * smoothstep(0.0, 5.0, -80.0 - at.x)
