@@ -25,6 +25,90 @@
     "height": 5.102,
     "tris": 1020
   },
+  "farm_blacksmith.glb": {
+    "door": [
+      -1.997,
+      2.346
+    ],
+    "footprint": [
+      6.985,
+      5.441
+    ],
+    "height": 6.372,
+    "tris": 3680
+  },
+  "farm_cottage_a.glb": {
+    "door": [
+      -1.114,
+      2.084
+    ],
+    "footprint": [
+      5.598,
+      5.028
+    ],
+    "height": 5.742,
+    "tris": 3644
+  },
+  "farm_cottage_b.glb": {
+    "door": [
+      -0.72,
+      2.136
+    ],
+    "footprint": [
+      4.943,
+      5.157
+    ],
+    "height": 7.605,
+    "tris": 4330
+  },
+  "farm_lumbermill.glb": {
+    "door": [
+      -1.984,
+      2.16
+    ],
+    "footprint": [
+      7.38,
+      5.091
+    ],
+    "height": 5.025,
+    "tris": 4142
+  },
+  "farm_mine.glb": {
+    "door": [
+      -0.066,
+      2.982
+    ],
+    "footprint": [
+      6.563,
+      6.103
+    ],
+    "height": 5.042,
+    "tris": 1688
+  },
+  "farm_stables.glb": {
+    "door": [
+      0.0,
+      2.401
+    ],
+    "footprint": [
+      7.15,
+      5.631
+    ],
+    "height": 6.145,
+    "tris": 3904
+  },
+  "farm_workshop.glb": {
+    "door": [
+      -1.581,
+      2.176
+    ],
+    "footprint": [
+      6.711,
+      5.08
+    ],
+    "height": 5.842,
+    "tris": 4164
+  },
   "fisher_house_a.glb": {
     "door": [
       -1.62,
@@ -120,6 +204,114 @@
     ],
     "height": 5.615,
     "tris": 4594
+  },
+  "navy_archery.glb": {
+    "door": [
+      0.976,
+      2.083
+    ],
+    "footprint": [
+      6.248,
+      4.614
+    ],
+    "height": 4.127,
+    "tris": 2400
+  },
+  "navy_barracks.glb": {
+    "door": [
+      -1.62,
+      1.897
+    ],
+    "footprint": [
+      7.25,
+      5.739
+    ],
+    "height": 7.742,
+    "tris": 5416
+  },
+  "navy_cannon_tower.glb": {
+    "door": [
+      0.0,
+      2.259
+    ],
+    "footprint": [
+      4.488,
+      5.118
+    ],
+    "height": 8.635,
+    "tris": 4504
+  },
+  "navy_keep.glb": {
+    "door": [
+      -1.807,
+      2.995
+    ],
+    "footprint": [
+      8.105,
+      6.799
+    ],
+    "height": 12.27,
+    "tris": 7776
+  },
+  "navy_siege_tower.glb": {
+    "door": [
+      -0.086,
+      2.004
+    ],
+    "footprint": [
+      4.656,
+      4.756
+    ],
+    "height": 8.325,
+    "tris": 2608
+  },
+  "navy_watchtower.glb": {
+    "door": [
+      0.0,
+      1.627
+    ],
+    "footprint": [
+      4.015,
+      4.522
+    ],
+    "height": 11.77,
+    "tris": 3532
+  },
+  "pirate_lookout.glb": {
+    "door": [
+      -0.15,
+      1.583
+    ],
+    "footprint": [
+      3.32,
+      3.454
+    ],
+    "height": 8.756,
+    "tris": 2148
+  },
+  "pirate_shack.glb": {
+    "door": [
+      -0.599,
+      1.788
+    ],
+    "footprint": [
+      5.943,
+      4.965
+    ],
+    "height": 4.482,
+    "tris": 2852
+  },
+  "pirate_tent.glb": {
+    "door": [
+      0.0,
+      2.034
+    ],
+    "footprint": [
+      4.851,
+      4.276
+    ],
+    "height": 3.684,
+    "tris": 1584
   },
   "shipyard_shed.glb": {
     "door": [

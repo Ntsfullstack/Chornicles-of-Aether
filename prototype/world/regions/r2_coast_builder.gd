@@ -47,7 +47,7 @@ var _gate_hint: Node3D
 var _claim_nodes: Dictionary[String, Node3D] = {}
 var _chests: Dictionary[String, TreasureChest] = {}
 var _sea_material: ShaderMaterial
-var _windmill_sails: Node3D
+var _windmill_sails: Array[Node3D] = []
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -185,13 +185,14 @@ func _build_landmarks(capture: bool) -> void:
         ["watermill", 140, 10, 4.2, -PI * 0.5], ["windmill", 126, -20, 3.7],
     ])
     _district("Navy", "yellow", [
-        ["castle", 82, -25, 3.5], ["barracks", 94, -26, 4.5],
+        ["castle", 82, -25, 3.5], ["barracks", 93.2, -26, 4.5],
         ["archeryrange", 99, -13, 3.5], ["watchtower", 103, -31, 3.8],
         ["tower_cannon", 92, -33, 3.4], ["tower_catapult", 108, -25, 3.4],
     ])
     _district("Pirates", "red", [
-        ["tent", 130, 42, 3.6], ["tent", 149, 36, 3.3],
-        ["barracks", 137, 49, 4.3], ["tower_A", 145, 49, 3.8],
+        ["tent", 130, 42, 3.6, 0.35], ["tent", 149, 36, 3.3, -0.45],
+        # Tháp canh dời lên góc tây bắc trại để không chắn camera (+X+Z) tại Pháo Đài Hải Tặc.
+        ["barracks", 138.0, 48.4, 4.3], ["tower_A", 134.5, 39.0, 3.8],
     ])
     _district("Farm", "green", [
         ["home_A", 72, 27, 4.1], ["home_B", 88, 32, 3.9],
@@ -251,6 +252,13 @@ const CUSTOM_BUILDING := {
         "home_A": "fisher_house_a", "home_B": "fisher_house_b", "church": "harbor_chapel",
         "workshop": "harbor_workshop", "shipyard": "shipyard_shed", "watermill": "harbor_watermill",
         "windmill": "coastal_windmill", "well": "res://assets/custom/environment/village/stone_well.glb"},
+    "Navy": {"castle": "navy_keep", "barracks": "navy_barracks", "archeryrange": "navy_archery",
+        "watchtower": "navy_watchtower", "tower_cannon": "navy_cannon_tower",
+        "tower_catapult": "navy_siege_tower"},
+    "Pirates": {"tent": "pirate_tent", "barracks": "pirate_shack", "tower_A": "pirate_lookout"},
+    "Farm": {"home_A": "farm_cottage_a", "home_B": "farm_cottage_b", "lumbermill": "farm_lumbermill",
+        "mine": "farm_mine", "stables": "farm_stables", "windmill": "coastal_windmill",
+        "blacksmith": "farm_blacksmith", "workshop": "farm_workshop"},
 }
 
 ## Cánh cối xay gió là file riêng (gốc = trục quay), quay quanh trục Z local trong update_life.
@@ -260,12 +268,14 @@ func _add_windmill_sails(base: Vector3, yaw: float) -> void:
     var path := COAST_BUILDINGS + "coastal_windmill_sails.glb"
     if not ResourceLoader.exists(path):
         return
-    _windmill_sails = (load(path) as PackedScene).instantiate() as Node3D
-    _windmill_sails.name = "WindmillSails"
-    _apply_custom_toon(_windmill_sails)
+    var sails := (load(path) as PackedScene).instantiate() as Node3D
+    sails.name = "WindmillSails_%d" % _windmill_sails.size()
+    _apply_custom_toon(sails)
     var basis := Basis(Vector3.UP, yaw)
-    _windmill_sails.transform = Transform3D(basis, base + basis * WINDMILL_HUB)
-    add_child(_windmill_sails)
+    sails.transform = Transform3D(basis, base + basis * WINDMILL_HUB)
+    sails.rotate_object_local(Vector3.BACK, _windmill_sails.size() * 0.45)
+    add_child(sails)
+    _windmill_sails.append(sails)
 
 func _custom_building(section: String, kind: String) -> String:
     var file: String = (CUSTOM_BUILDING.get(section, {}) as Dictionary).get(kind, "")
@@ -644,8 +654,9 @@ func _build_gate() -> void:
         Callable(_host, "_coast_gate_hint"))
 
 func update_life(delta: float, viewer: Vector3, show_speech: bool) -> void:
-    if is_instance_valid(_windmill_sails):
-        _windmill_sails.rotate_object_local(Vector3.BACK, 0.5 * delta)
+    for sails: Node3D in _windmill_sails:
+        if is_instance_valid(sails):
+            sails.rotate_object_local(Vector3.BACK, 0.5 * delta)
     var nearest: Resident = null
     var best: float = Resident.SPEECH_RADIUS * Resident.SPEECH_RADIUS
     for resident: Resident in residents:

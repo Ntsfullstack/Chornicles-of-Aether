@@ -819,7 +819,1067 @@ def coastal_windmill_sails():
     return None
 
 
-builders = [fisher_house_a, fisher_house_b, harbor_tavern, harbor_townhall, harbor_market, harbor_workshop, harbor_chapel, shipyard_shed, harbor_watermill, coastal_windmill, coastal_windmill_sails]
+# ======================================================================
+# Batch b02: Navy, Pirates, and Farm district buildings
+# ======================================================================
+
+ashlar, navy, ochre = map(C, ("B2AA9B", "254566", "D69B3A"))
+drift, sail_red, sail_ochre = map(C, ("8B7D6B", "B34B3A", "CFA255"))
+thatch, thatch_dark, terra = map(C, ("CFA858", "9F7A36", "BD5B3B"))
+rock_light, rock_dark = map(C, ("989083", "6D675F"))
+
+
+def ashlar_body(w, d, h, base=.6, rows=1, quoins=True):
+    """Warm grey ashlar stone volume with heavy footing and corner quoins."""
+    footing(w, d, base, rows)
+    block(0, 0, (base + h) / 2, w, d, h - base, ashlar, .038)
+    if quoins:
+        n_q = max(2, int((h - base) / .78))
+        step = (h - base - .18) / n_q
+        for s in sides:
+            for t in sides:
+                for j in range(n_q):
+                    qw = .44 if j % 2 else .56
+                    qd = .56 if j % 2 else .44
+                    block(s * (w / 2 - qw / 2 + .06), t * (d / 2 - qd / 2 + .06),
+                          base + .12 + (j + .5) * step, qw, qd, step - .04,
+                          kit.jitter(sand if j % 2 else stone, .1))
+    block(0, 0, h - .06, w + .28, d + .28, .18, sand, .022)
+
+
+def battlement(w, d, z, mh=.58, mw=.66, thick=.34):
+    """Corbelled stone parapet deck with chunky merlons."""
+    block(0, 0, z - .12, w + .34, d + .34, .24, stone)
+    block(0, 0, z + .05, w + .44, d + .44, .18, sand, .022)
+    # Corbel brackets under parapet lip
+    for s in sides:
+        for length, span, yaw in ((w, d, 0), (d, w, pi / 2)):
+            n_c = max(2, int(length / 1.15))
+            with local(yaw=yaw + (pi if s < 0 else 0)):
+                for i in range(n_c):
+                    x = -length / 2 + .42 + i * (length - .84) / max(1, n_c - 1)
+                    block(x, -span / 2 - .14, z - .26, .22, .26, .28, mortar)
+    # Low parapet breastwork wall
+    for s in sides:
+        block(0, s * (d / 2 + .05), z + .28, w + .38, thick, .32, ashlar)
+        block(s * (w / 2 + .05), 0, z + .28, thick, d + .38, .32, ashlar)
+    # Chunky merlons + coping caps
+    for s in sides:
+        for length, span, yaw in ((w + .38, d + .38, 0), (d + .38, w + .38, pi / 2)):
+            count = max(2, round(length / (mw + .42)))
+            with local(yaw=yaw + (pi if s < 0 else 0)):
+                for i in range(count):
+                    x = -length / 2 + mw / 2 + i * (length - mw) / max(1, count - 1)
+                    block(x, -span / 2 + thick / 2, z + .42 + mh / 2, mw, thick + .02, mh,
+                          kit.jitter(stone, .08))
+                    block(x, -span / 2 + thick / 2, z + .44 + mh, mw + .08, thick + .08, .11,
+                          sand)
+
+
+def arrow_slit(x, y, z, angle=0, h=1.05):
+    with local(x, y, z, angle):
+        block(0, -.06, 0, .54, .18, h + .22, sand, .016)
+        block(0, -.15, 0, .14, .08, h, iron)
+        block(0, -.15, .14, .34, .08, .11, iron)
+
+
+def navy_banner(x, y, z, angle=0, sc=1.0, invert=False):
+    c_main, c_acc = (ochre, navy) if invert else (navy, ochre)
+    with local(x, y, z, angle):
+        block(0, -.12 * sc, .82 * sc, .74 * sc, .09 * sc, .09 * sc, brass)
+        rod((0, 0, .82 * sc), (0, -.14 * sc, .82 * sc), .04 * sc, iron, 6)
+        panel([(-.27 * sc, .8 * sc), (.27 * sc, .8 * sc), (.27 * sc, -.88 * sc),
+               (0, -.64 * sc), (-.27 * sc, -.88 * sc)], -.12 * sc, .055 * sc, c_main)
+        with local(0, -.16 * sc, .08 * sc, roll=pi / 4):
+            block(0, 0, 0, .26 * sc, .05 * sc, .26 * sc, c_acc)
+        block(0, -.155 * sc, -.42 * sc, .52 * sc, .045 * sc, .09 * sc, c_acc)
+
+
+def flag_pole(x, y, z0, z1, c_main=navy, c_acc=ochre):
+    rod((x, y, z0), (x, y, z1), .058, oak, 8)
+    ball(x, y, z1 + .06, .12, .12, .12, brass)
+    with local(x, y, z1 - .14):
+        panel([(0, 0), (1.35, -.08), (.96, -.34), (1.38, -.62), (0, -.72)], 0, .05, c_main)
+        block(.34, 0, -.36, .14, .068, .66, c_acc)
+
+
+def cannon_unit(x, y, z, yaw=0, sc=1.0):
+    """Naval iron cannon on a wheeled oak carriage."""
+    with local(x, y, z, yaw):
+        # Carriage cheeks + axle + wheels
+        for s in sides:
+            block(s * .28 * sc, .08 * sc, .32 * sc, .11 * sc, .96 * sc, .36 * sc, oak, .015)
+            for ty in (-.26, .34):
+                rod((s * .35 * sc, ty * sc, .16 * sc), (s * .45 * sc, ty * sc, .16 * sc), .16 * sc, dark, 8)
+        block(0, .14 * sc, .22 * sc, .56 * sc, .84 * sc, .14 * sc, wood)
+        # Tapered barrel pointing -Y
+        with local(0, -.04 * sc, .56 * sc, pitch=pi / 2 + .06):
+            cone(0, 0, -.58 * sc, .88 * sc, .21 * sc, .14 * sc, iron, 10)
+            cone(0, 0, .74 * sc, .88 * sc, .175 * sc, .175 * sc, iron, 10)
+            for bz, br in ((-.42, .22), (.02, .195), (.44, .17)):
+                cone(0, 0, (bz - .04) * sc, (bz + .04) * sc, br * sc, br * sc, brass, 10)
+        ball(0, .58 * sc, .53 * sc, .11 * sc, .11 * sc, .11 * sc, brass)
+
+
+def barrel(x, y, z, r=.32, h=.68, c=oak):
+    cone(x, y, z, z + h * .5, r * .86, r, kit.jitter(c, .1), 8)
+    cone(x, y, z + h * .5, z + h, r, r * .86, kit.jitter(c, .1), 8)
+    for hz in (.14, .52):
+        cone(x, y, z + hz * h, z + (hz + .08) * h, r * 1.01, r * 1.01, iron, 8)
+
+
+def crate(x, y, z, sz=.68, yaw=0, c=pine):
+    with local(x, y, z + sz / 2, yaw):
+        block(0, 0, 0, sz, sz, sz, kit.jitter(c, .12), .018)
+        for zf in (-.38, .38):
+            block(0, 0, zf * sz, sz * 1.06, sz * 1.06, sz * .13, wood)
+
+
+def navy_keep():
+    """Coastal naval garrison keep with arched gatehouse, battlements, and corner turret."""
+    # Main keep hall
+    with local(-.45, .35):
+        ashlar_body(5.6, 4.4, 5.7, .68, 1)
+        battlement(5.6, 4.4, 5.72, .56, .66, .32)
+        roof(5.45, 4.35, 5.95, 1.85, 4.75, color=slate, tile=.82, rows=5)
+        chimney(-2.1, .9, 8.2, .68)
+        for x in (-1.55, 1.45):
+            window(x, 2.2, 3.85, pi, False, w=.82, h=1.08)
+        window(-2.8, .35, 3.85, -pi / 2, True, paint=navy, w=.84, h=1.12)
+        window(-2.8, -1.1, 1.85, -pi / 2, False, w=.72, h=.96)
+        arrow_slit(-2.8, 1.15, 1.9, -pi / 2)
+        arrow_slit(1.55, -2.2, 1.95, 0)
+        window(1.55, -2.2, 3.95, 0, True, paint=navy, w=.88, h=1.15)
+    # Projecting gatehouse wing on front-left (-X, -Y)
+    with local(-1.35, -2.15):
+        ashlar_body(3.5, 2.1, 4.95, .62, 1)
+        battlement(3.5, 2.1, 4.98, .54, .6, .3)
+        # Arched stone gateway + recessed timber double gate + portcullis teeth
+        add(harbor.arch_panel((0, -1.06, 1.38), 2.36, 2.76, .68, .28, 0, "GateArch", sand, 8), .022)
+        entry = door(0, -1.05, .22, double=True, paint=navy, trim=stone)
+        # Portcullis iron grate visible across upper arch
+        for ix in (-.62, -.31, 0, .31, .62):
+            block(ix, -1.24, 2.02, .055, .07, .62, iron)
+        block(0, -1.24, 1.86, 1.56, .075, .065, iron)
+        for s in sides:
+            lamp(s * 1.32, -1.12, 2.2)
+            navy_banner(s * 1.28, -1.12, 3.92, 0, .78, invert=(s > 0))
+        # Stone heraldic shield over gate
+        panel([(-.38, 3.62), (.38, 3.62), (.34, 3.04), (0, 2.78), (-.34, 3.04)], -1.14, .12, ochre)
+        block(0, -1.21, 3.24, .11, .06, .66, navy)
+        block(0, -1.21, 3.34, .54, .06, .11, navy)
+    # Tall corner watch turret on rear-right (+X, +Y)
+    with local(2.35, .95):
+        ashlar_body(2.55, 2.55, 8.75, .68, 1)
+        battlement(2.55, 2.55, 8.78, .52, .58, .28)
+        spire(0, 0, 9.35, 1.52, 2.45)
+        flag_pole(.78, .78, 8.85, 11.85, ochre, navy)
+        for a in (0, pi / 2, pi):
+            with local(yaw=a):
+                if a:
+                    arrow_slit(0, -1.28, 4.1)
+                window(0, -1.28, 7.35, shutters=False, w=.68, h=1.02)
+        navy_banner(1.32, 0, 5.7, pi / 2, .82)
+    # Courtyard props on front-right step
+    crate(1.55, -2.52, 0, .64, .18)
+    barrel(2.26, -2.38, 0, .3, .66)
+    barrel(2.68, -2.02, 0, .28, .62)
+    return entry[0] - 1.35, entry[1] - 2.15
+
+
+def navy_barracks():
+    """Stone coastal garrison barracks with projecting covered timber gallery."""
+    with local(0, .3):
+        ashlar_body(6.2, 3.85, 3.05, .58, 1)
+        # Upper storey: plaster with heavy timber framing
+        block(0, 0, 4.22, 6.05, 3.72, 2.38, cream, .035)
+        belt(6.16, 3.82, 3.04)
+        braces(6.05, 3.72, 3.12, 5.32, 3)
+        roof(6.95, 4.75, 5.36, 1.98, 6.05, color=slate, tile=.78, rows=5)
+        chimney(-2.25, .75, 7.65, .62)
+        entry = door(-1.62, -1.93, .22, paint=navy, trim=sand)
+        lamp(-.68, -1.95, 2.15)
+        window(1.25, -1.93, 1.58, 0, True, paint=navy, w=.9, h=1.08)
+        for s in sides:
+            window(s * 3.03, .1, 4.25, s * pi / 2, False, w=.82, h=1.02)
+            arrow_slit(s * 3.1, .15, 1.65, s * pi / 2)
+            window(s * 1.45, 1.86, 4.25, pi, False, w=.86, h=1.04)
+            window(s * 1.45, 1.93, 1.62, pi, False, w=.86, h=1.04)
+        # Projecting upper timber gallery along the front (-Y)
+        block(0, -2.44, 3.06, 6.18, 1.18, .18, oak, .02)
+        for x in (-2.85, -.42, 1.22, 2.85):
+            block(x, -2.92, 1.42, .2, .2, 3.04, wood, .02)
+            block(x, -2.92, .15, .34, .34, .58, stone)
+            beam((x, -2.92, 2.25), (x, -1.93, 3.02), .14, oak)
+            block(x, -2.92, 4.22, .16, .16, 2.28, oak, .018)
+        # Gallery railing + banners + lean-to eaves cover
+        for hz in (3.55, 4.02):
+            block(0, -2.92, hz, 5.9, .1, .1, oak)
+        for i in range(11):
+            x = -2.6 + i * .52
+            block(x, -2.92, 3.56, .085, .085, .92, pine)
+        with local(0, -1.86, 5.38):
+            roof(6.65, 2.38, -.22, .42, color=slate, half=True, rows=3, tile=.78)
+        for x in (-1.55, 0, 1.55):
+            window(x, -1.86, 4.25, shutters=False, w=.84, h=1.05)
+        for s in sides:
+            navy_banner(s * 2.45, -3.0, 3.55, 0, .72, invert=(s < 0))
+        # Open-framed spear rack + barrel tucked under gallery
+        for sx in (1.72, 2.48):
+            block(sx, -2.35, .64, .11, .14, 1.18, wood)
+        for sz in (.28, .96):
+            block(2.1, -2.35, sz, .86, .11, .09, oak)
+        for k in range(3):
+            px = 1.86 + k * .24
+            rod((px, -2.4, .14), (px, -2.28, 1.68), .032, oak, 5)
+            cone(px, -2.28, 1.64, 1.88, .052, .01, iron, 5)
+        barrel(-2.45, -2.42, 0, .28, .62)
+    return entry[0], entry[1] + .3
+
+
+def navy_archery():
+    """Low covered naval archery range: stone backstop + 3 targets on -X facing +X, pavilion on +X."""
+    # Ground stone curb plinth so range never floats on slope
+    block(0, 0, -.18, 6.2, 4.3, .46, mortar, .03)
+    block(0, 0, .06, 6.08, 4.18, .12, sand, .02)
+    # Stone & timber backstop berm on left (-X) so all 3 bullseyes face +X (toward camera!)
+    block(-2.65, 0, .92, .68, 3.85, 1.98, stone, .04)
+    block(-2.65, 0, 1.94, .78, 3.96, .16, sand, .02)
+    for y in (-1.45, -.48, .48, 1.45):
+        block(-2.27, y, .95, .13, .88, 1.8, kit.jitter(wood, .14))
+    # Three painted straw archery targets on wooden A-frames facing +X
+    for ty in (-1.26, 0.0, 1.26):
+        with local(-1.62, ty, .12):
+            for s in sides:
+                beam((.08, s * .42, 0), (-.18, s * .22, 1.46), .08, oak)
+            beam((-.44, 0, 0), (-.18, 0, 1.42), .08, wood)
+            for dx, r, c in ((0, .48, thatch), (.05, .37, linen), (.078, .24, navy), (.098, .12, red)):
+                rod((dx, 0, 1.02), (dx + .06, 0, 1.02), r, c, 12)
+            # Arrows stuck in target
+            rod((.1, .05, 1.04), (.56, .08, 1.13), .018, pine, 4)
+            rod((.1, -.09, .93), (.52, -.12, 1.01), .018, pine, 4)
+    flag_pole(-2.65, 1.65, 1.95, 3.95, ochre, navy)
+    # Covered timber shooting pavilion on right (+X)
+    with local(1.92, 0):
+        for s in sides:
+            h_post = 2.95 if s < 0 else 2.52
+            for y in (-1.68, 1.68):
+                pier(s * .82, y, h_post - .48)
+                beam((s * .82, y, h_post - .72), (s * .82, y * .56, h_post - .06), .12, oak)
+            block(s * .82, 0, h_post, .18, 3.68, .18, wood)
+        for y in (-1.68, 1.68):
+            beam((-.82, y, 2.95), (.82, y, 2.52), .15, oak)
+        # Properly aligned lean-to slate roof spanning full pavilion (-X high to +X low)
+        with local(-.98, 0, 2.98, yaw=pi / 2):
+            roof(4.18, 4.12, -.48, .56, color=slate, half=True, rows=4, tile=.72)
+        # Shooting counter & arrow quivers on the range-facing side (-X of pavilion)
+        block(-.74, 0, .86, .56, 3.15, .12, pine, .018)
+        for y in (-1.28, 0, 1.28):
+            block(-.74, y, .43, .42, .16, .84, wood)
+        for y in (-1.0, .95):
+            cone(-.72, y, .92, 1.46, .15, .18, oak, 8)
+            for k in range(3):
+                rod((-.72 + (k - 1) * .04, y + (k % 2 - .5) * .04, 1.32),
+                    (-.72 + (k - 1) * .06, y + (k % 2 - .5) * .06, 1.76), .018, linen, 4)
+        navy_banner(.86, -1.72, 1.82, 0, .68)
+        lamp(-.82, -1.74, 2.2)
+    return 1.0, -2.15
+
+
+def navy_watchtower():
+    """Tall slender square ashlar stone watchtower with corbelled slate lookout roof."""
+    # Tapered stone tower shaft (lower broader plinth + main shaft)
+    footing(3.45, 3.45, .72, 2)
+    ashlar_body(3.15, 3.15, 4.1, .72, 1)
+    ashlar_body(2.85, 2.85, 7.35, 4.05, 1)
+    entry = door(0, -1.58, .22, paint=navy, trim=sand)
+    lamp(.92, -1.62, 2.08)
+    for a in (0, pi / 2, pi, 3 * pi / 2):
+        with local(yaw=a):
+            if a:
+                arrow_slit(0, -1.58, 2.35)
+            arrow_slit(0, -1.43, 5.95)
+    navy_banner(0, -1.48, 4.78, 0, .76, invert=True)
+    # Overhanging timber/stone watch deck + chunky parapet + pyramidal slate roof
+    battlement(3.05, 3.05, 7.38, .48, .55, .26)
+    for s in sides:
+        for t in sides:
+            block(s * 1.42, t * 1.42, 8.42, .22, .22, 1.62, wood, .02)
+            beam((s * 1.32, t * 1.32, 7.65), (s * 1.42, t * 1.42, 9.05), .12, oak)
+    block(0, 0, 9.18, 3.18, 3.18, .22, dark, .02)
+    spire(0, 0, 9.25, 1.88, 2.05)
+    # Hanging signal lantern on front crane arm
+    block(0, -1.78, 8.92, .12, .95, .12, oak)
+    lamp(0, -1.88, 8.42)
+    return entry
+
+
+def navy_cannon_tower():
+    """Round battered stone coastal cannon bastion with embrasures and iron cannons."""
+    cone(0, 0, -.42, .45, 2.28, 2.24, stone, 18, .035)
+    cone(0, 0, .4, 4.92, 2.12, 1.84, mortar, 20)
+    # Staggered curved stone courses
+    for j in range(9):
+        n = 14
+        z = .42 + j * .495
+        r = 2.16 - .032 * j
+        for i in range(n):
+            a = (i + .5 * (j % 2)) * tau / n
+            pts = [(rad * cos(t), rad * sin(t), h) for h, rr in ((z, r), (z + .47, r - .03))
+                   for rad, t in ((rr - .2, a + .01), (rr, a + .01),
+                                  (rr, a + tau / n - .01), (rr - .2, a + tau / n - .01))]
+            add(kit.hexa(pts, "BastionCourse", kit.jitter(ashlar if j % 2 else stone, .13)))
+    for z, r, c in ((.46, 2.26, sand), (2.82, 2.06, sand), (4.86, 2.08, sand)):
+        cone(0, 0, z - .1, z + .1, r, r, c, 18)
+    # Flared fighting platform + chunky merlons leaving 3 cannon embrasures
+    cone(0, 0, 4.92, 5.18, 1.98, 2.22, stone, 18)
+    cone(0, 0, 5.16, 5.32, 2.24, 2.24, sand, 18)
+    # 6 curved parapet merlons at 0, ±60, ±120, 180 deg -> open embrasures at ±30, ±90, ±150 deg!
+    for i in range(6):
+        ang = i * tau / 6
+        span = .52 if i in (0, 1, 5) else .66
+        with local(0, 0, 5.32, yaw=ang):
+            block(0, -1.96, .42, span * 1.4, .44, .82, kit.jitter(stone, .08))
+            block(0, -1.96, .86, span * 1.5, .52, .12, sand)
+    # Two protruding naval cannons aimed cleanly through the ±30 deg front embrasures
+    cannon_unit(-.78, -1.25, 5.32, yaw=-pi / 6, sc=.95)
+    cannon_unit(.78, -1.25, 5.32, yaw=pi / 6, sc=.95)
+    # Stacked cannonball pyramid + powder barrel on deck
+    for bx, by in ((-.15, -.38), (.15, -.38), (0, -.12)):
+        ball(bx, by, 5.44, .12, .12, .12, iron)
+    ball(0, -.3, 5.62, .12, .12, .12, iron)
+    barrel(.98, .72, 5.32, .26, .56)
+    # Central stone stairwell hood + short slate cap + flag
+    with local(0, .75):
+        block(0, 0, 5.95, 1.42, 1.24, 1.28, ashlar, .03)
+        roof(1.78, 1.62, 6.55, .86, 1.42, color=slate, tile=.62, rows=3)
+    flag_pole(-1.32, .72, 5.32, 8.45, navy, ochre)
+    # Door reveal on front (-Y)
+    add(harbor.arch_panel((0, -2.02, 1.38), 1.54, 2.52, .46, .48, 0, "Reveal", stone))
+    entry = door(0, -2.24, .22, paint=navy, trim=sand)
+    lamp(.98, -2.02, 2.08)
+    navy_banner(-1.12, -1.86, 3.82, -.55, .72)
+    return entry
+
+
+def navy_siege_tower():
+    """Siege-engine yard bastion with stone magazine base and timber catapult deck."""
+    # Heavy stone magazine base
+    ashlar_body(3.65, 3.65, 3.72, .62, 2)
+    entry = door(0, -1.84, .22, double=True, paint=navy, trim=sand)
+    for s in sides:
+        lamp(s * 1.36, -1.88, 2.05)
+        arrow_slit(s * 1.84, 0, 2.15, s * pi / 2)
+    arrow_slit(0, 1.84, 2.15, pi)
+    # Cantilevered timber artillery deck
+    block(0, 0, 3.84, 4.35, 4.35, .24, oak, .025)
+    for s in sides:
+        for t in sides:
+            beam((s * 1.68, t * 1.68, 2.82), (s * 2.12, t * 2.12, 3.78), .18, wood)
+            block(s * 2.06, t * 2.06, 4.52, .22, .22, 1.28, wood, .02)
+    # Timber parapet hoardings (low in front so catapult reads clearly)
+    for s in sides:
+        block(s * 2.06, 0, 4.42, .16, 4.18, .92, oak, .018)
+    block(0, 2.06, 4.46, 4.18, .16, 1.0, oak, .018)
+    block(0, -2.06, 4.24, 4.18, .16, .52, oak, .018)
+    navy_banner(-1.25, -2.14, 3.55, 0, .74, invert=True)
+    # Mounted timber mangonel / catapult on upper deck facing -Y
+    with local(0, .05, 3.96):
+        for s in sides:
+            block(s * .82, 0, .16, .22, 2.65, .24, wood, .018)
+            block(s * .82, -.45, .92, .22, .24, 1.62, wood, .018)
+            beam((s * .82, -1.18, .22), (s * .82, -.48, 1.55), .16, oak)
+            beam((s * .82, .92, .22), (s * .82, -.42, 1.48), .16, oak)
+        block(0, -.45, 1.66, 1.92, .28, .22, oak, .02)
+        block(0, .95, .22, 1.88, .24, .22, wood)
+        # Torsion rope bundle + throwing arm + stone cup
+        rod((-.96, .18, .44), (.96, .18, .44), .16, rope, 8)
+        beam((0, .18, .44), (0, 1.28, 2.55), .18, pine)
+        # Sling bucket with stone boulder inside
+        cone(0, 1.26, 2.42, 2.78, .28, .36, oak, 8)
+        ball(0, 1.26, 2.74, .26, .26, .26, stone)
+        # Winch drum + crank at rear
+        rod((-.96, 1.15, .52), (1.18, 1.15, .52), .11, iron, 8)
+        rod((0, 1.15, .52), (0, .82, 1.65), .035, rope, 5)
+    # Corner signal mast on -X rear corner so pennant flies inward over deck
+    flag_pole(-1.98, 1.98, 4.95, 8.15, navy, ochre)
+    for bx, by in ((1.92, -1.35), (2.22, -1.15), (2.15, -1.52)):
+        ball(bx, by, .22, .22, .22, .22, stone)
+    ball(2.1, -1.34, .46, .21, .21, .21, stone)
+    return entry
+
+
+# --- Pirates (Smugglers' Cove Camp) -----------------------------------
+
+bone, charcoal = map(C, ("EAE0C9", "24272D"))
+
+
+def skull_banner(x, y, z, yaw=0, sc=1.0):
+    """Original stylized skull-and-bones pennant on a driftwood yardarm, offset cleanly in front of mast."""
+    with local(x, y, z, yaw):
+        rod((-.62 * sc, -.13 * sc, .58 * sc), (.62 * sc, -.13 * sc, .62 * sc), .045 * sc, drift, 6)
+        rod((0, 0, .6 * sc), (0, -.14 * sc, .6 * sc), .04 * sc, rope, 6)
+        panel([(-.54 * sc, .58 * sc), (.54 * sc, .6 * sc), (.52 * sc, -.56 * sc),
+               (.22 * sc, -.38 * sc), (0, -.64 * sc), (-.26 * sc, -.42 * sc), (-.54 * sc, -.6 * sc)],
+              -.13 * sc, .055 * sc, charcoal)
+        # Crossed bones on both faces
+        for side_y in (-.172 * sc, -.088 * sc):
+            for ang in (.58, -.58):
+                with local(0, side_y, -.06 * sc, roll=ang):
+                    block(0, 0, 0, .64 * sc, .035 * sc, .085 * sc, bone)
+            # Stylized skull cranium + jaw + dark eyes
+            ball(0, side_y, .16 * sc, .21 * sc, .055 * sc, .19 * sc, bone)
+            block(0, side_y, -.02 * sc, .22 * sc, .05 * sc, .14 * sc, bone)
+            for s in sides:
+                block(s * .08 * sc, side_y + (.035 if side_y > -.13 * sc else -.035) * sc, .16 * sc,
+                      .065 * sc, .025 * sc, .07 * sc, charcoal)
+
+
+def pirate_tent():
+    """Patched sailcloth smugglers' tent over crooked driftwood poles with barrels and rope."""
+    # Timber sleeper base extending -0.44m below grade for sandy/sloped shore
+    block(0, 0, -.2, 3.85, 3.65, .48, drift, .025)
+    for i in range(6):
+        block(0, -1.55 + i * .62, .08, 3.72, .52, .1, kit.jitter(wood if i % 2 else drift, .16),
+              yaw=rand(-.02, .02))
+    # Main ridge driftwood poles + crossed end-shears
+    for y in (-1.75, 1.75):
+        rod((-.12, y, -.35), (.08, y, 3.15), .095, drift, 7)
+        for s in sides:
+            rod((s * 1.65, y, -.32), (s * .06, y, 2.95), .075, kit.jitter(wood, .14), 6)
+        add(harbor.ring(2.72, .12, .04, "Lash", rope, 8, 4, 0, y))
+    rod((0, -2.02, 2.86), (.06, 2.02, 2.78), .085, drift, 7)
+    # Faceted draped sailcloth roof (slightly sagging mid-ridge, faded red + ochre + linen patches)
+    n_y = 5
+    ys = [-1.88 + i * (3.76 / n_y) for i in range(n_y + 1)]
+    for s in sides:
+        for i in range(n_y):
+            y0, y1 = ys[i], ys[i + 1]
+            sag0 = -.14 * (1 - (y0 / 1.88) ** 2)
+            sag1 = -.14 * (1 - (y1 / 1.88) ** 2)
+            # Upper slope and lower flared skirt
+            p_top = [(0, y0, 2.88 + sag0), (0, y1, 2.88 + sag1)]
+            p_mid = [(s * 1.24, y0, 1.48 + sag0 * .5), (s * 1.24, y1, 1.48 + sag1 * .5)]
+            p_bot = [(s * 2.05, y0, .14), (s * 2.05, y1, .14)]
+            c_up = sail_red if (i + (0 if s < 0 else 1)) % 2 == 0 else sail_ochre
+            c_lo = sail_ochre if (i % 3 == 0) else (linen if (i == 2 and s > 0) else sail_red)
+            for a0, a1, b0, b1, col in ((p_top[0], p_top[1], p_mid[0], p_mid[1], c_up),
+                                        (p_mid[0], p_mid[1], p_bot[0], p_bot[1], c_lo)):
+                thick = Vector((s * .055, 0, .055))
+                pts = [a0, a1, b1, b0,
+                       Vector(a0) + thick, Vector(a1) + thick, Vector(b1) + thick, Vector(b0) + thick]
+                add(kit.hexa(pts, "Sail", kit.jitter(col, .11)))
+        # Guy-ropes + wooden stakes along the sides
+        for y in (-1.35, .15, 1.45):
+            rod((s * 1.98, y, .26), (s * 2.38, y, .04), .024, rope, 5)
+            rod((s * 2.38, y, -.25), (s * 2.38, y, .24), .048, wood, 5)
+    # Rear closed canvas flap
+    panel([(-1.95, .14), (1.95, .14), (0, 2.84)], 1.86, .08, sail_ochre)
+    # Open tied-back front flaps + hanging brass lantern
+    for s in sides:
+        panel([(0, 2.84), (s * 1.95, .14), (s * 1.38, .14), (s * .55, 1.68)], -1.84, .07,
+              sail_red if s < 0 else linen)
+    lamp(0, -1.62, 2.28)
+    # Front ridge mast pennant
+    rod((0, -1.96, 2.86), (.04, -2.02, 3.68), .045, drift, 6)
+    with local(.04, -2.02, 3.56):
+        panel([(0, 0), (.88, -.08), (.62, -.24), (.9, -.42), (0, -.48)], 0, .04, sail_red)
+    # Smuggler's cargo inside & flanking entrance: barrels, crate, coiled rope
+    barrel(-1.05, -.45, .12, .31, .68, oak)
+    barrel(-.52, .35, .12, .29, .64, wood)
+    crate(.85, -.25, .12, .68, .22, pine)
+    crate(.62, .55, .12, .56, -.15, oak)
+    for k in range(3):
+        add(harbor.ring(.18 + k * .1, .34 - k * .02, .055, "Coil", rope, 10, 4, -1.45, -1.85))
+    return 0.0, -2.15
+
+
+def pirate_shack():
+    """Smugglers' shack topped with an upturned clinker boat hull, driftwood porch & skull banner."""
+    # Stone & timber foundation sill extending -0.45m below ground
+    block(0, .2, -.16, 4.95, 3.55, .62, mortar, .035)
+    block(0, .2, .18, 5.05, 3.65, .14, drift, .02)
+    # Salvaged plank cabin walls (low, horizontal profile so camera stays unobstructed)
+    with local(0, .2):
+        block(0, 0, 1.24, 4.75, 3.35, 2.02, wood, .03)
+        # Exterior irregular horizontal salvage planks
+        for s in sides:
+            for k in range(6):
+                z = .36 + k * .32
+                block(0, s * 1.72, z, 4.82, .09, .27,
+                      kit.jitter(drift if k % 2 else oak, .16))
+            for k in range(6):
+                z = .36 + k * .32
+                block(s * 2.42, 0, z, .09, 3.42, .27,
+                      kit.jitter(oak if k % 2 else drift, .16))
+        # Crooked driftwood corner posts
+        for s in sides:
+            for t in sides:
+                rod((s * 2.44, t * 1.72, -.2), (s * 2.38, t * 1.68, 2.32), .13, drift, 7)
+        # Crooked timber door + ship's brass porthole window
+        entry = door(-.82, -1.72, .22, paint=sail_red, trim=drift)
+        lamp(.08, -1.78, 1.98)
+        with local(1.18, -1.72, 1.38):
+            for y, r, c in ((0, .44, brass), (-.07, .33, glass)):
+                rod((0, y, 0), (0, y - .09, 0), r, c, 12)
+            block(0, -.17, 0, .06, .04, .64, brass)
+            block(0, -.17, 0, .64, .04, .06, brass)
+        # Round porthole on +X gable wall too
+        with local(2.44, .05, 1.38, pi / 2):
+            for y, r, c in ((0, .42, brass), (-.07, .31, glass)):
+                rod((0, y, 0), (0, y - .09, 0), r, c, 12)
+        # Upturned clinker boat hull roof! Bow at -X (-3.15), flat transom stern at +X (+2.75)
+        stations = [
+            (-3.18, .12, 2.95), (-2.55, 1.12, 2.52), (-1.65, 1.88, 2.28),
+            (-.55, 2.18, 2.18), (.65, 2.14, 2.18), (1.78, 1.86, 2.26), (2.68, 1.48, 2.42)
+        ]
+
+        def hull_pt(idx, side, t):
+            x, hw, z_gun = stations[idx]
+            # t=0 at gunwale edge (lowest), t=1 at upturned keel ridge (highest)
+            y = side * hw * (1 - t ** 1.75)
+            z = z_gun + (4.05 - z_gun) * (1 - (1 - t) ** 1.65)
+            return Vector((x, y, z))
+
+        for i in range(1, len(stations)):
+            for s in sides:
+                for j in range(5):
+                    t0, t1 = j / 5, (j + .96) / 5
+                    a0, a1 = hull_pt(i - 1, s, t0), hull_pt(i, s, t0)
+                    b1, b0 = hull_pt(i, s, t1), hull_pt(i - 1, s, t1)
+                    off = Vector((0, s * .07, .07))
+                    col = sail_red if (i == 3 and j in (2, 3) and s < 0) else (
+                        sail_ochre if (i == 4 and j == 1 and s < 0) else (
+                            drift if j % 2 else oak))
+                    add(kit.hexa([a0, a1, b1, b0, a0 + off, a1 + off, b1 + off, b0 + off],
+                                 "HullStrake", kit.jitter(col, .15)))
+            # Prominent upturned timber keel along the ridge
+            beam(hull_pt(i - 1, 1, 1) + Vector((0, 0, .08)),
+                 hull_pt(i, 1, 1) + Vector((0, 0, .08)), .2, dark)
+        # Flat transom stern board at +X end
+        transom_pts = [(-1.48, 2.42), (1.48, 2.42), (.92, 3.45), (0, 4.02), (-.92, 3.45)]
+        with local(2.68, 0, 0, pi / 2):
+            panel(transom_pts, 0, .14, wood)
+        # Driftwood awning porch on front-right + skull banner mast
+        for px in (0.35, 2.38):
+            rod((px, -2.62, -.2), (px, -2.56, 2.15), .095, drift, 6)
+        rod((.28, -2.56, 2.08), (2.46, -2.56, 2.02), .08, wood, 6)
+        # Patched sailcloth awning sloping from hull eaves to front porch rail
+        for k in range(4):
+            x0, x1 = .36 + k * .52, .86 + k * .52
+            c_aw = sail_red if k % 2 == 0 else sail_ochre
+            pts = [(x0, -1.72, 2.35), (x1, -1.72, 2.35), (x1, -2.65, 1.98), (x0, -2.65, 1.98),
+                   (x0, -1.72, 2.42), (x1, -1.72, 2.42), (x1, -2.65, 2.05), (x0, -2.65, 2.05)]
+            add(kit.hexa(pts, "Awning", kit.jitter(c_aw, .1)))
+        # Stub ship mast on front-left corner flying skull-and-bones banner
+        rod((-2.48, -1.92, -.25), (-2.38, -1.86, 4.48), .1, drift, 7)
+        skull_banner(-2.39, -1.88, 3.72, -.28, .85)
+        # Cargo props under porch
+        barrel(1.88, -2.18, .12, .3, .66, oak)
+        barrel(1.32, -2.28, .12, .27, .6, wood)
+        crate(.68, -2.18, .12, .62, .16, pine)
+        for k in range(3):
+            add(harbor.ring(.18 + k * .09, .32 - k * .02, .05, "Coil", rope, 10, 4, -1.95, -2.18))
+    return entry[0], entry[1] + .2
+
+
+def pirate_lookout():
+    """Slender open-framed rickety driftwood lookout tower with crow's nest and skull banner."""
+    # Four corner stone/timber footings extending -0.45m below grade
+    for s in sides:
+        for t in sides:
+            block(s * 1.38, t * 1.38, -.1, .56, .56, .72, stone, .03)
+            # Canted driftwood main legs tapering inward toward crow's nest
+            rod((s * 1.38, t * 1.38, -.35), (s * .88, t * .88, 5.75), .14, drift, 7)
+    # Mid-level platform (z = 2.85) + irregular salvaged planks + diagonal X-bracing
+    for i in range(6):
+        block(0, -1.05 + i * .42, 2.85, 2.55, .36, .11,
+              kit.jitter(drift if i % 2 else oak, .16), yaw=rand(-.025, .025))
+    for s in sides:
+        # Cross beams at z=2.76 and diagonal X-braces below & above mid-deck
+        rod((-1.22, s * 1.22, 2.74), (1.22, s * 1.22, 2.74), .09, wood, 6)
+        rod((s * 1.22, -1.22, 2.74), (s * 1.22, 1.22, 2.74), .09, wood, 6)
+        beam((-1.32, s * 1.32, .35), (1.16, s * 1.16, 2.68), .1, drift)
+        beam((1.32, s * 1.32, .35), (-1.16, s * 1.16, 2.68), .1, wood)
+        beam((s * 1.16, -1.16, 2.95), (s * .92, .92, 5.45), .095, drift)
+        beam((s * 1.16, 1.16, 2.95), (s * .92, -.92, 5.45), .095, wood)
+    # Patched red/ochre windbreak cloth hung on one side of mid-deck
+    panel([(-1.12, 3.85), (1.12, 3.92), (1.16, 2.94), (-1.16, 2.94)], 1.18, .06, sail_red)
+    panel([(-.45, 3.72), (.55, 3.76), (.52, 3.12), (-.48, 3.1)], 1.14, .06, sail_ochre)
+    # Climbing wooden ladder up the front-left (-Y)
+    for lx in (-.45, .15):
+        rod((lx, -1.48, -.25), (lx, -1.02, 5.82), .055, oak, 6)
+    for k in range(13):
+        t = k / 12
+        ly = -1.46 + t * .44
+        lz = .35 + t * 5.2
+        rod((-.48, ly, lz), (.18, ly, lz), .038, pine, 5)
+    # Upper crow's nest platform (z = 5.65..6.85) — salvaged barrel-stave octagonal basket
+    cone(0, 0, 5.56, 5.76, 1.36, 1.44, wood, 10)
+    for i in range(12):
+        ang = i * tau / 12
+        with local(0, 0, 6.26, yaw=ang):
+            block(0, -1.36, rand(-.03, .03), .64, .11, 1.06,
+                  kit.jitter(drift if i % 2 else oak, .16))
+    for hz in (5.92, 6.56):
+        add(harbor.ring(hz, 1.45, .045, "Hoop", iron, 14, 4))
+    # Cantilevered struts under crow's nest
+    for a in (0, pi / 2, pi, 3 * pi / 2):
+        with local(yaw=a):
+            beam((0, -.92, 4.75), (0, -1.36, 5.64), .11, oak)
+    # Topmast + patched sailcloth sun canopy + skull-and-bones banner at masthead!
+    rod((.18, .22, 5.68), (.12, .16, 8.75), .095, drift, 8)
+    # Small patched sail awning rigged off rear mast over half the crow's nest
+    rod((-.85, .62, 7.65), (.98, .62, 7.52), .055, wood, 6)
+    pts = [(-.82, .62, 7.62), (.92, .62, 7.5), (.88, -.68, 7.18), (-.82, -.68, 7.26),
+           (-.82, .62, 7.69), (.92, .62, 7.57), (.88, -.68, 7.25), (-.82, -.68, 7.33)]
+    add(kit.hexa(pts, "NestCanopy", sail_ochre))
+    skull_banner(.12, .16, 8.15, -.25, .92)
+    # Storytelling props: mid-deck barrel + hanging lantern + base barrels & rope coil
+    barrel(.75, .25, 2.9, .27, .6, oak)
+    lamp(.98, -1.16, 2.38)
+    barrel(.98, -.78, 0, .3, .66, oak)
+    crate(-.88, .68, 0, .64, .25, pine)
+    for k in range(3):
+        add(harbor.ring(.08 + k * .09, .34 - k * .02, .05, "Coil", rope, 10, 4, .88, .75))
+    return -.15, -1.65
+
+
+# --- Farm (Coastal Farmstead) -----------------------------------------
+
+ember, coal, salt_cry = map(C, ("E85424", "272628", "DDE8EC"))
+
+
+def thatch_roof(length, span, eave, rise, wall=0, rows=5):
+    """Cozy thick layered golden-straw thatch roof with staggered bundles & pinned ridge."""
+    r = span / 2
+    l = length / 2
+    peak = eave + rise
+    if wall:
+        with local(yaw=pi / 2):
+            panel([(-r + .24, eave - .1), (r - .24, eave - .1), (0, peak - .08)], 0, wall, cream)
+            for s in sides:
+                block(0, s * wall / 2, eave - .02, span - .68, .15, .17, wood)
+                block(0, s * wall / 2, eave + rise * .44, .15, .16, rise * .88, wood)
+    for s in sides:
+        angle = -s * atan2(rise, r)
+        block(0, s * r / 2, eave + rise / 2, length - .06, hypot(r, rise) + .04, .16, dark, pitch=angle)
+        for j in range(rows):
+            f0 = (j - .16) / rows
+            f1 = (j + 1.05) / rows
+            t_thick = .23 - .016 * j
+            count = max(5, round(length / .68))
+            cuts = [-l - .06] + [-l + (i - .45 * (j % 2)) * length / count + rand(-.04, .04)
+                                 for i in range(1, count + j % 2)] + [l + .06]
+            for idx, (x0, x1) in enumerate(zip(cuts, cuts[1:])):
+                sag = rand(-.02, .02)
+                pts = []
+                for dz_off in (.05, .05 + t_thick):
+                    for f in (f0, f1):
+                        y_p = s * r * (1 - f)
+                        z_p = eave + rise * f + dz_off + sag + (.055 if f == f0 else 0)
+                        for x in (x0, x1):
+                            pts.append((x, y_p, z_p))
+                hexa_pts = [pts[0], pts[1], pts[3], pts[2], pts[4], pts[5], pts[7], pts[6]]
+                col = mix(thatch, thatch_dark, rand(0.0, .42))
+                add(kit.hexa(hexa_pts, "Thatch", kit.jitter(col, .08)))
+    # Rounded straw bolster ridge + crossed wooden thatch pins
+    rod((-l - .08, 0, peak + .22), (l + .08, 0, peak + .22), .22, thatch_dark, 8)
+    for i in range(max(3, round(length / 1.1))):
+        rx = -l + .48 + i * (length - .96) / max(1, round(length / 1.1) - 1)
+        for s in sides:
+            beam((rx, s * .24, peak + .1), (rx, -s * .14, peak + .46), .06, wood)
+
+
+def hay_bale(x, y, z, yaw=0, w=.92, d=.62, h=.56):
+    with local(x, y, z + h / 2, yaw):
+        block(0, 0, 0, w, d, h, kit.jitter(thatch, .1), .03)
+        for sx in (-w * .24, w * .24):
+            block(sx, 0, 0, .06, d + .04, h + .04, rope)
+
+
+def log_stack(x, y, z, yaw=0, length=2.0):
+    with local(x, y, z, yaw):
+        coords = [(-.42, .2), (0, .2), (.42, .2), (-.21, .56), (.21, .56), (0, .9)]
+        for ly, lz in coords:
+            rod((-length / 2, ly, lz), (length / 2, ly, lz), .19, kit.jitter(wood, .14), 8)
+            for s in sides:
+                rod((s * (length / 2 - .02), ly, lz), (s * (length / 2 + .02), ly, lz), .15, pine, 8)
+
+
+def wagon_wheel(x, y, z, yaw=0, tilt=0.14, r=.58):
+    with local(x, y, z, yaw, pitch=tilt):
+        add(harbor.ring(0, r, .065, "Rim", oak, 12, 4))
+        add(harbor.ring(0, r + .055, .024, "Tire", iron, 12, 4))
+        cone(0, 0, -.12, .12, .13, .13, wood, 8)
+        for i in range(6):
+            ang = i * pi / 3
+            rod((0, 0, 0), (r * cos(ang), r * sin(ang), 0), .035, pine, 5)
+
+
+def farm_cottage_a():
+    """Cozy single-storey coastal farmhouse with thick golden thatch roof & flower boxes."""
+    with local(-.2, .05):
+        house(4.45, 3.75, 2.95, .52, 1)
+        thatch_roof(5.25, 4.65, 2.86, 2.35, 4.45, rows=4)
+        chimney(-1.55, .58, 5.65, .62)
+        entry = door(-1.02, -1.88, .18, paint=terra, trim=wood)
+        lamp(-.12, -1.92, 2.02)
+        window(.88, -1.88, 1.52, 0, True, flowers=True, paint=ochre, w=.82, h=1.04)
+        window(-2.23, .1, 1.54, -pi / 2, True, paint=ochre, w=.82, h=1.02)
+        window(2.23, -.15, 1.54, pi / 2, False, w=.82, h=1.02)
+        for s in sides:
+            window(s * 1.05, 1.88, 1.54, pi, False, w=.82, h=1.02)
+        # Side firewood rack + rainwater barrel on +X
+        with local(2.55, .35):
+            for y in (-.72, .72):
+                block(0, y, .65, .42, .11, 1.28, wood)
+            block(0, 0, 1.28, .54, 1.62, .12, oak, pitch=.14)
+            for k in range(3):
+                for j in range(4):
+                    rod((-.18, -.58 + j * .38, .14 + k * .24),
+                        (.18, -.58 + j * .38, .14 + k * .24), .095, kit.jitter(wood, .14), 6)
+        barrel(2.58, -1.15, 0, .31, .68, oak)
+        hay_bale(-1.75, -2.28, 0, .14, .82, .56, .52)
+    return entry[0] - .2, entry[1] + .05
+
+
+def farm_cottage_b():
+    """Compact two-storey farmhouse with warm terracotta roof (narrow width for tight lot)."""
+    house(3.92, 3.88, 5.38, .55, 1)
+    belt(3.92, 3.88, 2.86)
+    braces(3.92, 3.88, 2.94, 5.26, 2)
+    # Front-gabled terracotta roof so ±X eaves stay compact (~4.65m total width!)
+    with local(yaw=pi / 2):
+        roof(4.65, 4.62, 5.34, 1.92, 3.88, color=terra, tile=.72, rows=5)
+    chimney(-1.25, .82, 7.25, .56)
+    entry = door(-.72, -1.94, .2, paint=ochre, trim=wood)
+    lamp(.16, -1.96, 2.08)
+    window(.92, -1.94, 1.52, shutters=False, flowers=True, w=.78, h=1.04)
+    for s in sides:
+        window(s * .88, -1.94, 4.18, shutters=False, flowers=(s > 0), w=.78, h=1.02)
+        window(s * 1.96, .15, 4.18, s * pi / 2, False, w=.78, h=1.02)
+        window(s * 1.96, .15, 1.54, s * pi / 2, False, w=.78, h=1.02)
+        window(s * .85, 1.94, 4.18, pi, False, w=.78, h=1.02)
+    window(0, -1.94, 6.08, shutters=False, w=.64, h=.68)
+    # Small timber canopy over front door (sticks forward -Y, not sideways ±X)
+    with local(-.72, -1.95, 2.68):
+        roof(1.75, 1.15, -.16, .28, color=terra, half=True, rows=2, tile=.65)
+    barrel(1.42, -2.28, 0, .28, .62, oak)
+    return entry
+
+
+def farm_stables():
+    """Barn-style coastal stables with 3 open horse-stall bays, terracotta roof & hayloft."""
+    with local(0, .18):
+        # Heavy stone plinth under rear & side walls
+        footing(6.05, 4.05, .52, 1)
+        # Rear wall + side walls + gable walls (open front -Y for stalls!)
+        block(0, 1.88, 1.92, 6.05, .28, 2.92, cream, .03)
+        for s in sides:
+            block(s * 2.88, 0, 1.92, .28, 4.05, 2.92, cream, .03)
+            # Timber framing on side walls
+            block(s * 2.92, 0, 3.24, .22, 4.18, .22, dark)
+            block(s * 2.92, 0, 1.88, .18, 4.12, .16, wood)
+            window(s * 3.02, .35, 1.92, s * pi / 2, False, w=.84, h=.96)
+        block(0, 1.96, 3.24, 6.18, .22, .22, dark)
+        block(0, -1.96, 3.24, 6.18, .22, .24, wood, .02)
+        # Front 4 oak barn posts + knee braces + 3 horse stalls with half-height Dutch doors
+        xs = (-2.88, -.96, .96, 2.88)
+        for x in xs:
+            pier(x, -1.96, 2.74)
+            for t in sides:
+                if abs(x + t * .6) < 2.95:
+                    beam((x, -1.96, 2.52), (x + t * .56, -1.96, 3.22), .13, oak)
+        for x in (-.96, .96):
+            # Interior timber stall dividers
+            block(x, -.12, .95, .14, 3.62, 1.48, oak)
+        for bx in (-1.92, 0.0, 1.92):
+            # Half-height wooden stall gates (middle one ajar!)
+            yaw_g = -.32 if bx == 0 else 0.0
+            with local(bx, -1.92, .72, yaw_g):
+                block(0, 0, 0, 1.68, .1, 1.06, kit.jitter(pine, .12))
+                for z in (-.36, .36):
+                    block(0, -.05, z, 1.72, .06, .1, wood)
+                beam((-.74, -.05, -.38), (.74, -.05, .38), .08, wood)
+            # Bedding straw inside each stall
+            block(bx, .25, .14, 1.62, 2.6, .16, thatch)
+        # Steep terracotta barn roof with hayloft gable dormer + hoist beam!
+        roof(6.85, 5.05, 3.22, 2.38, 6.05, color=terra, tile=.74, rows=6)
+        with local(0, -1.35):
+            block(0, 0, 4.18, 1.78, 1.65, 1.45, cream, .025)
+            with local(yaw=pi / 2):
+                roof(2.25, 2.25, 4.88, .92, 1.65, color=terra, tile=.64, rows=3)
+            # Open hayloft door with golden hay poking out + hoist beam
+            block(0, -.84, 4.12, 1.06, .14, 1.12, dark)
+            hay_bale(0, -.86, 3.58, .08, .84, .54, .48)
+            for s in sides:
+                block(s * .72, -.88, 4.12, .38, .08, 1.12, oak, yaw=-s * .28)
+            block(0, -1.12, 5.12, .16, .95, .16, wood)
+            rod((0, -1.48, 5.08), (0, -1.48, 4.35), .035, rope, 5)
+        lamp(-2.88, -2.02, 2.28)
+        lamp(2.88, -2.02, 2.28)
+        # Wooden feeding trough + stacked hay bales beside front corners
+        block(-1.95, -2.52, .36, 1.42, .52, .48, oak, .02)
+        block(-1.95, -2.52, .58, 1.28, .38, .08, thatch)
+        hay_bale(2.35, -2.42, 0, .18, .92, .62, .54)
+        hay_bale(2.28, -2.45, .54, -.12, .84, .56, .48)
+    return 0.0, -2.35
+
+
+def farm_lumbermill():
+    """Coastal farm lumber mill with tool cabin, open saw shed, circular saw & log pile."""
+    # Enclosed tool cabin on left (-X)
+    with local(-1.92, .15):
+        house(2.68, 3.85, 3.15, .5, 1)
+        with local(yaw=pi / 2):
+            roof(4.65, 3.45, 3.1, 1.58, 3.85, color=terra, tile=.72, rows=5)
+        entry = door(-.18, -1.93, .18, paint=oak, trim=wood)
+        lamp(.72, -1.96, 2.02)
+        window(-1.34, .1, 1.56, -pi / 2, True, paint=terra, w=.8, h=.98)
+        window(0, 1.93, 1.56, pi, False, w=.82, h=1.0)
+    # Open sawmill shed roof extending +X
+    with local(-.15, .15, yaw=pi / 2):
+        roof(4.55, 7.15, 2.86, 1.05, color=terra, half=True, rows=6, tile=.78)
+    # Timber saw-bay posts + stone deck extending -0.42m
+    block(1.38, .15, -.16, 4.15, 4.15, .52, mortar, .03)
+    block(1.38, .15, .14, 4.05, 4.05, .12, sand, .02)
+    for t in sides:
+        pier(3.15, .15 + t * 1.86, 2.52)
+        beam((3.15, .15 + t * 1.86, 2.15), (2.25, .15 + t * 1.86, 2.98), .15, oak)
+        block(1.35, .15 + t * 1.86, 2.88, 3.75, .18, .18, wood)
+    block(3.15, .15, 2.88, .2, 4.15, .2, wood)
+    # Heavy oak sawing bench + prominent toothed steel circular saw blade + half-sawn pine log!
+    with local(1.28, -.15, .18):
+        block(0, 0, .78, 2.95, .86, .16, oak, .02)
+        for sx in (-1.22, 0, 1.22):
+            block(sx, 0, .38, .18, .76, .76, wood)
+        # Saw blade axle & gleaming toothed steel circular saw disk cleanly visible in front of the cut
+        rod((.18, -.54, .92), (.18, .54, .92), .075, iron, 8)
+        rod((.18, -.06, 1.24), (.18, .06, 1.24), .72, C("C4CDD4"), 16)
+        rod((.18, -.09, 1.24), (.18, .09, 1.24), .18, iron, 10)
+        for i in range(14):
+            ang = i * tau / 14
+            block(.18 + .72 * cos(ang), 0, 1.24 + .72 * sin(ang), .1, .07, .1, iron)
+        # Pine log resting on saw carriage stopping right at the teeth so saw disk gleams!
+        rod((-1.36, .08, 1.06), (.05, .08, 1.06), .2, wood, 8)
+        rod((-1.38, .08, 1.06), (-1.34, .08, 1.06), .16, pine, 8)
+        rod((.36, -.22, 1.02), (1.38, -.22, 1.02), .14, pine, 6)
+        rod((.36, .22, 1.02), (1.38, .22, 1.02), .14, pine, 6)
+        # Sawdust mound under saw blade
+        ball(.18, 0, .06, .54, .48, .26, thatch)
+    # Felled log pile on front-right + neatly stacked cut boards at rear-right
+    log_stack(1.92, -1.78, .14, .08, 1.95)
+    for k in range(4):
+        for j in range(3):
+            block(.72 + j * .42, 1.38, .25 + k * .14, .38, 1.55, .12,
+                  kit.jitter(pine, .15), yaw=rand(-.02, .02))
+    return entry[0] - 1.92, entry[1] + .15
+
+
+def farm_mine():
+    """Mine entrance carved into a faceted coastal rock face with timber adit, rails & ore cart."""
+    # Layered coastal quarry rock face behind and above the mine mouth (extends to -0.48m)
+    block(0, .75, -.12, 5.6, 3.8, .72, rock_dark, .04)
+    boulders = [
+        (0, 1.1, 2.25, 2.55, 1.95, 2.35, rock_light, 2),
+        (-1.85, .55, 1.45, 1.48, 1.55, 1.75, stone, 2),
+        (1.88, .48, 1.55, 1.52, 1.58, 1.82, rock_light, 2),
+        (-1.15, 1.45, 3.15, 1.45, 1.25, 1.45, stone, 2),
+        (1.12, 1.28, 3.35, 1.58, 1.32, 1.52, rock_light, 2),
+        (0, 1.55, 3.85, 1.72, 1.18, 1.25, stone, 2),
+        (-2.38, -.35, .58, .88, .95, .86, rock_dark, 1),
+        (2.42, -.28, .66, .95, .98, .92, stone, 1),
+        (-.62, .85, 3.42, 1.15, 1.05, .95, rock_dark, 1),
+        (1.65, 1.62, 2.35, 1.15, 1.08, 1.15, rock_dark, 1),
+    ]
+    for bx, by, bz, rx, ry, rz, col, sd in boulders:
+        add(kit.blob((bx, by, bz), (rx, ry, rz), "Crag", kit.jitter(col, .1), subdiv=sd, noise=.14))
+    # Shadowed deep mine tunnel recess facing -Y
+    block(0, -.38, 1.15, 1.92, 1.45, 2.28, charcoal)
+    # Heavy notched timber mine-portal frames (two bays deep!)
+    for py in (-.65, -1.25):
+        for s in sides:
+            block(s * 1.08, py, 1.18, .28, .28, 2.55, wood, .022)
+            beam((s * .98, py, 1.78), (s * .45, py, 2.28), .18, oak)
+        block(0, py, 2.38, 2.58, .32, .3, oak, .024)
+    # Longitudinal timber lagging boards overhead & along sides
+    for x in (-.92, -.46, 0, .46, .92):
+        block(x, -.95, 2.56, .34, 1.12, .11, kit.jitter(pine, .15))
+    for s in sides:
+        for z in (.55, 1.25, 1.92):
+            block(s * 1.22, -.95, z, .11, 1.02, .38, kit.jitter(oak, .14))
+    lamp(1.12, -1.36, 1.98)
+    # Timber sleepers & twin iron mine rails emerging from adit to y = -2.65
+    block(0, -1.55, -.2, 2.2, 2.4, .46, mortar)
+    for k in range(8):
+        ry = -.45 - k * .32
+        block(0, ry, .05, 1.38, .14, .09, kit.jitter(wood, .14))
+    for s in sides:
+        block(s * .48, -1.58, .12, .07, 2.48, .08, iron)
+    # Wooden & iron-banded ore cart sitting on the rails loaded with iron ore & sea-salt crystals!
+    with local(0, -1.92, .16):
+        # 4 iron wheels on rails
+        for s in sides:
+            for wy in (-.36, .36):
+                rod((s * .44, wy, .18), (s * .54, wy, .18), .18, iron, 8)
+        block(0, 0, .24, .88, 1.08, .12, wood)
+        # Flared hopper tub
+        pts = [(-.42, -.54, .3), (.42, -.54, .3), (.42, .54, .3), (-.42, .54, .3),
+               (-.56, -.66, .92), (.56, -.66, .92), (.56, .66, .92), (-.56, .66, .92)]
+        add(kit.hexa(pts, "CartTub", oak))
+        block(0, 0, .92, 1.18, 1.38, .09, iron)
+        # Ore & pale salt-crystal heap inside cart
+        for ox, oy, oz, r, col in (
+            (-.18, -.16, 1.02, .24, rock_dark), (.2, -.12, 1.05, .26, salt_cry),
+            (0, .22, 1.04, .28, iron), (-.05, -.05, 1.18, .22, salt_cry),
+            (.22, .25, .98, .2, rock_light),
+        ):
+            ball(ox, oy, oz, r, r * .9, r * .85, col)
+    # Quarry props: barrel + pickaxe leaning on portal + scattered boulders
+    barrel(-1.68, -1.55, 0, .29, .64, oak)
+    rod((-1.28, -1.58, .04), (-1.12, -1.36, 1.18), .035, oak, 5)
+    block(-1.12, -1.36, 1.15, .56, .08, .09, iron, yaw=.2)
+    ball(1.68, -1.78, .22, .38, .32, .28, stone)
+    return 0.0, -2.75
+
+
+def farm_blacksmith():
+    """Coastal blacksmith forge: enclosed stone/whitewash workshop + open forge bay, glowing hearth, chimney & anvil."""
+    # Enclosed left workshop (-X)
+    with local(-1.72, .1):
+        house(2.85, 4.15, 3.18, .55, 1)
+        entry = door(-.28, -2.08, .18, paint=wood, trim=stone)
+        lamp(.78, -2.12, 2.08)
+        window(-1.43, .1, 1.56, -pi / 2, True, paint=terra, w=.82, h=1.02)
+        window(0, 2.08, 1.56, pi, False, w=.84, h=1.02)
+    # Shared warm terracotta roof covering BOTH the workshop and the open forge bay!
+    with local(0, .1):
+        roof(6.68, 5.05, 3.14, 2.02, 0, color=terra, tile=.74, rows=5)
+        with local(yaw=pi / 2):
+            # yaw=+pi/2 maps local +Y -> world -X (enclosed left wall) and local -Y -> world +X (open forge bay!)
+            panel([(-2.08, 3.04), (2.08, 3.04), (0, 5.08)], 3.14, .18, cream)
+            block(0, 3.14, 3.12, 4.02, .18, .16, wood)
+            block(0, 3.14, 4.02, .16, .18, 1.82, wood)
+            # Open right timber truss gable over forge bay (+X)
+            block(0, -2.96, 3.16, 4.12, .2, .2, wood)
+            block(0, -2.96, 4.08, .18, .2, 1.88, oak)
+            for s in sides:
+                beam((s * 2.0, -2.96, 3.18), (0, -2.96, 5.05), .16, oak)
+    # Stone hearth floor under open right forge bay (+X)
+    block(1.38, .1, -.16, 3.65, 4.25, .52, mortar, .03)
+    block(1.38, .1, .14, 3.55, 4.15, .12, stone, .02)
+    # Open bay corner piers + timber eaves beam supporting shared terracotta roof
+    for t in sides:
+        pier(2.96, .1 + t * 1.98, 2.72)
+        beam((2.96, .1 + t * 1.98, 2.38), (2.15, .1 + t * 1.98, 3.14), .14, oak)
+    block(2.96, .1, 3.18, .22, 4.25, .22, wood)
+    for t in sides:
+        block(1.45, .1 + t * 1.98, 3.18, 3.18, .2, .22, wood)
+    # Open-arched stone forge hearth + glowing embers + tall chimney rising through roof at rear-right!
+    with local(1.62, 1.28):
+        block(0, 0, .55, 1.95, 1.38, .92, stone, .035)
+        block(0, 0, 1.04, 2.06, 1.48, .12, sand, .02)
+        # Rear fireback wall + two front stone hearth cheeks leaving open glowing firebox
+        block(0, .44, 1.56, 1.88, .44, .96, ashlar)
+        for s in sides:
+            block(s * .76, -.36, 1.56, .34, .44, .96, stone)
+        # Glowing coal & ember bed clearly visible in open firebox!
+        block(0, -.08, 1.14, 1.28, .92, .16, coal)
+        for ex, ey, er in ((-.32, -.18, .18), (.08, -.1, .22), (.34, -.22, .16), (-.06, -.28, .18), (.18, .05, .17)):
+            ball(ex, ey, 1.25, er, er * .92, er * .7, ember if ex < .2 else brass)
+        # Hooded stone chimney stack starting ABOVE open firebox (z = 2.02) and punching through roof
+        block(0, .12, 2.48, 1.86, 1.28, .96, stone, .035)
+        block(0, .18, 3.35, 1.36, 1.06, .95, ashlar, .03)
+        chimney(0, .24, 6.28, .92)
+        # Leather bellows beside hearth
+        with local(-1.05, -.28, 1.12, yaw=.35):
+            panel([(-.32, 0), (.32, 0), (0, .62)], 0, .18, oak)
+            rod((0, -.02, -.07), (.45, .12, 0), .06, iron, 6)
+    # Classic horn anvil on heavy oak chopping stump front-center in open bay!
+    with local(1.45, -.78, .18):
+        cone(0, 0, 0, .68, .38, .35, wood, 10)
+        cone(0, 0, .66, .7, .33, .33, pine, 10)
+        # Iron anvil base, waist, face, and conical horn
+        block(0, 0, .78, .54, .34, .14, iron)
+        block(0, 0, .92, .34, .24, .18, iron)
+        block(-.04, 0, 1.08, .66, .32, .16, C("454D59"), .018)
+        with local(.32, 0, 1.09, roll=-pi / 2):
+            cone(0, 0, -.02, .34, .14, .03, C("454D59"), 8)
+    # Wooden quenching water tub + weapon rack + coal pile
+    cone(2.45, -.95, .18, .78, .38, .42, oak, 10)
+    cone(2.45, -.95, .7, .74, .36, .36, teal, 10)
+    add(harbor.ring(.58, .41, .03, "TubHoop", iron, 10, 4, 2.45, -.95))
+    # Glowing coal heap on front-right corner
+    for cx, cy, cr in ((2.58, .12, .22), (2.38, .32, .2), (2.68, .36, .18)):
+        ball(cx, cy, .26, cr, cr, cr * .8, coal)
+    return entry[0] - 1.72, entry[1] + .1
+
+
+def farm_workshop():
+    """Coastal farm wainwright & craft workshop with golden thatch roof, porch bench & wagon wheels."""
+    with local(-.55, .1):
+        house(4.35, 3.85, 3.12, .52, 1)
+        thatch_roof(5.15, 4.78, 3.04, 2.28, 4.35, rows=4)
+        chimney(-1.55, .62, 5.75, .58)
+        entry = door(-.88, -1.93, .18, double=False, paint=ochre, trim=wood)
+        lamp(.05, -1.96, 2.08)
+        window(1.02, -1.93, 1.56, 0, True, paint=terra, w=.86, h=1.04)
+        window(-2.18, .15, 1.56, -pi / 2, True, paint=terra, w=.82, h=1.02)
+        for s in sides:
+            window(s * 1.02, 1.93, 1.56, pi, False, w=.82, h=1.02)
+    # Covered side craft-porch lean-to on +X with workbench, barrels & leaning wagon wheel!
+    with local(2.38, .1):
+        block(0, 0, -.16, 1.75, 3.65, .48, mortar, .03)
+        block(0, 0, .1, 1.68, 3.55, .1, sand)
+        for y in (-1.58, 1.58):
+            pier(.72, y, 2.05)
+            beam((.72, y, 1.78), (-.25, y, 2.65), .12, oak)
+        block(.72, 0, 2.42, .16, 3.45, .16, wood)
+        with local(-.55, 0, 2.86, yaw=pi / 2):
+            roof(3.95, 3.05, -.46, .52, color=terra, half=True, rows=3, tile=.72)
+        # Carpenter's workbench + sawhorse + crates/barrels
+        block(-.05, .35, .86, .78, 2.15, .12, pine, .018)
+        for y in (-.52, 1.22):
+            block(-.05, y, .44, .64, .14, .82, wood)
+        crate(.18, -1.18, .12, .62, .2, pine)
+        barrel(-.35, -1.35, .12, .28, .62, oak)
+        # Leaning wooden wagon wheel propped upright against front post!
+        wagon_wheel(.86, -.52, .68, yaw=pi / 2 + .18, tilt=pi / 2 - .18, r=.56)
+    # Flour sacks leaning beside front-left step
+    for sx, sy, sr in ((-2.28, -2.02, .28), (-1.82, -2.12, .25)):
+        ball(sx, sy, .34, sr, sr * .85, .38, linen)
+    return entry[0] - .55, entry[1] + .1
+
+
+b02_builders = [
+    navy_keep, navy_barracks, navy_archery, navy_watchtower, navy_cannon_tower, navy_siege_tower,
+    pirate_tent, pirate_shack, pirate_lookout,
+    farm_cottage_a, farm_cottage_b, farm_stables, farm_lumbermill, farm_mine, farm_blacksmith, farm_workshop,
+]
+
+
+def b02_gallery(data):
+    """Contact sheet of all 16 Batch b02 buildings (Navy, Pirates, Farm) with 1.7 m red scale box."""
+    kit.reset()
+    right = Vector((14, 8, 0)).normalized()
+    back = Vector((-8, 14, 0)).normalized()
+    rows = [
+        [("navy_keep", -25), ("navy_barracks", -14), ("navy_watchtower", -4),
+         ("navy_cannon_tower", 6), ("navy_siege_tower", 16), ("navy_archery", 26)],
+        [("pirate_tent", -22), ("pirate_shack", -11), ("pirate_lookout", 0),
+         ("farm_cottage_a", 11), ("farm_cottage_b", 22)],
+        [("farm_stables", -23), ("farm_lumbermill", -11), ("farm_mine", 1),
+         ("farm_blacksmith", 13), ("farm_workshop", 25)],
+    ]
+    for row, items in enumerate(rows):
+        for name, col in items:
+            pos = right * col + back * (20 - 20 * row)
+            load_glb(name, pos)
+            door_x, door_z = data[name + ".glb"]["door"]
+            kit.box(pos + Vector((door_x - .12, -door_z - 1.05, .85)), (.5, .38, 1.7), "1.7 m", red)
+    preview("contact_sheet", 9, True)
+builders = [fisher_house_a, fisher_house_b, harbor_tavern, harbor_townhall, harbor_market, harbor_workshop, harbor_chapel, shipyard_shed, harbor_watermill, coastal_windmill, coastal_windmill_sails] + b02_builders
 
 
 def preview(name, h, sheet=False):
@@ -963,21 +2023,27 @@ def verify(name, info):
     limits = dict(harbor_townhall=(9,7),harbor_market=(8,6),harbor_tavern=(9,7),
                   fisher_house_a=(7,6),fisher_house_b=(6,6),harbor_chapel=(7,10),
                   harbor_workshop=(8,6),shipyard_shed=(11,7),harbor_watermill=(8,7),
-                  coastal_windmill=(6,6),coastal_windmill_sails=(6,6))
-    budget = 9000 if name in ("harbor_townhall","harbor_chapel","shipyard_shed") else 6000
+                  coastal_windmill=(6,6),coastal_windmill_sails=(6,6),
+                  navy_keep=(9.2,8.0),navy_barracks=(7.6,6.0),navy_archery=(7.2,5.2),
+                  navy_watchtower=(5.0,5.0),navy_cannon_tower=(5.2,5.4),navy_siege_tower=(5.2,5.2),
+                  pirate_tent=(5.4,5.0),pirate_shack=(6.8,5.4),pirate_lookout=(4.6,4.6),
+                  farm_cottage_a=(6.2,5.2),farm_cottage_b=(5.0,5.2),farm_stables=(7.4,5.8),
+                  farm_lumbermill=(7.6,6.0),farm_mine=(7.2,6.4),farm_blacksmith=(7.4,5.8),
+                  farm_workshop=(7.3,5.6))
+    budget = 9000 if name in ("harbor_townhall","harbor_chapel","shipyard_shed","navy_keep") else 6000
     raw = (out/(name+".glb")).read_bytes()
     doc = json.loads(raw[20:20+struct.unpack_from("<I",raw,12)[0]])
     assert len(doc["meshes"]) == len(doc["materials"]) == len(doc["nodes"]) == 1
     assert not doc.get("images") and not doc.get("textures")
     prim, = doc["meshes"][0]["primitives"]
     assert prim["material"] == 0 and set(prim["attributes"]) == {"POSITION","NORMAL","COLOR_0"}
-    assert doc["accessors"][prim["indices"]]["count"] == 3*info["tris"] <= 3*budget
+    assert doc["accessors"][prim["indices"]]["count"] == 3*info["tris"] <= 3*budget, f"{name}: tris {info['tris']} > {budget}"
     pos = doc["accessors"][prim["attributes"]["POSITION"]]
     lo, hi = pos["min"], pos["max"]
     for i, limit, dimension in zip((0,2),limits[name],info["footprint"]):
-        assert max(abs(lo[i]),abs(hi[i])) <= limit/2 and abs(hi[i]-lo[i]-dimension)<.001, name
+        assert max(abs(lo[i]),abs(hi[i])) <= limit/2 and abs(hi[i]-lo[i]-dimension)<.001, f"{name} dim {dimension} limit {limit}"
     if info["door"]:
-        assert lo[1] <= -.39 and abs(hi[1]-info["height"])<.001
+        assert lo[1] <= -.39 and abs(hi[1]-info["height"])<.001, f"{name} lo[1]={lo[1]}"
         assert max(abs(lo[i]+hi[i]) for i in (0,2))<.001, name
     else:
         assert abs(hi[1]-lo[1]-info["height"])<.001
@@ -988,16 +2054,20 @@ if __name__ == "__main__":
     out.mkdir(parents=True,exist_ok=True)
     audit.mkdir(parents=True,exist_ok=True)
     names = [Path(s).stem for s in sys.argv[sys.argv.index("--")+2:]]
+    want_b02_sheet = "b02_sheet" in names
+    names = [n for n in names if n != "b02_sheet"]
     unknown = set(names)-{fn.__name__ for fn in builders}
     if unknown:
         raise ValueError("Unknown building names: "+str(unknown))
     manifest = out/"manifest.json"
-    data = json.loads(manifest.read_text()) if names and manifest.exists() else {}
+    data = json.loads(manifest.read_text()) if (names or want_b02_sheet) and manifest.exists() else {}
     for fn in builders:
-        if not names or fn.__name__ in names:
+        if (not names and not want_b02_sheet) or fn.__name__ in names:
             data[fn.__name__+".glb"] = build(fn)
             verify(fn.__name__,data[fn.__name__+".glb"])
             manifest.write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
-    if all((out/(fn.__name__+".glb")).exists() and fn.__name__+".glb" in data for fn in builders):
+    if want_b02_sheet and all((out/(fn.__name__+".glb")).exists() and fn.__name__+".glb" in data for fn in b02_builders):
+        b02_gallery(data)
+    if not names and not want_b02_sheet and all((out/(fn.__name__+".glb")).exists() and fn.__name__+".glb" in data for fn in builders[:11]):
         gallery(data)
 

@@ -856,3 +856,53 @@ Code cuối được chép về repo để dựng lại được.
 - Trên quảng trường cảng vẫn còn xe đẩy cam và đống đá đền kiểu KayKit, lệch tông.
 - 3 khu Navy, Pirates, Farm vẫn dùng KayKit (đợt sau).
 - Chi phí làm mờ của nhà sát camera chưa tối ưu.
+
+## 35. R2 · Đồn Hải Quân, Pháo Đài Hải Tặc & Trang Trại: 16 building Blender mới · 17/12/2026
+
+**Vấn đề.** Ba khu còn lại của R2 (Đồn Hải Quân, Pháo Đài Hải Tặc, Trang Trại Bờ Đồi) vẫn dùng building KayKit hexagon phóng to ~4 lần với tông vàng/đỏ/xanh lá chói, lệch mạnh so với khu Harbor đã thay ở mục 34; riêng khu Hải Tặc có nhà đá và tháp đỏ cao ở `(137..145, 49)` nằm ngay phía camera `+X/+Z` che kín nhân vật.
+
+**Asset (đợt 2 — Navy, Pirates, Farm).**
+- Mở rộng `tools/blender/make_coast_buildings.py` (giữ nguyên 11 asset khu Harbor), xuất 16 GLB mới vào `assets/custom/environment/coast/buildings/` và cập nhật `manifest.json` (tổng 27 file).
+- Mọi file là 1 mesh, 1 material vertex color + AO bake, không texture ngoài, chân móng chìm ≥ 0.4 m, cửa chính quay Godot `+Z`. Tổng 16 file mới = 57,968 tam giác (mọi nhà ≤ 6k, landmark `navy_keep` ≤ 9k):
+  - **Navy (6):** `navy_keep` (7,776 tris — pháo đài đá xám ấm có cổng vòm song sắt + chòi gác góc), `navy_barracks` (5,416 tris — trại đá có hành lang gỗ tầng 2), `navy_watchtower` (3,532 tris — tháp canh đá vuông mái phiến xanh), `navy_cannon_tower` (4,504 tris — pháo đài tròn có 2 đại bác qua lỗ châu mai), `navy_siege_tower` (2,608 tris — kho đá + sàn máy bắn đá), `navy_archery` (2,400 tris — bãi bắn cung mái che thấp + 3 bia hướng về camera).
+  - **Pirates (3):** `pirate_tent` (1,584 tris — lều vải buồm vá đỏ/vàng đất trên cọc gỗ dạt), `pirate_shack` (2,852 tris — lều mái thân thuyền lật úp + cửa sổ tròn đồng + cờ đầu lâu), `pirate_lookout` (2,148 tris — tháp canh khung gỗ dạt + tổ quạ + cờ đầu lâu).
+  - **Farm (7 + tái dùng `coastal_windmill`):** `farm_cottage_a` (3,644 tris — mái rơm vàng), `farm_cottage_b` (4,330 tris — nhà 2 tầng mái ngói đất nung gọn 4.94 m), `farm_stables` (3,904 tris — chuồng ngựa 3 ngăn + gác rơm có ròng rọc), `farm_lumbermill` (4,142 tris — xưởng cưa đĩa thép + đống gỗ), `farm_mine` (1,688 tris — cửa hầm mỏ trên vách đá + ray sắt & xe goòng quặng muối), `farm_blacksmith` (3,680 tris — lò rèn mở + bếp than hồng + đe + ống khói đá), `farm_workshop` (4,164 tris — xưởng nông cụ mái rơm + bánh xe gỗ).
+- Đã kiểm tra ảnh từng asset và bảng tổng hợp `C:/tmp/art-audit/b02_r2_districts/contact_sheet.png` (có hộp chuẩn 1.7 m).
+
+**Ghép vào Godot (`r2_coast_builder.gd`, `_review_coast_play.gd`).**
+- Mở rộng `CUSTOM_BUILDING` cho `"Navy"`, `"Pirates"`, `"Farm"` (giữ fallback về KayKit nếu thiếu file), bật `occlude` dither và va chạm như khu Harbor.
+- Tổng quát hoá `_windmill_sails` thành `Array[Node3D]` để quay đồng thời cả cối xay gió khu Harbor và khu Farm (lệch pha nhẹ).
+- Bổ sung 5 góc chụp kiểm tra (`20_hai_quan_dong`, `21_nong_trai_nam`, `22_mo_da`, `23_coi_xay_nong_trai`, `24_hai_tac_bai`) vào `tools/_review_coast_play.gd`.
+
+**Bố cục.**
+- `navy_barracks` dịch nhẹ sang `(93.2, -26)` tránh sát prop máy bắn đá ở `(99, -28)`.
+- `pirate_shack` dịch sang `(138.0, 48.4)` để tách khỏi máy bắn đá `(135, 51)`; hai `pirate_tent` xoay `+0.35` và `-0.45` rad hướng vào sân trại.
+- `pirate_lookout` dời từ `(145, 49)` sang `(134.5, 39.0)` (góc tây bắc trại, canh lối qua cầu đá) để không chắn camera `+X/+Z` và bỏ bóng mờ toàn khung hình tại `09_hai_tac`.
+- Không thay đổi vị trí POI/NPC/rương trong `data/world/regions.json`.
+
+**Đo (cùng phiên, bản cũ → bản mới, Intel UHD 730, 1280×720).**
+
+| Góc chụp | Bản cũ (ms / prims) | Bản mới (ms / prims) |
+|---|---|---|
+| `05_hai_quan` | 8.80–18.53 ms / 306k | 10.61–23.85 ms / 279k |
+| `20_hai_quan_dong` | 17.93 ms / 191k | 10.49–16.10 ms / 171k |
+| `07_nong_trai` | 14.76–17.59 ms / 603k | 23.85 ms / 562k |
+| `21_nong_trai_nam` | 16.17 ms / 458k | 21.24–24.16 ms / 420k |
+| `22_mo_da` | 16.80 ms / 467k | 16.42–20.54 ms / 431k |
+| `23_coi_xay_nong_trai` | 12.39 ms / 580k | 16.11–16.42 ms / 519k |
+| `09_hai_tac` | 12.32–17.85 ms / 320k | 17.34–26.13 ms / 278k |
+| `24_hai_tac_bai` | 14.24 ms / 374k | 14.51–16.91 ms / 280k |
+
+- Số tam giác dựng khung (primitives) giảm 7–25% ở cả 8 góc chụp. Thời gian GPU trên Intel UHD 730 dao động lớn giữa các lượt chạy và tăng thêm vài ms tại góc có nhà sát camera (`07_nong_trai`, `21_nong_trai_nam`) do chi phí dither `occlude` đã ghi nhận ở mục 34.
+
+**Kiểm tra.**
+- `world_route_test`: PASS.
+- `smoke_test`: PASS.
+- `village_npc_test`: PASS.
+- `chapter2_test`: PASS.
+- `quest_npc_audit_test`: PASS (0 vấn đề).
+- `world_stream_test`: PASS.
+
+**Còn tồn.**
+- Các prop KayKit rời trong 3 khu (đại bác vàng/đỏ, máy bắn đá, cờ lớn, xe đẩy cam ở nông trại, tàu đỏ lớn ở bãi hải tặc, đền đá nhỏ) chưa thay nên vẫn hơi chói so với nhà Blender mới.
+- Chi phí shader dither `occlude` khi nhà cao nằm sát trước camera (như `farm_cottage_b` tại `07_nong_trai`) vẫn chưa tối ưu (chung với mục 34).

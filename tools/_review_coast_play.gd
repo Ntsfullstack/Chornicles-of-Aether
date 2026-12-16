@@ -24,6 +24,11 @@ const SHOTS := [
     ["17_coi_xay_gio", "", Vector3(123, 0, -14)],
     ["18_xuong_tau", "", Vector3(138, 0, -5)],
     ["19_toa_cang_vu", "", Vector3(113, 0, -3)],
+    ["20_hai_quan_dong", "", Vector3(99, 0, -24)],
+    ["21_nong_trai_nam", "", Vector3(84, 0, 41)],
+    ["22_mo_da", "", Vector3(108, 0, 44)],
+    ["23_coi_xay_nong_trai", "", Vector3(68, 0, 35)],
+    ["24_hai_tac_bai", "", Vector3(140, 0, 38)],
 ]
 
 func _initialize() -> void:
