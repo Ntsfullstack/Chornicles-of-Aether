@@ -375,4 +375,5 @@ def stone_bridge():
     finish(objs, out_dir + "/stone_bridge.glb", ao_strength=0.6, ground_z=WATER, weather=weather)
 
 
-stone_bridge()
+if __name__ == "__main__":
+    stone_bridge()

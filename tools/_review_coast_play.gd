@@ -18,6 +18,8 @@ const SHOTS := [
     ["11_song_giua", "", Vector3(118, 0, 16)],
     ["12_nguon_song", "", Vector3(100, 0, 15)],
     ["13_cau_da", "", Vector3(127, 0, 15)],
+    ["14_cau_tau", "", Vector3(153, 0, 0)],
+    ["15_hai_dang_thap", "", Vector3(160, 0, -22)],
 ]
 
 func _initialize() -> void:

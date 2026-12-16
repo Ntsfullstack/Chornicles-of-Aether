@@ -644,3 +644,62 @@ Code cuối được chép về repo để dựng lại được.
   | Hồ nguồn | 10,7 ms |
 
 - Smoke test: exit 0. Có lỗi `add_child`/`is_inside_tree` từ `ui/components/npc_face.gd` khi chụp mặt NPC ở chế độ headless; file này không bị đổi và lỗi không liên quan tới sông.
+
+## 31. R2 · Bến Hải Phong (cầu tàu gỗ) + Hải Đăng mới · 16/12/2026
+
+**Hiện trạng trước khi sửa (đã xem ảnh).**
+- Khu bến không có cầu tàu: hai tấm `docks_blue` KayKit gần như không thấy, đồ vật rải trên cỏ.
+- Tàu `ship_blue_full` và `Ship_Small` nằm giữa camera và lối đi, che kín khung hình. GPU khu bến 20,9 ms.
+- Hải đăng là 3 khối tháp KayKit xám chồng lên nhau, đèn là trụ 8 cạnh.
+- Đá rêu cỡ 2,8–3,0 chắn ngay trước camera trên lối lên hải đăng.
+
+**Asset mới (Blender).** Script `tools/blender/make_harbor_assets.py`, dùng chung helper của `make_river_assets.py`.
+- `lighthouse.glb` (20k tri, 1 mesh):
+  - chân đá bát giác 4 hàng khối so le;
+  - móng sâu 3 m, lộ ra như bệ đá ở phía dốc xuống;
+  - cửa vòm gỗ có bản lề sắt, 4 bậc thềm đi xuống theo dốc;
+  - thân thon 5 dải trắng/đỏ có gờ chỉ, cửa sổ vòm có bậu và song;
+  - ban công trên công-xon loe, lan can sắt 2 tầng;
+  - buồng đèn khung sắt 8 thanh, mái vòm đỏ hình chuông, quả chóp vàng, cột và chong chóng gió;
+  - phong hoá: loang noise, chân ẩm, rêu sát đất.
+- `wooden_pier.glb` (16k tri):
+  - thân cầu 14 × 3 m, ván ngang so le, dầm và ván diềm;
+  - cọc tròn có giằng chéo, cọc vượt mặt sàn làm trụ dây thừng võng;
+  - sàn đầu cầu 6 × 6 m: cọc buộc tàu quấn dây, 2 đèn lồng, thang xuống nước, thùng gỗ, thùng phuy, cuộn dây;
+  - gỗ bạc nắng loang trên mặt sàn, chân cọc ẩm có rêu tảo.
+- Tự review qua 2 vòng render (`C:/tmp/art-audit/bmcp` 30–35):
+  - cửa sổ nhỏ, đỉnh vòm như hòn bi → khung vòm thật;
+  - dây thừng gãy khúc → 10 đoạn nối chồng;
+  - ván bevel 1 segment (20k → 16k tri).
+
+**Tích hợp (`r2_coast_builder.gd`).**
+- Hải đăng:
+  - hạ 0,45 m, quay cửa về tây nam (lối lên, camera thấy);
+  - va chạm trụ r 3,25;
+  - kính đèn r 1,13, 12 cạnh, ở `LIGHTHOUSE_LAMP_Y` = 18,6 m. Logic bật đèn và hiệu ứng không đổi.
+- Cầu tàu `_harbor_pier()`:
+  - sàn đi được bằng hộp va chạm, gốc tại (146, 0,9, 0,5), đầu bờ ngang mặt đất;
+  - lan can va chạm quanh mép, kéo từ đáy biển lên, nên không lọt ra biển sâu và không chui gầm;
+  - tường rạn (`_boundary`) chừa khe đúng dải cầu tàu (`_reef_wall`).
+- Bỏ `docks_blue` và cọc neo nằm trên lối cầu tàu. Mỏ neo dời sang (144, −2,5).
+- Tàu `ship_blue_full` dời tới (175, −3) và `Ship_Small` tới (181, −7), ngoài tầm camera của cả lối bến lẫn lối hải đăng. Thuyền con neo sát hai bên cầu tàu.
+- Ba tảng đá tiền cảnh lối lên hải đăng: 2,8–3,0 → 1,8–2,0 (va chạm co theo).
+- `tools/_review_coast_play.gd`: thêm shot `14_cau_tau`, `15_hai_dang_thap`.
+
+**Kiểm chứng.**
+- Đã xem ảnh trong game (`C:/tmp/art-audit/r2_docks0`).
+- Đi bộ thật (physics):
+  - từ bờ ra đầu cầu: tới nơi, đứng trên sàn y 0,9, không bị tính lội nước;
+  - đi ra mép bắc đầu cầu và mép bắc thân cầu: bị lan can chặn;
+  - lội dưới nước xuyên qua gầm cầu: bị chặn;
+  - lối dốc (146, −22) → hải đăng: tới nơi; đi vào thân tháp: bị chặn ở 3,8 m.
+- GPU (nhiễu ±1 ms):
+
+  | Shot | Trước | Sau |
+  |---|---|---|
+  | Bến | 20,9 ms | 12,6 ms |
+  | Cầu tàu | — | 11,5 ms |
+  | Cảng cá | 16,7 ms | 11,1 ms |
+  | Hải đăng | 12,7 ms | 8,3 ms |
+
+- Smoke test: exit 0. Chỉ còn các lỗi cũ (`npc_face.gd` khi chạy headless, RID rò lúc thoát).

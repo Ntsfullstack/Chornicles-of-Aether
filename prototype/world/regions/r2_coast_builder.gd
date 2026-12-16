@@ -19,6 +19,14 @@ const RiverGarden := preload("res://prototype/world/regions/r1_river_garden.gd")
 ## (tools/art/recolor_village_palette.gd). Prop KayKit chưa polish cũng dùng palette này cho khớp màu.
 const COAST_POLISHED: String = "res://assets/custom/coast_polished/"
 const POLISHED_TINT := Color(1.18, 1.16, 1.12)
+## Hải đăng + cầu tàu gỗ Bến Hải Phong (tools/blender/make_harbor_assets.py).
+const HARBOR: String = CUSTOM_ENV + "harbor/"
+const LIGHTHOUSE_LAMP_Y: float = 18.6
+## Cầu tàu: gốc = mặt sàn ở đầu bờ, chạy theo +X; thân 14 x 3 m, sàn đầu cầu 6 x 6 m.
+const PIER_ORIGIN := Vector3(146.0, 0.9, 0.5)
+const PIER_LENGTH: float = 14.0
+const PIER_WIDTH: float = 3.0
+const PIER_HEAD: float = 6.0
 
 var streamer: WorldStreamer = WorldStreamer.new()
 var _world: WorldData
@@ -151,11 +159,11 @@ func _water() -> void:
 func _add_pirate_pack(capture: bool) -> void:
     # Hai cây dừa cũ ở Bãi Hải Tặc được thay bằng ENV_Tree_Palm_01/02 trong NatureVegetation (0 draw call thừa).
     for item: Array in [
-        [PIRATE + "Ship_Small.gltf", Vector3(161.0, 0.0, 8.0), 4.8, -0.4],
+        [PIRATE + "Ship_Small.gltf", Vector3(181.0, -2.2, -7.0), 4.8, -0.4, true],
         [PIRATE + "Prop_Chest_Closed.gltf", Vector3(146.0, 0.0, 44.0), 1.3, 0.0],
     ]:
         if ResourceLoader.exists(str(item[0])):
-            _prop("PiratePack", str(item[0]), _grounded(item[1]), float(item[2]), float(item[3]), true)
+            _prop("PiratePack", str(item[0]), item[1] if item.size() > 4 else _grounded(item[1]), float(item[2]), float(item[3]), true)
     if not capture and ResourceLoader.exists(PIRATE + "Characters_Anne.gltf"):
         var anne := load(PIRATE + "Characters_Anne.gltf") as PackedScene
         var npc := anne.instantiate() as Node3D
@@ -189,10 +197,11 @@ func _build_landmarks(capture: bool) -> void:
         ["blacksmith", 91, 40, 4.0], ["workshop", 82, 46, 4.0],
     ])
     for entry: Array in [
-        ["Harbor", "docks_blue", 155, 0, 4.2, -0.37], ["Harbor", "docks_blue", 159, 2, 3.8, -0.37],
-        ["Harbor", "boatrack", 146, 4, 4.2], ["Harbor", "anchor", 145, 2, 5.0],
-        ["Harbor", "boat", 157, 7, 5.6, 0.04], ["Harbor", "boat", 162, -2, 5.6, 0.05],
-        ["Harbor", "ship_blue_full", 168, 3, 5.5, -0.55], ["Harbor", "cart_merchant", 126, 4, 4.0],
+        # Cầu tàu gỗ thay docks_blue (_harbor_pier); tàu thuyền neo phía bắc cầu tàu = phía sau theo
+        # góc camera, không che lối đi.
+        ["Harbor", "boatrack", 146, 4, 4.2], ["Harbor", "anchor", 144, -2.5, 5.0],
+        ["Harbor", "boat", 157, 7, 5.6, 0.04], ["Harbor", "boat", 156.5, -2.7, 5.6, 0.05],
+        ["Harbor", "ship_blue_full", 175, -3, 5.5, -0.55], ["Harbor", "cart_merchant", 126, 4, 4.0],
         ["Harbor", "barrel", 140, 4, 4.0], ["Harbor", "sack", 142, 5, 4.6],
         ["Harbor", "crate_long_empty", 143, -5, 4.2], ["Harbor", "pallet", 148, -5, 4.2],
         ["Harbor", "ladder", 150, -7, 4.0], ["Harbor", "bucket_water", 138, 3, 5.0],
@@ -211,8 +220,6 @@ func _build_landmarks(capture: bool) -> void:
     ]:
         var section: String = entry[0]
         var file: String = entry[1]
-        if file == "docks_blue":
-            file = "building_" + file
         var at: Vector2 = Vector2(entry[2], entry[3])
         if entry.size() == 6:
             _prop(section, file, Vector3(at.x, float(entry[5]), at.y), float(entry[4]))
@@ -230,6 +237,7 @@ func _build_landmarks(capture: bool) -> void:
         var at: Vector3 = _world.poi_position(id)
         var color: String = {"coast_shrine_navy": "yellow", "coast_shrine_harbor": "blue", "coast_shrine_farm": "green"}[id]
         _place("Shrines", "building_shrine_" + color, Vector2(at.x, at.z - 2.6), 3.4)
+    _harbor_pier()
     _lighthouse(capture)
 
 func _district(section: String, color: String, buildings: Array) -> void:
@@ -240,22 +248,32 @@ func _district(section: String, color: String, buildings: Array) -> void:
 func _lighthouse(capture: bool) -> void:
     var path: Vector3 = _world.poi_position("coast_lighthouse")
     var at: Vector2 = Vector2(path.x + 4.0, path.z - 1.5)
-    var base: Vector3 = Vector3(at.x, Layout.baked_height(at) - 0.22, at.y)
-    _prop("Lighthouse", "building_tower_base_blue", base, 5.6, 0.0, true)
-    _prop("Lighthouse", "building_tower_A_blue", base + Vector3.UP * 6.9, 4.4)
-    _prop("Lighthouse", "building_tower_B_blue", base + Vector3.UP * 12.2, 3.8)
+    # Hải đăng dựng trong Blender (tools/blender/make_harbor_assets.py): móng đá sâu 3 m lộ ra phía dốc
+    # xuống, cửa + bậc thềm quay về lối lên (tây nam), kính buồng đèn = lamp bên dưới ở LIGHTHOUSE_LAMP_Y.
+    var base: Vector3 = Vector3(at.x, Layout.baked_height(at) - 0.45, at.y)
+    _prop("Lighthouse", HARBOR + "lighthouse.glb", base, 1.0, -PI * 0.25)
+    var tower := StaticBody3D.new()
+    tower.name = "LighthouseCollider"
+    tower.position = base + Vector3.UP * 3.0
+    var tower_shape := CollisionShape3D.new()
+    var tower_cylinder := CylinderShape3D.new()
+    tower_cylinder.radius = 3.25
+    tower_cylinder.height = 10.0
+    tower_shape.shape = tower_cylinder
+    tower.add_child(tower_shape)
+    add_child(tower, true)
     var lamp: MeshInstance3D = MeshInstance3D.new()
     var cage: CylinderMesh = CylinderMesh.new()
-    cage.top_radius = 0.65
-    cage.bottom_radius = 0.82
-    cage.height = 1.1
-    cage.radial_segments = 8
+    cage.top_radius = 1.13
+    cage.bottom_radius = 1.13
+    cage.height = 1.4
+    cage.radial_segments = 12
     var glass: StandardMaterial3D = StandardMaterial3D.new()
     glass.albedo_color = Color("#E5B66D")
     glass.emission = Color("#F4BA59")
     lamp.mesh = cage
     lamp.material_override = glass
-    lamp.position = base + Vector3.UP * 22.0
+    lamp.position = base + Vector3.UP * LIGHTHOUSE_LAMP_Y
     lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(lamp)
     beacon = OmniLight3D.new()
@@ -279,11 +297,11 @@ func _build_lighthouse_rock() -> void:
         [COAST_ENV + "ENV_Rock_Coastal_02.glb", 144.0, -32.0, 3.4, -0.9, 0.4],
         [COAST_ENV + "ENV_Rock_Coastal_03.glb", 153.0, -32.7, 3.6, -1.1, -0.8],
         [COAST_ENV + "ENV_Rock_Coastal_02.glb", 162.0, -34.0, 3.2, -1.2, 0.6],
-        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 167.5, -21.5, 2.9, -1.4, 1.8],
+        [COAST_ENV + "ENV_Rock_Coastal_03.glb", 168.0, -21.5, 1.9, -0.9, 1.8],
         [COAST_ENV + "ENV_Rock_Coastal_02.glb", 174.8, -24.5, 3.8, -0.9, -0.2],
         [COAST_ENV + "ENV_Rock_Coastal_03.glb", 177.5, -31.0, 3.3, -0.9, 1.2],
-        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 152.5, -15.7, 3.0, -0.6, 1.35],
-        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 161.5, -17.8, 2.8, -0.7, -0.45],
+        [COAST_ENV + "ENV_Rock_Coastal_01.glb", 152.5, -15.7, 2.0, -0.4, 1.35],
+        [COAST_ENV + "ENV_Rock_Coastal_02.glb", 161.5, -17.8, 1.8, -0.45, -0.45],
         [COAST_ENV + "ENV_Rock_Coastal_03.glb", 149.7, -27.8, 1.8, -0.2, 1.1],
         [COAST_ENV + "ENV_Rock_Coastal_01.glb", 155.7, -20.6, 1.7, -0.25, -0.8],
         [COAST_ENV + "ENV_Rock_Coastal_02.glb", 166.0, -24.0, 1.6, -0.3, 2.2],
@@ -456,7 +474,6 @@ func _add_coastal_details() -> void:
     if ResourceLoader.exists(COAST_ENV + "ENV_Prop_HarborBollard_01.glb"):
         for entry: Array in [
             [150.5, -4.5, 1.05, 0.2],
-            [151.5, 1.5, 1.05, -0.4],
             [151.0, 6.5, 1.05, 0.7],
             [144.5, -7.5, 1.00, 1.1],
             [144.0, 7.8, 1.00, -0.9],
@@ -781,11 +798,42 @@ func _boundary() -> void:
     for span: Vector2 in [Vector2(_bounds.position.y, opening.x), Vector2(opening.y, _bounds.end.y)]:
         _box_collision(Vector3(_bounds.position.x, 4, (span.x + span.y) * 0.5), Vector3(0.65, 14, span.y - span.x))
     # Shallow surf remains walkable. A continuous reef limits the depth beyond it.
+    # Chừa khe đúng dải cầu tàu (lan can va chạm hai bên cầu tàu nối kín khe).
+    var cut := Vector2(PIER_ORIGIN.z - PIER_WIDTH * 0.5 - 0.1, PIER_ORIGIN.z + PIER_WIDTH * 0.5 + 0.1)
     for z: int in range(roundi(_bounds.position.y), roundi(_bounds.end.y), 3):
         var a: Vector2 = Vector2(Layout.safe_edge(z), z)
         var b: Vector2 = Vector2(Layout.safe_edge(z + 3), z + 3)
-        var at: Vector2 = (a + b) * 0.5
-        _box_collision(Vector3(at.x, 1.0, at.y), Vector3(a.distance_to(b) + 0.45, 9, 0.65), -(b - a).angle())
+        if b.y <= cut.x or a.y >= cut.y:
+            _reef_wall(a, b)
+            continue
+        if a.y < cut.x:
+            _reef_wall(a, a.lerp(b, inverse_lerp(a.y, b.y, cut.x)))
+        if b.y > cut.y:
+            _reef_wall(a.lerp(b, inverse_lerp(a.y, b.y, cut.y)), b)
+
+func _reef_wall(a: Vector2, b: Vector2) -> void:
+    var at: Vector2 = (a + b) * 0.5
+    _box_collision(Vector3(at.x, 1.0, at.y), Vector3(a.distance_to(b) + 0.45, 9, 0.65), -(b - a).angle())
+
+## Cầu tàu gỗ Bến Hải Phong: sàn đi được (hộp va chạm), lan can va chạm quanh mép (từ đáy biển lên
+## cao hơn sàn: không lọt xuống nước sâu, không chui gầm), chừa đầu bờ để bước lên.
+func _harbor_pier() -> void:
+    var o := PIER_ORIGIN
+    _prop("Harbor", HARBOR + "wooden_pier.glb", o, 1.0)
+    var head_x: float = o.x + PIER_LENGTH + PIER_HEAD * 0.5
+    _box_collision(Vector3(o.x + PIER_LENGTH * 0.5, o.y - 0.15, o.z), Vector3(PIER_LENGTH, 0.3, PIER_WIDTH))
+    _box_collision(Vector3(head_x, o.y - 0.15, o.z), Vector3(PIER_HEAD, 0.3, PIER_HEAD))
+    var wall_y: float = (o.y + 1.3 - 3.0) * 0.5
+    var wall_h: float = o.y + 1.3 + 3.0
+    var run: float = PIER_LENGTH - 0.6
+    for side: float in [-1.0, 1.0]:
+        _box_collision(Vector3(o.x + 0.6 + run * 0.5, wall_y, o.z + side * (PIER_WIDTH * 0.5 + 0.12)),
+            Vector3(run, wall_h, 0.3))
+        _box_collision(Vector3(head_x, wall_y, o.z + side * (PIER_HEAD * 0.5 + 0.12)), Vector3(PIER_HEAD, wall_h, 0.3))
+        var stub: float = (PIER_HEAD - PIER_WIDTH) * 0.5
+        _box_collision(Vector3(o.x + PIER_LENGTH - 0.12, wall_y, o.z + side * (PIER_WIDTH * 0.5 + stub * 0.5)),
+            Vector3(0.3, wall_h, stub))
+    _box_collision(Vector3(o.x + PIER_LENGTH + PIER_HEAD + 0.12, wall_y, o.z), Vector3(0.3, wall_h, PIER_HEAD))
 
 ## Sông Cửa Biển (Layout.RIVER_*): mặt nước dùng material biển nhưng độ sâu màu ngắn hơn (lòng sông
 ## cạn vẫn ra sắc xanh sâu dần vào giữa dòng); nối ra biển ở ô RIVER_MOUTH, hồ nguồn, cầu vòm đá,
