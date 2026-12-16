@@ -47,6 +47,7 @@ var _gate_hint: Node3D
 var _claim_nodes: Dictionary[String, Node3D] = {}
 var _chests: Dictionary[String, TreasureChest] = {}
 var _sea_material: ShaderMaterial
+var _windmill_sails: Node3D
 
 func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
@@ -175,11 +176,13 @@ func _add_pirate_pack(capture: bool) -> void:
 func _build_landmarks(capture: bool) -> void:
     _district("Harbor", "blue", [
         ["townhall", 111, -8, 4.2], ["market", 121, -10, 3.8],
-        ["tavern", 112, 5, 4.0], ["home_A", 123, 12, 4.2],
-        ["home_B", 112, 13, 4.0], ["home_A", 118, -17, 4.2],
-        ["well", 119, 4, 3.3], ["church", 131, 10, 3.5],
-        ["workshop", 130, -10, 4.0], ["shipyard", 146, -8, 4.2],
-        ["watermill", 140, 10, 4.2], ["windmill", 126, -20, 3.7],
+        ["tavern", 109.5, 1.5, 4.0], ["home_A", 123, 12, 4.2],
+        ["home_B", 112, 13, 4.0], ["home_A", 131, 10, 4.2],
+        # Nhà nguyện (tháp 13 m) ở hàng Bắc: không chắn camera, cửa nhìn về chợ.
+        ["well", 119, 4, 3.3], ["church", 116, -20, 3.5],
+        # Xưởng tàu: đầu mở (+Z local) quay ra biển (+X); cối xay nước: bánh xe (+X local) quay ra sông (+Z).
+        ["workshop", 130, -10, 4.0], ["shipyard", 146, -8, 4.2, PI * 0.5],
+        ["watermill", 140, 10, 4.2, -PI * 0.5], ["windmill", 126, -20, 3.7],
     ])
     _district("Navy", "yellow", [
         ["castle", 82, -25, 3.5], ["barracks", 94, -26, 4.5],
@@ -240,10 +243,48 @@ func _build_landmarks(capture: bool) -> void:
     _harbor_pier()
     _lighthouse(capture)
 
+## Nhà Blender riêng của R2 (tools/blender/make_coast_buildings.py) thay building KayKit theo khu.
+## Cửa chính quay +Z (về phía camera); đúng tỉ lệ mét nên đặt scale 1.
+const COAST_BUILDINGS: String = COAST_ENV + "buildings/"
+const CUSTOM_BUILDING := {
+    "Harbor": {"townhall": "harbor_townhall", "market": "harbor_market", "tavern": "harbor_tavern",
+        "home_A": "fisher_house_a", "home_B": "fisher_house_b", "church": "harbor_chapel",
+        "workshop": "harbor_workshop", "shipyard": "shipyard_shed", "watermill": "harbor_watermill",
+        "windmill": "coastal_windmill", "well": "res://assets/custom/environment/village/stone_well.glb"},
+}
+
+## Cánh cối xay gió là file riêng (gốc = trục quay), quay quanh trục Z local trong update_life.
+const WINDMILL_HUB := Vector3(0.0, 6.46, 2.4475)
+
+func _add_windmill_sails(base: Vector3, yaw: float) -> void:
+    var path := COAST_BUILDINGS + "coastal_windmill_sails.glb"
+    if not ResourceLoader.exists(path):
+        return
+    _windmill_sails = (load(path) as PackedScene).instantiate() as Node3D
+    _windmill_sails.name = "WindmillSails"
+    _apply_custom_toon(_windmill_sails)
+    var basis := Basis(Vector3.UP, yaw)
+    _windmill_sails.transform = Transform3D(basis, base + basis * WINDMILL_HUB)
+    add_child(_windmill_sails)
+
+func _custom_building(section: String, kind: String) -> String:
+    var file: String = (CUSTOM_BUILDING.get(section, {}) as Dictionary).get(kind, "")
+    if file.is_empty():
+        return ""
+    var path := file if file.begins_with("res://") else COAST_BUILDINGS + file + ".glb"
+    return path if ResourceLoader.exists(path) else ""
+
 func _district(section: String, color: String, buildings: Array) -> void:
     for entry: Array in buildings:
-        _place(section, "building_%s_%s" % [entry[0], color], Vector2(entry[1], entry[2]),
-            float(entry[3]), 0.0, true)
+        var at := Vector2(entry[1], entry[2])
+        var custom := _custom_building(section, str(entry[0]))
+        if not custom.is_empty():
+            var yaw: float = float(entry[4]) if entry.size() > 4 else 0.0
+            _place(section, custom, at, 1.0, yaw, true)
+            if custom.ends_with("coastal_windmill.glb"):
+                _add_windmill_sails(_grounded(Vector3(at.x, 0, at.y)), yaw)
+            continue
+        _place(section, "building_%s_%s" % [entry[0], color], at, float(entry[3]), 0.0, true)
 
 func _lighthouse(capture: bool) -> void:
     var path: Vector3 = _world.poi_position("coast_lighthouse")
@@ -603,6 +644,8 @@ func _build_gate() -> void:
         Callable(_host, "_coast_gate_hint"))
 
 func update_life(delta: float, viewer: Vector3, show_speech: bool) -> void:
+    if is_instance_valid(_windmill_sails):
+        _windmill_sails.rotate_object_local(Vector3.BACK, 0.5 * delta)
     var nearest: Resident = null
     var best: float = Resident.SPEECH_RADIUS * Resident.SPEECH_RADIUS
     for resident: Resident in residents:
@@ -680,6 +723,13 @@ func _flush_props() -> void:
         var keep_native := path.ends_with("wooden_signpost.glb") or path.ends_with("Bush_Common_Flowers.gltf")
         if is_custom and not keep_native:
             _apply_custom_toon(source, path.contains("ENV_Rock_Coastal"))
+            if path.begins_with(COAST_BUILDINGS):
+                # Nhà che nhân vật (camera +X+Z): đục lỗ dither quanh người chơi như cây.
+                for mesh_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+                    for s in mesh_node.mesh.get_surface_count() if mesh_node.mesh != null else 0:
+                        var bm := mesh_node.mesh.surface_get_material(s) as ShaderMaterial
+                        if bm != null:
+                            bm.set_shader_parameter("occlude", true)
         elif not keep_native:
             KayKitCharacter.apply_toon(source)
             if path.begins_with(EXTRA) or polished:

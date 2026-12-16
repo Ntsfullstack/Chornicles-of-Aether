@@ -834,9 +834,9 @@
           "id": "coast_shrine_harbor",
           "type": "shrine",
           "pos": [
-            128,
+            126,
             1.2,
-            7
+            4.5
           ],
           "name": "Đền Bến Hải Phong"
         },
@@ -874,9 +874,9 @@
           "id": "coast_shipwright",
           "type": "npc",
           "pos": [
-            142,
+            141.2,
             0.941,
-            -10
+            -7
           ],
           "name": "Morten"
         },

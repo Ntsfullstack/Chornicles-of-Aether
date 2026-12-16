@@ -1,0 +1,136 @@
+{
+  "coastal_windmill.glb": {
+    "door": [
+      0.0,
+      2.408
+    ],
+    "footprint": [
+      4.97,
+      5.415
+    ],
+    "height": 10.55,
+    "hub": [
+      0.0,
+      6.46,
+      2.4475
+    ],
+    "tris": 5364
+  },
+  "coastal_windmill_sails.glb": {
+    "door": null,
+    "footprint": [
+      5.102,
+      0.475
+    ],
+    "height": 5.102,
+    "tris": 1020
+  },
+  "fisher_house_a.glb": {
+    "door": [
+      -1.62,
+      2.501
+    ],
+    "footprint": [
+      6.89,
+      5.72
+    ],
+    "height": 6.312,
+    "tris": 5768
+  },
+  "fisher_house_b.glb": {
+    "door": [
+      -1.142,
+      2.456
+    ],
+    "footprint": [
+      5.566,
+      5.579
+    ],
+    "height": 8.345,
+    "tris": 4860
+  },
+  "harbor_chapel.glb": {
+    "door": [
+      0.0,
+      4.376
+    ],
+    "footprint": [
+      6.803,
+      9.888
+    ],
+    "height": 15.18,
+    "tris": 7224
+  },
+  "harbor_market.glb": {
+    "door": [
+      0.0,
+      2.778
+    ],
+    "footprint": [
+      7.83,
+      5.576
+    ],
+    "height": 5.165,
+    "tris": 4896
+  },
+  "harbor_tavern.glb": {
+    "door": [
+      -0.54,
+      1.906
+    ],
+    "footprint": [
+      8.59,
+      6.921
+    ],
+    "height": 9.023,
+    "tris": 5966
+  },
+  "harbor_townhall.glb": {
+    "door": [
+      0.0,
+      2.653
+    ],
+    "footprint": [
+      8.84,
+      6.977
+    ],
+    "height": 12.94,
+    "tris": 8928
+  },
+  "harbor_watermill.glb": {
+    "door": [
+      -2.045,
+      3.07
+    ],
+    "footprint": [
+      7.74,
+      6.85
+    ],
+    "height": 7.995,
+    "tris": 5860
+  },
+  "harbor_workshop.glb": {
+    "door": [
+      -2.224,
+      2.535
+    ],
+    "footprint": [
+      7.872,
+      5.809
+    ],
+    "height": 5.615,
+    "tris": 4594
+  },
+  "shipyard_shed.glb": {
+    "door": [
+      0.0,
+      3.308
+    ],
+    "footprint": [
+      10.433,
+      6.805
+    ],
+    "height": 7.115,
+    "tris": 6512
+  }
+}

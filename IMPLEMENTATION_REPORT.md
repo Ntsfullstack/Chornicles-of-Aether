@@ -802,3 +802,57 @@ Code cuối được chép về repo để dựng lại được.
 **Kiểm tra.** `village_npc_test`: PASS. `world_route_test`: PASS.
 
 **Còn tồn.** Ở ảnh mép Tây có một khối vàng/hồng phía trên bên trái, nằm ngoài R0 bên kia mặt nước. Khối này có từ trước, chưa xử lý.
+
+## 34. R2 · Khu cảng: building Blender mới (Codex) thay KayKit hexagon · 17/12/2026
+
+**Vấn đề.** Toàn R2 dùng building KayKit hexagon phóng to khoảng 4 lần: trông như đồ chơi nhựa, sai tỉ lệ với nhân vật, màu kẹo theo từng khu, lệch với cầu đá và hải đăng Blender.
+
+**Asset (đợt 1, khu Harbor).**
+- Codex CLI viết `tools/blender/make_coast_buildings.py`, tái dùng helper của `make_river_assets.py` / `make_harbor_assets.py`. Brief do Claude soạn.
+- Xuất ra `assets/custom/environment/coast/buildings/`, kèm `manifest.json` ghi footprint, chiều cao, vị trí cửa, số tam giác và trục cánh cối xay.
+- 10 building + cánh cối xay rời, tổng khoảng 61k tam giác, mỗi file 4.6–8.9k tam giác, 1 mesh:
+  - toà cảng vụ có tháp đồng hồ;
+  - chợ mái che có mái bạt sọc;
+  - quán trọ có bảng hiệu cá;
+  - 2 kiểu nhà dân chài;
+  - nhà nguyện có tháp chuông;
+  - xưởng dây buồm;
+  - xưởng đóng tàu có thân tàu đóng dở;
+  - cối xay nước;
+  - cối xay gió.
+- Phong cách chung: tường vôi, khung gỗ, mái đá phiến xanh (nhà dân chài B mái ngói đỏ), vát cạnh, AO trong vertex color.
+- Claude đã xem ảnh tổng hợp `C:/tmp/art-audit/coast_buildings/contact_sheet.png` và các ảnh trong game.
+
+**Ghép vào Godot (`r2_coast_builder.gd`).**
+- `CUSTOM_BUILDING` ánh xạ loại building theo khu sang GLB; nếu chưa có file thì quay về KayKit.
+- Đặt scale 1, có va chạm. Bật `occlude` để đục lỗ dither quanh nhân vật.
+- Cánh cối xay quay trong `update_life`. Giếng dùng `stone_well.glb` của R0.
+
+**Bố cục.**
+- Nhà mới to hơn KayKit, nên dời:
+  - quán trọ sang (109.5, 1.5);
+  - POI đền Bến Hải Phong sang (126, 4.5);
+  - POI thợ đóng tàu Morten sang (141.2, −7).
+- Nhà nguyện (tháp 13 m) chuyển lên hàng Bắc (116, −20) để không chắn camera; nhà dân chài thế vào chỗ cũ.
+- Xưởng tàu: đầu mở quay ra biển. Cối xay nước: bánh xe quay ra sông.
+
+**Đo (cùng phiên, bản cũ → bản mới).**
+
+| Góc chụp | Bản cũ (ms) | Bản mới (ms) |
+|---|---|---|
+| Cảng cá | 16.7 | 16.8–18.5 |
+| Bến tàu | 19.4 | 17.1 |
+| Cầu tàu | 13.0 | 13.3 |
+| Xưởng tàu | 11.2 | 12.7 |
+| Nhà nguyện (nhà dân chài sát camera) | 15.0 | 19–26 |
+
+- Góc cuối tốn hơn là do làm mờ (dither) cả mái nhà khi nhà nằm trong 10 m trước camera.
+
+**Kiểm tra.**
+- `world_route_test`: PASS. `chapter2_test`: PASS.
+- `fishing_test` ("fish_r2_south shore and sea") fail và `treasure_loot_test` timeout. Cả hai lỗi giống hệt trên bản cũ (đã stash so sánh).
+
+**Còn tồn.**
+- Trên quảng trường cảng vẫn còn xe đẩy cam và đống đá đền kiểu KayKit, lệch tông.
+- 3 khu Navy, Pirates, Farm vẫn dùng KayKit (đợt sau).
+- Chi phí làm mờ của nhà sát camera chưa tối ưu.
