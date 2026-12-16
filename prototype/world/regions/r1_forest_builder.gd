@@ -2,6 +2,9 @@ class_name R1ForestBuilder
 extends "res://prototype/world/regions/region_builder.gd"
 
 const Layout := preload("res://prototype/world/regions/r1_layout.gd")
+## Sồi "lam_oak_*" (tán khối mặt phẳng, chỉ vertex color) lệch phong cách với làng (r1_oak_* có texture
+## lá stylized). Tắt để R1 dùng cùng bộ cây với R0; file lam_oak vẫn giữ để bật lại nếu cần.
+const USE_LAYERED_OAKS := false
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Scatter := preload("res://prototype/world/regions/r1_scatter.gd")
 const RiverGarden := preload("res://prototype/world/regions/r1_river_garden.gd")
@@ -25,6 +28,10 @@ const LAM_BRIDGE := "res://assets/custom/environment/river/lam_bridge.glb"
 const H := "res://assets/kaykit/halloween/models/"
 const D := "res://assets/kaykit/dungeon/models/"
 const P := "res://assets/kaykit/hexagon/decoration/props/"
+## Bản polish Blender (tools/blender/polish_kaykit_building.py) của prop KayKit Halloween + palette ấm
+## (tools/art/recolor_forest_palette.gd): cùng ngôn ngữ "polished stylized" với nhà trong làng.
+const FOREST_POLISHED := "res://assets/custom/forest_polished/"
+const POLISHED_TINT := Color(1.18, 1.16, 1.12)
 
 var streamer := WorldStreamer.new()
 var _world: WorldData
@@ -371,7 +378,7 @@ func _vegetation_mesh(species: Dictionary) -> Mesh:
         return _scattered_meshes[id]
     var path := str(species.path)
     var layered_oak := false
-    if id.begins_with("oak_"):
+    if USE_LAYERED_OAKS and id.begins_with("oak_"):
         var variant := CUSTOM_ENV + "trees/lam_" + id + ".glb"
         if ResourceLoader.exists(variant):
             path = variant
@@ -780,6 +787,8 @@ func _forest_custom_props(_capture: bool) -> void:
         _prop(Scatter.NATURE + "Bush_Common_Flowers.gltf", snap.call(float(spec[0]), float(spec[1])), float(spec[2]), float(spec[0]) * 0.7)
 
 func _prop(path: String, at: Vector3, size: float, yaw: float) -> void:
+    if path.begins_with(H) and ResourceLoader.exists(FOREST_POLISHED + path.get_file()):
+        path = FOREST_POLISHED + path.get_file()
     var transforms: Array = _batched_props.get(path, [])
     transforms.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), at))
     _batched_props[path] = transforms
@@ -800,6 +809,13 @@ func _flush_props() -> void:
         var is_custom := path.begins_with(CUSTOM_ENV) or path.ends_with("Bush_Common_Flowers.gltf")
         if not is_custom:
             KayKitCharacter.apply_toon(source, null, false)
+            if path.begins_with(FOREST_POLISHED):
+                for polished_node: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+                    var pm := polished_node.material_override as ShaderMaterial
+                    if pm != null:
+                        pm.set_shader_parameter("character_vertex_color", true)
+                        pm.set_shader_parameter("character_tint", POLISHED_TINT)
+                        pm.set_shader_parameter("surface_detail", 1.0)
         var meshes: Array[Node] = source.find_children("*", "MeshInstance3D", true, false)
         if source is MeshInstance3D:
             meshes.push_front(source)
@@ -816,6 +832,8 @@ func _flush_props() -> void:
             var batch_mesh := mesh_node.mesh
             if path.begins_with(CUSTOM_ENV):
                 batch_mesh = mesh_node.mesh.duplicate() as Mesh
+                if path == LM_TENT or path == LM_OVERLOOK:
+                    batch_mesh = _grade_landmark(batch_mesh)
                 var is_moss_rock := path.contains("ENV_Rock_Moss")
                 for s in batch_mesh.get_surface_count():
                     var sm := batch_mesh.surface_get_material(s)
@@ -834,6 +852,9 @@ func _flush_props() -> void:
                             rmat.set_shader_parameter("occlude", false)
                             rmat.set_shader_parameter("use_vertex_color", true)
                             rmat.set_shader_parameter("sun_wrap", 0.35)
+                            # Cùng độ sáng ấm với đá rêu trong làng (r0_village_builder).
+                            rmat.set_shader_parameter("stone_lift", 0.8)
+                            rmat.set_shader_parameter("stone_lift_color", Color(0.82, 0.69, 0.50))
                             rmat.set_shader_parameter("color", sm.albedo_color)
                             rmat.set_shader_parameter("textured", sm.albedo_texture != null)
                             if sm.albedo_texture != null:
@@ -842,6 +863,8 @@ func _flush_props() -> void:
                         else:
                             var dup := sm.duplicate() as StandardMaterial3D
                             dup.vertex_color_use_as_albedo = true
+                            if path == LM_TENT or path == LM_OVERLOOK:
+                                dup.albedo_color = _village_grade(dup.albedo_color)
                             batch_mesh.surface_set_material(s, dup)
                     elif sm == null:
                         var vmat := StandardMaterial3D.new()
@@ -1113,3 +1136,39 @@ static func _noise_texture(frequency: float, normal: bool, seed_value: int) -> N
     if normal:
         texture.bump_strength = 6.0
     return texture
+
+## Grade màu landmark tùy biến (vertex color) về palette làng: đỏ/hồng chói -> vải đỏ gạch trầm,
+## xanh cyan/dương -> ngói đất nung (như recolor_village_palette.gd), còn lại hạ ~10% độ rực.
+func _grade_landmark(mesh: Mesh) -> Mesh:
+    var array_mesh := mesh as ArrayMesh
+    if array_mesh == null:
+        return mesh
+    var graded := ArrayMesh.new()
+    for s in array_mesh.get_surface_count():
+        var arrays := array_mesh.surface_get_arrays(s)
+        var colors = arrays[Mesh.ARRAY_COLOR]
+        if colors is PackedColorArray:
+            var out := PackedColorArray(colors)
+            for i in out.size():
+                out[i] = _village_grade(out[i])
+            arrays[Mesh.ARRAY_COLOR] = out
+        graded.add_surface_from_arrays(array_mesh.surface_get_primitive_type(s), arrays)
+        graded.surface_set_material(graded.get_surface_count() - 1, array_mesh.surface_get_material(s))
+        graded.surface_set_name(graded.get_surface_count() - 1, array_mesh.surface_get_name(s))
+    return graded
+
+func _village_grade(c: Color) -> Color:
+    var h := c.h
+    var s := c.s
+    var v := c.v
+    if s > 0.35 and (h > 0.90 or h < 0.03):          # đỏ/hồng chói
+        h = 0.018
+        s = clampf(s * 0.8, 0.0, 0.66)
+        v *= 0.66
+    elif s > 0.25 and h > 0.42 and h < 0.70:         # cyan/xanh dương
+        h = 0.035
+        s = clampf(0.3 + s * 0.4, 0.0, 0.62)
+        v = clampf(0.3 + v * 0.45, 0.0, 0.78)
+    else:
+        s *= 0.9
+    return Color.from_hsv(h, s, v, c.a)

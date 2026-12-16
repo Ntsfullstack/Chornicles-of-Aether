@@ -500,3 +500,27 @@ So sánh `C:/tmp/art-audit/village-v3` → `village-v6` (6 góc `tools/_review_v
   - `gate_test`: 84 collider (+2 tảng đá), 6 NPC. Smoke test: PASS.
   - GPU góc `square`: 12,0–12,1 ms.
   - Đã xem ảnh review 03, 04, 06.
+
+## 27. R1 · Đồng bộ rừng với làng · 16/12/2026
+
+- **Cây sồi:** `USE_LAYERED_OAKS = false`, để sồi R1 dùng cây `r1_oak_*` có texture tán xốp như trong làng thay cho bản `lam_oak_*` nhiều mặt phẳng. Draw call không đổi.
+- **Prop KayKit Halloween** (cổng vòm, hầm mộ, bia, cọc mộ, hàng rào, cây chết, ghế, cột đèn, kể cả đèn trên cầu):
+  - Polish bằng `tools/blender/polish_kaykit_building.py` (bevel 0,018) vào bản sao `assets/custom/forest_polished/`. Asset gốc không đổi.
+  - Palette chỉnh bằng `tools/art/recolor_forest_palette.gd`: đá xám lạnh thành đá cát ấm, xanh lá/teal thành rêu, đỏ/hồng thành đỏ gạch trầm.
+  - `_prop` tự dùng bản polish nếu có. Shader toon bật `character_vertex_color`, `character_tint` và `surface_detail` giống nhà trong làng.
+- **Landmark tùy biến:** `_grade_landmark` / `_village_grade` grade vertex color lúc build. Lều trại cướp từ đỏ chói thành vải đỏ gạch trầm; mái chòi điểm ngắm từ cyan thành tông đất nung.
+- **Đá rêu:** `stone_lift` 0,8 với màu ấm `(0.82, 0.69, 0.50)`, cùng hướng với đá trong làng.
+- **Kiểm chứng:**
+  - Smoke test: exit 0. Các dòng ERROR "Parent node is busy" có sẵn từ trước (chạy lại trên bản gốc vẫn có).
+  - GPU theo `tools/_review_forest.gd` (nay in kèm gpu), trước → sau:
+
+    | Điểm | Trước | Sau |
+    |---|---|---|
+    | Nghĩa địa | 14,4 | 15,2 |
+    | Trại | 16,4 | 13,8 |
+    | Cầu đá | 23,8 | 23,0 |
+    | Các điểm còn lại | | ±0,4 |
+
+    Chênh lệch nằm trong mức nhiễu; draw call giữ nguyên.
+  - Đã xem ảnh 03 nghĩa địa, 04 cầu đá, 05 trại, 06 điểm ngắm.
+  - Chưa đi thử bằng nhân vật trong game.
