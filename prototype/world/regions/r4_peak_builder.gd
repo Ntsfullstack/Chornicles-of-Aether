@@ -6,6 +6,8 @@ const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/mountain_ground.gdshader")
 const TEMPLE := "res://assets/quaternius/modular_temple/"
 const PROPS := "res://assets/quaternius/fantasy_props/"
+const PEAK_CUSTOM := "res://assets/custom/environment/peak/"
+const VEGETATION: Shader = preload("res://world/shared/vegetation.gdshader")
 const VFX := preload("res://prototype/vfx.gd")
 const Resident := preload("res://prototype/world/village_resident.gd")
 ## Đá tàn tích: đá xám lạnh, phủ tuyết nhẹ (thay màu gốc vàng cát của Modular Temple).
@@ -61,6 +63,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_guardpost()
     _build_ruins()
     _build_observatory()
+    _build_shrines_and_flags()
     _build_snowfall()
     _campfire("RuinsFire", Vector2(-17, -258))
     _campfire("SummitFire", Vector2(15, -283))
@@ -246,9 +249,105 @@ func is_warm(at: Vector3) -> bool:
     return false
 
 
+func _peak_mesh(file_name: String, occlude: bool) -> Dictionary:
+    var path: String = PEAK_CUSTOM + file_name
+    if not ResourceLoader.exists(path):
+        return {}
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return {}
+    var model := packed.instantiate() as Node3D
+    if model == null:
+        return {}
+    var meshes: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
+    if model is MeshInstance3D:
+        meshes.push_front(model)
+    var chosen: MeshInstance3D = null
+    for item: Node in meshes:
+        var mi := item as MeshInstance3D
+        if mi != null and mi.mesh != null:
+            chosen = mi
+            break
+    if chosen == null:
+        model.free()
+        return {}
+    var mesh := chosen.mesh.duplicate() as Mesh
+    var local_xf := Transform3D.IDENTITY
+    var cur: Node = chosen
+    while cur != null and cur != model:
+        if cur is Node3D:
+            local_xf = (cur as Node3D).transform * local_xf
+        cur = cur.get_parent()
+    for s in mesh.get_surface_count():
+        var mat := ShaderMaterial.new()
+        mat.shader = VEGETATION
+        mat.set_shader_parameter("wind", 0.0)
+        mat.set_shader_parameter("occlude", occlude)
+        mat.set_shader_parameter("use_vertex_color", true)
+        mat.set_shader_parameter("sun_wrap", 0.35)
+        mat.set_shader_parameter("color", Color.WHITE)
+        mesh.surface_set_material(s, mat)
+    model.free()
+    return {"mesh": mesh, "local": local_xf}
+
+
+func _place_peak_batch(label: String, file_name: String, transforms: Array[Transform3D],
+        occlude: bool, range_end: float, cast_shadow: bool = false) -> MultiMeshInstance3D:
+    if transforms.is_empty():
+        return null
+    var loaded: Dictionary = _peak_mesh(file_name, occlude)
+    if loaded.is_empty():
+        return null
+    var mesh := loaded["mesh"] as Mesh
+    var local_xf: Transform3D = loaded["local"]
+    var multi := MultiMesh.new()
+    multi.transform_format = MultiMesh.TRANSFORM_3D
+    multi.mesh = mesh
+    multi.instance_count = transforms.size()
+    var bounds := AABB()
+    var mesh_aabb: AABB = mesh.get_aabb()
+    for i in transforms.size():
+        var xf: Transform3D = transforms[i] * local_xf
+        multi.set_instance_transform(i, xf)
+        var box: AABB = xf * mesh_aabb
+        bounds = box if i == 0 else bounds.merge(box)
+    multi.custom_aabb = bounds.grow(0.4)
+    var node := MultiMeshInstance3D.new()
+    node.name = label
+    node.multimesh = multi
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    if range_end > 0.0:
+        node.visibility_range_end = range_end + bounds.size.length() * 0.5
+        node.visibility_range_end_margin = 4.0
+    add_child(node)
+    return node
+
+
+func _peak_xform(at2: Vector2, yaw: float = 0.0, scale_v: Vector3 = Vector3.ONE, y_off: float = 0.0) -> Transform3D:
+    return Transform3D(Basis(Vector3.UP, yaw).scaled(scale_v), _grounded(at2) + Vector3.UP * y_off)
+
+
 # --- 1. Trạm gác bỏ hoang ở chân núi ---------------------------------------------------------
 func _build_guardpost() -> void:
     var center: Vector2 = _poi2("peak_guardpost")
+    if ResourceLoader.exists(PEAK_CUSTOM + "peak_guardpost.glb"):
+        # Đặt nhà gác ở góc đông bắc sân trạm gác trên thềm đá (tránh chắn camera +X/+Z của Điểm Lưu 44,-221,
+        # chừa Bảng Ủy Thác 40,-217, Durza 53,-217 và rương 52,-212).
+        var post_at := center + Vector2(1.8, -6.6)
+        var post_yaw := deg_to_rad(-22.0)
+        var post_base := _grounded(post_at) + Vector3.UP * 0.10
+        _place_peak_batch("PeakGuardpost", "peak_guardpost.glb", [
+            Transform3D(Basis(Vector3.UP, post_yaw), post_base),
+        ], true, 95.0, true)
+        var b := Basis(Vector3.UP, post_yaw)
+        # Va chạm khối nhà đá phía tây + 4 góc sàn canh phía đông.
+        _collider("PeakGuardpostHut", _box(Vector3(4.3, 4.2, 4.1)), post_base + b * Vector3(-1.45, 2.1, -0.15), post_yaw)
+        _collider("PeakGuardpostWatch", _box(Vector3(2.8, 3.6, 3.2)), post_base + b * Vector3(2.15, 1.8, -0.25), post_yaw)
+        # Lửa trại đặt trước sân trạm gác (tách khỏi rương peak_chest_01 ở 52,-212 và vị trí đứng 48,-212).
+        _campfire("GuardpostFire", center + Vector2(-0.5, -1.2))
+        _add_prop("GuardBarrel", PROPS + "Barrel.gltf", _grounded(center + Vector2(1.4, -2.0)), 0.4, 1.0)
+        _add_prop("GuardCrate", PROPS + "Crate_Wooden.gltf", _grounded(center + Vector2(2.3, -1.4)), 0.1, 0.9)
+        return
     var base: Vector3 = _grounded(center) + Vector3.UP * 0.05
     var parts: Array[Array] = []
     # Tường đổ hình chữ U quay về đường mòn (mở phía đông nam).
@@ -276,7 +375,57 @@ func _build_guardpost() -> void:
 # --- 2. Tàn tích thiên văn trên cao nguyên ----------------------------------------------------
 func _build_ruins() -> void:
     var center: Vector2 = Layout.PLATEAU
-    var base: Vector3 = Vector3(center.x, Layout.PLATEAU_HEIGHT + 0.08, center.y)
+    var base: Vector3 = Vector3(center.x, Layout.PLATEAU_HEIGHT + 0.04, center.y)
+    if ResourceLoader.exists(PEAK_CUSTOM + "peak_ruins_dais.glb"):
+        # Sàn la bàn sao tròn nguyên khối (không thủng tâm).
+        _place_peak_batch("PeakRuinsDais", "peak_ruins_dais.glb", [
+            Transform3D(Basis.IDENTITY, Vector3(center.x, Layout.PLATEAU_HEIGHT, center.y)),
+        ], false, 95.0)
+        # Cổng sao phía bắc sau pha lê đích (chỉ đặt va chạm 2 trụ bên).
+        var gate_pos := Vector3(center.x, Layout.PLATEAU_HEIGHT, center.y - 8.5)
+        _place_peak_batch("PeakRuinsStarGate", "peak_ruin_arch.glb", [
+            Transform3D(Basis.IDENTITY, gate_pos),
+        ], true, 105.0, true)
+        _collider("RuinStarGateW", _box(Vector3(1.2, 4.2, 1.2)), gate_pos + Vector3(-1.6, 2.1, 0.0))
+        _collider("RuinStarGateE", _box(Vector3(1.2, 4.2, 1.2)), gate_pos + Vector3(1.6, 2.1, 0.0))
+        # Hai vòm đá gãy ở rìa tây bắc & đông bắc (không chắn camera +X/+Z).
+        var broken_arches: Array[Transform3D] = [
+            Transform3D(Basis(Vector3.UP, 0.62), _grounded(center + Vector2(-8.6, -5.8))),
+            Transform3D(Basis(Vector3.UP, -0.68), _grounded(center + Vector2(8.4, -5.4))),
+        ]
+        _place_peak_batch("PeakRuinsBrokenArches", "peak_ruin_arch_broken.glb", broken_arches, true, 95.0)
+        for idx in broken_arches.size():
+            var xf: Transform3D = broken_arches[idx]
+            _collider("RuinBrokenArchPier_%d" % idx, _box(Vector3(1.2, 3.6, 1.2)), xf * Vector3(-1.6, 1.8, 0.0), xf.basis.get_euler().y)
+        # Vòng cột thiên văn: bỏ cột bắc (i=6) để mở trục tia sáng tới Pha Lê Đích & Cổng Sao;
+        # cột cao ở nửa bắc/tây (phông nền), cột gãy thấp ở nửa nam/đông (mở góc camera).
+        var tall_xfs: Array[Transform3D] = []
+        var short_xfs: Array[Transform3D] = []
+        for i in 8:
+            if i == 6:
+                continue
+            var a: float = TAU * float(i) / 8.0
+            var at := Vector3(center.x + cos(a) * 6.3, Layout.PLATEAU_HEIGHT, center.y + sin(a) * 6.3)
+            var is_tall: bool = i in [4, 5, 7]
+            var sc: float = 0.92 + 0.12 * sin(float(i) * 1.9)
+            var xf := Transform3D(Basis(Vector3.UP, -a + PI * 0.5).scaled(Vector3.ONE * sc), at)
+            if is_tall:
+                tall_xfs.append(xf)
+            else:
+                short_xfs.append(xf)
+            var h: float = 4.2 * sc if is_tall else 2.0 * sc
+            _collider("RuinPillar_%d" % i, _cylinder(0.75, h), at + Vector3.UP * (h * 0.5))
+        _place_peak_batch("PeakRuinsTallPillars", "peak_ruin_pillar.glb", tall_xfs, true, 95.0)
+        _place_peak_batch("PeakRuinsShortPillars", "peak_ruin_pillar_short.glb", short_xfs, false, 90.0)
+        # Đồng hồ vòng thiên văn cổ (tây bắc quảng trường, ngoài đường tia gương) + bia bản đồ sao gần Học Giả Orin.
+        var dial_pos := _grounded(center + Vector2(-6.2, -6.2))
+        _place_peak_batch("PeakRuinsRingDial", "peak_ring_dial.glb", [
+            Transform3D(Basis(Vector3.UP, 0.42), dial_pos),
+        ], false, 90.0)
+        _collider("RuinsRingDialCol", _cylinder(1.25, 3.2), dial_pos + Vector3.UP * 1.6)
+        # Ánh sáng sao lơ lửng giữa vòng cột.
+        VFX.fireflies(self, base + Vector3.UP * 1.6, Vector3(4, 1.5, 4)).amount = 18
+        return
     var parts: Array[Array] = []
     # Sàn đá vỡ hình tròn.
     for gx in range(-3, 4):
@@ -319,6 +468,69 @@ func _build_ruins() -> void:
 
 # --- 3. Đài thiên văn trên đỉnh ---------------------------------------------------------------
 func _build_observatory() -> void:
+    var has_custom: bool = ResourceLoader.exists(PEAK_CUSTOM + "peak_observatory.glb")
+    if has_custom:
+        # Đài thiên văn mái vòm đá + kính thiên văn đồng đặt sát bắc sân đấu (chừa vòm phong ấn SEAL_RADIUS=9 ở 6,-293).
+        var at := Vector2(Layout.SUMMIT.x + 2.0, Layout.SUMMIT.y - 9.8)
+        var base := Vector3(at.x, Layout.SUMMIT_HEIGHT - 0.15, at.y)
+        _place_peak_batch("Observatory", "peak_observatory.glb", [
+            Transform3D(Basis.IDENTITY, base),
+        ], true, 220.0, true)
+        _collider("ObservatoryBody", _cylinder(3.65, 13.0), base + Vector3.UP * 6.5)
+        # Vòng Aether phát sáng quay chậm phía trên chóp mái vòm (mốc nhìn thấy từ Rừng Lam Vụ).
+        var ring_top := base + Vector3.UP * 13.6
+        observatory_ring = Node3D.new()
+        observatory_ring.name = "AetherRing"
+        observatory_ring.position = ring_top
+        add_child(observatory_ring)
+        var glow := _flat_material(Color("#7FE3FF"), 2.6)
+        for i in 2:
+            var torus := MeshInstance3D.new()
+            var mesh := TorusMesh.new()
+            mesh.inner_radius = 3.2 + i * 1.4
+            mesh.outer_radius = 3.45 + i * 1.4
+            mesh.rings = 32
+            mesh.ring_segments = 6
+            torus.mesh = mesh
+            torus.material_override = glow
+            torus.rotation = Vector3(deg_to_rad(18.0 + i * 22.0), 0.0, deg_to_rad(i * 35.0))
+            torus.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            torus.visibility_range_end = 240.0
+            observatory_ring.add_child(torus)
+        var star_light := OmniLight3D.new()
+        star_light.name = "ObservatoryLight"
+        star_light.light_color = Color("#9FE8FF")
+        star_light.light_energy = 2.0
+        star_light.omni_range = 18.0
+        star_light.position = base + Vector3.UP * 12.0
+        add_child(star_light)
+        # Đồng hồ vòng thiên văn đặt hai bên thềm trước đài thiên văn (ngoài vòm phong ấn).
+        var dial_pos := Vector3(Layout.SUMMIT.x - 4.4, Layout.SUMMIT_HEIGHT - 0.1, Layout.SUMMIT.y - 6.8)
+        _place_peak_batch("SummitRingDial", "peak_ring_dial.glb", [
+            Transform3D(Basis(Vector3.UP, 0.35), dial_pos),
+        ], false, 120.0)
+        _collider("SummitRingDialCol", _cylinder(1.2, 3.2), dial_pos + Vector3.UP * 1.6)
+        # Sân đấu đỉnh: vòng trụ đá thiên văn phủ tuyết (cột cao ở nửa bắc, trụ gãy thấp ở nửa nam để không chắn camera).
+        var arena: Vector2 = _poi2("peak_boss")
+        var arena_tall: Array[Transform3D] = []
+        var arena_short: Array[Transform3D] = []
+        for i in 12:
+            if i in [5, 6]:
+                continue  # lối vào từ đường mòn phía nam
+            var a: float = TAU * float(i) / 12.0
+            var p_at := Vector3(arena.x + cos(a) * 8.68, Layout.SUMMIT_HEIGHT, arena.y + sin(a) * 8.68)
+            var is_tall: bool = i in [8, 9, 10] and i % 2 == 0
+            var sc: float = 0.92 + 0.10 * sin(float(i) * 1.7)
+            var xf := Transform3D(Basis(Vector3.UP, -a + PI * 0.5).scaled(Vector3.ONE * sc), p_at)
+            if is_tall:
+                arena_tall.append(xf)
+            else:
+                arena_short.append(xf)
+            var h: float = 4.0 * sc if is_tall else 2.0 * sc
+            _collider("ArenaPillar_%d" % i, _cylinder(0.7, h), p_at + Vector3.UP * (h * 0.5))
+        _place_peak_batch("SummitArenaTall", "peak_ruin_pillar.glb", arena_tall, true, 120.0)
+        _place_peak_batch("SummitArenaShort", "peak_ruin_pillar_short.glb", arena_short, false, 110.0)
+        return
     var at := Vector2(Layout.SUMMIT.x + 2.0, Layout.SUMMIT.y - 7.0)
     var base: Vector3 = Vector3(at.x, Layout.SUMMIT_HEIGHT - 0.1, at.y)
     var s: float = 1.9
@@ -403,6 +615,81 @@ func _build_observatory() -> void:
         var a: float = TAU * float(i) / 12.0
         var h: float = 2.8 if i % 3 == 0 else 1.4
         _collider("ArenaPillar_%d" % i, _cylinder(0.7, h), Vector3(arena.x + cos(a) * 6.2 * 1.4, Layout.SUMMIT_HEIGHT + h * 0.5, arena.y + sin(a) * 6.2 * 1.4))
+
+
+# --- 3b. Điểm lưu bản đồ sao & cờ cầu nguyện dọc đèo gió ----------------------------------------
+func _build_shrines_and_flags() -> void:
+    # Bia bản đồ sao tại 2 Điểm Lưu + cạnh Học Giả Orin + mốc đường Trinh Sát Bren + thềm Đài Thiên Văn.
+    if ResourceLoader.exists(PEAK_CUSTOM + "peak_starchart_plinth.glb"):
+        var plinths: Array[Array] = [
+            [_poi2("peak_shrine_1") + Vector2(-0.8, -2.0), 0.28, true],   # Điểm Lưu Trạm Gác (chừa 44,-221 và Bảng Ủy Thác 40,-217)
+            [_poi2("peak_shrine_2") + Vector2(-1.4, -2.0), 0.22, true],   # Điểm Lưu Tàn Tích (chừa -19,-262 và Orin -15,-255)
+            [Vector2(-17.8, -254.0), 0.42, false],                        # Bệ đọc bản đồ sao cạnh Học Giả Orin
+            [Vector2(-54.2, -251.5), -0.22, false],                       # Mốc đường gần Trinh Sát Bren
+            [Vector2(14.2, -301.8), -0.35, false],                        # Bia bản đồ sao phía đông thềm Đài Thiên Văn
+        ]
+        var p_xfs: Array[Transform3D] = []
+        for idx in plinths.size():
+            var spec: Array = plinths[idx]
+            var at2: Vector2 = spec[0]
+            var yaw: float = float(spec[1])
+            p_xfs.append(_peak_xform(at2, yaw))
+            var base := _grounded(at2)
+            _collider("StarchartPlinthCol_%d" % idx, _box(Vector3(1.5, 2.8, 1.3)), base + Vector3.UP * 1.4, yaw)
+            if bool(spec[2]):
+                var light := OmniLight3D.new()
+                light.name = "PeakShrineLight_%d" % idx
+                light.light_color = Color("#A8DEFF")
+                light.light_energy = 0.65
+                light.omni_range = 5.5
+                light.position = base + Vector3.UP * 2.4
+                add_child(light)
+        _place_peak_batch("PeakStarchartPlinths", "peak_starchart_plinth.glb", p_xfs, false, 85.0)
+
+    # Dây cờ cầu nguyện gió bào ven đèo (đặt mép bắc/rìa đường mòn, không chắn lối đi hay camera +X/+Z).
+    if ResourceLoader.exists(PEAK_CUSTOM + "peak_prayer_flags.glb"):
+        var spans: Array[Array] = [
+            [Vector2(2.5, -234.0), 0.24],    # Đèo Gió Bấc
+            [Vector2(-66.5, -256.8), 0.14],  # Đèo Tây (phía bắc lối vào)
+            [Vector2(-14.0, -278.0), 0.48],  # Lối tuyết từ Tàn Tích lên đỉnh
+            [Vector2(18.0, -289.5), -0.55],  # Gió bấc ven đường lên Đài Thiên Văn
+        ]
+        var span_xfs: Array[Transform3D] = []
+        for idx in spans.size():
+            var spec: Array = spans[idx]
+            var at2: Vector2 = spec[0]
+            var yaw: float = float(spec[1])
+            span_xfs.append(_peak_xform(at2, yaw))
+            var b := Basis(Vector3.UP, yaw)
+            var base := _grounded(at2)
+            for sx: float in [-1.9, 1.9]:
+                _collider("PrayerSpanPost_%d_%d" % [idx, int(sx + 2)], _cylinder(0.45, 3.2), base + b * Vector3(sx, 1.6, 0.0))
+        _place_peak_batch("PeakPrayerFlags", "peak_prayer_flags.glb", span_xfs, false, 85.0)
+
+    # Cột cờ cầu nguyện đơn + đèn lồng dọc các đoạn đèo hẹp và trạm gác.
+    if ResourceLoader.exists(PEAK_CUSTOM + "peak_prayer_post.glb"):
+        var posts: Array[Array] = [
+            [Vector2(37.5, -203.0), 0.35],   # Đèo Sạt Lở (tây lối mòn)
+            [Vector2(45.8, -204.2), -0.45],  # Đèo Sạt Lở (đông lối mòn)
+            [Vector2(43.2, -212.5), 0.25],   # Rìa sân Trạm Gác
+            [Vector2(41.5, -222.5), 0.30],   # Cạnh Điểm Lưu Trạm Gác
+            [Vector2(10.5, -231.5), -0.45],  # Đèo Gió Bấc (đông)
+            [Vector2(-3.5, -232.0), 0.55],   # Đèo Gió Bấc (tây)
+            [Vector2(-72.0, -255.8), 0.20],  # Đèo Tây (mép bắc, chừa biển chỉ đường)
+            [Vector2(-60.5, -251.2), 0.40],  # Sau lưng Trinh Sát Bren
+            [Vector2(-45.2, -252.5), 0.65],  # Khúc cua lên cao nguyên
+            [Vector2(-33.8, -259.5), 0.35],  # Rìa tây nam lối vào Tàn Tích
+            [Vector2(2.5, -282.5), 0.22],    # Dốc tuyết lên đỉnh
+            [Vector2(16.8, -285.8), -0.42],  # Cạnh đống lửa SummitFire
+        ]
+        var post_xfs: Array[Transform3D] = []
+        for idx in posts.size():
+            var spec: Array = posts[idx]
+            var at2: Vector2 = spec[0]
+            var yaw: float = float(spec[1])
+            post_xfs.append(_peak_xform(at2, yaw))
+            _collider("PrayerPostCol_%d" % idx, _cylinder(0.42, 3.2), _grounded(at2) + Vector3.UP * 1.6)
+        _place_peak_batch("PeakPrayerPosts", "peak_prayer_post.glb", post_xfs, false, 80.0)
 
 
 ## Tường vô hình ở 3 cạnh đông/tây/bắc (cạnh nam do tường biên R1 lo, chừa khe đèo).
@@ -530,10 +817,16 @@ func _build_mirror_puzzle(capture: bool) -> void:
     var gold := _flat_material(Color("#C9A25A"))
     gold.metallic = 0.3
     gold.roughness = 0.45
+    var use_custom_mirror: bool = ResourceLoader.exists(PEAK_CUSTOM + "peak_star_mirror.glb") and ResourceLoader.exists(PEAK_CUSTOM + "peak_mirror_pedestal.glb")
+    var mirror_loaded: Dictionary = _peak_mesh("peak_star_mirror.glb", false) if use_custom_mirror else {}
+    var ped_xfs: Array[Transform3D] = []
     # Pha Lê Mặt Trời: nguồn sáng, trên bệ đá phía tây tàn tích.
     var emitter_at: Vector3 = _mirror_world(MIRROR_EMITTER)
     emitter_at.y = Layout.height(MIRROR_EMITTER + Layout.PLATEAU)
-    _pedestal("SunCrystalPedestal", emitter_at, 0.55, 1.0, pedestal_mat)
+    if use_custom_mirror:
+        ped_xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.05, 1.72, 1.05)), emitter_at))
+    else:
+        _pedestal("SunCrystalPedestal", emitter_at, 0.55, 1.0, pedestal_mat)
     var sun := _crystal("SunCrystal", Color("#FFC861"), 3.2)
     sun.position = Vector3(emitter_at.x, _ruins_base.y + BEAM_HEIGHT, emitter_at.z)
     var sun_light := OmniLight3D.new()
@@ -545,32 +838,43 @@ func _build_mirror_puzzle(capture: bool) -> void:
     # 3 gương xoay được trên bệ.
     for i in MIRROR_SPOTS.size():
         var at: Vector3 = _mirror_world(MIRROR_SPOTS[i])
-        _pedestal("MirrorPedestal_%d" % i, at, 0.5, 0.55, pedestal_mat)
+        if use_custom_mirror:
+            ped_xfs.append(Transform3D(Basis.IDENTITY, at))
+        else:
+            _pedestal("MirrorPedestal_%d" % i, at, 0.5, 0.55, pedestal_mat)
         var pivot := Node3D.new()
         pivot.name = "Mirror_%d" % i
         pivot.position = at + Vector3.UP * 0.55
         add_child(pivot)
-        var frame := MeshInstance3D.new()
-        var frame_mesh := BoxMesh.new()
-        frame_mesh.size = Vector3(1.3, 1.45, 0.12)
-        frame.mesh = frame_mesh
-        frame.material_override = gold
-        frame.position = Vector3(0, BEAM_HEIGHT - 0.55, -0.02)
-        pivot.add_child(frame)
-        var glass := MeshInstance3D.new()
-        var glass_mesh := BoxMesh.new()
-        glass_mesh.size = Vector3(1.1, 1.25, 0.04)
-        glass.mesh = glass_mesh
-        var silver := StandardMaterial3D.new()
-        silver.albedo_color = Color("#C8D8E8")
-        silver.metallic = 0.6
-        silver.roughness = 0.12
-        silver.emission_enabled = true
-        silver.emission = Color("#6E8FB0")
-        silver.emission_energy_multiplier = 0.35
-        glass.material_override = silver
-        glass.position = Vector3(0, BEAM_HEIGHT - 0.55, 0.05)
-        pivot.add_child(glass)
+        if not mirror_loaded.is_empty():
+            var m_node := MeshInstance3D.new()
+            m_node.name = "StarMirrorMesh"
+            m_node.mesh = mirror_loaded["mesh"] as Mesh
+            m_node.transform = mirror_loaded["local"] as Transform3D
+            m_node.visibility_range_end = 85.0
+            pivot.add_child(m_node)
+        else:
+            var frame := MeshInstance3D.new()
+            var frame_mesh := BoxMesh.new()
+            frame_mesh.size = Vector3(1.3, 1.45, 0.12)
+            frame.mesh = frame_mesh
+            frame.material_override = gold
+            frame.position = Vector3(0, BEAM_HEIGHT - 0.55, -0.02)
+            pivot.add_child(frame)
+            var glass := MeshInstance3D.new()
+            var glass_mesh := BoxMesh.new()
+            glass_mesh.size = Vector3(1.1, 1.25, 0.04)
+            glass.mesh = glass_mesh
+            var silver := StandardMaterial3D.new()
+            silver.albedo_color = Color("#C8D8E8")
+            silver.metallic = 0.6
+            silver.roughness = 0.12
+            silver.emission_enabled = true
+            silver.emission = Color("#6E8FB0")
+            silver.emission_energy_multiplier = 0.35
+            glass.material_override = silver
+            glass.position = Vector3(0, BEAM_HEIGHT - 0.55, 0.05)
+            pivot.add_child(glass)
         pivot.rotation.y = _mirror_yaw(mirror_states[i])
         _mirror_nodes.append(pivot)
         _collider("MirrorBody_%d" % i, _cylinder(0.55, 2.0), at + Vector3.UP * 1.0)
@@ -578,7 +882,11 @@ func _build_mirror_puzzle(capture: bool) -> void:
             npcs.append({"node": pivot, "prompt": "Xoay gương", "action": Callable(self, "rotate_mirror").bind(i)})
     # Pha lê đích trước cổng sao.
     var target_at: Vector3 = _mirror_world(MIRROR_TARGET)
-    _pedestal("TargetPedestal", target_at, 0.45, 0.9, pedestal_mat)
+    if use_custom_mirror:
+        ped_xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.95, 1.68, 0.95)), target_at))
+        _place_peak_batch("PeakMirrorPedestals", "peak_mirror_pedestal.glb", ped_xfs, false, 85.0)
+    else:
+        _pedestal("TargetPedestal", target_at, 0.45, 0.9, pedestal_mat)
     _target_crystal = _crystal("StarGateCrystal", Color("#7FA8D8"), 0.4)
     _target_crystal.position = Vector3(target_at.x, _ruins_base.y + BEAM_HEIGHT, target_at.z)
     _target_light = OmniLight3D.new()

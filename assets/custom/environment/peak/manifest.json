@@ -1,0 +1,144 @@
+{
+  "peak_guardpost.glb": {
+    "door": [
+      -1.332,
+      2.344
+    ],
+    "footprint": [
+      8.233,
+      5.252
+    ],
+    "height": 6.2,
+    "min_z": -1.25,
+    "tris": 4644
+  },
+  "peak_mirror_pedestal.glb": {
+    "door": null,
+    "footprint": [
+      1.362,
+      1.362
+    ],
+    "height": 0.62,
+    "min_z": -0.48,
+    "tris": 1108
+  },
+  "peak_observatory.glb": {
+    "door": [
+      0.0,
+      4.5
+    ],
+    "footprint": [
+      7.748,
+      8.644
+    ],
+    "height": 13.976,
+    "min_z": -2.2,
+    "tris": 7034
+  },
+  "peak_prayer_flags.glb": {
+    "door": null,
+    "footprint": [
+      4.859,
+      1.073
+    ],
+    "height": 3.71,
+    "min_z": -0.65,
+    "tris": 1936
+  },
+  "peak_prayer_post.glb": {
+    "door": null,
+    "footprint": [
+      1.749,
+      1.187
+    ],
+    "height": 3.99,
+    "min_z": -0.6,
+    "tris": 944
+  },
+  "peak_ring_dial.glb": {
+    "door": null,
+    "footprint": [
+      2.434,
+      2.434
+    ],
+    "height": 3.742,
+    "min_z": -0.55,
+    "tris": 2364
+  },
+  "peak_ruin_arch.glb": {
+    "door": [
+      0.094,
+      0.797
+    ],
+    "footprint": [
+      4.768,
+      1.386
+    ],
+    "height": 6.035,
+    "min_z": -0.66,
+    "tris": 2152
+  },
+  "peak_ruin_arch_broken.glb": {
+    "door": null,
+    "footprint": [
+      4.52,
+      1.364
+    ],
+    "height": 4.763,
+    "min_z": -0.66,
+    "tris": 1048
+  },
+  "peak_ruin_pillar.glb": {
+    "door": null,
+    "footprint": [
+      1.438,
+      1.438
+    ],
+    "height": 4.289,
+    "min_z": -0.55,
+    "tris": 988
+  },
+  "peak_ruin_pillar_short.glb": {
+    "door": null,
+    "footprint": [
+      1.4,
+      1.4
+    ],
+    "height": 1.973,
+    "min_z": -0.55,
+    "tris": 684
+  },
+  "peak_ruins_dais.glb": {
+    "door": null,
+    "footprint": [
+      10.867,
+      10.867
+    ],
+    "height": 0.17,
+    "min_z": -0.45,
+    "tris": 2700
+  },
+  "peak_star_mirror.glb": {
+    "door": null,
+    "footprint": [
+      1.52,
+      0.44
+    ],
+    "height": 2.14,
+    "min_z": -0.04,
+    "tris": 1408
+  },
+  "peak_starchart_plinth.glb": {
+    "door": [
+      0.0,
+      0.75
+    ],
+    "footprint": [
+      1.72,
+      1.48
+    ],
+    "height": 3.2,
+    "min_z": -0.68,
+    "tris": 1172
+  }
+}

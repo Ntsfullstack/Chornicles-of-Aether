@@ -964,3 +964,64 @@ Code cuối được chép về repo để dựng lại được.
 - Thuyền đò (`route_seals.gd`: `boat.gltf` scale 4) và biển chỉ đường bảng phẳng tại `swamp_landing` chưa nằm trong phạm vi `r3_swamp_builder.gd` nên vẫn giữ bản cũ.
 - Ở các nút giao chữ X/V của cầu ván gỗ (như `03_nghia_dia`, `06_trai_elf_1`), các nhịp đầu cuối vẫn chồng cắt góc nhau theo hình học đường gấp khúc của `Layout.PATHS` (cần sàn nút giao riêng nếu muốn mượt hơn ở đợt sau).
 - Số primitives tổng tại `06_trai_elf_1` (443k, vốn đã 414k trước đợt này) chủ yếu đến từ thảm cây/cỏ `NatureVegetation` + `PoolAGarden` xung quanh, chưa thuộc phạm vi đợt công trình này.
+
+## 37. R4 · Đỉnh Tinh Tú: 13 asset Blender nguyên bản thay Modular Temple & khối nguyên thuỷ · 17/12/2026
+
+**Vấn đề.** Kiểm tra 12 góc gameplay + ảnh toàn cảnh từ trên xuống (`C:/tmp/art-audit/b04_r4_peak/before/`) cho thấy R4 có nhiều công trình thô, gãy vỡ bố cục hoặc dùng hình học nguyên thuỷ:
+- **Trạm Gác Bỏ Hoang (`peak_guardpost`):** dựng bằng tường vỡ `Modular Temple` xám phẳng ghép chữ U, bị gò đá địa hình chồm lấp nửa tường bắc-tây; đống lửa `GuardpostFire` đặt trùng ngay dưới rương `peak_chest_01` `(52, -212)`.
+- **Đài Thiên Văn Tinh Tú (`peak_observatory`) & Sân Đấu Đỉnh (`peak_boss`):** tháp ghép từ `Tower_Bottom` + `Tower_Wall_*` hở tầng, mái chóp xanh lục bảo đè lên bán cầu `SphereMesh` 16 cạnh và ống `CylinderMesh` 10 cạnh nghiêng lệch; vòng sân đấu dùng 10 cột `Pillar_Large_*` xám phẳng giống hệt nhau.
+- **Tàn Tích Thiên Văn & Gương Ánh Sao (`peak_ruins`):** sàn gạch vuông phẳng có lỗ thủng ngay tâm quảng trường; 3 gương xoay là hình hộp `BoxMesh` đặt trên trụ 8 cạnh `CylinderMesh` thô (cùng 2 trụ thô cho `SunCrystal` và `TargetCrystal`); cổng sao và vòng cột xám đồng nhất không có tuyết hay chi tiết thiên văn.
+- **Hai Điểm Lưu (`peak_shrine_1`, `peak_shrine_2`) & các đèo gió (`Đèo Sạt Lở`, `Đèo Gió Bấc`, `Đèo Tây`, `Trinh Sát Bren`):** trống trơn, thiếu bia mốc Điểm Lưu và dây cờ cầu nguyện gió bào định hình bản sắc vùng núi cao.
+
+**Asset (`tools/blender/make_peak_assets.py`).**
+- Xuất 13 GLB nguyên bản vào `assets/custom/environment/peak/` kèm `manifest.json` (tổng 28,182 tam giác; mọi công trình/prop ≤ 6k, landmark `peak_observatory` ≤ 9k; mỗi file 1 mesh, 1 material vertex color `Peak` + Cycles AO bake, không texture ngoài, chân móng chìm sâu `-0.45 m` đến `-2.2 m`; bảng màu đá hoa cương xám lam lạnh, chỏm tuyết trắng trên mặt ngửa qua callback `weather_peak`, nhấn xanh đêm `#1B2842`–`#3E5888`, đồng thau `#866832`–`#D6B260` và sao khảm vàng nhạt `#F4E19F`):
+  - **Công trình & Landmark (2):** `peak_observatory` (7,034 tris — đài thiên văn đá bát giác/12 cạnh có trụ bổ tường, cửa vòm đôi + bậc thềm, cửa sổ sao, ban công đồng, mái vòm xanh đêm sườn đồng mở cửa chớp hướng tây nam để lộ kính thiên văn đồng thau + ống ngắm phụ, chỏm cầu đồng, móng sâu `-2.2 m`), `peak_guardpost` (4,644 tris — nhà gác đá hoa cương góc quoin, mái phiến xanh đêm phủ tuyết, ống khói, nối liền sàn canh gỗ có giằng chéo, thang gỗ, chậu lửa canh, cờ xanh sao vàng, móng sâu `-1.25 m`).
+  - **Tàn tích thiên văn & Điểm Lưu (7):** `peak_ruins_dais` (2,700 tris — sàn đá lát tròn `r ≈ 5.4 m` liền tâm khảm đĩa la bàn sao xanh đêm & vòng đồng 8 cánh), `peak_ruin_arch` (2,152 tris — cổng sao đá vòm viên voussoir & vòng sao đồng đỉnh), `peak_ruin_arch_broken` (1,048 tris — vòm đá thiên văn gãy nửa + đá vòm rơi), `peak_ruin_pillar` (988 tris — cột bát giác gãy cao đai đồng & phù điêu sao), `peak_ruin_pillar_short` (684 tris — trụ gãy thấp phủ tuyết cho rìa nam tàn tích & sân đấu đỉnh), `peak_ring_dial` (2,364 tris — đồng hồ vòng thiên văn bằng đồng thau lồng nghiêng trên bệ bát giác), `peak_starchart_plinth` (1,172 tris — bia/bệ đọc bản đồ sao khảm chòm sao đồng cho 2 Điểm Lưu, Học Giả Orin và mốc đường).
+  - **Gương Ánh Sao (2):** `peak_mirror_pedestal` (1,108 tris — bệ bát giác chạm nổi vòng la bàn 8 vạch vàng khớp 8 hướng xoay 45°), `peak_star_mirror` (1,408 tris — khung gương đồng vòm đỉnh có chóp sao, mặt gương bạc hướng `-Y` Blender = `+Z` Godot đúng tâm tia sáng `BEAM_HEIGHT = 1.35 m`, mặt lưng xanh đêm chạm đĩa sao dễ phân biệt trước-sau).
+  - **Cờ cầu nguyện gió bào (2):** `peak_prayer_flags` (1,936 tris — cặp trụ gỗ nghiêng cắm cọc đá cairn căng 2 dây cờ vải xanh đêm/trắng tuyết/vàng đất), `peak_prayer_post` (944 tris — cột cờ đơn trên cọc đá có cần ngang treo dải cờ sao & đèn lồng gió).
+- Đã kiểm tra từng ảnh dựng Blender và bảng tổng hợp `C:/tmp/art-audit/b04_r4_peak/contact_sheet.png` (có hộp chuẩn 1.7 m), sửa triệt để các lỗi phát hiện ở lượt dựng đầu (2 cột tây sàn canh `peak_guardpost` xuyên qua mái nhà & giảm từ 8,092 xuống 4,644 tris; xoay kính thiên văn `peak_observatory` sang góc 3/4 tây nam, giữ màu thấu kính xanh và giảm từ 10,258 xuống 7,034 tris; sửa góc nghiêng mặt đọc `peak_starchart_plinth` ngửa lên thay vì chúc xuống; sửa vòm đỉnh `peak_star_mirror` dùng đúng màu đồng thay vì đá xám; dựng đứng vòng sao trên đỉnh `peak_ruin_arch`; căn thẳng phù điêu mặt cột `peak_ruin_pillar`).
+
+**Ghép vào Godot (`r4_peak_builder.gd`, `_review_peak_play.gd`).**
+- Gom các asset lặp theo loại vào `MultiMeshInstance3D` (`_place_peak_batch`) dùng `vegetation.gdshader` (`use_vertex_color = true`, `sun_wrap = 0.35`, bật `occlude` chỉ cho công trình cao và tắt cho sàn/cột thấp/gương/cờ), giữ nguyên fallback về `Modular Temple` / khối cũ nếu thiếu GLB.
+- Thay 3 gương xoay + 5 bệ đỡ trong `_build_mirror_puzzle`, giữ nguyên toàn bộ toạ độ, va chạm, thuật toán `trace_beam`, xoay tween 45°, signal `mirrors_solved` và lưu/tải trạng thái.
+- Bổ sung `tools/_review_peak_play.gd` chụp 12 góc camera gameplay `(+7, +10, +12)` (gồm góc xa toàn cảnh Đài Thiên Văn `12_dai_thien_van_xa`) + `00_top_view.png`, đo GPU/draw call/primitives.
+
+**Bố cục.**
+- **Trạm Gác Bỏ Hoang (`peak_guardpost`):** đặt nhà gác mới tại `center + (1.8, -6.6)` (`yaw = -22°`) trên thềm cao đông bắc để không chắn tia camera `+X/+Z` của `peak_shrine_1` `(44, -221)` và tách khỏi `Bảng Ủy Thác` `(40, -217)`, `Durza` `(53, -217)`, `peak_chest_01` `(52, -212)`; dời lửa trại `GuardpostFire` sang `center + (-0.5, -1.2)` (hết trùng dưới rương) và xếp thùng/hòm trên cỏ phẳng cạnh sàn canh.
+- **Tàn Tích Thiên Văn (`peak_ruins`):** thay sàn lỗ bằng `peak_ruins_dais`, bỏ cột chắn trục bắc (`i == 6`) để mở thẳng đường tia sáng tới `StarGateCrystal` và Cổng Sao `peak_ruin_arch` ở `(0, -8.5)`, đặt cột cao ở nửa bắc/tây và cột thấp ở nửa nam/đông; nâng tỷ lệ bệ pha lê nguồn & đích (`scale.y = 1.72 / 1.68`) khớp sát dưới pha lê lơ lửng; đặt `peak_ring_dial` ở góc tây bắc `(-6.2, -6.2)` ngoài đường tia.
+- **Đài Thiên Văn (`peak_observatory`):** đặt tại `(SUMMIT.x + 2.0, SUMMIT.y - 9.8)` để bậc thềm trước cửa nằm gọn phía sau vòm phong ấn (`SEAL_RADIUS = 9`), hạ vòng `AetherRing` xuống `base + UP * 13.6` ôm sát chóp mái vòm, thay vòng 10 cột sân đấu đỉnh bằng trụ thiên văn phủ tuyết (cột cao chỉ ở phía bắc).
+- **Điểm Lưu & Đèo gió:** dựng bia `peak_starchart_plinth` (kèm đèn sao dịu `energy = 0.65`) tại `peak_shrine_1`, `peak_shrine_2`, cạnh `Học Giả Orin`, gần `Trinh Sát Bren` và thềm đông Đài Thiên Văn; rải 4 cụm `peak_prayer_flags` + 12 `peak_prayer_post` dọc mép bắc/rìa đường mòn (chừa rộng đường đi, không đè biển chỉ đường, rương hay NPC; không sửa `data/world/regions.json`).
+
+**Đo (cùng phiên, bản cũ → bản mới, Intel UHD 730, 1280×720, 2 lượt mỗi bản).**
+
+| Góc chụp | Bản cũ (ms / DC / prims) | Bản mới (ms / DC / prims) |
+|---|---|---|
+| `01_deo_sat_lo` | 12.04–25.45 ms / 113–114 / 132k–133k | 11.97–14.19 ms / 113–116 / 137k–139k |
+| `02_tram_gac` | 10.67–12.08 ms / 92–98 / 122k–125k | 13.36–16.34 ms / 91–97 / 127k–130k |
+| `03_diem_luu_1` | 11.11–16.74 ms / 69 / 114k | 14.61–15.18 ms / 75 / 118k |
+| `04_deo_gio_bac` | 10.96–18.20 ms / 59 / 118k | 10.71–15.96 ms / 62 / 122k |
+| `05_deo_tay` | 7.99–9.17 ms / 55 / 115k | 6.95–8.13 ms / 58 / 119k |
+| `06_trinh_sat` | 9.13–14.67 ms / 75 / 129k | 9.53–13.91 ms / 78 / 133k |
+| `07_tan_tich` | 11.27–14.70 ms / 98 / 144k | 12.04–12.56 ms / 91 / 153k |
+| `08_guong_anh_sao` | 11.46–12.48 ms / 95 / 165k | 13.11–13.72 ms / 88 / 166k |
+| `09_diem_luu_2` | 11.04–11.24 ms / 116–127 / 171k–213k | 14.63–15.72 ms / 117 / 226k |
+| `10_dai_thien_van` | 10.23–10.68 ms / 38 / 80k | 9.80–11.48 ms / 40 / 87k |
+| `11_nguoi_giu_sao` | 9.57–13.73 ms / 50 / 90k | 11.23–12.15 ms / 51 / 98k |
+| `12_dai_thien_van_xa` | 8.03–9.81 ms / 40 / 56k | 9.82–11.25 ms / 41 / 69k |
+
+- Draw call giảm 7 call tại `07_tan_tich` (98 → 91) và `08_guong_anh_sao` (95 → 88) nhờ gộp MultiMesh và thay cụm `Modular Temple` + `BoxMesh`/`CylinderMesh` bằng mesh đơn; các góc đèo mới thêm cờ/bia chỉ tăng 1–6 draw call và 4k–14k primitives. Thời gian GPU nằm trong ngưỡng tương đương (±2–3 ms, trong biên nhiễu Intel UHD 730), riêng `02_tram_gac` và `09_diem_luu_2` nhỉnh hơn ~2–4 ms do thêm nhà gác có bóng đổ + shader `occlude` và bia bản đồ sao + đèn điểm.
+
+**Kiểm tra.**
+- `peak_mirror_test`: PASS (`[peak_mirror] OK` — lời giải duy nhất, xoay gương, signal `mirrors_solved`, phong ấn đỉnh, NPC Bren & Orin).
+- `peak_combat_test`: PASS.
+- `world_route_test`: PASS (tường bịt, khoá cấp, đò Đầm Lầy, chỉ đường).
+- `smoke_test`: PASS.
+- `village_npc_test`: PASS.
+- `quest_npc_audit_test`: PASS (0 vấn đề).
+- `world_stream_test`: PASS.
+- `chapter4_test`: toàn bộ chuỗi nhiệm vụ, Bren/Orin, tín hiệu gương, Hộ Vệ Đồng, phong ấn đỉnh, boss Người Giữ Sao và phần thưởng PASS; riêng bước cuối lưu/tải save (`line 104`) FAIL với `WARNING: Không ghi được save: 7` do test gán đường dẫn Unix `SaveSystem.path = "/tmp/fantasty-chapter4-%d.json"` không ghi được trên Windows (đã kiểm chứng trên bản stash `r4_peak_builder.gd` cũ gặp lỗi y hệt).
+
+**Còn tồn.**
+- Địa hình giải tích tại khu `Trạm Gác Bỏ Hoang` có gò đá nhọn giữa `Bảng Ủy Thác (40, -217)` và nhà gác mới; đợt này chỉ chỉnh bố cục công trình quanh gò đá mà không sửa heightmap/layout địa hình `r4_layout.gd`.
+- Hai prop nhỏ Quaternius còn giữ lại cạnh trạm gác (`Barrel.gltf`, `Crate_Wooden.gltf`), đá lở + biển chỉ đường gỗ phẳng ở `Đèo Sạt Lở` / `Đèo Tây` (`route_seals.gd`) và hai pha lê hình cầu ít cạnh (`SunCrystal`, `StarGateCrystal`) chưa thay bằng asset Blender riêng.
+- `tools/chapter4_test.gd` vẫn dùng đường dẫn tạm `/tmp/...` nên phần kiểm tra save/load ở cuối test thất bại sẵn trên Windows.
