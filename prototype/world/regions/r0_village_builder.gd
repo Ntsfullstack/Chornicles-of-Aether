@@ -9,8 +9,22 @@ const HEX := "res://assets/kaykit/hexagon/"
 const HEX_EXTRA := "res://assets/kaykit/hexagon_extra/"
 const K := "res://assets/kaykit/"
 const HEX_SCALE := 4.5
-const VILLAGE_PLAZA := Rect2(-13.0, -2.5, 18.0, 15.0)
-const VILLAGE_ROAD_HALF := 6.0
+## Quảng trường bo tròn (siêu elip) quanh tâm + bán kính; VILLAGE_PLAZA là hình chữ nhật bao ngoài.
+const PLAZA_CENTER := Vector2(-3.0, 4.0)
+const PLAZA_RADII := Vector2(9.0, 8.0)
+const VILLAGE_PLAZA := Rect2(-12.0, -4.0, 18.0, 16.0)
+## Nửa bề rộng trục đường Bắc (vệt bánh xe ở cổng Bắc trong ground.gdshader).
+const VILLAGE_ROAD_HALF := 2.6
+## Mạng đường làng: [các điểm XZ, nửa bề rộng]. Vẽ vào mask mặt đất (kênh B) nên đường uốn được.
+const VILLAGE_ROADS := [
+    [[Vector2(0.0, -37.0), Vector2(0.0, -24.0), Vector2(-0.5, -15.0), Vector2(-1.5, -6.0)], 2.6],
+    [[Vector2(4.5, 2.5), Vector2(14.0, 3.2), Vector2(24.0, 3.0), Vector2(37.0, 3.0)], 2.4],
+    [[Vector2(-2.0, 11.0), Vector2(-1.2, 18.0), Vector2(-4.0, 25.0), Vector2(-10.0, 30.5)], 1.7],
+    [[Vector2(-1.2, 18.0), Vector2(8.0, 21.0), Vector2(19.0, 21.5)], 1.5],
+    [[Vector2(-11.0, 5.5), Vector2(-17.0, 6.2), Vector2(-24.0, 4.2), Vector2(-29.5, 2.8)], 1.7],
+    [[Vector2(-0.5, -17.0), Vector2(-6.0, -18.6), Vector2(-10.0, -18.3), Vector2(-14.5, -17.6), Vector2(-19.0, -15.6)], 1.5],
+    [[Vector2(15.0, -11.0), Vector2(14.2, -5.0), Vector2(13.2, 1.0)], 1.3],
+]
 const MEGA_VILLAGE := "res://assets/quaternius/medieval_village/"
 const FANTASY_PROPS := "res://assets/quaternius/fantasy_props/"
 const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
@@ -46,7 +60,6 @@ func build(host: Node3D) -> void:
     var nature := NatureVegetation.new()
     _add_village_rocks()
     _build_village()
-    _add_pack_showcase()
     _build_graveyard()
     _decorate_village_extras()
     _build_village_extra_landmarks()
@@ -79,18 +92,27 @@ func _add_ground() -> void:
     material.set_shader_parameter("path_half_width", VILLAGE_ROAD_HALF)
     var north := _world_data.poi_position("village_north")
     material.set_shader_parameter("north_gate", Vector2(north.x, north.z))
-    material.set_shader_parameter("square_rect", Vector4(
-        VILLAGE_PLAZA.position.x, VILLAGE_PLAZA.position.y, VILLAGE_PLAZA.end.x, VILLAGE_PLAZA.end.y))
-    material.set_shader_parameter("east_road", Vector3(19.0, CoastLayout.GATE_Z, 2.5))
+    # Đường + quảng trường vẽ từ mask (kênh B/A của village_detail), không còn dải thẳng theo uniform.
+    material.set_shader_parameter("use_road_mask", true)
     NaturePalette.apply(material)  # chỉ đặt các màu shader làng có (grass/dirt); rock/sand bị bỏ qua
     mesh.material_override = material
     _ground_material = material
     mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     body.add_child(mesh)
-    var road := Rect2(-VILLAGE_ROAD_HALF, village_map.bounds.position.y, VILLAGE_ROAD_HALF * 2, village_map.bounds.size.y)
-    village_map.features.append({"area": road, "color": Color("#A17654")})
-    village_map.features.append({"area": VILLAGE_PLAZA, "color": Color("#BCAD92")})
-    village_map.features.append({"area": Rect2(19, CoastLayout.GATE_Z - 2.5, 16, 5), "color": Color("#A17654")})
+    # Bản đồ nhỏ: quảng trường + các đoạn đường (ô vuông nhỏ dọc theo đường).
+    village_map.features.append({"area": Rect2(VILLAGE_PLAZA.position + Vector2(1.5, 1.5),
+        VILLAGE_PLAZA.size - Vector2(3.0, 3.0)), "color": Color("#BCAD92")})
+    for road: Array in VILLAGE_ROADS:
+        var points: Array = road[0]
+        var hw: float = road[1]
+        for i in points.size() - 1:
+            var a: Vector2 = points[i]
+            var b: Vector2 = points[i + 1]
+            var steps := maxi(1, int(a.distance_to(b) / 1.5))
+            for s in steps + 1:
+                var c := a.lerp(b, float(s) / steps)
+                village_map.features.append({"area": Rect2(c - Vector2(hw, hw), Vector2(hw, hw) * 2.0),
+                    "color": Color("#A17654")})
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = box.size
@@ -123,32 +145,61 @@ func update_occluder_fade(delta: float, camera_rig: Camera3D, player: Node3D) ->
             tree.set_meta("fade", next)
             KayKitCharacter.set_fade(tree, next)
 
+## Bảng màu nhà (vertex color khi gộp): tường thạch cao, ngói (đổi màu theo độ sáng texture), gỗ, đá.
+const PAL_CREAM := {"plaster": Color(1.0, 0.97, 0.9), "roof": Color(0.8, 0.41, 0.27), "wood": Color(1, 1, 1), "stone": Color(1, 1, 1)}
+const PAL_OCHRE := {"plaster": Color(1.0, 0.86, 0.64), "roof": Color(0.66, 0.4, 0.24), "wood": Color(0.82, 0.72, 0.64), "stone": Color(1.0, 0.95, 0.86)}
+const PAL_ROSE := {"plaster": Color(1.0, 0.85, 0.8), "roof": Color(0.44, 0.5, 0.62), "wood": Color(0.9, 0.84, 0.8), "stone": Color(0.95, 0.93, 0.92)}
+const PAL_SAGE := {"plaster": Color(0.88, 0.93, 0.82), "roof": Color(0.72, 0.36, 0.24), "wood": Color(0.78, 0.72, 0.66), "stone": Color(1, 1, 1)}
+const PAL_SKY := {"plaster": Color(0.86, 0.9, 0.96), "roof": Color(0.82, 0.58, 0.3), "wood": Color(1, 1, 1), "stone": Color(0.92, 0.94, 0.98)}
+const PAL_STONE := {"plaster": Color(0.96, 0.92, 0.84), "roof": Color(0.5, 0.56, 0.44), "wood": Color(0.76, 0.68, 0.62), "stone": Color(1.0, 0.96, 0.88)}
+const PAL_CIVIC := {"plaster": Color(1.0, 0.98, 0.94), "roof": Color(0.4, 0.47, 0.6), "wood": Color(0.74, 0.64, 0.58), "stone": Color(1.0, 0.97, 0.9)}
+
 func _build_village() -> void:
-    var R := HEX + "buildings/red/"
-    # Cửa nhà hướng ra đường/quảng trường. Model gốc quay cửa về +Z; xoay 90° là cửa về +X.
-    _add_kit_house({"name": "Blacksmith", "width": 3, "depth": 3, "ground": "brick", "door_slot": 1,
-        "windows": [["front", 0, 0], ["left", 1, 0], ["right", 1, 0]],
-        "chimney": Vector2(1.6, -1.8)}, Vector3(-21.0, 0.0, 12.0), 90.0)
-    _add_kit_house({"name": "HomeA", "width": 2, "depth": 2, "ground": "plaster", "door_slot": 1,
-        "windows": [["front", 0, 0], ["left", 0, 0], ["right", 1, 0]],
-        "vines": [["front", 0]]}, Vector3(-19.0, 0.0, 26.0), 90.0)
-    _add_kit_house({"name": "HomeB", "width": 2, "depth": 3, "ground": "plaster", "door_slot": 0,
-        "windows": [["front", 1, 0], ["left", 1, 0], ["right", 1, 0], ["back", 0, 0]],
-        "chimney": Vector2(1.2, -1.5)}, Vector3(13.0, 0.0, 22.0), -90.0)
-    _add_building(R + "building_market_red.gltf", Vector3(13.5, 0.0, -5.0), -90.0)
-    # Đạo cụ quanh nhà.
-    var P := HEX + "decoration/props/"
-    for item in [
-        ["wheelbarrow.gltf", Vector3(7.6, 0.0, -13.5), -20.0], ["resource_lumber.gltf", Vector3(-16.0, 0.0, 29.0), 90.0],
-        ["bucket_water.gltf", Vector3(-8.4, 0.0, 11.4), 0.0],
-        ["crate_long_A.gltf", Vector3(9.1, 0.0, -10.3), 90.0],
-    ]:
-        _add_env(P + item[0], item[1], item[2], HEX_SCALE, item[0] != "bucket_water.gltf")
-    for pos in [Vector3(-7.4, 0.0, -2.4), Vector3(4.6, 0.0, -2.4), Vector3(-12.6, 0.0, 12.4)]:
-        _add_env(P + "flag_red.gltf", pos, 90.0, 8.0, false)
-    # Hàng rào gỗ hai bên đường phía nam làng.
-    _add_fence_line(Vector3(-7.2, 0.0, 14.0), Vector3(-7.2, 0.0, 25.0))
-    _add_fence_line(Vector3(7.2, 0.0, 14.0), Vector3(7.2, 0.0, 25.0))
+    # Cửa nhà hướng ra đường/quảng trường (model: cửa ở +Z; yaw 90 = cửa về +X, -90 = về -X, 180 = về -Z).
+    # Nhà phía bắc đường quay mặt về nam để camera (đứng sau-đông nam người chơi) thấy mặt tiền.
+    # Tây: tiệm bánh 2 tầng, xưởng mộc dài mái dọc, lò rèn có hiên mở.
+    _add_kit_house({"name": "Bakery", "width": 2, "depth": 2, "floors": 2, "materials": ["plaster", "grid"],
+        "door_slot": 0, "door": "flat", "window": "flat", "auto_windows": 0.55,
+        "windows": [["front", 1, 0], ["front", 0, 1], ["front", 1, 1]], "chimney": Vector2(0.8, -1.0), "chimney2": true,
+        "vines": [["front", 1, "Prop_Vine2"]], "border": true, "palette": PAL_OCHRE}, Vector3(-18.0, 0.0, -1.5), 0.0)
+    _add_kit_house({"name": "Workshop", "width": 4, "depth": 2, "ridge": "x", "ground": "brick", "door_slot": 1,
+        "window": "flat", "shutters": "closed", "windows": [["front", 0, 0], ["front", 3, 0], ["left", 0, 0]],
+        "porch": {"side": "front", "from": 2, "to": 3, "height": 1.95},
+        "chimney": Vector2(-2.6, -0.4), "chimney2": true, "palette": PAL_STONE},
+        _world_data.poi_position("workshop"), 0.0)
+    _add_kit_house({"name": "Blacksmith", "width": 3, "depth": 3, "ground": "brick", "door_slot": 0,
+        "window": "thin", "windows": [["left", 1, 0], ["right", 1, 0], ["back", 1, 0]],
+        "porch": {"side": "front", "from": 1, "to": 2, "height": 2.0},
+        "chimney": Vector2(1.6, -1.8), "palette": PAL_STONE}, Vector3(-20.0, 0.0, 12.5), 90.0)
+    # Tây nam: nhà chữ L của trại, nhà tranh nhỏ cạnh lối mòn nam.
+    _add_kit_house({"name": "Farmhouse", "width": 3, "depth": 2, "ridge": "x", "door_slot": 1, "auto_windows": 0.6,
+        "windows": [["front", 0, 0], ["front", 2, 0]], "border": true, "chimney": Vector2(-2.0, 0.0),
+        "parts": [{"name": "FarmWing", "width": 2, "depth": 2, "floors": 1, "door_slot": -1, "materials": ["grid"],
+            "windows": [["front", 0, 0], ["front", 1, 0]], "offset": Vector3(2.0, 0.0, 4.0)}],
+        "palette": PAL_CREAM}, Vector3(-25.5, 0.0, 19.5), 90.0)
+    _add_kit_house({"name": "Cottage", "width": 2, "depth": 2, "door_slot": 1, "window": "round",
+        "windows": [["front", 0, 0], ["left", 0, 0], ["right", 1, 0], ["back", 0, 0]],
+        "vines": [["front", 0, "Prop_Vine5"]], "chimney": Vector2(-0.8, -1.0), "chimney2": true,
+        "porch": {"side": "front", "from": 1, "to": 1, "height": 1.95}, "palette": PAL_ROSE},
+        Vector3(-14.0, 0.0, 25.5), 90.0)
+    # Đông: nhà dọc phố Đông (mặt tiền nhìn về nam), nhà cao 3 tầng, nhà phía sau quán.
+    _add_kit_house({"name": "StreetHouse", "width": 2, "depth": 2, "door_slot": 0, "window": "round",
+        "windows": [["front", 1, 0]], "auto_windows": 0.5, "chimney": Vector2(0.8, -0.9),
+        "vines": [["front", 1, "Prop_Vine1"]], "border": true, "palette": PAL_SAGE}, Vector3(20.0, 0.0, -2.8), 0.0)
+    _add_kit_house({"name": "TallHouse", "width": 2, "depth": 2, "floors": 3, "materials": ["brick", "plaster", "grid"],
+        "door_slot": 1, "window": "thin", "auto_windows": 0.7,
+        "balcony": {"side": "front", "from": 0, "to": 1, "floor": 1},
+        "chimney": Vector2(-0.8, -0.8), "palette": PAL_SKY}, Vector3(26.5, 0.0, -3.4), 0.0)
+    _add_kit_house({"name": "BackCottage", "width": 2, "depth": 2, "door_slot": 0, "window": "flat",
+        "auto_windows": 0.6, "porch": {"side": "front", "from": 0, "to": 1, "height": 1.95},
+        "chimney": Vector2(0.8, 0.9), "chimney2": true, "palette": PAL_OCHRE}, Vector3(21.5, 0.0, 9.8), 180.0)
+    # Nam: nhà dài 2 tầng mái dọc bên lối ra chuồng ngựa.
+    _add_kit_house({"name": "LongHouse", "width": 3, "depth": 2, "floors": 2, "ridge": "x",
+        "materials": ["plaster", "grid"], "door_slot": 1, "auto_windows": 0.65, "window": "round",
+        "chimney": Vector2(2.0, 0.0), "vines": [["front", 0, "Prop_Vine6"]], "palette": PAL_CREAM},
+        Vector3(10.5, 0.0, 26.0), 180.0)
+    # Đạo cụ quanh nhà (Quaternius Fantasy Props: cùng phong cách vẽ tay với MegaKit).
+    _add_village_props()
     # Đồi núi làm nền phía xa (ngoài vùng chơi).
     var N := HEX + "decoration/nature/"
     for item in [["hills_A_trees.gltf", Vector3(-44.0, 0.0, 13.0), 10.0], ["hills_B_trees.gltf", Vector3(47.0, 0.0, 23.0), 10.0]]:
@@ -193,72 +244,91 @@ func _decorate_village_extras() -> void:
     var W := K + "weapons/models/"
     var F := K + "furniture/models/"
     var RS := K + "resources/models/"
-    # Lò rèn: đe, đá mài, bàn bày vũ khí, đống thỏi sắt.
-    _add_env(T + "anvil.gltf", Vector3(-17.1, 0.0, 12.2), 90.0, 1.0, true)
-    _add_env(T + "hammer.gltf", Vector3(-17.1, 0.82, 12.0), 20.0, 1.0, false)
-    _add_env(T + "grindstone.gltf", Vector3(-17.9, 0.0, 17.0), 0.0, 0.8, true)
-    _add_env(RS + "Iron_Bars_Stack_Medium.gltf", Vector3(-18.9, 0.0, 8.0), 15.0, 1.0, false)
-    _add_env(F + "table_medium.gltf", Vector3(-16.3, 0.0, 19.6), 0.0, 0.8, true)
-    var sword := _add_env(W + "sword_B.gltf", Vector3(-16.6, 0.95, 19.6), 0.0, 0.7, false)
+    # Lò rèn: đe dưới hiên, đá mài, bàn bày vũ khí, đống thỏi sắt.
+    _add_env(FANTASY_PROPS + "Anvil_Log.gltf", Vector3(-15.9, 0.0, 11.6), 90.0, 1.0, true)
+    _add_env(T + "grindstone.gltf", Vector3(-17.6, 0.0, 17.0), 0.0, 0.8, true)
+    _add_env(RS + "Iron_Bars_Stack_Medium.gltf", Vector3(-18.6, 0.0, 17.6), 15.0, 1.0, false)
+    _add_env(FANTASY_PROPS + "Table_Large.gltf", Vector3(-16.0, 0.0, 19.6), 90.0, 0.9, true)
+    var sword := _add_env(W + "sword_B.gltf", Vector3(-16.2, 0.95, 19.6), 0.0, 0.7, false)
     if sword != null:
         sword.rotation_degrees = Vector3(90.0, 30.0, 0.0)
-    var shield := _add_env(W + "shield_A.gltf", Vector3(-15.8, 1.05, 19.4), 0.0, 0.7, false)
+    var shield := _add_env(W + "shield_A.gltf", Vector3(-15.6, 1.05, 19.2), 0.0, 0.7, false)
     if shield != null:
         shield.rotation_degrees = Vector3(80.0, -20.0, 0.0)
-    # Quán rượu: bàn ghế ngoài trời.
+    # Quán trọ: bàn ghế ngoài trời trước hiên.
     _add_env(F + "table_medium.gltf", Vector3(8.9, 0.0, 11.2), 0.0, 0.8, true)
     for c in [[Vector3(8.9, 0.0, 9.9), 0.0], [Vector3(8.9, 0.0, 12.5), 180.0], [Vector3(7.6, 0.0, 11.2), 90.0]]:
         _add_env(F + "chair_A_wood.gltf", c[0], c[1], 0.9, true)
-    _add_env(K + "halloween/models/bench.gltf", Vector3(-8.6, 0.0, -1.0), 0.0, 1.0, true)
+    _add_env(FANTASY_PROPS + "Bench.gltf", Vector3(-7.5, 0.0, -2.2), 0.0, 1.0, true)
+    _add_env(FANTASY_PROPS + "Bench.gltf", Vector3(3.2, 0.0, 9.6), -90.0, 1.0, true)
     # Nguyên liệu.
-    _add_env(RS + "Wood_Log_Stack.gltf", Vector3(-15.7, 0.0, 30.9), 90.0, 1.1, false)
-    _add_env(RS + "Stone_Bricks_Stack_Large.gltf", Vector3(20.5, 0.0, -9.0), 0.0, 1.0, false)
-    _add_env(RS + "Textiles_Stack_Large_Colored.gltf", Vector3(9.7, 0.0, -1.6), 30.0, 1.0, false)
-    # Đèn lồng treo cột dọc đường vào làng.
-    for pos in [Vector3(-6.9, 0.0, 13.0), Vector3(6.9, 0.0, 13.0), Vector3(-6.9, 0.0, -3.4), Vector3(6.9, 0.0, -3.4)]:
+    _add_env(RS + "Wood_Log_Stack.gltf", Vector3(-22.0, 0.0, -6.6), 0.0, 1.1, false)
+    _add_env(RS + "Stone_Bricks_Stack_Large.gltf", Vector3(29.5, 0.0, -8.5), 0.0, 1.0, false)
+    _add_env(RS + "Textiles_Stack_Large_Colored.gltf", Vector3(5.4, 0.0, -11.4), 30.0, 1.0, false)
+    # Đèn lồng treo cột quanh quảng trường và đầu các phố.
+    for pos in [Vector3(-11.6, 0.0, -1.8), Vector3(5.6, 0.0, -1.8), Vector3(-11.8, 0.0, 10.6),
+            Vector3(5.2, 0.0, 10.8), Vector3(2.6, 0.0, -14.0), Vector3(18.2, 0.0, 6.2)]:
         _add_env(K + "halloween/models/post_lantern.gltf", pos, 0.0, 1.0, false)
 
 func _build_village_extra_landmarks() -> void:
     # Imported heights at 4.5×: town hall 8.5 m, tavern 6.3 m, shrine 3.8 m.
-    _add_kit_house({"name": "Townhall", "width": 3, "depth": 4, "floors": 2, "ground": "brick", "upper": "grid",
-        "door_slot": 1, "windows": [["front", 0, 0], ["front", 2, 0], ["front", 0, 1], ["front", 1, 1],
+    _add_kit_house({"name": "Townhall", "width": 3, "depth": 3, "floors": 2, "ground": "brick", "upper": "grid",
+        "door_slot": 1, "door_model": "Door_8", "window": "round",
+        "windows": [["front", 0, 0], ["front", 2, 0], ["front", 0, 1], ["front", 1, 1],
         ["front", 2, 1], ["left", 1, 0], ["left", 2, 1], ["right", 1, 0], ["right", 2, 1], ["back", 1, 1]],
-        "chimney": Vector2(-1.6, -2.2),
+        "balcony": {"side": "front", "from": 0, "to": 2, "floor": 1}, "border": true,
+        "chimney": Vector2(-1.6, -1.8), "palette": PAL_CIVIC,
         "tower": {"z": 0.6, "lift": 1.56, "storeys": 2, "clocks": ["front", "left", "right"]}},
-        _world_data.poi_position("townhall"), 15.0)
-    _add_building(HEX_EXTRA + "building_shrine_blue.gltf", _world_data.poi_position("shrine"), 25.0)
-    _add_building(HEX_EXTRA + "building_stables_blue.gltf", _world_data.poi_position("stables"), 180.0)
-    _add_kit_house({"name": "Workshop", "width": 3, "depth": 4, "ground": "brick", "door_slot": 1,
-        "windows": [["front", 0, 0], ["front", 2, 0], ["left", 1, 0], ["left", 2, 0], ["right", 2, 0]],
-        "chimney": Vector2(1.6, -2.6)}, _world_data.poi_position("workshop"), 90.0)
+        _world_data.poi_position("townhall"), 0.0)
+    # Miếu: đình vòm đá mái chóp, mở 3 mặt (điểm hồi sinh nằm ngay trong vòm trước).
+    _add_kit_house({"name": "Shrine", "width": 2, "depth": 2, "open": true, "closed": ["back"],
+        "ground": "brick", "door_slot": -1, "roof": "tower", "border": true, "palette": PAL_STONE},
+        _world_data.poi_position("shrine"), 0.0)
+    # Chuồng ngựa: nhà dài mái dọc, mặt tây mở vòm nhìn ra bãi quây.
+    _add_kit_house({"name": "Stables", "width": 4, "depth": 2, "ridge": "x", "ground": "brick",
+        "open": true, "closed": ["back", "left", "right"], "door_slot": -1,
+        "chimney": null, "palette": PAL_OCHRE}, _world_data.poi_position("stables"), -90.0)
+    # Chợ có mái: 3 gian vòm mở, mái dọc; quầy hàng của Bram ngay trước hiên.
+    _add_kit_house({"name": "MarketHall", "width": 3, "depth": 2, "ridge": "x", "open": true, "closed": [],
+        "door_slot": -1, "border": true, "palette": PAL_SAGE}, Vector3(9.5, 0.0, -8.2), 0.0)
     _add_kit_house({"name": "Tavern", "width": 3, "depth": 3, "floors": 2, "ground": "plaster", "upper": "grid",
-        "door_slot": 1, "windows": [["front", 0, 0], ["front", 2, 0], ["front", 0, 1], ["front", 2, 1],
-        ["left", 1, 0], ["left", 1, 1], ["right", 1, 1], ["back", 1, 0]],
-        "chimney": Vector2(1.6, -1.6), "vines": [["front", 2]]}, _world_data.poi_position("tavern"), -90.0)
-    _add_building(HEX_EXTRA + "building_well_blue.gltf", _world_data.poi_position("well"), 0.0)
-    var windmill := _add_building(HEX_EXTRA + "building_windmill_blue.gltf",
-        _world_data.poi_position("windmill"), 30.0)
-    if windmill != null:
-        _windmill_fan = _first_of(windmill, "*fan*", "Node3D") as Node3D
+        "door_slot": 1, "door_model": "Door_4", "windows": [["front", 0, 0], ["front", 2, 0], ["left", 1, 0],
+        ["left", 1, 1], ["right", 1, 1], ["back", 1, 0]],
+        "balcony": {"side": "front", "from": 0, "to": 2, "floor": 1},
+        "porch": {"side": "left", "from": 0, "to": 2, "height": 2.0},
+        "chimney": Vector2(1.6, -1.6), "vines": [["front", 2, "Prop_Vine4"]], "palette": PAL_CREAM},
+        _world_data.poi_position("tavern"), -90.0)
+    # Giếng đá dựng trong Blender (tools/blender/make_village_assets.py).
+    _add_prop_multimesh(CUSTOM_ENV + "village/stone_well.glb", [_world_data.poi_position("well")], 1.0,
+        "VillageWell", true, true, 0.0)
+    # Cối xay gió: tháp 3 tầng đá-vữa mái chóp, cánh quạt gỗ căng vải quay về phía nam.
+    var windmill := _add_kit_house({"name": "Windmill", "width": 2, "depth": 2, "floors": 3,
+        "materials": ["brick", "plaster", "plaster"], "door_slot": 0, "door": "flat", "window": "thin",
+        "windows": [["front", 1, 1], ["left", 0, 2], ["right", 1, 1]], "roof": "tower", "palette": PAL_CREAM},
+        _world_data.poi_position("windmill"), 0.0)
+    _windmill_fan = _windmill_sails()
+    _windmill_fan.position = windmill.position + Vector3(0.0, 8.6, 3.05)
+    add_child(_windmill_fan)
+    # Tháp canh cổng Bắc: tháp đá 2 tầng mái chóp, cửa quay vào đường.
     var north := _world_data.poi_position("village_north")
     for side: float in [-1.0, 1.0]:
-        _add_building(HEX_EXTRA + "building_watchtower_blue.gltf", north + Vector3(side * 9.5, 0.0, 2.7), 180.0)
+        _add_kit_house({"name": "Watchtower%d" % int(side), "width": 2, "depth": 2, "floors": 2,
+            "materials": ["brick", "brick"], "door_slot": 0, "door": "flat", "window": "thin",
+            "windows": [["front", 1, 1], ["left", 0, 1], ["right", 1, 1], ["back", 0, 1]],
+            "roof": "tower", "palette": PAL_STONE}, north + Vector3(side * 9.5, 0.0, 3.2), -90.0 * side)
     # The static horse models get a small idle sway in the paddock.
     for item: Array in [
         ["horse_A.gltf", Vector3(21.7, 0.0, 16.8), 85.0],
-        ["horse_C.gltf", Vector3(25.5, 0.0, 15.2), 220.0],
-        ["horse_E.gltf", Vector3(27.6, 0.0, 17.3), 320.0],
+        ["horse_C.gltf", Vector3(24.0, 0.0, 15.2), 220.0],
+        ["horse_E.gltf", Vector3(22.6, 0.0, 19.3), 320.0],
     ]:
         var horse := _add_env(HEX_EXTRA + str(item[0]), item[1], float(item[2]), 3.5, false)
         if horse != null:
             _horses.append(horse)
-    _add_env(HEX_EXTRA + "cart_merchant_blue_accent.gltf", Vector3(10.3, 0.0, -9.4), 0.0, 3.1, true, true)
-    _add_env(HEX_EXTRA + "weaponrack.gltf", Vector3(-17.2, 0.0, 15.8), 90.0, 3.9, false)
-    _add_env(HEX_EXTRA + "target.gltf", Vector3(-19.0, 0.0, 0.0), 167.0, 4.5, false)
-    _add_env(HEX_EXTRA + "trough_long.gltf", Vector3(25.1, 0.0, 18.0), 0.0, 5.0, true)
-    _add_env(HEX_EXTRA + "wheelbarrow.gltf", Vector3(-23.7, 0.0, -9.1), -20.0, 4.3, true)
-    _add_fence_line(Vector3(20.5, 0.0, 18.7), Vector3(20.5, 0.0, 13.8))
-    _add_fence_line(Vector3(29.8, 0.0, 20.0), Vector3(29.8, 0.0, 14.2))
+    # Bãi quây ngựa: rào gỗ MegaKit, chừa cổng ở phía bắc.
+    _add_fence_line(Vector3(19.5, 0.0, 13.5), Vector3(19.5, 0.0, 21.0))
+    _add_fence_line(Vector3(19.5, 0.0, 13.5), Vector3(23.0, 0.0, 13.5))
+    _add_fence_line(Vector3(25.5, 0.0, 13.5), Vector3(26.5, 0.0, 13.5))
     var soil_box := BoxMesh.new()
     soil_box.size = Vector3(1.1, 0.06, 6.0)
     var soil_mm := MultiMesh.new()
@@ -276,13 +346,79 @@ func _build_village_extra_landmarks() -> void:
     soil_node.visibility_range_end = 44.0
     add_child(soil_node)
     _add_prop_multimesh(HEX_EXTRA + "haybale.gltf",
-        [Vector3(-25, 0, -9), Vector3(-26.5, 0, -8), Vector3(27.4, 0, 20.0)], 4.1, "VillageHay", true)
-    _add_prop_multimesh(HEX_EXTRA + "barrel.gltf",
-        [Vector3(-17.6, 0, 8.4), Vector3(-16.8, 0, 9.0), Vector3(10.4, 0, 8.6)], 3.5, "VillageBarrels", true)
-    _add_prop_multimesh(HEX_EXTRA + "crate_A_big.gltf",
-        [Vector3(16.5, 0, -1.8), Vector3(17.3, 0, -1.4), Vector3(18.2, 0, -1.8)], 3.8, "VillageCrates", true)
-    _add_prop_multimesh(HEX_EXTRA + "sack.gltf",
-        [Vector3(10.4, 0, 13.6), Vector3(11.7, 0, -9.6), Vector3(-24.6, 0, -9.8)], 5.4, "VillageSacks")
+        [Vector3(-25, 0, -8.2), Vector3(-26.6, 0, -7.6), Vector3(28.6, 0, 16.0)], 4.1, "VillageHay", true)
+
+## Đạo cụ quanh nhà theo cụm có lý do (chợ, quán, tiệm bánh, xưởng, trại, chuồng ngựa).
+func _add_village_props() -> void:
+    for item: Array in [
+        # Chợ: 2 quầy hai bên Bram, sọt rau quả, thùng táo trong gian chợ.
+        ["Stall_Empty.gltf", Vector3(7.0, 0.0, -4.4), 0.0, true],
+        ["Stall_Empty.gltf", Vector3(12.8, 0.0, -4.4), 0.0, true],
+        ["FarmCrate_Apple.gltf", Vector3(5.6, 0.0, -6.4), 20.0, false],
+        ["FarmCrate_Carrot.gltf", Vector3(14.2, 0.0, -5.6), -15.0, false],
+        ["Barrel_Apples.gltf", Vector3(8.0, 0.0, -9.3), 0.0, true],
+        ["Stall_Cart_Empty.gltf", Vector3(15.4, 0.0, -1.2), -10.0, true],
+        # Quán trọ: thùng rượu cạnh hiên.
+        ["Barrel.gltf", Vector3(17.9, 0.0, 7.9), 0.0, true],
+        ["Barrel.gltf", Vector3(18.5, 0.0, 8.8), 40.0, true],
+        ["Barrel_Holder.gltf", Vector3(17.7, 0.0, 12.4), 90.0, true],
+        # Tiệm bánh: bao bột, thùng gỗ.
+        ["Crate_Wooden.gltf", Vector3(-15.3, 0.0, -0.8), 10.0, true],
+        ["Bag.gltf", Vector3(-15.0, 0.0, 0.3), 0.0, false],
+        # Xưởng: bàn thợ dưới hiên.
+        ["Workbench.gltf", Vector3(-24.4, 0.0, 0.3), 0.0, true],
+        ["Crate_Wooden.gltf", Vector3(-22.0, 0.0, 0.0), 30.0, true],
+        # Lò rèn: giá vũ khí; bãi tập bắn: hình nộm.
+        ["WeaponStand.gltf", Vector3(-15.9, 0.0, 16.2), 90.0, false],
+        ["Dummy.gltf", Vector3(-17.5, 0.0, -12.5), 20.0, true],
+        # Trại: sọt cà rốt, xô gỗ cạnh luống đất.
+        ["FarmCrate_Carrot.gltf", Vector3(-24.6, 0.0, -10.4), 0.0, false],
+        ["Bucket_Wooden_1.gltf", Vector3(-25.8, 0.0, -10.8), 0.0, false],
+        # Chuồng ngựa: xô, thùng, xe gỗ cuối lối.
+        ["Bucket_Wooden_1.gltf", Vector3(24.0, 0.0, 17.6), 0.0, false],
+        ["Barrel.gltf", Vector3(22.2, 0.0, 25.6), 0.0, true],
+        # Giếng: xô nước; nhà tranh: sọt trống.
+        ["Bucket_Wooden_1.gltf", Vector3(-9.0, 0.0, 10.2), 0.0, false],
+        ["FarmCrate_Empty.gltf", Vector3(-11.2, 0.0, 28.0), 15.0, false],
+    ]:
+        _add_env(FANTASY_PROPS + str(item[0]), item[1], float(item[2]), 1.0, bool(item[3]))
+    var wagon := _add_env(MEGA_VILLAGE + "Prop_Wagon.gltf", Vector3(17.6, 0.0, 24.9), 90.0, 1.0, true)
+    if wagon != null:
+        wagon.set_meta("kit_prop", true)
+
+## Cánh quạt cối xay: 4 cánh gỗ khung mắt cáo căng vải, trục quay theo local Z (update_life xoay).
+func _windmill_sails() -> Node3D:
+    var fan := Node3D.new()
+    fan.name = "WindmillFan"
+    var wood := _material(Color("#7A5534"))
+    var cloth := _material(Color("#EDE2C8"))
+    var hub := MeshInstance3D.new()
+    var hub_mesh := CylinderMesh.new()
+    hub_mesh.top_radius = 0.42
+    hub_mesh.bottom_radius = 0.5
+    hub_mesh.height = 0.7
+    hub.mesh = hub_mesh
+    hub.rotation.x = PI * 0.5
+    hub.material_override = wood
+    fan.add_child(hub)
+    for arm in 4:
+        var blade := Node3D.new()
+        blade.rotation.z = arm * PI * 0.5 + 0.3
+        fan.add_child(blade)
+        var parts: Array = [[Vector3(0.2, 5.4, 0.16), Vector3(0.0, 2.9, 0.0), wood]]
+        for k in 6:
+            parts.append([Vector3(1.5, 0.08, 0.08), Vector3(0.75, 1.4 + k * 0.78, 0.06), wood])
+        parts.append([Vector3(0.08, 4.0, 0.08), Vector3(1.45, 3.35, 0.06), wood])
+        parts.append([Vector3(1.32, 3.85, 0.03), Vector3(0.78, 3.35, -0.04), cloth])
+        for part: Array in parts:
+            var box := BoxMesh.new()
+            box.size = part[0]
+            var node := MeshInstance3D.new()
+            node.mesh = box
+            node.position = part[1]
+            node.material_override = part[2]
+            blade.add_child(node)
+    return fan
 
 func _add_village_ambient_audio() -> void:
     for spec: Array in [
@@ -336,7 +472,8 @@ func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech
         _horses[i].rotation.x = sin(_scenery_time * 1.3 + i * 2.1) * 0.018
 
 func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: float, label: String,
-        collide: bool = false, keep_materials: bool = false, yaw_step: float = 0.83, jitter: float = 0.0) -> void:
+        collide: bool = false, keep_materials: bool = false, yaw_step: float = 0.83, jitter: float = 0.0,
+        yaws: Array[float] = []) -> void:
     var packed := load(path) as PackedScene
     if packed == null:
         return
@@ -350,11 +487,22 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
         var is_moss_rock := path.contains("ENV_Rock_Moss")
         # Đá sa thạch vàng mặt cỏ của rừng R1 (buttress/terrace): cùng shader + tint như r1_cascade.
         var is_gold_rock := path.contains("/environment/river/")
-        var rock_shader := preload("res://world/shared/vegetation.gdshader") if is_moss_rock or is_gold_rock else null
+        # Vách/tảng đá rêu Blender của làng: màu + AO nằm trong vertex color, đục lỗ khi che nhân vật.
+        var is_village_rock := path.contains("/village/cliff_") or path.contains("/village/boulder_")
+        var rock_shader := preload("res://world/shared/vegetation.gdshader") \
+            if is_moss_rock or is_gold_rock or is_village_rock else null
         for s in mesh.get_surface_count():
             var sm := mesh.surface_get_material(s)
             if sm is StandardMaterial3D:
-                if is_gold_rock:
+                if is_village_rock:
+                    var vmat := ShaderMaterial.new()
+                    vmat.shader = rock_shader
+                    vmat.set_shader_parameter("wind", 0.0)
+                    vmat.set_shader_parameter("use_vertex_color", true)
+                    vmat.set_shader_parameter("sun_wrap", 0.35)
+                    vmat.set_shader_parameter("color", sm.albedo_color * Color(0.9, 0.9, 0.9))
+                    mesh.surface_set_material(s, vmat)
+                elif is_gold_rock:
                     var gmat := ShaderMaterial.new()
                     gmat.shader = rock_shader
                     gmat.set_shader_parameter("wind", 0.0)
@@ -396,6 +544,8 @@ func _add_prop_multimesh(path: String, positions: Array[Vector3], scale_value: f
             var h := absi(hash(Vector2i(roundi(positions[index].x * 10.0), roundi(positions[index].z * 10.0))))
             yaw = float(h % 6283) * 0.001
             size *= 1.0 + jitter * (float((h / 6283) % 1000) * 0.002 - 1.0)
+        if index < yaws.size():
+            yaw = yaws[index]
         var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
         var placement := Transform3D(basis, positions[index])
         multi.set_instance_transform(index, placement * mesh_node.transform)
@@ -461,7 +611,11 @@ func _batch_static_scenery() -> void:
                     tool.set_material(material)
                     groups[key] = tool
                     materials[key] = cast
-                (groups[key] as SurfaceTool).append_from(mesh_node.mesh, int(entry[0]), xf)
+                if scenery.has_meta("kit_house"):
+                    var tinted := _kit_tinted_mesh(mesh_node.mesh, int(entry[0]), xf, scenery)
+                    (groups[key] as SurfaceTool).append_from(tinted, 0, xf)
+                else:
+                    (groups[key] as SurfaceTool).append_from(mesh_node.mesh, int(entry[0]), xf)
             merged.append(mesh_node)
     for key: String in groups:
         var batch := MeshInstance3D.new()
@@ -473,6 +627,37 @@ func _batch_static_scenery() -> void:
         add_child(batch)
     for mesh_node: MeshInstance3D in merged:
         mesh_node.mesh = null
+
+## Mảnh nhà MegaKit kèm vertex color: màu bảng màu của nhà theo loại vật liệu (thạch cao / ngói / gỗ / đá)
+## × vệt ẩm tối dần xuống chân tường. Một lần vẽ cho mọi nhà cùng vật liệu, mỗi nhà vẫn một màu.
+const KIT_CATEGORY := {"MI_Plaster": "plaster", "MI_RoundTiles": "roof", "MI_WoodTrim": "wood",
+    "MI_WoodTrim_Wear": "wood", "MI_Brick": "stone", "MI_UnevenBrick": "stone", "MI_RockTrim": "stone",
+    "MI_RedBrick": "stone"}
+
+func _kit_tinted_mesh(mesh: Mesh, surface: int, xf: Transform3D, house: Node3D) -> ArrayMesh:
+    var arrays := mesh.surface_get_arrays(surface)
+    var source := mesh.surface_get_material(surface)
+    var category: String = KIT_CATEGORY.get(source.resource_name if source != null else "", "")
+    var palette: Dictionary = house.get_meta("palette", {})
+    var tint: Color = palette.get(category, Color.WHITE)
+    var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var colors := PackedColorArray()
+    colors.resize(vertices.size())
+    var base_y := house.position.y
+    var grime := category != "roof"
+    for i in vertices.size():
+        var c := tint
+        if grime:
+            var height := (xf * vertices[i]).y - base_y
+            c = tint * lerpf(0.72, 1.0, clampf(height / 1.3, 0.0, 1.0))
+        c.a = 1.0
+        colors[i] = c
+    arrays[Mesh.ARRAY_COLOR] = colors
+    # Giữ đúng định dạng mảng (bỏ LOD/blend shape của mảnh gốc).
+    var out := ArrayMesh.new()
+    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    out.surface_set_material(0, source)
+    return out
 
 ## Hai vật liệu cùng chữ ký thì gộp chung một lần vẽ được.
 func _material_signature(material: Material) -> String:
@@ -593,11 +778,18 @@ func _toon_kit_materials(house: Node3D) -> void:
                 toon.set_shader_parameter("use_texture", true)
                 toon.set_shader_parameter("albedo_texture", source.albedo_texture)
                 toon.set_shader_parameter("hit_flash", 0.0)
+                # Bảng màu từng nhà đi qua vertex color lúc gộp (_kit_tinted_mesh); ngói đổi hẳn màu.
+                toon.set_shader_parameter("character_vertex_color", true)
+                # Mái/tường chắn giữa camera và người chơi: khoét lỗ dither rộng để luôn thấy nhân vật.
+                toon.set_shader_parameter("occlusion_enabled", true)
+                toon.set_shader_parameter("occlusion_shape", Vector3(1.6, 3.0, 1.0))
+                if source.resource_name == "MI_RoundTiles":
+                    toon.set_shader_parameter("kit_recolor", 1.0)
                 _kit_toon_cache[source.resource_name] = toon
             mesh_node.set_surface_override_material(surface, toon)
 
-## Nhà lắp từ MegaKit (thay model KayKit low-poly): giữ vị trí, hướng cửa (+Z), va chạm,
-## footprint bản đồ và mask mặt đất như _add_building.
+## Nhà lắp từ MegaKit: va chạm + footprint (mask mặt đất, cỏ chân tường) theo từng khối của nhà
+## (nhà chính + chái). Nhà/khối "open" (vòm) chỉ chặn ở 4 cột góc.
 func _add_kit_house(spec: Dictionary, position: Vector3, rotation_deg: float) -> Node3D:
     var house: Node3D = VillageHouseKit.build(spec)
     house.set_meta("kit_house", true)
@@ -605,31 +797,54 @@ func _add_kit_house(spec: Dictionary, position: Vector3, rotation_deg: float) ->
     house.position = position
     house.rotation_degrees.y = rotation_deg
     add_child(house)
-    var half := Vector2(float(spec.get("width", 2)), float(spec.get("depth", 3))) * VillageHouseKit.CELL * 0.5
     _add_map_footprint(village_map, house, Color("#9E6449"))
-    _footprints.append({
-        "centre": Vector2(position.x, position.z),
-        "half": half,
-        "yaw": house.rotation.y,
-        "door": true,
-        "decor": true,
-    })
-    var storeys := float(spec.get("floors", 1)) * VillageHouseKit.STOREY
-    _box_collision(position + Vector3.UP * storeys * 0.5,
-        Vector3(half.x * 2.0, storeys, half.y * 2.0), house.rotation.y)
+    var boxes: Array = house.get_meta("boxes", [])
+    for i in boxes.size():
+        var local: Transform3D = boxes[i][0]
+        var size: Vector3 = boxes[i][1]
+        var xf: Transform3D = house.transform * local
+        var yaw := xf.basis.get_euler().y
+        var part: Dictionary = spec if i == 0 else spec.get("parts", [])[i - 1]
+        _footprints.append({
+            "centre": Vector2(xf.origin.x, xf.origin.z),
+            "half": Vector2(size.x, size.z) * 0.5,
+            "yaw": yaw,
+            "door": int(part.get("door_slot", 0)) >= 0,
+            "decor": not part.get("open", false),
+        })
+        if part.get("open", false):
+            var ground_xf: Transform3D = house.transform * Transform3D(local.basis,
+                Vector3(local.origin.x, 0.0, local.origin.z))
+            for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+                var at := ground_xf * Vector3(corner.x * (size.x * 0.5 - 0.1), 0.0, corner.y * (size.z * 0.5 - 0.1))
+                _box_collision(at + Vector3.UP * 1.5, Vector3(0.45, 3.0, 0.45), yaw)
+            var closed: Array = part.get("closed", [])
+            for side: String in closed:
+                var normal := {"back": Vector3(0, 0, -1), "left": Vector3(-1, 0, 0), "right": Vector3(1, 0, 0),
+                    "front": Vector3(0, 0, 1)}[side] as Vector3
+                var along := absf(normal.x) < 0.5
+                var wall_size := Vector3(size.x if along else 0.3, 3.0, 0.3 if along else size.z)
+                _box_collision(ground_xf * (normal * Vector3(size.x, 0, size.z) * 0.5) + Vector3.UP * 1.5, wall_size, yaw)
+        else:
+            _box_collision(xf.origin, size, yaw)
     return house
 
+## Hàng rào gỗ MegaKit (mảnh 2 m), gộp như nhà kit (bảng màu gỗ mặc định).
 func _add_fence_line(from: Vector3, to: Vector3) -> void:
-    const FENCE_SCALE := 3.0
-    const PIECE_LEN := 1.15 * FENCE_SCALE
-    var dir := (to - from)
-    var count := maxi(1, int(round(dir.length() / PIECE_LEN)))
-    var yaw := atan2(dir.x, dir.z)  # mảnh rào gốc chạy dọc trục Z
+    var dir := to - from
+    var count := maxi(1, int(round(dir.length() / 2.0)))
+    var fence := Node3D.new()
+    fence.name = "KitFence"
+    fence.set_meta("kit_house", true)
+    fence.set_meta("palette", {"wood": Color(0.86, 0.8, 0.74)})
+    var yaw := atan2(-dir.z, dir.x)  # mảnh rào gốc chạy dọc trục X
+    var stretch := dir.length() / (count * 2.06)
     for i in count:
         var center := from + dir * ((float(i) + 0.5) / float(count))
-        var basis := Basis(Vector3.UP, yaw)
-        var offset := basis * (Vector3(-1.0, 0.0, 0.0) * FENCE_SCALE)
-        _add_env(HEX + "buildings/neutral/fence_wood_straight.gltf", center - offset, rad_to_deg(yaw), FENCE_SCALE, false)
+        VillageHouseKit._place(fence, "Prop_WoodenFence_Single" if i % 2 == 0 else "Prop_WoodenFence_Extension1",
+            Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(stretch, 1.0, 1.0)), center))
+    _toon_kit_materials(fence)
+    add_child(fence)
     _add_fence_collision(from, to)
 
 func _add_fence_collision(from: Vector3, to: Vector3) -> void:
@@ -658,22 +873,22 @@ func _add_tree(position: Vector3) -> void:
         add_child(body)
 
 func _add_village_rocks() -> void:
-    # Đá nội khu: khối sa thạch vàng mặt cỏ như rừng R1 ở các khoảng sân trống,
-    # giữ 2 tảng rêu nhỏ sát đường (khối vàng to sẽ lấn đường/xe chợ).
-    _add_prop_multimesh(GOLD_ROCKS + "buttress.glb", [
-        Vector3(9.0, -0.2, 27.5),
-        Vector3(-19.0, -0.2, -7.5),
-        Vector3(-27.5, -0.2, 9.5),
-    ], 0.85, "VillageRocks_GoldButtress", true, true, 0.83, 0.18)
-    _add_prop_multimesh(GOLD_ROCKS + "terrace.glb", [
-        Vector3(23.0, -0.25, -9.0),
-        Vector3(-25.0, -0.25, 30.0),
-        Vector3(28.0, -0.25, 3.0 + 8.5),
-    ], 0.95, "VillageRocks_GoldTerrace", true, true, 0.83, 0.18)
-    _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_01.glb", [
-        Vector3(-5.0, -0.1, -18.0),
-        Vector3(8.0, -0.1, -9.0),
-    ], 1.05, "VillageRocks_Moss", true, true, 0.83, 0.28)
+    # Đá nội khu: tảng đá rêu cùng bộ với vách viền (đá xám ấm + mũ rêu), thay khối sa thạch
+    # vàng R1 vốn lệch tông với làng. Tảng lớn ở sân trống, tảng nhỏ sát đường.
+    _add_prop_multimesh(VILLAGE_ROCKS + "boulder_moss_b.glb", [
+        Vector3(4.5, 0.0, 29.0),
+        Vector3(-19.0, 0.0, -7.5),
+        Vector3(-27.5, 0.0, 9.5),
+    ], 1.0, "VillageRocks_Cluster", true, true, 0.83, 0.15)
+    _add_prop_multimesh(VILLAGE_ROCKS + "boulder_moss_a.glb", [
+        Vector3(23.0, 0.0, -9.0),
+        Vector3(-25.0, 0.0, 30.0),
+        Vector3(28.0, 0.0, 11.5),
+    ], 1.05, "VillageRocks_Boulder", true, true, 0.83, 0.18)
+    _add_prop_multimesh(VILLAGE_ROCKS + "boulder_moss_c.glb", [
+        Vector3(-4.2, 0.0, -21.5),
+        Vector3(5.6, 0.0, -14.0),
+    ], 1.0, "VillageRocks_Small", true, true, 0.83, 0.2)
 
 
 func _add_village_custom_props() -> void:
@@ -682,11 +897,11 @@ func _add_village_custom_props() -> void:
         gate + Vector3(6.4, -0.02, -4.8),
     ], 0.95, "VillageSignposts", false, true)
     _add_prop_multimesh(CUSTOM_ENV + "fallen_log_moss.glb", [
-        Vector3(-24.5, -0.03, -15.0),
+        Vector3(-27.0, -0.03, -17.5),
         Vector3(23.0, -0.03, -18.5),
     ], 1.0, "VillageFallenLogs", false, true)
     _add_prop_multimesh(CUSTOM_ENV + "mossy_stump.glb", [
-        Vector3(-25.0, -0.03, 18.5),
+        Vector3(-29.5, -0.03, 27.0),
         Vector3(16.5, -0.03, -24.0),
     ], 1.0, "VillageStumps", false, true)
     _add_prop_multimesh(NATURE + "Bush_Common_Flowers.gltf", [
@@ -711,39 +926,66 @@ func _build_north_gate() -> void:
         _add_fence_line(at + Vector3(side * 7.4, 0, 0), at + Vector3(side * 14.4, 0, 0))
 
 func _build_boundary() -> void:
-    # Gộp toàn bộ đá biên giới (Đông/Tây/Bắc/Nam) thành 2 MultiMesh phủ rêu (giảm 3 draw call).
-    var bank_all: Array[Vector3] = []
-    var ns_all: Array[Vector3] = []
+    # Viền làng = vách đá rêu nhiều tầng (Blender, tools/blender/make_village_assets.py):
+    #   Bắc + Tây (phía camera nhìn tới): vách cao ~5 m làm phông nền;
+    #   Nam + Đông (phía sau camera): gờ đá thấp ~2 m để không che nhân vật khi đi sát mép.
+    # Mỗi cạnh 1 MultiMesh riêng cho frustum culling; mặt trước module (+Z local) quay vào làng.
     for side: float in [-1.0, 1.0]:
         if side < 0.0:
             _box_collision(Vector3(-35, 1.7, 0), Vector3(2, 6, 70))
         # The R2 builder closes the east seam except for the gate.
         _box_collision(Vector3(side * 22.0, 1.7, -35), Vector3(26, 6, 2))
-        for i in 9:
-            var z: float = (i - 4) * 7.7
-            if side < 0.0 or absf(z - CoastLayout.GATE_Z) >= CoastLayout.GATE_HALF + 2.0:
-                bank_all.append(Vector3(side * 34, -0.22, z))
-        for i in 4:
-            ns_all.append(Vector3(side * (11 + i * 7.0), -0.22, -35))
     _box_collision(Vector3(0, 1.7, 35), Vector3(70, 6, 2))
-    for i in 10:
-        ns_all.append(Vector3((i - 4.5) * 7, -0.22, 34))
-    # Chia đá viền cho cả 3 mẫu theo hash vị trí, lệch nhẹ khỏi hàng thẳng để không lặp nhịp 7 m.
-    var by_model: Array = [[], [], []]
-    for at: Vector3 in bank_all + ns_all:
-        var h := absi(hash(Vector2i(roundi(at.x), roundi(at.z))))
-        var along_x := absf(at.z) > 33.0
-        var shift := (float(h % 1000) * 0.002 - 1.0) * 1.8
-        var inward := float((h / 1000) % 1000) * 0.001 * 1.4
-        var moved := at + (Vector3(shift, 0.0, -signf(at.z) * inward) if along_x \
-            else Vector3(-signf(at.x) * inward, 0.0, shift))
-        (by_model[(h / 1000000) % 3] as Array).append(moved)
-    for index in 3:
-        var positions: Array[Vector3] = []
-        positions.assign(by_model[index])
-        if not positions.is_empty():
-            _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_0%d.glb" % (index + 1), positions,
-                2.35, "BoundaryRocks_%d" % (index + 1), false, true, 0.83, 0.22)
+    var north: Array[Vector3] = []
+    var west: Array[Vector3] = []
+    var south: Array[Vector3] = []
+    var east: Array[Vector3] = []
+    for side: float in [-1.0, 1.0]:
+        for i in 3:
+            north.append(Vector3(side * (14.0 + i * 7.6), 0.0, -36.4))
+    for i in 9:
+        var z: float = (i - 4) * 7.7
+        west.append(Vector3(-36.4, 0.0, z))
+        if absf(z - CoastLayout.GATE_Z) >= CoastLayout.GATE_HALF + 2.0:
+            east.append(Vector3(36.0, 0.0, z))
+    for i in 9:
+        south.append(Vector3((i - 4.0) * 7.6, 0.0, 36.0))
+    _add_cliff_edge("N", north, 0.0, true)
+    _add_cliff_edge("W", west, PI * 0.5, true)
+    _add_cliff_edge("S", south, PI, false)
+    _add_cliff_edge("E", east, -PI * 0.5, false)
+    # Góc làng: cụm tảng đá rêu che khe giữa 2 cạnh vách.
+    _add_prop_multimesh(VILLAGE_ROCKS + "boulder_moss_b.glb", [
+        Vector3(-33.0, 0.0, -33.0), Vector3(33.0, 0.0, -33.0),
+        Vector3(-33.0, 0.0, 33.0), Vector3(33.0, 0.0, 33.0),
+    ], 1.25, "BoundaryCornerBoulders", false, true, 0.83, 0.15)
+
+const VILLAGE_ROCKS := "res://assets/custom/environment/village/"
+
+## Một cạnh vách: xen kẽ 2 mẫu (cao: tall_a/tall_b, thấp: low), lệch dọc ±0.9 m, xoay ±0.1 rad.
+func _add_cliff_edge(tag: String, anchors: Array[Vector3], facing: float, tall: bool) -> void:
+    var models := ["cliff_moss_tall_a", "cliff_moss_tall_b"] if tall else ["cliff_moss_low"]
+    var picks: Array = []
+    for model in models:
+        picks.append({"positions": [] as Array[Vector3], "yaws": [] as Array[float]})
+    var along := Basis(Vector3.UP, facing) * Vector3.RIGHT
+    for i in anchors.size():
+        var at := anchors[i]
+        var h := absi(hash(Vector2i(roundi(at.x * 10.0), roundi(at.z * 10.0))))
+        var shift := (float(h % 1000) * 0.002 - 1.0) * 0.9
+        var yaw := facing + (float((h / 1000) % 1000) * 0.002 - 1.0) * 0.1
+        var pick: Dictionary = picks[i % models.size()]
+        (pick.positions as Array[Vector3]).append(at + along * shift)
+        (pick.yaws as Array[float]).append(yaw)
+        # Va chạm phần thân vách (mặt trước cách gốc ~1.6 m về +Z local).
+        var front := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 0.3)
+        _box_collision(at + along * shift + front + Vector3.UP * 1.5,
+            Vector3(8.0, 3.0, 2.6 if tall else 2.0), yaw)
+    for m in models.size():
+        var pick: Dictionary = picks[m]
+        if not (pick.positions as Array).is_empty():
+            _add_prop_multimesh(VILLAGE_ROCKS + models[m] + ".glb", pick.positions, 1.0,
+                "BoundaryCliffs_%s_%d" % [tag, m], false, true, 0.83, 0.0, pick.yaws)
 
 func _box_collision(at: Vector3, size: Vector3, yaw: float = 0.0) -> void:
     var body := StaticBody3D.new()
@@ -778,13 +1020,13 @@ func _add_npcs(host: Node3D) -> void:
     _register_resident(hagan, "Thợ rèn", "Rèn đồ",
         func(): host._talk_to_quest_npc("Hagan", func(): host._open_shop("forge")))
 
-    var aldric := _spawn_npc("Aldric", _variant("Knight", "A"), Vector3(-8.4, 0, -25.6), 180.0,
+    var aldric := _spawn_npc("Aldric", _variant("Knight", "A"), Vector3(-5.2, 0, -25.6), 180.0,
         ["Đêm qua rừng động lạ.", "Bám đường mòn nhé."],
         ["Cổng Bắc đã mở cả đêm.", "Tối nay đổi gác sớm thôi."])
     aldric.attach_weapon("l", K + "weapons/models/shield_A.gltf", 0.65)
-    _set_route(aldric, [aldric.position, Vector3(-8.4, 0, -29), Vector3(-12.6, 0, -27)], 1.3, 1.6)
+    _set_route(aldric, [aldric.position, Vector3(-5.2, 0, -27.6), Vector3(-6.4, 0, -26.4)], 1.3, 1.6)
 
-    var ruun := _spawn_npc("Ruun", _variant("Ranger", "B"), Vector3(-18, 0, -4.5), -13.0,
+    var ruun := _spawn_npc("Ruun", _variant("Ranger", "B"), Vector3(-15.5, 0, -7.5), -158.0,
         ["Bia gỗ lại sắp thủng rồi.", "Đứng phía sau ta nhé."],
         ["Hôm nay chỉ bắn bia thôi.", "Mai ta sẽ dạy lũ trẻ."], "Ranged_Bow_Release", "ranged")
     ruun.attach_weapon("l", K + "weapons/models/bow_A_withString.gltf", 0.75)
@@ -820,12 +1062,12 @@ func _add_npcs(host: Node3D) -> void:
         ["Mai dắt ngựa ra bìa rừng.", "Đàn ngựa bớt giật mình rồi."], "Working_B", "tools")
     odo.attach_weapon("r", K + "tools/models/bucket_metal.gltf", 0.7)
 
-    var kien := _spawn_npc("Kiên", _variant("Barbarian", "A"), Vector3(16.0, 0, -7.3), 90.0,
+    var kien := _spawn_npc("Kiên", _variant("Barbarian", "A"), Vector3(17.4, 0, -7.3), 90.0,
         ["Để ta kéo nốt xe này.", "Lối chợ đủ cho một xe thôi."],
         ["Mai ta chở hàng lên cổng Bắc.", "Có khách đặt ba bao bột."], "Idle_A")
-    _set_route(kien, [kien.position, Vector3(21.4, 0, -7.3)], 1.35, 2.2)
+    _set_route(kien, [kien.position, Vector3(22.8, 0, -7.3)], 1.35, 2.2)
     ItemModels.hold(kien, "food_bread", "l")
-    var cart := _add_env(HEX_EXTRA + "cart_blue_accent.gltf", kien.position, 0.0, 3.4, false)
+    var cart := _add_env(FANTASY_PROPS + "Stall_Cart_Empty.gltf", kien.position, 0.0, 1.0, false)
     if cart != null:
         _add_env_collision(cart, true)
         kien.tow_cart(cart, Vector3(0, 0, -2.35), PI)
@@ -842,7 +1084,7 @@ func _add_npcs(host: Node3D) -> void:
         ["Thấy ánh đèn ngoài đồi chưa?", "Lần này tớ dẫn đầu nhé."], "Idle_A", "", 0.75)
     _set_route(suri, second_loop, 2.65, 0.0, "Running_B")
 
-    var pia := _spawn_npc("Pia", _variant("Druid", "A"), Vector3(27.7, 0, 19.5), 185.0,
+    var pia := _spawn_npc("Pia", _variant("Druid", "A"), Vector3(26.4, 0, 16.0), 185.0,
         ["Ngựa xám chỉ ăn cỏ non.", "Ta đem thêm một bó rơm."],
         ["Giờ có thể mở cửa chuồng.", "Sáng mai ta sẽ chải bờm."], "Holding_A", "tools")
     pia.attach_weapon("r", HEX_EXTRA + "sack.gltf", 3.5)
@@ -998,7 +1240,7 @@ func _add_wall_base_details(nature: NatureVegetation) -> void:
                     Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size * float(scale_by[id])), at))
     nature.extra = plants
     if not stones.is_empty():
-        _add_prop_multimesh(CUSTOM_ENV + "rocks/ENV_Rock_Moss_02.glb", stones, 0.34,
+        _add_prop_multimesh(VILLAGE_ROCKS + "boulder_moss_c.glb", stones, 0.42,
             "VillageWallStones", false, true, 0.83, 0.35)
 
 ## Mask chi tiết mặt đất R0 (4 px/m, 70×70 m) dựng từ footprint công trình:
@@ -1008,11 +1250,26 @@ const GROUND_DETAIL_PPM := 4
 const GROUND_DETAIL_HALF := 35.0
 
 func _bake_ground_detail() -> void:
-    if _ground_material == null or _footprints.is_empty():
+    if _ground_material == null:
         return
     var size := int(GROUND_DETAIL_HALF * 2.0) * GROUND_DETAIL_PPM
     var data := PackedByteArray()
-    data.resize(size * size * 2)
+    data.resize(size * size * 4)
+    # B = đường (0,5 ở mép, 1 khi vào trong ≥1 m), A = quảng trường (0,5 ở mép, 1 khi vào trong ≥2 m).
+    # Chỉ quét pixel trong hộp bao từng đoạn đường / quảng trường (nhanh hơn quét cả 280×280).
+    for road: Array in VILLAGE_ROADS:
+        var points: Array = road[0]
+        var hw: float = road[1]
+        for k in points.size() - 1:
+            var a: Vector2 = points[k]
+            var seg: Vector2 = points[k + 1] - a
+            _stamp_detail(data, size, a + seg * 0.5, seg.length() * 0.5 + hw + 1.5,
+                func(w: Vector2) -> Vector2:
+                    var t := clampf((w - a).dot(seg) / seg.length_squared(), 0.0, 1.0)
+                    return Vector2(clampf(0.5 - (w.distance_to(a + seg * t) - hw) * 0.5, 0.0, 1.0), 0.0), 2)
+    _stamp_detail(data, size, PLAZA_CENTER, PLAZA_RADII.x + 2.5,
+        func(w: Vector2) -> Vector2:
+            return Vector2(0.0, clampf(0.5 - _plaza_sdf(w) * 0.25, 0.0, 1.0)), 2)
     for fp: Dictionary in _footprints:
         var centre: Vector2 = fp["centre"]
         var half: Vector2 = fp["half"]
@@ -1047,13 +1304,14 @@ func _bake_ground_detail() -> void:
                 if fade_out:
                     amount *= 1.0 - smoothstep(0.55, 1.0, t)
                 return Vector2(amount, 0.0))
-    var image := Image.create_from_data(size, size, false, Image.FORMAT_RG8, data)
+    var image := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
     _ground_material.set_shader_parameter("village_detail", ImageTexture.create_from_image(image))
     _ground_material.set_shader_parameter("village_detail_rect",
         Vector4(-GROUND_DETAIL_HALF, -GROUND_DETAIL_HALF, GROUND_DETAIL_HALF * 2.0, GROUND_DETAIL_HALF * 2.0))
 
 ## Ghi max(giá trị) của shape (trả về Vector2 R,G trong 0..1) vào các pixel quanh centre.
-func _stamp_detail(data: PackedByteArray, size: int, centre: Vector2, radius: float, shape: Callable) -> void:
+func _stamp_detail(data: PackedByteArray, size: int, centre: Vector2, radius: float, shape: Callable,
+        channel: int = 0) -> void:
     var ppm := float(GROUND_DETAIL_PPM)
     var x0 := clampi(int((centre.x - radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
     var x1 := clampi(int((centre.x + radius + GROUND_DETAIL_HALF) * ppm), 0, size - 1)
@@ -1063,14 +1321,39 @@ func _stamp_detail(data: PackedByteArray, size: int, centre: Vector2, radius: fl
         var wz := (py + 0.5) / ppm - GROUND_DETAIL_HALF
         for px in range(x0, x1 + 1):
             var value: Vector2 = shape.call(Vector2((px + 0.5) / ppm - GROUND_DETAIL_HALF, wz))
-            var i := (py * size + px) * 2
+            var i := (py * size + px) * 4 + channel
             data[i] = maxi(data[i], int(value.x * 255.0))
             data[i + 1] = maxi(data[i + 1], int(value.y * 255.0))
 
 func _is_path_or_square(position: Vector3, margin: float = 0.0) -> bool:
-    return absf(position.x) <= VILLAGE_ROAD_HALF + 0.5 + margin \
-        or VILLAGE_PLAZA.grow(margin).has_point(Vector2(position.x, position.z)) \
-        or (position.x > 19.0 - margin and absf(position.z - CoastLayout.GATE_Z) < 2.5 + margin)
+    var p := Vector2(position.x, position.z)
+    return _road_sdf(p) <= 0.5 + margin or _plaza_sdf(p) <= margin
+
+## Chỉ đường (không tính quảng trường): NPC đứng/đi không được chắn đường.
+## min_half: chỉ xét các đường rộng hơn (vd 2.0 = trục Bắc + phố Đông, bỏ qua lối mòn nhỏ).
+func is_on_road(position: Vector3, margin: float = 0.0, min_half: float = 0.0) -> bool:
+    return _road_sdf(Vector2(position.x, position.z), min_half) <= margin
+
+## Khoảng cách có dấu tới mép đường gần nhất (âm = trên đường).
+func _road_sdf(p: Vector2, min_half: float = 0.0) -> float:
+    var best := INF
+    for road: Array in VILLAGE_ROADS:
+        var points: Array = road[0]
+        var hw: float = road[1]
+        if hw < min_half:
+            continue
+        for i in points.size() - 1:
+            var a: Vector2 = points[i]
+            var seg: Vector2 = points[i + 1] - a
+            var t := clampf((p - a).dot(seg) / seg.length_squared(), 0.0, 1.0)
+            best = minf(best, p.distance_to(a + seg * t) - hw)
+    return best
+
+## Khoảng cách xấp xỉ (m) tới mép quảng trường siêu elip (âm = bên trong).
+func _plaza_sdf(p: Vector2) -> float:
+    var q := ((p - PLAZA_CENTER) / PLAZA_RADII).abs()
+    var r := pow(pow(q.x, 4.0) + pow(q.y, 4.0), 0.25)
+    return (r - 1.0) * minf(PLAZA_RADII.x, PLAZA_RADII.y)
 
 func _add_model(path: String, position: Vector3, scale_value: Vector3) -> Node3D:
     var packed := load(path) as PackedScene

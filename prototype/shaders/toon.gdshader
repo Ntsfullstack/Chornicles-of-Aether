@@ -12,6 +12,8 @@ uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 // 1 = hiện đầy đủ, nhỏ hơn = mờ dần bằng dither (cây che camera).
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform bool occlusion_enabled = false;
+// Ống khoét quanh đoạn camera → người chơi: bán kính trong/ngoài (m), tỉ lệ pixel bị bỏ tối đa.
+uniform vec3 occlusion_shape = vec3(0.65, 1.8, 0.72);
 uniform bool character_vertex_color = false;
 uniform vec4 character_tint : source_color = vec4(1.0);
 uniform bool character_mist = false;
@@ -20,6 +22,9 @@ varying vec3 world_position;
 varying float character_height;
 // >0: chi tiết bề mặt vẽ tay theo world-space (vân gỗ / vết loang tường) cho công trình đã polish.
 uniform float surface_detail : hint_range(0.0, 1.0) = 0.0;
+// >0 (cần character_vertex_color): đổi màu texture theo vertex color, giữ độ sáng tối của texture
+// (mái ngói MegaKit: cùng 1 texture cam nhưng mỗi nhà một màu ngói mà vẫn gộp chung draw call).
+uniform float kit_recolor : hint_range(0.0, 1.0) = 0.0;
 varying vec3 world_normal;
 #include "res://world/shared/value_noise.gdshaderinc"
 
@@ -55,14 +60,16 @@ void fragment() {
 	if (fade < 0.999 && bayer4(FRAGCOORD.xy) > fade) {
 		discard;
 	}
-	if (occlusion_enabled) {
+	// Lượt bóng đổ của đèn mặt trời dùng chiếu trực giao (PROJECTION_MATRIX[3][3] = 1): không khoét,
+	// để bóng nhà giữ nguyên và không tốn thêm cho bản đồ bóng.
+	if (occlusion_enabled && PROJECTION_MATRIX[3][3] < 0.5) {
 		vec3 cam = CAMERA_POSITION_WORLD;
 		vec3 segment = occlusion_target - cam;
 		float segment_length = max(dot(segment, segment), 0.0001);
 		float along = clamp(dot(world_position - cam, segment) / segment_length, 0.0, 1.0);
-		if (along > 0.04 && along < 0.94) {
+		if (along > 0.0 && along < 0.94) {
 			float distance_to_segment = distance(world_position, cam + segment * along);
-			float hide = (1.0 - smoothstep(0.65, 1.8, distance_to_segment)) * 0.72;
+			float hide = (1.0 - smoothstep(occlusion_shape.x, occlusion_shape.y, distance_to_segment)) * occlusion_shape.z;
 			if (bayer4(FRAGCOORD.xy) < hide) {
 				discard;
 			}
@@ -76,7 +83,12 @@ void fragment() {
 			if (character_height < cut) discard;
 		}
 		bool atlas_pixel = COLOR.a > 0.9 || COLOR.a < 0.35;
+		vec3 source = albedo;
 		albedo = (use_texture && atlas_pixel ? albedo * COLOR.rgb : COLOR.rgb) * character_tint.rgb;
+		if (kit_recolor > 0.0) {
+			float shade = dot(source, vec3(0.299, 0.587, 0.114)) * 2.1;
+			albedo = mix(albedo, shade * COLOR.rgb * character_tint.rgb, kit_recolor);
+		}
 		glow = step(0.4, COLOR.a) * (1.0 - step(0.6, COLOR.a));
 	}
 	if (character_mist && COLOR.a > 0.6) {

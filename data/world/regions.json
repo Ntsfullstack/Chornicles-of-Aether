@@ -177,9 +177,9 @@
           "id": "townhall",
           "type": "townhall",
           "pos": [
-            -12.6,
+            -8.0,
             0,
-            -8.5
+            -10.5
           ],
           "name": "Tòa thị chính"
         },
@@ -207,9 +207,9 @@
           "id": "workshop",
           "type": "workshop",
           "pos": [
-            -28.0,
+            -26.5,
             0,
-            2.0
+            -3.0
           ],
           "name": "Xưởng Hagan"
         },

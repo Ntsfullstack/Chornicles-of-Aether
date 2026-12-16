@@ -136,7 +136,7 @@ func _weight(at: Vector2, cover: String, group: String) -> float:
         "r0_village":
             if game.village_root._is_path_or_square(Vector3(at.x, 0, at.y), 0.6) or at.y < -33.0:
                 return 0.0
-            return 0.85
+            return _village_weight(at, cover, group)
         "r2_coast":
             if not R2Layout.walkable(at) or R2Layout.baked_height(at) < R2Layout.WATER_Y + 0.2:
                 return 0.0
@@ -190,12 +190,54 @@ func _peak_weight(at: Vector2, cover: String, group: String) -> float:
             return 0.0 if steep else 0.8 * (1.0 - snow)
 
 
-## Viền rừng quanh làng (giữ vị trí cây cũ), chia đều cho 2 loài sồi.
+## Làng: cây cỏ mọc theo cụm thay vì rắc đều.
+##   hoa: vườn sát nhà (0,6–3,5 m quanh tường) + vài mảng hoa dại theo noise
+##   bụi: dọc mép lối đi (0,8–2,4 m) và góc sân; cỏ: theo mảng noise, dày ở mép đường.
+var _patch: FastNoiseLite
+
+func _village_weight(at: Vector2, cover: String, group: String) -> float:
+    if _patch == null:
+        _patch = FastNoiseLite.new()
+        _patch.seed = 731
+        _patch.frequency = 0.09
+    var patch := _patch.get_noise_2dv(at) * 0.5 + 0.5
+    var road: float = game.village_root._road_sdf(at)
+    var house := _house_distance(at)
+    if group == "ground":
+        var garden := 1.0 - smoothstep(2.0, 4.0, house)
+        var verge := 1.0 - smoothstep(1.2, 3.0, road)
+        return clampf(maxf(garden * 0.95, maxf(verge * 0.55, smoothstep(0.52, 0.75, patch) * 0.8)), 0.02, 0.95)
+    if group == "shrub":
+        if house < 1.2:
+            return 0.0
+        var hedge := smoothstep(0.7, 1.1, road) * (1.0 - smoothstep(2.0, 3.0, road))
+        var yard := (1.0 - smoothstep(2.5, 4.5, house)) * 0.5
+        return clampf(maxf(hedge * 0.75, maxf(yard, smoothstep(0.6, 0.8, patch) * 0.5)), 0.0, 0.85)
+    return 0.85
+
+
+## Khoảng cách tới tường nhà gần nhất (theo footprint đã dựng của làng).
+func _house_distance(at: Vector2) -> float:
+    var best := INF
+    for fp: Dictionary in game.village_root._footprints:
+        var q: Vector2 = (at - (fp["centre"] as Vector2)).rotated(float(fp["yaw"]))
+        var d: Vector2 = q.abs() - (fp["half"] as Vector2)
+        best = minf(best, Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0))
+    return best
+
+
+## Lùm cây quanh làng: rừng ở 4 góc + cây sân giữa các nhà. Điểm trùng nhà bị _clear() loại.
 func _village_border(id: String) -> Array[Vector2]:
-    var spots: Array[Vector2] = [Vector2(-20, -16), Vector2(24, -17), Vector2(27, 15), Vector2(-20, 20), Vector2(10, 24),
-        Vector2(-25, 2), Vector2(25, -2), Vector2(-26, -25), Vector2(-13, -27), Vector2(26, -25), Vector2(-26, 25),
-        Vector2(-13, 27), Vector2(-8.5, 28), Vector2(13, 28), Vector2(26, 25), Vector2(-27, -10), Vector2(27, 10),
-        Vector2(-30, 14), Vector2(30, -12), Vector2(-31, -2), Vector2(31, 20), Vector2(-4, 31), Vector2(20, 31)]
+    var spots: Array[Vector2] = [
+        # Góc tây bắc sau cối xay, đông bắc sau nghĩa địa.
+        Vector2(-28, -26), Vector2(-23, -29), Vector2(-30, -19), Vector2(-17, -28), Vector2(-25, -22),
+        Vector2(25, -27), Vector2(30, -21), Vector2(28, -13), Vector2(31, -8), Vector2(23, -22),
+        # Mép tây, tây nam, nam, đông.
+        Vector2(-31, 9), Vector2(-30, 14), Vector2(-31, 27), Vector2(-24, 30), Vector2(-18, 31),
+        Vector2(1, 30), Vector2(5, 32), Vector2(17, 31), Vector2(24, 30), Vector2(30, 27),
+        Vector2(31, 13), Vector2(31, 4.5),
+        # Cây sân xa lối đi chính (tán lá gần camera tốn GPU: ~2–3 ms khi đặt cạnh quảng trường).
+        Vector2(3.5, -21), Vector2(-15, -26), Vector2(7, -27), Vector2(-21, 26.5)]
     var out: Array[Vector2] = []
     for i in spots.size():
         if (i % 2 == 0) == (id == "oak_a"):

@@ -703,3 +703,102 @@ Code cuối được chép về repo để dựng lại được.
   | Hải đăng | 12,7 ms | 8,3 ms |
 
 - Smoke test: exit 0. Chỉ còn các lỗi cũ (`npc_face.gd` khi chạy headless, RID rò lúc thoát).
+
+## 32. R0 · Làm lại làng Lam Vụ: bỏ building KayKit, bố cục theo phố, nhà MegaKit đa dạng · 16/12/2026
+
+Đánh giá lại (ảnh gameplay): building KayKit (chợ, chuồng ngựa, miếu, giếng, cối xay, tháp canh) vẫn là khối đồ chơi màu phẳng, lệch hẳn nhà MegaKit; nhà đặt rời rạc giữa bãi cỏ, không quay ra đường; đường là dải thẳng 12 m; cây cỏ rắc đều.
+
+### Bộ lắp nhà MegaKit mở rộng (`prototype/world/village_house_kit.gd`)
+
+- Mái 2 kiểu: đầu hồi quay ra trước (`ridge: "z"`) hoặc sống mái dọc mặt tiền (`ridge: "x"`); mái chóp (`roof: "tower"`).
+- 1–3 tầng, vật liệu riêng từng tầng (`materials`: brick / plaster / grid); cửa tròn/phẳng, 3 mẫu cửa; cửa sổ tròn/phẳng/hẹp, cửa chớp mở/đóng; `auto_windows` rải cửa sổ theo hash.
+- Ban công (sàn gỗ, lan can, thanh chống, cửa ban công), mái hiên gỗ một mái + cột, viền đá chân móng, vòm mở (`open`), chái/cánh nhà chữ L (`parts`).
+- Node trả về meta `boxes` (va chạm + footprint từng khối) và `palette`.
+
+### Màu từng nhà không tốn draw call
+
+- `r0_village_builder._kit_tinted_mesh`: khi gộp mesh, mảnh MegaKit nhận vertex color theo bảng màu của nhà (thạch cao / ngói / gỗ / đá) × vệt ẩm tối dần xuống chân tường.
+- `toon.gdshader`: uniform `kit_recolor` đổi màu texture ngói theo độ sáng (ngói đỏ, nâu, xanh đá, xanh rêu từ cùng một texture). 7 bảng màu: kem, vàng đất, hồng, xanh xám, trời, đá, công đường.
+- Vẫn một lần vẽ cho mỗi vật liệu như trước.
+
+### Công trình
+
+| Công trình | Trước | Sau |
+|---|---|---|
+| Chợ | KayKit `building_market_red` | Gian chợ 3 vòm mở, mái dọc, 2 quầy Fantasy Props hai bên Bram |
+| Chuồng ngựa | KayKit | Nhà dài mái dọc, mặt tây mở vòm ra bãi quây rào gỗ MegaKit |
+| Miếu (điểm hồi sinh) | KayKit | Đình vòm đá mái chóp, mở 3 mặt |
+| Cối xay gió | KayKit | Tháp 3 tầng đá-vữa mái chóp + cánh gỗ căng vải (dựng bằng code, vẫn quay) |
+| Tháp canh cổng Bắc | KayKit | Tháp đá 2 tầng mái chóp, cửa quay vào đường |
+| Giếng | KayKit | `assets/custom/environment/village/stone_well.glb` (Blender, `tools/blender/make_village_assets.py`, 5.740 tam giác): bệ đá, thành 3 hàng đá so le, tời gỗ, gàu đai sắt, mái ngói gỗ |
+| Toà thị chính | 3×4, xoay 15° | 3×3, quay mặt về quảng trường, ban công tầng 2, viền móng |
+| Nhà mới | — | Tiệm bánh 2 tầng, xưởng mộc dài có hiên, lò rèn có hiên mở, nhà chữ L của trại, nhà tranh có hiên, nhà phố Đông, nhà 3 tầng có ban công, nhà sau quán, nhà dài 2 tầng |
+
+- Đạo cụ KayKit (thùng, sọt, xe, cờ, đe, bia tập bắn, rào) đổi sang Quaternius Fantasy Props / MegaKit (cùng phong cách vẽ tay). Còn KayKit: ngựa, cỏ khô, nghĩa địa Halloween, cột đèn.
+- POI dời: `townhall` (-12.6, -8.5) → (-8, -10.5); `workshop` (-28, 2) → (-26.5, -3).
+
+### Bố cục
+
+- Đường làng vẽ từ mask (`ground.gdshader`, `use_road_mask`: kênh B = đường, kênh A = quảng trường); 7 tuyến uốn (`VILLAGE_ROADS`), trục Bắc 5,2 m thay cho dải 12 m; quảng trường siêu elip.
+- `_is_path_or_square` / `is_on_road` / `_road_sdf` tính theo các tuyến này (cỏ chân tường, lối mòn từ cửa, rải cây dùng chung).
+- Nhà quay mặt ra đường; nhà phía bắc đường quay về nam để camera gameplay thấy mặt tiền.
+- Nhà chắn giữa camera và người chơi được khoét lỗ dither (`occlusion_shape` của toon shader, chỉ ở lượt vẽ chính; lượt bóng đổ không khoét, vì khoét ở đó tốn thêm ~3 ms).
+
+### Thiên nhiên
+
+- `tools/world/scatter_nature.gd` (R0): hoa mọc thành vườn quanh nhà, bụi dọc mép lối đi, cỏ theo mảng noise; lùm cây ở 4 góc làng + vài cây sân xa lối đi.
+- 5 cây sân cạnh quảng trường đã bỏ, vì tán lá gần camera tốn 2–3 ms.
+
+### Kiểm chứng (Intel UHD 730, 1280×720)
+
+- `tools/_review_village_play.gd` (mới): 9 góc camera gameplay. Ảnh đã xem: quảng trường, phố Tây, phố Đông, chợ, lối nam, chuồng ngựa, cối xay, miếu, cổng Bắc.
+- GPU đo liền nhau cùng điều kiện, cũ → mới:
+
+  | Góc | Cũ | Mới |
+  |---|---|---|
+  | Quảng trường | 12,5 ms | 13,1–15,7 ms |
+  | Phố Đông | 14,6 ms | 14,5–15,8 ms |
+  | Chợ | 12,7 ms | 15,4–15,9 ms |
+
+  Draw call 129–150 → 140–180. Máy đo dao động ±2 ms giữa các lần chạy.
+- `village_npc_test`: PASS. Kiểm tra đường giờ áp cho trục Bắc + phố Đông.
+- `world_route_test`: PASS. Smoke test: exit 0.
+- `world_map_test` và `quest_chain_test` fail với lỗi lưu game, giống hệt trên bản trước thay đổi.
+## 33. R0 · Vách núi + tảng đá rêu mới (Blender) · 16/12/2026
+
+**Vấn đề (ảnh mép làng 10–13).** Viền làng là hàng `ENV_Rock_Moss` phóng 2.35 lần: khối xám tròn, rêu phẳng, lặp nhịp 7 m. Qua khe giữa các khối vẫn thấy nước và trời, nên không có cảm giác vách núi. Trong làng lại dùng khối sa thạch vàng của R1, lệch tông với đá xám.
+
+**Asset mới.** Dựng bằng `tools/blender/make_village_assets.py -- <out> rocks`, xuất vào `assets/custom/environment/village/`.
+- `cliff_moss_tall_a` / `_b` (~2.4k tam giác): vách 3 tầng cao ~5 m, rộng 8.6 m.
+- `cliff_moss_low` (~1.7k tam giác): gờ 2 tầng cao ~2 m.
+- `boulder_moss_a` / `b` / `c` (270–730 tam giác).
+
+**Cách dựng.**
+- Mỗi khối đá là bao lồi của 3 vòng điểm siêu-elip, gộp mặt đồng phẳng rồi vát cạnh 1 nấc. Mặt đỉnh nghiêng nhẹ.
+- Mỗi khối có một mũ rêu riêng, mép rủ xuống so le.
+- Màu nằm ở vertex color:
+  - AO bake;
+  - tô bóng sẵn: mặt ngửa sáng, mặt đứng và mặt úp tối, chân vách sẫm dần;
+  - vân tầng đá, địa y, rêu non loang trên mũ.
+- Mỗi file là 1 mesh, 1 draw call.
+
+**Đặt trong làng.**
+- `_build_boundary` / `_add_cliff_edge`:
+  - **Bắc và Tây** (hướng camera nhìn tới): dùng vách cao làm phông nền. Bờ Bắc bắt đầu từ |x| ≥ 14 để chừa cổng, tháp canh và hàng rào.
+  - **Nam và Đông** (phía sau camera): dùng gờ thấp, để không che nhân vật. Bờ Đông vẫn chừa cổng sang R2.
+  - Mỗi cạnh là 1 MultiMesh riêng để frustum culling.
+  - Mặt trước module quay vào làng. Lệch dọc ±0.9 m, xoay ±0.1 rad.
+  - Mỗi module có hộp va chạm riêng. Tường va chạm cũ giữ nguyên.
+  - 4 góc đặt cụm tảng đá.
+- Shader: `vegetation.gdshader` với vertex color và `sun_wrap`. Bật đục lỗ khi đá nằm giữa camera và nhân vật.
+- Đá trong làng (`_add_village_rocks`) và đá chân tường (`VillageWallStones`) chuyển sang bộ boulder mới.
+- `ENV_Rock_Moss` vẫn giữ trong repo vì R3 còn dùng.
+
+**Đo.**
+- GPU (Intel UHD 730, 1280×720): mép làng 16–19 ms, quảng trường 14.6 ms, cổng Bắc 13.4–17.5 ms.
+- Draw call: 103–182, gần như không đổi.
+- Số liệu GPU dao động ±2 ms giữa các lần chạy, nên chưa kết luận được là đắt hơn hay rẻ hơn.
+
+**Kiểm tra.** `village_npc_test`: PASS. `world_route_test`: PASS.
+
+**Còn tồn.** Ở ảnh mép Tây có một khối vàng/hồng phía trên bên trái, nằm ngoài R0 bên kia mặt nước. Khối này có từ trước, chưa xử lý.

@@ -404,5 +404,6 @@ def wooden_pier():
     kit.finish(objs + soft, out_dir + "/wooden_pier.glb", ao_strength=0.55, ground_z=WATER, weather=weather)
 
 
-lighthouse()
-wooden_pier()
+if __name__ == "__main__":
+    lighthouse()
+    wooden_pier()

@@ -31,8 +31,8 @@ func _run() -> void:
         _expect(npc.find_children("*", "CollisionObject3D", true, false).is_empty(),
             String(npc.name) + " has player-blocking collision")
         for at: Vector3 in route:
-            _expect(absf(at.x) >= village.VILLAGE_ROAD_HALF + 0.55,
-                String(npc.name) + " enters the main road")
+            _expect(not village.is_on_road(at, 0.55, 2.0),
+                String(npc.name) + " enters a main village road")
             var ground_query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.65, at - Vector3.UP * 0.2)
             ground_query.exclude = [game.player.get_rid()]
             var hit: Dictionary = village.get_world_3d().direct_space_state.intersect_ray(ground_query)

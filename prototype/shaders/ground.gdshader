@@ -19,6 +19,8 @@ uniform vec4 square_rect = vec4(-13.0, -2.5, 5.0, 12.5); // xmin, zmin, xmax, zm
 // G = bóng tiếp xúc chân tường. Mặc định đen = không ảnh hưởng.
 uniform sampler2D village_detail : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 village_detail_rect = vec4(-35.0, -35.0, 70.0, 70.0);
+// true: đường đất = kênh B, quảng trường lát đá = kênh A của village_detail (đường uốn, quảng trường bo tròn).
+uniform bool use_road_mask = false;
 
 varying vec3 world_pos;
 
@@ -62,10 +64,17 @@ void fragment() {
 
 	// Đường đất: viền răng cưa mềm + dải chuyển tiếp rêu ấm quanh mép đường.
 	float edge = (n2 - 0.5) * 1.4;
-	float path_mask = 1.0 - smoothstep(path_half_width - 0.4 + edge, path_half_width + 0.5 + edge, abs(p.x));
-	float side_path = (1.0 - smoothstep(east_road.z - 0.4 + edge, east_road.z + 0.5 + edge, abs(p.y - east_road.y)))
-		* smoothstep(east_road.x - 1.5, east_road.x + 1.5, p.x);
-	path_mask = max(path_mask, side_path);
+	vec4 detail = texture(village_detail, (p - village_detail_rect.xy) / village_detail_rect.zw);
+	float path_mask;
+	if (use_road_mask) {
+		// B = khoảng cách tới mép đường đã chuẩn hoá (1 = giữa đường, 0.5 = mép): viền răng cưa theo noise.
+		path_mask = smoothstep(0.42, 0.58, detail.b + edge * 0.2);
+	} else {
+		path_mask = 1.0 - smoothstep(path_half_width - 0.4 + edge, path_half_width + 0.5 + edge, abs(p.x));
+		float side_path = (1.0 - smoothstep(east_road.z - 0.4 + edge, east_road.z + 0.5 + edge, abs(p.y - east_road.y)))
+			* smoothstep(east_road.x - 1.5, east_road.x + 1.5, p.x);
+		path_mask = max(path_mask, side_path);
+	}
 	float path_rim = path_mask * (1.0 - path_mask) * 4.0;
 	vec3 dirt = mix(dirt_b.rgb, dirt_a.rgb, smoothstep(0.35, 0.7, n2));
 	dirt *= 0.91 + 0.18 * noise(p * 4.0);  // sỏi lấm tấm
@@ -73,7 +82,6 @@ void fragment() {
 	col = mix(col, grass_b.rgb * 0.86, path_rim * 0.28);
 
 	// Đất nện quanh móng nhà và lối mòn ra cửa: viền vỡ theo noise, mép có dải cỏ thẫm.
-	vec2 detail = texture(village_detail, (p - village_detail_rect.xy) / village_detail_rect.zw).rg;
 	float trodden = smoothstep(0.22, 0.78, detail.r + (n2 - 0.5) * 0.7);
 	trodden *= 1.0 - smoothstep(0.58, 0.78, blade) * 0.4;  // cỏ lấm tấm chen vào đất nện
 	vec3 packed_earth = mix(dirt_b.rgb * 0.9, dirt_a.rgb * 0.97, 0.25 + 0.5 * blade);
@@ -108,9 +116,17 @@ void fragment() {
 	float h2 = hash(cell + 11.3);
 	// Mép quảng trường vỡ theo từng viên: viên sát mép ngẫu nhiên bị bong, vài viên lấn ra cỏ.
 	vec2 cell_world = vec2((cell.x + 0.5 - row_shift) * 1.25, (cell.y + 0.5) * 0.95);
-	vec2 cd = max(square_rect.xy - cell_world, cell_world - square_rect.zw);
-	float cell_dist = max(cd.x, cd.y);
-	float square_mask = step(cell_dist, 0.12 - 1.15 * hash(cell + 3.7));
+	float square_mask;
+	if (use_road_mask) {
+		// A = độ sâu vào trong quảng trường (0,5 = mép). Lấy mẫu tại tâm viên để viên đá luôn trọn vẹn.
+		float inside = texture(village_detail, (cell_world - village_detail_rect.xy) / village_detail_rect.zw).a;
+		square_mask = step(0.5 + 0.16 * hash(cell + 3.7), inside + 0.08);
+		sq_dist = (0.5 - texture(village_detail, (p - village_detail_rect.xy) / village_detail_rect.zw).a) * 8.0;
+	} else {
+		vec2 cd = max(square_rect.xy - cell_world, cell_world - square_rect.zw);
+		float cell_dist = max(cd.x, cd.y);
+		square_mask = step(cell_dist, 0.12 - 1.15 * hash(cell + 3.7));
+	}
 	float mortar = smoothstep(0.03, 0.07, f.x) * smoothstep(0.03, 0.07, f.y);
 	// Viên đá: tông ấm/lạnh theo viên, cạnh mòn tối nhẹ, vài viên sẫm cũ.
 	vec3 stone = mix(stone_b.rgb, stone_a.rgb, h1 * 0.75 + n2 * 0.25);
