@@ -1,0 +1,147 @@
+{
+  "isles_beach_hut.glb": {
+    "door": [
+      -0.649,
+      2.372
+    ],
+    "footprint": [
+      5.915,
+      5.673
+    ],
+    "height": 5.07,
+    "min_z": -1.15,
+    "tris": 4160
+  },
+  "isles_fort_bastion.glb": {
+    "door": null,
+    "footprint": [
+      6.877,
+      3.866
+    ],
+    "height": 5.595,
+    "min_z": -1.969,
+    "tris": 1096
+  },
+  "isles_harbour_office.glb": {
+    "door": [
+      -0.54,
+      3.007
+    ],
+    "footprint": [
+      6.09,
+      5.975
+    ],
+    "height": 8.35,
+    "min_z": -1.25,
+    "tris": 5052
+  },
+  "isles_port_pier.glb": {
+    "door": null,
+    "footprint": [
+      13.52,
+      3.589
+    ],
+    "height": 3.15,
+    "min_z": -2.6,
+    "tris": 4076
+  },
+  "isles_rope_bridge.glb": {
+    "door": null,
+    "footprint": [
+      11.097,
+      3.73
+    ],
+    "height": 2.35,
+    "min_z": -1.45,
+    "tris": 3336
+  },
+  "isles_sea_stack.glb": {
+    "door": null,
+    "footprint": [
+      5.623,
+      3.678
+    ],
+    "height": 4.692,
+    "min_z": -1.512,
+    "tris": 440
+  },
+  "isles_shrine_beacon.glb": {
+    "door": null,
+    "footprint": [
+      2.395,
+      2.181
+    ],
+    "height": 2.99,
+    "min_z": -0.85,
+    "tris": 1108
+  },
+  "isles_skull_fortress.glb": {
+    "door": [
+      -0.109,
+      3.761
+    ],
+    "footprint": [
+      12.36,
+      7.322
+    ],
+    "height": 10.105,
+    "min_z": -2.877,
+    "tris": 5372
+  },
+  "isles_stilt_house_a.glb": {
+    "door": [
+      -1.015,
+      2.885
+    ],
+    "footprint": [
+      5.521,
+      5.719
+    ],
+    "height": 6.22,
+    "min_z": -1.35,
+    "tris": 4800
+  },
+  "isles_stilt_house_b.glb": {
+    "door": [
+      -1.25,
+      2.3
+    ],
+    "footprint": [
+      6.19,
+      4.544
+    ],
+    "height": 4.54,
+    "min_z": -1.05,
+    "tris": 3672
+  },
+  "isles_wreck_bow.glb": {
+    "door": null,
+    "footprint": [
+      11.294,
+      5.134
+    ],
+    "height": 6.442,
+    "min_z": -2.15,
+    "tris": 1736
+  },
+  "isles_wreck_ribs.glb": {
+    "door": null,
+    "footprint": [
+      5.687,
+      3.337
+    ],
+    "height": 1.61,
+    "min_z": -0.582,
+    "tris": 1604
+  },
+  "isles_wreck_stern.glb": {
+    "door": null,
+    "footprint": [
+      7.686,
+      4.461
+    ],
+    "height": 4.632,
+    "min_z": -2.05,
+    "tris": 1856
+  }
+}

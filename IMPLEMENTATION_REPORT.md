@@ -1025,3 +1025,63 @@ Code cuối được chép về repo để dựng lại được.
 - Địa hình giải tích tại khu `Trạm Gác Bỏ Hoang` có gò đá nhọn giữa `Bảng Ủy Thác (40, -217)` và nhà gác mới; đợt này chỉ chỉnh bố cục công trình quanh gò đá mà không sửa heightmap/layout địa hình `r4_layout.gd`.
 - Hai prop nhỏ Quaternius còn giữ lại cạnh trạm gác (`Barrel.gltf`, `Crate_Wooden.gltf`), đá lở + biển chỉ đường gỗ phẳng ở `Đèo Sạt Lở` / `Đèo Tây` (`route_seals.gd`) và hai pha lê hình cầu ít cạnh (`SunCrystal`, `StarGateCrystal`) chưa thay bằng asset Blender riêng.
 - `tools/chapter4_test.gd` vẫn dùng đường dẫn tạm `/tmp/...` nên phần kiểm tra save/load ở cuối test thất bại sẵn trên Windows.
+
+## 38. R5 · Quần Đảo Hải Tặc: 13 asset Blender nguyên bản thay công trình Pirate Pack, đá trơn & trụ Điểm Lưu · 17/12/2026
+
+**Vấn đề.** Kiểm tra 12 góc gameplay + ảnh toàn cảnh từ trên xuống (`C:/tmp/art-audit/b05_r5_isles/before/`) cho thấy R5 đang ghép nhiều asset Quaternius sai tỉ lệ hoặc thô sơ:
+- **Cảng Gió Muối (`isles_port`, `isles_dock`):** 3 nhà `Environment_House1/2/3.gltf` scale 0.7 trông như mô hình đồ chơi nhỏ lệch tỉ lệ người chơi; `PortHouse3` phía nam có cột buồm cao chắn gần hướng nhìn; xưởng cưa `Environment_Sawmill` thô; cầu tàu ghép rời từ 6 tấm `Environment_Dock` + 6 cọc lẻ.
+- **Pháo Đài Đầu Lâu (`isles_skull`):** chỉ có một khối đầu lâu trắng trơn (`Environment_Skulls.gltf`), một nhà gỗ lẻ (`Environment_House3`) và vòng 9 khối đá xám trơn `Environment_Cliff1..4`, thiếu hoàn toàn cảm giác pháo đài đá khắc từ mỏm đá biển.
+- **Đảo Dừa Gãy (`isles_palm`) & các doi cát nối đảo:** trại hải tặc trên đảo chỉ có lửa trại và thùng lẻ, thiếu mái lều lá dừa; 4 doi cát nước nông nối các đảo trống trơn, thiếu cầu treo dây thừng dẫn hướng.
+- **Vịnh Xác Tàu (`isles_lagoon`, `isles_boss`):** dùng tàu nguyên vẹn nghiêng góc (`Ship_Large/Small.gltf`) thay vì thân tàu vỡ đắm; `LagoonDock` gần bãi boss chìm gần hết dưới cát chỉ lộ hai đầu cọc; 3 Điểm Lưu (`isles_shrine_1..3`) chỉ là trụ `CylinderMesh` 8 cạnh xám + khối cầu thô.
+
+**Asset (`tools/blender/make_isles_assets.py`).**
+- Xuất 13 GLB nguyên bản vào `assets/custom/environment/isles/` kèm `manifest.json` (tổng 38,308 tam giác; mọi nhà/prop ≤ 6k, landmark `isles_skull_fortress` = 5,372 ≤ 9k; mỗi file 1 mesh, 1 material vertex color `Isles` + Cycles AO bake, 0 texture ngoài, móng/cọc chìm `-0.58 m` đến `-2.88 m`; bảng màu gỗ trôi tẩy nắng, gỗ hắc ín đen `#2E2B2A`, đá vôi cát vàng `#B69E75`–`#D5BF93`, nhấn xanh ngọc lam `#2E8E95` và vải buồm đỏ phai `#BA493B`, ăn nhập với cảng và trại hải tặc R2):
+  - **Cảng Gió Muối & Cầu nối (5):** `isles_harbour_office` (5,052 tris — nhà quản cảng gỗ hắc ín trên nền đá san hô + hiên sàn cọc, mái ván lợp đen, tháp chuông đồng chóp ngọc lam, bàn hải đồ, mái hiên sọc buồm đỏ), `isles_stilt_house_a` (4,800 tris — nhà sàn gỗ trên cọc giằng chéo, cửa sổ chớp ngọc lam, ô cửa tròn đồng, khung phơi vải buồm, thùng hàng gầm sàn), `isles_stilt_house_b` (3,672 tris — nhà thợ đóng tàu/xưởng mộc thấp < 4.6 m có gian kho kín + gian mở xếp gỗ và bàn bào, an toàn với camera phía nam), `isles_port_pier` (4,076 tris — cầu tàu dài 13.5 m một mesh duy nhất trên cọc hắc ín giằng chéo, dây neo, cột đèn lồng + cờ đuôi én), `isles_rope_bridge` (3,336 tris — cầu treo dây thừng dài 9.6 m bắc qua doi cát, 4 trụ cọc buộc dây neo + đèn lồng + cờ).
+  - **Pháo Đài Đầu Lâu & Đá biển (3):** `isles_skull_fortress` (5,372 tris — thành pháo đài đá mọc ra từ mỏm đá biển, mặt đầu lâu khắc sóng biển nguyên bản với hốc mắt sâu đặt lò than sáng, 5 răng đá nhọn trên cổng vòm tối, 2 lỗ châu mai gắn đại bác sắt, chòi gỗ công thành mái buồm đỏ, tháp canh thuyền trưởng & cầu gỗ nối trên đỉnh sọ), `isles_fort_bastion` (1,096 tris — đoạn tường thành mọc từ vách đá kèm lỗ đại bác và chòi gỗ mái buồm), `isles_sea_stack` (440 tris — cụm mỏm đá vôi phân tầng xói mòn có chóp phẳng, chân đá bazan ướt và mảnh cột buồm gãy).
+  - **Lều bãi biển, Xác tàu đắm & Điểm Lưu (5):** `isles_beach_hut` (4,160 tris — lều hải tặc mái lá dừa phân tầng có tán lá rủ hai bên, vách nan thoáng, mái che vải buồm trước hiên, rương ngọc lam & thùng rượu), `isles_wreck_bow` (1,736 tris — nửa mũi tàu buồm gãy nghiêng, ván cong hắc ín–ngọc lam, lỗ pháo viền đồng, cột buồm gãy treo buồm đỏ rách & thanh mũi), `isles_wreck_stern` (1,856 tris — nửa lái tàu gãy có 3 ô kính khoang lái viền đồng, bánh lái lệch, đèn đuôi tàu & cờ đỏ), `isles_wreck_ribs` (1,604 tris — bộ khung sườn tàu gãy nửa chìm trong cát cùng mỏ neo sắt, thùng & cuộn dây), `isles_shrine_beacon` (1,108 tris — cột hải đăng đá san hô bát giác viền đồng–ngọc lam, lồng đèn sắt chứa tinh thể Aether phát sáng).
+- Đã kiểm tra ảnh dựng Blender từng asset và bảng tổng hợp `C:/tmp/art-audit/b05_r5_isles/contact_sheet.png` (kèm hộp chuẩn 1.7 m), xử lý hết các lỗi hình học phát hiện qua preview (đẩy khối đá nền `isles_skull_fortress` ra sau để không che cổng miệng đầu lâu; cắt ngắn cột chòi gỗ tránh đâm xuyên mái vải buồm ở `isles_skull_fortress`, `isles_fort_bastion`, `isles_stilt_house_a` và `isles_beach_hut`; tách độ sâu khung và cánh cửa `pirate_door` khử z-fighting; làm lá dừa hai hông `isles_beach_hut` rủ xuống; nâng mạn tàu và thêm buồm rách cho `isles_wreck_bow`; tạc tầng góc cạnh cho `isles_sea_stack`; tách cuộn dây khỏi bậc đá `isles_shrine_beacon`).
+
+**Ghép vào Godot (`r5_isles_builder.gd`, `_review_isles_play.gd`).**
+- Dùng helper `_custom_prop` áp chung 2 `ShaderMaterial` chia sẻ (`world/shared/vegetation.gdshader`, `use_vertex_color = true`, `sun_wrap = 0.35`, bật `occlude = true` cho nhà/lều/pháo đài và `false` cho cầu/đá/xác tàu/Điểm Lưu). Toàn bộ vị trí đều giữ nhánh fallback tự động về asset Quaternius hoặc khối nguyên thuỷ cũ nếu thiếu GLB.
+- Bổ sung 4 cầu treo `isles_rope_bridge` trên 4 doi cát nối đảo kèm mặt va chạm `ConcavePolygonShape3D` nối dốc êm ở hai đầu (không dựng tường chắn hai bên để không kẹt đường đi/navigation).
+- Dùng `tools/_review_isles_play.gd` chụp 12 góc gameplay `(+7, +10, +12)` + `00_top_view.png` và đo hiệu năng GPU.
+
+**Bố cục.**
+- **Cảng Gió Muối:** thay 12 node cầu tàu/cọc bằng 1 `isles_port_pier`; đặt `isles_harbour_office` `(244.5, 28.0)` và `isles_stilt_house_a` `(255.5, 26.8)` ở hàng bắc (chừa rộng đường mòn, Mira, Bảng Ủy Thác, rương `isles_chest_01` và tinh thể Aether), đặt 2 `isles_stilt_house_b` thấp ở phía nam `(248.3, 54.0)` và đông `(265.5, 42.5)` (chừa Saelis, Tobin và không chắn góc nhìn camera `+X/+Z`).
+- **Đảo Dừa Gãy:** dựng thêm `isles_beach_hut` ở góc tây bắc đống lửa trại `(302.5, 64.5)` hướng về trại (thêm bán kính tránh dừa `6.0 m` để thân dừa không mọc xuyên mái lều).
+- **Pháo Đài Đầu Lâu:** đặt `isles_skull_fortress` tại `(307.5, -14.0)` (`yaw = -0.35`) nhìn ra sân trung tâm, bao quanh vách tây bắc và đông bằng 3 `isles_fort_bastion` + 2 `isles_sea_stack` (giữ thông thoáng lối vào, `isles_chest_04/05`, `isles_chart_2`, `r5_earth_06`, `isles_elite` và tinh thể); gỡ khối `FortSkulls` trắng trơn cũ khi có pháo đài mới.
+- **Vịnh Xác Tàu:** thay 2 tàu nghiêng bằng `isles_wreck_bow` `(387.5, 0.0, 14.5)` và `isles_wreck_stern` `(356.5, -0.1, 13.0)`, thay `LagoonDock` bằng 2 cụm `isles_wreck_ribs` trên cát khô phía đông bãi boss `(382.0, 47.0)` và bờ cát trong `(391.5, 28.0)`, thêm `isles_beach_hut` trên rìa đông nam `(386.5, 50.5)`; dời 5 `isles_sea_stack` ra rìa san hô ngoài cửa vịnh sau khi ảnh lượt 1 phát hiện đá chồng vào thân xác tàu và lối đi tây bắc.
+- **Điểm Lưu:** thay cả 3 trụ xám `isles_shrine_1..3` bằng `isles_shrine_beacon` kèm đèn `OmniLight3D` dịu; không sửa `data/world/regions.json`.
+
+**Đo (cùng phiên, bản cũ → bản mới, Intel UHD 730, 1280×720).**
+
+| Góc chụp | Bản cũ (ms / DC / prims) | Bản mới (ms / DC / prims) |
+|---|---|---|
+| `01_ben_tau` | 9.30 ms / 77 / 173k | 9.09 ms / 55 / 139k |
+| `02_cang_gio_muoi` | 11.01 ms / 137 / 249k | 10.30 ms / 114 / 207k |
+| `03_cang_bac` | 8.82 ms / 108 / 195k | 9.52 ms / 94 / 182k |
+| `04_cang_nam` | 8.53 ms / 139 / 228k | 10.54 ms / 115 / 205k |
+| `05_doi_cat_bac` | 9.66 ms / 56 / 121k | 9.21 ms / 47 / 104k |
+| `06_dao_dua_gay` | 11.41 ms / 120 / 217k | 10.04 ms / 118 / 220k |
+| `07_trai_dao_dua` | 8.96 ms / 111 / 193k | 10.86 ms / 110 / 203k |
+| `08_phao_dai_dau_lau` | 10.98 ms / 85 / 228k | 9.93 ms / 77 / 144k |
+| `09_phao_dai_xa` | 9.92 ms / 125 / 200k | 9.78 ms / 117 / 128k |
+| `10_vinh_xac_tau` | 9.78 ms / 125 / 179k | 9.96 ms / 124 / 142k |
+| `11_bai_boss` | 6.58 ms / 83 / 151k | 8.08 ms / 88 / 137k |
+| `12_xac_tau_tay` | 7.26 ms / 78 / 161k | 8.34 ms / 78 / 127k |
+
+- Trung bình 12 góc: thời gian GPU tương đương trong biên nhiễu ±2 ms của Intel UHD 730 (9.35 ms → 9.64 ms), trong khi **draw call giảm trung bình 8.9 call/frame** (103.7 → 94.8, giảm mạnh nhất 22–24 call ở Cảng Gió Muối) và **primitives giảm 15.5%** (191.3k → 161.6k, giảm 71k–84k tại Pháo Đài Đầu Lâu) nhờ gộp cầu tàu 12 mảnh + pháo đài/nhà 1 mesh 1 material.
+
+**Kiểm tra.**
+- `world_route_test`: PASS (tường bịt, khoá cấp, đò Đầm Lầy, chỉ đường).
+- `smoke_test`: PASS.
+- `village_npc_test`: PASS (15 cư dân, hội thoại, Điểm Lưu, bản đồ).
+- `isles_combat_test`: PASS.
+- `world_stream_test`: PASS.
+- `aether_crystal_test`: PASS (45 tinh thể, tương tác, bản đồ, lưu/tải).
+- `chapter5_test` & `prototype_entry_test`: các bước đầu của chương 5 (tàu đò từ Đồng Tuyết tới Bến Gió Muối, Mira, Tobin, nhặt Mảnh Hải Đồ, waypoint) PASS; bước kiểm tra lưu/tải thất bại sẵn trên Windows với `WARNING: Không ghi được save: 7` do test gán đường dẫn Unix `/tmp/...` cho `SaveSystem.path`.
+
+**Còn tồn.**
+- Cây dừa (`Environment_PalmTree_1..3`), thuyền đò/tàu neo (`Ship_Small/Large.gltf`), xương cá voi (`Environment_LargeBones.gltf`) và các prop nhỏ Quaternius (thùng, đại bác sân, mỏ neo) vẫn giữ nguyên ở đợt này; một cây dừa ngẫu nhiên ở rìa nam `07_trai_dao_dua` vẫn đứng gần góc dưới khung hình như bản cũ.
+- `LagoonSwirl` giữa Vịnh Xác Tàu vẫn là đĩa `CylinderMesh` bán trong suốt đơn giản; có thể nâng cấp thành shader xoáy nước động ở đợt VFX riêng.
+- `tools/chapter5_test.gd` và `tools/prototype_entry_test.gd` vẫn dùng đường dẫn tạm `/tmp/...` nên phần kiểm tra save/load thất bại sẵn trên Windows.
