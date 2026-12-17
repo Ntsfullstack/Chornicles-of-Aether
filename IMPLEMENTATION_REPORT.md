@@ -1085,3 +1085,48 @@ Code cuối được chép về repo để dựng lại được.
 - Cây dừa (`Environment_PalmTree_1..3`), thuyền đò/tàu neo (`Ship_Small/Large.gltf`), xương cá voi (`Environment_LargeBones.gltf`) và các prop nhỏ Quaternius (thùng, đại bác sân, mỏ neo) vẫn giữ nguyên ở đợt này; một cây dừa ngẫu nhiên ở rìa nam `07_trai_dao_dua` vẫn đứng gần góc dưới khung hình như bản cũ.
 - `LagoonSwirl` giữa Vịnh Xác Tàu vẫn là đĩa `CylinderMesh` bán trong suốt đơn giản; có thể nâng cấp thành shader xoáy nước động ở đợt VFX riêng.
 - `tools/chapter5_test.gd` và `tools/prototype_entry_test.gd` vẫn dùng đường dẫn tạm `/tmp/...` nên phần kiểm tra save/load thất bại sẵn trên Windows.
+
+## 39. R6 · Thánh Điện Nhật Nguyệt · 13 asset Blender nguyên bản · 17/12/2026
+
+**Vấn đề.** Cổng Sao và Cổng Bình Minh chỉ có hai trụ kẹp vòng dịch chuyển. Hai vườn dùng gần như cùng một bộ sàn vuông và cột. Vòng cột cao phía trước Thánh Điện che bệ Nhật Nguyệt ở góc nhìn từ phía đông nam. Nội Điện chưa có điểm nhấn riêng ở phía sau sân đấu.
+
+**Dựng hình.** `tools/blender/make_temple_assets.py` dùng lại helper sông, cảng và nhà ven biển. Mỗi GLB trong `assets/custom/environment/temple/` có một mesh, một primitive, một material và `COLOR_0`, không có texture. Đã kiểm tra cấu trúc GLB, số tam giác và gốc biến đổi. Màu đá thay đổi nhẹ theo từng khối, chân cột có vệt rêu, cạnh vát và AO từ Cycles qua `finish`.
+
+| Hạng mục | GLB | Tris mỗi tệp |
+|---|---|---:|
+| Mặt tiền giật cấp, đĩa mặt trời và trăng lưỡi liềm | `sanctum_facade` | 7 144 |
+| Hành lang mái ngói đất nung hai bên | `side_hall` | 5 980 |
+| Sàn khảm và bệ đỡ quả cầu | `hall_compass` | 3 016 |
+| Cổng Sao / Bình Minh | `star_gate` / `dawn_gate` | 2 848 / 3 080 |
+| Bàn thờ sa thạch viền vàng / cẩm thạch viền xanh bạc | `sun_altar` / `moon_altar` | 5 376 / 5 392 |
+| Giàn hoa vàng / tím có đèn treo | `sun_pergola` / `moon_pergola` | 5 348 / 5 348 |
+| Vòm Nội Điện / sân đấu | `eclipse_arcade` / `eclipse_court` | 6 048 / 2 532 |
+| Trụ gãy / bệ lửa và Điểm Lưu | `broken_pillar` / `votive_basin` | 818 / 640 |
+
+**Ghép vào Godot và bố cục.**
+- Tổng 53 570 tris cho 13 tệp. Import bằng Godot 4.7.2 headless trong thư mục tạm chỉ chứa bản sao cấu hình dự án và tài sản R6 để tránh ghi lại các `.import` khác. Bản sao thiếu theme, font, autoload và scene chính nên editor báo lỗi tài nguyên ngoài phạm vi import. Đã xác minh 30 lượt đặt mesh trong dự án thật, dùng chung `vegetation.gdshader` với màu đỉnh, `sun_wrap = 0.35` và `occlude = true`. `r6_temple_builder.gd` kiểm tra cả cụm trước khi đặt. Đã thử đường dẫn không có GLB và xác nhận các cụm cũ xuất hiện.
+- Giữ tâm cột theo các vòng bán kính 6,72 / 4,5 / 8,96 m. Đưa vòm cao về phía bắc, dùng trụ gãy ở tiền cảnh và giữ khoảng trống từ cầu vào sân boss. Sàn khảm bám theo hàm độ cao của đảo. Chân phải Cổng Sao và Cổng Bình Minh kéo xuống lần lượt 0,95 m và 1,66 m do sát dốc. Sau khi xem ảnh, đã gia cố phần đỡ mái bên và hạ vòm chính cùng vòm Nội Điện để thấy huy hiệu rõ hơn.
+- Không đổi layout, camera, chibi, NPC, rương, POI, đường đi, tương tác, hiệu ứng cổng, ngọn lửa, quả cầu, phong ấn hay logic nhiệm vụ. Hai bản ghi 100 hình va chạm R6 trùng nhau theo tên nút cha, biến đổi toàn cục, loại hình và hộp bao.
+
+**Ảnh và hiệu năng.** Đã xem preview từng mẫu và [bảng tổng hợp có hộp đỏ 1,7 m](C:/tmp/art-audit/b06_r6_temple/contact_sheet.png). Thư mục `C:/tmp/art-audit/b06_r6_temple/before/` và `after/` có 14 góc tương ứng (+7, +10, +12) và `00_top.png`. Đây là ảnh Workbench dựng từ mesh xuất khi nạp R6 bằng Godot headless, dùng hộp cao 1,7 m thay nhân vật. Màu địa hình chỉ để tham khảo. Ảnh không thể hiện giao diện, nhãn, shader, hiệu ứng động, vòm phong ấn hoặc cơ chế làm mờ vật che nhân vật.
+
+| Chỉ số | Trước | Sau |
+|---|---:|---:|
+| GPU Intel UHD 730, Vulkan Mobile, 1280 × 720 | Chưa đo | Chưa đo |
+| Số surface của các cụm thay thế trên cả bản đồ | 43 | 30 |
+| Số tris của các cụm đó, tính mọi lượt đặt ở LOD gốc | 22 384 | 71 748 |
+
+Yêu cầu mở cửa sổ Godot bị từ chối với thông báo `approval request failed`. Chưa có ảnh gameplay thật hoặc phép đo GPU cùng phiên. Hai hàng thống kê hình học lấy từ mesh, không đo draw call hay số tam giác thực vẽ mỗi khung. Chưa thể kết luận về tốc độ. `tools/_review_r6_play.gd` đã qua kiểm tra cú pháp, có sẵn các góc chụp và lấy trung bình 30 khung sau 20 khung làm nóng.
+
+**Kiểm tra.**
+- PASS với `world_route_test`, `smoke_test`, `village_npc_test` (15 cư dân), `temple_combat_test` và `aether_crystal_test` (45 tinh thể).
+- `prototype_smoke` thoát mã 0 nhưng có lỗi thêm con khi dựng chân dung ở `npc_face.gd:46`, lỗi transform ngoài cây và cảnh báo tài nguyên khi thoát. Một số log headless cũng báo lỗi chứng chỉ, UID, material của renderer giả hoặc tài nguyên chưa giải phóng.
+- `chapter6_test`, `chapter7_test`, `highland_region_test` thất bại ở bước lưu/tải với `Không ghi được save: 7` khi ghi `/tmp/`. Đã thấy cùng lỗi ở hai test chương 6 và 7 trước khi sửa builder. Cả ba PASS khi chạy bản sao chỉ đổi thư mục lưu sang `C:/tmp/art-audit/b06_r6_temple/`. Không sửa test gốc.
+
+**Còn tồn.** Cần kiểm tra độ che của mái phía đông, nhãn, VFX, độ sáng vật liệu và chi phí GPU trong cửa sổ Godot. Một số góc xa vẫn cắt đỉnh mái hoặc huy hiệu. Trụ gãy thấp hơn hình va chạm cũ được giữ nguyên. Lan can cầu và đá bay ngoài đảo vẫn dùng hình cũ.
+
+### 39.x Claude review (in-game, GPU Intel UHD 730)
+- Codex sandbox không chạy được Godot có cửa sổ; Claude tự chụp `C:/tmp/art-audit/b06_r6_temple/game_after*` và `game_before` (stash builder).
+- Góc mặt tiền 05_facade: 13.9 ms (cũ) → 25.9 ms (bản Codex). Nguyên nhân: nhà phụ `side_hall` phía +X nằm sát camera, mái lớn bị dither. Đã bỏ nhà phụ phía camera, thay bằng 3 cột gãy (+X) → 20.0 ms. Vẫn cao hơn bản cũ ~6 ms, ghi nhận để xử lý ở đợt tối ưu chung.
+- Các góc khác: tăng 0–3 ms (04_hall 14.5 → 15.3, 13_approach 14.9 → 12.6, 06_sun 8.5 → 10.1, 07_moon 8.5 → 11.3).
+- Test lại: world_route_test PASS, temple_combat_test PASS.

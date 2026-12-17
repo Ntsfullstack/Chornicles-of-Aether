@@ -6,6 +6,9 @@ const Layout := preload("res://prototype/world/regions/r6_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/sky_ground.gdshader")
 const TEMPLE := "res://assets/quaternius/modular_temple/"
+const ART := "res://assets/custom/environment/temple/"
+const TOON := preload("res://world/shared/vegetation.gdshader")
+var _stone := ShaderMaterial.new()
 const VFX := preload("res://prototype/vfx.gd")
 const Resident := preload("res://prototype/world/village_resident.gd")
 ## Đá đền: cẩm thạch trắng ngà + viền vàng (thay màu cát gốc của Modular Temple).
@@ -47,6 +50,10 @@ func build(host: Node3D, capture: bool = false) -> void:
     streamer.name = "TempleStreamer"
     streamer.configure(_bounds, Layout.CHUNK_SIZE, Layout.chunk_path, _make_chunk)
     add_child(streamer)
+    _stone.shader = TOON
+    _stone.set_shader_parameter("use_vertex_color", true)
+    _stone.set_shader_parameter("sun_wrap", 0.35)
+    _stone.set_shader_parameter("occlude", true)
     _build_clouds()
     _build_gate(host, capture)
     _build_east_gate(host, capture)
@@ -120,6 +127,40 @@ func _flat_material(color: Color, emission: float = 0.0) -> StandardMaterial3D:
         material.emission = color
         material.emission_energy_multiplier = emission
     return material
+
+
+## Kiểm tra cả cụm trước khi đặt để không chồng một phần lên bản cũ.
+## Mỗi dòng: tên GLB, vị trí, góc quay Y (radian).
+func _art(label: String, pieces: Array, distance: float) -> bool:
+    var scenes: Dictionary = {}
+    for piece: Array in pieces:
+        var key: String = piece[0]
+        if scenes.has(key):
+            continue
+        var path := ART + key + ".glb"
+        if not ResourceLoader.exists(path):
+            return false
+        var scene := load(path) as PackedScene
+        if scene == null:
+            return false
+        scenes[key] = scene
+    for i in pieces.size():
+        var piece: Array = pieces[i]
+        var instance := (scenes[piece[0]] as PackedScene).instantiate() as Node3D
+        instance.name = label if i == 0 else "%s_%d" % [label, i]
+        instance.position = piece[1]
+        instance.rotation.y = piece[2]
+        for part: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
+            part.material_override = _stone
+            part.visibility_range_end = distance
+        add_child(instance)
+    return true
+
+
+func _ruins(pieces: Array, base: Vector3, radius: float, count: int, indices: Array) -> void:
+    for i: int in indices:
+        var a := TAU * i / count
+        pieces.append(["broken_pillar", base + Vector3(cos(a), 0, sin(a)) * radius, -a])
 
 
 ## Gộp mảnh Modular Temple thành 1 mesh. part = [file, x, y, z (đơn vị module), yaw độ, nghiêng độ]
@@ -199,7 +240,8 @@ func _label(parent: Node3D, caption: String, y: float, size_px: int) -> Label3D:
 
 
 func _brazier(node_name: String, at: Vector3, color: Color) -> void:
-    _merge_parts(node_name, [["Prop_Vase_2", 0.0, 0.0, 0.0, 0.0, 0.0]], 1.6, at, 80.0)
+    if not _art(node_name, [["votive_basin", at, 0.0]], 80.0):
+        _merge_parts(node_name, [["Prop_Vase_2", 0.0, 0.0, 0.0, 0.0, 0.0]], 1.6, at, 80.0)
     var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
     if flame != null:
         var fire := flame.instantiate() as Node3D
@@ -267,13 +309,15 @@ func _build_east_gate(host: Node3D, capture: bool) -> void:
 func _build_portal(host: Node3D, capture: bool, poi: String, node_prefix: String, tint: Color,
         title: String, prompt: String, direction: String) -> Node3D:
     var base: Vector3 = _grounded(_poi2(poi))
-    var pillars: Array[Array] = []
-    for side: float in [-1.0, 1.0]:
-        pillars.append(["Pillar_Large_Base", side * 1.6, 0.0, 0.0, 0.0, 0.0])
-        for k: int in range(1, 3):
-            pillars.append(["Pillar_Large_Middle", side * 1.6, float(k), 0.0, 0.0, 0.0])
-        pillars.append(["Pillar_Large_Top", side * 1.6, 3.0, 0.0, 0.0, 0.0])
-    _merge_parts(node_prefix + "Pillars", pillars, 1.4, base + Vector3.DOWN * 0.05)
+    var gate := "star_gate" if poi == "temple_gate" else "dawn_gate"
+    if not _art(node_prefix + "Pillars", [[gate, base, 0.0]], 120.0):
+        var pillars: Array[Array] = []
+        for side: float in [-1.0, 1.0]:
+            pillars.append(["Pillar_Large_Base", side * 1.6, 0.0, 0.0, 0.0, 0.0])
+            for k: int in range(1, 3):
+                pillars.append(["Pillar_Large_Middle", side * 1.6, float(k), 0.0, 0.0, 0.0])
+            pillars.append(["Pillar_Large_Top", side * 1.6, 3.0, 0.0, 0.0, 0.0])
+        _merge_parts(node_prefix + "Pillars", pillars, 1.4, base + Vector3.DOWN * 0.05)
     for side: float in [-1.0, 1.0]:
         _collider("%sPillar_%d" % [node_prefix, int(side)], _cylinder(0.7, 5.0),
             base + Vector3(side * 1.6 * 1.4, 2.5, 0))
@@ -330,10 +374,7 @@ func set_dawn_gate_open(open: bool) -> void:
 
 
 # --- 2. Thánh Điện ----------------------------------------------------------------------------
-func _build_hall() -> void:
-    var center: Vector2 = Layout.TEMPLE
-    var base: Vector3 = Vector3(center.x, Layout.BASE + 3.0 + 0.02, center.y)
-    var s: float = 1.6
+func _legacy_hall(base: Vector3, s: float) -> void:
     var parts: Array[Array] = []
     # Sàn tròn lát đá 7×7 module, thảm Nhật Thực giữa.
     for gx in range(-3, 4):
@@ -365,6 +406,22 @@ func _build_hall() -> void:
     parts.append(["Prop_Vase_3", -2.0, 0.0, 2.0, 0.0, 0.0])
     var hall := _merge_parts("TempleHall", parts, s, base, 200.0)
     hall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _build_hall() -> void:
+    var center: Vector2 = Layout.TEMPLE
+    var base: Vector3 = Vector3(center.x, Layout.BASE + 3.0 + 0.02, center.y)
+    var s: float = 1.6
+    var art := [
+        ["hall_compass", base + Vector3.DOWN * 0.194, 0.0],
+        ["sanctum_facade", base + Vector3.FORWARD * 6.72, 0.0],
+        ["side_hall", base + Vector3.LEFT * 6.72, PI / 2.0],
+    ]
+    # Phía camera (+X, +Z) chỉ đặt cột gãy thấp: nhà phụ mái cao ở +X che sân và bị dither
+    # cả mảng mái sát camera (GPU 13.9 -> 25.9 ms ở góc mặt tiền).
+    _ruins(art, base, 6.72, 12, [11, 0, 1, 2, 3, 4])
+    if not _art("TempleHall", art, 200.0):
+        _legacy_hall(base, s)
     for i in 12:
         var a: float = TAU * float(i) / 12.0
         _collider("HallPillar_%d" % i, _cylinder(0.8, 7.0), base + Vector3(cos(a), 0, sin(a)) * 4.2 * s + Vector3.UP * 3.5)
@@ -411,9 +468,7 @@ void fragment() {
 
 
 # --- 3. Hai bàn thờ Mặt Trời / Mặt Trăng ------------------------------------------------------
-func _build_altar(id: String, center: Vector2, host: Node3D, capture: bool) -> void:
-    var base: Vector3 = _grounded(center) + Vector3.DOWN * 0.02
-    var sun: bool = id == "sun"
+func _legacy_altar(base: Vector3, id: String, sun: bool) -> void:
     var parts: Array[Array] = []
     for gx in range(-2, 3):
         for gz in range(-2, 3):
@@ -429,6 +484,16 @@ func _build_altar(id: String, center: Vector2, host: Node3D, capture: bool) -> v
     parts.append(["Tower_Decoration_Base", 0.0, 0.0, 0.0, 0.0, 0.0])
     parts.append(["Prop_Flag_Sun" if sun else "Prop_Flag_Moon", 0.0, 0.0, -2.4, 0.0, 0.0])
     _merge_parts("Altar_" + id, parts, 1.5, base, 160.0)
+
+
+func _build_altar(id: String, center: Vector2, host: Node3D, capture: bool) -> void:
+    var base: Vector3 = _grounded(center) + Vector3.DOWN * 0.02
+    var sun: bool = id == "sun"
+    var art := [[id + "_altar", base, 0.0],
+        [id + "_pergola", base + Vector3.FORWARD * (4.5 * sin(PI / 3.0)), 0.0]]
+    _ruins(art, base, 4.5, 6, [1, 2])
+    if not _art("Altar_" + id, art, 160.0):
+        _legacy_altar(base, id, sun)
     for i in 6:
         var a: float = TAU * float(i) / 6.0
         _collider("AltarPillar_%s_%d" % [id, i], _cylinder(0.75, 3.4), base + Vector3(cos(a), 0, sin(a)) * 4.5 + Vector3.UP * 1.7)
@@ -484,9 +549,7 @@ func both_altars_lit() -> bool:
 
 
 # --- 4. Nội Điện Nhật Thực (boss) + phong ấn ---------------------------------------------------
-func _build_sanctum() -> void:
-    var center: Vector2 = Layout.SANCTUM
-    var base: Vector3 = Vector3(center.x, Layout.BASE + 5.0 + 0.02, center.y)
+func _legacy_sanctum(base: Vector3) -> void:
     var parts: Array[Array] = []
     for gx in range(-4, 5):
         for gz in range(-4, 5):
@@ -504,6 +567,16 @@ func _build_sanctum() -> void:
             parts.append(["Pillar_Large_Middle", x, float(k), z, 15.0 * k, 0.0])
         parts.append(["Pillar_Large_Top", x, float(3 + i % 2), z, 0.0, 0.0])
     _merge_parts("Sanctum", parts, 1.6, base, 200.0)
+
+
+func _build_sanctum() -> void:
+    var center: Vector2 = Layout.SANCTUM
+    var base: Vector3 = Vector3(center.x, Layout.BASE + 5.0 + 0.02, center.y)
+    var depth := 8.96 * (sin(PI / 5.0) + sin(2.0 * PI / 5.0)) / 2.0
+    var art := [["eclipse_court", base, 0.0], ["eclipse_arcade", base + Vector3.FORWARD * depth, 0.0]]
+    _ruins(art, base, 8.96, 10, [0, 1, 3, 4, 5])
+    if not _art("Sanctum", art, 200.0):
+        _legacy_sanctum(base)
     for i in 10:
         if i == 2:
             continue
@@ -696,7 +769,8 @@ func _build_shrines(host: Node3D, capture: bool) -> void:
         node.name = id
         node.position = at
         add_child(node)
-        _merge_parts(id + "Stone", [["Tower_Decoration_Base", 0.0, 0.0, 0.0, 0.0, 0.0]], 0.9, at, 80.0)
+        if not _art(id + "Stone", [["votive_basin", at, 0.0]], 80.0):
+            _merge_parts(id + "Stone", [["Tower_Decoration_Base", 0.0, 0.0, 0.0, 0.0, 0.0]], 0.9, at, 80.0)
         var gem := MeshInstance3D.new()
         var sphere := SphereMesh.new()
         sphere.radius = 0.26
