@@ -6,6 +6,7 @@ extends "res://prototype/world/regions/r6_temple_builder.gd"
 
 const HL := preload("res://prototype/world/regions/r7_layout.gd")
 const HGround := preload("res://world/shared/highland_ground.gdshader")
+const HIGHLAND_ART := "res://assets/custom/environment/highland/"
 const ROCKS := "res://assets/lowpoly_packs/RocksPack/split/"
 const TREES := "res://assets/lowpoly_packs/TreesPack/split/"
 const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
@@ -30,6 +31,10 @@ func build(host: Node3D, capture: bool = false) -> void:
     _world = host.world_data
     host.add_child(self)
     _bounds = _world.region_bounds(HL.ID)
+    _stone.shader = TOON
+    _stone.set_shader_parameter("use_vertex_color", true)
+    _stone.set_shader_parameter("sun_wrap", 0.35)
+    _stone.set_shader_parameter("occlude", true)
     _ground.shader = HGround
     _ground.set_shader_parameter("base_y", HL.BASE)
     streamer.name = "HighlandStreamer"
@@ -138,6 +143,25 @@ func _asset(node_name: String, path: String, at: Vector3, scale_value: float, ya
     return node
 
 
+func _highland_art(label: String, key: String, at: Vector3, yaw: float = 0.0, distance: float = 120.0) -> Node3D:
+    var model := _asset(label, HIGHLAND_ART + key + ".glb", at, 1.0, yaw)
+    if model != null:
+        for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+            part.material_override = _stone
+            part.visibility_range_end = distance
+    return model
+
+
+# Mặt dốc tụt sâu hơn chân GLB ở sườn núi. Đỡ phần hở bằng đá, không đổi mặt đi.
+func _footing(model: Node3D, mesh: Mesh, depth: float) -> void:
+    var support := MeshInstance3D.new()
+    support.mesh = mesh
+    support.position.y = -depth
+    support.material_override = _flat_material(Color("#413941"))
+    support.visibility_range_end = 120.0
+    model.add_child(support)
+
+
 func _fire(at: Vector3, size: float) -> void:
     var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
     if flame != null:
@@ -167,6 +191,19 @@ func _tint_clouds() -> void:
 
 # --- 1. Cổng Bình Minh -------------------------------------------------------------------------
 func _build_dawn_gate(host: Node3D, capture: bool) -> void:
+    # Giữ lòng bậc trùng tim đường và áp theo độ dốc, không thêm va chạm.
+    var path := (HL.CAMP - HL.GATE).normalized()
+    var dock := Geometry2D.get_closest_point_to_segment(_poi2("highland_dock"), HL.GATE, HL.CAMP)
+    var steps := _highland_art("DawnSteps", "dawn_steps", _grounded(dock) + Vector3.DOWN * 0.05, atan2(-path.x, -path.y))
+    if steps != null:
+        var across := Vector2(-path.y, path.x)
+        # Trừ 9 cm chênh cao đã có sẵn giữa hai đầu bậc.
+        steps.rotation.x = atan2(HL.height(dock + path * 3.0) - HL.height(dock - path * 3.0) - 0.09, 6.0)
+        steps.rotation.z = atan2(HL.height(dock + across * 3.0) - HL.height(dock - across * 3.0), 6.0)
+        # Hai bờ tường đá hai bên lòng bậc (cao ~1 m) chặn người chơi, lòng bậc vẫn đi được.
+        for side: float in [-1.0, 1.0]:
+            var wall_at: Vector3 = steps.position + Vector3(side * 2.78, 0.5, 0).rotated(Vector3.UP, steps.rotation.y)
+            _collider("DawnStepsWall_%d" % int(side), _box(Vector3(0.92, 1.0, 5.4)), wall_at, steps.rotation.y)
     var base: Vector3 = _grounded(_poi2("highland_gate"))
     var yaw: float = Vector2(base.x - HL.CENTER.x, base.z - HL.CENTER.y).angle_to(Vector2.RIGHT)
     var stone := _flat_material(Color("#4A4446"))
@@ -236,32 +273,37 @@ func _build_dawn_gate(host: Node3D, capture: bool) -> void:
 # --- 2. Trại Người Giữ Lửa ---------------------------------------------------------------------
 func _build_keeper_camp(host: Node3D, capture: bool) -> void:
     var camp: Vector2 = HL.CAMP
-    _asset("KeeperTent", "res://assets/kaykit/hexagon_extra/building_tent_red.gltf", _grounded(camp + Vector2(-5, -4)) + Vector3.DOWN * 0.1, 3.0, 0.4)
+    # Lệch mái lều về phía tây để chừa lối tới bích họa.
+    if _highland_art("KeeperTent", "keeper_tent", _grounded(camp + Vector2(-6.2, -3.4)), 0.65) == null:
+        _asset("KeeperTent", "res://assets/kaykit/hexagon_extra/building_tent_red.gltf", _grounded(camp + Vector2(-5, -4)) + Vector3.DOWN * 0.1, 3.0, 0.4)
     _collider("KeeperTentBody", _cylinder(2.4, 3.0), _grounded(camp + Vector2(-5, -4)) + Vector3.UP * 1.5)
-    # Ngọn Lửa Cuối: chậu đồng lớn giữ lửa Hải Đăng.
+    # Ngọn Lửa Cuối
     var hearth: Vector3 = _grounded(camp + Vector2(1.5, 1.0))
-    var bowl := MeshInstance3D.new()
-    var cup := CylinderMesh.new()
-    cup.top_radius = 1.1
-    cup.bottom_radius = 0.55
-    cup.height = 0.9
-    cup.radial_segments = 8
-    bowl.mesh = cup
-    bowl.material_override = _flat_material(Color("#8C6A3E"))
-    bowl.position = hearth + Vector3.UP * 1.15
-    add_child(bowl)
-    var stand := MeshInstance3D.new()
-    var leg := CylinderMesh.new()
-    leg.top_radius = 0.25
-    leg.bottom_radius = 0.5
-    leg.height = 0.8
-    leg.radial_segments = 6
-    stand.mesh = leg
-    stand.material_override = _flat_material(Color("#3E3A3A"))
-    stand.position = hearth + Vector3.UP * 0.4
-    add_child(stand)
+    # Tâm chậu lệch khỏi tâm GLB vì có củi dự trữ bên hông.
+    var pit := _highland_art("LastFlame", "last_flame", hearth + Vector3(-0.22, 0, -0.03))
+    if pit == null:
+        var bowl := MeshInstance3D.new()
+        var cup := CylinderMesh.new()
+        cup.top_radius = 1.1
+        cup.bottom_radius = 0.55
+        cup.height = 0.9
+        cup.radial_segments = 8
+        bowl.mesh = cup
+        bowl.material_override = _flat_material(Color("#8C6A3E"))
+        bowl.position = hearth + Vector3.UP * 1.15
+        add_child(bowl)
+        var stand := MeshInstance3D.new()
+        var leg := CylinderMesh.new()
+        leg.top_radius = 0.25
+        leg.bottom_radius = 0.5
+        leg.height = 0.8
+        leg.radial_segments = 6
+        stand.mesh = leg
+        stand.material_override = _flat_material(Color("#3E3A3A"))
+        stand.position = hearth + Vector3.UP * 0.4
+        add_child(stand)
     _collider("LastFlameBody", _cylinder(1.0, 1.7), hearth + Vector3.UP * 0.85)
-    _fire(hearth + Vector3.UP * 1.5, 0.7)
+    _fire(hearth + Vector3.UP * (0.8 if pit != null else 1.5), 0.7)
     _light(hearth + Vector3.UP * 2.2, Color("#FFD27A"), 1.6, 12.0)
     VFX.fireflies(self, hearth + Vector3.UP * 2.5, Vector3(1.0, 1.4, 1.0)).amount = 14
     for i in 3:
@@ -270,34 +312,37 @@ func _build_keeper_camp(host: Node3D, capture: bool) -> void:
         _light(_grounded(at) + Vector3.UP * 2.0, EMBER, 0.6, 5.0)
     _asset("CampBarrels", DUNGEON + "barrel_small_stack.gltf", _grounded(camp + Vector2(-8, 1)), 1.3, 0.8)
     _asset("CampCrates", DUNGEON + "crates_stacked.gltf", _grounded(camp + Vector2(-9, -1)), 1.2, 0.2)
-    _asset("CampBanner", DUNGEON + "banner_patternA_red.gltf", _grounded(camp + Vector2(3, -6)), 1.6, 0.0)
+    if _highland_art("KeeperShelter", "keeper_shelter", _grounded(camp + Vector2(4, -7)), -0.25) == null:
+        _asset("CampBanner", DUNGEON + "banner_patternA_red.gltf", _grounded(camp + Vector2(3, -6)), 1.6, 0.0)
     # Bích họa: phiến đá khắc ba biểu tượng theo thứ tự đánh thức.
     var mural_at: Vector3 = _grounded(_poi2("highland_mural"))
-    var slab := MeshInstance3D.new()
-    var slab_mesh := BoxMesh.new()
-    slab_mesh.size = Vector3(3.2, 2.2, 0.4)
-    slab.mesh = slab_mesh
-    slab.material_override = _flat_material(Color("#5B5352"))
-    slab.position = mural_at + Vector3.UP * 1.1
-    slab.rotation.y = -0.3
-    add_child(slab)
+    var relief := _highland_art("DragonMural", "dragon_mural", mural_at + Vector3(0.3, 0, -0.8), -0.05)
+    if relief == null:
+        var slab := MeshInstance3D.new()
+        var slab_mesh := BoxMesh.new()
+        slab_mesh.size = Vector3(3.2, 2.2, 0.4)
+        slab.mesh = slab_mesh
+        slab.material_override = _flat_material(Color("#5B5352"))
+        slab.position = mural_at + Vector3.UP * 1.1
+        slab.rotation.y = -0.3
+        add_child(slab)
+        for i in RUNE_ORDER.size():
+            var glyph := MeshInstance3D.new()
+            var sym := SphereMesh.new()
+            sym.radius = 0.24
+            sym.height = 0.48
+            sym.radial_segments = 6
+            sym.rings = 3
+            glyph.mesh = sym
+            glyph.material_override = _flat_material(RUNE_COLORS[RUNE_ORDER[i]], 1.8)
+            glyph.position = Vector3(-0.9 + 0.9 * i, 0.3, 0.22)
+            slab.add_child(glyph)
     _collider("MuralBody", _box(Vector3(3.2, 2.2, 0.4)), mural_at + Vector3.UP * 1.1, -0.3)
-    for i in RUNE_ORDER.size():
-        var glyph := MeshInstance3D.new()
-        var sym := SphereMesh.new()
-        sym.radius = 0.24
-        sym.height = 0.48
-        sym.radial_segments = 6
-        sym.rings = 3
-        glyph.mesh = sym
-        glyph.material_override = _flat_material(RUNE_COLORS[RUNE_ORDER[i]], 1.8)
-        glyph.position = Vector3(-0.9 + 0.9 * i, 0.3, 0.22)
-        slab.add_child(glyph)
     var mural := Node3D.new()
     mural.name = "HighlandMural"
     mural.position = mural_at + Vector3(0, 0.2, 0.8)
     add_child(mural)
-    _label(mural, "Bích Họa Rồng Ngủ", 2.9, 24).visibility_range_end = 22.0
+    _label(mural, "Bích Họa Rồng Ngủ", 4.0 if relief != null else 2.9, 24).visibility_range_end = 22.0
     if not capture and host.has_method("_read_highland_mural"):
         npcs.append({"node": mural, "prompt": "Xem bích họa", "action": Callable(host, "_read_highland_mural")})
 
@@ -325,10 +370,32 @@ func _build_stone_forest() -> void:
 func _build_dragon_bones() -> void:
     var center: Vector2 = HL.BONES
     var spine_dir := Vector2(0.94, 0.34).normalized()
+    var length := 26.0
+    var head2 := center + spine_dir * length * 0.55
+    var head := _grounded(head2) + Vector3.UP
+    var yaw := -spine_dir.angle()
+    var spine := _grounded(center + spine_dir * 1.45) + Vector3.DOWN * 0.22
+    var ribs := _highland_art("DragonSkeleton", "dragon_ribs", spine, yaw + 0.08, 220.0)
+    var skull := _highland_art("DragonHead", "dragon_skull", _grounded(head2 + spine_dir * 1.7), yaw + PI * 0.5, 220.0)
+    if ribs != null and skull != null:
+        # Trải cột sống theo trục X dọc năm thân va chạm cũ.
+        ribs.scale.x = 2.0
+    else:
+        if ribs != null:
+            ribs.free()
+        if skull != null:
+            skull.free()
+        _fallback_bones(center, spine_dir, length, head)
+    _collider("DragonSkull", _box(Vector3(3.4, 2.2, 1.8)), head + Vector3(spine_dir.x, 0, spine_dir.y) * 1.7, -spine_dir.angle())
+    for i in 5:
+        var p2: Vector2 = center + spine_dir * (float(i) / 4.0 - 0.5) * length * 0.8
+        _collider("DragonSpine_%d" % i, _cylinder(0.6, 4.0), _grounded(p2) + Vector3.UP * 2.0)
+
+
+func _fallback_bones(center: Vector2, spine_dir: Vector2, length: float, head: Vector3) -> void:
     var side := Vector2(-spine_dir.y, spine_dir.x)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var length: float = 26.0
     var prev := Vector3.INF
     for i in 18:
         var t: float = float(i) / 17.0
@@ -351,8 +418,6 @@ func _build_dragon_bones() -> void:
                     _rail_box(st, last, q, 0.26, 0.22)
                     last = q
     # Sọ rồng ở đầu cột sống.
-    var head2: Vector2 = center + spine_dir * length * 0.55
-    var head: Vector3 = _grounded(head2) + Vector3.UP * 1.0
     _rail_box(st, head, head + Vector3(spine_dir.x, 0.15, spine_dir.y) * 3.4, 1.5, 1.2)
     for s in [-1.0, 1.0]:
         var horn: Vector3 = head + Vector3(side.x, 0, side.y) * s * 0.5 + Vector3.UP * 0.5
@@ -365,17 +430,19 @@ func _build_dragon_bones() -> void:
     bones.material_override = _flat_material(Color("#E6DCC6"))
     bones.visibility_range_end = 220.0
     add_child(bones)
-    _collider("DragonSkull", _box(Vector3(3.4, 2.2, 1.8)), head + Vector3(spine_dir.x, 0, spine_dir.y) * 1.7, -spine_dir.angle())
-    for i in 5:
-        var p2: Vector2 = center + spine_dir * (float(i) / 4.0 - 0.5) * length * 0.8
-        _collider("DragonSpine_%d" % i, _cylinder(0.6, 4.0), _grounded(p2) + Vector3.UP * 2.0)
 
 
 # --- 5. Lò Rèn Người Lùn Cổ --------------------------------------------------------------------
 func _build_forge() -> void:
     var forge: Vector2 = HL.FORGE
     var base: Vector3 = _grounded(forge)
-    _asset("DwarfForge", "res://assets/kaykit/hexagon_extra/building_blacksmith_red.gltf", base + Vector3(0, -0.15, -4.0), 3.4, PI)
+    var smithy := _highland_art("DwarfForge", "dwarf_forge", base + Vector3(0, 0, -4.3))
+    if smithy == null:
+        _asset("DwarfForge", "res://assets/kaykit/hexagon_extra/building_blacksmith_red.gltf", base + Vector3(0, -0.15, -4.0), 3.4, PI)
+    else:
+        var footing := BoxMesh.new()
+        footing.size = Vector3(7.5, 1.4, 6.1)
+        _footing(smithy, footing, 1.15)
     _collider("DwarfForgeBody", _cylinder(3.0, 4.0), base + Vector3(0, 2.0, -4.0))
     var ruins: Array[Array] = [
         ["wall_broken.gltf", Vector2(-6, 2), 0.3], ["wall_cracked.gltf", Vector2(6, 1), -0.4],
@@ -385,7 +452,12 @@ func _build_forge() -> void:
     ]
     for piece: Array in ruins:
         var at2: Vector2 = forge + (piece[1] as Vector2)
-        _asset("Forge_" + str(piece[0]).get_basename(), DUNGEON + str(piece[0]), _grounded(at2) + Vector3.DOWN * 0.05, 1.5, float(piece[2]))
+        # Giữ hai bức tường theo va chạm, hạ phần đổ nát sát camera để thấy Durgan và rune.
+        if smithy != null and not str(piece[0]).begins_with("wall_"):
+            continue
+        var ruin := _asset("Forge_" + str(piece[0]).get_basename(), DUNGEON + str(piece[0]), _grounded(at2) + Vector3.DOWN * 0.05, 1.5, float(piece[2]))
+        if smithy != null and ruin != null:
+            ruin.scale.y = 0.45
     for wall: Array in [[Vector2(-6, 2), 0.3], [Vector2(6, 1), -0.4]]:
         var at2w: Vector2 = forge + (wall[0] as Vector2)
         _collider("ForgeWall_%d" % int(at2w.x), _box(Vector3(6.0, 6.0, 1.5)), _grounded(at2w) + Vector3.UP * 3.0, float(wall[1]))
@@ -402,7 +474,8 @@ func _build_forge() -> void:
     add_child(pool)
     _fire(base + Vector3(0, 0.1, 1.0), 0.45)
     _light(base + Vector3(0, 1.4, 1.0), EMBER, 1.6, 10.0)
-    _asset("ForgeAnvilBox", DUNGEON + "box_large.gltf", _grounded(forge + Vector2(2.6, 2.6)), 1.2, 0.3)
+    if smithy == null:
+        _asset("ForgeAnvilBox", DUNGEON + "box_large.gltf", _grounded(forge + Vector2(2.6, 2.6)), 1.2, 0.3)
 
 
 func _lava_material() -> ShaderMaterial:
@@ -434,31 +507,44 @@ void fragment() {
 func _build_runes(host: Node3D, capture: bool) -> void:
     for id: String in RUNE_ORDER:
         var base: Vector3 = _grounded(_poi2("highland_rune_" + id)) + Vector3.DOWN * 0.1
-        var stone := MeshInstance3D.new()
-        stone.name = "Rune_" + id
-        var prism := CylinderMesh.new()
-        prism.top_radius = 0.35
-        prism.bottom_radius = 0.75
-        prism.height = 3.4
-        prism.radial_segments = 4
-        prism.rings = 1
-        stone.mesh = prism
-        stone.material_override = _flat_material(Color("#4E4848"))
-        stone.position = base + Vector3.UP * 1.7
-        stone.rotation.y = PI * 0.25
-        add_child(stone)
+        # Vòng đá hở phía trước làm tâm trụ lệch +0,4 m theo Z cục bộ. Canh trụ dưới viên ngọc.
+        var yaw := 0.35
+        var at := base + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 0.4
+        var rune := _highland_art("Rune_" + id, "rune_" + id, at, yaw)
+        if rune == null:
+            var stone := MeshInstance3D.new()
+            stone.name = "Rune_" + id
+            var prism := CylinderMesh.new()
+            prism.top_radius = 0.35
+            prism.bottom_radius = 0.75
+            prism.height = 3.4
+            prism.radial_segments = 4
+            prism.rings = 1
+            stone.mesh = prism
+            stone.material_override = _flat_material(Color("#4E4848"))
+            stone.position = base + Vector3.UP * 1.7
+            stone.rotation.y = PI * 0.25
+            add_child(stone)
+            # Vòng đá thấp quanh chân rune.
+            for i in 6:
+                var a: float = TAU * float(i) / 6.0
+                var pebble := MeshInstance3D.new()
+                var box := BoxMesh.new()
+                box.size = Vector3(0.7, 0.5, 0.5)
+                pebble.mesh = box
+                pebble.material_override = _flat_material(Color("#625A56"))
+                pebble.position = base + Vector3(cos(a), 0.2, sin(a)) * 2.2
+                pebble.rotation.y = -a
+                add_child(pebble)
+        elif id != "fire":
+            var footing := CylinderMesh.new()
+            footing.top_radius = 2.2
+            footing.bottom_radius = 2.4
+            footing.height = 1.6
+            footing.radial_segments = 10
+            footing.rings = 1
+            _footing(rune, footing, 1.18)
         _collider("RuneBody_" + id, _cylinder(0.7, 3.4), base + Vector3.UP * 1.7)
-        # Vòng đá thấp quanh chân rune.
-        for i in 6:
-            var a: float = TAU * float(i) / 6.0
-            var pebble := MeshInstance3D.new()
-            var box := BoxMesh.new()
-            box.size = Vector3(0.7, 0.5, 0.5)
-            pebble.mesh = box
-            pebble.material_override = _flat_material(Color("#625A56"))
-            pebble.position = base + Vector3(cos(a), 0.2, sin(a)) * 2.2
-            pebble.rotation.y = -a
-            add_child(pebble)
         var glyph := MeshInstance3D.new()
         var gem := SphereMesh.new()
         gem.radius = 0.32

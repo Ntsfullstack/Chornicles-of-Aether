@@ -1130,3 +1130,41 @@ Yêu cầu mở cửa sổ Godot bị từ chối với thông báo `approval re
 - Góc mặt tiền 05_facade: 13.9 ms (cũ) → 25.9 ms (bản Codex). Nguyên nhân: nhà phụ `side_hall` phía +X nằm sát camera, mái lớn bị dither. Đã bỏ nhà phụ phía camera, thay bằng 3 cột gãy (+X) → 20.0 ms. Vẫn cao hơn bản cũ ~6 ms, ghi nhận để xử lý ở đợt tối ưu chung.
 - Các góc khác: tăng 0–3 ms (04_hall 14.5 → 15.3, 13_approach 14.9 → 12.6, 06_sun 8.5 → 10.1, 07_moon 8.5 → 11.3).
 - Test lại: world_route_test PASS, temple_combat_test PASS.
+
+## 40. R7 · Cao Nguyên Rồng Ngủ · Tích hợp 11 mẫu Blender đã duyệt · 17/12/2026
+
+**Vấn đề.** Lối từ Cổng Bình Minh chỉ là vệt đất. Lều KayKit thấp sát bích họa, ba trụ rune giống nhau và sọ rồng chỉ gồm các thanh hộp. Ở góc máy từ đông nam, tường, cột và đá vụn che lò rèn nhỏ, Durgan và Đá Rune Lửa.
+
+**Tài sản.** Giữ nguyên `tools/blender/make_highland_assets.py` và 11 GLB đã duyệt trong `assets/custom/environment/highland/`. Import bằng Godot 4.7.2 trên bản sao tạm của dự án để tránh ghi lại các tệp import ngoài R7. Kiểm tra từng GLB có một mesh, một primitive, một material, `COLOR_0` và không có texture. Godot nạp đủ 11 mẫu, tổng cộng **25 120 tris** ở LOD gốc.
+
+| Hạng mục | GLB | Tris mỗi tệp |
+|---|---|---:|
+| Bậc Đá Bình Minh | `dawn_steps` | 3 490 |
+| Lều và mái che của trại | `keeper_tent` / `keeper_shelter` | 2 996 / 1 884 |
+| Ngọn Lửa Cuối | `last_flame` | 2 300 |
+| Bích Họa Rồng Ngủ | `dragon_mural` | 2 292 |
+| Lồng ngực và sọ rồng | `dragon_ribs` / `dragon_skull` | 3 300 / 1 300 |
+| Lò Rèn Người Lùn Cổ | `dwarf_forge` | 4 758 |
+| Đá Rune Đá, Gió, Lửa | `rune_stone` / `rune_wind` / `rune_fire` | 868 / 896 / 1 036 |
+
+**Tích hợp.** `prototype/world/regions/r7_highland_builder.gd` dùng chung material của R6 với `vegetation.gdshader`, `use_vertex_color = true`, `sun_wrap = 0.35`, `occlude = true`. Tầm hiển thị 120 m, riêng bộ xương 220 m. Khi thiếu mẫu, dùng lại cảnh KayKit hoặc hình khối cũ. Nếu thiếu một trong hai phần xương thì dùng cả bộ xương cũ. Bậc đá là phần trang trí mới, thiếu tệp thì giữ đường đất. Thử đổi đường dẫn GLB trong bộ nhớ để mô phỏng thiếu cả bộ, xác nhận lều, lò rèn, cờ, bộ xương và ba trụ cũ xuất hiện, thắp đủ ba rune.
+
+**Bố trí.** Căn bậc theo tim đường và độ dốc hai chiều. Dịch hình lều về phía tây, lùi bích họa, đặt mái che phía sau trại và hạ hiệu ứng lửa sát củi. Kéo lồng ngực theo trục X cục bộ ×2 dọc tuyến va chạm cũ, xoay sọ theo hướng cột sống. Lò rèn quay về +Z ở phía sau vũng dung nham. Giữ hai tường thấp, bỏ qua cột và đống đổ nát ở phía máy quay khi có lò mới. Thêm ba chân đỡ dưới lò và rune Đá, Gió ở sườn dốc (132 tris, không va chạm). Căn tâm trụ dưới ngọc, giữ nguyên `RuneTouch_*`, ánh sáng, thứ tự và trạng thái câu đố. Không đổi POI, NPC, rương, địa hình hay đường đi. So sánh 263 hình va chạm trước, sau và khi thiếu GLB cho kết quả trùng khớp về loại, biến đổi và hộp bao sau khi bỏ số tự sinh trong tên node.
+
+**Ảnh và hiệu năng.** Đã xem [bảng mẫu đã duyệt](C:/tmp/art-audit/b07_r7_highland/contact_sheet.png), [trước](C:/tmp/art-audit/b07_r7_highland/before_grid.jpg) và [sau](C:/tmp/art-audit/b07_r7_highland/after_grid.jpg). Giữ nguyên ảnh trước. Thư mục `C:/tmp/art-audit/b07_r7_highland/after/` có 15 góc theo `tools/_review_r7_play.gd` và `00_top.png`. Cả hai bộ ảnh là bản dựng Blender Workbench từ mesh xuất qua Godot headless, có hộp 1,7 m ở vị trí người chơi. Thanh đỏ 1,8 m trong bảng mẫu chỉ để đối chiếu tỉ lệ.
+
+| Chỉ số | Trước | Sau |
+|---|---:|---:|
+| GPU Intel UHD 730, Vulkan Mobile, 1280 × 720 | Chưa đo | Chưa đo |
+| Surface của các phần thay thế, gồm chân đỡ | 38 | 14 |
+| Tris của các phần trên ở LOD gốc | 9 007 | 25 252 |
+
+Yêu cầu chạy Godot có cửa sổ bị từ chối (`approval request failed`). Số surface và tris tính từ mesh tĩnh, không suy ra thời gian GPU. Cần kiểm tra trực tiếp nhãn, VFX, màu địa hình, ánh sáng rune khi thắp và hiệu ứng làm mờ xương sườn khi đi bên dưới. Va chạm giữ nguyên nên mép lều, lan can bậc và chiều cao tường hiển thị không khớp hoàn toàn với hình va chạm.
+
+**Kiểm thử.** `world_route_test`, `prototype_smoke`, `smoke_test`, `village_npc_test` và `highland_combat_test` PASS. `story_playthrough_test` PASS 177 bước qua hồi kết trước lần căn chỉnh nhỏ cuối cùng ở trại và trụ rune. Lần đối chiếu riêng với builder gốc hết 170 giây ở ch7_boss. Lần chạy bản tích hợp có giới hạn 260 giây nên không so sánh tốc độ hai lượt. Log headless vẫn có cảnh báo UID, lỗi chụp chân dung trong `npc_face.gd` đã có từ trước, lỗi renderer dummy và rò RID lúc thoát. Hai bài `highland_region_test` và `chapter7_test` chạy nguyên bản đều FAIL ở bước lưu và tải với đường dẫn `/tmp/`, cùng các mục lỗi như khi chạy builder gốc trước khi sửa. Bản sao tạm chỉ thay đường dẫn lưu sang thư mục kiểm tra có quyền ghi trên Windows đều PASS. Không sửa test trong repo.
+
+### 40.x Claude review (in-game, GPU Intel UHD 730)
+- Mô hình do Codex (1) + Gemini 4 Neon (10) dựng, Codex ghép vào builder. Claude tự chụp `C:/tmp/art-audit/b07_r7_highland/game_after` / `game_before` (stash builder).
+- GPU trước → sau (ms): 01_gate 6.7→10.7, 02_steps 7.0→8.0, 03_camp 9.5→10.1, 04_mural 8.8→10.7, 07_bones 6.9→8.2, 09_forge 9.6→10.5, 11_smith 8.4→10.1, 15_lit 8.7→11.0; các góc còn lại ±0.5. Tất cả ≤ 11 ms.
+- Thêm 2 hộp va chạm cho hai bờ tường đá của Bậc Đá Bình Minh (trước đó đi xuyên được).
+- Test lại: world_route_test PASS, highland_combat_test PASS, story_playthrough_test PASS (177 bước).
