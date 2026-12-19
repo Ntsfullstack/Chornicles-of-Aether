@@ -10,11 +10,14 @@ const Resident := preload("res://prototype/world/village_resident.gd")
 const TREES := "res://assets/lowpoly_packs/TreesPack/split/"
 const ROCKS := "res://assets/lowpoly_packs/RocksPack/split/"
 const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
+const ART := "res://assets/custom/environment/snowfield/"
 const HEX := "res://assets/kaykit/hexagon_extra/"
 const CHARS := "res://assets/kaykit/adventurers/characters/"
 
 var streamer := WorldStreamer.new()
 var _world: WorldData
+var _toon := ShaderMaterial.new()
+var _glow := ShaderMaterial.new()
 var _ground := ShaderMaterial.new()
 var _bounds: Rect2
 var npcs: Array[Dictionary] = []
@@ -29,6 +32,12 @@ func build(host: Node3D, capture: bool = false) -> void:
     host.add_child(self)
     _bounds = _world.region_bounds(Layout.ID)
     _ground.shader = Ground
+    _toon.shader = preload("res://world/shared/vegetation.gdshader")
+    _toon.set_shader_parameter("use_vertex_color", true)
+    _toon.set_shader_parameter("sun_wrap", 0.35)
+    _toon.set_shader_parameter("occlude", true)
+    _glow.shader = preload("res://assets/custom/environment/snowfield/frost_glow.gdshader")
+    _glow.set_shader_parameter("energy", 0.68)
     streamer.name = "SnowStreamer"
     streamer.configure(_bounds, Layout.CHUNK_SIZE, Layout.chunk_path, _make_chunk)
     add_child(streamer)
@@ -183,6 +192,32 @@ func _scaled_mesh(path: String, height: float) -> Mesh:
     return with_lods(result.commit())
 
 
+func _art(label: String, key: String, at: Vector3, yaw: float = 0.0, scale_value: float = 1.0,
+        use_glow: bool = false, range_end: float = 140.0) -> Node3D:
+    var node := _asset(label, ART + key + ".glb", at, scale_value, yaw)
+    if node != null:
+        var mat: ShaderMaterial = _glow if use_glow else _toon
+        for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+            part.material_override = mat
+            part.visibility_range_end = range_end
+            part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    return node
+
+
+func _art_mesh(key: String) -> Mesh:
+    var path := ART + key + ".glb"
+    if not ResourceLoader.exists(path):
+        return null
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return null
+    var model := packed.instantiate()
+    var part := model.find_child("*", true, false) as MeshInstance3D
+    var mesh: Mesh = part.mesh if part != null else null
+    model.free()
+    return mesh
+
+
 func _asset(node_name: String, path: String, at: Vector3, scale_value: float, yaw: float = 0.0) -> Node3D:
     if not ResourceLoader.exists(path):
         return null
@@ -301,76 +336,129 @@ func _snowy(node: Node3D, tint: Color) -> void:
 
 # --- Làng Bỏ Hoang Băng Giá ----------------------------------------------------------------------------
 func _build_village() -> void:
+    # [blender_key, fallback_hex, offset, yaw, collider_radius]
     var houses: Array[Array] = [
-        ["building_home_A_blue", Vector2(-10, -6), 0.4], ["building_home_B_blue", Vector2(9, -8), -0.5],
-        ["building_destroyed", Vector2(-12, 7), 1.2], ["building_home_A_yellow", Vector2(12, 8), 2.6],
-        ["building_church_blue", Vector2(0, -16), 0.0],
+        ["nordic_cottage_a", "building_home_A_blue", Vector2(-10, -6), 0.4, 2.6],
+        ["nordic_cottage_b", "building_home_B_blue", Vector2(9, -8), -0.5, 2.6],
+        ["ruined_cottage", "building_destroyed", Vector2(-12, 7), 1.2, 2.5],
+        ["nordic_cottage_a", "building_home_A_yellow", Vector2(12, 8), 2.6, 2.6],
+        ["frost_chapel", "building_church_blue", Vector2(0, -16), 0.0, 3.0],
     ]
     for i: int in houses.size():
         var spec: Array = houses[i]
-        var at: Vector2 = Layout.VILLAGE + spec[1]
-        var house := _asset("VillageHouse_%d" % i, HEX + str(spec[0]) + ".gltf", _grounded(at) + Vector3.DOWN * 0.15, 3.2, float(spec[2]))
-        if i == 2:
-            _snowy(house, Color("#7E7670"))
-        _collider("VillageHouseBody_%d" % i, _cylinder(2.6, 5.0), _grounded(at) + Vector3.UP * 2.5)
+        var at: Vector2 = Layout.VILLAGE + spec[2]
+        var pos := _grounded(at) + Vector3.DOWN * 0.1
+        var house := _art("VillageHouse_%d" % i, str(spec[0]), pos, float(spec[3]), 1.08, false, 150.0)
+        if house == null:
+            house = _asset("VillageHouse_%d" % i, HEX + str(spec[1]) + ".gltf", _grounded(at) + Vector3.DOWN * 0.15, 3.2, float(spec[3]))
+            if i == 2:
+                _snowy(house, Color("#7E7670"))
+        _collider("VillageHouseBody_%d" % i, _cylinder(float(spec[4]), 5.0), _grounded(at) + Vector3.UP * 2.5)
     var light := OmniLight3D.new()
     light.light_color = Color("#FFC27A")
-    light.light_energy = 1.2
-    light.omni_range = 10.0
+    light.light_energy = 1.35
+    light.omni_range = 12.0
+    light.shadow_enabled = false
     light.position = _grounded(Layout.VILLAGE + Vector2(6, 6)) + Vector3.UP * 2.0
     add_child(light)
     var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
     if flame != null:
         var fire := flame.instantiate() as Node3D
         fire.position = _grounded(Layout.VILLAGE + Vector2(6, 6)) + Vector3.UP * 0.3
-        fire.scale = Vector3.ONE * 0.4
+        fire.scale = Vector3.ONE * 0.42
         add_child(fire)
 
 
 # --- Pháo Đài Băng (tinh anh) ----------------------------------------------------------------------------
 func _build_fort() -> void:
-    var tower := _asset("FortTowerA", HEX + "building_tower_A_blue.gltf", _grounded(Layout.FORT + Vector2(-9, -6)), 3.4, 0.0)
-    _snowy(tower, Color("#8D9AAA"))
-    var tower2 := _asset("FortTowerB", HEX + "building_tower_A_blue.gltf", _grounded(Layout.FORT + Vector2(9, -6)), 3.4, 0.0)
-    _snowy(tower2, Color("#8D9AAA"))
-    _collider("FortTowerABody", _cylinder(2.2, 8.0), _grounded(Layout.FORT + Vector2(-9, -6)) + Vector3.UP * 4.0)
-    _collider("FortTowerBBody", _cylinder(2.2, 8.0), _grounded(Layout.FORT + Vector2(9, -6)) + Vector3.UP * 4.0)
-    var wall := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = Vector3(16, 3.2, 1.2)
-    wall.mesh = box
-    wall.material_override = _flat_material(Color("#8794A4"))
-    wall.position = _grounded(Layout.FORT + Vector2(0, -8)) + Vector3.UP * 1.6
-    add_child(wall)
-    _collider("FortWallBody", _box(Vector3(16, 3.2, 1.2)), wall.position)
+    var left_at := _grounded(Layout.FORT + Vector2(-9, -6))
+    var right_at := _grounded(Layout.FORT + Vector2(9, -6))
+    if _art("FortTowerA", "ice_tower", left_at, 0.2, 1.0, false, 170.0) == null:
+        _snowy(_asset("FortTowerA", HEX + "building_tower_A_blue.gltf", left_at, 3.4, 0.0), Color("#8D9AAA"))
+    if _art("FortTowerB", "ice_tower", right_at, -0.2, 1.0, false, 170.0) == null:
+        _snowy(_asset("FortTowerB", HEX + "building_tower_A_blue.gltf", right_at, 3.4, 0.0), Color("#8D9AAA"))
+    _collider("FortTowerABody", _cylinder(2.2, 8.0), left_at + Vector3.UP * 4.0)
+    _collider("FortTowerBBody", _cylinder(2.2, 8.0), right_at + Vector3.UP * 4.0)
+    var wall_base := _grounded(Layout.FORT + Vector2(0, -8))
+    if _art("FortWall", "ice_wall", wall_base, 0.0, 1.0, false, 170.0) == null:
+        var wall := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = Vector3(16, 3.2, 1.2)
+        wall.mesh = box
+        wall.material_override = _flat_material(Color("#8794A4"))
+        wall.position = wall_base + Vector3.UP * 1.6
+        add_child(wall)
+    _collider("FortWallBody", _box(Vector3(16, 3.2, 1.2)), wall_base + Vector3.UP * 1.6)
 
 
-# --- Hang Vua Người Tuyết (boss) ---------------------------------------------------------------------------
+# --- Hang Vua Người Tuyết (boss) + Cụm Tinh Thể Băng ----------------------------------------------------
 func _build_den() -> void:
+    # Vòm hang băng khổng lồ ngay chân vách tuyết phía bắc lòng chảo boss (hướng nam về phía người chơi).
+    var arch_2d := Layout.DEN + Vector2(0, -5.6)
+    var arch_at := Vector3(arch_2d.x, Layout.DEN_HEIGHT - 0.15, arch_2d.y)
+    if _art("YetiDenArch", "yeti_den_arch", arch_at, 0.0, 1.15, false, 180.0) != null:
+        for sx in [-4.2, 4.2]:
+            _collider("DenArchPillar", _cylinder(1.6, 5.5), arch_at + Vector3(sx, 2.7, 0))
     var mesh: Mesh = _scaled_mesh(ROCKS + "rock_big_b_gray_2.tscn", 5.5)
-    if mesh == null:
-        return
-    var transforms: Array[Transform3D] = []
-    for i in 12:
-        var a: float = TAU * float(i) / 12.0
-        var at: Vector2 = Layout.DEN + Vector2(cos(a), sin(a)) * (Layout.DEN_RADIUS * 1.35)
-        if Layout.path_distance(at) < 8.0:
-            continue
-        transforms.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * (1.0 + float(i % 3) * 0.2)), _grounded(at) + Vector3.DOWN * 0.4))
-        var col := CollisionShape3D.new()
-        col.shape = _cylinder(2.0, 5.0)
-        col.position = _grounded(at) + Vector3.UP * 2.5
-        _trunks.add_child(col)
-    chunked_multimesh(self, "DenRing", mesh, transforms, _flat_material(Color("#717C8A")), 170.0, true)
+    if mesh != null:
+        var transforms: Array[Transform3D] = []
+        for i in 12:
+            var a: float = TAU * float(i) / 12.0
+            var at: Vector2 = Layout.DEN + Vector2(cos(a), sin(a)) * (Layout.DEN_RADIUS * 1.35)
+            # Chừa đường vào phía nam và khoảng trống cho vòm băng phía bắc.
+            if Layout.path_distance(at) < 8.0 or at.distance_to(arch_2d) < 8.5:
+                continue
+            transforms.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * (1.0 + float(i % 3) * 0.2)), _grounded(at) + Vector3.DOWN * 0.4))
+            var col := CollisionShape3D.new()
+            col.shape = _cylinder(2.0, 5.0)
+            col.position = _grounded(at) + Vector3.UP * 2.5
+            _trunks.add_child(col)
+        chunked_multimesh(self, "DenRing", mesh, transforms, _flat_material(Color("#717C8A")), 170.0, true)
+    # 1 batch MultiMesh duy nhất cho cụm tinh thể băng quanh Hồ Băng Gương, Hang Boss và Pháo Đài.
+    var spire_mesh := _art_mesh("ice_spire")
+    if spire_mesh != null:
+        var spires: Array[Transform3D] = []
+        for spec: Array in [
+            # Quanh Hồ Băng Gương
+            [Layout.LAKE + Vector2(-15.5, -6.0), 1.15, 0.4],
+            [Layout.LAKE + Vector2(15.2, -9.0), 1.25, 1.7],
+            [Layout.LAKE + Vector2(16.0, 6.5), 1.0, -0.8],
+            [Layout.LAKE + Vector2(-13.5, 11.0), 1.1, 2.4],
+            [Layout.LAKE + Vector2(2.0, -16.8), 1.35, 0.9],
+            # Viền Hang Vua Người Tuyết
+            [Layout.DEN + Vector2(-13.8, -8.0), 1.2, 0.5],
+            [Layout.DEN + Vector2(13.8, -8.0), 1.25, -0.7],
+            [Layout.DEN + Vector2(-15.2, 4.5), 1.05, 1.9],
+            [Layout.DEN + Vector2(15.2, 4.5), 1.1, -2.1],
+            # Hai bên Pháo Đài Băng
+            [Layout.FORT + Vector2(-14.5, -3.5), 1.15, 0.8],
+            [Layout.FORT + Vector2(14.5, -3.5), 1.15, -1.2],
+        ]:
+            var pos2: Vector2 = spec[0]
+            var sc: float = float(spec[1])
+            var yaw: float = float(spec[2])
+            spires.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), _grounded(pos2) + Vector3.DOWN * 0.15))
+        chunked_multimesh(self, "GlacialSpires", spire_mesh, spires, _glow, 160.0, false)
 
 
 # --- Cảng Gió Bấc ---------------------------------------------------------------------------------------
 func _build_harbor(host: Node3D, capture: bool) -> void:
-    var docks := _asset("HarborDocks", HEX + "building_docks_blue.gltf", Vector3(Layout.HARBOR.x + 2.0, Layout.WATER_Y + 0.1, Layout.HARBOR.y + 3.0), 3.2, 0.8)
-    _snowy(docks, Color("#9C8466"))
-    var boat := _asset("FerryShip", HEX + "boat.gltf", Vector3(Layout.HARBOR.x + 8.0, Layout.WATER_Y + 0.05, Layout.HARBOR.y + 9.0), 4.0, 0.8)
+    var pier_pos := Vector3(Layout.HARBOR.x + 2.0, Layout.WATER_Y - 0.15, Layout.HARBOR.y + 3.0)
+    if _art("HarborDocks", "frost_pier", pier_pos, 0.8, 1.05, false, 160.0) == null:
+        _snowy(_asset("HarborDocks", HEX + "building_docks_blue.gltf", Vector3(Layout.HARBOR.x + 2.0, Layout.WATER_Y + 0.1, Layout.HARBOR.y + 3.0), 3.2, 0.8), Color("#9C8466"))
+    var ship_pos := Vector3(Layout.HARBOR.x + 8.6, Layout.WATER_Y + 0.05, Layout.HARBOR.y + 8.6)
+    var boat := _art("FerryShip", "icebreaker_ship", ship_pos, 0.75, 1.05, false, 170.0)
+    if boat == null:
+        boat = _asset("FerryShip", HEX + "boat.gltf", Vector3(Layout.HARBOR.x + 8.0, Layout.WATER_Y + 0.05, Layout.HARBOR.y + 9.0), 4.0, 0.8)
     if boat != null:
         boat.set_meta("ferry", true)
+    var beacon := OmniLight3D.new()
+    beacon.light_color = Color("#FFCA74")
+    beacon.light_energy = 1.15
+    beacon.omni_range = 12.0
+    beacon.shadow_enabled = false
+    beacon.position = pier_pos + Vector3(0.0, 4.2, 0.0)
+    add_child(beacon)
 
 
 # --- tuyết rơi --------------------------------------------------------------------------------------------
@@ -408,27 +496,29 @@ func _build_snowfall() -> void:
 
 # --- biển báo vùng ---------------------------------------------------------------------------------------
 func _build_signs() -> void:
-    for spec: Array in [["snow_gate", Vector2(0, 5.0)], ["snow_harbor", Vector2(-5.0, -3.0)]]:
+    for spec: Array in [["snow_gate", Vector2(0, 5.0), 0.0], ["snow_harbor", Vector2(-6.5, -5.5), -0.6]]:
         var at: Vector2 = _poi2(str(spec[0])) + spec[1]
-        var post := Node3D.new()
-        post.name = "Sign_" + str(spec[0])
-        post.position = _grounded(at)
-        add_child(post)
-        var pole := MeshInstance3D.new()
-        var box := BoxMesh.new()
-        box.size = Vector3(0.18, 2.2, 0.18)
-        pole.mesh = box
-        pole.material_override = _flat_material(Color("#6B4A2E"))
-        pole.position.y = 1.1
-        post.add_child(pole)
-        var plank := MeshInstance3D.new()
-        var board := BoxMesh.new()
-        board.size = Vector3(1.6, 0.6, 0.08)
-        plank.mesh = board
-        plank.material_override = _flat_material(Color("#8C6A44"))
-        plank.position.y = 1.9
-        post.add_child(plank)
-        _label(post, "Đồng Tuyết Gió Bấc\nVùng cấp 50–60", 2.75, 26).visibility_range_end = 30.0
+        var post := _art("Sign_" + str(spec[0]), "frost_signpost", _grounded(at), float(spec[2]), 1.0, false, 90.0)
+        if post == null:
+            post = Node3D.new()
+            post.name = "Sign_" + str(spec[0])
+            post.position = _grounded(at)
+            add_child(post)
+            var pole := MeshInstance3D.new()
+            var box := BoxMesh.new()
+            box.size = Vector3(0.18, 2.2, 0.18)
+            pole.mesh = box
+            pole.material_override = _flat_material(Color("#6B4A2E"))
+            pole.position.y = 1.1
+            post.add_child(pole)
+            var plank := MeshInstance3D.new()
+            var board := BoxMesh.new()
+            board.size = Vector3(1.6, 0.6, 0.08)
+            plank.mesh = board
+            plank.material_override = _flat_material(Color("#8C6A44"))
+            plank.position.y = 1.9
+            post.add_child(plank)
+        _label(post, "Đồng Tuyết Gió Bấc\nVùng cấp 50–60", 3.0, 26).visibility_range_end = 30.0
 
 
 # --- điểm lưu, rương, NPC, tường biên ---------------------------------------------------------------
@@ -437,32 +527,34 @@ func _build_shrines(host: Node3D, capture: bool) -> void:
         var id: String = str(poi.id)
         var at: Vector3 = _grounded(_poi2(id))
         _shrines[id] = at
-        var node := Node3D.new()
-        node.name = id
-        node.position = at
-        add_child(node)
-        var stone := MeshInstance3D.new()
-        var pillar := CylinderMesh.new()
-        pillar.top_radius = 0.3
-        pillar.bottom_radius = 0.55
-        pillar.height = 1.6
-        pillar.radial_segments = 6
-        stone.mesh = pillar
-        stone.material_override = _flat_material(Color("#5F6672"))
-        stone.position.y = 0.8
-        node.add_child(stone)
-        var gem := MeshInstance3D.new()
-        var sphere := SphereMesh.new()
-        sphere.radius = 0.26
-        sphere.height = 0.65
-        sphere.radial_segments = 6
-        sphere.rings = 2
-        gem.mesh = sphere
-        gem.position.y = 1.9
-        gem.material_override = _flat_material(Color("#8FD8FF"), 2.4)
-        node.add_child(gem)
-        _label(node, str(poi.name), 2.7, 26).visibility_range_end = 26.0
-        _collider(id + "Body", _cylinder(0.6, 1.6), at + Vector3.UP * 0.8)
+        var node := _art(id, "frost_shrine", at, 0.0, 1.05, true, 120.0)
+        if node == null:
+            node = Node3D.new()
+            node.name = id
+            node.position = at
+            add_child(node)
+            var stone := MeshInstance3D.new()
+            var pillar := CylinderMesh.new()
+            pillar.top_radius = 0.3
+            pillar.bottom_radius = 0.55
+            pillar.height = 1.6
+            pillar.radial_segments = 6
+            stone.mesh = pillar
+            stone.material_override = _flat_material(Color("#5F6672"))
+            stone.position.y = 0.8
+            node.add_child(stone)
+            var gem := MeshInstance3D.new()
+            var sphere := SphereMesh.new()
+            sphere.radius = 0.26
+            sphere.height = 0.65
+            sphere.radial_segments = 6
+            sphere.rings = 2
+            gem.mesh = sphere
+            gem.position.y = 1.9
+            gem.material_override = _flat_material(Color("#8FD8FF"), 2.4)
+            node.add_child(gem)
+        _label(node, str(poi.name), 3.25, 26).visibility_range_end = 26.0
+        _collider(id + "Body", _cylinder(0.85, 2.4), at + Vector3.UP * 1.2)
         if not capture and host.has_method("_use_snow_shrine"):
             npcs.append({"node": node, "prompt": "Lưu và hồi máu", "action": Callable(host, "_use_snow_shrine").bind(id)})
 
