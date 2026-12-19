@@ -10,6 +10,7 @@ const Resident := preload("res://prototype/world/village_resident.gd")
 const TREES := "res://assets/lowpoly_packs/TreesPack/split/"
 const ROCKS := "res://assets/lowpoly_packs/RocksPack/split/"
 const NATURE := "res://assets/quaternius/stylized_nature/glTF/"
+const ART := "res://assets/custom/environment/mushroom/"
 const HEX := "res://assets/kaykit/hexagon_extra/"
 const CHARS := "res://assets/kaykit/adventurers/characters/"
 ## Màu mũ nấm khổng lồ: tím, lam ngọc, hồng, vàng hổ phách.
@@ -17,6 +18,7 @@ const CAP_COLORS: Array[Color] = [Color("#8E63E8"), Color("#38C9C0"), Color("#E4
 
 var streamer := WorldStreamer.new()
 var _world: WorldData
+var _toon := ShaderMaterial.new()
 var _ground := ShaderMaterial.new()
 var _bounds: Rect2
 var npcs: Array[Dictionary] = []
@@ -30,6 +32,10 @@ func build(host: Node3D, capture: bool = false) -> void:
     host.add_child(self)
     _bounds = _world.region_bounds(Layout.ID)
     _ground.shader = Ground
+    _toon.shader = preload("res://world/shared/vegetation.gdshader")
+    _toon.set_shader_parameter("use_vertex_color", true)
+    _toon.set_shader_parameter("sun_wrap", 0.35)
+    _toon.set_shader_parameter("occlude", true)
     streamer.name = "MushroomStreamer"
     streamer.configure(_bounds, Layout.CHUNK_SIZE, Layout.chunk_path, _make_chunk)
     add_child(streamer)
@@ -174,6 +180,39 @@ func _scaled_mesh(path: String, height: float) -> Mesh:
     return with_lods(result.commit())
 
 
+func _art(label: String, key: String, at: Vector3, yaw: float = 0.0) -> Node3D:
+    var node := _asset(label, ART + key + ".glb", at, 1.0, yaw)
+    if node != null:
+        for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+            part.material_override = _toon
+            part.visibility_range_end = 120.0
+    return node
+
+
+## Thân cao 6 m, bán kính va chạm 0,99 m. Giữ vị trí, độ nghiêng và seed.
+func _clusters(label: String, key: String, transforms: Array[Transform3D], distance: float, energy: float) -> bool:
+    var path := ART + key + ".glb"
+    if not ResourceLoader.exists(path):
+        return false
+    var scene := load(path) as PackedScene
+    if scene == null:
+        return false
+    var model := scene.instantiate()
+    var part := model.find_child("*", true, false) as MeshInstance3D
+    var mesh: Mesh = part.mesh if part else null
+    model.free()
+    if mesh == null:
+        return false
+    var glow := ShaderMaterial.new()
+    glow.shader = preload("res://assets/custom/environment/mushroom/glowcap.gdshader")
+    glow.set_shader_parameter("energy", energy)
+    var scaled: Array[Transform3D] = []
+    for xf in transforms:
+        scaled.append(xf.scaled_local(Vector3(1.0 / 3.3, 1.0 / 6.0, 1.0 / 3.3)))
+    chunked_multimesh(self, label, mesh, scaled, glow, distance)
+    return true
+
+
 func _asset(node_name: String, path: String, at: Vector3, scale_value: float, yaw: float = 0.0) -> Node3D:
     if not ResourceLoader.exists(path):
         return null
@@ -282,7 +321,6 @@ func _build_giant_mushrooms() -> void:
     material.emission = Color(1, 1, 1)
     material.emission_energy_multiplier = 0.3
     for c: int in CAP_COLORS.size():
-        var mesh: Mesh = _giant_mushroom_mesh(CAP_COLORS[c])
         var transforms: Array[Transform3D] = []
         var tries: int = 0
         while transforms.size() < 18 and tries < 900:
@@ -300,6 +338,10 @@ func _build_giant_mushrooms() -> void:
             col.shape = _cylinder(0.3 * height * 0.55, height)
             col.position = _grounded(at) + Vector3.UP * height * 0.5
             _trunks.add_child(col)
+        var key := "moon_cluster" if c % 2 else "orchid_cluster"
+        if _clusters("GiantMushrooms_%d" % c, key, transforms, 160.0, 0.72):
+            continue
+        var mesh: Mesh = _giant_mushroom_mesh(CAP_COLORS[c])
         var mat := material.duplicate() as StandardMaterial3D
         chunked_multimesh(self, "GiantMushrooms_%d" % c, mesh, transforms, mat, 160.0, true)
 
@@ -342,12 +384,25 @@ func _build_scatter() -> void:
 
 
 # --- Trại Thợ Hái Nấm ---------------------------------------------------------------------------
+func _tent(label: String, key: String, old: String, anchor: Vector2, offset: Vector2, yaw: float, old_yaw: float) -> void:
+    var at := _grounded(Layout.CAMP + offset)
+    if _art(label, key, at, yaw) == null:
+        at = _grounded(Layout.CAMP + anchor)
+        _asset(label, HEX + old, at, 2.2, old_yaw)
+    _collider(label + "Body", _cylinder(1.6, 3.0), at + Vector3.UP * 1.5)
+
+
 func _build_camp() -> void:
     var center: Vector3 = _grounded(Layout.CAMP)
-    _asset("CampTentA", HEX + "building_tent_yellow.gltf", _grounded(Layout.CAMP + Vector2(-5.5, -3.0)), 2.2, 0.6)
-    _asset("CampTentB", HEX + "building_tent_blue.gltf", _grounded(Layout.CAMP + Vector2(5.5, -4.0)), 2.2, -0.5)
-    _collider("CampTentABody", _cylinder(1.6, 3.0), _grounded(Layout.CAMP + Vector2(-5.5, -3.0)) + Vector3.UP * 1.5)
-    _collider("CampTentBBody", _cylinder(1.6, 3.0), _grounded(Layout.CAMP + Vector2(5.5, -4.0)) + Vector3.UP * 1.5)
+    _tent("CampTentA", "saffron_tent", "building_tent_yellow.gltf", Vector2(-5.5, -3), Vector2(-5.8, -1.8), 1.25, 0.6)
+    _tent("CampTentB", "indigo_tent", "building_tent_blue.gltf", Vector2(5.5, -4), Vector2(7, -11), -0.1, -0.5)
+    var hut := _grounded(Layout.CAMP + Vector2(-12, -4))
+    if _art("PickerHut", "picker_hut", hut, 1.25):
+        _collider("PickerHutBody", _cylinder(1.88, 3.25), hut + Vector3.UP * 1.45)
+    for offset: Vector2 in [Vector2(-9, -7), Vector2(3.5, -10)]:
+        var at := _grounded(Layout.CAMP + offset)
+        if _art("DryingRack", "drying_rack", at, -0.75):
+            _collider("RackBody", _box(Vector3(2.62, 2.2, 0.88)), at + Vector3.UP * 0.94, -0.75)
     var flame := load("res://assets/BinbunVFX_Vol2/FlameFX/effects/fire/vfx_basic_fire_01.tscn") as PackedScene
     if flame != null:
         var fire := flame.instantiate() as Node3D
@@ -370,6 +425,19 @@ func _build_ruins() -> void:
         var a: float = TAU * float(i) / 7.0
         var at: Vector2 = Layout.RUINS + Vector2(cos(a), sin(a)) * 8.5
         var height: float = 2.2 + float(i % 3) * 0.9
+        var base := _grounded(at)
+        # Hai mảng tường phía bắc, giữ các trụ hẹp ở lối vào và phía máy quay.
+        if i in [4, 5]:
+            var yaw := 1.08 if i == 4 else 0.05
+            if _art("RedcapWall%d" % i, "redcap_wall", base, yaw):
+                _collider("WallBody%d" % i, _box(Vector3(4.92, 3.6, 1.02)), base + Vector3.UP * 1.4, yaw)
+                _collider("RuinPillar_%d" % i, _cylinder(0.6, height), base + Vector3.UP * height * 0.5)
+                continue
+        var pier := _art("RedcapPier%d" % i, "redcap_pier", base, 0.22 + 0.39 * (i % 3))
+        if pier:
+            pier.scale.y = height / 3.36
+            _collider("RuinPillar_%d" % i, _cylinder(0.6, height), base + Vector3.UP * height * 0.5)
+            continue
         var pillar := MeshInstance3D.new()
         var cyl := CylinderMesh.new()
         cyl.top_radius = 0.45
@@ -388,7 +456,10 @@ func _build_ruins() -> void:
 func _build_hollow() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 8803
-    var mesh: Mesh = _giant_mushroom_mesh(Color("#B05CF0"))
+    var arch := _grounded(Layout.HOLLOW + Vector2(0, -10.5))
+    if _art("QueenArch", "queen_arch", arch):
+        for x in [-3.58, 3.58]:
+            _collider("ArchFoot", _cylinder(0.95, 3.5), arch + Vector3(x, 1.6, 0))
     var material := StandardMaterial3D.new()
     material.vertex_color_use_as_albedo = true
     material.emission_enabled = true
@@ -407,7 +478,8 @@ func _build_hollow() -> void:
         col.shape = _cylinder(0.3 * height * 0.55, height)
         col.position = _grounded(at) + Vector3.UP * height * 0.5
         _trunks.add_child(col)
-    chunked_multimesh(self, "HollowRing", mesh, transforms, material, 170.0, true)
+    if not _clusters("HollowRing", "orchid_cluster", transforms, 170.0, 1.15):
+        chunked_multimesh(self, "HollowRing", _giant_mushroom_mesh(Color("#B05CF0")), transforms, material, 170.0, true)
 
 
 # --- ánh sáng phát quang + bào tử trôi ----------------------------------------------------------------
