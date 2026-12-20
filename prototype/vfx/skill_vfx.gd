@@ -764,57 +764,28 @@ static func class_skill(parent: Node, player: Node3D, skill_id: String, target: 
             sky_dance(parent, player, target)
         "fire_bolt":
             BinbunFX.spawn(parent, "fire_cast", hand, fire, 0.55, yaw)
-            BinbunFX.spawn(parent, "muzzle_flash_2", hand, fire, 0.62, yaw)
-            # Quả cầu lửa to, bay chậm cho thấy rõ; vụ nổ gọn cỡ một người (trước đây cùng một hệ số 0.62).
-            _projectile(parent, "fire_projectile", hand, target + Vector3.UP * 0.8, fire, 0.4, "explosion_air", fire, 2.1, 0.45)
-            _later(player, 0.4, func():
-                if is_instance_valid(parent):
-                    shockwave(parent, target, fire[1], 1.3, 0.4)
-                    KenneyFX.sprite(parent, "flame_05", target + Vector3.UP * 0.55, fire[1], 0.9, 0.42))
+            BinbunFX.spawn(parent, "muzzle_flash_2", hand, fire, 0.52, yaw)
+            SkillFxKit.play(parent, "fire_bolt", at, yaw, "fire", 1.0, -1.0, target)
         "aether_beam":
             var beam_colors: Array[Color] = enemy_palette("light")
-            BinbunFX.spawn(parent, "wide_flash_3", hand, beam_colors, 0.7, yaw)
-            BinbunFX.beam(parent, hand, target + Vector3.UP * 0.8, beam_colors, 0.16, 0.64)
-            KenneyFX.sparks(parent, hand, beam_colors[0], "spark_07", 10, 0.45, 3.5, 0.32)
-            magic_circle(parent, target, beam_colors[0], 1.8, 0.85)
+            BinbunFX.spawn(parent, "wide_flash_3", hand, beam_colors, 0.58, yaw)
+            SkillFxKit.play(parent, "aether_beam", at, yaw, "light", 1.0, -1.0, target)
         "frost_ring":
-            var ice := [Color("#E8FBFF"), Color("#8FDCFF"), Color("#2B6FA8")]
-            BinbunFX.spawn(parent, "fire_area", at, ice, 1.3, yaw, 1.4)
-            BinbunFX.spawn(parent, "shatter", at + Vector3.UP * 0.5, ice, 1.2)
-            magic_circle(parent, at, ice[1], 4.0, 1.2)
-            KenneyFX.puff(parent, at, Color("#DDF8FF"), 8, "white_puff", 1.0, 0.8, 1.8)
+            SkillFxKit.play(parent, "frost_ring", at, yaw, "water", 1.0)
+            KenneyFX.puff(parent, at, Color("#DDF8FF"), 6, "white_puff", 0.9, 0.7, 1.6)
         "lighthouse_fall":
             _book_orbit(parent, player, visual, PURPLE)
-            BinbunFX.spawn(parent, "big_flash_3", hand, violet, 0.72, yaw)
-            KenneyFX.sigil(parent, target, fire[1], 3.8, 2.2, "magic_01", -0.4)
-            magic_circle(parent, target, fire[1], 4.2, 2.2)
-            for i in 5:
-                var p := target + Vector3(cos(float(i) * 1.26), 0.0, sin(float(i) * 1.26)) * (0.9 + 0.35 * float(i))
-                _later(player, 0.2 + float(i) * 0.22, func():
-                    if is_instance_valid(parent):
-                        _projectile(parent, "fire_projectile", p + Vector3(-2.0, 7.0, 1.5), p + Vector3.UP * 0.3, fire, 0.4, "explosion_ground", fire, 0.85, 0.32))
-            _later(player, 1.52, func():
-                if is_instance_valid(parent):
-                    BinbunFX.spawn(parent, "explosion_nuke", target, fire, 0.33)
-                    _lingering_fire(parent, target, fire, 1.6)
-                    KenneyFX.flash(parent, target + Vector3.UP * 0.6, fire[1], 3.5, "explosion", 0.65))
+            BinbunFX.spawn(parent, "big_flash_3", hand, violet, 0.62, yaw)
+            SkillFxKit.play(parent, "lighthouse_fall", target, yaw, "fire", 1.0, -1.0, target)
         "shield_bash":
-            BinbunFX.spawn(parent, "shield", at + Vector3.UP * 0.9 + fwd * 0.9, holy, 0.38, yaw, 0.45)
-            BinbunFX.spawn(parent, "impact2", arc_center + Vector3.UP * 0.8, holy, 0.8)
-            shockwave(parent, arc_center, GOLD, 2.2, 0.45)
-            KenneyFX.slash_arc(parent, arc_center, yaw, GOLD, 2.8, 0.35, "slash_03")
+            SkillFxKit.play(parent, "shield_bash", at, yaw, "light", 1.0, -1.0, target)
+            KenneyFX.slash_arc(parent, arc_center, yaw, GOLD, 2.6, 0.32, "slash_03")
         "armor_break":
-            BinbunFX.spawn(parent, "claw", arc_center + Vector3.UP * 0.9, holy, 1.05, yaw)
-            BinbunFX.spawn(parent, "shatter", target + Vector3.UP * 0.5, holy, 0.88)
-            shockwave(parent, target, GOLD, 1.8, 0.52)
-            KenneyFX.sparks(parent, target, GOLD, "star_04", 16, 0.5, 3.5, 0.3)
+            SkillFxKit.play(parent, "armor_break", at, yaw, "light", 1.0, -1.0, target)
+            KenneyFX.sparks(parent, target, GOLD, "star_04", 14, 0.48, 3.2, 0.28)
         "aether_citadel":
-            # Bỏ quả cầu "shield" Binbun ở đây: phóng to thành cục mây trắng che kín nhân vật.
-            BinbunFX.spawn(parent, "charge", at, holy, 1.0, yaw)
             _shield_ring(player)
-            magic_circle(parent, at, GOLD, 4.5, 1.8)
-            KenneyFX.sigil(parent, at, GOLD, 4.2, 1.8, "light_02", 0.3)
-            KenneyFX.sparks(parent, at + Vector3.UP * 0.4, GOLD, "star_07", 20, 0.8, 4.5, 0.36)
+            SkillFxKit.play(parent, "aether_citadel", at, yaw, "light", 1.0)
         "charged_shot", "multi_shot":
             var single := skill_id == "charged_shot"
             var count := 1 if single else 5

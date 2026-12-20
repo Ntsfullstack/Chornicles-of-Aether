@@ -388,6 +388,61 @@ func _ready() -> void:
     print("[boot] done +%d ms" % (Time.get_ticks_msec() - _boot_ms))
     boot_finished.emit()
 
+func _update_region_visibility(at: Vector3) -> void:
+    var p2 := Vector2(at.x, at.z)
+    if village_root != null and village_map != null:
+        var near_village: bool = village_map.bounds.grow(95.0).has_point(p2)
+        if village_root.visible != near_village:
+            village_root.visible = near_village
+    if r1_root != null and r1_map != null:
+        var near_forest: bool = r1_map.bounds.grow(105.0).has_point(p2)
+        if r1_root.visible != near_forest:
+            r1_root.visible = near_forest
+    if r2_root != null:
+        r2_root.streamer.update_position(at)
+        if r2_map != null:
+            r2_root.set_land_visible(r2_map.bounds.grow(95.0).has_point(p2))
+    if r3_root != null:
+        r3_root.streamer.update_position(at)
+        # Đầm lầy ở xa > 75 m chìm hẳn trong sương: không vẽ cả vùng (giảm draw call ở làng/R1).
+        var near_swamp: bool = r3_map.bounds.grow(75.0).has_point(p2)
+        if r3_root.visible != near_swamp:
+            r3_root.visible = near_swamp
+    if r4_root != null:
+        r4_root.streamer.update_position(at)
+        # Núi cao: vẫn thấy từ xa (đài thiên văn là mốc), chỉ ẩn khi ở hẳn phía nam/đông.
+        var near_peak: bool = r4_map.bounds.grow(110.0).has_point(p2)
+        if r4_root.visible != near_peak:
+            r4_root.visible = near_peak
+        r4_root.follow(at)
+    if r5_root != null:
+        r5_root.streamer.update_position(at)
+        var near_isles: bool = r5_map.bounds.grow(90.0).has_point(p2)
+        if r5_root.visible != near_isles:
+            r5_root.visible = near_isles
+    if r6_root != null:
+        r6_root.streamer.update_position(at)
+        var near_temple: bool = r6_map.bounds.grow(80.0).has_point(p2) and at.y > R6Layout.BASE - 40.0
+        if r6_root.visible != near_temple:
+            r6_root.visible = near_temple
+    if r7_root != null:
+        r7_root.streamer.update_position(at)
+        var near_highland: bool = r7_map.bounds.grow(80.0).has_point(p2) and at.y > R7Layout.BASE - 40.0
+        if r7_root.visible != near_highland:
+            r7_root.visible = near_highland
+    if r8_root != null:
+        r8_root.streamer.update_position(at)
+        var near_mushroom: bool = r8_map.bounds.grow(60.0).has_point(p2)
+        if r8_root.visible != near_mushroom:
+            r8_root.visible = near_mushroom
+    if r9_root != null:
+        r9_root.streamer.update_position(at)
+        var near_snow: bool = r9_map.bounds.grow(60.0).has_point(p2)
+        if r9_root.visible != near_snow:
+            r9_root.visible = near_snow
+        r9_root.follow(at)
+
+
 func _process(_delta: float) -> void:
     if player == null:
         return
@@ -398,48 +453,7 @@ func _process(_delta: float) -> void:
     world_streamer.update_position(player.global_position)
     if race_folk != null and not in_instance():
         race_folk.update(_delta, player.global_position)
-    if r2_root != null:
-        r2_root.streamer.update_position(player.global_position)
-    if r3_root != null:
-        r3_root.streamer.update_position(player.global_position)
-        # Đầm lầy ở xa > 75 m chìm hẳn trong sương: không vẽ cả vùng (giảm draw call ở làng/R1).
-        var swamp_rect: Rect2 = r3_map.bounds
-        var near_swamp: bool = swamp_rect.grow(75.0).has_point(Vector2(player.global_position.x, player.global_position.z))
-        if r3_root.visible != near_swamp:
-            r3_root.visible = near_swamp
-    if r4_root != null:
-        r4_root.streamer.update_position(player.global_position)
-        # Núi cao: vẫn thấy từ xa (đài thiên văn là mốc), chỉ ẩn khi ở hẳn phía nam/đông.
-        var near_peak: bool = r4_map.bounds.grow(110.0).has_point(Vector2(player.global_position.x, player.global_position.z))
-        if r4_root.visible != near_peak:
-            r4_root.visible = near_peak
-        r4_root.follow(player.global_position)
-    if r5_root != null:
-        r5_root.streamer.update_position(player.global_position)
-        var near_isles: bool = r5_map.bounds.grow(90.0).has_point(Vector2(player.global_position.x, player.global_position.z))
-        if r5_root.visible != near_isles:
-            r5_root.visible = near_isles
-    if r6_root != null:
-        r6_root.streamer.update_position(player.global_position)
-        var near_temple: bool = r6_map.bounds.grow(80.0).has_point(Vector2(player.global_position.x, player.global_position.z)) and player.global_position.y > R6Layout.BASE - 40.0
-        if r6_root.visible != near_temple:
-            r6_root.visible = near_temple
-    if r7_root != null:
-        r7_root.streamer.update_position(player.global_position)
-        var near_highland: bool = r7_map.bounds.grow(80.0).has_point(Vector2(player.global_position.x, player.global_position.z)) and player.global_position.y > R7Layout.BASE - 40.0
-        if r7_root.visible != near_highland:
-            r7_root.visible = near_highland
-    if r8_root != null:
-        r8_root.streamer.update_position(player.global_position)
-        var near_mushroom: bool = r8_map.bounds.grow(60.0).has_point(Vector2(player.global_position.x, player.global_position.z))
-        if r8_root.visible != near_mushroom:
-            r8_root.visible = near_mushroom
-    if r9_root != null:
-        r9_root.streamer.update_position(player.global_position)
-        var near_snow: bool = r9_map.bounds.grow(60.0).has_point(Vector2(player.global_position.x, player.global_position.z))
-        if r9_root.visible != near_snow:
-            r9_root.visible = near_snow
-        r9_root.follow(player.global_position)
+    _update_region_visibility(player.global_position)
     if _coast_unlocked() and player.global_position.x > 27.0 and player.global_position.x < 36.0 \
             and absf(player.global_position.z - R2Layout.GATE_Z) < 6.0:
         r2_root.streamer.load_immediate(r2_root.streamer.chunk_coord(world_data.poi_position("coast_entrance")))
@@ -2287,6 +2301,8 @@ func apply_graphics(level: String) -> void:
     GraphicsSettings.apply_sun(sun_light, level)
     if r1_root != null:
         r1_root.set_graphics(level)
+    if r9_root != null:
+        r9_root.set_graphics(level)
     for nature: Node in get_tree().get_nodes_in_group("nature_vegetation"):
         (nature as NatureVegetation).set_graphics(level)
 

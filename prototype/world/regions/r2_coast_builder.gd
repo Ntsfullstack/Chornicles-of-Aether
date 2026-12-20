@@ -46,6 +46,8 @@ var _gate_visual: Node3D
 var _gate_hint: Node3D
 var _claim_nodes: Dictionary[String, Node3D] = {}
 var _chests: Dictionary[String, TreasureChest] = {}
+var _land_visible: bool = true
+var _culled_children: Array[Node3D] = []
 var _sea_material: ShaderMaterial
 var _windmill_sails: Array[Node3D] = []
 
@@ -667,6 +669,28 @@ func update_life(delta: float, viewer: Vector3, show_speech: bool) -> void:
             best = distance
     for resident: Resident in residents:
         resident.update_speech(delta, resident == nearest, false)
+
+func set_land_visible(show_land: bool) -> void:
+    if _land_visible == show_land:
+        return
+    _land_visible = show_land
+    if not show_land:
+        _culled_children.clear()
+        for child: Node in get_children():
+            if not (child is Node3D) or child.name == "CoastSea":
+                continue
+            if child == _gate_visual or child == _gate_hint or child == beacon:
+                continue
+            var n3 := child as Node3D
+            if n3.visible:
+                n3.visible = false
+                _culled_children.append(n3)
+    else:
+        for n3: Node3D in _culled_children:
+            if is_instance_valid(n3):
+                n3.visible = true
+        _culled_children.clear()
+
 
 func set_gate_open(open: bool) -> void:
     _gate.process_mode = Node.PROCESS_MODE_DISABLED if open else Node.PROCESS_MODE_INHERIT

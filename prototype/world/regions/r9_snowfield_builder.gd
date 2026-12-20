@@ -70,6 +70,13 @@ func follow(at: Vector3) -> void:
         _snow.global_position = at + Vector3(0, 9.0, -2.0)
 
 
+func set_graphics(level: String) -> void:
+    if _snow == null:
+        return
+    var counts := {"low": 90, "medium": 170, "high": 260}
+    _snow.amount = int(counts.get(level, 260))
+
+
 func _make_chunk(coord: Vector2i, data: Resource) -> Node3D:
     var chunk := Node3D.new()
     chunk.name = "SnowChunk_%d_%d" % [coord.x, coord.y]
@@ -465,7 +472,8 @@ func _build_harbor(host: Node3D, capture: bool) -> void:
 func _build_snowfall() -> void:
     _snow = GPUParticles3D.new()
     _snow.name = "Snowfall"
-    _snow.amount = 260
+    var counts := {"low": 90, "medium": 170, "high": 260}
+    _snow.amount = int(counts.get(GraphicsSettings.current(), 260))
     _snow.lifetime = 5.0
     _snow.emitting = false
     _snow.visibility_aabb = AABB(Vector3(-16, -14, -16), Vector3(32, 18, 32))

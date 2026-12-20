@@ -295,6 +295,30 @@ Gemini Neon chỉnh prototype/world/regions/r1_cascade.gd và r1_river_garden.gd
   - Đã duyệt trực tiếp toàn bộ 4 ảnh `C:/tmp/art-audit/gate-final/`: đường nối R0–R1 liền mạch không còn vệt cắt, trụ đèn cân xứng nổi bật từ cả cận cảnh lẫn Quảng Trường, biển chỉ đường tách rõ khỏi đèn.
 - `tools/prototype_smoke.gd` headless: **PASS (`exit 0`, `all_inside=true`, `action_overlap=none`, `meshes=1418`, `multimesh_instances=961`)**.
 
+## 20. Hoàn thiện 10/10 vùng (`R8 & R9`), Cross-Region Culling & Benchmark Toàn Thế Giới (`R0 → R9`) · 19/12/2026
+
+- **R8 Rừng Nấm (`f682a08`)**: Đã duyệt trực tiếp 15 ảnh `C:/tmp/art-audit/r8-review/` (9 công trình & cụm nấm phát sáng `glowcap.gdshader`), GPU `7,22–12,07 ms`, `38–113` draw calls, vượt qua `prototype_smoke.gd`.
+- **R9 Đồng Tuyết Gió Bấc (`4b57e4e`)**: Dựng 12 model Bắc Âu/băng tuyết bằng Blender 5.3.1 (`tools/blender/make_snowfield_assets.py` → `assets/custom/environment/snowfield/`: `nordic_cottage_a/b`, `ruined_cottage`, `frost_chapel`, `ice_tower`, `ice_wall`, `yeti_den_arch`, `ice_spire`, `frost_pier`, `icebreaker_ship`, `frost_shrine`, `frost_signpost` + `frost_glow.gdshader`). Tích hợp vào `prototype/world/regions/r9_snowfield_builder.gd` thay thế toàn bộ bộ KayKit hexagon & hình khối thô, giữ nguyên collider/tương tác/NPC/rương. Đã duyệt 8 góc `C:/tmp/art-audit/r9-review/` (chỉnh `YetiDenArch` sát chân vách bắc lòng chảo boss và cao độ cầu cảng `frost_pier`).
+- **Tối ưu Cross-Region Distance Culling & Mobile Snowfall (`prototype_main.gd`, `r2_coast_builder.gd`, `r9_snowfield_builder.gd`)**:
+  - Hợp nhất logic ẩn vùng xa vào `_update_region_visibility(at)` cho **toàn bộ 10 vùng**: bổ sung ẩn `village_root` (`> 95 m`), `r1_root` (`> 105 m`) và phần đất liền/công trình của `r2_root` qua `set_land_visible()` (`> 95 m`, giữ nguyên mặt biển `CoastSea` và không đụng trạng thái ẩn/hiện riêng của cổng, đèn Hải Đăng hay node đã nhặt).
+  - Thêm `r9_root.set_graphics(level)` co giãn số hạt tuyết rơi (`low: 90`, `medium: 170`, `high: 260`) và nối vào `apply_graphics(level)`.
+- **Benchmark & Kiểm tra 10/10 vùng (`tools/_review_world_all.gd`, `C:/tmp/art-audit/world-10regions/`, Intel UHD 730, 1280×720, Vulkan Forward Mobile, mức `High`)**:
+
+| Vùng | Góc đại diện | GPU trung bình (ms) | Draw calls | Primitives (tris) | Trạng thái ảnh |
+|---|---|---:|---:|---:|---|
+| `r0_village` | Quảng Trường Làng | 13,29 | 223 | 726.673 | Đạt (đã xem) |
+| `r1_forest` | Cầu Gỗ & Thác Đôi | 18,84 | 105 | 122.537 | Đạt (đã xem) |
+| `r2_coast` | Bến Cảng & Chợ Biển | 14,83 | 115 | 288.018 | Đạt (đã xem) |
+| `r3_swamp` | Hồ A & Đền Mực | 16,63 | 132 | 246.120 | Đạt (đã xem) |
+| `r4_peak` | Đài Thiên Văn Tinh Tú | 9,59 | 44 | 75.544 | Đạt (đã xem) |
+| `r5_isles` | Cảng Gió Muối | 10,07 | 121 | 221.454 | Đạt (đã xem) |
+| `r6_temple` | Thánh Điện Không Trung | 10,45 | 126 | 111.950 | Đạt (đã xem) |
+| `r7_highland` | Trại Người Giữ Lửa | 9,15 | 149 | 172.960 | Đạt (đã xem) |
+| `r8_mushroom` | Trại Hái Nấm | 8,53 | 93 | 177.611 | Đạt (đã xem) |
+| `r9_snowfield` | Làng Băng Giá & Nhà Thờ | 9,93 | 120 | 200.218 | Đạt (đã xem) |
+
+- Toàn bộ 9 vùng `R1–R9` đều giữ **≤ 149 draw calls** và GPU `8,53–18,84 ms` trên iGPU Intel UHD 730 ở chế độ `High`, không có lỗi shader/runtime; `tools/prototype_smoke.gd` headless **PASS (`exit 0`)**.
+
 ## 20. R0 · Đo chi phí GPU ở Quảng Trường & tối ưu noise mặt đất · 16/12/2026
 
 Tiếp nối bước Codex dừng giữa chừng (góc `square`: 169 draw calls, ~471.000 primitives). Đo thời gian GPU thật (`viewport_get_measured_render_time_gpu`, trung bình 60 khung, Intel UHD 730, 1280×720, profile High) bằng cách ẩn lần lượt từng nhóm cảnh. Script ngoài repo: `C:/tmp/art-audit/r0_prof.gd`, `r0_gpu.gd`, `r0_gpu2.gd`, `r0_shots*.gd`.
