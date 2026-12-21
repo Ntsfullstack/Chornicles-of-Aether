@@ -2,6 +2,7 @@ class_name WeaponForge
 extends RefCounted
 
 const SHADER: Shader = preload("res://prototype/shaders/weapon_material.gdshader")
+const CUSTOM_SHADER: Shader = preload("res://assets/custom/weapons/custom_weapon.gdshader")
 const RECIPES_PATH: String = "res://data/weapons/recipes.json"
 const MATERIALS: Dictionary = {
 	"iron": {"metal": Color("#7D8790"), "grip": Color("#65452E"), "gem": Color("#B8C0C8"), "glow": 0.0},
@@ -55,6 +56,11 @@ static func material_style(material: String, element: String = "none", rarity: S
 
 static func _material(style: Dictionary, source: ArrayMesh) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
+	if bool(source.get_meta("custom_vcol", false)):
+		material.shader = CUSTOM_SHADER
+		material.set_shader_parameter("rim_color", style["gem"])
+		material.set_shader_parameter("glow_energy", maxf(1.25, float(style["glow"])))
+		return material
 	material.shader = SHADER
 	var texture: Texture2D = source.get_meta("texture") as Texture2D
 	material.set_shader_parameter("albedo_texture", texture if texture != null else WeaponParts.ATLAS)
@@ -155,6 +161,7 @@ static func build(data: Dictionary) -> Node3D:
 		return root
 	var scale_value: float = float(data.get("scale", 1.0))
 	var rarity: String = str(data.get("rarity", "R"))
+	var is_custom: bool = bool(source.get_meta("custom_vcol", false))
 	var imported: bool = model.begins_with("res://assets/rpg_weapons/")
 	var source_box: AABB = source.get_aabb()
 	if imported:
@@ -164,7 +171,7 @@ static func build(data: Dictionary) -> Node3D:
 	var rune: bool = rarity != "R" or (not element.is_empty() and element != "none")
 	var key: String = JSON.stringify([data.get("id", model), model, rune])
 	if not _meshes.has(key):
-		_meshes[key] = _assemble(data, source, rune)
+		_meshes[key] = source if is_custom else _assemble(data, source, rune)
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = _meshes[key]
 	instance.material_override = _material(material_style(str(data.get("material", "iron")), element, rarity), source)
@@ -172,7 +179,9 @@ static func build(data: Dictionary) -> Node3D:
 	var box: AABB = instance.mesh.get_aabb()
 	var grip: Vector3 = Vector3.ZERO
 	var weapon_class: String = str(data.get("class", ""))
-	if imported:
+	if is_custom:
+		grip = Vector3.ZERO
+	elif imported:
 		var grip_ratio: float = {"polearm": 0.39, "two_hand": 0.20, "dagger": 0.16, "dual": 0.17}.get(weapon_class, 0.15)
 		grip.y = source_box.position.y + source_box.size.y * grip_ratio
 	elif data.get("shield", false):

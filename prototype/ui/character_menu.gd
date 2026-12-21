@@ -21,6 +21,7 @@ var on_breakthrough: Callable
 var on_use_item: Callable  # gọi khi dùng vật phẩm tiêu hao (main hồi HP/Mana)
 
 var _tab := 0
+var _last_tab := -1
 var _filter := "all"
 var _selected: Dictionary = {}
 var _tab_buttons: Array[Button] = []
@@ -29,6 +30,12 @@ var _content: Control
 var _preview: CharacterPreview
 var _gold_label: Label
 var _constellation_id: String = "lion"
+var _scroll_memory: Dictionary = {}
+var _refresh_gen: int = 0
+var _bag_detail_host: Control
+var _bag_cells: Array[Dictionary] = []
+var _equip_stats_scroll: ScrollContainer
+var _in_place_stats_refresh: bool = false
 
 
 static func open(host: Node, character_stats: CharacterStats, use_item: Callable, start_tab := 0, breakthrough: Callable = Callable()) -> CharacterMenu:
@@ -153,7 +160,36 @@ func _style_tab(button: Button, variation: StringName) -> void:
 func _switch(i: int) -> void:
     _tab = i
     _selected = {}
+    _scroll_memory.erase(i)
     _refresh()
+
+
+func _capture_scrolls(tab_index: int) -> void:
+    if not is_instance_valid(_content) or tab_index < 0:
+        return
+    var saved: Dictionary = {}
+    for node in _content.find_children("*", "ScrollContainer", true, false):
+        var sc := node as ScrollContainer
+        if sc != null and not sc.name.is_empty():
+            saved[String(sc.name)] = sc.scroll_vertical
+    if not saved.is_empty():
+        _scroll_memory[tab_index] = saved
+
+
+func _restore_scrolls(tab_index: int, gen: int) -> void:
+    if gen != _refresh_gen or tab_index != _tab or not is_instance_valid(_content):
+        return
+    var saved: Dictionary = _scroll_memory.get(tab_index, {})
+    if saved.is_empty():
+        return
+    for node in _content.find_children("*", "ScrollContainer", true, false):
+        var sc := node as ScrollContainer
+        if sc != null and saved.has(String(sc.name)):
+            var target: int = int(saved[String(sc.name)])
+            sc.scroll_vertical = target
+            var bar: VScrollBar = sc.get_v_scroll_bar()
+            if bar != null:
+                bar.value = float(target)
 
 
 func _refresh() -> void:
@@ -167,6 +203,27 @@ func _refresh() -> void:
         b.text = TAB_NAMES[i]
         _set_tab_badge(b, badge)
     _gold_label.text = "Vàng: %d" % stats.gold
+
+    # Cộng điểm nội tại trong tab Trang bị: chỉ cập nhật bảng chỉ số tại chỗ, giữ nguyên vị trí cuộn & mẫu 3D!
+    if _in_place_stats_refresh and _tab == 1 and is_instance_valid(_equip_stats_scroll):
+        var kept_y: int = _equip_stats_scroll.scroll_vertical
+        for child in _equip_stats_scroll.get_children():
+            _equip_stats_scroll.remove_child(child)
+            child.queue_free()
+        _equip_stats_scroll.add_child(_stats_panel())
+        _refresh_gen += 1
+        _scroll_memory[1] = {"EquipStatsScroll": kept_y}
+        _restore_scrolls.call_deferred(1, _refresh_gen)
+        return
+
+    if _last_tab == _tab:
+        _capture_scrolls(_tab)
+    _last_tab = _tab
+    _refresh_gen += 1
+    _bag_detail_host = null
+    _bag_cells.clear()
+    _equip_stats_scroll = null
+
     for c in _content.get_children():
         if c is FragmentTab and _tab == FRAGMENT_TAB:
             c.refresh()
@@ -186,6 +243,7 @@ func _refresh() -> void:
         FRAGMENT_TAB: _content.add_child(FragmentTabScript.create(stats, _fragment_item_detail))
         7: JournalTabs.build_bestiary(_content, stats)
         8: JournalTabs.build_achievements(_content, stats)
+    _restore_scrolls.call_deferred(_tab, _refresh_gen)
 
 
 # =====================================================================
@@ -225,9 +283,11 @@ func _build_bag() -> void:
         b.pressed.connect(func():
             _filter = key
             _selected = {}
+            _scroll_memory.erase(0)
             _refresh())
         chips.add_child(b)
     var scroll := ScrollContainer.new()
+    scroll.name = "BagScroll"
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     left.add_child(scroll)
@@ -236,21 +296,51 @@ func _build_bag() -> void:
     grid.add_theme_constant_override("h_separation", 14)
     grid.add_theme_constant_override("v_separation", 14)
     scroll.add_child(grid)
-    var shown := 0
+    var filtered: Array[Dictionary] = []
     for entry in stats.inventory:
         var item: ItemData = entry.item
         if _filter != "all" and item.category != _filter:
             continue
-        if _selected.is_empty():
-            _selected = entry
+        filtered.append(entry)
+    var sel_valid := false
+    for entry in filtered:
+        if is_same(entry, _selected):
+            sel_valid = true
+            break
+    if not sel_valid:
+        _selected = filtered[0] if not filtered.is_empty() else {}
+    for entry in filtered:
         grid.add_child(_item_cell(entry))
-        shown += 1
-    if shown == 0:
+    if filtered.is_empty():
         var empty := Label.new()
         empty.text = "Không có vật phẩm."
         empty.theme_type_variation = &"MutedLabel"
         grid.add_child(empty)
-    body.add_child(_item_detail(_selected))
+    _bag_detail_host = MarginContainer.new()
+    _bag_detail_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    body.add_child(_bag_detail_host)
+    _bag_detail_host.add_child(_item_detail(_selected))
+
+
+func _select_bag_entry(entry: Dictionary) -> void:
+    _selected = entry
+    for cell_info: Dictionary in _bag_cells:
+        var btn := cell_info["button"] as Button
+        if not is_instance_valid(btn):
+            continue
+        var col: Color = cell_info["color"]
+        var is_sel: bool = is_same(cell_info["entry"], _selected)
+        var sb := CozyTheme.slot_box(col, is_sel)
+        if is_sel:
+            sb.shadow_color = Color(col, 0.45)
+            sb.shadow_size = 14
+        for st in ["normal", "hover", "pressed", "focus"]:
+            btn.add_theme_stylebox_override(st, sb)
+    if is_instance_valid(_bag_detail_host):
+        for child in _bag_detail_host.get_children():
+            _bag_detail_host.remove_child(child)
+            child.queue_free()
+        _bag_detail_host.add_child(_item_detail(_selected))
 
 
 func _item_cell(entry: Dictionary) -> Control:
@@ -260,7 +350,7 @@ func _item_cell(entry: Dictionary) -> Control:
     var col: Color = CozyTheme.RARITY.get(item.rarity, CozyTheme.INK)
     b.tooltip_text = CharacterStats.entry_name(entry)
     b.accessibility_name = b.tooltip_text
-    var selected := entry == _selected
+    var selected := is_same(entry, _selected)
     var sb := CozyTheme.slot_box(col, selected)
     if selected:
         sb.shadow_color = Color(col, 0.45)
@@ -330,9 +420,8 @@ func _item_cell(entry: Dictionary) -> Control:
         caption.offset_top = -23
         caption.offset_bottom = -2
         b.add_child(caption)
-    b.pressed.connect(func():
-        _selected = entry
-        _refresh())
+    _bag_cells.append({"entry": entry, "button": b, "color": col})
+    b.pressed.connect(func(): _select_bag_entry(entry))
     return b
 
 
@@ -453,8 +542,10 @@ func _item_detail(entry: Dictionary, preview_only: bool = false) -> Control:
         b.theme_type_variation = &"PrimaryButton"
         b.custom_minimum_size.y = 80
         b.pressed.connect(func():
-            stats.equip(entry)
-            _selected = {})
+            if stats.inventory_index(entry) < 0:
+                return
+            _selected = {}
+            stats.equip(entry))
         col.add_child(b)
     elif item.category == "key" and item.effect.get("recipe_book", false):
         var read: Button = Button.new()
@@ -470,13 +561,13 @@ func _item_detail(entry: Dictionary, preview_only: bool = false) -> Control:
         b.theme_type_variation = &"PrimaryButton"
         b.custom_minimum_size.y = 80
         b.pressed.connect(func():
-            if not stats.inventory.has(entry):
+            if stats.inventory_index(entry) < 0:
                 return
+            if int(entry.get("count", 1)) <= 1:
+                _selected = {}
             stats.remove_entry(entry, 1)
             if on_use_item.is_valid():
-                on_use_item.call(item)
-            if not stats.inventory.has(entry):
-                _selected = {})
+                on_use_item.call(item))
         col.add_child(b)
         var slots: Array[String] = []
         for slot: String in CharacterStats.QUICK_ITEM_EFFECTS:
@@ -624,9 +715,11 @@ func _build_equipment() -> void:
         _add_set_lines(center, set_id, int(set_counts[set_id]), true)
 
     var stats_scroll := ScrollContainer.new()
+    stats_scroll.name = "EquipStatsScroll"
     stats_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     body.add_child(stats_scroll)
     stats_scroll.add_child(_stats_panel())
+    _equip_stats_scroll = stats_scroll
 
 
 func _equip_slot(slot: String, label: String) -> Control:
@@ -851,7 +944,10 @@ func _stats_panel() -> Control:
         plus.custom_minimum_size = Vector2(64, 56)
         plus.disabled = stats.attribute_points <= 0
         var a: String = attr
-        plus.pressed.connect(func(): stats.add_attribute(a))
+        plus.pressed.connect(func():
+            _in_place_stats_refresh = true
+            stats.add_attribute(a)
+            _in_place_stats_refresh = false)
         line.add_child(plus)
     return panel
 
@@ -894,6 +990,7 @@ func _build_skills() -> void:
     combo.add_theme_color_override("font_color", CozyTheme.AMBER)
     col.add_child(combo)
     var scroll := ScrollContainer.new()
+    scroll.name = "SkillsScroll"
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     col.add_child(scroll)
@@ -1156,6 +1253,7 @@ func _build_inner_arts() -> void:
     milestones.add_child(res_line)
     # --- Sách ấn ---
     var scroll := ScrollContainer.new()
+    scroll.name = "InnerArtsScroll"
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     root.add_child(scroll)

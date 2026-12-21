@@ -22,15 +22,17 @@ var _chest_label: Label3D
 
 var title := "Hầm Hải Đăng"
 var first_room := ""
+var dungeon_key := "lighthouse"
 
 func build(host: Node3D, capture: bool = false) -> void:
     build_dungeon(host, "lighthouse", host.DUNGEON_ORIGIN, host.dungeon_map, "Hầm Hải Đăng", capture)
 
-## Dựng một hầm bất kỳ trong dungeons.json tại `origin` (Hải Đăng hoặc hầm vùng R2–R7).
+## Dựng một hầm bất kỳ trong dungeons.json tại `origin` (Hải Đăng hoặc hầm vùng R2–R9).
 func build_dungeon(host: Node3D, key: String, origin: Vector3, map: MapAreaScript, dungeon_title: String,
         capture: bool = false) -> void:
     dungeon_map = map
     dungeon_map.features.clear()
+    dungeon_key = key
     title = dungeon_title
     name = "HamHaiDang" if key == "lighthouse" else "Ham_" + key
     position = origin
@@ -43,7 +45,7 @@ func build_dungeon(host: Node3D, key: String, origin: Vector3, map: MapAreaScrip
         room.name = id
         room.position = as_position(spec["center"])
         add_child(room)
-        room.build(str(spec["template"]), spec["doors"], dungeon_map)
+        room.build(str(spec["template"]), spec["doors"], dungeon_map, key)
         rooms[id] = room
         if spec.has("puzzle"):
             _build_puzzle(room, spec["puzzle"])
@@ -107,7 +109,7 @@ func _batch_static_geometry() -> void:
             instance.material_override = group["material"]
             var asset: String = group["asset"]
             var batched_material := instance.material_override as ShaderMaterial
-            if batched_material != null:
+            if batched_material != null and not asset.contains("|"):
                 batched_material.set_shader_parameter("occlusion_enabled", asset.begins_with("wall") or asset == "column")
             room.add_child(instance)
 
@@ -148,20 +150,30 @@ func _build_gate(room: Library, side: String, id: String, capture: bool) -> void
     bars.position = at
     bars.rotation_degrees.y = 0.0 if ns else 90.0
     room.add_child(bars)
-    var bar_mesh := BoxMesh.new()
-    bar_mesh.material = _material(Color("#504752"))
-    var multi := MultiMesh.new()
-    multi.transform_format = MultiMesh.TRANSFORM_3D
-    multi.mesh = bar_mesh
-    multi.instance_count = 9
-    for i in 7:
-        multi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.12, 2.7, 0.16)),
-            Vector3(-1.5 + 0.5 * i, 1.35, 0)))
-    multi.set_instance_transform(7, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 0.45, 0)))
-    multi.set_instance_transform(8, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 2.15, 0)))
-    var bar_instances := MultiMeshInstance3D.new()
-    bar_instances.multimesh = multi
-    bars.add_child(bar_instances)
+    var gate_packed := load(Library.CUSTOM_DIR + "dng_gate_portcullis.glb") as PackedScene
+    if gate_packed != null:
+        var gate_inst := gate_packed.instantiate() as Node3D
+        var gate_mat := Library.make_arch_material(dungeon_key, "gate")
+        for child in gate_inst.find_children("*", "MeshInstance3D", true, false):
+            var mi := child as MeshInstance3D
+            mi.material_override = gate_mat
+            mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        bars.add_child(gate_inst)
+    else:
+        var bar_mesh := BoxMesh.new()
+        bar_mesh.material = _material(Color("#504752"))
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = bar_mesh
+        multi.instance_count = 9
+        for i in 7:
+            multi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.12, 2.7, 0.16)),
+                Vector3(-1.5 + 0.5 * i, 1.35, 0)))
+        multi.set_instance_transform(7, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 0.45, 0)))
+        multi.set_instance_transform(8, Transform3D(Basis.from_scale(Vector3(3.25, 0.15, 0.21)), Vector3(0, 2.15, 0)))
+        var bar_instances := MultiMeshInstance3D.new()
+        bar_instances.multimesh = multi
+        bars.add_child(bar_instances)
     gates[id] = {"collision": collision, "bars": bars, "open": false}
     if capture:
         set_gate_open(id, true)
@@ -238,7 +250,7 @@ func puzzle_order_text() -> String:
 
 func strike_torch(origin: Vector3, direction: Vector3, reach: float, area: bool,
         element: String, required: String) -> TorchStrike:
-    if puzzle_progress >= puzzle_order.size() or room_at(origin) != "puzzle":
+    if torches.is_empty() or puzzle_progress >= puzzle_order.size() or room_at(origin) != "puzzle":
         return TorchStrike.MISSED
     var nearest := -1
     var best_distance := reach
@@ -264,6 +276,8 @@ func strike_torch(origin: Vector3, direction: Vector3, reach: float, area: bool,
     return TorchStrike.SOLVED if puzzle_progress == puzzle_order.size() else TorchStrike.LIT
 
 func restore_puzzle(solved: bool, required: String) -> void:
+    if torches.is_empty():
+        return
     puzzle_progress = puzzle_order.size() if solved else 0
     var color := Elements.color(required)
     for i in torches.size():

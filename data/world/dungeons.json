@@ -200,7 +200,7 @@
           0
         ],
         "doors": {
-          "N": "corridor"
+          "E": "puzzle"
         },
         "enemies": [
           {
@@ -227,26 +227,14 @@
         ]
       },
       {
-        "id": "corridor",
-        "template": "corridor",
-        "center": [
-          0,
-          -10
-        ],
-        "doors": {
-          "S": "combat_small",
-          "N": "puzzle"
-        }
-      },
-      {
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          0,
-          -20
+          12,
+          0
         ],
         "doors": {
-          "S": "corridor",
+          "W": "combat_small",
           "N": "combat_large"
         },
         "puzzle": {
@@ -276,8 +264,8 @@
         "id": "combat_large",
         "template": "combat_large",
         "center": [
-          0,
-          -34
+          12,
+          -14
         ],
         "doors": {
           "S": "puzzle",
@@ -333,8 +321,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          0,
-          -46
+          12,
+          -26
         ],
         "doors": {
           "S": "combat_large",
@@ -352,8 +340,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          0,
-          -62
+          12,
+          -42
         ],
         "doors": {
           "S": "reward"
@@ -432,19 +420,61 @@
         ],
         "doors": {
           "S": "combat_small",
-          "N": "puzzle"
+          "N": "combat_mid"
         }
       },
       {
-        "id": "puzzle",
-        "template": "puzzle",
+        "id": "combat_mid",
+        "template": "combat_mid",
         "center": [
           0,
           -20
         ],
         "doors": {
           "S": "corridor",
-          "E": "combat_large"
+          "W": "puzzle"
+        },
+        "enemies": [
+          {
+            "id": "swamp_toxic_frog",
+            "at": [
+              -4.5,
+              -1.5
+            ]
+          },
+          {
+            "id": "swamp_cultist",
+            "at": [
+              -1.5,
+              -3.5
+            ]
+          },
+          {
+            "id": "swamp_slime",
+            "at": [
+              2.2,
+              -2.0
+            ]
+          },
+          {
+            "id": "swamp_bat",
+            "at": [
+              4.5,
+              1.5
+            ]
+          }
+        ]
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          -14,
+          -20
+        ],
+        "doors": {
+          "E": "combat_mid",
+          "N": "combat_large"
         },
         "puzzle": {
           "element": "native",
@@ -473,11 +503,11 @@
         "id": "combat_large",
         "template": "combat_large",
         "center": [
-          14,
-          -20
+          -14,
+          -34
         ],
         "doors": {
-          "W": "puzzle",
+          "S": "puzzle",
           "N": "reward"
         },
         "enemies": [
@@ -530,8 +560,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          14,
-          -32
+          -14,
+          -46
         ],
         "doors": {
           "S": "combat_large",
@@ -549,8 +579,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          14,
-          -48
+          -14,
+          -62
         ],
         "doors": {
           "S": "reward"
@@ -629,19 +659,61 @@
         ],
         "doors": {
           "S": "combat_small",
-          "N": "combat_large"
+          "N": "combat_mid"
         }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_large"
+        },
+        "enemies": [
+          {
+            "id": "peak_hunter",
+            "at": [
+              -4.0,
+              -1.0
+            ]
+          },
+          {
+            "id": "peak_wisp",
+            "at": [
+              0.0,
+              -3.5
+            ]
+          },
+          {
+            "id": "peak_golem",
+            "at": [
+              3.8,
+              -1.8
+            ]
+          },
+          {
+            "id": "peak_hunter",
+            "at": [
+              1.5,
+              2.2
+            ]
+          }
+        ]
       },
       {
         "id": "combat_large",
         "template": "combat_large",
         "center": [
-          0,
-          -22
+          16,
+          -20
         ],
         "doors": {
-          "S": "corridor",
-          "W": "puzzle"
+          "W": "combat_mid",
+          "N": "puzzle"
         },
         "enemies": [
           {
@@ -693,11 +765,11 @@
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          -14,
-          -22
+          16,
+          -34
         ],
         "doors": {
-          "E": "combat_large",
+          "S": "combat_large",
           "N": "reward"
         },
         "puzzle": {
@@ -727,8 +799,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          -14,
-          -32
+          16,
+          -44
         ],
         "doors": {
           "S": "puzzle",
@@ -746,8 +818,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          -14,
-          -48
+          16,
+          -60
         ],
         "doors": {
           "S": "reward"
@@ -791,7 +863,7 @@
           0
         ],
         "doors": {
-          "N": "corridor"
+          "E": "puzzle"
         },
         "enemies": [
           {
@@ -818,27 +890,15 @@
         ]
       },
       {
-        "id": "corridor",
-        "template": "corridor",
-        "center": [
-          0,
-          -10
-        ],
-        "doors": {
-          "S": "combat_small",
-          "N": "puzzle"
-        }
-      },
-      {
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          0,
-          -20
+          12,
+          0
         ],
         "doors": {
-          "S": "corridor",
-          "N": "combat_large"
+          "W": "combat_small",
+          "N": "corridor"
         },
         "puzzle": {
           "element": "native",
@@ -864,14 +924,80 @@
         }
       },
       {
-        "id": "combat_large",
-        "template": "combat_large",
+        "id": "corridor",
+        "template": "corridor",
         "center": [
-          0,
-          -34
+          12,
+          -10
         ],
         "doors": {
           "S": "puzzle",
+          "N": "combat_mid"
+        }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          12,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "W": "corridor_2"
+        },
+        "enemies": [
+          {
+            "id": "isles_sharkman",
+            "at": [
+              -4.2,
+              -1.5
+            ]
+          },
+          {
+            "id": "isles_gunner",
+            "at": [
+              0.0,
+              -3.8
+            ]
+          },
+          {
+            "id": "isles_bomber",
+            "at": [
+              4.2,
+              -1.5
+            ]
+          },
+          {
+            "id": "isles_tentacle",
+            "at": [
+              1.8,
+              2.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor_2",
+        "template": "corridor",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "E": "combat_mid",
+          "W": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          -12,
+          -20
+        ],
+        "doors": {
+          "E": "corridor_2",
           "N": "reward"
         },
         "enemies": [
@@ -924,8 +1050,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          0,
-          -46
+          -12,
+          -32
         ],
         "doors": {
           "S": "combat_large",
@@ -943,8 +1069,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          0,
-          -62
+          -12,
+          -48
         ],
         "doors": {
           "S": "reward"
@@ -988,7 +1114,7 @@
           0
         ],
         "doors": {
-          "N": "corridor"
+          "W": "puzzle"
         },
         "enemies": [
           {
@@ -1015,27 +1141,15 @@
         ]
       },
       {
-        "id": "corridor",
-        "template": "corridor",
-        "center": [
-          0,
-          -10
-        ],
-        "doors": {
-          "S": "combat_small",
-          "N": "puzzle"
-        }
-      },
-      {
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          0,
-          -20
+          -12,
+          0
         ],
         "doors": {
-          "S": "corridor",
-          "E": "combat_large"
+          "E": "combat_small",
+          "N": "corridor"
         },
         "puzzle": {
           "element": "native",
@@ -1061,14 +1175,80 @@
         }
       },
       {
-        "id": "combat_large",
-        "template": "combat_large",
+        "id": "corridor",
+        "template": "corridor",
         "center": [
-          14,
+          -12,
+          -10
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "combat_mid"
+        }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          -12,
           -20
         ],
         "doors": {
-          "W": "puzzle",
+          "S": "corridor",
+          "E": "corridor_2"
+        },
+        "enemies": [
+          {
+            "id": "temple_sentinel",
+            "at": [
+              -4.0,
+              -1.8
+            ]
+          },
+          {
+            "id": "temple_moon_wraith",
+            "at": [
+              -0.5,
+              -3.5
+            ]
+          },
+          {
+            "id": "temple_acolyte",
+            "at": [
+              4.0,
+              -1.2
+            ]
+          },
+          {
+            "id": "temple_sun_gargoyle",
+            "at": [
+              1.2,
+              2.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor_2",
+        "template": "corridor",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "W": "combat_mid",
+          "E": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          12,
+          -20
+        ],
+        "doors": {
+          "W": "corridor_2",
           "N": "reward"
         },
         "enemies": [
@@ -1121,7 +1301,7 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          14,
+          12,
           -32
         ],
         "doors": {
@@ -1140,7 +1320,7 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          14,
+          12,
           -48
         ],
         "doors": {
@@ -1220,6 +1400,109 @@
         ],
         "doors": {
           "S": "combat_small",
+          "N": "combat_mid"
+        }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_gauntlet"
+        },
+        "enemies": [
+          {
+            "id": "highland_drake",
+            "at": [
+              -4.2,
+              -1.5
+            ]
+          },
+          {
+            "id": "highland_cultist",
+            "at": [
+              0.0,
+              -3.6
+            ]
+          },
+          {
+            "id": "highland_golem",
+            "at": [
+              4.0,
+              -1.0
+            ]
+          },
+          {
+            "id": "highland_wyvern_rider",
+            "at": [
+              1.5,
+              2.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "combat_gauntlet",
+        "template": "combat_gauntlet",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "combat_mid",
+          "N": "corridor_2"
+        },
+        "enemies": [
+          {
+            "id": "highland_cultist",
+            "at": [
+              -3.0,
+              3.2
+            ]
+          },
+          {
+            "id": "highland_drake",
+            "at": [
+              3.0,
+              2.0
+            ]
+          },
+          {
+            "id": "highland_golem",
+            "at": [
+              -2.5,
+              -1.2
+            ]
+          },
+          {
+            "id": "highland_wyvern_rider",
+            "at": [
+              2.8,
+              -2.5
+            ]
+          },
+          {
+            "id": "highland_drake",
+            "at": [
+              0.0,
+              -5.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor_2",
+        "template": "corridor",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_gauntlet",
           "N": "combat_large"
         }
       },
@@ -1227,11 +1510,11 @@
         "id": "combat_large",
         "template": "combat_large",
         "center": [
-          0,
-          -22
+          14,
+          -44
         ],
         "doors": {
-          "S": "corridor",
+          "S": "corridor_2",
           "W": "puzzle"
         },
         "enemies": [
@@ -1284,8 +1567,8 @@
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          -14,
-          -22
+          0,
+          -44
         ],
         "doors": {
           "E": "combat_large",
@@ -1318,8 +1601,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          -14,
-          -32
+          0,
+          -54
         ],
         "doors": {
           "S": "puzzle",
@@ -1337,8 +1620,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          -14,
-          -48
+          0,
+          -70
         ],
         "doors": {
           "S": "reward"
@@ -1382,7 +1665,7 @@
           0
         ],
         "doors": {
-          "N": "corridor"
+          "E": "combat_large"
         },
         "enemies": [
           {
@@ -1409,60 +1692,14 @@
         ]
       },
       {
-        "id": "corridor",
-        "template": "corridor",
-        "center": [
-          0,
-          -10
-        ],
-        "doors": {
-          "S": "combat_small",
-          "N": "puzzle"
-        }
-      },
-      {
-        "id": "puzzle",
-        "template": "puzzle",
-        "center": [
-          0,
-          -20
-        ],
-        "doors": {
-          "S": "corridor",
-          "E": "combat_large"
-        },
-        "puzzle": {
-          "element": "native",
-          "torches": [
-            [
-              -4,
-              2
-            ],
-            [
-              0,
-              -2.5
-            ],
-            [
-              4,
-              2
-            ]
-          ],
-          "order": [
-            2,
-            0,
-            1
-          ]
-        }
-      },
-      {
         "id": "combat_large",
         "template": "combat_large",
         "center": [
           14,
-          -20
+          0
         ],
         "doors": {
-          "W": "puzzle",
+          "W": "combat_small",
           "N": "reward"
         },
         "enemies": [
@@ -1516,7 +1753,7 @@
         "template": "reward",
         "center": [
           14,
-          -32
+          -12
         ],
         "doors": {
           "S": "combat_large",
@@ -1535,7 +1772,7 @@
         "template": "boss",
         "center": [
           14,
-          -48
+          -28
         ],
         "doors": {
           "S": "reward"
@@ -1579,7 +1816,7 @@
           0
         ],
         "doors": {
-          "N": "corridor"
+          "W": "puzzle"
         },
         "enemies": [
           {
@@ -1606,27 +1843,15 @@
         ]
       },
       {
-        "id": "corridor",
-        "template": "corridor",
-        "center": [
-          0,
-          -10
-        ],
-        "doors": {
-          "S": "combat_small",
-          "N": "puzzle"
-        }
-      },
-      {
         "id": "puzzle",
         "template": "puzzle",
         "center": [
-          0,
-          -20
+          -12,
+          0
         ],
         "doors": {
-          "S": "corridor",
-          "E": "combat_large"
+          "E": "combat_small",
+          "N": "combat_large"
         },
         "puzzle": {
           "element": "native",
@@ -1655,11 +1880,11 @@
         "id": "combat_large",
         "template": "combat_large",
         "center": [
-          14,
-          -20
+          -12,
+          -14
         ],
         "doors": {
-          "W": "puzzle",
+          "S": "puzzle",
           "N": "reward"
         },
         "enemies": [
@@ -1712,8 +1937,8 @@
         "id": "reward",
         "template": "reward",
         "center": [
-          14,
-          -32
+          -12,
+          -26
         ],
         "doors": {
           "S": "combat_large",
@@ -1731,8 +1956,8 @@
         "id": "boss",
         "template": "boss",
         "center": [
-          14,
-          -48
+          -12,
+          -42
         ],
         "doors": {
           "S": "reward"

@@ -412,7 +412,7 @@ func _forge_row(entry: Dictionary, where: String) -> Control:
     var b := Button.new()
     b.custom_minimum_size = Vector2(0, 104)
     b.toggle_mode = true
-    b.button_pressed = entry == _selected
+    b.button_pressed = is_same(entry, _selected)
     var h := HBoxContainer.new()
     h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     h.offset_left = 14

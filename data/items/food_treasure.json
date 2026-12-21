@@ -24,7 +24,7 @@
     },
     "ring_wood": {
       "name": "Nhẫn bạc hệ Rừng",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "model": "res://assets/custom/items/ring_wood.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -61,7 +61,7 @@
     },
     "ring_earth": {
       "name": "Nhẫn bạc hệ Đất",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "model": "res://assets/custom/items/ring_earth.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -72,7 +72,7 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#FFAD50"
+      "tint": ""
     },
     "gem_fire": {
       "name": "Ngọc Lửa",
@@ -98,7 +98,7 @@
     },
     "ring_fire": {
       "name": "Nhẫn bạc hệ Lửa",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "model": "res://assets/custom/items/ring_fire.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -109,7 +109,7 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#FA4934"
+      "tint": ""
     },
     "gem_water": {
       "name": "Ngọc Nước",
@@ -135,7 +135,7 @@
     },
     "ring_water": {
       "name": "Nhẫn bạc hệ Nước",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "model": "res://assets/custom/items/ring_water.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -146,7 +146,7 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#479DFF"
+      "tint": ""
     },
     "gem_light": {
       "name": "Ngọc Ánh Sáng",
@@ -172,7 +172,7 @@
     },
     "ring_light": {
       "name": "Nhẫn bạc hệ Ánh Sáng",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "model": "res://assets/custom/items/ring_light.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -183,7 +183,7 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#FFFAEC"
+      "tint": ""
     },
     "gem_metal": {
       "name": "Ngọc Thép",
@@ -209,7 +209,7 @@
     },
     "ring_metal": {
       "name": "Nhẫn bạc hệ Thép",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_01.glb",
+      "model": "res://assets/custom/items/ring_metal.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -220,7 +220,7 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#B9C6DA"
+      "tint": ""
     },
     "gem_dark": {
       "name": "Ngọc Bóng Tối",
@@ -246,7 +246,7 @@
     },
     "ring_dark": {
       "name": "Nhẫn bạc hệ Bóng Tối",
-      "model": "res://assets/treasure/Jewelry/Silver_Gem_Ring/Silver_Gem_Ring_02.glb",
+      "model": "res://assets/custom/items/ring_dark.glb",
       "description": "Tăng 12% sát thương và 18% kháng cùng hệ.",
       "category": "equipment",
       "effect": {},
@@ -257,11 +257,11 @@
       },
       "rarity": "SSR",
       "slot": "ring",
-      "tint": "#A14DE9"
+      "tint": ""
     },
     "ring_silver": {
       "name": "Nhẫn bạc chạm khắc",
-      "model": "res://assets/treasure/Jewelry/Silver_Ring/Silver_Ring_02.glb",
+      "model": "res://assets/custom/items/ring_silver.glb",
       "description": "Tăng 20 HP, 3 Giáp và 2% Chí mạng.",
       "category": "equipment",
       "effect": {},

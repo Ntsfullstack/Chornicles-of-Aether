@@ -45,6 +45,7 @@ static func extract(path: String) -> ArrayMesh:
 	for source: Dictionary in sources:
 		bounds = bounds.merge(source.transform * (source.mesh as Mesh).get_aabb())
 	var is_atlas: bool = path.begins_with(MODEL_ROOT)
+	var is_custom: bool = path.begins_with("res://assets/custom/weapons/")
 	var stem: String = path.get_file().get_basename()
 	var axial: bool = is_atlas and not (stem.begins_with("bow") or stem.begins_with("shield") or stem.begins_with("fist") or stem.begins_with("arrow"))
 	var join_y: float = _join_y(stem, bounds)
@@ -65,20 +66,23 @@ static func extract(path: String) -> ArrayMesh:
 			var arrays: Array = model.surface_get_arrays(index)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 			var count: int = indices.size() if not indices.is_empty() else points.size()
 			for start in range(0, count, 3):
 				var a: int = indices[start] if not indices.is_empty() else start
 				var b: int = indices[start + 1] if not indices.is_empty() else start + 1
 				var c: int = indices[start + 2] if not indices.is_empty() else start + 2
-				var uv: Vector2 = (uvs[a] + uvs[b] + uvs[c]) / 3.0
+				var uv: Vector2 = (uvs[a] + uvs[b] + uvs[c]) / 3.0 if not uvs.is_empty() else Vector2(0.5, 0.5)
 				var mid: Vector3 = transform * ((points[a] + points[b] + points[c]) / 3.0)
-				var part: String = _part(uv, mid.y, join_y, axial, is_atlas)
+				var part: String = "head" if is_custom else _part(uv, mid.y, join_y, axial, is_atlas)
 				var surface: SurfaceTool = buckets[part]
 				for vertex: int in [a, b, c]:
 					surface.set_normal((normal_transform * normals[vertex]).normalized())
-					surface.set_uv(uvs[vertex])
+					surface.set_uv(uvs[vertex] if not uvs.is_empty() else Vector2(0.5, 0.5))
+					if not colors.is_empty():
+						surface.set_color(colors[vertex])
 					surface.add_vertex(transform * points[vertex])
 	for part: String in PARTS:
 		var surface: SurfaceTool = buckets[part]
@@ -93,6 +97,7 @@ static func extract(path: String) -> ArrayMesh:
 	mesh.set_meta("grip_point", Vector3.ZERO)
 	mesh.set_meta("texture", texture)
 	mesh.set_meta("atlas", is_atlas)
+	mesh.set_meta("custom_vcol", is_custom)
 	return mesh
 
 

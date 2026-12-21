@@ -65,7 +65,7 @@ func _run() -> void:
 			continue
 		var holder := Node3D.new()
 		vp.add_child(holder)
-		var model := packed.instantiate() as Node3D
+		var model: Node3D = WeaponForge.build(WeaponForge.for_entry({"item": item})) if item.model_path.begins_with("res://assets/custom/weapons/") else packed.instantiate() as Node3D
 		holder.add_child(model)
 		# Vũ khí: nghiêng chéo như icon RPG; vật khác: xoay 3/4.
 		if item.slot == "weapon":

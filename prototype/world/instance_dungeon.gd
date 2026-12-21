@@ -6,13 +6,19 @@ extends Node
 ## Thoát/tải lại giữa chừng sẽ đưa người chơi về cổng (không lưu tiến độ trong hầm).
 
 const Builder := preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
+const Library := preload("res://world/rooms/room_library.gd")
 const MapAreaScript := preload("res://prototype/map_area.gd")
 const DATA_PATH := "res://data/world/dungeons.json"
-const DOORWAY := "res://assets/kaykit/dungeon/models/wall_doorway.gltf"
+const DOORWAY := "res://assets/custom/dungeons/dng_world_portal.glb"
 const GATE_ACTIVATE := 70.0
 const QUEST_RADIUS := 14.0
 const BOSS_SCALE := 1.55
-const ROOM_TITLES := {"combat_small": "PHÒNG CHIẾN ĐẤU NHỎ", "combat_large": "PHÒNG CHIẾN ĐẤU LỚN"}
+const ROOM_TITLES := {
+    "combat_small": "PHÒNG CHIẾN ĐẤU NHỎ",
+    "combat_mid": "PHÒNG PHỤC KÍCH",
+    "combat_gauntlet": "ĐẠI SẢNH THỬ THÁCH",
+    "combat_large": "PHÒNG CHIẾN ĐẤU LỚN",
+}
 
 var game: Node
 var defs: Dictionary = {}
@@ -86,34 +92,55 @@ func _build_gate(key: String) -> void:
     gate.position = Vector3(float(at[0]), 0.0, float(at[1]))
     gate.visible = false
     game.add_child(gate)
-    var doorway: Node3D = (load(DOORWAY) as PackedScene).instantiate()
-    gate.add_child(doorway)
-    KayKitCharacter.apply_toon(doorway)
+    var portal_packed := load(DOORWAY) as PackedScene
+    if portal_packed != null:
+        var doorway: Node3D = portal_packed.instantiate()
+        doorway.rotation_degrees.y = 180.0
+        gate.add_child(doorway)
+        var pmat := Library.make_arch_material(key, "wall_open")
+        for child in doorway.find_children("*", "MeshInstance3D", true, false):
+            var mi := child as MeshInstance3D
+            mi.material_override = pmat
+    var th := Library.get_theme(key)
+    var prop_packed := load(Library.CUSTOM_DIR + str(th["prop"]) + ".glb") as PackedScene
+    if prop_packed != null:
+        var prop_mat := Library.make_arch_material(key, "prop")
+        for sgn: float in [-1.0, 1.0]:
+            var prop: Node3D = prop_packed.instantiate()
+            prop.position = Vector3(sgn * 3.15, 0.0, 0.45)
+            prop.rotation_degrees.y = sgn * 28.0
+            prop.scale = Vector3.ONE * 0.82
+            for child in prop.find_children("*", "MeshInstance3D", true, false):
+                (child as MeshInstance3D).material_override = prop_mat
+            gate.add_child(prop)
     var veil := MeshInstance3D.new()
     var quad := QuadMesh.new()
-    quad.size = Vector2(2.2, 2.9)
+    quad.size = Vector2(2.4, 3.3)
     veil.mesh = quad
-    veil.position = Vector3(0, 1.45, 0.05)
+    veil.position = Vector3(0, 1.75, 0.05)
+    var accent_col := Color(str(th["accent"]))
     var material := StandardMaterial3D.new()
     material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    material.albedo_color = Color(Color(str(data["mood"]["ambient"])), 0.78)
+    material.albedo_color = Color(accent_col, 0.62)
     material.emission_enabled = true
-    material.emission = Color(str(data["mood"]["ambient"]))
+    material.emission = accent_col
+    material.emission_energy_multiplier = 1.35
     veil.material_override = material
     gate.add_child(veil)
     var lamp := OmniLight3D.new()
-    lamp.light_color = Color(str(data["mood"]["ambient"]))
-    lamp.light_energy = 1.6
-    lamp.omni_range = 7.0
-    lamp.position = Vector3(0, 2.0, 1.2)
+    lamp.light_color = accent_col
+    lamp.light_energy = 1.8
+    lamp.omni_range = 8.5
+    lamp.position = Vector3(0, 2.3, 1.4)
     gate.add_child(lamp)
+    var room_count: int = (data.get("rooms", []) as Array).size()
     var label := Label3D.new()
-    label.text = "%s\nCấp %d" % [str(data["name"]), int(data["level"])]
+    label.text = "%s\nCấp %d · %d ải" % [str(data["name"]), int(data["level"]), room_count]
     label.font_size = 44
     label.outline_size = 10
     label.pixel_size = 0.0085
-    label.position = Vector3(0, 4.3, 0)
+    label.position = Vector3(0, 5.1, 0)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     gate.add_child(label)
     var entry: Dictionary = {"node": gate, "prompt": "Vào " + str(data["name"]), "action": confirm.bind(key)}
@@ -142,7 +169,8 @@ func update_gates(delta: float) -> void:
             gate["snapped"] = true
         var key: String = gate["key"]
         var label: Label3D = gate["label"]
-        label.text = "%s\nCấp %d%s" % [str(defs[key]["name"]), int(defs[key]["level"]),
+        var room_count: int = (defs[key].get("rooms", []) as Array).size()
+        label.text = "%s\nCấp %d · %d ải%s" % [str(defs[key]["name"]), int(defs[key]["level"]), room_count,
             "  ·  Đã chinh phục" if int(clears.get(key, 0)) > 0 else ""]
         if flat.length() < QUEST_RADIUS:
             var quest_id: String = str(defs[key].get("quest", ""))
@@ -178,7 +206,8 @@ func confirm(key: String) -> void:
         game._show_combat_text("%s · Cần đạt cấp %d" % [str(data["name"]), need])
         return
     var times: int = int(clears.get(key, 0))
-    var body: String = "Cấp đề nghị %d. %s\nRời hầm giữa chừng sẽ quay về cổng." % [int(data["level"]),
+    var room_count: int = (data.get("rooms", []) as Array).size()
+    var body: String = "Cấp đề nghị %d · %d ải. %s\nRời hầm giữa chừng sẽ quay về cổng." % [int(data["level"]), room_count,
         "Đã chinh phục %d lần." % times if times > 0 else "Lần đầu chinh phục thưởng Trang Sách Cổ và vũ khí boss."]
     var popup := ModalPopup.confirm(game.popup_layer, str(data["name"]), body, enter.bind(key), "Vào hầm")
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
@@ -235,7 +264,7 @@ func enter(key: String) -> void:
     builder.restore_puzzle(false, _required_element())
     builder.mark_chest(false)
     for id: String in builder.gates:
-        builder.set_gate_open(id, id in ["corridor", "reward"])
+        builder.set_gate_open(id, id.begins_with("corridor") or id == "reward")
     builder.set_room_visibility(_order[0])
     _presence = _order[0]
     _start_combat(_order[0])
@@ -366,7 +395,9 @@ func _start_combat(room: String) -> void:
             "instance_enemy", "elite" if index == elite_index else "")
         if enemy != null:
             enemy.set_meta("instance_room", room)
-    game._show_combat_text(str(ROOM_TITLES.get(room, "CHIẾN ĐẤU")))
+    var stage_no: int = _order.find(room) + 1
+    var total_stages: int = _order.size()
+    game._show_combat_text("ẢI %d/%d · %s" % [stage_no, total_stages, str(ROOM_TITLES.get(room, "CHIẾN ĐẤU"))])
 
 
 func _spawn_boss() -> void:

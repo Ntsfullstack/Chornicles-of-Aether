@@ -1024,10 +1024,21 @@ func consume(item_id: String, count: int) -> bool:
 	return false
 
 
+func inventory_index(entry: Dictionary) -> int:
+	for i in inventory.size():
+		if is_same(inventory[i], entry):
+			return i
+	return -1
+
+
 func remove_entry(entry: Dictionary, count: int = 1) -> void:
 	entry.count -= count
 	if entry.count <= 0:
-		inventory.erase(entry)
+		var idx: int = inventory_index(entry)
+		if idx >= 0:
+			inventory.remove_at(idx)
+		else:
+			inventory.erase(entry)
 	changed.emit()
 
 
@@ -1056,16 +1067,19 @@ func equip_new(item: ItemData) -> void:
 
 func equip(entry: Dictionary) -> String:
 	var item: ItemData = entry.item
-	if item.category != "equipment" or not owns_entry(entry):
+	if item.category != "equipment":
+		return ""
+	var idx: int = inventory_index(entry)
+	if idx < 0:
 		return ""
 	if item.slot == "weapon" and not can_equip_weapon(entry):
 		return ""
 	var slot := target_slot(item)
 	var old = equipped.get(slot)
+	inventory.remove_at(idx)
 	equipped[slot] = entry
 	invalidate_derived()
-	inventory.erase(entry)
-	if old != null:
+	if old != null and not is_same(old, entry):
 		inventory.append(old)
 	changed.emit()
 	return slot
