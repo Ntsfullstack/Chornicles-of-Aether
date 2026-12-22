@@ -4,21 +4,13 @@ const EnemyElementOverlay = preload("res://prototype/ui/enemy_element_overlay.gd
 const VillageBuilder = preload("res://prototype/world/regions/r0_village_builder.gd")
 const DungeonBuilder = preload("res://prototype/world/regions/dungeon_lighthouse_builder.gd")
 const R1Builder = preload("res://prototype/world/regions/r1_forest_builder.gd")
-const R2Builder = preload("res://prototype/world/regions/r2_coast_builder.gd")
 const R2Layout = preload("res://prototype/world/regions/r2_layout.gd")
-const R3Builder = preload("res://prototype/world/regions/r3_swamp_builder.gd")
 const R3Layout = preload("res://prototype/world/regions/r3_layout.gd")
-const R4Builder = preload("res://prototype/world/regions/r4_peak_builder.gd")
 const R4Layout = preload("res://prototype/world/regions/r4_layout.gd")
-const R5Builder = preload("res://prototype/world/regions/r5_isles_builder.gd")
 const R5Layout = preload("res://prototype/world/regions/r5_layout.gd")
-const R6Builder = preload("res://prototype/world/regions/r6_temple_builder.gd")
 const R6Layout = preload("res://prototype/world/regions/r6_layout.gd")
-const R7Builder = preload("res://prototype/world/regions/r7_highland_builder.gd")
 const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
-const R8Builder = preload("res://prototype/world/regions/r8_mushroom_builder.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
-const R9Builder = preload("res://prototype/world/regions/r9_snowfield_builder.gd")
 const RouteSeals = preload("res://prototype/world/route_seals.gd")
 const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
@@ -33,7 +25,6 @@ const SANCTUARY := "r6_temple"
 const HIGHLAND := "r7_highland"
 const MUSHROOM := "r8_mushroom"
 const SNOWFIELD := "r9_snowfield"
-const R2Scene := preload("res://world/regions/r2_coast/region.tscn")
 const WeaponForgeScript: GDScript = preload("res://prototype/weapons/weapon_forge.gd")
 # Sương theo khoảng cách: (độ đậm tối đa, bắt đầu m, kín m).
 const FOG_VILLAGE := Vector3(0.42, 52.0, 165.0)
@@ -144,37 +135,38 @@ var r1_root: R1Builder
 ## Vùng R2–R9 dựng LƯỜI (Giai đoạn 2): lúc boot chỉ dựng R0 + R1 + vùng đang đứng; vùng khác dựng khi người
 ## chơi tới gần (_update_region_visibility), khi dịch chuyển tới, hoặc khi có code/test hỏi tới.
 ## Đọc rN_root = đảm bảo vùng đã dựng (idempotent). Code chỉ muốn biết "đã dựng chưa" dùng _rN_root (không dựng).
-var _r2_root: R2Builder
-var _r3_root: R3Builder
-var _r4_root: R4Builder
-var _r5_root: R5Builder
-var _r6_root: R6Builder
-var _r7_root: R7Builder
-var _r8_root: R8Builder
-var _r9_root: R9Builder
-var r2_root: R2Builder:
-    get: return _ensure_region_built(COAST) as R2Builder
+# Builder R2–R9 không preload (nạp script khi vùng dựng lần đầu — bớt ~0.6 s lúc boot): kiểu động.
+var _r2_root = null
+var _r3_root = null
+var _r4_root = null
+var _r5_root = null
+var _r6_root = null
+var _r7_root = null
+var _r8_root = null
+var _r9_root = null
+var r2_root:
+    get: return _ensure_region_built(COAST)
     set(value): _r2_root = value  # test/tool gán thẳng một builder giả
-var r3_root: R3Builder:
-    get: return _ensure_region_built(SWAMP) as R3Builder
+var r3_root:
+    get: return _ensure_region_built(SWAMP)
     set(value): _r3_root = value  # test/tool gán thẳng một builder giả
-var r4_root: R4Builder:
-    get: return _ensure_region_built(PEAK) as R4Builder
+var r4_root:
+    get: return _ensure_region_built(PEAK)
     set(value): _r4_root = value  # test/tool gán thẳng một builder giả
-var r5_root: R5Builder:
-    get: return _ensure_region_built(ISLES) as R5Builder
+var r5_root:
+    get: return _ensure_region_built(ISLES)
     set(value): _r5_root = value  # test/tool gán thẳng một builder giả
-var r6_root: R6Builder:
-    get: return _ensure_region_built(SANCTUARY) as R6Builder
+var r6_root:
+    get: return _ensure_region_built(SANCTUARY)
     set(value): _r6_root = value  # test/tool gán thẳng một builder giả
-var r7_root: R7Builder:
-    get: return _ensure_region_built(HIGHLAND) as R7Builder
+var r7_root:
+    get: return _ensure_region_built(HIGHLAND)
     set(value): _r7_root = value  # test/tool gán thẳng một builder giả
-var r8_root: R8Builder:
-    get: return _ensure_region_built(MUSHROOM) as R8Builder
+var r8_root:
+    get: return _ensure_region_built(MUSHROOM)
     set(value): _r8_root = value  # test/tool gán thẳng một builder giả
-var r9_root: R9Builder:
-    get: return _ensure_region_built(SNOWFIELD) as R9Builder
+var r9_root:
+    get: return _ensure_region_built(SNOWFIELD)
     set(value): _r9_root = value  # test/tool gán thẳng một builder giả
 const LAZY_REGIONS: Array[String] = ["r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland",
     "r8_mushroom", "r9_snowfield"]
@@ -297,7 +289,8 @@ func _ready() -> void:
         bounty_boards.build(self)
         npcs.append_array(bounty_boards.interactions)
         race_folk = RaceFolk.new()
-        race_folk.build(self)
+        # Dân Elf/Orc: chỉ sinh ở làng, rừng và vùng boot; vùng R2–R9 còn lại sinh khi vùng dựng (_build_region).
+        race_folk.build(self, ["r0_village", FOREST] + _boot_region_ids(saved, capture_region))
         npcs.append_array(race_folk.interactions)
         await _boot_mark("world props")
     if capture_region.is_empty() or capture_region == FOREST:
@@ -474,34 +467,36 @@ func _build_region(region_id: String) -> Node3D:
     var root: Node3D
     match region_id:
         COAST:
-            _r2_root = R2Scene.instantiate() as R2Builder
+            _r2_root = load("res://world/regions/r2_coast/region.tscn").instantiate() as Node3D
             root = _r2_root
         SWAMP:
-            _r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as R3Builder
+            _r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as Node3D
             root = _r3_root
         PEAK:
-            _r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
+            _r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as Node3D
             root = _r4_root
         ISLES:
-            _r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as R5Builder
+            _r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as Node3D
             root = _r5_root
         SANCTUARY:
-            _r6_root = load("res://world/regions/r6_temple/region.tscn").instantiate() as R6Builder
+            _r6_root = load("res://world/regions/r6_temple/region.tscn").instantiate() as Node3D
             root = _r6_root
         HIGHLAND:
-            _r7_root = load("res://world/regions/r7_highland/region.tscn").instantiate() as R7Builder
+            _r7_root = load("res://world/regions/r7_highland/region.tscn").instantiate() as Node3D
             root = _r7_root
         MUSHROOM:
-            _r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as R8Builder
+            _r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as Node3D
             root = _r8_root
         SNOWFIELD:
-            _r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as R9Builder
+            _r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as Node3D
             root = _r9_root
     if root == null:
         _regions_building.erase(region_id)
         return null
     root.call("build", self, capture)
     npcs.append_array(root.get("npcs"))
+    if race_folk != null:
+        npcs.append_array(race_folk.spawn_region(region_id))
     _regions_building.erase(region_id)
     print("[region] built %s in %d ms, mem %.0f MB" % [region_id, Time.get_ticks_msec() - started,
         Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
@@ -566,7 +561,7 @@ func _restore_region_claims(region_id: String) -> void:
         if r6_root.both_altars_lit():
             quest_manager.record_event("solve", "temple_altars")
     elif region_id == HIGHLAND:
-        for rune: String in R7Builder.RUNE_ORDER:
+        for rune: String in _r7_root.RUNE_ORDER:
             r7_root.set_rune_lit(rune, _swamp_claims.has("highland_rune_" + rune), true)
         if r7_root.all_runes_lit():
             quest_manager.record_event("solve", "highland_runes")
@@ -2970,6 +2965,10 @@ func _npc_poi_position(npc_name: String) -> Vector3:
                 break
         if at.is_finite():
             break
+    if not at.is_finite() and race_folk != null:
+        at = race_folk.pending_position(npc_name)
+        if at.is_finite():
+            return at  # dân chưa sinh: không cache, sau khi sinh sẽ tìm được node thật
     _npc_poi_cache[npc_name] = at
     return at
 
@@ -4704,7 +4703,7 @@ func _touch_highland_rune(id: String) -> void:
     if _r7_root == null or _swamp_claims.has("highland_rune_" + id):
         return
     if r7_root.next_rune() != id:
-        for rune: String in R7Builder.RUNE_ORDER:
+        for rune: String in _r7_root.RUNE_ORDER:
             _swamp_claims.erase("highland_rune_" + rune)
             r7_root.set_rune_lit(rune, false)
         Sfx.at(&"ui_error", player.global_position)
@@ -4718,7 +4717,7 @@ func _touch_highland_rune(id: String) -> void:
         quest_manager.record_event("solve", "highland_runes")
         _show_combat_text("Ba rune cùng cháy sáng · Phong ấn Miệng Núi Lửa đã tan")
     else:
-        _show_combat_text("%s đã thức · %d/3" % [str(R7Builder.RUNE_NAMES[id]), r7_root.lit_rune_count()])
+        _show_combat_text("%s đã thức · %d/3" % [str(_r7_root.RUNE_NAMES[id]), r7_root.lit_rune_count()])
     _save_game()
 
 

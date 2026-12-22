@@ -14,13 +14,48 @@ var folk: Array[Dictionary] = []
 var _host: Node
 
 
-func build(host: Node) -> void:
+## Dân chưa sinh theo vùng (vùng R2–R9 dựng lười): region_id -> [entry]. Sinh khi vùng dựng (spawn_region).
+var _pending: Dictionary = {}
+
+
+## regions: các vùng sinh dân ngay. Rỗng = sinh toàn bộ (tool/chụp ảnh cũ).
+func build(host: Node, regions: Array = []) -> void:
     _host = host
     name = "RaceFolk"
     host.add_child(self)
     var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
     for entry: Dictionary in data.get("folk", []):
+        var region: String = str(entry.get("region", ""))
+        if regions.is_empty() or regions.has(region):
+            _spawn(entry)
+        else:
+            if not _pending.has(region):
+                _pending[region] = []
+            (_pending[region] as Array).append(entry)
+
+
+## Sinh dân của một vùng vừa dựng; trả về các tương tác mới để host nối vào danh sách NPC.
+func spawn_region(region_id: String) -> Array[Dictionary]:
+    var added: Array[Dictionary] = []
+    if not _pending.has(region_id):
+        return added
+    var before: int = interactions.size()
+    for entry: Dictionary in _pending[region_id]:
         _spawn(entry)
+    _pending.erase(region_id)
+    for i: int in range(before, interactions.size()):
+        added.append(interactions[i])
+    return added
+
+
+## Vị trí dự kiến của dân chưa sinh (mũi tên nhiệm vụ trỏ tới khi vùng chưa dựng).
+func pending_position(npc_name: String) -> Vector3:
+    for region: String in _pending:
+        for entry: Dictionary in _pending[region]:
+            if str(entry.get("name", "")) == npc_name:
+                var at: Array = entry["pos"]
+                return Vector3(float(at[0]), 0.0, float(at[1]))
+    return Vector3.INF
 
 
 func _spawn(entry: Dictionary) -> void:

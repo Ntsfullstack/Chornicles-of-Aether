@@ -5,6 +5,7 @@ func _initialize() -> void:
     var args: PackedStringArray = OS.get_cmdline_user_args()
     var game: Node3D = load("res://prototype/prototype_main.tscn").instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # dân Elf/Orc vùng R2–R9 sinh khi vùng dựng
     await process_frame
     var folk: RaceFolk = game.race_folk
     for record: Dictionary in folk.folk:

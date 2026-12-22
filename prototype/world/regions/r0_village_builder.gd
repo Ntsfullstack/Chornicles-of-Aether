@@ -569,6 +569,7 @@ func _batch_static_scenery() -> void:
     # Cả làng chỉ ~66 m nên không tách ô: quảng trường nhìn gần hết làng, tách ô chỉ nhân draw call.
     var groups: Dictionary = {}
     var materials: Dictionary = {}
+    var signatures: Dictionary = {}  # material instance id -> chữ ký (nhiều mảnh dùng chung một vật liệu)
     var merged: Array[MeshInstance3D] = []
     var local_from_world := global_transform.affine_inverse()
     for node: Node in get_children():
@@ -604,7 +605,10 @@ func _batch_static_scenery() -> void:
                     or piece_name.begins_with("Roof_") or piece_name.begins_with("Prop_Chimney")
             for entry: Array in surfaces:
                 var material: Material = entry[1]
-                var key: String = _material_signature(material) + ("|shadow" if cast else "")
+                var material_id: int = material.get_instance_id()
+                if not signatures.has(material_id):
+                    signatures[material_id] = _material_signature(material)
+                var key: String = str(signatures[material_id]) + ("|shadow" if cast else "")
                 if not groups.has(key):
                     var tool := SurfaceTool.new()
                     tool.begin(Mesh.PRIMITIVE_TRIANGLES)
