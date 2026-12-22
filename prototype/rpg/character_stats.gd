@@ -47,7 +47,7 @@ var equipped_martial_arts: Array[String] = []
 var martial_bindings: Dictionary = {"skill_one": "", "skill_two": "", "ultimate": ""}
 var inner_art_slots: int = 4
 var inner_arts: Array[String] = []
-var mystic_skills: Dictionary = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
+var mystic_skills: Dictionary = {"fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
 ## Sổ Tay Quái Vật: loài (archetype gốc) → số lần hạ.
 var bestiary_kills: Dictionary = {}
 ## Thành Tựu đã đạt (id).
@@ -110,7 +110,7 @@ func configure_character(id: String) -> void:
 	breakthrough_trial = {}
 	tu_vi = 0
 	total_exp_earned = 0
-	mystic_skills = {"double_jump": false, "fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
+	mystic_skills = {"fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
 	bestiary_kills = {}
 	achievements_done = []
 	reputation = {}

@@ -718,6 +718,20 @@ func _process(_delta: float) -> void:
         btn.set_ready(player.can_cast(sid))
     if action_buttons.has("dodge"):
         action_buttons["dodge"].set_cooldown(player.dodge_cooldown, 1.2)
+    var has_fire_seal: bool = player.can_use_mystic("fire_seal")
+    var has_mount: bool = player.can_use_mystic("taming")
+    if action_buttons.has("fire_seal"):
+        var fs_btn: PrototypeActionButton = action_buttons["fire_seal"]
+        fs_btn.visible = has_fire_seal
+        if has_fire_seal:
+            fs_btn.position = Vector2(418.0, -150.0)
+            fs_btn.set_cooldown(player._fire_seal_cooldown, 1.0)
+    if action_buttons.has("mount"):
+        var m_btn: PrototypeActionButton = action_buttons["mount"]
+        m_btn.visible = has_mount
+        if has_mount:
+            m_btn.position = Vector2(286.0 if has_fire_seal else 418.0, -150.0)
+            m_btn.set_cooldown(player._mount_cooldown, 1.0)
     for slot: String in CharacterStats.QUICK_ITEM_EFFECTS:
         var potion_button: PrototypeActionButton = action_buttons.get("potion_" + slot)
         if potion_button != null:
@@ -1611,12 +1625,12 @@ func _build_ui() -> void:
     skill_two.position = _arc_button_position(attack_center, 239.0, 252.0, skill_two.size)
     var ultimate := _add_action_button(actions, "ULTI", "ultimate", player.ultimate, false)
     ultimate.position = _arc_button_position(attack_center, 270.0, 252.0, ultimate.size)
-    var air_jump := _add_action_button(actions, "CÁNH GIÓ", "double_jump", func(): player.activate_mystic_skill("double_jump"), false)
-    air_jump.position = Vector2(286.0, -150.0)
     var fire_seal := _add_action_button(actions, "ẤN LỬA", "fire_seal", func(): player.activate_mystic_skill("fire_seal"), false)
     fire_seal.position = Vector2(418.0, -150.0)
+    fire_seal.visible = player.can_use_mystic("fire_seal")
     var mount_button := _add_action_button(actions, "CƯỠI", "mount", func(): player.activate_mystic_skill("taming"), false)
-    mount_button.position = Vector2(154.0, -150.0)
+    mount_button.position = Vector2(286.0, -150.0)
+    mount_button.visible = player.can_use_mystic("taming")
     var health_potion: Button = _add_action_button(actions, "Bình HP", "potion_health", _press_potion.bind("health"), false)
     health_potion.position = Vector2(-4.0, 150.0)
     health_potion.tooltip_text = "Bình HP (Q / LB)"
@@ -3301,8 +3315,6 @@ func _on_mystic_skill_used(skill_id: String) -> void:
         if burned > 0:
             _queue_save()
         _show_combat_text("Ấn Lửa · Đã dọn đường" if burned > 0 else "Ấn Lửa · Tiến lại gần bụi gai hoặc dây leo")
-    elif skill_id == "double_jump":
-        _show_combat_text("Cánh Gió")
 
 func _on_breakthrough_pressed() -> void:
     if is_instance_valid(_trial_arena) or in_instance():

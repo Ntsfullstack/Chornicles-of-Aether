@@ -1,15 +1,6 @@
 {
   "skills": [
     {
-      "id": "double_jump",
-      "name_vi": "Cánh Gió",
-      "description": "Nhảy đôi và lướt ngắn trên không, mở đường tới các bệ cao.",
-      "type": "movement",
-      "unlock": "quest_mystic_wind",
-      "mobile_button": "jump_air",
-      "cooldown": 0.4
-    },
-    {
       "id": "fire_seal",
       "name_vi": "Ấn Lửa",
       "description": "Đốt bụi gai chặn đường và mở rương bị niêm phong.",

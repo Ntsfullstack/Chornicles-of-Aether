@@ -31,6 +31,9 @@ const GLB_FIREBALL_BURST := "res://assets/vfx/custom/fireball_burst.glb"
 const GLB_FROST_CROWN := "res://assets/vfx/custom/frost_ring_crown.glb"
 const GLB_FROST_SIGIL := "res://assets/vfx/custom/frost_ring_sigil.glb"
 const GLB_FROST_SHARD := "res://assets/vfx/custom/frost_shard_cluster.glb"
+const GLB_ICE_DECOY_STATUE := "res://assets/vfx/custom/ice_decoy_statue.glb"
+const GLB_ICE_DECOY_TRAIL := "res://assets/vfx/custom/ice_decoy_trail.glb"
+const GLB_ICE_DECOY_SHARD := "res://assets/vfx/custom/ice_decoy_shard.glb"
 const GLB_AETHER_SIGIL := "res://assets/vfx/custom/aether_sigil_ring.glb"
 const GLB_AETHER_BEAM := "res://assets/vfx/custom/aether_beam_helix.glb"
 const GLB_METEOR_BOULDER := "res://assets/vfx/custom/meteor_boulder.glb"
@@ -6162,6 +6165,7 @@ class _IceCrystalFx extends SkillFxNode:
     var shatter_time := 1.25
     var shatter_done := false
     var prisons: Array[Dictionary] = []
+    var decoys: Array[Dictionary] = []
     var swirl_flakes: Array[Dictionary] = []
     var gale_rings: Array[Node3D] = []
     var fade_mats: Array[Dictionary] = []
@@ -6228,6 +6232,56 @@ class _IceCrystalFx extends SkillFxNode:
                     cage.scale = Vector3(1.0, lerpf(0.05, 1.0, pop), 1.0)
                 else:
                     cage.visible = false
+        for dc: Dictionary in decoys:
+            var statue: Node3D = dc["statue"]
+            var sigil: Node3D = dc.get("sigil", null)
+            var burst_ring: Node3D = dc.get("burst_ring", null)
+            var delay_t := float(dc["delay"])
+            var break_t := float(dc["break_t"])
+            var base_pos: Vector3 = dc["pos"]
+            var base_s := float(dc["scale"])
+            if is_instance_valid(statue):
+                var lt := t - delay_t
+                if lt < 0.0:
+                    statue.visible = false
+                elif t < break_t:
+                    statue.visible = true
+                    var pop_u := clampf(lt / 0.16, 0.0, 1.0)
+                    var spring := 1.0 - pow(1.0 - pop_u, 3.0) + sin(pop_u * PI) * 0.10
+                    var sy := lerpf(0.12, 1.0, spring) * base_s
+                    var sxz := lerpf(0.55, 1.0, spring) * base_s
+                    var jitter := Vector3.ZERO
+                    # Rung nứt dữ dội 0.14s trước khi vỡ tan
+                    if t >= break_t - 0.14:
+                        var fu := clampf((t - (break_t - 0.14)) / 0.14, 0.0, 1.0)
+                        var amp := 0.045 * fu
+                        jitter = Vector3(sin(t * 78.0) * amp, 0.0, cos(t * 64.0) * amp)
+                        sxz *= 1.0 + 0.08 * fu
+                        sy *= 1.0 + 0.06 * fu
+                    statue.position = base_pos + jitter
+                    statue.scale = Vector3(sxz, sy, sxz)
+                else:
+                    statue.visible = false
+            if sigil != null and is_instance_valid(sigil):
+                var lt2 := t - delay_t
+                if lt2 < 0.0:
+                    sigil.visible = false
+                else:
+                    sigil.visible = true
+                    var su := 1.0 - pow(1.0 - clampf(lt2 / 0.18, 0.0, 1.0), 3.0)
+                    var fade_ring := 1.0 if t < break_t else maxf(0.0, 1.0 - (t - break_t) / 0.32)
+                    sigil.scale = Vector3.ONE * float(dc.get("sigil_scale", 1.0)) * su * lerpf(1.25, 1.0, fade_ring)
+                    sigil.visible = fade_ring > 0.03
+                    sigil.rotation.y = lt2 * 1.35
+            if burst_ring != null and is_instance_valid(burst_ring):
+                if t < break_t or t > break_t + 0.42:
+                    burst_ring.visible = false
+                else:
+                    burst_ring.visible = true
+                    var bu := clampf((t - break_t) / 0.42, 0.0, 1.0)
+                    var ease := 1.0 - pow(1.0 - bu, 2.6)
+                    var r_s := lerpf(0.45, 2.35, ease)
+                    burst_ring.scale = Vector3(r_s, maxf(0.08, 1.0 - bu), r_s)
         for ch: Dictionary in shatter_chunks:
             var node: Node3D = ch["node"]
             if not is_instance_valid(node):
@@ -6265,26 +6319,32 @@ class _IceCrystalFx extends SkillFxNode:
         super._process(delta)
 
 static func _add_shatter_burst(ctrl: _IceCrystalFx, center: Vector3, break_t: float, count: int, mat_a: Material, mat_b: Material, spread: float = 4.6) -> void:
-    var chunk_m := CylinderMesh.new()
-    chunk_m.top_radius = 0.02
-    chunk_m.bottom_radius = 0.22
-    chunk_m.height = 0.56
-    chunk_m.radial_segments = 4
+    var custom_shard := _load_custom_vfx_mesh(GLB_ICE_DECOY_SHARD)
+    var chunk_m: Mesh = custom_shard
+    if chunk_m == null:
+        var fallback := CylinderMesh.new()
+        fallback.top_radius = 0.02
+        fallback.bottom_radius = 0.22
+        fallback.height = 0.56
+        fallback.radial_segments = 4
+        chunk_m = fallback
     var rng := RandomNumberGenerator.new()
     rng.seed = int(hash(str(center.round()) + str(int(break_t * 100)))) & 0xFFFFFF
     for i in count:
         var ch := MeshInstance3D.new()
         ch.mesh = chunk_m
         ch.material_override = mat_a if i % 2 == 0 else mat_b
+        if custom_shard != null:
+            _set_inst_tint(ch, Color("#34BEFF") if i % 2 == 0 else Color("#9EEFFF"))
         ch.visible = false
         ch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         ctrl.add_child(ch)
-        var ang := float(i) * TAU / float(count) + rng.randf_range(-0.2, 0.2)
-        var spd := rng.randf_range(spread * 0.55, spread)
+        var ang := float(i) * TAU / float(count) + rng.randf_range(-0.22, 0.22)
+        var spd := rng.randf_range(spread * 0.52, spread)
         ctrl.shatter_chunks.append({
             "node": ch,
-            "origin": center + Vector3(cos(ang) * 0.4, rng.randf_range(0.5, 1.7), sin(ang) * 0.4),
-            "vel": Vector3(cos(ang) * spd, rng.randf_range(2.6, 5.2), sin(ang) * spd),
+            "origin": center + Vector3(cos(ang) * 0.42, rng.randf_range(0.45, 1.95), sin(ang) * 0.42),
+            "vel": Vector3(cos(ang) * spd, rng.randf_range(2.8, 5.6), sin(ang) * spd),
             "break_t": break_t,
         })
 
@@ -6936,45 +6996,126 @@ static func _spawn_ice_crystal(parent: Node, layer: Dictionary, at: Vector3, yaw
         }, Color("#DDF8FF")))
         ctrl.refresh_geoms()
     elif mode == "ice_trail" or mode == "triple_statue_shatter":
-        # Vệt băng dọc đường dịch chuyển + đế băng & vụn băng vỡ vụn đúng nhịp tượng băng tan
-        var length := float(layer.get("length", 7.8))
-        var strip := MeshInstance3D.new()
-        var stm := BoxMesh.new()
-        stm.size = Vector3(1.45, 0.06, length)
-        strip.mesh = stm
-        strip.material_override = ice_mat
-        strip.position = Vector3(0.0, 0.04, -length * 0.5)
-        strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        ctrl.add_child(strip)
-        var shard_m := CylinderMesh.new()
-        shard_m.top_radius = 0.02
-        shard_m.bottom_radius = 0.16
-        shard_m.height = 0.95
-        shard_m.radial_segments = 5
-        for i in 12:
-            var u := float(i) / 11.0
-            var sp := MeshInstance3D.new()
-            sp.mesh = shard_m
-            sp.material_override = glow_mat if i % 2 == 0 else deep_mat
-            sp.position = Vector3((0.68 if i % 2 == 0 else -0.68), 0.42, -u * length)
-            sp.rotation.z = (0.32 if i % 2 == 0 else -0.32)
-            sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-            ctrl.add_child(sp)
-            ctrl.spikes.append({"node": sp, "delay": u * 0.28, "scale": Vector3.ONE})
+        # Tượng Băng Thế Thân & Tượng Băng · Ba Bản Sao:
+        # Tượng pháp sư băng pha lê điêu khắc 3D (Blender) + vệt băng pha lê 3D + ấn tuyết xoay + nổ vỡ mảnh băng.
+        var length := float(layer.get("length", 8.0))
+        var statue_mesh := _load_custom_vfx_mesh(GLB_ICE_DECOY_STATUE)
+        var trail_mesh := _load_custom_vfx_mesh(GLB_ICE_DECOY_TRAIL)
+        var sigil_mesh := _load_custom_vfx_mesh(GLB_FROST_SIGIL)
+        var statue_sh := _get_shared_mat("ice_decoy_statue_sh", SH_FROST_CRYSTAL_VFX, {
+            "detail_tex": TEX_VORONOI, "noise_tex": TEX_FBM,
+            "glow": 0.24, "vein_glow": 0.50, "rim_power": 2.2, "rim_glow": 0.50,
+            "shimmer_speed": 4.2, "tex_scale": 1.65, "base_alpha": 0.96, "tint_mix": 0.18,
+        })
+        var trail_sh := _get_shared_mat("ice_decoy_trail_sh", SH_FROST_CRYSTAL_VFX, {
+            "detail_tex": TEX_VORONOI, "noise_tex": TEX_FBM,
+            "glow": 0.18, "vein_glow": 0.40, "rim_power": 2.4, "rim_glow": 0.42,
+            "shimmer_speed": 3.5, "tex_scale": 1.35, "base_alpha": 0.88, "tint_mix": 0.22,
+        })
+        var ring_sh := _get_shared_mat("ice_decoy_ring_sh", SH_RUNE, {
+            "pattern_tex": TEX_SHOCKWAVE, "noise_tex": TEX_FBM, "procedural_mix": 0.0,
+            "intensity": 1.15, "spin": 1.2, "distort_strength": 0.04, "noise_scroll": 0.5, "fill": 0.10,
+        })
+
+        # 1. Vệt băng pha lê 3D hữu cơ mọc đúng dọc đường dịch chuyển (-Z, 0..-length).
+        if trail_mesh != null:
+            var trail_mi := MeshInstance3D.new()
+            trail_mi.mesh = trail_mesh
+            trail_mi.material_override = trail_sh
+            trail_mi.position = Vector3(0.0, 0.03, 0.0)
+            trail_mi.scale = Vector3(1.12, 1.0, length / 8.0)
+            trail_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            _set_inst_tint(trail_mi, Color("#1E8CE0"))
+            ctrl.add_child(trail_mi)
+            ctrl.spikes.append({"node": trail_mi, "delay": 0.02, "scale": trail_mi.scale})
+
+        # 2. Một tượng (2_04) hoặc ba tượng xếp nối tiếp dọc vệt băng (2_12) với đế ấn tuyết, rung nứt và vỡ mảnh 3D.
+        var spots: Array = []
         if mode == "triple_statue_shatter":
-            # 3 điểm tượng băng vỡ vụn lần lượt dọc đường dịch chuyển
-            var spots := [[0.0, 0.80], [-2.8, 1.05], [-5.6, 1.32]]
-            for s_spec: Array in spots:
-                var z_pos := float(s_spec[0])
-                var ped := _build_snowflake_node(1.05, ice_mat, glow_mat)
-                ped.position = Vector3(0.0, 0.08, z_pos)
-                ctrl.add_child(ped)
-                _add_shatter_burst(ctrl, Vector3(0.0, 0.25, z_pos), float(s_spec[1]), 14, ice_mat, glow_mat, 5.2)
+            spots = [
+                {"z": 0.0, "x": 0.0, "delay": 0.00, "break_t": 0.78, "yaw": deg_to_rad(-12.0), "scale": 1.08, "tint": Color("#26AEF5")},
+                {"z": -2.7, "x": 0.26, "delay": 0.12, "break_t": 1.04, "yaw": deg_to_rad(10.0), "scale": 1.14, "tint": Color("#3EC8FF")},
+                {"z": -5.4, "x": -0.22, "delay": 0.24, "break_t": 1.30, "yaw": deg_to_rad(-8.0), "scale": 1.22, "tint": Color("#64DCFF")},
+            ]
         else:
-            var ped := _build_snowflake_node(1.25, ice_mat, glow_mat)
-            ped.position = Vector3(0.0, 0.08, 0.0)
-            ctrl.add_child(ped)
-            _add_shatter_burst(ctrl, Vector3(0.0, 0.25, 0.0), float(layer.get("break_t", 1.15)), 16, ice_mat, glow_mat, 5.2)
+            spots = [
+                {"z": 0.0, "x": 0.0, "delay": 0.00, "break_t": float(layer.get("break_t", 1.08)), "yaw": 0.0, "scale": 1.32, "tint": Color("#32C2FF")},
+            ]
+
+        for sp_data: Dictionary in spots:
+            var pos := Vector3(float(sp_data["x"]), 0.02, float(sp_data["z"]))
+            var delay_t := float(sp_data["delay"])
+            var break_t := float(sp_data["break_t"])
+            var st_scale := float(sp_data["scale"])
+            var st_tint: Color = sp_data["tint"]
+
+            var statue_node := Node3D.new()
+            statue_node.position = pos
+            statue_node.rotation.y = float(sp_data["yaw"])
+            if statue_mesh != null:
+                var smi := MeshInstance3D.new()
+                smi.mesh = statue_mesh
+                smi.material_override = statue_sh
+                smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                _set_inst_tint(smi, st_tint)
+                statue_node.add_child(smi)
+            else:
+                statue_node.add_child(_build_snowflake_node(1.2, ice_mat, glow_mat))
+            ctrl.add_child(statue_node)
+
+            # Ấn băng lục giác xoay nhẹ dưới chân tượng
+            var sigil_node: Node3D = null
+            if sigil_mesh != null:
+                var sgm := MeshInstance3D.new()
+                sgm.mesh = sigil_mesh
+                sgm.material_override = trail_sh
+                sgm.position = pos + Vector3(0.0, 0.06, 0.0)
+                sgm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                _set_inst_tint(sgm, Color("#4ACDFD"))
+                ctrl.add_child(sgm)
+                sigil_node = sgm
+            else:
+                var ped := _build_snowflake_node(1.25, ice_mat, glow_mat)
+                ped.position = pos + Vector3(0.0, 0.06, 0.0)
+                ctrl.add_child(ped)
+                sigil_node = ped
+
+            # Vòng sóng xung kích lạnh bùng tỏa đúng nhịp tượng vỡ
+            var ring_mi := MeshInstance3D.new()
+            ring_mi.mesh = _make_ground_quad(2.8)
+            ring_mi.material_override = ring_sh
+            ring_mi.position = pos + Vector3(0.0, 0.14, 0.0)
+            ring_mi.visible = false
+            ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            _set_inst_tint(ring_mi, Color("#56DEFF"))
+            ctrl.add_child(ring_mi)
+
+            ctrl.decoys.append({
+                "statue": statue_node,
+                "sigil": sigil_node,
+                "sigil_scale": 1.28 * st_scale,
+                "burst_ring": ring_mi,
+                "pos": pos,
+                "delay": delay_t,
+                "break_t": break_t,
+                "scale": st_scale,
+            })
+            _add_shatter_burst(ctrl, pos + Vector3(0.0, 0.18, 0.0), break_t, 20 if mode == "ice_trail" else 14, statue_sh, trail_sh, 5.6)
+
+        # 3. Hạt tinh thể băng & sương lạnh nhẹ (không lóa trắng) dọc vệt dịch chuyển
+        ctrl.add_child(_make_cpu_particles({
+            "amount": 24, "lifetime": 0.95, "tex": K_STAR_07, "size": 0.25,
+            "shape": "box", "extents": Vector3(0.85, 0.35, length * 0.45),
+            "direction": Vector3.UP, "spread": 55.0, "vel_min": 0.8, "vel_max": 2.4,
+            "pos": Vector3(0.0, 0.65, -length * 0.45),
+        }, Color("#86E8FF")))
+        ctrl.add_child(_make_cpu_particles({
+            "amount": 14, "lifetime": 1.05, "tex": K_SMOKE_04, "alpha_blend": true, "opacity": 0.24,
+            "size": 0.92, "shape": "box", "extents": Vector3(0.75, 0.2, length * 0.42),
+            "direction": Vector3.UP, "spread": 32.0, "vel_min": 0.35, "vel_max": 1.1,
+            "gravity": Vector3(0.0, 0.1, 0.0), "pos": Vector3(0.0, 0.22, -length * 0.45),
+        }, Color("#78D4F6")))
+        ctrl.refresh_geoms()
     return ctrl
 
 # 6. NGÔI SAO 5 CÁNH / CHÒM SAO 7 NGÔI / CỔNG SAO / ĐÔI CỔNG BẮN TIA / TIA AETHER (spirit:star_fx)

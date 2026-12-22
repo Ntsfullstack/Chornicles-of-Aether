@@ -47,9 +47,9 @@ void fragment() {
 	float ndv = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndv, rim_power);
 
-	// Crisp animated ice-crystal sparkle along ridges & facets
-	float sparkle_wave = sin(TIME * shimmer_speed + local_pos.x * 8.5 + local_pos.z * 8.5 + local_pos.y * 6.0);
-	float sparkle = pow(max(0.0, sparkle_wave * 0.5 + 0.5), 6.0) * (0.35 + 0.65 * facet);
+	// Crisp organic ice-crystal facet sparkle (broken up by Voronoi & FBM noise — never regular stripes)
+	float sparkle_wave = sin(TIME * shimmer_speed + n_erode * 14.0 + crack * 9.5 + local_pos.y * 3.5);
+	float sparkle = pow(max(0.0, sparkle_wave * 0.5 + 0.5), 7.0) * (0.20 + 0.80 * facet) * smoothstep(0.32, 0.78, n_erode);
 
 	// Smooth crystalline dissolve as SkillFxNode progress goes 0 -> 1
 	float dissolve = 1.0;

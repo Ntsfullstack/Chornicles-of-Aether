@@ -5878,33 +5878,14 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "spirit:ghost",
-          "color": "#A6EEFF",
-          "alpha": 0.9,
-          "scale": 1.06,
-          "lifetime": 1.25,
-          "fade_start": 0.75
-        },
-        {
           "fx": "spirit:ice_crystal",
           "mode": "ice_trail",
-          "color": "#8EE6FF",
-          "color2": "#F4FEFF",
-          "color3": "#2F80C4",
+          "color": "#38C8FF",
+          "color2": "#E2FAFF",
+          "color3": "#145696",
           "length": 8.0,
-          "break_t": 1.15,
+          "break_t": 1.08,
           "lifetime": 2.0
-        },
-        {
-          "fx": "binbun:shatter",
-          "color": "#CCF6FF",
-          "offset": [
-            0.0,
-            0.9,
-            0.0
-          ],
-          "scale": 0.75,
-          "delay": 1.15
         }
       ]
     },
@@ -6054,66 +6035,14 @@
       "school": "mage_martial_2",
       "layers": [
         {
-          "fx": "spirit:ghost",
-          "color": "#A6EEFF",
-          "alpha": 0.9,
-          "scale": 1.04,
-          "offset": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "delay": 0.0,
-          "lifetime": 0.84,
-          "fade_start": 0.72
-        },
-        {
-          "fx": "spirit:ghost",
-          "color": "#9CE8FF",
-          "alpha": 0.9,
-          "scale": 1.04,
-          "offset": [
-            0.0,
-            0.0,
-            -2.8
-          ],
-          "delay": 0.14,
-          "lifetime": 0.95,
-          "fade_start": 0.72
-        },
-        {
-          "fx": "spirit:ghost",
-          "color": "#B8F4FF",
-          "alpha": 0.9,
-          "scale": 1.04,
-          "offset": [
-            0.0,
-            0.0,
-            -5.6
-          ],
-          "delay": 0.28,
-          "lifetime": 1.08,
-          "fade_start": 0.72
-        },
-        {
           "fx": "spirit:ice_crystal",
           "mode": "triple_statue_shatter",
-          "color": "#8AE4FF",
-          "color2": "#F4FEFF",
-          "color3": "#2A7AC2",
+          "color": "#5CE0FF",
+          "color2": "#E8FCFF",
+          "color3": "#0E4688",
+          "scale": 1.05,
           "length": 8.0,
           "lifetime": 2.1
-        },
-        {
-          "fx": "binbun:big_impact2",
-          "color": "#D4F7FF",
-          "offset": [
-            0.0,
-            0.8,
-            -2.8
-          ],
-          "scale": 0.75,
-          "delay": 1.04
         }
       ]
     },

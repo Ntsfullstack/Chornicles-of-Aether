@@ -21,7 +21,7 @@ const ICONS := {
     "skill_two": "res://assets/icons/game-icons/skill_whirlwind.svg",
     "ultimate": "res://assets/icons/game-icons/skill_ultimate.svg",
 }
-const OUTSIDE_CAPTION: Array[String] = ["skill_one", "skill_two", "ultimate", "double_jump", "fire_seal", "mount"]
+const OUTSIDE_CAPTION: Array[String] = ["skill_one", "skill_two", "ultimate", "fire_seal", "mount"]
 const LOCK_ICON: Texture2D = preload("res://assets/icons/game-icons/ui_lock.svg")
 const ATTACK_ICON: Texture2D = preload("res://assets/icons/game-icons/skill_attack.svg")
 const DODGE_ICON: Texture2D = preload("res://assets/icons/game-icons/skill_dodge.svg")
@@ -35,7 +35,6 @@ const ICON_TEXTURES := {
     "skill_one": SKILL_ONE_ICON,
     "skill_two": SKILL_TWO_ICON,
     "ultimate": ULTIMATE_ICON,
-    "double_jump": preload("res://assets/icons/skills_v2/mystic_double_jump.png"),
     "fire_seal": preload("res://assets/icons/skills_v2/mystic_fire_seal.png"),
     "mount": preload("res://assets/icons/skills_v2/mystic_taming.png"),
 }

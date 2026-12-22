@@ -102,11 +102,18 @@ var air_jumps_used: int = 0
 var _fire_seal_cooldown: float = 0.0
 ## Thuần Thú: ngựa cưỡi (chạy nhanh hơn ngoài trận; đánh/né/kỹ năng/trúng đòn sẽ xuống ngựa).
 const MOUNT_SPEED := 1.7
-const MOUNT_HEIGHT := 1.3
+const HORSE_SCALE := 0.72
 const HORSE_PATH := "res://assets/quaternius/animals/Horse.gltf"
 var mounted: bool = false
 var _horse: Node3D
 var _horse_anim: AnimationPlayer
+var _horse_skeleton: Skeleton3D
+var _horse_saddle_bone: int = -1
+var _horse_neck_bone: int = -1
+var _rider_skeleton: Skeleton3D
+var _mount_reins_l: MeshInstance3D
+var _mount_reins_r: MeshInstance3D
+var _mount_gallop_blend: float = 0.0
 var _mount_cooldown: float = 0.0
 
 # Giữ tương thích với HUD cũ (2 nút kỹ năng đọc skill_cooldowns[0/1]).
@@ -259,6 +266,7 @@ func _physics_process(delta: float) -> void:
         look_at(global_position + direction, Vector3.UP)
         if mounted:
             _play_horse("Gallop")
+            _mount_gallop_blend = move_toward(_mount_gallop_blend, 1.0, delta * 6.0)
         elif visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Running_A")
     else:
@@ -266,8 +274,11 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, delta * 40.0)
         if mounted:
             _play_horse("Idle")
+            _mount_gallop_blend = move_toward(_mount_gallop_blend, 0.0, delta * 6.0)
         elif visual != null and attack_cooldown <= 0.0 and bow_draw_time < 0.0:
             visual.play("Idle_A")
+    if mounted:
+        _update_mount_pose(delta)
     if not is_on_floor():
         velocity.y -= 20.0 * delta
     else:
@@ -324,16 +335,6 @@ func can_use_mystic(skill_id: String) -> bool:
 func activate_mystic_skill(skill_id: String) -> bool:
     if not can_use_mystic(skill_id):
         return false
-    if skill_id == "double_jump":
-        if is_on_floor():
-            velocity.y = 8.5
-            return true
-        if air_jumps_used >= 1:
-            return false
-        air_jumps_used += 1
-        velocity.y = 8.5
-        mystic_skill_used.emit(skill_id)
-        return true
     if skill_id == "fire_seal" and _fire_seal_cooldown <= 0.0:
         _fire_seal_cooldown = 1.0
         mystic_skill_used.emit(skill_id)
@@ -357,17 +358,29 @@ func mount() -> void:
     _horse = (load(HORSE_PATH) as PackedScene).instantiate() as Node3D
     _horse.name = "Mount"
     _horse.rotation.y = PI
-    _horse.scale = Vector3.ONE * 0.8
+    _horse.scale = Vector3.ONE * HORSE_SCALE
     add_child(_horse)
     KayKitCharacter.apply_toon(_horse)
     _horse_anim = _horse.find_child("AnimationPlayer", true, false) as AnimationPlayer
+    _horse_skeleton = _horse.find_child("Skeleton3D", true, false) as Skeleton3D
+    _horse_saddle_bone = _horse_skeleton.find_bone("Torso2") if _horse_skeleton != null else -1
+    _horse_neck_bone = _horse_skeleton.find_bone("Head") if _horse_skeleton != null else -1
+    if _horse_neck_bone < 0 and _horse_skeleton != null:
+        _horse_neck_bone = _horse_skeleton.find_bone("Neck2")
+    _build_horse_saddle()
     mounted = true
+    _mount_gallop_blend = 0.0
     if visual != null:
-        visual.position.y = MOUNT_HEIGHT
-        if visual.has_method("_install_library"):
-            visual._install_library("simulation", KayKitCharacter.ACTIVITY_SOURCES["simulation"])
-        visual.play("Sit_Chair_Idle")
+        _rider_skeleton = visual.find_child("Skeleton3D", true, false) as Skeleton3D
+        _set_held_weapons_visible(false)
+        if visual.animation_player != null:
+            visual.animation_player.stop()
+        visual.play("Idle_A")
+        if visual.animation_player != null:
+            visual.animation_player.pause()
+        _apply_riding_pose()
     _play_horse("Idle")
+    _update_mount_pose(0.0)
 
 
 func dismount() -> void:
@@ -378,9 +391,209 @@ func dismount() -> void:
         _horse.queue_free()
     _horse = null
     _horse_anim = null
+    _horse_skeleton = null
+    _horse_saddle_bone = -1
+    _horse_neck_bone = -1
+    _mount_reins_l = null
+    _mount_reins_r = null
+    if _rider_skeleton != null and is_instance_valid(_rider_skeleton):
+        _rider_skeleton.reset_bone_poses()
+    _rider_skeleton = null
     if visual != null:
-        visual.position.y = 0.0
+        visual.position = Vector3.ZERO
+        visual.rotation = Vector3(0.0, PI, 0.0)
+        _set_held_weapons_visible(true)
         visual.play("Idle_A")
+
+
+func _set_held_weapons_visible(show_weapons: bool) -> void:
+    if visual == null or visual.model == null:
+        return
+    var skel: Skeleton3D = visual.find_child("Skeleton3D", true, false) as Skeleton3D
+    if skel == null:
+        return
+    for child in skel.get_children():
+        if child.has_meta("held_weapon") and child is Node3D:
+            (child as Node3D).visible = show_weapons
+
+
+func _build_horse_saddle() -> void:
+    if _horse_skeleton == null or _horse_saddle_bone < 0:
+        return
+    var attach := BoneAttachment3D.new()
+    attach.name = "SaddleAttachment"
+    attach.bone_idx = _horse_saddle_bone
+    _horse_skeleton.add_child(attach)
+    # Tấm lót yên + yên da phong cách stylized fantasy (gắn trên Torso2; trục cục bộ +Z của Torso2 hướng LÊN).
+    var leather := StandardMaterial3D.new()
+    leather.albedo_color = Color("#4E2E1A")
+    leather.roughness = 0.78
+    var trim := StandardMaterial3D.new()
+    trim.albedo_color = Color("#C99A42")
+    trim.roughness = 0.45
+    var blanket_mat := StandardMaterial3D.new()
+    var class_col: Color = Color(str(CharacterDB.get_def(stats.character_id).get("color", "#4F7FA8"))) if stats != null else Color("#4F7FA8")
+    blanket_mat.albedo_color = class_col.darkened(0.22)
+    blanket_mat.roughness = 0.85
+
+    # Thảm lót yên ôm gọn hai bên sườn + mặt trên lưng ngựa (local +Z của Torso2 hướng LÊN).
+    var blanket := MeshInstance3D.new()
+    var bmesh := BoxMesh.new()
+    bmesh.size = Vector3(1.16, 1.06, 0.42)
+    blanket.mesh = bmesh
+    blanket.material_override = blanket_mat
+    blanket.position = Vector3(0.0, 0.04, 0.34)
+    attach.add_child(blanket)
+
+    # Thân yên da ngồi chính nổi rõ trên thảm lót.
+    var seat := MeshInstance3D.new()
+    var smesh := BoxMesh.new()
+    smesh.size = Vector3(0.96, 0.84, 0.16)
+    seat.mesh = smesh
+    seat.material_override = leather
+    seat.position = Vector3(0.0, 0.04, 0.56)
+    attach.add_child(seat)
+
+    var pommel := MeshInstance3D.new()
+    var pmesh := BoxMesh.new()
+    pmesh.size = Vector3(0.56, 0.16, 0.20)
+    pommel.mesh = pmesh
+    pommel.material_override = trim
+    pommel.position = Vector3(0.0, 0.42, 0.66)
+    attach.add_child(pommel)
+
+    var cantle := MeshInstance3D.new()
+    var cmesh := BoxMesh.new()
+    cmesh.size = Vector3(0.64, 0.16, 0.22)
+    cantle.mesh = cmesh
+    cantle.material_override = leather
+    cantle.position = Vector3(0.0, -0.34, 0.68)
+    attach.add_child(cantle)
+
+    # Đai bàn đạp hai bên hông ngựa.
+    for side: float in [-1.0, 1.0]:
+        var strap := MeshInstance3D.new()
+        var stmesh := BoxMesh.new()
+        stmesh.size = Vector3(0.06, 0.12, 0.62)
+        strap.mesh = stmesh
+        strap.material_override = leather
+        strap.position = Vector3(side * 0.57, 0.06, 0.22)
+        attach.add_child(strap)
+
+    # Hai dây cương da nối từ hai bên hàm ngựa (Head) về tay người cưỡi.
+    var rein_mat := StandardMaterial3D.new()
+    rein_mat.albedo_color = Color("#3A2112")
+    rein_mat.roughness = 0.72
+    var rein_mesh := CylinderMesh.new()
+    rein_mesh.top_radius = 0.016
+    rein_mesh.bottom_radius = 0.016
+    rein_mesh.height = 1.0
+    rein_mesh.radial_segments = 6
+    _mount_reins_l = MeshInstance3D.new()
+    _mount_reins_l.mesh = rein_mesh
+    _mount_reins_l.material_override = rein_mat
+    _horse.add_child(_mount_reins_l)
+    _mount_reins_r = MeshInstance3D.new()
+    _mount_reins_r.mesh = rein_mesh
+    _mount_reins_r.material_override = rein_mat
+    _horse.add_child(_mount_reins_r)
+
+
+func _update_mount_pose(_delta: float) -> void:
+    if not mounted or visual == null or _horse == null:
+        return
+    # Neo hông người cưỡi theo xương lưng Torso2 của ngựa để nhấp nhô khớp hoàn toàn với nhịp phi nước đại.
+    var saddle_local := Vector3(0.0, 1.98, -0.05)
+    var pitch_x: float = 0.0
+    if _horse_skeleton != null and _horse_saddle_bone >= 0:
+        var bone_global: Transform3D = _horse_skeleton.global_transform * _horse_skeleton.get_bone_global_pose(_horse_saddle_bone)
+        saddle_local = to_local(bone_global.origin)
+        pitch_x = lerpf(0.0, -0.10, _mount_gallop_blend)
+    # Đặt gốc visual sao cho hông người cưỡi ngồi chắc trên mặt yên da, hai chân buông dọc hai bên hông ngựa.
+    visual.position = Vector3(saddle_local.x, saddle_local.y - 0.14, saddle_local.z + 0.10)
+    visual.rotation = Vector3(pitch_x, PI, 0.0)
+    _apply_riding_pose()
+    _update_mount_reins()
+
+
+func _apply_riding_pose() -> void:
+    if _rider_skeleton == null or not is_instance_valid(_rider_skeleton):
+        return
+    _rider_skeleton.reset_bone_poses()
+    # Thân trên thẳng oai vệ khi đứng yên, hơi chúi tới trước khi phi nước đại.
+    var lean: float = lerpf(0.04, 0.22, _mount_gallop_blend)
+    _set_bone_euler(_rider_skeleton, "spine", Vector3(lean * 0.55, 0.0, 0.0))
+    _set_bone_euler(_rider_skeleton, "chest", Vector3(lean * 0.45, 0.0, 0.0))
+    _set_bone_euler(_rider_skeleton, "head", Vector3(-lean * 0.65, 0.0, 0.0))
+    # Hệ toạ độ model KayKit: +X = Trái, +Y = Lên, +Z = Trước.
+    # Đùi dang rộng ôm ngoài hai sườn ngựa, cẳng chân buông thẳng xuống dọc bàn đạp.
+    _aim_bone(_rider_skeleton, "upperleg.l", Vector3(0.76, -0.82, 0.24))
+    _aim_bone(_rider_skeleton, "lowerleg.l", Vector3(0.14, -0.98, -0.10))
+    _aim_bone(_rider_skeleton, "upperleg.r", Vector3(-0.76, -0.82, 0.24))
+    _aim_bone(_rider_skeleton, "lowerleg.r", Vector3(-0.14, -0.98, -0.10))
+    # Hai tay hạ tự nhiên về phía trước ngực nắm dây cương.
+    _aim_bone(_rider_skeleton, "upperarm.l", Vector3(0.28, -0.78, 0.54))
+    _aim_bone(_rider_skeleton, "lowerarm.l", Vector3(-0.34, -0.14, 0.93))
+    _aim_bone(_rider_skeleton, "upperarm.r", Vector3(-0.28, -0.78, 0.54))
+    _aim_bone(_rider_skeleton, "lowerarm.r", Vector3(0.34, -0.14, 0.93))
+
+
+func _aim_bone(skel: Skeleton3D, bone_name: String, target_dir_model: Vector3) -> void:
+    var idx: int = skel.find_bone(bone_name)
+    if idx < 0:
+        return
+    var parent_idx: int = skel.get_bone_parent(idx)
+    var parent_basis: Basis = skel.get_bone_global_pose(parent_idx).basis if parent_idx >= 0 else Basis.IDENTITY
+    var rest_basis: Basis = parent_basis * skel.get_bone_rest(idx).basis
+    var cur_dir: Vector3 = rest_basis.y.normalized()
+    var want_dir: Vector3 = target_dir_model.normalized()
+    if cur_dir.dot(want_dir) < -0.999:
+        want_dir = (want_dir + Vector3(0.01, 0.0, 0.01)).normalized()
+    var q_model := Quaternion(cur_dir, want_dir)
+    var q_rest := rest_basis.get_rotation_quaternion()
+    var q_local := q_rest.inverse() * q_model * q_rest
+    skel.set_bone_pose_rotation(idx, q_local)
+
+
+func _set_bone_euler(skel: Skeleton3D, bone_name: String, euler_rad: Vector3) -> void:
+    var idx: int = skel.find_bone(bone_name)
+    if idx < 0:
+        return
+    skel.set_bone_pose_rotation(idx, Quaternion.from_euler(euler_rad))
+
+
+func _update_mount_reins() -> void:
+    if _horse == null or _horse_skeleton == null or _rider_skeleton == null:
+        return
+    if not is_instance_valid(_mount_reins_l) or not is_instance_valid(_mount_reins_r):
+        return
+    if _horse_neck_bone < 0:
+        return
+    var neck_world: Vector3 = (_horse_skeleton.global_transform * _horse_skeleton.get_bone_global_pose(_horse_neck_bone)).origin
+    var neck_local: Vector3 = _horse.to_local(neck_world)
+    var hl_idx: int = _rider_skeleton.find_bone("hand.l")
+    var hr_idx: int = _rider_skeleton.find_bone("hand.r")
+    if hl_idx < 0 or hr_idx < 0:
+        return
+    var hl_world: Vector3 = (_rider_skeleton.global_transform * _rider_skeleton.get_bone_global_pose(hl_idx)).origin
+    var hr_world: Vector3 = (_rider_skeleton.global_transform * _rider_skeleton.get_bone_global_pose(hr_idx)).origin
+    # Nối dây cương từ hai bên hàm/cổ ngựa (hệ _horse: +Z hướng ra đầu ngựa, +X là bên trái ngựa).
+    _place_rein(_mount_reins_l, neck_local + Vector3(-0.26, -0.16, 0.12), _horse.to_local(hl_world))
+    _place_rein(_mount_reins_r, neck_local + Vector3(0.26, -0.16, 0.12), _horse.to_local(hr_world))
+
+
+func _place_rein(mesh_node: MeshInstance3D, a: Vector3, b: Vector3) -> void:
+    var diff: Vector3 = b - a
+    var dist: float = diff.length()
+    if dist < 0.05:
+        mesh_node.visible = false
+        return
+    mesh_node.visible = true
+    var up_axis: Vector3 = diff / dist
+    var ref: Vector3 = Vector3.RIGHT if absf(up_axis.dot(Vector3.UP)) > 0.95 else Vector3.UP
+    var x_axis: Vector3 = ref.cross(up_axis).normalized()
+    var z_axis: Vector3 = x_axis.cross(up_axis).normalized()
+    mesh_node.transform = Transform3D(Basis(x_axis, up_axis * dist, z_axis), (a + b) * 0.5)
 
 
 func _play_horse(anim: String) -> void:
