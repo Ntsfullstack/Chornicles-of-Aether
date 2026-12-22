@@ -6,7 +6,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var class_id: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "rogue"
-	SaveSystem.path = "/tmp/fantasty-audit.json"
+	SaveSystem.path = OS.get_temp_dir().path_join("fantasty-audit.json")
 	var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()
 	root.add_child(entry)
 	entry._finish_splash()

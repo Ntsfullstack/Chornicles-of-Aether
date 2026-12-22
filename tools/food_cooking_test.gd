@@ -22,7 +22,7 @@ func _button(host: Node, caption: String) -> Button:
 
 
 func _run() -> void:
-    SaveSystem.path = "/tmp/fantasty-food-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-food-%d.json" % OS.get_process_id())
     SaveSystem.enabled = false
     var game: Node3D = MainScene.instantiate()
     root.add_child(game)

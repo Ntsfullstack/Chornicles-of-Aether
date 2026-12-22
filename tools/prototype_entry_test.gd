@@ -5,7 +5,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-entry-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-entry-%d.json" % OS.get_process_id())
     var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()
     root.add_child(entry)
     if not entry.splash_active:

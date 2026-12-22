@@ -12,7 +12,7 @@ func _initialize() -> void:
     _run.call_deferred()
 
 func _run() -> void:
-    SaveSystem.path = "/tmp/fantasty-awakening-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-awakening-%d.json" % OS.get_process_id())
     SaveSystem.enabled = true
     var initial: QuestManager = QuestManager.new()
     var states: Dictionary = {"ch5_kraken": QuestManager.ACTIVE}

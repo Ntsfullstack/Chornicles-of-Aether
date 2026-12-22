@@ -16,6 +16,7 @@ func _run() -> void:
     SaveSystem.enabled = false
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     await process_frame
     var quests: QuestManager = game.quest_manager
     var total: int = 0

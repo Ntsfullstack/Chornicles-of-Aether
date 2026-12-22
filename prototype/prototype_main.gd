@@ -141,14 +141,52 @@ var world_data := WorldData.new()
 var dungeon_gate_position := world_data.poi_position("lighthouse_gate")
 var village_root: VillageBuilder
 var r1_root: R1Builder
-var r2_root: R2Builder
-var r3_root: R3Builder
-var r4_root: R4Builder
-var r5_root: R5Builder
-var r6_root: R6Builder
-var r7_root: R7Builder
-var r8_root: R8Builder
-var r9_root: R9Builder
+## Vùng R2–R9 dựng LƯỜI (Giai đoạn 2): lúc boot chỉ dựng R0 + R1 + vùng đang đứng; vùng khác dựng khi người
+## chơi tới gần (_update_region_visibility), khi dịch chuyển tới, hoặc khi có code/test hỏi tới.
+## Đọc rN_root = đảm bảo vùng đã dựng (idempotent). Code chỉ muốn biết "đã dựng chưa" dùng _rN_root (không dựng).
+var _r2_root: R2Builder
+var _r3_root: R3Builder
+var _r4_root: R4Builder
+var _r5_root: R5Builder
+var _r6_root: R6Builder
+var _r7_root: R7Builder
+var _r8_root: R8Builder
+var _r9_root: R9Builder
+var r2_root: R2Builder:
+    get: return _ensure_region_built(COAST) as R2Builder
+    set(value): _r2_root = value  # test/tool gán thẳng một builder giả
+var r3_root: R3Builder:
+    get: return _ensure_region_built(SWAMP) as R3Builder
+    set(value): _r3_root = value  # test/tool gán thẳng một builder giả
+var r4_root: R4Builder:
+    get: return _ensure_region_built(PEAK) as R4Builder
+    set(value): _r4_root = value  # test/tool gán thẳng một builder giả
+var r5_root: R5Builder:
+    get: return _ensure_region_built(ISLES) as R5Builder
+    set(value): _r5_root = value  # test/tool gán thẳng một builder giả
+var r6_root: R6Builder:
+    get: return _ensure_region_built(SANCTUARY) as R6Builder
+    set(value): _r6_root = value  # test/tool gán thẳng một builder giả
+var r7_root: R7Builder:
+    get: return _ensure_region_built(HIGHLAND) as R7Builder
+    set(value): _r7_root = value  # test/tool gán thẳng một builder giả
+var r8_root: R8Builder:
+    get: return _ensure_region_built(MUSHROOM) as R8Builder
+    set(value): _r8_root = value  # test/tool gán thẳng một builder giả
+var r9_root: R9Builder:
+    get: return _ensure_region_built(SNOWFIELD) as R9Builder
+    set(value): _r9_root = value  # test/tool gán thẳng một builder giả
+const LAZY_REGIONS: Array[String] = ["r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland",
+    "r8_mushroom", "r9_snowfield"]
+## Bán kính (m, quanh biên vùng) để bắt đầu dựng khi người chơi tới gần = tầm hiện vùng + 20 m.
+const REGION_BUILD_MARGIN := {"r2_coast": 115.0, "r3_swamp": 95.0, "r4_peak": 130.0, "r5_isles": 110.0,
+    "r6_temple": 100.0, "r7_highland": 100.0, "r8_mushroom": 80.0, "r9_snowfield": 80.0}
+var _capture_region := ""
+var _world_ready := false  # hết _ready(): vùng dựng sau đó tự chạy đồng bộ trạng thái (_on_region_built)
+var _regions_building: Dictionary = {}
+var _pending_region_hooks: Array[String] = []
+var _fire_seal_regions: Dictionary = {}
+var _peak_signal_connected := false
 var route_seals: RouteSeals
 var _gate_safe_position: Vector3 = Vector3.INF
 var _gate_message_cooldown: float = 0.0
@@ -201,7 +239,7 @@ signal boot_finished
 var boot_async := false
 var booted := false
 var _boot_ms: int = 0
-const BOOT_STEPS := 16.0
+const BOOT_STEPS := 8.0  # environment, village, world props, r1, [vùng đã lưu], player+floor, ui, enemies
 var _boot_step_index := 0
 
 ## Log thời gian + bộ nhớ từng bước dựng thế giới (đọc trong godot.log trên điện thoại khi màn tải treo/văng).
@@ -267,46 +305,14 @@ func _ready() -> void:
         r1_root.build(self, not capture_region.is_empty())
         world_streamer = r1_root.streamer
         await _boot_mark("r1")
-    if capture_region.is_empty() or capture_region == COAST:
-        r2_root = R2Scene.instantiate() as R2Builder
-        r2_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r2_root.npcs)
-        await _boot_mark("r2")
-    if capture_region.is_empty() or capture_region == SWAMP:
-        r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as R3Builder
-        r3_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r3_root.npcs)
-        await _boot_mark("r3")
-    if capture_region.is_empty() or capture_region == PEAK:
-        r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
-        r4_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r4_root.npcs)
-        await _boot_mark("r4")
-    if capture_region.is_empty() or capture_region == ISLES:
-        r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as R5Builder
-        r5_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r5_root.npcs)
-        await _boot_mark("r5")
-    if capture_region.is_empty() or capture_region == SANCTUARY:
-        r6_root = load("res://world/regions/r6_temple/region.tscn").instantiate() as R6Builder
-        r6_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r6_root.npcs)
-        await _boot_mark("r6")
-    if capture_region.is_empty() or capture_region == HIGHLAND:
-        r7_root = load("res://world/regions/r7_highland/region.tscn").instantiate() as R7Builder
-        r7_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r7_root.npcs)
-        await _boot_mark("r7")
-    if capture_region.is_empty() or capture_region == MUSHROOM:
-        r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as R8Builder
-        r8_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r8_root.npcs)
-        await _boot_mark("r8")
-    if capture_region.is_empty() or capture_region == SNOWFIELD:
-        r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as R9Builder
-        r9_root.build(self, not capture_region.is_empty())
-        npcs.append_array(r9_root.npcs)
-        await _boot_mark("r9")
+    _capture_region = capture_region
+    # Chỉ dựng vùng cần ngay: vùng chụp (tool) hoặc vùng chứa vị trí đã lưu (Tiếp tục) + vùng đủ gần để
+    # đã nhìn thấy từ chỗ đứng. Các vùng còn lại dựng lười (xem _ensure_region_built).
+    for region_id: String in _boot_region_ids(saved, capture_region):
+        _build_region(region_id)
+        if capture_region.is_empty() and region_id not in _pending_region_hooks:
+            _pending_region_hooks.append(region_id)  # khôi phục save/cổng/ấn sau khi _load_game chạy
+        await _boot_mark(region_id)
     if not capture_region.is_empty():
         return
     route_seals = RouteSeals.new()
@@ -336,7 +342,6 @@ func _ready() -> void:
         mystic_caches.restore(_mystic_caches_saved)
     _register_stables()
     _apply_mystic_world_state()
-    _sync_coast_progress()
     _build_ui()
     await _boot_mark("ui")
     var router_for_select := get_node_or_null("/root/Router")
@@ -353,23 +358,16 @@ func _ready() -> void:
     player.refresh_stats(true)
     _sync_awakening_aura()
     _update_progress_hud()
+    # Đồng bộ trạng thái đã lưu (rương, bàn thờ, rune, cổng, ấn…) cho các vùng đã dựng lúc boot — trước khi
+    # nối tín hiệu nhiệm vụ như trước đây. Vùng dựng sau này tự chạy bước này trong _ensure_region_built.
+    _world_ready = true
+    for region_id: String in _pending_region_hooks:
+        _on_region_built(region_id, true)
+    _pending_region_hooks.clear()
     quest_manager.quest_updated.connect(_on_quest_updated)
     quest_manager.quest_started.connect(_on_quest_started)
     quest_manager.quest_completed.connect(_on_quest_completed)
     quest_manager.chapter_started.connect(_on_chapter_started)
-    if r4_root != null:
-        r4_root.mirrors_solved.connect(_on_peak_mirrors_solved)
-        r4_root.set_mirrors_solved(peak_mirrors_solved)
-    _set_summit_seal()
-    _sync_star_gate()
-    if r6_root != null:
-        var temple_exit: Vector3 = r6_root.seal_exit_for(player.global_position)
-        if temple_exit.is_finite():
-            player.global_position = temple_exit
-    if r7_root != null:
-        var caldera_exit: Vector3 = r7_root.seal_exit_for(player.global_position)
-        if caldera_exit.is_finite():
-            player.global_position = caldera_exit
     _sync_graveyard_trace()
     if resume_dungeon_room in [1, 2, 3] and not dungeon_cleared:
         _enter_dungeon()
@@ -388,8 +386,200 @@ func _ready() -> void:
     print("[boot] done +%d ms" % (Time.get_ticks_msec() - _boot_ms))
     boot_finished.emit()
 
+# ---------- Dựng vùng lười (Giai đoạn 2) ----------
+func _region_root(region_id: String) -> Node3D:
+    match region_id:
+        COAST: return _r2_root
+        SWAMP: return _r3_root
+        PEAK: return _r4_root
+        ISLES: return _r5_root
+        SANCTUARY: return _r6_root
+        HIGHLAND: return _r7_root
+        MUSHROOM: return _r8_root
+        SNOWFIELD: return _r9_root
+    return null
+
+
+func _region_map(region_id: String) -> MapAreaScript:
+    match region_id:
+        COAST: return r2_map
+        SWAMP: return r3_map
+        PEAK: return r4_map
+        ISLES: return r5_map
+        SANCTUARY: return r6_map
+        HIGHLAND: return r7_map
+        MUSHROOM: return r8_map
+        SNOWFIELD: return r9_map
+    return null
+
+
+## Vùng R2–R9 dựng TRONG boot: vùng chụp (tool), hoặc vùng chứa vị trí đã lưu (Tiếp tục). Chơi mới: không
+## vùng nào (chỉ R0 + R1). Vùng nhìn thấy được từ chỗ đứng sẽ dựng ngay sau boot, mỗi khung một vùng.
+func _boot_region_ids(saved: Dictionary, capture_region: String) -> Array[String]:
+    var ids: Array[String] = []
+    if not capture_region.is_empty():
+        if capture_region in LAZY_REGIONS:
+            ids.append(capture_region)
+        return ids
+    var coords: Variant = saved.get("world_position", [])
+    if not (coords is Array and (coords as Array).size() == 3):
+        return ids
+    var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
+    for region_id: String in LAZY_REGIONS:
+        var map: MapAreaScript = _region_map(region_id)
+        if map != null and map.bounds.has_point(Vector2(at.x, at.z)) and _region_in_build_range(region_id, at):
+            ids.append(region_id)
+    return ids
+
+
+func _region_in_build_range(region_id: String, at: Vector3) -> bool:
+    var map: MapAreaScript = _region_map(region_id)
+    if map == null:
+        return false
+    if not map.bounds.grow(float(REGION_BUILD_MARGIN.get(region_id, 100.0))).has_point(Vector2(at.x, at.z)):
+        return false
+    # Đảo bay R6/R7 nằm cao trên mây: đứng ở mặt đất bên dưới thì chưa cần.
+    if region_id == SANCTUARY:
+        return at.y > R6Layout.BASE - 40.0
+    if region_id == HIGHLAND:
+        return at.y > R7Layout.BASE - 40.0
+    return true
+
+
+## Đảm bảo vùng đã dựng; trả về gốc vùng. Idempotent. Gọi được bất cứ lúc nào (boot, đi bộ tới gần, dịch
+## chuyển, test). Sau _ready: tự nối NPC, kiểu nhãn tên, khôi phục trạng thái đã lưu và cập nhật streamer.
+func _ensure_region_built(region_id: String) -> Node3D:
+    var root: Node3D = _region_root(region_id)
+    if root != null or _regions_building.has(region_id):
+        return root
+    if not is_inside_tree():
+        return null
+    root = _build_region(region_id)
+    if root == null or not _capture_region.is_empty():
+        return root
+    _style_npc_name_tags()
+    if _world_ready:
+        _on_region_built(region_id, false)
+    elif region_id not in _pending_region_hooks:
+        _pending_region_hooks.append(region_id)
+    return root
+
+
+func _build_region(region_id: String) -> Node3D:
+    if _region_root(region_id) != null:
+        return _region_root(region_id)
+    _regions_building[region_id] = true
+    var started: int = Time.get_ticks_msec()
+    var capture: bool = not _capture_region.is_empty()
+    var root: Node3D
+    match region_id:
+        COAST:
+            _r2_root = R2Scene.instantiate() as R2Builder
+            root = _r2_root
+        SWAMP:
+            _r3_root = load("res://world/regions/r3_swamp/region.tscn").instantiate() as R3Builder
+            root = _r3_root
+        PEAK:
+            _r4_root = load("res://world/regions/r4_peak/region.tscn").instantiate() as R4Builder
+            root = _r4_root
+        ISLES:
+            _r5_root = load("res://world/regions/r5_isles/region.tscn").instantiate() as R5Builder
+            root = _r5_root
+        SANCTUARY:
+            _r6_root = load("res://world/regions/r6_temple/region.tscn").instantiate() as R6Builder
+            root = _r6_root
+        HIGHLAND:
+            _r7_root = load("res://world/regions/r7_highland/region.tscn").instantiate() as R7Builder
+            root = _r7_root
+        MUSHROOM:
+            _r8_root = load("res://world/regions/r8_mushroom/region.tscn").instantiate() as R8Builder
+            root = _r8_root
+        SNOWFIELD:
+            _r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as R9Builder
+            root = _r9_root
+    if root == null:
+        _regions_building.erase(region_id)
+        return null
+    root.call("build", self, capture)
+    npcs.append_array(root.get("npcs"))
+    _regions_building.erase(region_id)
+    print("[region] built %s in %d ms, mem %.0f MB" % [region_id, Time.get_ticks_msec() - started,
+        Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+    return root
+
+
+## Đồng bộ trạng thái thế giới của một vùng vừa dựng (trước đây làm một lần lúc boot cho cả 10 vùng).
+## at_boot = true: đang trong _ready (như cũ: được phép đẩy người chơi khỏi vùng ấn còn khoá).
+func _on_region_built(region_id: String, at_boot: bool) -> void:
+    _restore_region_claims(region_id)
+    match region_id:
+        COAST:
+            _sync_coast_progress()
+        SWAMP:
+            _build_fire_seals(SWAMP)
+        PEAK:
+            if not _peak_signal_connected:
+                _peak_signal_connected = true
+                r4_root.mirrors_solved.connect(_on_peak_mirrors_solved)
+            r4_root.set_mirrors_solved(peak_mirrors_solved)
+            _set_summit_seal()
+        ISLES:
+            _apply_mystic_world_state()
+            _sync_star_gate()
+        SANCTUARY:
+            _sync_star_gate()
+            if at_boot and player != null:
+                var temple_exit: Vector3 = r6_root.seal_exit_for(player.global_position)
+                if temple_exit.is_finite():
+                    player.global_position = temple_exit
+        HIGHLAND:
+            _sync_sleeping_dragon()
+            if at_boot and player != null:
+                var caldera_exit: Vector3 = r7_root.seal_exit_for(player.global_position)
+                if caldera_exit.is_finite():
+                    player.global_position = caldera_exit
+        SNOWFIELD:
+            if not _graphics_level.is_empty():
+                r9_root.set_graphics(_graphics_level)
+    var root: Node3D = _region_root(region_id)
+    if player != null and root != null and root.get("streamer") != null:
+        (root.get("streamer") as WorldStreamer).update_position(player.global_position)
+
+
+## Rương, hải đồ, bàn thờ, rune đã lấy/thắp trong save (_swamp_claims) của một vùng R3–R9.
+func _restore_region_claims(region_id: String) -> void:
+    var root: Node3D = _region_root(region_id)
+    if root == null or region_id == COAST:
+        return
+    var chests: Variant = root.get("chests")
+    if chests is Dictionary:
+        for id: String in chests:
+            if _swamp_claims.has(id):
+                chests[id].set_open(true)
+    if region_id == ISLES:
+        for id: String in r5_root.charts:
+            if _swamp_claims.has(id):
+                r5_root.set_chart_taken(id)
+    elif region_id == SANCTUARY:
+        for altar: String in ["sun", "moon"]:
+            r6_root.set_altar_lit(altar, _swamp_claims.has("temple_altar_" + altar), true)
+        if r6_root.both_altars_lit():
+            quest_manager.record_event("solve", "temple_altars")
+    elif region_id == HIGHLAND:
+        for rune: String in R7Builder.RUNE_ORDER:
+            r7_root.set_rune_lit(rune, _swamp_claims.has("highland_rune_" + rune), true)
+        if r7_root.all_runes_lit():
+            quest_manager.record_event("solve", "highland_runes")
+
+
 func _update_region_visibility(at: Vector3) -> void:
     var p2 := Vector2(at.x, at.z)
+    # Dựng lười: tới gần vùng nào thì dựng vùng đó (mỗi khung tối đa một vùng để không giật dồn).
+    if _world_ready and not in_instance():
+        for region_id: String in LAZY_REGIONS:
+            if _region_root(region_id) == null and _region_in_build_range(region_id, at):
+                _ensure_region_built(region_id)
+                break
     if village_root != null and village_map != null:
         var near_village: bool = village_map.bounds.grow(95.0).has_point(p2)
         if village_root.visible != near_village:
@@ -398,44 +588,44 @@ func _update_region_visibility(at: Vector3) -> void:
         var near_forest: bool = r1_map.bounds.grow(105.0).has_point(p2)
         if r1_root.visible != near_forest:
             r1_root.visible = near_forest
-    if r2_root != null:
+    if _r2_root != null:
         r2_root.streamer.update_position(at)
         if r2_map != null:
             r2_root.set_land_visible(r2_map.bounds.grow(95.0).has_point(p2))
-    if r3_root != null:
+    if _r3_root != null:
         r3_root.streamer.update_position(at)
         # Đầm lầy ở xa > 75 m chìm hẳn trong sương: không vẽ cả vùng (giảm draw call ở làng/R1).
         var near_swamp: bool = r3_map.bounds.grow(75.0).has_point(p2)
         if r3_root.visible != near_swamp:
             r3_root.visible = near_swamp
-    if r4_root != null:
+    if _r4_root != null:
         r4_root.streamer.update_position(at)
         # Núi cao: vẫn thấy từ xa (đài thiên văn là mốc), chỉ ẩn khi ở hẳn phía nam/đông.
         var near_peak: bool = r4_map.bounds.grow(110.0).has_point(p2)
         if r4_root.visible != near_peak:
             r4_root.visible = near_peak
         r4_root.follow(at)
-    if r5_root != null:
+    if _r5_root != null:
         r5_root.streamer.update_position(at)
         var near_isles: bool = r5_map.bounds.grow(90.0).has_point(p2)
         if r5_root.visible != near_isles:
             r5_root.visible = near_isles
-    if r6_root != null:
+    if _r6_root != null:
         r6_root.streamer.update_position(at)
         var near_temple: bool = r6_map.bounds.grow(80.0).has_point(p2) and at.y > R6Layout.BASE - 40.0
         if r6_root.visible != near_temple:
             r6_root.visible = near_temple
-    if r7_root != null:
+    if _r7_root != null:
         r7_root.streamer.update_position(at)
         var near_highland: bool = r7_map.bounds.grow(80.0).has_point(p2) and at.y > R7Layout.BASE - 40.0
         if r7_root.visible != near_highland:
             r7_root.visible = near_highland
-    if r8_root != null:
+    if _r8_root != null:
         r8_root.streamer.update_position(at)
         var near_mushroom: bool = r8_map.bounds.grow(60.0).has_point(p2)
         if r8_root.visible != near_mushroom:
             r8_root.visible = near_mushroom
-    if r9_root != null:
+    if _r9_root != null:
         r9_root.streamer.update_position(at)
         var near_snow: bool = r9_map.bounds.grow(60.0).has_point(p2)
         if r9_root.visible != near_snow:
@@ -773,6 +963,8 @@ func _coast_unlocked() -> bool:
     return dungeon_cleared or quest_manager.get_status("ch1_boss") == QuestManager.COMPLETED
 
 func _sync_coast_progress() -> void:
+    if _r2_root == null:
+        return  # R2 chưa dựng: _on_region_built(COAST) sẽ gọi lại
     r2_root.set_gate_open(_coast_unlocked())
     r2_root.restore_claims(_coast_claims)
     if quest_manager.get_status("ch2_opening") == QuestManager.REWARDED:
@@ -785,17 +977,17 @@ func _load_forest_floor() -> void:
         streamer = r2_root.streamer
     elif r3_map.bounds.has_point(r3_map.local(at)):
         streamer = r3_root.streamer
-    elif r4_root != null and r4_map.bounds.has_point(r4_map.local(at)):
+    elif r4_map.bounds.has_point(r4_map.local(at)):
         streamer = r4_root.streamer
-    elif r5_root != null and r5_map.bounds.has_point(r5_map.local(at)):
+    elif r5_map.bounds.has_point(r5_map.local(at)):
         streamer = r5_root.streamer
-    elif r6_root != null and r6_map.bounds.has_point(r6_map.local(at)) and at.y > R6Layout.BASE - 40.0:
+    elif r6_map.bounds.has_point(r6_map.local(at)) and at.y > R6Layout.BASE - 40.0:
         streamer = r6_root.streamer
-    elif r7_root != null and r7_map.bounds.has_point(r7_map.local(at)) and at.y > R7Layout.BASE - 40.0:
+    elif r7_map.bounds.has_point(r7_map.local(at)) and at.y > R7Layout.BASE - 40.0:
         streamer = r7_root.streamer
-    elif r8_root != null and r8_map.bounds.has_point(r8_map.local(at)):
+    elif r8_map.bounds.has_point(r8_map.local(at)):
         streamer = r8_root.streamer
-    elif r9_root != null and r9_map.bounds.has_point(r9_map.local(at)):
+    elif r9_map.bounds.has_point(r9_map.local(at)):
         streamer = r9_root.streamer
     elif r1_map.bounds.has_point(r1_map.local(at)):
         streamer = world_streamer
@@ -916,21 +1108,21 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     var streamer: WorldStreamer = world_streamer
     match str(zone.region):
         COAST:
-            streamer = r2_root.streamer if r2_root != null else null
+            streamer = r2_root.streamer if _r2_root != null else null
         SWAMP:
-            streamer = r3_root.streamer if r3_root != null else null
+            streamer = r3_root.streamer if _r3_root != null else null
         PEAK:
-            streamer = r4_root.streamer if r4_root != null else null
+            streamer = r4_root.streamer if _r4_root != null else null
         ISLES:
-            streamer = r5_root.streamer if r5_root != null else null
+            streamer = r5_root.streamer if _r5_root != null else null
         SANCTUARY:
-            streamer = r6_root.streamer if r6_root != null else null
+            streamer = r6_root.streamer if _r6_root != null else null
         HIGHLAND:
-            streamer = r7_root.streamer if r7_root != null else null
+            streamer = r7_root.streamer if _r7_root != null else null
         MUSHROOM:
-            streamer = r8_root.streamer if r8_root != null else null
+            streamer = r8_root.streamer if _r8_root != null else null
         SNOWFIELD:
-            streamer = r9_root.streamer if r9_root != null else null
+            streamer = r9_root.streamer if _r9_root != null else null
     if streamer == null or not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
@@ -1700,7 +1892,7 @@ func _on_player_energy(current: float, maximum: float) -> void:
 func _update_peak_cold(delta: float, in_peak: bool) -> void:
     var at: Vector3 = player.global_position
     var above_threshold: bool = at.y > R4Layout.SNOW_LINE - 3.0
-    var near_fire: bool = in_peak and r4_root != null and r4_root.is_warm(at)
+    var near_fire: bool = in_peak and _r4_root != null and r4_root.is_warm(at)
     player.update_peak_cold(delta, in_peak, above_threshold, near_fire)
     if _cold_chip == null:
         return
@@ -2296,12 +2488,14 @@ func _open_menu() -> void:
     popup.add_action("Tiếp tục", Callable(), true)
 
 ## Đổi mức đồ hoạ ngay khi đang chơi.
+var _graphics_level := ""  # mức đã đổi trong lúc chơi (vùng dựng lười sau đó cũng theo mức này)
 func apply_graphics(level: String) -> void:
+    _graphics_level = level
     GraphicsSettings.apply_viewport(get_viewport(), level)
     GraphicsSettings.apply_sun(sun_light, level)
     if r1_root != null:
         r1_root.set_graphics(level)
-    if r9_root != null:
+    if _r9_root != null:
         r9_root.set_graphics(level)
     for nature: Node in get_tree().get_nodes_in_group("nature_vegetation"):
         (nature as NatureVegetation).set_graphics(level)
@@ -2521,43 +2715,7 @@ func _load_game(data: Dictionary) -> void:
     _swamp_claims = swamp_claims.duplicate() if swamp_claims is Dictionary else {}
     var ash: Variant = data.get("burned_growth", {})
     _burned_growth = ash.duplicate() if ash is Dictionary else {}
-    for id: String in r3_root.chests:
-        if _swamp_claims.has(id):
-            r3_root.chests[id].set_open(true)
-    for id: String in r4_root.chests:
-        if _swamp_claims.has(id):
-            r4_root.chests[id].set_open(true)
-    if r5_root != null:
-        for id: String in r5_root.chests:
-            if _swamp_claims.has(id):
-                r5_root.chests[id].set_open(true)
-        for id: String in r5_root.charts:
-            if _swamp_claims.has(id):
-                r5_root.set_chart_taken(id)
-    if r6_root != null:
-        for id: String in r6_root.chests:
-            if _swamp_claims.has(id):
-                r6_root.chests[id].set_open(true)
-        for altar: String in ["sun", "moon"]:
-            r6_root.set_altar_lit(altar, _swamp_claims.has("temple_altar_" + altar), true)
-        if r6_root.both_altars_lit():
-            quest_manager.record_event("solve", "temple_altars")
-    if r7_root != null:
-        for id: String in r7_root.chests:
-            if _swamp_claims.has(id):
-                r7_root.chests[id].set_open(true)
-        for rune: String in R7Builder.RUNE_ORDER:
-            r7_root.set_rune_lit(rune, _swamp_claims.has("highland_rune_" + rune), true)
-        if r7_root.all_runes_lit():
-            quest_manager.record_event("solve", "highland_runes")
-    if r8_root != null:
-        for id: String in r8_root.chests:
-            if _swamp_claims.has(id):
-                r8_root.chests[id].set_open(true)
-    if r9_root != null:
-        for id: String in r9_root.chests:
-            if _swamp_claims.has(id):
-                r9_root.chests[id].set_open(true)
+    # Rương/hải đồ/bàn thờ/rune của R3–R9: khôi phục khi vùng được dựng (_restore_region_claims).
     _coast_shrine = str(data.get("coast_shrine", ""))
     _restore_overworld_respawn()
     var coords: Variant = data.get("world_position", [])
@@ -2765,7 +2923,7 @@ func _quest_target() -> Vector3:
                 for altar: String in ["sun", "moon"]:
                     if not _swamp_claims.has("temple_altar_" + altar):
                         return world_data.poi_position("temple_" + altar + "_altar")
-            if kind == "solve" and objective.get("target") == "highland_runes" and r7_root != null:
+            if kind == "solve" and objective.get("target") == "highland_runes" and _r7_root != null:
                 var rune: String = r7_root.next_rune()
                 if not rune.is_empty():
                     return world_data.poi_position("highland_rune_" + rune)
@@ -2780,13 +2938,43 @@ func _quest_target() -> Vector3:
     for npc in npcs:
         if str(npc.get("npc_name", "")) == str(quest["giver_npc"]):
             return npc.node.global_position
-    return Vector3.INF
+    # NPC ở vùng chưa dựng (dựng lười): chỉ đường theo POI cùng tên trong dữ liệu thế giới.
+    return _npc_poi_position(str(quest["giver_npc"]))
+
+
+var _npc_poi_cache: Dictionary = {}
+func _npc_poi_position(npc_name: String) -> Vector3:
+    if npc_name.is_empty():
+        return Vector3.INF
+    if _npc_poi_cache.has(npc_name):
+        return _npc_poi_cache[npc_name]
+    var at := Vector3.INF
+    for region_id: String in world_data.region_ids():
+        for entry: Dictionary in world_data.region_pois(region_id):
+            if str(entry.get("name", "")) == npc_name:
+                at = world_data.poi_position(str(entry.get("id", "")))
+                break
+        if at.is_finite():
+            break
+    _npc_poi_cache[npc_name] = at
+    return at
+
+
+## Cho tool/test: dựng ngay vùng R2–R9 (khi cần NPC/rương của vùng mà người chơi chưa tới gần).
+func ensure_region_built(region_id: String) -> Node3D:
+    return _ensure_region_built(region_id)
+
+
+func ensure_all_regions_built() -> void:
+    for region_id: String in LAZY_REGIONS:
+        _ensure_region_built(region_id)
 
 func _on_quest_updated(id: String) -> void:
     _quest_mark_clock = 0.0
-    if id == "ch1_boss":
+    # R2 chưa dựng thì bỏ qua: lúc dựng, _sync_coast_progress() đặt đúng cổng/đèn theo trạng thái nhiệm vụ.
+    if id == "ch1_boss" and _r2_root != null:
         r2_root.set_gate_open(_coast_unlocked())
-    if id == "ch2_opening" and quest_manager.get_status(id) == QuestManager.REWARDED:
+    if id == "ch2_opening" and quest_manager.get_status(id) == QuestManager.REWARDED and _r2_root != null:
         r2_root.light_beacon(true)
     _update_progress_hud()
     _queue_save()
@@ -2803,9 +2991,9 @@ func _on_quest_started(id: String) -> void:
         var pieces: int = char_stats.count_of("sea_chart_piece")
         if pieces > 0:
             quest_manager.record_collect("sea_chart_piece", pieces)
-    if id == "ch6_altars" and r6_root != null and r6_root.both_altars_lit():
+    if id == "ch6_altars" and _r6_root != null and r6_root.both_altars_lit():
         quest_manager.record_event("solve", "temple_altars")
-    if r7_root != null and r7_root.all_runes_lit():
+    if _r7_root != null and r7_root.all_runes_lit():
         for objective: Dictionary in quest.get("objectives", []):
             if objective.get("type") == "solve" and objective.get("target") == "highland_runes":
                 quest_manager.record_event("solve", "highland_runes")
@@ -3060,13 +3248,23 @@ func _on_level_up(new_level: int) -> void:
     tw.tween_property(banner, "modulate:a", 0.0, 0.5)
     tw.tween_callback(banner.queue_free)
 
-func _build_fire_seals() -> void:
-    for spec: Array in [
-        ["R1PathThorns", r1_root, Vector3(-40, 0, -81), false, ""],
-        ["R1ChestVines", r1_root, foraging.nodes["forest_chest_02"].global_position, true, "forest_chest_02"],
-        ["R3PathThorns", r3_root, Vector3(-147, 0, -75), false, ""],
-        ["R3ChestVines", r3_root, r3_root.chests["swamp_chest_02"].global_position, true, "swamp_chest_02"],
-    ]:
+## Bụi gai/dây leo đốt bằng Ấn Lửa. R1 dựng lúc boot; R3 dựng khi Đầm Lầy được dựng (mỗi vùng đúng một lần).
+func _build_fire_seals(region_id: String = FOREST) -> void:
+    if _fire_seal_regions.has(region_id):
+        return
+    _fire_seal_regions[region_id] = true
+    var specs: Array = []
+    if region_id == FOREST:
+        specs = [
+            ["R1PathThorns", r1_root, Vector3(-40, 0, -81), false, ""],
+            ["R1ChestVines", r1_root, foraging.nodes["forest_chest_02"].global_position, true, "forest_chest_02"],
+        ]
+    elif region_id == SWAMP:
+        specs = [
+            ["R3PathThorns", r3_root, Vector3(-147, 0, -75), false, ""],
+            ["R3ChestVines", r3_root, r3_root.chests["swamp_chest_02"].global_position, true, "swamp_chest_02"],
+        ]
+    for spec: Array in specs:
         var id: String = spec[0]
         var region: Node3D = spec[1]
         var at: Vector3 = spec[2]
@@ -3736,7 +3934,7 @@ func _update_npcs(delta: float) -> void:
         village_root.update_life(delta, player.global_position,
             boss_status in [QuestManager.COMPLETED, QuestManager.REWARDED],
             dialogue_overlay == null and character_menu == null)
-    if r2_root != null:
+    if _r2_root != null:
         r2_root.update_life(delta, player.global_position, dialogue_overlay == null and character_menu == null)
     var nearest: Dictionary = {}
     var best := 4.0
@@ -3896,7 +4094,7 @@ func _ask_player_name() -> void:
 func _apply_mystic_world_state() -> void:
     if mystic_caches != null:
         mystic_caches.refresh()
-    if r5_root != null:
+    if _r5_root != null:
         r5_root.set_water_walk(bool(char_stats.mystic_skills.get("water_walk", false)))
 
 
@@ -3917,15 +4115,15 @@ func _restore_overworld_respawn() -> void:
     var shrine: Dictionary = world_data.poi(_coast_shrine)
     if _coast_unlocked() and shrine.get("region") == COAST and shrine.get("type") == "shrine":
         player.respawn_point = r2_root.shrine_respawn(_coast_shrine)
-    elif r5_root != null and shrine.get("region") == ISLES and shrine.get("type") == "shrine":
+    elif shrine.get("region") == ISLES and shrine.get("type") == "shrine":
         player.respawn_point = r5_root.shrine_respawn(_coast_shrine)
-    elif r6_root != null and shrine.get("region") == SANCTUARY and shrine.get("type") == "shrine":
+    elif shrine.get("region") == SANCTUARY and shrine.get("type") == "shrine":
         player.respawn_point = r6_root.shrine_respawn(_coast_shrine)
-    elif r7_root != null and shrine.get("region") == HIGHLAND and shrine.get("type") == "shrine":
+    elif shrine.get("region") == HIGHLAND and shrine.get("type") == "shrine":
         player.respawn_point = r7_root.shrine_respawn(_coast_shrine)
-    elif r8_root != null and shrine.get("region") == MUSHROOM and shrine.get("type") == "shrine":
+    elif shrine.get("region") == MUSHROOM and shrine.get("type") == "shrine":
         player.respawn_point = r8_root.shrine_respawn(_coast_shrine)
-    elif r9_root != null and shrine.get("region") == SNOWFIELD and shrine.get("type") == "shrine":
+    elif shrine.get("region") == SNOWFIELD and shrine.get("type") == "shrine":
         player.respawn_point = r9_root.shrine_respawn(_coast_shrine)
     else:
         player.respawn_point = village_root.shrine_respawn_point() if _shrine_activated else world_data.poi_position("village_spawn")
@@ -4051,7 +4249,7 @@ func _kraken_unlocked() -> bool:
 
 
 func _twin_gods_unlocked() -> bool:
-    if r6_root == null or not r6_root.both_altars_lit():
+    if _r6_root == null or not r6_root.both_altars_lit():
         return false
     return quest_manager.get_quest("ch6_boss").is_empty() or quest_manager.get_status("ch6_boss") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 
@@ -4060,7 +4258,7 @@ func _summit_unlocked() -> bool:
     return quest_manager.get_status("ch4_summit") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 
 func _set_summit_seal() -> void:
-    if r4_root != null:
+    if _r4_root != null:
         r4_root.set_summit_seal(_summit_unlocked())
         var exit: Vector3 = r4_root.seal_exit_for(player.global_position)
         if exit.is_finite():
@@ -4073,7 +4271,7 @@ var _snow_light: float = 0.0
 
 
 func _claim_peak_chest(id: String) -> void:
-    if r4_root == null or not r4_root.chests.has(id):
+    if _r4_root == null or not r4_root.chests.has(id):
         return
     var chest: TreasureChest = r4_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4093,7 +4291,7 @@ func _claim_peak_chest(id: String) -> void:
 
 
 func _claim_swamp_chest(id: String) -> void:
-    if r3_root == null or not r3_root.chests.has(id):
+    if _r3_root == null or not r3_root.chests.has(id):
         return
     var chest: TreasureChest = r3_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4321,7 +4519,7 @@ func _talk_isles_npc(id: String, message: String) -> void:
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
 
 func _claim_isles_chest(id: String) -> void:
-    if r5_root == null or not r5_root.chests.has(id):
+    if _r5_root == null or not r5_root.chests.has(id):
         return
     var chest: TreasureChest = r5_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4336,7 +4534,7 @@ func _claim_isles_chest(id: String) -> void:
     _save_game()
 
 func _pick_sea_chart(id: String) -> void:
-    if r5_root == null or _swamp_claims.has(id):
+    if _r5_root == null or _swamp_claims.has(id):
         return
     _swamp_claims[id] = true
     r5_root.set_chart_taken(id)
@@ -4406,7 +4604,7 @@ func _talk_temple_npc(id: String, message: String) -> void:
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
 
 func _claim_temple_chest(id: String) -> void:
-    if r6_root == null or not r6_root.chests.has(id):
+    if _r6_root == null or not r6_root.chests.has(id):
         return
     var chest: TreasureChest = r6_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4422,7 +4620,7 @@ func _claim_temple_chest(id: String) -> void:
 
 ## Thắp bàn thờ Mặt Trời/Mặt Trăng; đủ cả hai thì phong ấn Nội Điện tan (objective solve "temple_altars").
 func _light_temple_altar(id: String) -> void:
-    if r6_root == null or _swamp_claims.has("temple_altar_" + id):
+    if _r6_root == null or _swamp_claims.has("temple_altar_" + id):
         return
     _swamp_claims["temple_altar_" + id] = true
     r6_root.set_altar_lit(id, true)
@@ -4435,9 +4633,9 @@ func _light_temple_altar(id: String) -> void:
     _save_game()
 
 func _sync_star_gate() -> void:
-    if r5_root != null:
+    if _r5_root != null:
         r5_root.set_star_gate_open(_temple_unlocked())
-    if r6_root != null:
+    if _r6_root != null:
         r6_root.set_dawn_gate_open(_highland_unlocked())
 
 
@@ -4447,12 +4645,12 @@ func _highland_unlocked() -> bool:
     return quest_manager.get_status("ch6_epilogue") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 
 func _dragon_unlocked() -> bool:
-    if r7_root == null or not r7_root.all_runes_lit():
+    if _r7_root == null or not r7_root.all_runes_lit():
         return false
     return quest_manager.get_quest("ch7_boss").is_empty() or quest_manager.get_status("ch7_boss") in [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 
 func _sync_sleeping_dragon() -> void:
-    if r7_root == null:
+    if _r7_root == null:
         return
     for enemy: PrototypeEnemy in _spawn_alive.values():
         if is_instance_valid(enemy) and not enemy.dead and enemy.get_meta("pack", "") == "highland_boss_spawn":
@@ -4471,7 +4669,7 @@ func _talk_highland_npc(id: String, message: String) -> void:
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
 
 func _claim_highland_chest(id: String) -> void:
-    if r7_root == null or not r7_root.chests.has(id):
+    if _r7_root == null or not r7_root.chests.has(id):
         return
     var chest: TreasureChest = r7_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4491,7 +4689,7 @@ func _read_highland_mural() -> void:
 ## Đánh thức Đá Rune theo thứ tự Đá → Gió → Lửa. Sai thứ tự: mọi rune đã sáng tắt hết.
 ## Đủ ba rune thì phong ấn Miệng Núi Lửa tan (objective solve "highland_runes").
 func _touch_highland_rune(id: String) -> void:
-    if r7_root == null or _swamp_claims.has("highland_rune_" + id):
+    if _r7_root == null or _swamp_claims.has("highland_rune_" + id):
         return
     if r7_root.next_rune() != id:
         for rune: String in R7Builder.RUNE_ORDER:
@@ -4526,7 +4724,7 @@ func _talk_mushroom_npc(id: String, message: String) -> void:
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
 
 func _claim_mushroom_chest(id: String) -> void:
-    if r8_root == null or not r8_root.chests.has(id):
+    if _r8_root == null or not r8_root.chests.has(id):
         return
     var chest: TreasureChest = r8_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:
@@ -4558,7 +4756,7 @@ func _talk_snow_npc(id: String, message: String) -> void:
     _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), fallback)
 
 func _claim_snow_chest(id: String) -> void:
-    if r9_root == null or not r9_root.chests.has(id):
+    if _r9_root == null or not r9_root.chests.has(id):
         return
     var chest: TreasureChest = r9_root.chests[id]
     if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5:

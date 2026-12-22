@@ -7,7 +7,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "user://training_review"
 	DirAccess.make_dir_recursive_absolute(out)
-	SaveSystem.path = "/tmp/fantasty-training-review.json"
+	SaveSystem.path = OS.get_temp_dir().path_join("fantasty-training-review.json")
 	var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()
 	root.add_child(entry)
 	entry._finish_splash()

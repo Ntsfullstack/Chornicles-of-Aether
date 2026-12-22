@@ -176,7 +176,7 @@ func _check_save() -> bool:
     var current_data := quest.to_dict()
     _game.free()
     SaveSystem.enabled = true
-    SaveSystem.path = "/tmp/fantasty-dungeon-rooms-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-dungeon-rooms-%d.json" % OS.get_process_id())
     SaveSystem.save({"stats": {}, "quest_manager": current_data, "dungeon_room": 2,
         "world_position": [597, 1, 597]})
     var resumed: Node = Game.instantiate()

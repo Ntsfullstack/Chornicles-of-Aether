@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-highland-region-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-highland-region-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
     _check_terrain(game.world_data)

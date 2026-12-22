@@ -37,7 +37,11 @@ func load_messages(map: Dictionary) -> void:
 		if target.is_empty():
 			continue
 		_messages[source] = target
-		_upper[source.to_upper()] = target.to_upper()
+		# Câu gốc chỉ khác hoa/thường ("Huyền Thoại"/"Huyền thoại") cùng ra một khoá IN HOA: giữ bản đầu,
+		# trừ khi chính câu gốc đã IN HOA — không để thứ tự trong file quyết định bản dịch.
+		var upper_key: String = source.to_upper()
+		if not _upper.has(upper_key) or source == upper_key:
+			_upper[upper_key] = target.to_upper()
 		if source.contains("%"):
 			_add_pattern(source, target)
 	# Lõi chữ của msgid có dấu/khoảng trắng bao quanh ("  ·  Chưa giám định" → "Chưa giám định").

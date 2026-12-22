@@ -11,6 +11,12 @@ var unchanged: Dictionary = {}
 func _initialize() -> void:
     _run.call_deferred()
 
+static func _is_language_name(text: String) -> bool:
+    for entry: Array in Loc.LANGUAGES:
+        if str(entry[1]) == text:
+            return true
+    return false
+
 static func _has_vi(text: String) -> bool:
     for c: String in text:
         if VI.contains(c):
@@ -26,7 +32,8 @@ func _scan(node: Node, where: String) -> void:
     if not text.is_empty():
         shown += 1
         var display: String = node.atr(text) if node.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else text
-        if _has_vi(display) and not missing.has(text):
+        # Tên ngôn ngữ trong bộ chọn ("Tiếng Việt") cố ý giữ tên gốc — không phải chữ sót dịch.
+        if _has_vi(display) and not missing.has(text) and not _is_language_name(text):
             missing[text] = where
         elif display == text and RegEx.create_from_string("[A-Za-z]{2,}").search(text) != null:
             unchanged[text] = where

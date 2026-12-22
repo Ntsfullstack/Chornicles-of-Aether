@@ -13,9 +13,10 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-snowfield-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-snowfield-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     for i in 3:
         await process_frame
     _check_terrain(game)

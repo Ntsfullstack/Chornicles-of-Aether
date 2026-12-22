@@ -69,7 +69,7 @@ func _check_inventory() -> void:
         return
     _expect(stats.count_of(exchanged.id) == 1 and stats.count_of(fragment.id) == 2, "exchange pays five and grants one")
 
-    SaveSystem.path = "/tmp/fantasty-fragment-test-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-fragment-test-%d.json" % OS.get_process_id())
     SaveSystem.save(stats.to_dict())
     var restored: CharacterStats = CharacterStats.new()
     restored.from_dict(SaveSystem.load_data())

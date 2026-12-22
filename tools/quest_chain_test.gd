@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-quest-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-quest-%d.json" % OS.get_process_id())
     var scene: Node = _new_scene()
     scene._open_dialogue()
     scene.dialogue_overlay._accept()

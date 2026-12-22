@@ -1,13 +1,13 @@
 {
   "music": {
-    "menu": "res://assets/audio/music/town_theme.wav",
-    "village": "res://assets/audio/music/town_theme.wav",
+    "menu": "res://assets/audio/music/town_theme.ogg",
+    "village": "res://assets/audio/music/town_theme.ogg",
     "forest": "res://assets/audio/music/sirens_in_darkness.mp3",
-    "forest_alt": "res://assets/audio/music/mysterious_ambience.wav",
-    "coast": "res://assets/audio/music/mysterious_ambience.wav",
-    "dungeon": "res://assets/audio/music/crystal_cave.wav",
-    "boss": "res://assets/audio/music/battle_theme_a.wav",
-    "boss_intro": "res://assets/audio/music/dramatic_boss_encounter.wav",
+    "forest_alt": "res://assets/audio/music/mysterious_ambience.ogg",
+    "coast": "res://assets/audio/music/mysterious_ambience.ogg",
+    "dungeon": "res://assets/audio/music/crystal_cave.ogg",
+    "boss": "res://assets/audio/music/battle_theme_a.ogg",
+    "boss_intro": "res://assets/audio/music/dramatic_boss_encounter.ogg",
     "victory": "res://assets/audio/music/victory_theme.mp3"
   },
   "events": {

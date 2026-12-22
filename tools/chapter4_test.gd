@@ -10,9 +10,10 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-chapter4-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-chapter4-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var quests: QuestManager = game.quest_manager
     _check_definitions(quests, game.world_data)
     var chapters: Array[int] = []
@@ -106,6 +107,7 @@ func _run() -> void:
     await process_frame
     game = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     SaveSystem.enabled = false
     SaveSystem.wipe()
     _expect(game.peak_mirrors_solved and game.r4_root.mirror_solved, "Save restores the already solved mirrors")

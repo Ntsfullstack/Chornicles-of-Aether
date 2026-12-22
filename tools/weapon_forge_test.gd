@@ -300,7 +300,7 @@ func _forge_save() -> void:
 	var previous: String = SaveSystem.path
 	var previous_enabled: bool = SaveSystem.enabled
 	SaveSystem.enabled = true
-	SaveSystem.path = "/tmp/weapon-forge-test-%d.json" % OS.get_process_id()
+	SaveSystem.path = OS.get_temp_dir().path_join("weapon-forge-test-%d.json" % OS.get_process_id())
 	SaveSystem.save({"stats": stats.to_dict()})
 	var restored: CharacterStats = CharacterStats.new()
 	restored.from_dict(SaveSystem.load_data().get("stats", {}))

@@ -14,9 +14,10 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-chapter7-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-chapter7-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     await _check_opening(game)
     _check_side_quest(game)
     _check_runes_and_boss(game)
@@ -145,6 +146,7 @@ func _check_reload_and_early_runes(game: Main) -> void:
     await process_frame
     var reloaded: Main = GameScene.instantiate()
     root.add_child(reloaded)
+    reloaded.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var quests: QuestManager = reloaded.quest_manager
     _expect(reloaded.story_complete and quests.get_status("ch7_epilogue") == QuestManager.REWARDED
         and _banner_count(reloaded) == 0 and reloaded.hud_layer.get_node_or_null("StoryEpilogue") == null,

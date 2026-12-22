@@ -30,7 +30,7 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-story-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-story-%d.json" % OS.get_process_id())
     game = GameScene.instantiate()
     root.add_child(game)
     for i: int in 5:

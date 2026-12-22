@@ -25,7 +25,7 @@ func _spawn_members(game: Node, poi_id: String) -> Array:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-side-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-side-%d.json" % OS.get_process_id())
     var game: Node = GameScene.instantiate()
     root.add_child(game)
     for i in 5:

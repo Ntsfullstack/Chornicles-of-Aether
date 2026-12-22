@@ -13,7 +13,7 @@ func _run() -> void:
 	var class_id: String = args[1] if args.size() > 1 else "rogue"
 	var only: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
 	DirAccess.make_dir_recursive_absolute(out)
-	SaveSystem.path = "/tmp/fantasty-frames.json"
+	SaveSystem.path = OS.get_temp_dir().path_join("fantasty-frames.json")
 	var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()
 	root.add_child(entry)
 	entry._finish_splash()

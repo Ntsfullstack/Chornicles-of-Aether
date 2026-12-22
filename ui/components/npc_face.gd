@@ -43,7 +43,13 @@ static func _capture(tree: SceneTree, target: TextureRect, key: String, source: 
 		vp.free()
 		return
 	vp.add_child(body)
-	tree.root.add_child(vp)
+	# Gọi từ _ready() của cảnh chính thì root đang bận dựng con -> add_child() trực tiếp bị từ chối.
+	# Thêm trễ rồi chờ vp vào cây hẳn mới tua animation / đo khung mặt.
+	tree.root.add_child.call_deferred(vp)
+	while is_instance_valid(vp) and not vp.is_inside_tree():
+		await tree.process_frame
+	if not is_instance_valid(vp):
+		return
 	# Tư thế đứng yên (bản chép không có script nên tự bật animation Idle).
 	if not fresh:
 		for node: Node in body.find_children("*", "AnimationPlayer", true, false):

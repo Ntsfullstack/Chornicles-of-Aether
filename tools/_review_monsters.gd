@@ -39,6 +39,7 @@ func _run() -> void:
     var village := Game.instantiate()
     village.set_meta("capture_region", "r0_village")
     root.add_child(village)
+    village.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var npcs: Array[Dictionary] = []
     for npc: Dictionary in village.npcs:
         if npc.has("quest_marker"):

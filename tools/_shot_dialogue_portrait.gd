@@ -5,6 +5,7 @@ func _initialize() -> void:
     var out: String = OS.get_cmdline_user_args()[0]
     var game: Node3D = load("res://prototype/prototype_main.tscn").instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     for i in 5:
         await process_frame
     var qm: QuestManager = game.quest_manager

@@ -10,9 +10,10 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-chapter6-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-chapter6-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var quests: QuestManager = game.quest_manager
     var world: WorldData = game.world_data
     _expect(quests.chapter_title(8) == "Thánh Điện Nhật Nguyệt", "Chapter title")
@@ -90,6 +91,7 @@ func _check_reload_and_early_altars(game: Main) -> void:
     await process_frame
     var reloaded: Main = GameScene.instantiate()
     root.add_child(reloaded)
+    reloaded.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var quests: QuestManager = reloaded.quest_manager
     _expect(quests.get_status("ch6_epilogue") == QuestManager.REWARDED and reloaded.r6_root.both_altars_lit()
         and reloaded.r5_root._star_gate.visible, "Quest, altar and Star Gate state survive a disk save")

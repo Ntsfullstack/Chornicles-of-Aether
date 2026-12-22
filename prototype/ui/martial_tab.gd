@@ -656,7 +656,7 @@ func _draw_graph() -> void:
     for item: Variant in items:
         var entry: Array = item
         var sym: String = str(entry[0])
-        var txt: String = str(entry[1])
+        var txt: String = Loc.t(str(entry[1]))
         var col: Color = entry[2]
         var sz: Vector2 = body_font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
         var icon_w: float = 20.0 if sym in ["locked", "lit"] else 14.0

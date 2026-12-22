@@ -6,7 +6,7 @@ const START := Vector3(0, 0.65, 8)
 const EXPLORED := Vector3(15, 0.65, -18)
 
 func _initialize() -> void:
-    SaveSystem.path = "/tmp/fantasty-world-map-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-world-map-%d.json" % OS.get_process_id())
     _run.call_deferred()
 
 func _run() -> void:

@@ -10,9 +10,10 @@ func _initialize() -> void:
 
 func _run() -> void:
     SaveSystem.enabled = false
-    SaveSystem.path = "/tmp/fantasty-chapter5-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-chapter5-%d.json" % OS.get_process_id())
     var game: Main = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     var quests: QuestManager = game.quest_manager
     var world: WorldData = game.world_data
     _check_definitions(quests, world)
@@ -54,6 +55,7 @@ func _run() -> void:
     await process_frame
     game = GameScene.instantiate()
     root.add_child(game)
+    game.ensure_all_regions_built()  # vùng R2–R9 dựng lười: test cần NPC/rương mọi vùng
     SaveSystem.enabled = false
     SaveSystem.wipe()
     quests = game.quest_manager

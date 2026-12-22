@@ -6,7 +6,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	SaveSystem.path = "/tmp/fantasty-training-%d.json" % OS.get_process_id()
+	SaveSystem.path = OS.get_temp_dir().path_join("fantasty-training-%d.json" % OS.get_process_id())
 	if FileAccess.file_exists(SaveSystem.path):
 		DirAccess.remove_absolute(SaveSystem.path)
 	var entry: Node = load("res://prototype/prototype_entry.tscn").instantiate()

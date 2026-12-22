@@ -30,7 +30,7 @@ func _place(at: Vector3) -> void:
 
 
 func _run() -> void:
-    SaveSystem.path = "/tmp/fantasty-treasure-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-treasure-%d.json" % OS.get_process_id())
     SaveSystem.enabled = false
     _boot()
     var stats: CharacterStats = game.char_stats

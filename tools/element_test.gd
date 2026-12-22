@@ -179,7 +179,7 @@ func _test_shield() -> void:
 
 func _test_saved_build() -> void:
     var old_path := SaveSystem.path
-    SaveSystem.path = "/tmp/fantasty-elements-%d.json" % OS.get_process_id()
+    SaveSystem.path = OS.get_temp_dir().path_join("fantasty-elements-%d.json" % OS.get_process_id())
     SaveSystem.enabled = true
     SaveSystem.save({"stats": {"character_id": "mage", "level": 2}})
     var stats := CharacterStats.new()
