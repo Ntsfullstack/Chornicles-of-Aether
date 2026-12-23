@@ -562,6 +562,8 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
     _drop_difficulty_rewards(at, region)
     var boss_id: String = str(data["boss"]["id"])
     game.quest_manager.record_boss_defeat(boss_id)
+    if game.has_method("_season_record"):
+        game._season_record("dungeon_clear")  # Season pass C2
     if game.bounty_boards != null:
         game.bounty_boards.on_dungeon_clear(active_key)
     var quest_id: String = str(data.get("quest", ""))

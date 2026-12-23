@@ -57,6 +57,7 @@ const DEFS := [
 	["stone_affix_lock", "Đá Khóa Dòng", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Small.gltf", "Đá khắc ấn phong, dùng ở Lò Rèn Hagan để giữ nguyên một chỉ số ẩn khi tẩy lại các dòng còn lại."],
 	# Endgame (Đợt B4): tiền tệ Rạn Nứt Aether, rơi sau mỗi phòng/ván Rạn Nứt.
 	["rift_point", "Điểm Rạn Nứt", "SR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Tinh thể vỡ từ Rạn Nứt Aether. Tích lũy để đổi phần thưởng endgame."],
+	["arena_point", "Điểm Đấu Trường", "SR", "material", "", {}, {}, K + "resources/models/Silver_Nugget_Large.gltf", "Huy hiệu thắng Đấu Bóng Ma. Tích lũy để đổi trang phục, hào quang và đá tẩy."],  # LiveOps C2
 	["aether_shard", "Mảnh Aether", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Mảnh Aether dùng cho tinh luyện cao cấp."],
 	# --- Bộ trang bị vùng ---
 	["grove_armor", "Giáp Lá Rừng Lam", "SR", "equipment", "armor", {"armor": 30, "hp": 90}, {}, "res://assets/custom/items/grove_armor.glb", "Một mảnh của Bộ Lá Rừng Lam."],

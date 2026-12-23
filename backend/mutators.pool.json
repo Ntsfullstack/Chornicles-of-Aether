@@ -1,0 +1,87 @@
+[
+  {
+    "id": "fire_x25",
+    "name": "Hỏa Bạo x2.5",
+    "desc": "Mọi sát thương Hỏa của bạn tăng gấp 2.5 lần.",
+    "effects": {
+      "fire_damage_mult": 2.5
+    }
+  },
+  {
+    "id": "enemy_explode",
+    "name": "Quái Tự Nổ",
+    "desc": "Quái phát nổ khi gục ngã, gây sát thương lên mọi thứ xung quanh. Đừng đứng quá gần!",
+    "effects": {
+      "enemy_explode_on_death": true
+    }
+  },
+  {
+    "id": "vampiric_only",
+    "name": "Cấm Hồi Máu Thường — Hút Máu x3",
+    "desc": "Bình máu và hồi máu thường mất tác dụng, nhưng hút máu mạnh gấp 3 lần.",
+    "effects": {
+      "no_regular_heal": true,
+      "lifesteal_mult": 3
+    }
+  },
+  {
+    "id": "ice_x2",
+    "name": "Băng Giá x2",
+    "desc": "Mọi sát thương Băng của bạn tăng gấp đôi.",
+    "effects": {
+      "ice_damage_mult": 2
+    }
+  },
+  {
+    "id": "lightning_x2",
+    "name": "Lôi Điện x2",
+    "desc": "Mọi sát thương Lôi của bạn tăng gấp đôi.",
+    "effects": {
+      "lightning_damage_mult": 2
+    }
+  },
+  {
+    "id": "enemy_frenzy",
+    "name": "Quái Cuồng Nộ",
+    "desc": "Quái di chuyển và tấn công nhanh hơn 35%.",
+    "effects": {
+      "enemy_speed_mult": 1.35
+    }
+  },
+  {
+    "id": "enemy_tanky",
+    "name": "Quái Trâu",
+    "desc": "Quái có thêm 60% máu tối đa.",
+    "effects": {
+      "enemy_hp_mult": 1.6
+    }
+  },
+  {
+    "id": "blessing_plus",
+    "name": "Thêm Lựa Chọn Chúc Phúc",
+    "desc": "Mỗi lần chọn Chúc Phúc có 4 lựa chọn thay vì 3.",
+    "effects": {
+      "blessing_offers": 4
+    }
+  },
+  {
+    "id": "glass_cannon",
+    "name": "Pháo Thủy Tinh",
+    "desc": "Bạn gây thêm 50% sát thương, nhưng quái cũng nhanh hơn 15%.",
+    "effects": {
+      "player_damage_mult": 1.5,
+      "enemy_speed_mult": 1.15
+    }
+  },
+  {
+    "id": "elemental_storm",
+    "name": "Bão Nguyên Tố",
+    "desc": "Sát thương Hỏa, Băng và Lôi đều tăng 50%, nhưng quái có thêm 25% máu.",
+    "effects": {
+      "fire_damage_mult": 1.5,
+      "ice_damage_mult": 1.5,
+      "lightning_damage_mult": 1.5,
+      "enemy_hp_mult": 1.25
+    }
+  }
+]

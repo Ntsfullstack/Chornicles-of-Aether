@@ -1,0 +1,64 @@
+{
+	"version": 1,
+	"max_level": 5,
+	"buildings": [
+		{
+			"id": "forge",
+			"name": "Lò Rèn Hagan",
+			"desc": "Hagan rèn chắc tay hơn: thêm tỉ lệ tinh luyện từ +10 trở lên, hoàn một phần vàng khi tẩy dòng, cấp 5 mở thêm công thức đúc UR.",
+			"levels": [
+				{"level": 1, "cost": {}, "min_level": 1, "effects": {"refine_bonus": 0.0, "reforge_discount": 0.0, "ur_recipes": false}},
+				{"level": 2, "cost": {"gold": 600, "ore_iron": 6, "ore_copper": 4}, "min_level": 8, "effects": {"refine_bonus": 0.03, "reforge_discount": 0.05, "ur_recipes": false}},
+				{"level": 3, "cost": {"gold": 1500, "ore_copper": 6, "ore_silver": 4}, "min_level": 15, "effects": {"refine_bonus": 0.05, "reforge_discount": 0.10, "ur_recipes": false}},
+				{"level": 4, "cost": {"gold": 3500, "ore_silver": 6, "ore_gold": 3}, "min_level": 25, "effects": {"refine_bonus": 0.08, "reforge_discount": 0.15, "ur_recipes": false}},
+				{"level": 5, "cost": {"gold": 7000, "ore_gold": 6, "aether_shard": 2}, "min_level": 35, "effects": {"refine_bonus": 0.10, "reforge_discount": 0.20, "ur_recipes": true}}
+			]
+		},
+		{
+			"id": "garden",
+			"name": "Vườn Dược Thảo",
+			"desc": "Bà Maren trồng thảo dược sau quán: tự sinh nguyên liệu nấu ăn và bình thuốc theo giờ, kể cả khi bạn rời game.",
+			"levels": [
+				{"level": 1, "cost": {}, "min_level": 1, "effects": {"per_hour": 0.5, "cap_hours": 8, "pool": [["herb_silverleaf", 4], ["food_carrot", 3], ["food_cabbage", 3]]}},
+				{"level": 2, "cost": {"gold": 400, "herb_silverleaf": 5, "bottle_empty": 3}, "min_level": 8, "effects": {"per_hour": 0.75, "cap_hours": 10, "pool": [["herb_silverleaf", 4], ["herb_marshcap", 3], ["food_carrot", 2], ["food_onion", 2], ["food_mushroom", 2]]}},
+				{"level": 3, "cost": {"gold": 1200, "herb_marshcap": 5, "herb_emberroot": 3}, "min_level": 15, "effects": {"per_hour": 1.0, "cap_hours": 12, "pool": [["herb_silverleaf", 3], ["herb_marshcap", 3], ["herb_emberroot", 2], ["food_pumpkin", 2], ["potion_heal", 2]]}},
+				{"level": 4, "cost": {"gold": 2800, "herb_frostbloom": 4, "herb_emberroot": 5}, "min_level": 25, "effects": {"per_hour": 1.25, "cap_hours": 14, "pool": [["herb_marshcap", 2], ["herb_emberroot", 3], ["herb_frostbloom", 2], ["potion_heal", 2], ["potion_mana", 2]]}},
+				{"level": 5, "cost": {"gold": 6000, "herb_frostbloom": 8, "gem_wood": 2}, "min_level": 35, "effects": {"per_hour": 1.5, "cap_hours": 16, "pool": [["herb_emberroot", 3], ["herb_frostbloom", 3], ["potion_heal", 2], ["potion_mana", 2], ["potion_heal_greater", 2]]}}
+			]
+		},
+		{
+			"id": "lighthouse",
+			"name": "Ngọn Đèn Hải Đăng",
+			"desc": "Đèn sáng lâu hơn: nâng giới hạn tích lũy Đèn Hải Đăng offline và thêm tỉ lệ rơi Trang Sách Cổ.",
+			"levels": [
+				{"level": 1, "cost": {}, "min_level": 1, "effects": {"cap_bonus_hours": 0, "page_bonus": 0.0}},
+				{"level": 2, "cost": {"gold": 500, "ore_iron": 8}, "min_level": 8, "effects": {"cap_bonus_hours": 3, "page_bonus": 0.05}},
+				{"level": 3, "cost": {"gold": 1400, "ore_copper": 6, "realm_seed": 2}, "min_level": 15, "effects": {"cap_bonus_hours": 6, "page_bonus": 0.10}},
+				{"level": 4, "cost": {"gold": 3200, "ore_silver": 6, "realm_crystal": 1}, "min_level": 25, "effects": {"cap_bonus_hours": 9, "page_bonus": 0.15}},
+				{"level": 5, "cost": {"gold": 6500, "ore_gold": 5, "realm_crystal": 2}, "min_level": 35, "effects": {"cap_bonus_hours": 12, "page_bonus": 0.20}}
+			]
+		},
+		{
+			"id": "dock",
+			"name": "Bến Thuyền Thám Hiểm",
+			"desc": "Cử nhân vật phụ trong tài khoản đi thám hiểm 4 hoặc 8 giờ. Họ mang về Đá Khóa Dòng, Trang Sách Cổ và EXP cho chính họ.",
+			"levels": [
+				{"level": 1, "cost": {}, "min_level": 1, "effects": {"crew": 1, "hours": [4], "reward_mult": 1.0}},
+				{"level": 2, "cost": {"gold": 500, "ore_iron": 6, "shard_water": 3}, "min_level": 8, "effects": {"crew": 1, "hours": [4, 8], "reward_mult": 1.1}},
+				{"level": 3, "cost": {"gold": 1500, "ore_copper": 6, "gem_water": 1}, "min_level": 15, "effects": {"crew": 2, "hours": [4, 8], "reward_mult": 1.2}},
+				{"level": 4, "cost": {"gold": 3500, "ore_silver": 5, "gem_water": 2}, "min_level": 25, "effects": {"crew": 2, "hours": [4, 8], "reward_mult": 1.35}},
+				{"level": 5, "cost": {"gold": 7000, "ore_gold": 4, "stone_affix_lock": 1}, "min_level": 35, "effects": {"crew": 2, "hours": [4, 8], "reward_mult": 1.5}}
+			]
+		}
+	],
+	"forge_ur_recipes": {
+		"greatsword_ur": {"gold": 880, "ore_gold": 5, "aether_shard": 1},
+		"trident_ur": {"gold": 880, "ore_gold": 5, "gem_water": 2},
+		"staff_frost_ur": {"gold": 880, "ore_gold": 5, "gem_water": 2},
+		"crossbow_ur": {"gold": 880, "ore_gold": 5, "gem_metal": 2}
+	},
+	"expedition": {
+		"4": {"pages": 1, "lock_chance": 0.15, "exp_fraction": 0.35, "gold": 120},
+		"8": {"pages": 2, "lock_chance": 0.35, "exp_fraction": 0.8, "gold": 260}
+	}
+}

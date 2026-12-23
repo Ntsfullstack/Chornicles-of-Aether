@@ -253,6 +253,8 @@ func turn_in(region: String, index: int) -> bool:
     stats.gold += int(c["gold"])
     stats.add_exp(_contract_exp(defs[region], c, int(defs[region]["level"])))
     stats.contracts_done[region] = int(stats.contracts_done.get(region, 0)) + 1
+    if game.has_method("_season_record"):
+        game._season_record("bounty")  # Season pass C2
     var before: int = tier_of(int(stats.reputation.get(region, 0)))
     stats.reputation[region] = int(stats.reputation.get(region, 0)) + int(c["rep"])
     # Ủy Thác Ngày (Đợt A6): ủy thác thứ 3 trong ngày → danh vọng của 3 ủy thác được nhân đôi + 1 Điểm Sao.

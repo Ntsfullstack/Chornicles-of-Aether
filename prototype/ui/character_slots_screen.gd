@@ -14,6 +14,8 @@ const CLASS_ICONS := {
 	"rogue": "skill_jump_slash", "knight": "stat_armor", "mage": "stat_mana",
 	"ranger": "skill_attack", "barbarian": "attr_str",
 }
+## Village meta C1: thẻ khay ghi "Đang thám hiểm" (chuyến đi vẫn tiếp tục khi chọn chơi nhân vật đó).
+const VillageMetaScript := preload("res://prototype/rpg/village_meta.gd")
 
 var slots: Array[Dictionary] = []
 var selected := 0
@@ -250,6 +252,8 @@ func _card(s: Dictionary) -> Button:
 			sub.text = Loc.t("Cấp %d") % int(s.get("level", 1))  # chưa đặt tên: dòng trên đã là tên lớp
 		else:
 			sub.text = Loc.t("Cấp %d · %s") % [int(s.get("level", 1)), Loc.t(str(d.get("name", cls)))]
+		if VillageMetaScript.slot_on_expedition(int(s["index"])):
+			sub.text += "  ·  " + Loc.t("Đang thám hiểm")
 	else:
 		n.text = Loc.t("Khay %d · trống") % (int(s["index"]) + 1)
 		sub.text = Loc.t("Tạo nhân vật mới")

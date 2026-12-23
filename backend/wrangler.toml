@@ -1,0 +1,20 @@
+# Cloudflare Worker cho Async LiveOps (Đợt C2). CHƯA deploy.
+# Trước khi deploy: `npx wrangler d1 create aether-liveops` rồi dán database_id vào bên dưới.
+name = "aether-liveops"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aether-liveops"
+database_id = "REPLACE_ME"
+migrations_dir = "migrations"
+
+# Thứ Hai 00:00 UTC: chốt bảng xếp hạng tuần trước và gửi quà vào hộp thư.
+[triggers]
+crons = ["0 0 * * 1"]
+
+[vars]
+# Cho phép origin nào gọi API (CORS). "*" là đủ cho client Godot (không phải trình duyệt).
+CORS_ORIGIN = "*"

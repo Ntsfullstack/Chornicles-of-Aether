@@ -40,6 +40,8 @@ var gifted_inner_arts: Array[String] = []
 # --- Đèn Hải Đăng ---
 var lantern_last_claim_unix: int = 0
 var lantern_cap_bonus_hours: int = 0
+## Đợt C1 (Ngọn Đèn Hải Đăng): tỉ lệ Trang Sách Cổ cộng thêm mỗi khối 3 giờ. Chỉ trong bộ nhớ, village_meta đặt khi tải.
+var lantern_page_bonus: float = 0.0
 # --- Reset ngày: Ủy Thác & Hầm ---
 var last_daily_reset_date: String = ""
 var daily_contracts_done: int = 0
@@ -286,7 +288,7 @@ func lantern_yield(seconds: int, level: int, realm_index: int) -> Dictionary:
         rng.seed = hash("lantern:%d" % lantern_last_claim_unix)
         var pages: int = 0
         for i: int in blocks:
-            if rng.randf() < 0.30:
+            if rng.randf() < 0.30 + clampf(lantern_page_bonus, 0.0, 0.7):
                 pages += 1
         if pages > 0:
             items["martial_tome_fragment"] = pages

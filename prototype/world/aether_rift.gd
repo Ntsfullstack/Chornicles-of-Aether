@@ -114,6 +114,7 @@ func open_gate() -> void:
         body += "\n" + Loc.t("Đã vượt Rạn Nứt %d lần.") % runs_completed
     var confirm := ModalPopup.confirm(game.popup_layer, "Rạn Nứt Aether", body, start_run, "Vào Rạn Nứt")
     confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    _liveops_gate(confirm)  # LiveOps C2: Đột Biến Tuần + Bảng Xếp Hạng
 
 
 # --- Vòng đời ván --------------------------------------------------------------------
@@ -143,6 +144,7 @@ func start_run(seed_value: int = -1) -> bool:
     room_index = -1
     running = true
     runs_started += 1
+    liveops_mutators.begin(self, weekly)  # LiveOps C2: Đột Biến Tuần (chỉ ván tuần)
     _recompute_blessings()
     _connect_signals(true)
     _build_room(0)
@@ -166,6 +168,7 @@ func _build_room(index: int) -> void:
     # Phòng mới dựng lệch dần sang đông để node cũ (đang queue_free) không chồng va chạm.
     arena = Arena.build_room(game, theme, template, origin + Vector3(40.0 * index, 0.0, 0.0), title)
     Arena.add_exit(game, arena, "Rời Rạn Nứt", leave.bind(false))
+    _liveops_room_banner(title)  # fixC: dòng Đột Biến Tuần dưới tiêu đề phòng (chỉ ván tuần)
 
 
 func _spawn_room() -> void:
@@ -229,6 +232,7 @@ func _track_enemy(enemy: PrototypeEnemy) -> void:
         return
     enemy.set_meta("rift_enemy", true)
     enemy.element_hit_number.connect(_on_enemy_hit.bind(enemy))
+    liveops_mutators.track(enemy)  # LiveOps C2
 
 
 func update(delta: float) -> void:
@@ -254,6 +258,7 @@ func on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     game._show_combat_text("+%d EXP" % earned)
     game.quest_manager.record_kill(enemy.archetype_id, [] as Array[String])
     _on_kill(enemy)
+    liveops_mutators.on_kill(enemy)  # LiveOps C2: quái tự nổ
     if enemy == boss:
         boss = null
         if is_instance_valid(game.boss_frame):
@@ -288,7 +293,7 @@ func _on_room_cleared() -> void:
     if room_index >= rooms.size() - 1:
         _complete_run(region)
         return
-    offers = roll_offers(3)
+    offers = roll_offers(liveops_mutators.offer_count(3))  # LiveOps C2: blessing_offers
     var room_text: String = "%s %d/%d · %s" % [Loc.t("Phòng"), room_index + 1, rooms.size(), ", ".join(PackedStringArray(lines))]
     var cards: Array = []
     for id: String in offers:
@@ -347,6 +352,8 @@ func _complete_run(region: String) -> void:
     var lines: Array[String] = Arena.grant_bundle(game, bundle, region, _rng)
     _count_rewards(bundle)
     runs_completed += 1
+    if game.has_method("_season_record"):
+        game._season_record("rift_run")  # Season pass C2
     Sfx.stinger(&"victory")
     game._show_progress_banner(Loc.t("Rạn Nứt Aether · Đã khép"))
     var summary := ModalPopup.open(game.popup_layer, "Rạn Nứt Aether đã khép", 860)
@@ -371,6 +378,7 @@ func leave(completed: bool = false) -> void:
     _connect_signals(false)
     picked.clear()
     offers.clear()
+    liveops_mutators.end()  # LiveOps C2: gỡ Đột Biến Tuần
     _recompute_blessings()
     boss = null
     Arena.leave(game, arena, _back)
@@ -380,6 +388,7 @@ func leave(completed: bool = false) -> void:
     if not completed:
         game._show_combat_text(Loc.t("Rạn Nứt đã khép · quay về cổng"))
     run_finished.emit(completed)
+    weekly = false  # LiveOps C2
     game._queue_save()
 
 
@@ -643,3 +652,76 @@ func _aoe(at: Vector3, radius: float, power: float, color: Color) -> void:
         SkillVFX.shockwave(game, at, color, radius, 0.5)
     for enemy: PrototypeEnemy in _enemies_near(at, radius):
         _hit(enemy, power)
+
+
+# ---------- LiveOps net (Đợt C2): Rạn Nứt Tuần + Đột Biến Tuần ----------
+## Ván tuần: seed chung cả tuần (mọi người cùng 5 phòng), áp 2 luật Đột Biến Tuần (prototype/net/rift_mutators.gd),
+## hoàn thành thì nộp điểm bảng "rift_week". Ván thường giữ nguyên như cũ.
+const RiftMutators := preload("res://prototype/net/rift_mutators.gd")
+const LiveOpsRules := preload("res://prototype/net/liveops.gd")
+var weekly: bool = false
+var liveops_mutators := RiftMutators.new()
+
+
+func start_weekly_run() -> bool:
+    if running or game.in_instance():
+        return false
+    weekly = true
+    var ok: bool = start_run(int(LiveOpsRules.current_mutators().get("seed", 0)))
+    if not ok:
+        weekly = false
+    return ok
+
+
+## Ván tuần: thêm dòng nhỏ "Đột Biến Tuần: …" ngay dưới nhãn 3D tiêu đề phòng ("RẠN NỨT AETHER · PHÒNG n/5").
+func _liveops_room_banner(title: String) -> void:
+    if not liveops_mutators.active or not is_instance_valid(arena):
+        return
+    var head: Label3D = null
+    for node: Node in arena.find_children("*", "Label3D", true, false):
+        if (node as Label3D).text == title.to_upper():
+            head = node as Label3D
+            break
+    if head == null:
+        return
+    var line := Label3D.new()
+    line.name = "WeeklyMutatorsLine"
+    line.text = LiveOpsRules.mutators_line(liveops_mutators.info)
+    line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # đã dịch qua Loc.t
+    line.font_size = head.font_size
+    line.outline_size = head.outline_size + 2
+    line.pixel_size = head.pixel_size
+    line.modulate = Color("#EBD6FF")
+    line.outline_modulate = Color("#2A1546")
+    line.billboard = head.billboard
+    line.position = Vector3(0.0, -0.5, 0.0)
+    head.add_child(line)
+
+
+func _liveops_gate(confirm: ModalPopup) -> void:
+    var line := Label.new()
+    line.name = "WeeklyMutators"
+    line.text = LiveOpsRules.mutators_line()
+    line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    CozyTheme.label_style(line, 24, Color("#7A3FB8"), false, 0)
+    confirm.body.add_child(line)
+    var hint := Label.new()
+    hint.text = Loc.t("Rạn Nứt Tuần: cùng 5 phòng cho mọi người trong tuần, áp 2 luật trên, tính điểm Bảng Xếp Hạng.")
+    hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.theme_type_variation = &"MutedLabel"
+    confirm.body.add_child(hint)
+    if game.has_method("_liveops_open_leaderboard"):
+        var board := Button.new()
+        board.name = "LeaderboardButton"
+        board.text = "Bảng Xếp Hạng"
+        board.custom_minimum_size = Vector2(300, 64)
+        board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        board.theme_type_variation = &"GhostButton"
+        board.pressed.connect(func() -> void:
+            confirm.close()
+            game._liveops_open_leaderboard("rift_week"))
+        confirm.body.add_child(board)
+    var weekly_button: Button = confirm.add_action("Rạn Nứt Tuần", start_weekly_run, true)
+    weekly_button.name = "WeeklyRunButton"

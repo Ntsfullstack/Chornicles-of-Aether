@@ -201,3 +201,104 @@ Suite `waveB2`: 53 test (27 test nền + 26 test Đợt A/B và liên quan), ch�
 3. **Một ván Rạn Nứt trọn 5 phòng:** cảm giác 6–8 phút, độ khó Chúc Phúc "cursed".
 4. **"Chơi lại từ đầu" trong Cài đặt:** agent slots cho biết giờ nó xoá rồi tạo lại slot đang chơi. Tôi chưa kiểm bằng mắt.
 5. **Điểm Rạn Nứt** mới chỉ tích luỹ, chưa có shop để đổi. Icon đang là cục vàng vì KayKit không có model tinh thể.
+
+---
+
+## CHẶNG 3 — Đợt C (C1 + C2)
+
+Bốn agent làm việc: backend, village (C1), netclient và season (C2). File nào thuộc agent nào, hợp đồng API và công thức tuần ghi trong `C:/tmp/waves/WAVE_C_CONTRACTS.md`.
+
+### Tính năng
+| Hạng mục | Nội dung chính | File chính |
+|---|---|---|
+| C1 Nâng Cấp Làng | 4 công trình, cấp 1 → 5 (đòi nhân vật Lv 8/15/25/35):<br>• Lò Rèn: +0–10% tinh luyện từ +10, hoàn 0–20% vàng tẩy dòng, cấp 5 mở 4 công thức UR.<br>• Vườn Dược Thảo: 0,5–1,5 món/giờ khi offline, trần 8–16 h.<br>• Đèn Hải Đăng: trần 12 → 24 h, +0–20% Trang Sách Cổ.<br>• Bến Thuyền: cử 1–2 nhân vật phụ (không phải nhân vật đang chơi) đi 4 h / 8 h, mang về vàng, Trang Sách Cổ, Đá Khóa Dòng và EXP cho chính nhân vật phụ đó (cộng khi tải khay đó).<br>Bảng ở (3.3, 0, -6.6), bến ở (28.5, 0, 6.5) có ao nhỏ. | `data/world/village_upgrades.json`, `prototype/rpg/village_meta.gd`, `ui/village_upgrade_popup.gd`, `ui/expedition_popup.gd` |
+| C2 Backend | Cloudflare Workers + D1, không phụ thuộc runtime nào:<br>• auth thiết bị / mã khôi phục 8 ký tự / liên kết Game Center & Play Games;<br>• cloud save có kiểm `base_updated_at` (409), giới hạn 256 KB;<br>• đột biến tuần, leaderboard theo lớp có sanity check, ghost ±15%;<br>• thư thưởng tuần (cron thứ Hai, Top 1/5/10/50%), season, `DELETE /api/account`.<br>**CHƯA DEPLOY.** | `backend/` (README tiếng Việt), `migrations/0001_init.sql` |
+| C2 Client offline-first | `net_client.gd`:<br>• `BASE_URL` rỗng = 0 request, trả `offline` ở khung sau;<br>• hàng chờ gửi lại tối đa 50 mục.<br>Cloud save tối đa 1 lần/60 s, có popup xung đột.<br>Rạn Nứt Tuần: cùng seed, 2 luật đột biến, có dòng báo trong ván.<br>Bảng Xếp Hạng: offline hiện kỷ lục cục bộ.<br>Đấu Bóng Ma: offline tự tạo bóng ma ×0,9–1,1; cột ở (-29, 0, -22.5).<br>Popup Tài Khoản (mã khôi phục / khôi phục / xoá dữ liệu) trong Menu tạm dừng. | `prototype/net/*`, `data/liveops/mutators.json` (giống từng byte `backend/mutators.pool.json`) |
+| C2 Hành Trình Mùa | 30 ngày, 50 cấp, tổng 11 074 XP.<br>• Nhiệm vụ: 3 nhiệm vụ ngày + 5 nhiệm vụ tuần, lấy từ hoạt động có sẵn (Rạn Nứt, boss, rèn, câu cá, Ủy Thác, hầm, Tháp).<br>• Nhánh miễn phí hào phóng. Nhánh cao cấp chỉ có trang trí và tiện lợi; `purchase_premium()` là stub, **không có mã thanh toán**.<br>• Hết mùa thì tự nhận các ô đã đạt; chống tua đồng hồ.<br>• Nút HUD "Mùa" đặt cạnh "7 Ngày". | `data/liveops/season_pass.json`, `prototype/net/season_pass.gd`, `ui/season_pass_popup.gd` |
+
+### Kiểm tra giao diện bằng Gemini + sửa lỗi
+- 69 ảnh trước sửa (VI/EN, 1600×900, 1280×720) ở `C:/tmp/waves/shots/waveC_qa/` kèm `REVIEW.md`. Ảnh sau sửa ở `C:/tmp/waves/shots/waveC_fix/`.
+- Ở bản EN, Gemini không thấy chữ tiếng Việt nào chưa dịch.
+- Tôi đã tự xem lại trước/sau cho các mục 1, 2, 6, và ảnh popup Nâng Cấp Làng / Rạn Nứt EN.
+
+| # | Lỗi | Sửa |
+|---|---|---|
+| 1 | Cột Đấu Bóng Ma bị cánh cối xay che | dời tới (-29, 0, -22.5), bãi cỏ trống phía tây cổng Rạn Nứt |
+| 2 | Nhãn nút HUD "Hành Trình Mùa" / "Season Journey" tràn, dính "Lantern" | nhãn ngắn "Mùa" / "Season" cỡ 15; căn giữa nhãn của mọi nút HUD |
+| 3 | Ô thưởng Mùa bị cắt (VI cấp 14; fr/es/pt/de) | ô rộng và cao hơn, icon nhỏ hơn: 0 ô bị cắt ở cả 7 ngôn ngữ |
+| 4 | Placeholder mã khôi phục EN bị cắt | "8-character code", ô nhập 340 px |
+| 5 | Banner nhận thưởng thám hiểm nằm sau popup và tràn | kết quả hiện ngay trong popup |
+| 6 | Bến thuyền đặt trên cỏ khô; biển chỉ đường xuyên qua thuyền | thêm ao nhỏ và cầu tàu; dời biển chỉ đường ra bờ |
+| 7 | Khung HP boss đè khung nhân vật (mọi boss, ở 1280) | `_fit_boss_frame()` co khung theo viewport |
+| 8 | Ván tuần không hiện luật đang áp | dòng "Đột Biến Tuần: …" dưới tiêu đề phòng |
+| 9 | Tiêu đề thẻ "Bến Thuyền Thám Hiểm" sát viền | chữ 23, tự xuống dòng, thêm lề |
+
+**Điều phối tự sửa thêm:**
+- Hành Trình Mùa không tìm thấy `NetClient`, vì node này là con của `LiveOps`. Đã sửa `_season_fetch_remote`.
+- Thêm `backend/*` vào `exclude_filter` của cả iOS và Android. Godot coi `.json` là resource, nên nếu không loại thì `package.json` và pool sẽ bị đóng gói vào game.
+
+### i18n
+- Gộp village, netclient, season, fixC: mỗi ngôn ngữ **3 608 mục**, 0 mục bị từ chối.
+- `i18n_coverage_test` (en): PASS.
+
+### Test
+- Suite `waveC2`: **55/56**. Chỉ fail `swamp_escape_test`, vốn đã chập chờn từ trước; chạy lại riêng 2 lần đều PASS. Lần chạy trước khi sửa (`waveC`): 56/56.
+- Test mới, đều exit 0 và 0 SCRIPT ERROR:
+
+  | Test | Số kiểm tra |
+  |---|---|
+  | `village_meta_test` | ~90 |
+  | `liveops_offline_fallback_test` | — |
+  | `season_pass_test` | 140 |
+
+- Backend: `cd backend && npm test` (chạy `node --experimental-sqlite --test`) → **30/30 PASS**. Mock D1 dùng SQLite thật nên chạy đúng SQL migration. Latency trên mock: p95 ≤ 12 ms.
+- Android `export_exclude_check`: `wrongly_excluded=0`.
+
+### Cần ông quyết / kiểm
+1. **Gói cao cấp của Mùa:** hiện tính theo từng mùa (reset khi qua mùa) và lưu theo khay. Cần chốt trước khi làm thanh toán thật.
+2. **Trang trí** (khung avatar, hào quang, danh hiệu mùa/leaderboard) mới chỉ là id trong danh sách, chưa có chỗ hiển thị.
+3. **Deploy backend:**
+   - tạo tài khoản Cloudflare;
+   - chạy `wrangler d1 create`, điền `database_id`, apply migration, rồi `wrangler deploy`;
+   - đặt `BASE_URL` trong `prototype/net/net_client.gd` (hoặc `[liveops] base_url` trong `project.godot`);
+   - phần online mới chỉ được kiểm với server giả, cần chạy thử bằng `wrangler dev`.
+4. **Bảo mật backend:**
+   - server chưa xác minh chữ ký Game Center / Play Games;
+   - chưa có rate limit;
+   - các hằng số sanity check của leaderboard đang là ước lượng.
+5. **Cân bằng Đợt C cần ông duyệt:** chi phí nâng cấp làng, tốc độ Vườn, EXP thám hiểm, đường XP của Mùa.
+6. **Popup Tài Khoản** chỉ có trong Menu tạm dừng, chưa có ở màn hình chính.
+7. **Chữ thưởng Mùa** ở 1280×720 khá nhỏ (13 px).
+
+---
+
+## TỔNG KẾT (A + B + C)
+
+### Commit
+| Chặng | Commit | Nội dung |
+|---|---|---|
+| 0 | `c2d032e` | lazy race folk / lazy R2–R9; sửa exclude export |
+| 1 | `4b11f60` | Đợt A |
+| 2 | `ac83e74` | Đợt B |
+| 3 | commit kế tiếp | Đợt C |
+
+### Boot và RAM (headless, máy đang chạy IDE)
+| Lần đo | `first_frame_ms` (mục tiêu < 5000) | RAM tĩnh cuối `_ready` (mục tiêu < 260 MB) |
+|---|---|---|
+| Chặng 0 (nguồn) | trung vị ~4750 | 253 MB |
+| Sau Đợt C | 4834 / 4830 (một lần 13 755 khi máy bận, `load_ms` 10 s) | **262 MB** |
+
+- RAM sau Đợt C **vượt mục tiêu 2 MB**. Phần tăng khoảng 9 MB đến từ hệ thống mới của 3 đợt: NPC/cổng/bảng ở làng, UI, LiveOps.
+- Nên đo lại trên thiết bị thật. Nếu cần, thu gọn bằng cách dựng lười các popup / cổng endgame.
+
+### Bản dịch
+6 ngôn ngữ × 3 608 mục. `i18n_coverage_test` en: 0 chuỗi còn tiếng Việt.
+
+### Kiểm tra giao diện
+Mỗi đợt đều được Gemini chụp và review, sửa lỗi, rồi chụp lại. Tôi tự xem các ảnh lỗi nặng trước và sau sửa:
+
+| Đợt | Ảnh trước sửa | Ảnh sau sửa |
+|---|---|---|
+| A | `C:/tmp/waves/shots/waveA/` | `waveA_fix/` |
+| B | `C:/tmp/waves/shots/waveB/` | `waveB_fix/` |
+| C | `C:/tmp/waves/shots/waveC_qa/` | `waveC_fix/` |

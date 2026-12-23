@@ -1,0 +1,1400 @@
+{
+ "_doc": "Hành Trình Mùa (Đợt C2). xp = XP cần để lên cấp này từ cấp trước (cấp 1 = 0). free: hào phóng; premium: chỉ trang trí + tiện lợi nhỏ, không chỉ số.",
+ "season_days": 30,
+ "epoch": 1767225600,
+ "max_level": 50,
+ "daily_count": 3,
+ "weekly_count": 5,
+ "levels": [
+  {
+   "level": 1,
+   "xp": 0,
+   "free": {
+    "gold": 160,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "avatar_frame_season_bronze"
+    ]
+   }
+  },
+  {
+   "level": 2,
+   "xp": 130,
+   "free": {
+    "gold": 180,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 3,
+   "xp": 134,
+   "free": {
+    "gold": 200,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ],
+     [
+      "martial_tome_fragment",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 4,
+   "xp": 138,
+   "free": {
+    "gold": 210,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ],
+     [
+      "appraisal_scroll",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 5,
+   "xp": 142,
+   "free": {
+    "gold": 220,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ],
+     [
+      "reforge_stone",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 6,
+   "xp": 146,
+   "free": {
+    "gold": 240,
+    "items": [
+     [
+      "martial_tome_fragment",
+      1
+     ],
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 7,
+   "xp": 150,
+   "free": {
+    "gold": 260,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 8,
+   "xp": 154,
+   "free": {
+    "gold": 270,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 9,
+   "xp": 158,
+   "free": {
+    "gold": 280,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ],
+     [
+      "martial_tome_fragment",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 10,
+   "xp": 162,
+   "free": {
+    "gold": 300,
+    "items": [
+     [
+      "stone_affix_lock",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "aura_season_mist"
+    ]
+   }
+  },
+  {
+   "level": 11,
+   "xp": 166,
+   "free": {
+    "gold": 320,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 12,
+   "xp": 170,
+   "free": {
+    "gold": 330,
+    "items": [
+     [
+      "martial_tome_fragment",
+      1
+     ],
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 13,
+   "xp": 174,
+   "free": {
+    "gold": 340,
+    "items": [
+     [
+      "ore_iron",
+      5
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 14,
+   "xp": 178,
+   "free": {
+    "gold": 360,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ],
+     [
+      "appraisal_scroll",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 15,
+   "xp": 182,
+   "free": {
+    "gold": 380,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ],
+     [
+      "reforge_stone",
+      2
+     ],
+     [
+      "martial_tome_fragment",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "reforge_stone",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 16,
+   "xp": 186,
+   "free": {
+    "gold": 390,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 17,
+   "xp": 190,
+   "free": {
+    "gold": 400,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 18,
+   "xp": 194,
+   "free": {
+    "gold": 420,
+    "items": [
+     [
+      "martial_tome_fragment",
+      1
+     ],
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 19,
+   "xp": 198,
+   "free": {
+    "gold": 440,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 20,
+   "xp": 202,
+   "free": {
+    "gold": 450,
+    "items": [
+     [
+      "stone_affix_lock",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "avatar_frame_season_silver"
+    ]
+   }
+  },
+  {
+   "level": 21,
+   "xp": 206,
+   "free": {
+    "gold": 460,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ],
+     [
+      "martial_tome_fragment",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 22,
+   "xp": 210,
+   "free": {
+    "gold": 480,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 23,
+   "xp": 214,
+   "free": {
+    "gold": 500,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 24,
+   "xp": 218,
+   "free": {
+    "gold": 510,
+    "items": [
+     [
+      "martial_tome_fragment",
+      1
+     ],
+     [
+      "jar_mana",
+      3
+     ],
+     [
+      "appraisal_scroll",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 25,
+   "xp": 222,
+   "free": {
+    "gold": 520,
+    "items": [
+     [
+      "ore_copper",
+      4
+     ],
+     [
+      "reforge_stone",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "title_season_wanderer"
+    ]
+   }
+  },
+  {
+   "level": 26,
+   "xp": 226,
+   "free": {
+    "gold": 540,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 27,
+   "xp": 230,
+   "free": {
+    "gold": 560,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ],
+     [
+      "martial_tome_fragment",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 28,
+   "xp": 234,
+   "free": {
+    "gold": 570,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 29,
+   "xp": 238,
+   "free": {
+    "gold": 580,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 30,
+   "xp": 242,
+   "free": {
+    "gold": 600,
+    "items": [
+     [
+      "stone_affix_lock",
+      1
+     ],
+     [
+      "martial_tome_fragment",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "aura_season_starfall"
+    ]
+   }
+  },
+  {
+   "level": 31,
+   "xp": 246,
+   "free": {
+    "gold": 620,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 32,
+   "xp": 250,
+   "free": {
+    "gold": 630,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 33,
+   "xp": 254,
+   "free": {
+    "gold": 640,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ],
+     [
+      "martial_tome_fragment",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 34,
+   "xp": 258,
+   "free": {
+    "gold": 660,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ],
+     [
+      "appraisal_scroll",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 35,
+   "xp": 262,
+   "free": {
+    "gold": 680,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ],
+     [
+      "reforge_stone",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "reforge_stone",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 36,
+   "xp": 266,
+   "free": {
+    "gold": 690,
+    "items": [
+     [
+      "martial_tome_fragment",
+      2
+     ],
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 37,
+   "xp": 270,
+   "free": {
+    "gold": 700,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 38,
+   "xp": 274,
+   "free": {
+    "gold": 720,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 39,
+   "xp": 278,
+   "free": {
+    "gold": 740,
+    "items": [
+     [
+      "ore_silver",
+      3
+     ],
+     [
+      "martial_tome_fragment",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 40,
+   "xp": 282,
+   "free": {
+    "gold": 750,
+    "items": [
+     [
+      "stone_affix_lock",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "avatar_frame_season_gold"
+    ]
+   }
+  },
+  {
+   "level": 41,
+   "xp": 286,
+   "free": {
+    "gold": 760,
+    "items": [
+     [
+      "ore_gold",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 42,
+   "xp": 290,
+   "free": {
+    "gold": 780,
+    "items": [
+     [
+      "martial_tome_fragment",
+      2
+     ],
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 43,
+   "xp": 294,
+   "free": {
+    "gold": 800,
+    "items": [
+     [
+      "ore_gold",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 44,
+   "xp": 298,
+   "free": {
+    "gold": 810,
+    "items": [
+     [
+      "jar_mana",
+      3
+     ],
+     [
+      "appraisal_scroll",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 45,
+   "xp": 302,
+   "free": {
+    "gold": 820,
+    "items": [
+     [
+      "ore_gold",
+      2
+     ],
+     [
+      "reforge_stone",
+      2
+     ],
+     [
+      "martial_tome_fragment",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "reforge_stone",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 46,
+   "xp": 306,
+   "free": {
+    "gold": 840,
+    "items": [
+     [
+      "stone_heal",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 47,
+   "xp": 310,
+   "free": {
+    "gold": 860,
+    "items": [
+     [
+      "ore_gold",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 48,
+   "xp": 314,
+   "free": {
+    "gold": 870,
+    "items": [
+     [
+      "martial_tome_fragment",
+      2
+     ],
+     [
+      "jar_mana",
+      3
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 49,
+   "xp": 318,
+   "free": {
+    "gold": 880,
+    "items": [
+     [
+      "ore_gold",
+      2
+     ]
+    ]
+   },
+   "premium": {
+    "items": [
+     [
+      "appraisal_scroll",
+      1
+     ]
+    ],
+    "cosmetics": []
+   }
+  },
+  {
+   "level": 50,
+   "xp": 322,
+   "free": {
+    "gold": 900,
+    "items": [
+     [
+      "stone_affix_lock",
+      1
+     ]
+    ]
+   },
+   "premium": {
+    "items": [],
+    "cosmetics": [
+     "aura_season_aether",
+     "title_season_legend"
+    ]
+   }
+  }
+ ],
+ "daily_pool": [
+  {
+   "id": "d_login",
+   "name": "Ghé Làng Lam Vụ hôm nay",
+   "event": "login",
+   "target": 1,
+   "xp": 40,
+   "min_level": 1
+  },
+  {
+   "id": "d_kill_10",
+   "name": "Hạ 10 quái vật",
+   "event": "kill",
+   "target": 10,
+   "xp": 50,
+   "min_level": 1
+  },
+  {
+   "id": "d_kill_20",
+   "name": "Hạ 20 quái vật",
+   "event": "kill",
+   "target": 20,
+   "xp": 60,
+   "min_level": 2
+  },
+  {
+   "id": "d_kill_40",
+   "name": "Hạ 40 quái vật",
+   "event": "kill",
+   "target": 40,
+   "xp": 80,
+   "min_level": 6
+  },
+  {
+   "id": "d_fish_3",
+   "name": "Câu được 3 con cá",
+   "event": "fish",
+   "target": 3,
+   "xp": 60,
+   "min_level": 3
+  },
+  {
+   "id": "d_forge_1",
+   "name": "Tinh luyện hoặc rèn ở Lò Hagan 1 lần",
+   "event": "forge",
+   "target": 1,
+   "xp": 60,
+   "min_level": 3
+  },
+  {
+   "id": "d_bounty_2",
+   "name": "Nộp 2 Ủy Thác",
+   "event": "bounty",
+   "target": 2,
+   "xp": 60,
+   "min_level": 4
+  },
+  {
+   "id": "d_dungeon_1",
+   "name": "Chinh phục 1 hầm ngục",
+   "event": "dungeon_clear",
+   "target": 1,
+   "xp": 70,
+   "min_level": 8
+  },
+  {
+   "id": "d_boss_1",
+   "name": "Hạ 1 Boss",
+   "event": "boss_kill",
+   "target": 1,
+   "xp": 70,
+   "min_level": 8
+  },
+  {
+   "id": "d_rift_1",
+   "name": "Khép 1 Rạn Nứt Aether",
+   "event": "rift_run",
+   "target": 1,
+   "xp": 80,
+   "min_level": 15
+  },
+  {
+   "id": "d_spire_2",
+   "name": "Vượt 2 tầng Tháp Aether",
+   "event": "spire_floor",
+   "target": 2,
+   "xp": 70,
+   "min_level": 15
+  }
+ ],
+ "weekly_pool": [
+  {
+   "id": "w_login_5",
+   "name": "Ghé làng 5 ngày trong tuần",
+   "event": "login",
+   "target": 5,
+   "xp": 260,
+   "min_level": 1
+  },
+  {
+   "id": "w_daily_12",
+   "name": "Hoàn thành 12 nhiệm vụ ngày",
+   "event": "daily_mission",
+   "target": 12,
+   "xp": 300,
+   "min_level": 1
+  },
+  {
+   "id": "w_kill_250",
+   "name": "Hạ 250 quái vật",
+   "event": "kill",
+   "target": 250,
+   "xp": 280,
+   "min_level": 1
+  },
+  {
+   "id": "w_fish_15",
+   "name": "Câu được 15 con cá",
+   "event": "fish",
+   "target": 15,
+   "xp": 280,
+   "min_level": 3
+  },
+  {
+   "id": "w_forge_5",
+   "name": "Tinh luyện hoặc rèn 5 lần",
+   "event": "forge",
+   "target": 5,
+   "xp": 260,
+   "min_level": 3
+  },
+  {
+   "id": "w_bounty_10",
+   "name": "Nộp 10 Ủy Thác",
+   "event": "bounty",
+   "target": 10,
+   "xp": 300,
+   "min_level": 4
+  },
+  {
+   "id": "w_dungeon_5",
+   "name": "Chinh phục 5 hầm ngục",
+   "event": "dungeon_clear",
+   "target": 5,
+   "xp": 300,
+   "min_level": 8
+  },
+  {
+   "id": "w_boss_6",
+   "name": "Hạ 6 Boss",
+   "event": "boss_kill",
+   "target": 6,
+   "xp": 300,
+   "min_level": 8
+  },
+  {
+   "id": "w_rift_4",
+   "name": "Khép 4 Rạn Nứt Aether",
+   "event": "rift_run",
+   "target": 4,
+   "xp": 320,
+   "min_level": 15
+  },
+  {
+   "id": "w_spire_10",
+   "name": "Vượt 10 tầng Tháp Aether",
+   "event": "spire_floor",
+   "target": 10,
+   "xp": 320,
+   "min_level": 15
+  }
+ ],
+ "cosmetics": {
+  "avatar_frame_season_bronze": {
+   "kind": "avatar_frame",
+   "name": "Khung Avatar Mùa · Đồng"
+  },
+  "avatar_frame_season_silver": {
+   "kind": "avatar_frame",
+   "name": "Khung Avatar Mùa · Bạc"
+  },
+  "avatar_frame_season_gold": {
+   "kind": "avatar_frame",
+   "name": "Khung Avatar Mùa · Vàng"
+  },
+  "aura_season_mist": {
+   "kind": "aura",
+   "name": "Hào Quang Sương Lam"
+  },
+  "aura_season_starfall": {
+   "kind": "aura",
+   "name": "Hào Quang Sao Rơi"
+  },
+  "aura_season_aether": {
+   "kind": "aura",
+   "name": "Hào Quang Aether"
+  },
+  "title_season_wanderer": {
+   "kind": "title",
+   "name": "Danh Hiệu: Lữ Khách Mùa"
+  },
+  "title_season_legend": {
+   "kind": "title",
+   "name": "Danh Hiệu: Huyền Thoại Mùa"
+  }
+ }
+}

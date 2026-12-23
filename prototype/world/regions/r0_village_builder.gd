@@ -78,6 +78,8 @@ func build(host: Node3D) -> void:
     _add_lighthouse_lantern(host)
     _add_shared_stash_chest(host)  # Slots B2: Rương Chung tài khoản
     _add_endgame_gates(host)  # Endgame B4/B5: cổng Rạn Nứt Aether + Tháp Aether
+    preload("res://prototype/net/ghost_arena_post.gd").build(self, host)  # LiveOps C2: cột Đấu Bóng Ma cạnh cổng Rạn Nứt
+    _add_village_meta_spots(host)  # Village meta C1: bảng Nâng Cấp Làng + Bến Thuyền
     _add_story_lyra(host)  # Story B1: Lyra đồng hành
     if not host.has_meta("capture_region"):
         VFX.fireflies(self, Vector3(0.0, 1.8, 0.0), Vector3(26.0, 1.4, 26.0))
@@ -1674,3 +1676,162 @@ func _add_story_lyra(host: Node3D) -> void:
         return
     StoryCastScript.spawn_lyra(self, host, "r0_village", "Eira", Callable(),
         func(p: Vector2) -> bool: return _plaza_sdf(p) < -1.0)
+
+
+# ---------- Village meta (Đợt C1): bảng Nâng Cấp Làng + Bến Thuyền Thám Hiểm ----------
+## Bảng gỗ "Nâng Cấp Làng" ở bãi cỏ phía bắc quảng trường, giữa đường Bắc và chợ Bram (mở popup Nâng Cấp Làng).
+## Bến Thuyền ở cổng Đông, phía nam đường ra Bờ Biển (mở popup Thám Hiểm). Hai chỗ đã dò trống: không chạm nhà,
+## cây/bụi (nature.json), cột đèn, Rương Chung, cổng Rạn Nứt/Tháp, NPC.
+## set_village_levels(levels): dải ruy-băng dưới bảng dài theo cấp từng công trình; Bến cấp ≥3 thêm thuyền thứ hai.
+const VILLAGE_BOARD_AT := Vector3(3.3, 0.0, -6.6)
+const VILLAGE_DOCK_AT := Vector3(28.5, 0.0, 6.5)
+const VILLAGE_RIBBON_COLORS := {"forge": Color("#C8553D"), "garden": Color("#6E9E4B"), "lighthouse": Color("#E8B64C"), "dock": Color("#4F8FBF")}
+var village_board: Node3D
+var village_dock: Node3D
+var _village_ribbons: Dictionary = {}
+var _village_second_boat: Node3D
+
+func _add_village_meta_spots(host: Node3D) -> void:
+    village_board = _village_board(host)
+    village_dock = _village_dock(host)
+
+func _village_label(parent: Node3D, text: String, height: float) -> void:
+    var label := Label3D.new()
+    label.text = text
+    label.font_size = 40
+    label.outline_size = 9
+    label.pixel_size = 0.008
+    label.position = Vector3(0.0, height, 0.0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.no_depth_test = true
+    label.render_priority = 10
+    label.outline_render_priority = 9
+    label.visibility_range_end = 30.0
+    parent.add_child(label)
+
+func _village_box(parent: Node3D, size: Vector3, at: Vector3, color: Color, yaw_deg: float = 0.0) -> MeshInstance3D:
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = size
+    mesh.mesh = box
+    mesh.position = at
+    mesh.rotation_degrees.y = yaw_deg
+    mesh.material_override = _material(color)
+    parent.add_child(mesh)
+    return mesh
+
+func _village_board(host: Node3D) -> Node3D:
+    var board := Node3D.new()
+    board.name = "VillageUpgradeBoard"
+    board.position = VILLAGE_BOARD_AT
+    add_child(board)
+    var wood := Color("#8A5A3B")
+    for side: float in [-1.05, 1.05]:
+        _village_box(board, Vector3(0.18, 2.5, 0.18), Vector3(side, 1.25, 0.0), wood.darkened(0.15))
+    _village_box(board, Vector3(2.5, 1.3, 0.12), Vector3(0.0, 1.85, 0.0), wood)
+    _village_box(board, Vector3(2.75, 0.14, 0.34), Vector3(0.0, 2.6, 0.0), wood.darkened(0.25))
+    # Giấy dán trên bảng.
+    var papers := [[Vector3(-0.68, 2.0, 0.07), Color("#F2E6C9")], [Vector3(-0.05, 1.82, 0.07), Color("#E9DDBF")],
+        [Vector3(0.62, 2.02, 0.07), Color("#F5EBD3")]]
+    for p: Array in papers:
+        _village_box(board, Vector3(0.5, 0.62, 0.02), p[0], p[1])
+    # Ruy-băng cấp công trình: 4 dải, mỗi cấp một đoạn.
+    var i: int = 0
+    for id: String in ["forge", "garden", "lighthouse", "dock"]:
+        var ribbon := Node3D.new()
+        ribbon.name = "Ribbon_" + id
+        ribbon.position = Vector3(-0.78 + float(i) * 0.52, 1.16, 0.08)
+        board.add_child(ribbon)
+        _village_ribbons[id] = ribbon
+        i += 1
+    _village_label(board, "Nâng Cấp Làng", 3.25)
+    _box_collision(VILLAGE_BOARD_AT + Vector3(0.0, 1.2, 0.0), Vector3(2.4, 2.4, 0.4))
+    npcs.append({"node": board, "prompt": "Nâng Cấp Làng", "action": Callable(host, "_village_open_upgrades")})
+    set_village_levels({})
+    return board
+
+func _village_dock(host: Node3D) -> Node3D:
+    var dock := Node3D.new()
+    dock.name = "ExpeditionDock"
+    dock.position = VILLAGE_DOCK_AT
+    dock.rotation_degrees.y = 90.0
+    add_child(dock)
+    var plank := Color("#9C6B45")
+    # fixC: ao nước nông nhỏ dưới thuyền để đọc ra là "bến" (không còn thuyền nằm trên cỏ khô).
+    # Hai đĩa elip mỏng nâng nhẹ khỏi mặt đất (bờ cát y 0.025, nước y 0.05) → không z-fight với nền.
+    _village_pond(dock, Vector3(0.0, 0.0, 0.75), Vector2(2.75, 2.35))
+    # Cầu tàu gỗ hẹp ở mép ao + cọc ở bốn góc.
+    _village_box(dock, Vector3(3.4, 0.16, 0.9), Vector3(0.0, 0.12, -1.45), plank)
+    for x: float in [-1.6, 1.6]:
+        for z: float in [-1.0, -1.9]:
+            _village_box(dock, Vector3(0.18, 0.9, 0.18), Vector3(x, 0.45, z), plank.darkened(0.3))
+    var boat_scene := load(HEX_EXTRA + "boat.gltf") as PackedScene
+    if boat_scene != null:
+        var boat: Node3D = boat_scene.instantiate()
+        boat.name = "Boat"
+        boat.scale = Vector3.ONE * 5.2
+        boat.position = Vector3(0.0, 0.04, 0.2)
+        boat.rotation_degrees.y = 90.0
+        dock.add_child(boat)
+        _village_second_boat = boat_scene.instantiate()
+        _village_second_boat.name = "Boat2"
+        _village_second_boat.scale = Vector3.ONE * 4.2
+        _village_second_boat.position = Vector3(0.3, 0.03, 1.95)
+        _village_second_boat.rotation_degrees.y = 80.0
+        _village_second_boat.visible = false
+        dock.add_child(_village_second_boat)
+    var sign_scene := load(CUSTOM_ENV + "wooden_signpost.glb") as PackedScene
+    if sign_scene != null:
+        var sign_post: Node3D = sign_scene.instantiate()
+        # fixC: đứng trên bờ, cạnh đầu cầu tàu (trước ở (-2.1, -1.0) đâm xuyên mạn thuyền lớn).
+        sign_post.position = Vector3(-2.35, 0.0, -2.05)
+        dock.add_child(sign_post)
+    var crate_scene := load(FANTASY_PROPS + "Crate_Wooden.gltf") as PackedScene
+    if crate_scene != null:
+        var crate: Node3D = crate_scene.instantiate()
+        crate.position = Vector3(1.25, 0.2, -1.5)
+        crate.scale = Vector3.ONE * 0.7
+        dock.add_child(crate)
+    _village_label(dock, "Bến Thuyền Thám Hiểm", 2.6)
+    # Phủ cả mặt ao (thuyền xoay 90°: trục z cục bộ = +x thế giới); mép tây/bắc/nam vẫn trong bán kính tương tác 4 m.
+    _box_collision(VILLAGE_DOCK_AT + Vector3(0.75, 0.45, 0.0), Vector3(4.7, 0.9, 5.5))
+    npcs.append({"node": dock, "prompt": "Bến Thuyền Thám Hiểm", "action": Callable(host, "_village_open_expedition")})
+    return dock
+
+## Ao nông elip (bờ cát + mặt nước) cho Bến Thuyền; chỉ là hình trang trí, va chạm do _box_collision của bến lo.
+func _village_pond(parent: Node3D, at: Vector3, radii: Vector2) -> void:
+    for layer: Array in [[1.0 + 0.45 / radii.x, 0.025, Color("#C9B27A")], [1.0, 0.05, Color("#4E9FC4")]]:
+        var disc := MeshInstance3D.new()
+        disc.name = "DockPondBank" if float(layer[0]) > 1.0 else "DockPondWater"
+        var cyl := CylinderMesh.new()
+        cyl.top_radius = 1.0
+        cyl.bottom_radius = 1.0
+        cyl.height = 0.02
+        cyl.radial_segments = 40
+        cyl.rings = 1
+        disc.mesh = cyl
+        var k: float = float(layer[0])
+        disc.scale = Vector3(radii.x * k, 1.0, radii.y * k)
+        disc.position = at + Vector3(0.0, float(layer[1]), 0.0)
+        disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = layer[2]
+        mat.roughness = 0.9 if k > 1.0 else 0.12
+        mat.metallic_specular = 0.2 if k > 1.0 else 0.7
+        disc.material_override = mat
+        parent.add_child(disc)
+
+## Cập nhật trang trí theo cấp: {"forge": 1..5, ...}. Thiếu khóa → cấp 1.
+func set_village_levels(levels: Dictionary) -> void:
+    for id: String in _village_ribbons:
+        var ribbon: Node3D = _village_ribbons[id]
+        if not is_instance_valid(ribbon):
+            continue
+        for child: Node in ribbon.get_children():
+            child.queue_free()
+        var lv: int = clampi(int(levels.get(id, 1)), 1, 5)
+        var color: Color = VILLAGE_RIBBON_COLORS.get(id, Color.WHITE)
+        for k: int in lv:
+            _village_box(ribbon, Vector3(0.34, 0.15, 0.03), Vector3(0.0, -0.18 * float(k), 0.0), color.lightened(0.06 * float(k)))
+    if is_instance_valid(_village_second_boat):
+        _village_second_boat.visible = int(levels.get("dock", 1)) >= 3

@@ -236,6 +236,8 @@ func _on_floor_cleared() -> void:
     lines.append_array(check_milestones())
     game.char_stats.changed.emit()
     floor_cleared.emit(current_floor)
+    if game.has_method("_season_record"):
+        game._season_record("spire_floor")  # Season pass C2
     game._save_game()
     Sfx.stinger(&"victory")
     popup = ModalPopup.open(game.popup_layer, Loc.t("Tầng %d hoàn thành") % current_floor, 820)

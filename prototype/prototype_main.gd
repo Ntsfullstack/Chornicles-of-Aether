@@ -333,6 +333,7 @@ func _ready() -> void:
     instance_dungeon.setup(self)
     instance_dungeon.restore(_instance_clears_saved)
     _endgame_setup()  # Endgame B4/B5: Rạn Nứt, Tháp Aether, độ khó hầm (khối cuối file)
+    _liveops_setup()  # LiveOps C2: net/cloud save/đột biến tuần/xếp hạng/bóng ma (khối cuối file)
     if mystic_caches != null:
         mystic_caches.restore(_mystic_caches_saved)
     _items_sync_codex()  # Items B6: Codex vùng hoàn tất
@@ -341,6 +342,8 @@ func _ready() -> void:
     _build_ui()
     _ftue_build_hud()
     _daily_boot()
+    _village_boot()  # Village meta C1 (khối cuối file)
+    _season_boot()  # Season pass C2 (khối cuối file)
     await _boot_mark("ui")
     var router_for_select := get_node_or_null("/root/Router")
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
@@ -2020,6 +2023,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         _finish_breakthrough_trial.call_deferred(true)
         return
     _record_bestiary(enemy)
+    _season_on_enemy_defeated(enemy)  # Season pass C2: kill / boss_kill
     Sfx.at(&"enemy_death", enemy.global_position)
     if enemy.rank == "boss":
         Sfx.stinger(&"victory")
@@ -2501,6 +2505,7 @@ func _open_menu() -> void:
     popup.body.add_child(GraphicsSettings.picker(apply_graphics))
     popup.body.add_child(_make_label("Ngôn ngữ"))
     popup.body.add_child(preload("res://prototype/ui/main_menu.gd").language_picker())
+    _liveops_menu_rows(popup)  # LiveOps C2: Tài khoản (mã khôi phục / xoá dữ liệu)
     popup.add_action("Chơi lại từ đầu", func():
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
@@ -2716,7 +2721,9 @@ func _load_game(data: Dictionary) -> void:
     if data.is_empty():
         return
     _daily_load(data)
+    _season_load(data)  # Season pass C2: khoá "season" (save cũ thiếu → mặc định)
     char_stats.from_dict(data.get("stats", {}))
+    _village_load(data)  # Village meta C1: khoá "village" + EXP thám hiểm chờ của khay này
     char_stats.complete_breakthrough_trial(false)
     quest_manager.set_player_level(char_stats.level)
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
@@ -2731,6 +2738,7 @@ func _load_game(data: Dictionary) -> void:
     resume_dungeon_room = int(data.get("dungeon_room", 0))
     _instance_clears_saved = data.get("instance_dungeons", {})
     _endgame_load(data)  # Endgame B4/B5
+    _liveops_load(data)  # LiveOps C2
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     _shrine_activated = bool(data.get("village_shrine", false))
@@ -2837,11 +2845,15 @@ func _save_game() -> void:
         "pending_treasure": _pending_treasure,
         "boss_gate_unlocked": _boss_gate_unlocked,
         "daily": _daily_to_save(),
+        "village": _village_to_save(),  # Village meta C1
+        "season": _season_to_save(),  # Season pass C2
+        "liveops": _liveops_to_save(),  # LiveOps C2
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
         "mystic_caches": mystic_caches.claimed if mystic_caches != null else [],
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
+    _liveops_after_save()  # LiveOps C2: cloud save (tối đa 1 lần/60 s)
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
 func _queue_save() -> void:
@@ -2862,6 +2874,7 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
         if char_stats != null and (booted or not boot_async):
             _save_game()
+            _liveops_on_quit()  # LiveOps C2
 
 func _quest_text() -> String:
     var tracked := quest_manager.tracked_quest()
@@ -3736,6 +3749,7 @@ func _attach_boss_frame(boss: PrototypeEnemy, title: String) -> void:
     boss_frame.anchor_right = 0.5
     boss_frame.offset_left = -360.0
     boss_frame.offset_right = 360.0
+    boss_frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
     boss_frame.offset_top = 92.0
     hud_layer.add_child(boss_frame)
     if breakthrough_button != null:
@@ -3762,6 +3776,24 @@ func _attach_boss_frame(boss: PrototypeEnemy, title: String) -> void:
     enemy_health_bars[boss] = hp
     boss.health_bar = hp
     EnemyElementOverlay.new().attach(hp, boss)
+    _fit_boss_frame()
+
+## fixC: khung boss căn giữa trên cùng không bao giờ lấn sang thẻ nhân vật (PlayerStatusBg) bên trái —
+## màn hẹp (vd 1280 hay có lề an toàn) thì thu hẹp đối xứng quanh tâm; màn rộng vẫn 720.
+func _fit_boss_frame() -> void:
+    if not is_instance_valid(boss_frame):
+        return
+    var half: float = 360.0
+    var status_bg := hud_root.get_node_or_null("PlayerStatusBg") as Control if hud_root != null else null
+    if status_bg != null:
+        var view_w: float = get_viewport().get_visible_rect().size.x
+        var status_right: float = status_bg.get_global_rect().end.x
+        half = clampf(view_w * 0.5 - status_right - 14.0, 220.0, 360.0)
+    boss_frame.offset_left = -half
+    boss_frame.offset_right = half
+    var hp := boss_frame.find_child("BossHealth", true, false) as ProgressBar
+    if hp != null:
+        hp.custom_minimum_size.x = maxf(160.0, half * 2.0 - 40.0)
 
 func _on_dungeon_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, element: String) -> void:
     if not in_dungeon or dungeon_room != 2 or dungeon_puzzle_solved:
@@ -3891,6 +3923,7 @@ func _on_boss_phase(phase: int) -> void:
 
 func _finish_dungeon(enemy: PrototypeEnemy) -> void:
     _dungeon_encounter = ""
+    _season_record("dungeon_clear")  # Season pass C2
     dungeon_root.set_gate_open("reward", true, true)
     if is_instance_valid(boss_frame):
         boss_frame.queue_free()
@@ -4417,6 +4450,7 @@ func _start_fishing(region: String) -> void:
     game.finished.connect(func(success: bool) -> void:
         if success:
             char_stats.record_fishing_catch(item_id)
+            _season_record("fish")  # Season pass C2
             var message: String = "Đã câu được " + ItemDB.get_item(item_id).item_name
             if _fragment_rng.randf() < 0.03:
                 var fragment: ItemData = ItemDB.get_item(FragmentDB.pick(region, _fragment_rng, "jewel"))
@@ -4438,6 +4472,7 @@ func _open_shop(mode: String) -> void:
     _set_hud_visible(false)
     get_tree().paused = true
     shop_menu = ShopMenu.open(popup_layer, char_stats, mode)
+    shop_menu.forged.connect(_season_on_shop_forged)  # Season pass C2
     shop_menu.tree_exiting.connect(func():
         shop_menu = null
         _set_hud_visible(true)
@@ -4898,8 +4933,14 @@ func _daily_make_hud_button(holder_name: String, slot: int, caption: String, ico
     b.add_child(ic)
     var text := CozyTheme.label_style(_label_text(caption), 15, CozyTheme.CREAM, false, 5)
     text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    text.position = Vector2(-6.0, 46.0)
-    text.size = Vector2(86.0, 24.0)
+    # fixC: neo giữa nút + nở đều hai bên → chữ dài hơn ô (vd "Lantern") vẫn canh giữa, không lệch phải.
+    text.anchor_left = 0.5
+    text.anchor_right = 0.5
+    text.offset_left = -43.0
+    text.offset_right = 43.0
+    text.offset_top = 46.0
+    text.offset_bottom = 70.0
+    text.grow_horizontal = Control.GROW_DIRECTION_BOTH
     b.add_child(text)
     b.pressed.connect(callback)
     holder.add_child(b)
@@ -4923,7 +4964,7 @@ func _daily_build_hud() -> void:
     daily_seven_badge.size = Vector2(24.0, 24.0)
     daily_seven_badge.visible = false
     daily_seven_button.add_child(daily_seven_badge)
-    daily_lantern_button = _daily_make_hud_button("LanternClaim", 5, "Đèn",
+    daily_lantern_button = _daily_make_hud_button("LanternClaim", 6, "Đèn",  # ô 5: Hành Trình Mùa (C2)
         load("res://prototype/icons/items/lantern_star.png") as Texture2D, _daily_open_lantern)
     daily_lantern_button.modulate = Color(1.0, 0.92, 0.62)
     if has_method("_apply_tutorial_hud"):
@@ -5114,6 +5155,7 @@ func _endgame_open_rift() -> void:
 func _endgame_open_spire() -> void:
     if aether_spire != null:
         aether_spire.open_gate()
+        _liveops_decorate_spire_gate()  # LiveOps C2: nút Bảng Xếp Hạng
 
 func _endgame_spire_floor() -> int:
     return int(aether_spire.highest_floor) if aether_spire != null else 0
@@ -5410,3 +5452,305 @@ func _story_metrics(metrics: Dictionary) -> void:
     metrics["story:twist"] = int(quest_manager.get_status("ch4_summit") == QuestManager.REWARDED)
     metrics["story:path_mercy"] = int(finale and path == "mercy")
     metrics["story:path_resolve"] = int(finale and path == "resolve")
+
+
+# ---------- Season pass (Đợt C2) ----------
+## Hành Trình Mùa 30 ngày: logic ở prototype/net/season_pass.gd (khóa save "season"), dữ liệu
+## data/liveops/season_pass.json, popup prototype/ui/season_pass_popup.gd. Mọi hoạt động gọi MỘT cửa
+## _season_record(event, amount): kill/boss_kill (_on_enemy_defeated), rift_run (aether_rift._complete_run),
+## spire_floor (aether_spire._on_floor_cleared), forge (ShopMenu.forged), fish (_start_fishing),
+## bounty (bounty_board.turn_in), dungeon_clear (instance_dungeon._finish, _finish_dungeon), login (boot/ngày mới).
+## Nút HUD "Hành Trình Mùa" cạnh "7 Ngày", nằm trong group "tutorial_hud_2" (hiện từ bậc hướng dẫn 2), có chấm đỏ.
+## Chạy hoàn toàn offline; nếu có prototype/net/net_client.gd thì hỏi GET /api/season/current (không chặn khung hình).
+const SeasonPassScript := preload("res://prototype/net/season_pass.gd")
+const SeasonPassPopupScript := preload("res://prototype/ui/season_pass_popup.gd")
+const SEASON_HUD_SLOT := 5
+const SEASON_TICK_SECONDS := 30.0
+var season_pass: RefCounted
+var season_button: Button
+var season_badge: Panel
+var _season_saved: Dictionary = {}
+var _season_timer: Timer
+
+func _season() -> RefCounted:
+    if season_pass == null:
+        season_pass = SeasonPassScript.new()
+        season_pass.restore(_season_saved)
+    return season_pass
+
+func _season_load(data: Dictionary) -> void:
+    var saved: Variant = data.get("season", {})
+    _season_saved = (saved as Dictionary).duplicate(true) if saved is Dictionary else {}
+    season_pass = null
+
+func _season_to_save() -> Dictionary:
+    return _season().to_save() if season_pass != null else _season_saved.duplicate(true)
+
+func _season_boot() -> void:
+    _season_sync()
+    _season_build_hud()
+    if _season_timer == null:
+        _season_timer = Timer.new()
+        _season_timer.name = "SeasonTimer"
+        _season_timer.wait_time = SEASON_TICK_SECONDS
+        _season_timer.timeout.connect(_season_sync)
+        add_child(_season_timer)
+        _season_timer.start()
+    _season_fetch_remote()
+    _season_refresh()
+
+## Đồng bộ ngày/tuần/mùa; ngày mới → nhiệm vụ "login"; qua mùa → cộng phần thưởng tự nhận.
+func _season_sync() -> void:
+    if char_stats == null:
+        return
+    var s: RefCounted = _season()
+    var result: Dictionary = s.sync(char_stats.level)
+    if bool(result.get("new_day", false)):
+        _season_record("login")
+    if not s.pending_grants.is_empty():
+        var n: int = s.apply_pending(char_stats)
+        if n > 0:
+            _show_progress_banner(Loc.t("Mùa cũ đã khép · tự nhận %d phần thưởng còn lại") % n)
+        _queue_save()
+    if bool(result.get("rolled", false)) or bool(result.get("new_week", false)):
+        _queue_save()
+    _season_refresh()
+
+## Cửa ghi nhận hoạt động duy nhất cho Hành Trình Mùa (gọi 1 dòng từ nơi hoạt động xảy ra).
+func _season_record(event: String, amount: int = 1) -> void:
+    if char_stats == null or training_mode:
+        return
+    var s: RefCounted = _season()
+    if s.daily_key.is_empty():
+        s.sync(char_stats.level)
+    var before: int = s.level()
+    var done: Array[Dictionary] = s.record(event, amount)
+    for m: Dictionary in done:
+        _show_combat_text(Loc.t("Nhiệm vụ mùa hoàn thành · %s · +%d XP") % [Loc.t(str(m["name"])), int(m["xp"])])
+    if s.level() > before:
+        _show_progress_banner(Loc.t("Hành Trình Mùa · lên cấp %d") % s.level())
+    if not done.is_empty():
+        _season_refresh()
+        _queue_save()
+
+func _season_on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    _season_record("kill")
+    if enemy.rank == "boss":
+        _season_record("boss_kill")
+
+func _season_on_shop_forged(_refining: bool, _success: bool) -> void:
+    _season_record("forge")
+
+func _season_build_hud() -> void:
+    if hud_root == null or is_instance_valid(season_button):
+        return
+    # Nhãn HUD ngắn "Mùa" (cỡ 15 như các nút khác) để không tràn ô 74 px; tiêu đề popup vẫn là "Hành Trình Mùa".
+    season_button = _daily_make_hud_button("SeasonPass", SEASON_HUD_SLOT, "Mùa",
+        load("res://assets/icons/game-icons/passive_eagle.svg") as Texture2D, _season_open)
+    season_button.tooltip_text = "Hành Trình Mùa"
+    season_badge = Panel.new()
+    season_badge.name = "Badge"
+    var dot := StyleBoxFlat.new()
+    dot.bg_color = CozyTheme.BAD
+    dot.border_color = CozyTheme.CREAM
+    dot.set_border_width_all(3)
+    dot.set_corner_radius_all(12)
+    season_badge.add_theme_stylebox_override("panel", dot)
+    season_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    season_badge.position = Vector2(56.0, -8.0)
+    season_badge.size = Vector2(24.0, 24.0)
+    season_badge.visible = false
+    season_button.add_child(season_badge)
+    _apply_tutorial_hud()
+
+func _season_refresh() -> void:
+    if is_instance_valid(season_badge):
+        season_badge.visible = _season().has_claimable()
+
+func _season_open() -> void:
+    if char_stats == null or popup_layer == null:
+        return
+    _season_sync()
+    SeasonPassPopupScript.open(self, _season(), func() -> void:
+        _season_refresh()
+        _queue_save())
+
+## Mùa từ máy chủ (tùy chọn). Không có net_client hoặc offline → giữ mùa tính offline.
+## Dùng client duy nhất của netclient (biến `net_client` hoặc node con "NetClient") nếu có; chạy nền, không chặn.
+func _season_fetch_remote() -> void:
+    var net: Variant = get("net_client")
+    if not (net is Node) and liveops != null:
+        net = liveops.get("net")  # NetClient là con của LiveOps (Đợt C2)
+    if not (net is Node):
+        net = get_node_or_null("NetClient")
+    if not (net is Node) or not (net as Node).has_method("online") or not net.online():
+        return
+    var res: Variant = await net.api("GET", "/api/season/current")
+    if is_inside_tree() and res is Dictionary and _season().apply_server_season(res):
+        _season_sync()
+
+
+# ---------- Village meta (Đợt C1) ----------
+## Nâng Cấp Làng Lam Vụ + Bến Thuyền Thám Hiểm: logic ở prototype/rpg/village_meta.gd (khóa save khay "village";
+## chuyến thám hiểm + EXP chờ của nhân vật phụ ở account_save.json). Popup: prototype/ui/village_upgrade_popup.gd,
+## prototype/ui/expedition_popup.gd. Điểm tương tác ở r0_village_builder.gd (bảng "Nâng Cấp Làng" cạnh chợ,
+## Bến Thuyền ở cổng Đông). Lò rèn (shop_menu) đọc hiệu ứng qua VillageMetaScript.active.
+const VillageMetaScript := preload("res://prototype/rpg/village_meta.gd")
+const VillageUpgradePopupScript := preload("res://prototype/ui/village_upgrade_popup.gd")
+const ExpeditionPopupScript := preload("res://prototype/ui/expedition_popup.gd")
+var village_meta: RefCounted
+var _village_exp_note: int = 0
+
+func _village() -> RefCounted:
+    if village_meta == null:
+        village_meta = VillageMetaScript.new()
+    VillageMetaScript.active = village_meta
+    return village_meta
+
+## Gọi trong _load_game ngay sau char_stats.from_dict: khôi phục cấp công trình (save cũ thiếu → cấp 1) và cộng
+## EXP thám hiểm đang chờ của chính khay này (không bao giờ ghi vào file khay khác).
+func _village_load(data: Dictionary) -> void:
+    village_meta = VillageMetaScript.new()
+    village_meta.restore(data.get("village", {}))
+    VillageMetaScript.active = village_meta
+    village_meta.apply_to_daily(_daily())
+    _village_exp_note = VillageMetaScript.apply_pending_exp(char_stats, VillageMetaScript.active_slot_index())
+
+func _village_to_save() -> Dictionary:
+    return _village().to_save()
+
+func _village_boot() -> void:
+    var v: RefCounted = _village()
+    v.garden_guard_clock()
+    v.apply_to_daily(_daily())
+    _village_refresh_world()
+    if _village_exp_note > 0:
+        var gained: int = _village_exp_note
+        _village_exp_note = 0
+        _save_game()  # chốt EXP vừa cộng vào file khay (account đã xoá phần chờ)
+        call_deferred("_show_progress_banner", Loc.t("Trở về từ chuyến thám hiểm · +%d EXP") % gained)
+
+func _village_refresh_world() -> void:
+    if village_root != null and village_root.has_method("set_village_levels"):
+        village_root.set_village_levels(_village().levels)
+
+func _village_after_change() -> void:
+    _village().apply_to_daily(_daily())
+    _daily_refresh()
+    _village_refresh_world()
+    _queue_save()
+
+func _village_open_upgrades() -> void:
+    if char_stats == null or popup_layer == null:
+        return
+    VillageUpgradePopupScript.open(self, _village(), _village_after_change)
+
+func _village_open_expedition() -> void:
+    if char_stats == null or popup_layer == null:
+        return
+    ExpeditionPopupScript.open(self, _village(), _village_after_change)
+
+
+# ---------- LiveOps net (Đợt C2) ----------
+## Client offline-first: prototype/net/ (net_client, liveops, rift_mutators, ghost_arena, week, account_panel).
+## Mặc định BASE_URL rỗng → không request nào; luật tuần dùng công thức cục bộ, bóng ma cục bộ, kỷ lục cục bộ.
+## Save: khoá "liveops" theo khay (xem liveops.gd); thiết bị/phiên ở tài khoản ("liveops_net").
+const LiveOpsScript := preload("res://prototype/net/liveops.gd")
+const GhostArenaScript := preload("res://prototype/net/ghost_arena.gd")
+const LeaderboardPopupScript := preload("res://prototype/ui/leaderboard_popup.gd")
+const GhostArenaPopupScript := preload("res://prototype/ui/ghost_arena_popup.gd")
+const AccountPanelScript := preload("res://prototype/net/account_panel.gd")
+var liveops: Node
+var ghost_arena: Node
+var _liveops_saved: Dictionary = {}
+
+func _liveops_setup() -> void:
+    if liveops != null:
+        return
+    liveops = LiveOpsScript.new()
+    liveops.name = "LiveOps"
+    liveops.process_mode = Node.PROCESS_MODE_ALWAYS  # HTTP vẫn chạy khi menu tạm dừng cây
+    add_child(liveops)
+    liveops.setup(self)
+    liveops.restore(_liveops_saved)
+    ghost_arena = GhostArenaScript.new()
+    ghost_arena.name = "GhostArena"
+    add_child(ghost_arena)
+    ghost_arena.setup(self)
+    if aether_rift != null and not aether_rift.run_finished.is_connected(_liveops_on_rift_finished):
+        aether_rift.run_finished.connect(_liveops_on_rift_finished)
+    if aether_spire != null and not aether_spire.floor_cleared.is_connected(_liveops_on_spire_floor):
+        aether_spire.floor_cleared.connect(_liveops_on_spire_floor)
+    # Đồng bộ nền sau khi vào game (không chặn màn tải). Offline: boot_sync thoát ngay.
+    if liveops.online() and not training_mode and is_inside_tree():
+        get_tree().create_timer(2.5, true).timeout.connect(func() -> void:
+            if is_instance_valid(liveops):
+                liveops.boot_sync())
+
+func _liveops_load(data: Dictionary) -> void:
+    var saved: Variant = data.get("liveops", {})
+    _liveops_saved = (saved as Dictionary).duplicate(true) if saved is Dictionary else {}
+    if liveops != null:
+        liveops.restore(_liveops_saved)
+
+func _liveops_to_save() -> Dictionary:
+    return liveops.to_save() if liveops != null else _liveops_saved.duplicate(true)
+
+func _liveops_after_save() -> void:
+    if liveops != null:
+        liveops.note_saved()
+
+func _liveops_on_quit() -> void:
+    if liveops != null:
+        liveops.on_quit()
+
+func _liveops_on_rift_finished(completed: bool) -> void:
+    if liveops != null and aether_rift != null and aether_rift.weekly and completed:
+        liveops.on_rift_finished(true, aether_rift.rooms.size(), int(aether_rift.liveops_mutators.last_duration_s))
+
+func _liveops_on_spire_floor(floor_number: int) -> void:
+    if liveops == null or aether_spire == null:
+        return
+    var seconds: int = roundi(Time.get_ticks_msec() / 1000.0 - float(aether_spire.get("_floor_started")))
+    liveops.on_spire_floor(floor_number, maxi(0, seconds))
+
+func _liveops_open_leaderboard(board: String = "rift_week") -> void:
+    if liveops != null and popup_layer != null:
+        LeaderboardPopupScript.open(self, liveops, board)
+
+func _liveops_open_ghost_arena() -> void:
+    if liveops == null or popup_layer == null or in_instance():
+        return
+    GhostArenaPopupScript.open(self, liveops, ghost_arena)
+
+## Thêm nút "Bảng Xếp Hạng" vào popup cổng Tháp vừa mở (popup cuối trong popup_layer).
+func _liveops_decorate_spire_gate() -> void:
+    if popup_layer == null or popup_layer.get_child_count() == 0:
+        return
+    var popup := popup_layer.get_child(popup_layer.get_child_count() - 1) as ModalPopup
+    if popup == null or popup.title_label.text != "Tháp Aether":
+        return
+    var board := Button.new()
+    board.name = "LeaderboardButton"
+    board.text = "Bảng Xếp Hạng"
+    board.custom_minimum_size = Vector2(300, 64)
+    board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    board.theme_type_variation = &"GhostButton"
+    board.pressed.connect(func() -> void:
+        popup.close()
+        _liveops_open_leaderboard("spire"))
+    popup.body.add_child(board)
+
+func _liveops_menu_rows(popup: ModalPopup) -> void:
+    if liveops == null:
+        return
+    var account := Button.new()
+    account.name = "AccountButton"
+    account.text = "Tài Khoản"
+    account.custom_minimum_size = Vector2(300, 64)
+    account.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    account.theme_type_variation = &"GhostButton"
+    account.pressed.connect(func() -> void:
+        popup.close()
+        AccountPanelScript.open(self, liveops))
+    popup.body.add_child(account)

@@ -3,6 +3,8 @@ extends Control
 ## Cửa hàng (Mua / Bán) và Lò rèn (+0 → +15).
 
 signal closed
+## Season pass C2: mỗi lần bấm rèn/tinh luyện đã thực hiện (game ghi nhận nhiệm vụ "forge").
+signal forged(refining: bool, success: bool)
 
 ## [id vật phẩm, giá mua]
 const STOCK := [
@@ -474,7 +476,10 @@ func _forge_detail() -> Control:
     var available: bool = true
     if _forge_option == 3:
         var picker: OptionButton = OptionButton.new()
-        for key: String in CRAFT_STOCK:
+        var craft_stock: Dictionary = VillageMeta.craft_stock(CRAFT_STOCK)  # Village meta C1: Lò Rèn Cấp 5 mở thêm UR
+        if not craft_stock.has(_craft_choice):
+            _craft_choice = str(CRAFT_STOCK.keys()[0])
+        for key: String in craft_stock:
             var item: ItemData = ItemDB.get_item(key)
             picker.add_item("%s · %s" % [item.item_name, item.rarity_name()])
             picker.set_item_metadata(picker.item_count - 1, key)
@@ -485,7 +490,7 @@ func _forge_detail() -> Control:
             _refresh.call_deferred())
         col.add_child(picker)
         var craft_item: ItemData = ItemDB.get_item(_craft_choice)
-        cost = CRAFT_STOCK[_craft_choice]
+        cost = craft_stock[_craft_choice]
         var equipped: Variant = stats.equipped.get("weapon")
         entry = equipped if equipped is Dictionary else {}
         after = {"item": craft_item, "plus": 0}
@@ -585,6 +590,7 @@ func _forge_detail() -> Control:
         if pity > 0:
             chance += " (+%d%% bù) · %d%% thực tế" % [pity, roundi(stats.refine_rate(entry) * 100.0)]
         col.add_child(_forge_text(chance))
+        _village_forge_note(col, stats.refine_rate(entry))  # Village meta C1
     _cost_lines(col, cost)
     var forge: Button = Button.new()
     if _forge_option == 0:
@@ -597,7 +603,12 @@ func _forge_detail() -> Control:
     forge.pressed.connect(func():
         if refining and not stats.can_upgrade(entry) and not stats.free_upgrade_available(entry):
             return
+        var rate_before: float = stats.refine_rate(entry) if refining else 1.0
         var success: bool = action.call()
+        if refining and not success:
+            success = VillageMeta.refine_rescue(stats, entry, rate_before)  # Village meta C1: Lò Rèn cộng tỉ lệ
+        if refining or success:
+            forged.emit(refining, success)  # Season pass C2
         if refining:
             var plus: int = int(entry.get("plus", 0))
             _show_toast(("Tinh luyện thành công +%d" if success else "Thất bại — giữ nguyên +%d") % plus)
@@ -681,7 +692,10 @@ func _affix_panel(col: VBoxContainer, entry: Dictionary, reforge: bool) -> void:
     forge.theme_type_variation = &"PrimaryButton"
     forge.disabled = not stats.can_reforge(entry, _affix_line)
     forge.pressed.connect(func():
+        var paid_gold: int = int(stats.reforge_cost(entry).get("gold", 0))
         _reforge_result = stats.reforge_affix(entry, _affix_line)
+        if not _reforge_result.is_empty():
+            _village_reforge_refund(paid_gold)  # Village meta C1: Lò Rèn hoàn một phần vàng
         _refresh())
     actions.add_child(forge)
     _affix_lock_controls(col, entry, costs, actions)  # Items B6: Khóa 1 Dòng Affix khi tẩy lại
@@ -878,9 +892,31 @@ func _affix_lock_controls(col: VBoxContainer, entry: Dictionary, costs: Containe
     lock.disabled = not ItemsItemization.can_lock_reforge(stats, entry, _affix_line)
     lock.pressed.connect(func():
         var kept: String = _affix_line
+        var paid_gold: int = int(ItemsItemization.lock_reforge_cost(stats, entry).get("gold", 0))
         if not ItemsItemization.lock_reforge(stats, entry, kept).is_empty():
+            _village_reforge_refund(paid_gold)  # Village meta C1
             _show_toast(Loc.t("Đã tẩy lại · giữ %s") % Loc.t(AffixDB.format_line(kept, float((entry.get("affixes", {}) as Dictionary).get(kept, 0.0))))))
     actions.add_child(lock)
     var info: Label = _forge_text(Loc.t("Khóa Dòng: giữ nguyên %s, tẩy lại %d dòng còn lại.") % [Loc.t(AffixDB.format_line(_affix_line, float(affixes[_affix_line]))), affixes.size() - 1])
     info.name = "AffixLockInfo"
     col.add_child(info)
+
+
+# ---------- Village meta (Đợt C1): hiệu ứng Lò Rèn Hagan ----------
+## Cấp Lò Rèn của nhân vật đang chơi (prototype/rpg/village_meta.gd, VillageMeta.active):
+## + tỉ lệ tinh luyện từ +10 (refine_rescue), hoàn % vàng tẩy dòng, Cấp 5 mở thêm công thức UR (craft_stock).
+const VillageMeta := preload("res://prototype/rpg/village_meta.gd")
+
+func _village_forge_note(col: Control, rate: float) -> void:
+    var bonus: float = VillageMeta.active_refine_bonus()
+    if bonus <= 0.0 or rate >= 1.0:
+        return
+    var note: Label = _forge_text(Loc.t("Lò Rèn Hagan Cấp %d: +%d%% · tổng %d%%") % [VillageMeta.active_forge_level(),
+        roundi(bonus * 100.0), roundi(minf(1.0, rate + bonus) * 100.0)], &"GoldLabel")
+    note.name = "VillageForgeNote"
+    col.add_child(note)
+
+func _village_reforge_refund(paid_gold: int) -> void:
+    var refund: int = VillageMeta.reforge_refund(stats, paid_gold)
+    if refund > 0:
+        _show_toast(Loc.t("Lò Rèn Hagan hoàn %d vàng") % refund)

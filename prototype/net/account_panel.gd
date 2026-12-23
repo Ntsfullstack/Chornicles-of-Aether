@@ -1,0 +1,103 @@
+extends RefCounted
+## Popup "Tài Khoản" (Đợt C2) mở từ Menu tạm dừng: Mã khôi phục, Khôi phục tài khoản, Xoá dữ liệu tài khoản
+## (DELETE /api/account — yêu cầu Apple/Google). Offline: hiện "Cần kết nối mạng", không gọi gì.
+## Dùng: preload("res://prototype/net/account_panel.gd").open(game, liveops)
+
+
+static func open(game: Node, liveops: Node) -> ModalPopup:
+	var popup := ModalPopup.open(game.popup_layer, "Tài Khoản", 900)
+	popup.name = "AccountPopup"
+	popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+	CozyTheme.label_style(popup.title_label, 40, CozyTheme.INK)
+	var net: Node = liveops.net
+	var online: bool = liveops.online()
+	var grid := GridContainer.new()
+	grid.name = "AccountRows"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 18)
+	popup.body.add_child(grid)
+	# --- Mã khôi phục ---
+	grid.add_child(_label("Mã khôi phục", 24, CozyTheme.INK))
+	var code := _label("", 30, CozyTheme.WOOD_DARK)
+	code.name = "RecoveryCode"
+	grid.add_child(code)
+	var status := _label("", 21, CozyTheme.INK_SOFT)
+	status.name = "Status"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var show_code := func() -> void:
+		var value: String = str(net.recovery_code())
+		code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED if not value.is_empty() else Node.AUTO_TRANSLATE_MODE_ALWAYS
+		code.text = value if not value.is_empty() else "Cần kết nối mạng"
+	show_code.call()
+	if online and str(net.recovery_code()).is_empty():
+		code.text = "Đang kết nối…"
+		(func() -> void:
+			await net.ensure_session()
+			if is_instance_valid(code):
+				show_code.call()).call()
+	# --- Khôi phục ---
+	grid.add_child(_label("Khôi phục tài khoản", 24, CozyTheme.INK))
+	var recover_row := HBoxContainer.new()
+	recover_row.add_theme_constant_override("separation", 12)
+	grid.add_child(recover_row)
+	var input := LineEdit.new()
+	input.name = "RecoverInput"
+	input.placeholder_text = "Mã 8 ký tự"  # fixC: câu ngắn để không bị cắt (EN "8-character code")
+	input.max_length = 12
+	input.custom_minimum_size = Vector2(340, 56)
+	recover_row.add_child(input)
+	var recover := Button.new()
+	recover.name = "RecoverButton"
+	recover.text = "Khôi phục"
+	recover.custom_minimum_size = Vector2(180, 56)
+	recover.theme_type_variation = &"GhostButton"
+	recover_row.add_child(recover)
+	recover.pressed.connect(func() -> void:
+		if not liveops.online():
+			status.text = "Cần kết nối mạng để khôi phục tài khoản."
+			return
+		if input.text.strip_edges().length() < 8:
+			status.text = "Mã khôi phục gồm 8 ký tự."
+			return
+		recover.disabled = true
+		status.text = "Đang khôi phục…"
+		var res: Dictionary = await liveops.recover_account(input.text)
+		if not is_instance_valid(status):
+			return
+		recover.disabled = false
+		status.text = "Đã khôi phục tài khoản. Bản lưu đám mây sẽ được kiểm tra." if bool(res.get("ok", false)) \
+			else ("Mã không đúng." if int(res.get("code", 0)) == 404 else "Không kết nối được, thử lại sau.")
+		show_code.call())
+	# --- Xoá tài khoản ---
+	grid.add_child(_label("Xoá dữ liệu tài khoản", 24, CozyTheme.INK))
+	var wipe := Button.new()
+	wipe.name = "DeleteAccountButton"
+	wipe.text = "Xoá dữ liệu tài khoản"
+	wipe.custom_minimum_size = Vector2(300, 56)
+	wipe.theme_type_variation = &"GhostButton"
+	grid.add_child(wipe)
+	wipe.pressed.connect(func() -> void:
+		if not liveops.online():
+			status.text = "Ngoại tuyến · không có dữ liệu tài khoản nào trên máy chủ để xoá."
+			return
+		var confirm := ModalPopup.confirm(game.popup_layer, "Xoá dữ liệu tài khoản",
+			"Xoá vĩnh viễn bản lưu đám mây, điểm xếp hạng, bóng ma và hộp thư của tài khoản này trên máy chủ? Bản lưu trên máy vẫn giữ nguyên.",
+			func() -> void:
+				status.text = "Đang xoá…"
+				var res: Dictionary = await liveops.delete_account()
+				if is_instance_valid(status):
+					status.text = "Đã xoá dữ liệu tài khoản trên máy chủ." if bool(res.get("ok", false)) else "Không kết nối được, thử lại sau."
+					show_code.call(), "Xoá")
+		confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel()))
+	popup.body.add_child(status)
+	popup.add_action("Đóng", Callable(), true)
+	return popup
+
+
+static func _label(text: String, size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CozyTheme.label_style(l, size, color, false, 0)
+	return l
