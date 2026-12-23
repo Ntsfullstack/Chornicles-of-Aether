@@ -332,8 +332,10 @@ func _ready() -> void:
     add_child(instance_dungeon)
     instance_dungeon.setup(self)
     instance_dungeon.restore(_instance_clears_saved)
+    _endgame_setup()  # Endgame B4/B5: Rạn Nứt, Tháp Aether, độ khó hầm (khối cuối file)
     if mystic_caches != null:
         mystic_caches.restore(_mystic_caches_saved)
+    _items_sync_codex()  # Items B6: Codex vùng hoàn tất
     _register_stables()
     _apply_mystic_world_state()
     _build_ui()
@@ -364,6 +366,7 @@ func _ready() -> void:
     quest_manager.quest_started.connect(_on_quest_started)
     quest_manager.quest_completed.connect(_on_quest_completed)
     quest_manager.chapter_started.connect(_on_chapter_started)
+    _story_setup()  # Story B1: Lyra/Nyx, dialogue_beats
     _ftue_start()
     _sync_graveyard_trace()
     if resume_dungeon_room in [1, 2, 3] and not dungeon_cleared:
@@ -2552,6 +2555,7 @@ func _talk_to_quest_npc(npc: String, fallback := Callable()) -> void:
                 speaker_node = entry.node
                 break
     dialogue_overlay.start(npc, text, caption, speaker_node, player.global_position)
+    _story_attach_beats(dialogue_overlay, quest_id, status, npc)  # Story B1: lượt thoại dialogue_beats
     # NPC có dịch vụ (rèn, mua bán, đi thuyền…): vẫn dùng được khi chưa muốn nhận nhiệm vụ.
     if fallback.is_valid() and fallback.get_method() != &"_show_combat_text":
         var service: String = str(_current_npc.get("prompt", "")) if str(_current_npc.get("npc_name", "")) == npc else ""
@@ -2678,6 +2682,7 @@ var _shown_weapon: ItemData
 var _shown_weapon_signature: Array = []
 
 func _on_stats_changed() -> void:
+    _items_sync_codex()  # Items B6: Codex vùng hoàn tất
     _sync_weapon_visual()
     _sync_awakening_aura()
     _update_progress_hud()
@@ -2715,6 +2720,7 @@ func _load_game(data: Dictionary) -> void:
     char_stats.complete_breakthrough_trial(false)
     quest_manager.set_player_level(char_stats.level)
     quest_manager.from_dict(data.get("quest_manager", data.get("quest", data)))
+    _story_load(data)  # Story B1: khoá "story" (mặc định an toàn cho save cũ)
     peak_mirrors_solved = bool(data.get("peak_mirrors_solved", false))
     if peak_mirrors_solved:
         quest_manager.record_event("solve", "peak_mirrors")
@@ -2724,6 +2730,7 @@ func _load_game(data: Dictionary) -> void:
         quest_manager.progress["ch2_opening"] = []
     resume_dungeon_room = int(data.get("dungeon_room", 0))
     _instance_clears_saved = data.get("instance_dungeons", {})
+    _endgame_load(data)  # Endgame B4/B5
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     _shrine_activated = bool(data.get("village_shrine", false))
@@ -2816,6 +2823,7 @@ func _save_game() -> void:
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
         "instance_dungeons": instance_dungeon.to_save() if instance_dungeon != null else {},
+        "endgame": _endgame_to_save(),  # Endgame B4/B5
         "village_shrine": _shrine_activated,
         "coast_shrine": _coast_shrine, "coast_claims": _coast_claims,
         "swamp_claims": _swamp_claims, "burned_growth": _burned_growth,
@@ -2823,6 +2831,7 @@ func _save_game() -> void:
         "dungeon_puzzle_solved": dungeon_puzzle_solved,
         "peak_mirrors_solved": peak_mirrors_solved,
         "story_complete": story_complete,
+        "story": _story_to_save(),  # Story B1
         "dungeon_reward_claimed": dungeon_reward_claimed,
         "pending_boss_weapon": _pending_boss_weapon,
         "pending_treasure": _pending_treasure,
@@ -3138,6 +3147,7 @@ func _finish_story() -> void:
         "Dưới trời quang, những con đường cũ lại mở ra.",
         "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
     ]
+    lines = _story_ending_lines(lines)  # Story B1: ở lại mặt đất + tuyến lựa chọn + vết nứt Aether
     var fade_in: Tween = overlay.create_tween()
     fade_in.tween_property(overlay, "modulate:a", 1.0, 1.2)
     var sequence: Tween = toast.create_tween()
@@ -3228,7 +3238,8 @@ func _update_progress_hud() -> void:
     if realm_label != null:
         realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.realm_cap()]
     if breakthrough_button != null:
-        breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.MAX_LEVEL
+        breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.MAX_LEVEL \
+            and not is_instance_valid(boss_frame)  # khung boss neo giữa đè lên nút này
         breakthrough_button.disabled = is_instance_valid(_trial_arena) or in_instance() or not char_stats.can_breakthrough()
     if quest_progress != null:
         var tracked := quest_manager.tracked_quest()
@@ -3463,6 +3474,8 @@ func _collision_shape(shape: Shape3D, radius: float, height: float) -> Collision
 
 
 func _confirm_dungeon() -> void:
+    if dungeon_cleared and instance_dungeon != null and instance_dungeon.offer_lighthouse_replay():
+        return  # Endgame B5: Hải Đăng đã chinh phục → chọn Tinh Anh/Ác Mộng
     if quest_manager.get_status("ch1_return") != QuestManager.REWARDED or dungeon_cleared:
         _enter_dungeon()
         return
@@ -3725,6 +3738,8 @@ func _attach_boss_frame(boss: PrototypeEnemy, title: String) -> void:
     boss_frame.offset_right = 360.0
     boss_frame.offset_top = 92.0
     hud_layer.add_child(boss_frame)
+    if breakthrough_button != null:
+        breakthrough_button.visible = false  # tránh bị khung boss đè; hiện lại ở lần làm mới HUD sau trận
     var col := VBoxContainer.new()
     col.mouse_filter = Control.MOUSE_FILTER_IGNORE
     col.add_theme_constant_override("separation", 4)
@@ -4081,11 +4096,13 @@ func _achievement_metrics() -> Dictionary:
     for key: String in char_stats.fishing_catches:
         fish += int(char_stats.fishing_catches[key])
     metrics["fish"] = fish
+    metrics["spire_floor"] = _endgame_spire_floor()  # Endgame B5: mốc Tháp Aether
     for value: Variant in Achievements.defs():
         var metric: String = str((value as Dictionary)["metric"])
         if metric.begins_with("quest:"):
             var status: String = quest_manager.get_status(metric.trim_prefix("quest:"))
             metrics[metric] = int(status in [QuestManager.COMPLETED, QuestManager.REWARDED])
+    _story_metrics(metrics)  # Story B1: danh hiệu từ cốt truyện/lựa chọn
     return metrics
 
 
@@ -4817,11 +4834,12 @@ var _daily_timer: Timer
 func _daily() -> RefCounted:
     if daily == null:
         daily = DailySystemsScript.new()
+        daily.from_dict(SaveSystem.daily_for_slot({}))  # Slots B2: 7 ngày/Đèn dùng chung tài khoản
     return daily
 
 func _daily_load(data: Dictionary) -> void:
     daily = DailySystemsScript.new()
-    daily.from_dict(data.get("daily", {}))
+    daily.from_dict(SaveSystem.daily_for_slot(data.get("daily", {})))  # Slots B2: phần chung lấy từ account
     if char_stats != null:
         daily.apply_to_stats(char_stats)
 
@@ -5024,3 +5042,371 @@ func _apply_tutorial_hud() -> void:
 
 func _tutorial_hud_allows(control: Node) -> bool:
     return ftue == null or ftue.tutorial_allows(control)
+
+
+# ---------- Items: Codex Stat Bonus (Đợt B6) ----------
+## Đẩy số vùng đã hoàn thành 100% Tinh Thể Aether + Rương Bí Thuật sang CharacterStats.codex_regions_complete.
+## Không có khóa save riêng: tính lại từ "crystals_found" / "mystic_caches" vốn đã lưu (save cũ vẫn đúng).
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+
+func _items_sync_codex() -> void:
+    if char_stats == null:
+        return
+    var crystals: Array = aether_crystals.crystals_found if aether_crystals != null else []
+    var caches: Array = mystic_caches.claimed if mystic_caches != null else []
+    var done: int = ItemsItemization.regions_complete(crystals, caches)
+    if done != char_stats.codex_regions_complete:
+        char_stats.codex_regions_complete = done
+        char_stats.invalidate_derived()
+
+
+# ---------- Endgame (Đợt B4/B5): Rạn Nứt Aether · Tháp Aether · độ khó hầm ----------
+## Logic ở prototype/world/aether_rift.gd, aether_spire.gd, endgame_arena.gd và phần độ khó trong
+## instance_dungeon.gd. Cổng ở Làng: r0_village_builder._add_endgame_gates → _endgame_open_rift/_spire.
+## Save: khóa "endgame" = {spire_highest_floor, spire_claimed, spire_aura, difficulty_clears, rift}.
+const AetherRiftScript := preload("res://prototype/world/aether_rift.gd")
+const AetherSpireScript := preload("res://prototype/world/aether_spire.gd")
+const ENDGAME_AURA_COLORS: Array[Color] = [Color("#9FE9FF"), Color("#FFD86B")]
+var aether_rift: Node
+var aether_spire: Node
+var _endgame_saved: Dictionary = {}
+var _endgame_aura: SkillFxNode
+var _endgame_aura_tier: int = 0
+
+func _endgame_setup() -> void:
+    if aether_rift != null:
+        return
+    aether_rift = AetherRiftScript.new()
+    aether_rift.name = "AetherRift"
+    add_child(aether_rift)
+    aether_rift.setup(self)
+    aether_spire = AetherSpireScript.new()
+    aether_spire.name = "AetherSpire"
+    add_child(aether_spire)
+    aether_spire.setup(self)
+    _endgame_apply_saved()
+
+func _endgame_load(data: Dictionary) -> void:
+    var saved: Variant = data.get("endgame", {})
+    _endgame_saved = (saved as Dictionary).duplicate(true) if saved is Dictionary else {}
+    if aether_spire != null:
+        _endgame_apply_saved()
+
+func _endgame_apply_saved() -> void:
+    if instance_dungeon != null:
+        instance_dungeon.restore_difficulty(_endgame_saved.get("difficulty_clears", {}))
+    aether_spire.restore(_endgame_saved)
+    aether_rift.restore(_endgame_saved.get("rift", {}))
+    _endgame_sync_aura()
+
+func _endgame_to_save() -> Dictionary:
+    if aether_spire == null:
+        return _endgame_saved.duplicate(true)
+    var out: Dictionary = aether_spire.to_save()
+    out["difficulty_clears"] = instance_dungeon.difficulty_to_save() if instance_dungeon != null else {}
+    out["rift"] = aether_rift.to_save()
+    return out
+
+func _endgame_open_rift() -> void:
+    if aether_rift != null:
+        aether_rift.open_gate()
+
+func _endgame_open_spire() -> void:
+    if aether_spire != null:
+        aether_spire.open_gate()
+
+func _endgame_spire_floor() -> int:
+    return int(aether_spire.highest_floor) if aether_spire != null else 0
+
+## Hào quang Tháp Aether (mốc 50: xanh băng, mốc 100: vàng) dưới chân nhân vật.
+func _endgame_sync_aura() -> void:
+    var tier: int = int(aether_spire.aura_tier) if aether_spire != null else 0
+    if tier == _endgame_aura_tier and (tier == 0 or is_instance_valid(_endgame_aura)):
+        return
+    if is_instance_valid(_endgame_aura):
+        _endgame_aura.queue_free()
+        _endgame_aura = null
+    _endgame_aura_tier = tier
+    if tier <= 0 or player == null or not player.is_inside_tree():
+        return
+    _endgame_aura = SkillFxKit.spawn(player, "aura_holy", player.global_position + Vector3.UP * 0.06,
+        ENDGAME_AURA_COLORS[clampi(tier, 1, 2) - 1], 0.0, 0.55 if tier == 1 else 0.72, 0.0)
+    if _endgame_aura != null:
+        _endgame_aura.name = "SpireAura"
+        var body: Node = _endgame_aura.get_node_or_null("Body")
+        if body is Node3D:
+            (body as Node3D).hide()
+
+# ---------- Story B1: Trục cốt truyện Lyra – Nyx · dialogue_beats · lựa chọn ----------
+## Dữ liệu: data/story/story_beats.json (thoại đồng hành Lyra theo chương, cảnh bóng Nyx, câu kết) và field
+## `dialogue_beats` của data/quests.json (lồng vào hội thoại NPC nhiệm vụ sẵn có; khoá "start"/"complete",
+## "start@<NPC>" để chỉ chạy khi nói với NPC đó). Trạng thái lưu ở khoá "story" của save:
+## {flags: {cờ lựa chọn…, aether_rift_unlocked}, seen: {lượt đã xem}, cues: {cảnh Nyx đã chạy}}.
+## Cờ cho agent khác: story_flag("aether_rift_unlocked") = true sau Chương 9 (ch7_epilogue nhận thưởng);
+## đổi cờ phát tín hiệu story_flag_changed(cờ, giá trị). is_aether_rift_unlocked() là lối tắt.
+signal story_flag_changed(flag: String, value: Variant)
+
+const STORY_BEATS_PATH := "res://data/story/story_beats.json"
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+const STORY_RIFT_FLAG := "aether_rift_unlocked"
+## Nhiệm vụ hạ boss → cảnh bóng Nyx (cuối Ch1 · Ch5 · Ch8 · Ch9).
+const STORY_NYX_QUESTS := {"ch1_boss": "ch1", "ch4_summit": "ch5", "ch6_boss": "ch8", "ch7_boss": "ch9"}
+## Vùng → chương Lyra có mặt (Làng: Ch1 trước Hầm Hải Đăng và sau hồi kết).
+const STORY_REGION_CHAPTER := {"r0_village": 1, "r2_coast": 2, "r3_swamp": 3, "r8_mushroom": 4, "r4_peak": 5,
+    "r9_snowfield": 6, "r5_isles": 7, "r6_temple": 8, "r7_highland": 9}
+const STORY_CHOICE_FLAGS: Array[String] = ["choice_ch6", "choice_ch7", "choice_ch8"]
+
+var story_state: Dictionary = {"flags": {}, "seen": {}, "cues": {}}
+## Test đặt < 1 để cảnh Nyx chạy nhanh.
+var story_cue_time_scale: float = 1.0
+var _story_data_cache: Dictionary = {}
+var _story_active_cue: Node3D
+var _story_timer: Timer
+
+
+func _story_setup() -> void:
+    quest_manager.quest_completed.connect(_story_on_quest_completed)
+    quest_manager.quest_updated.connect(_story_on_quest_updated)
+    _story_timer = Timer.new()
+    _story_timer.name = "StoryCompanionTimer"
+    _story_timer.wait_time = 0.5
+    _story_timer.autostart = true
+    _story_timer.timeout.connect(_story_sync_companions)
+    add_child(_story_timer)
+    _story_sync_companions()
+
+
+func _story_data() -> Dictionary:
+    if _story_data_cache.is_empty():
+        var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(STORY_BEATS_PATH))
+        _story_data_cache = parsed if parsed is Dictionary else {"lyra": {}, "nyx": {}, "ending": {}}
+    return _story_data_cache
+
+
+func story_flag(flag: String, default: Variant = null) -> Variant:
+    return (story_state["flags"] as Dictionary).get(flag, default)
+
+
+func is_aether_rift_unlocked() -> bool:
+    return bool(story_flag(STORY_RIFT_FLAG, false))
+
+
+func _story_set_flag(flag: String, value: Variant) -> void:
+    var flags: Dictionary = story_state["flags"]
+    if flags.has(flag) and flags[flag] == value:
+        return
+    flags[flag] = value
+    story_flag_changed.emit(flag, value)
+    _queue_save()
+
+
+func _story_to_save() -> Dictionary:
+    return {"version": 1, "flags": (story_state["flags"] as Dictionary).duplicate(true),
+        "seen": (story_state["seen"] as Dictionary).duplicate(), "cues": (story_state["cues"] as Dictionary).duplicate()}
+
+
+## Save cũ không có khoá "story": mọi thứ về mặc định; đã xong cốt truyện thì mở luôn Rạn Nứt, cảnh Nyx của
+## boss đã hạ coi như đã xem (không phát lại khi load).
+func _story_load(data: Dictionary) -> void:
+    story_state = {"flags": {}, "seen": {}, "cues": {}}
+    var saved: Variant = data.get("story", {})
+    if saved is Dictionary:
+        for key: String in ["flags", "seen", "cues"]:
+            var part: Variant = (saved as Dictionary).get(key, {})
+            if part is Dictionary:
+                story_state[key] = (part as Dictionary).duplicate(true)
+    for quest_id: String in STORY_NYX_QUESTS:
+        if quest_manager.get_status(quest_id) in [QuestManager.COMPLETED, QuestManager.REWARDED]:
+            story_state["cues"][STORY_NYX_QUESTS[quest_id]] = true
+    if story_complete or quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED:
+        story_state["flags"][STORY_RIFT_FLAG] = true
+
+
+## Tuyến Nhân từ / Cương quyết theo đa số ba lựa chọn Ch6–8 (hoà: lựa chọn gần nhất). Chưa chọn gì: "".
+func _story_path() -> String:
+    var mercy: int = 0
+    var resolve: int = 0
+    var last: String = ""
+    for flag: String in STORY_CHOICE_FLAGS:
+        var value: String = str(story_flag(flag, ""))
+        if value == "mercy":
+            mercy += 1
+            last = value
+        elif value == "resolve":
+            resolve += 1
+            last = value
+    if mercy == resolve:
+        return last
+    return "mercy" if mercy > resolve else "resolve"
+
+
+## Móc trong _talk_to_quest_npc: chèn lượt thoại của nhiệm vụ (một lần mỗi khoá) trước trang gốc.
+func _story_attach_beats(overlay: Control, quest_id: String, status: String, npc: String) -> void:
+    if overlay == null or not overlay.has_method("play_beats"):
+        return
+    var block: Variant = quest_manager.get_quest(quest_id).get("dialogue_beats", {})
+    if not block is Dictionary or (block as Dictionary).is_empty():
+        return
+    var state: String = "complete" if status == QuestManager.COMPLETED else "start"
+    var key: String = state + "@" + npc
+    if not (block as Dictionary).has(key):
+        key = state
+    if not (block as Dictionary).has(key):
+        return
+    var seen_key: String = "%s:%s" % [quest_id, key]
+    if bool((story_state["seen"] as Dictionary).get(seen_key, false)):
+        return
+    story_state["flags"]["path"] = _story_path()
+    overlay.portrait_lookup = _story_portrait
+    overlay.choice_made.connect(_story_on_choice)
+    overlay.beats_finished.connect(func() -> void:
+        story_state["seen"][seen_key] = true
+        _queue_save())
+    overlay.play_beats(block[key], story_state["flags"])
+
+
+## Chân dung cho lượt thoại: NPC thật đang hiện (cùng khoá ảnh với hội thoại nhiệm vụ), "Bạn" = nhân vật.
+func _story_portrait(speaker: String) -> Dictionary:
+    if speaker == "Bạn":
+        return {"node": player_visual, "key": "player:" + selected_character_id} if player_visual != null else {}
+    for entry: Dictionary in npcs:
+        var node: Node3D = entry.get("node") as Node3D
+        if str(entry.get("npc_name", "")) == speaker and is_instance_valid(node) and node.is_visible_in_tree():
+            return {"node": node, "key": speaker}
+    return {}
+
+
+func _story_on_choice(flag: String, value: Variant) -> void:
+    _story_set_flag(flag, value)
+    story_state["flags"]["path"] = _story_path()
+    _show_combat_text("Lựa chọn của bạn đã được ghi nhớ.")
+
+
+func _story_on_quest_completed(id: String) -> void:
+    if STORY_NYX_QUESTS.has(id):
+        _story_play_nyx_cue.call_deferred(str(STORY_NYX_QUESTS[id]))
+
+
+func _story_on_quest_updated(id: String) -> void:
+    if id == "ch7_epilogue" and quest_manager.get_status(id) == QuestManager.REWARDED:
+        story_state["flags"]["path"] = _story_path()
+        _story_set_flag(STORY_RIFT_FLAG, true)
+    _story_sync_companions()
+
+
+## Cảnh bóng Nyx hiện trước mặt người chơi (một lần mỗi cảnh, trừ khi force). Trả về nút cảnh (test dùng).
+func _story_play_nyx_cue(cue_id: String, force: bool = false) -> Node3D:
+    if training_mode or player == null or not is_inside_tree():
+        return null
+    if not force and bool((story_state["cues"] as Dictionary).get(cue_id, false)):
+        return null
+    var cue: Dictionary = (_story_data().get("nyx", {}) as Dictionary).get(cue_id, {})
+    if cue.is_empty():
+        return null
+    story_state["cues"][cue_id] = true
+    var forward := Vector3.FORWARD
+    if camera_rig != null:
+        forward = -camera_rig.global_transform.basis.z
+    forward.y = 0.0
+    forward = forward.normalized() if forward.length() > 0.01 else Vector3.FORWARD
+    var at: Vector3 = player.global_position + forward * 5.0
+    var core: Vector3 = player.global_position + forward * 2.0 if bool(cue.get("take_core", false)) else Vector3.INF
+    if is_instance_valid(_story_active_cue):
+        _story_active_cue.queue_free()
+    _story_active_cue = StoryCastScript.nyx_cue(self, at, player.global_position, cue, story_cue_time_scale, core)
+    _story_active_cue.set_meta("cue_id", cue_id)
+    _queue_save()
+    return _story_active_cue
+
+
+## Lyra hiện ở vùng của chương hiện tại (Làng: Ch1 trước khi hạ Vệ Binh, và sau hồi kết). Dấu "!" xanh khi
+## có chuyện mới để nói.
+func _story_sync_companions() -> void:
+    if quest_manager == null or not is_inside_tree():
+        return
+    var chapter: int = quest_manager.current_chapter
+    var finale: bool = quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED
+    var talk_new: bool = not bool((story_state["seen"] as Dictionary).get("lyra:" + _story_lyra_key(), false))
+    for node: Node in get_tree().get_nodes_in_group(StoryCastScript.GROUP):
+        var lyra := node as Node3D
+        var shown: bool = _story_lyra_visible(str(lyra.get_meta("story_region", "")), chapter, finale)
+        if lyra.visible != shown:
+            lyra.visible = shown
+        var marker: Node3D = lyra.get_node_or_null("StoryMarker") as Node3D
+        if marker != null:
+            marker.visible = shown and talk_new
+
+
+func _story_lyra_visible(region: String, chapter: int, finale: bool) -> bool:
+    var boss_down: bool = quest_manager.get_status("ch1_boss") in [QuestManager.COMPLETED, QuestManager.REWARDED]
+    if finale:
+        return region == "r0_village"
+    if region == "r0_village":
+        return chapter <= 1 and not boss_down and quest_manager.get_status(QuestManager.OPENING_QUEST) == QuestManager.REWARDED
+    if region == "r2_coast":
+        return chapter == 2 or (chapter <= 1 and boss_down)
+    return int(STORY_REGION_CHAPTER.get(region, -1)) == chapter
+
+
+func _story_lyra_key() -> String:
+    if quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED:
+        return "finale"
+    return str(maxi(1, quest_manager.current_chapter))
+
+
+## Nói chuyện với Lyra (action của NPC Lyra trong builder vùng): vài câu đồng hành theo chương.
+func _story_talk_lyra() -> void:
+    if dialogue_overlay != null:
+        return
+    var key: String = _story_lyra_key()
+    var beats: Array = (_story_data().get("lyra", {}) as Dictionary).get(key, [])
+    var lyra_node: Node3D = null
+    for node: Node in get_tree().get_nodes_in_group(StoryCastScript.GROUP):
+        if (node as Node3D).is_visible_in_tree():
+            lyra_node = node
+            break
+    _set_hud_visible(false)
+    dialogue_overlay = DialogueOverlayScript.new()
+    dialogue_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+    hud_layer.add_child(dialogue_overlay)
+    var fallback: String = "" if not beats.is_empty() else "Đừng lo, có ta ở đây rồi."
+    dialogue_overlay.start("Lyra", fallback, "Đóng", lyra_node, player.global_position)
+    dialogue_overlay.portrait_lookup = _story_portrait
+    dialogue_overlay.beats_finished.connect(func() -> void:
+        story_state["seen"]["lyra:" + key] = true
+        _story_sync_companions()
+        _queue_save())
+    dialogue_overlay.closed.connect(func() -> void:
+        _set_hud_visible(true)
+        dialogue_overlay = null)
+    if not beats.is_empty():
+        dialogue_overlay.play_beats(beats, story_state["flags"])
+
+
+## Thêm câu kết: ở lại mặt đất + câu theo tuyến lựa chọn + vết nứt Aether (móc trong _finish_story).
+func _story_ending_lines(lines: Array[String]) -> Array[String]:
+    var ending: Dictionary = _story_data().get("ending", {})
+    var extra: Array[String] = []
+    for key: String in ["stay", _story_path(), "rift"]:
+        if not key.is_empty() and ending.has(key):
+            extra.append(str(ending[key]))
+    # Giữ nguyên số dòng (nhịp hồi kết đã định thời): ghép mỗi dòng cốt truyện vào sau
+    # một dòng cũ bằng "\n", chừa dòng cuối "thế giới vẫn rộng mở" đứng riêng.
+    var result: Array[String] = lines.duplicate()
+    var slots: int = maxi(1, result.size() - 1)
+    for i: int in extra.size():
+        var at: int = mini(i, slots - 1)
+        if at >= result.size():
+            result.append(extra[i])
+        else:
+            result[at] = result[at] + "\n" + extra[i]
+    return result
+
+
+## Chỉ số thành tựu "story:*" (danh hiệu Linh Hồn Gác Hải Đăng / Ngọn Đèn Nhân Từ / Lưỡi Gươm Cương Quyết).
+func _story_metrics(metrics: Dictionary) -> void:
+    var finale: bool = quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED
+    var path: String = _story_path()
+    metrics["story:twist"] = int(quest_manager.get_status("ch4_summit") == QuestManager.REWARDED)
+    metrics["story:path_mercy"] = int(finale and path == "mercy")
+    metrics["story:path_resolve"] = int(finale and path == "resolve")

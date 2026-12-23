@@ -3,6 +3,8 @@ extends SceneTree
 var failed: bool = false
 
 func _initialize() -> void:
+    # Save v2: tắt save để Cộng Hưởng Tài Khoản không đọc account_save.json thật của máy (giữ test tất định).
+    SaveSystem.enabled = false
     _run.call_deferred()
 
 func _expect(value: bool, message: String) -> void:

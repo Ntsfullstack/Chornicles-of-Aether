@@ -76,6 +76,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     if not capture:
         _build_npcs()
         _build_interactions()
+        _add_story_lyra()  # Story B1: Lyra đồng hành
     _place("Entrance", "building_watchtower_blue", Vector2(36.5, Layout.GATE_Z - 5.7), 3.2)
     _place("Entrance", "building_watchtower_blue", Vector2(36.5, Layout.GATE_Z + 5.7), 3.2)
     _flush_props()
@@ -1160,3 +1161,13 @@ func _grade_kaykit(source: Node3D, polished: bool, palette: Texture2D) -> void:
                 shader_material.set_shader_parameter("surface_detail", 1.0)
             elif palette != null and shader_material.get_shader_parameter("albedo_texture") != null:
                 shader_material.set_shader_parameter("albedo_texture", palette)
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh người gác Hải Đăng Bạch Triều (Chương 2).
+func _add_story_lyra() -> void:
+    StoryCastScript.spawn_lyra(self, _host, Layout.ID, "Alden",
+        func(p: Vector2) -> float: return Layout.baked_height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

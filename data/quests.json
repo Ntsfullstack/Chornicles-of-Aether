@@ -66,7 +66,53 @@
       ],
       "dialogue_complete": [
         "Hãy đi về phía nghĩa địa Lam Vụ."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "Lyra",
+            "text": "Cậu tỉnh rồi! Ta là Lyra, pháp sư tháp Tinh Quang. Đêm qua ta thấy một vì sao rơi xuống Hố Sao Băng."
+          },
+          {
+            "speaker": "Eira",
+            "text": "Lyra lần theo vệt sao suốt đêm. Con bé tin cậu không phải lữ khách bình thường."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Ánh sáng quanh người cậu — giống hệt màu của Hải Đăng Thiên Không. Cậu có nhớ mình từ đâu tới không?",
+            "choices": [
+              {
+                "text": "«Tôi... không nhớ gì cả.»",
+                "set_flag": "trust_lyra",
+                "value": 1,
+                "next": "honest"
+              },
+              {
+                "text": "«Chuyện đó để sau. Bộ xương ở nghĩa địa mới đáng lo.»",
+                "set_flag": "trust_lyra",
+                "value": 0,
+                "next": "guarded"
+              }
+            ]
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Không sao. Sao rơi thường mang theo ký ức của trời. Ta sẽ giúp cậu tìm lại.",
+            "id": "honest",
+            "next": "go"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Thẳng thắn đấy. Được, cứ lo nghĩa địa trước — ta sẽ đợi cậu ở đây.",
+            "id": "guarded"
+          },
+          {
+            "speaker": "Eira",
+            "text": "Đi đi. Thứ ánh sáng ấy đang đánh thức điều gì đó dưới lòng đất.",
+            "id": "go"
+          }
+        ]
+      }
     },
     {
       "id": "ch1_graveyard",
@@ -296,7 +342,27 @@
       ],
       "dialogue_complete": [
         "Một chương mới bắt đầu."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "Eira",
+            "text": "Cậu về rồi! Ta thấy một cột sáng tím bốc lên từ Hầm Hải Đăng..."
+          },
+          {
+            "speaker": "Bạn",
+            "text": "«Một cái bóng đã lấy đi lõi mảnh sao. Nó gọi tôi là vì sao lạc của nó.»"
+          },
+          {
+            "speaker": "Eira",
+            "text": "Nyx... Kẻ Gác Vực Thẳm. Lyra thấy bóng tím bay về phía đông và đã đuổi theo tới Bờ Biển."
+          },
+          {
+            "speaker": "Eira",
+            "text": "Con bé liều lĩnh lắm. Theo nó tới Hải Đăng Bạch Triều — đừng để nó đối mặt Nyx một mình."
+          }
+        ]
+      }
     },
     {
       "id": "ch2_opening",
@@ -333,7 +399,23 @@
       ],
       "dialogue_complete": [
         "Đèn đã sáng. Tàu ngoài vịnh có thể trở về."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "Lyra",
+            "text": "Cậu tới rồi! Ta đuổi theo Nyx tới tận đây, nhưng nó tan vào sương biển."
+          },
+          {
+            "speaker": "Alden",
+            "text": "Cô pháp sư này đứng gác đèn cho ta cả đêm. Nhờ vậy lũ thuyền đen chưa dám cập bờ."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Từ giờ ta đi cùng cậu. Nyx muốn thứ gì đó ở cậu — và ta muốn biết đó là gì."
+          }
+        ]
+      }
     },
     {
       "id": "ch2_navy",
@@ -500,7 +582,27 @@
       ],
       "dialogue_complete": [
         "Đầm lầy phía tây đang nuốt ánh sáng. Lối rừng đã bị sương độc bịt kín — hãy nhờ lái đò Pell ở Bến Hải Phong chở ngươi tới đó."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "Lyra",
+            "text": "Khoan đã — trong lớp sơn của tấm hải đồ có thứ gì đang sáng."
+          },
+          {
+            "speaker": "",
+            "text": "Bạn chạm vào điểm sáng. Trong chớp mắt, bạn thấy mình đứng trên đỉnh một ngọn hải đăng giữa trời."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Một mảnh ký ức sao! Ký ức của cậu đã vỡ ra và rơi khắp mặt đất."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Vậy thì ta sẽ cùng cậu nhặt lại từng mảnh. Hứa đấy."
+          }
+        ]
+      }
     },
     {
       "id": "side_forge_ore",
@@ -672,7 +774,23 @@
       ],
       "dialogue_complete": [
         "Mẫu Thụ Mục Rữa đang gọi quái vật từ dưới bùn."
-      ]
+      ],
+      "dialogue_beats": {
+        "start@Tinh Linh Dẫn Đường Elowen": [
+          {
+            "speaker": "Lyra",
+            "text": "Đầm lầy này nuốt cả ánh đèn của ta. Sương ở đây có mùi Vực Thẳm."
+          },
+          {
+            "speaker": "Tinh Linh Dẫn Đường Elowen",
+            "text": "Kẻ mặc áo tím đã đi qua đây ba đêm trước. Từ đó rễ Mẫu Thụ bắt đầu mục."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nyx gieo sương ở mọi nơi có mảnh sao. Nó đang tìm thứ gì đó... hoặc ai đó."
+          }
+        ]
+      }
     },
     {
       "id": "ch3_cemetery",
@@ -837,7 +955,23 @@
       ],
       "dialogue_complete": [
         "Hãy đi về phía bắc, nơi gió lạnh mang theo tiếng chuông."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "",
+            "text": "Từ gốc Mẫu Thụ, một mảnh ký ức sao trôi lên và tan vào tay bạn."
+          },
+          {
+            "speaker": "",
+            "text": "Một giọng nói dịu dàng vang lên trong đầu: «Hãy giấu nó đi, dù phải quên cả chính mình.»"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Giọng ấy... là giọng của cậu. Cậu đã tự dặn mình điều gì vậy?"
+          }
+        ]
+      }
     },
     {
       "id": "chm_opening",
@@ -952,7 +1086,23 @@
       ],
       "dialogue_complete": [
         "Một ngọn hải đăng, một vì sao rơi, và một nữ hoàng ngủ quên dưới nấm… Ký ức này thuộc về mảnh Aether rơi xuống rừng."
-      ]
+      ],
+      "dialogue_beats": {
+        "start@Học Giả Bào Tử Ilsa": [
+          {
+            "speaker": "Lyra",
+            "text": "Sương tím chạm vào cậu là bào tử sáng rực lên. Chúng nhận ra cậu."
+          },
+          {
+            "speaker": "Học Giả Bào Tử Ilsa",
+            "text": "Bào tử nhớ mọi thứ Aether từng chạm vào. Và chúng gọi ngươi là «Người Gác»."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Người Gác...? Người gác cái gì chứ?"
+          }
+        ]
+      }
     },
     {
       "id": "chm_redcap",
@@ -1271,7 +1421,61 @@
       ],
       "dialogue_complete": [
         "Gió lạnh đã lắng xuống trên đỉnh."
-      ]
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Học Giả Orin",
+            "text": "Người Giữ Sao gục xuống, nhưng trước khi tắt, hắn đã cúi đầu trước ngươi."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Ta hiểu rồi. Cậu không phải một mảnh sao rơi."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cậu là Linh Hồn Gác Hải Đăng. Cậu tự nguyện rơi xuống để giấu Mảnh Lõi cuối cùng khỏi tay Nyx."
+          },
+          {
+            "speaker": "",
+            "text": "Ký ức ùa về như sóng vỡ: bàn tay đã đẩy bạn khỏi bầu trời — chính là tay bạn."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Giờ cậu đã biết. Cậu định làm gì?",
+            "choices": [
+              {
+                "text": "«Tôi sẽ giữ Mảnh Lõi đến cùng.»",
+                "set_flag": "twist_vow",
+                "value": "guard",
+                "next": "vow_guard"
+              },
+              {
+                "text": "«Tôi không nhớ mình đã chọn điều đó... nhưng tôi sẽ không bỏ chạy.»",
+                "set_flag": "twist_vow",
+                "value": "doubt",
+                "next": "vow_doubt"
+              }
+            ]
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Đúng là Người Gác. Vậy ta sẽ là người đứng cạnh ngọn đèn.",
+            "id": "vow_guard",
+            "next": "vow_end"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Không cần nhớ. Lựa chọn hôm nay mới là của cậu.",
+            "id": "vow_doubt"
+          },
+          {
+            "speaker": "Học Giả Orin",
+            "text": "Hãy cầm lấy bản đồ sao. Nyx sẽ không dừng lại đâu.",
+            "id": "vow_end"
+          }
+        ]
+      }
     },
     {
       "id": "ch4_epilogue",
@@ -1501,7 +1705,55 @@
       ],
       "dialogue_complete": [
         "Gió bấc lặng đi. Lần đầu sau bao năm, tuyết trên mái nhà bắt đầu tan."
-      ]
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Bà Lão Sigrid",
+            "text": "Vua Người Tuyết đã ngã. Nhưng đàn con của nó vẫn run rẩy trong hang."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nó không ác. Sương của Nyx làm mờ trí nó, như Mẫu Thụ ở đầm lầy."
+          },
+          {
+            "speaker": "Bà Lão Sigrid",
+            "text": "Ngươi định làm gì với cái hang ấy, lữ khách?",
+            "choices": [
+              {
+                "text": "«Để đàn con yên. Chúng không có tội.»",
+                "set_flag": "choice_ch6",
+                "value": "mercy",
+                "next": "ch6_mercy",
+                "tag": "Nhân từ"
+              },
+              {
+                "text": "«Phá sập lối vào. Mùa đông sẽ không quay lại lần nữa.»",
+                "set_flag": "choice_ch6",
+                "value": "resolve",
+                "next": "ch6_resolve",
+                "tag": "Cương quyết"
+              }
+            ]
+          },
+          {
+            "speaker": "Bà Lão Sigrid",
+            "text": "Lòng tốt như ngọn lửa nhỏ giữa tuyết. Làng sẽ nhớ ơn ngươi.",
+            "id": "ch6_mercy",
+            "next": "ch6_end"
+          },
+          {
+            "speaker": "Bà Lão Sigrid",
+            "text": "Cứng rắn, nhưng làng sẽ được ngủ yên. Ta hiểu.",
+            "id": "ch6_resolve"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Dù chọn thế nào, cậu cũng đã cứu ngôi làng này.",
+            "id": "ch6_end"
+          }
+        ]
+      }
     },
     {
       "id": "chs_epilogue",
@@ -1678,7 +1930,55 @@
       "dialogue_complete": [
         "Râu Sắt đã ngã. Theo hải đồ của Tobin tới bãi cát trong Vịnh Xác Tàu.",
         "Bạch Tuộc Vực Sâu quấn xúc tu quanh Sao Chìm. Nó kéo bất cứ con tàu nào đến gần xuống đáy vịnh."
-      ]
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Thuyền Trưởng Mira",
+            "text": "Râu Sắt vẫn còn thở. Hắn khai một giọng nói trong sương đã hứa cho hắn sức mạnh của Sao Chìm."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Lại là Nyx. Nó mua chuộc kẻ tham lam bằng những lời hứa rỗng."
+          },
+          {
+            "speaker": "Thuyền Trưởng Mira",
+            "text": "Số phận hắn do ngươi quyết, Kẻ Rơi Từ Sao.",
+            "choices": [
+              {
+                "text": "«Tha cho hắn. Để hắn chuộc lỗi trên tàu của chị.»",
+                "set_flag": "choice_ch7",
+                "value": "mercy",
+                "next": "ch7_mercy",
+                "tag": "Nhân từ"
+              },
+              {
+                "text": "«Giao hắn cho luật biển. Kẻ phản bội phải trả giá.»",
+                "set_flag": "choice_ch7",
+                "value": "resolve",
+                "next": "ch7_resolve",
+                "tag": "Cương quyết"
+              }
+            ]
+          },
+          {
+            "speaker": "Thuyền Trưởng Mira",
+            "text": "Ha! Một tay chèo khỏe đấy. Ta sẽ trông chừng hắn.",
+            "id": "ch7_mercy",
+            "next": "ch7_end"
+          },
+          {
+            "speaker": "Thuyền Trưởng Mira",
+            "text": "Luật biển nghiêm, nhưng công bằng. Hắn sẽ không hại ai nữa.",
+            "id": "ch7_resolve"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nyx gieo sương vào lòng người còn dễ hơn vào rễ cây. Phải nhanh lên.",
+            "id": "ch7_end"
+          }
+        ]
+      }
     },
     {
       "id": "ch5_kraken",
@@ -1887,7 +2187,55 @@
       ],
       "dialogue_complete": [
         "Lối vào Nội Điện đã rộng mở."
-      ]
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Tư Tế Aurel",
+            "text": "Ta phải thú nhận: Song Thần không tự sa ngã. Nyx đã đầu độc họ bằng bóng tối Vực Thẳm."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nếu giải thoát được họ, ánh sáng sẽ về với Hải Đăng. Nhưng họ sẽ không nương tay đâu."
+          },
+          {
+            "speaker": "Tư Tế Aurel",
+            "text": "Khi bước vào Nội Điện, ngươi sẽ đối mặt họ thế nào?",
+            "choices": [
+              {
+                "text": "«Tôi sẽ gọi tên họ cho tới khi họ tỉnh lại.»",
+                "set_flag": "choice_ch8",
+                "value": "mercy",
+                "next": "ch8_mercy",
+                "tag": "Nhân từ"
+              },
+              {
+                "text": "«Tôi sẽ kết thúc nỗi đau của họ thật nhanh.»",
+                "set_flag": "choice_ch8",
+                "value": "resolve",
+                "next": "ch8_resolve",
+                "tag": "Cương quyết"
+              }
+            ]
+          },
+          {
+            "speaker": "Tư Tế Aurel",
+            "text": "Trái tim ấy... đúng là của Người Gác Đèn.",
+            "id": "ch8_mercy",
+            "next": "ch8_end"
+          },
+          {
+            "speaker": "Tư Tế Aurel",
+            "text": "Một lưỡi gươm không run cũng là một lòng thương.",
+            "id": "ch8_resolve"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Ta ở ngay sau cậu. Đi thôi.",
+            "id": "ch8_end"
+          }
+        ]
+      }
     },
     {
       "id": "ch6_boss",
@@ -1960,7 +2308,27 @@
       ],
       "dialogue_complete": [
         "Tia sáng đã chỉ đường về phương Đông."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "",
+            "text": "Trước khi tan vào bầu trời, Mặt Trăng khẽ nói: «Ngươi đã gọi tên chúng ta giữa cơn điên. Cảm ơn.»",
+            "if_flag": "choice_ch8",
+            "if_value": "mercy"
+          },
+          {
+            "speaker": "",
+            "text": "Trước khi tan vào bầu trời, Mặt Trời khẽ nói: «Lưỡi gươm của ngươi đã cắt đứt xiềng xích. Cảm ơn.»",
+            "if_flag": "choice_ch8",
+            "if_value": "resolve"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nyx đang ở trên Cao Nguyên Rồng Ngủ. Lần này ta sẽ không để nó chạy thoát."
+          }
+        ]
+      }
     },
     {
       "id": "side_temple_wraiths",
@@ -2033,7 +2401,19 @@
       ],
       "dialogue_complete": [
         "Kẻ Rơi Từ Sao, ta nhận ra ánh sáng trong mảnh sao ngươi mang. Có lẽ Ignaros cũng sẽ nhận ra nó khi tỉnh giấc."
-      ]
+      ],
+      "dialogue_beats": {
+        "start@Người Giữ Lửa Brann": [
+          {
+            "speaker": "Lyra",
+            "text": "Ngọn lửa này... ấm như ánh Hải Đăng. Nhưng ta cảm thấy Nyx ở rất gần."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cẩn thận. Cái bóng ta thấy ở Bờ Biển... nó đang nằm trong giấc mơ của con rồng."
+          }
+        ]
+      }
     },
     {
       "id": "ch7_runes",
@@ -2131,7 +2511,23 @@
       ],
       "dialogue_complete": [
         "Màn đen đã rời khỏi đôi mắt Ignaros. Khi nó nghiêng đầu về phía ngọn lửa, ta nhận ra người bạn cũ của mình."
-      ]
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Lyra",
+            "text": "Cậu làm được rồi! Bóng Nyx đã tan khỏi Ignaros."
+          },
+          {
+            "speaker": "Bạn",
+            "text": "«Nó nói về những vết nứt... Vực Thẳm chưa đóng hẳn.»"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Thì ta sẽ cùng nhau vá lại. Từng vết một."
+          }
+        ]
+      }
     },
     {
       "id": "ch7_epilogue",
@@ -2169,7 +2565,50 @@
       ],
       "dialogue_complete": [
         "Hãy nhìn lên, Ignaros đã vượt qua tầng mây đầu tiên. Những bến tàu dưới kia sắp lại thấy đường về nhà."
-      ]
+      ],
+      "dialogue_beats": {
+        "start": [
+          {
+            "speaker": "Người Giữ Lửa Brann",
+            "text": "Hòn than đã nằm yên trên lưng Ignaros. Hải Đăng Thiên Không sẽ cháy lại."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cậu là Linh Hồn Gác Hải Đăng. Giờ cậu có thể trở về bầu trời rồi... Cậu sẽ đi chứ?",
+            "choices": [
+              {
+                "text": "«Ngọn đèn đã có lửa. Tôi sẽ ở lại mặt đất, cùng cô và Eira.»",
+                "set_flag": "ending",
+                "value": "stay_home",
+                "next": "stay"
+              },
+              {
+                "text": "«Bầu trời đã có Hải Đăng. Còn mặt đất... có cô.»",
+                "set_flag": "ending",
+                "value": "stay_lyra",
+                "next": "stay"
+              }
+            ]
+          },
+          {
+            "speaker": "Lyra",
+            "text": "...Ngốc ạ. Vậy thì về nhà thôi. Eira chắc đang đứng đợi ở cổng làng.",
+            "id": "stay"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cậu đã tha thứ cho cả những kẻ lạc lối. Ngọn đèn của cậu sẽ sưởi ấm họ.",
+            "if_flag": "path",
+            "if_value": "mercy"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cậu chưa từng lùi bước. Bóng tối nào cũng phải dè chừng ngọn đèn này.",
+            "if_flag": "path",
+            "if_value": "resolve"
+          }
+        ]
+      }
     },
     {
       "id": "side_highland_forge",

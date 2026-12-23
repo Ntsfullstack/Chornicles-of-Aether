@@ -1,0 +1,162 @@
+{
+  "_doc": "Story B1 — Lyra/Nyx. lyra: thoại đồng hành theo chương (khoá = số chương, 'finale' sau kết). nyx: cảnh bóng Nyx (quest = nhiệm vụ hạ boss kích hoạt). ending: câu thêm vào màn kết. Thoại lồng vào nhiệm vụ nằm ở field dialogue_beats của data/quests.json.",
+  "lyra": {
+    "1": [
+      {
+        "speaker": "Lyra",
+        "text": "Hầm Hải Đăng nằm sau Rừng Lam Vụ. Nếu thấy ánh tím, đừng đến gần một mình."
+      },
+      {
+        "speaker": "Lyra",
+        "text": "Ma pháp không phải phép màu — nó là lời hứa."
+      }
+    ],
+    "2": [
+      {
+        "speaker": "Lyra",
+        "text": "Tiếng sóng ở đây làm ta nhớ tháp Tinh Quang. Ở đó, đêm nào gió cũng hát."
+      },
+      {
+        "speaker": "Lyra",
+        "text": "Đừng lo, có ta ở đây rồi."
+      }
+    ],
+    "3": [
+      {
+        "speaker": "Lyra",
+        "text": "Bùn ở đây cứ níu chân ta. Cậu đi trước nhé — ta sẽ soi đèn phía sau."
+      }
+    ],
+    "4": [
+      {
+        "speaker": "Lyra",
+        "text": "Nấm ở đây phát sáng theo nhịp tim cậu. Kỳ lạ thật... mà cũng đẹp thật."
+      }
+    ],
+    "5": [
+      {
+        "speaker": "Lyra",
+        "text": "Trên đỉnh núi, sao gần đến mức tưởng chạm được. Cậu có thấy nhớ không?"
+      }
+    ],
+    "6": [
+      {
+        "speaker": "Lyra",
+        "text": "Lạnh quá... Nhưng nhìn khói bếp trong làng, ta lại thấy ấm."
+      }
+    ],
+    "7": [
+      {
+        "speaker": "Lyra",
+        "text": "Ta chưa từng đi biển. Đừng cười nếu ta say sóng đấy."
+      }
+    ],
+    "8": [
+      {
+        "speaker": "Lyra",
+        "text": "Ngôi đền này từng giữ lửa cho Hải Đăng. Cậu có thấy như đã từng đến đây không?"
+      }
+    ],
+    "9": [
+      {
+        "speaker": "Lyra",
+        "text": "Dù chuyện gì xảy ra trên miệng núi lửa, ta vẫn ở cạnh cậu."
+      }
+    ],
+    "finale": [
+      {
+        "speaker": "Lyra",
+        "text": "Eira bảo cổng làng giờ có thêm một người gác. Ta nghĩ bà ấy nói về cậu đấy."
+      },
+      {
+        "speaker": "Lyra",
+        "text": "Sao trời hôm nay sáng lạ thường... cậu có thấy không?"
+      }
+    ]
+  },
+  "nyx": {
+    "ch1": {
+      "quest": "ch1_boss",
+      "duration": 12.0,
+      "take_core": true,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Tìm thấy rồi. Vì sao lạc của ta."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Lõi mảnh sao này... ta xin nhận thay ngươi."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Cứ đi tìm ký ức đi, vì sao nhỏ. Rồi ngươi sẽ tự tìm về với ta."
+        },
+        {
+          "speaker": "",
+          "text": "Bóng tối tan đi, mang theo lõi mảnh sao."
+        }
+      ]
+    },
+    "ch5": {
+      "quest": "ch4_summit",
+      "duration": 10.0,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Giờ thì ngươi đã nhớ ra rồi chứ, Người Gác?"
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Tự ném mình khỏi trời để giấu Mảnh Lõi... Thật cảm động. Và thật ngu ngốc."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Ta sẽ lấy nó từ những kẻ ngươi yêu quý trước."
+        }
+      ]
+    },
+    "ch8": {
+      "quest": "ch6_boss",
+      "duration": 9.0,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Song Thần chỉ là bình chứa. Chất độc của ta đã ngấm vào giấc mơ của con rồng."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Lên Cao Nguyên đi, Người Gác. Ta sẽ đợi ngươi trong ngọn lửa của Ignaros."
+        }
+      ]
+    },
+    "ch9": {
+      "quest": "ch7_boss",
+      "duration": 11.0,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Không... ánh sáng này... lẽ ra phải là của ta..."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Ngươi thắng rồi, Người Gác. Nhưng Vực Thẳm không bao giờ đóng hẳn."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Những vết nứt Aether sẽ còn đó... chờ ngươi."
+        },
+        {
+          "speaker": "",
+          "text": "Bóng Nyx vỡ tan thành bụi sao tím, rồi biến mất."
+        }
+      ]
+    }
+  },
+  "ending": {
+    "stay": "Bạn chọn ở lại mặt đất, bên Lyra và Eira — Người Gác của Làng Lam Vụ.",
+    "mercy": "Những kẻ từng lạc lối nhớ mãi Ngọn Đèn Nhân Từ đã tha thứ cho họ.",
+    "resolve": "Bóng tối từ nay biết sợ Lưỡi Gươm Cương Quyết của Hải Đăng.",
+    "rift": "Nhưng ở rìa thế giới, những vết nứt Aether vẫn âm ỉ sáng..."
+  }
+}

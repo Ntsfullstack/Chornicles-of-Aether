@@ -10,7 +10,7 @@ const SPOTS: Array[Array] = [
     ["fish_r1_east", "r1_forest", Vector2(16.0, -1.0)],
     ["fish_r2_pier", "r2_coast", Vector2(0.0, 1.0)],
     ["fish_r2_north", "r2_coast", Vector2(0.0, -13.0)],
-    ["fish_r2_south", "r2_coast", Vector2(0.0, 23.0)],
+    ["fish_r2_south", "r2_coast", Vector2(0.0, 30.0)],  # bờ nam, cách cửa Sông Cửa Biển ~7.5 m (z=23 nằm trong cửa sông)
     ["fish_r3_east", "r3_swamp", R3.POOL_A],
     ["fish_r3_west", "r3_swamp", R3.POOL_B],
 ]

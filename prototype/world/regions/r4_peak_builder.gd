@@ -70,6 +70,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     add_child(NatureVegetation.new().setup(Layout.ID))
     _build_chests(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_mirror_puzzle(capture)
     _build_summit_seal()
     _build_edge_walls()
@@ -1121,3 +1122,20 @@ func seal_exit_for(at: Vector3) -> Vector3:
         return Vector3.INF
     var out: Vector2 = center + Vector2(0.0, SEAL_RADIUS + 2.5)
     return _grounded(out) + Vector3.UP * 0.3
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Học Giả Orin (Chương 5 · tàn tích Đỉnh Tinh Tú).
+## Fix B: quanh Orin toàn sườn dốc + bãi Golem (peak_spawn_2) ở bắc → chốt thềm phẳng đông nam Orin
+## (4 góc chân lệch ~0.2 m, cách mép bãi quái ~11.6 m, cách điểm tương tác ≥ 5 m, cách Orin ~11 m).
+const STORY_LYRA_SPOT := Vector2(-8.5, -264.0)
+
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Học Giả Orin",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p),
+        Vector3(STORY_LYRA_SPOT.x, Layout.height(STORY_LYRA_SPOT), STORY_LYRA_SPOT.y))

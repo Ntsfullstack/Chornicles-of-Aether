@@ -41,6 +41,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     add_child(NatureVegetation.new().setup("r3_swamp"))
     _build_boardwalks()
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     if capture:
         streamer.load_all()
 
@@ -769,3 +770,15 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         elf.setup_speech()
         if not capture and is_instance_valid(elf):
             npcs.append({"node": elf, "home_yaw": 0.0, "npc_name": _world.poi(id).get("name", ""), "prompt": "Nói chuyện", "action": Callable(host, "_talk_swamp_elf").bind(id, message)})
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Tinh Linh Dẫn Đường Elowen (Chương 3 · Bến Đò Đầm Lầy).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Tinh Linh Dẫn Đường Elowen",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

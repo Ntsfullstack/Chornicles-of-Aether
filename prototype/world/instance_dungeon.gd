@@ -48,6 +48,25 @@ var _gate_clock: float = 0.0
 var _respawn_grace: float = 0.0
 const RESPAWN_GRACE := 3.0
 
+# ---------- Endgame (Đợt B5): 3 độ khó + khung chạy cho Rạn Nứt/Tháp ----------
+## Thường giữ y nguyên hành vi cũ; Tinh Anh/Ác Mộng nhân máu/công + 1 phụ tố quái, rơi thêm đồ.
+## Hầm Hải Đăng (cốt truyện, một lần) chơi lại Tinh Anh/Ác Mộng qua bản sao dựng tại replay origin.
+const Arena := preload("res://prototype/world/endgame_arena.gd")
+const DIFFICULTY_PATH := "res://data/world/dungeon_difficulty.json"
+const DIFFICULTY_ORDER: Array[String] = ["normal", "elite", "nightmare"]
+var difficulty_defs: Dictionary = {}
+var difficulty_affixes: Array = []
+## Hầm không có cổng thế giới mở (Hải Đăng): chỉ mở Tinh Anh/Ác Mộng.
+var replay_defs: Dictionary = {}
+## Độ khó của lượt đang chơi.
+var difficulty: String = "normal"
+## Số lần thắng Tinh Anh/Ác Mộng mỗi hầm: {key: {"elite": n, "nightmare": n}} (save khóa "endgame").
+var difficulty_clears: Dictionary = {}
+## Rạn Nứt / Tháp đang chạy: main coi như đang ở hầm (in_instance), mọi sự kiện chuyển sang node này.
+var endgame_mode: Node = null
+var _picked_difficulty: String = "normal"
+var _difficulty_rng := RandomNumberGenerator.new()
+
 
 func setup(host: Node) -> void:
     game = host
@@ -57,20 +76,24 @@ func setup(host: Node) -> void:
             defs[key] = parsed[key]
     for key: String in defs:
         _build_gate(key)
+    _load_difficulty_data()
     var player: PrototypePlayer = game.player
     player.element_strike.connect(_on_strike)
     player.defeated.connect(_on_player_defeated)
 
 
 func active() -> bool:
-    return not active_key.is_empty()
+    return not active_key.is_empty() or is_instance_valid(endgame_mode)
 
 
 func spec(key: String = "") -> Dictionary:
-    return defs.get(active_key if key.is_empty() else key, {})
+    var id: String = active_key if key.is_empty() else key
+    return defs.get(id, replay_defs.get(id, {}))
 
 
 func owns(node: Node) -> bool:
+    if is_instance_valid(endgame_mode):
+        return endgame_mode.owns(node)
     return active() and is_instance_valid(builder) and builder.is_ancestor_of(node)
 
 
@@ -204,7 +227,7 @@ func gate_position(key: String) -> Vector3:
 
 
 func confirm(key: String) -> void:
-    var data: Dictionary = defs[key]
+    var data: Dictionary = spec(key)
     var stats: CharacterStats = game.char_stats
     var need: int = int(data["level"]) - 10
     if stats.level < need:
@@ -215,22 +238,26 @@ func confirm(key: String) -> void:
     # Dịch từng câu trước khi ghép: chuỗi nhiều dòng ghép sẵn không khớp mẫu dịch nào (PatternTranslation).
     var record: String = Loc.t("Đã chinh phục %d lần.") % times if times > 0 \
         else Loc.t("Lần đầu chinh phục thưởng Trang Sách Cổ và vũ khí boss.")
+    if replay_defs.has(key):
+        record = Loc.t("Bản chơi lại Tinh Anh/Ác Mộng của hầm cốt truyện.")
     var body: String = "%s %s\n%s" % [Loc.t("Cấp đề nghị %d · %d ải.") % [int(data["level"]), room_count], record,
         Loc.t("Rời hầm giữa chừng sẽ quay về cổng.")]
     if _daily_bonus_open():
         body += "\n" + Loc.t(DAILY_BONUS_TEXT)
-    var popup := ModalPopup.confirm(game.popup_layer, str(data["name"]), body, enter.bind(key), "Vào hầm")
-    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    _open_difficulty_popup(key, body)
 
 
 # --- Vào / ra hầm ------------------------------------------------------------------------
 
-func enter(key: String) -> void:
-    if active() or game.in_dungeon or not defs.has(key):
+func enter(key: String, level_of_difficulty: String = "normal") -> void:
+    if active() or game.in_dungeon or spec(key).is_empty():
         return
-    var data: Dictionary = defs[key]
+    var data: Dictionary = spec(key)
     var player: PrototypePlayer = game.player
     active_key = key
+    difficulty = level_of_difficulty if difficulty_defs.has(level_of_difficulty) else "normal"
+    if replay_defs.has(key) and difficulty == "normal":
+        difficulty = "elite"
     _order.clear()
     for room: Dictionary in data["rooms"]:
         _order.append(str(room["id"]))
@@ -244,6 +271,10 @@ func enter(key: String) -> void:
     var origin_coords: Array = data["origin"]
     var origin := Vector3(float(origin_coords[0]), float(origin_coords[1]), float(origin_coords[2]))
     map = MapAreaScript.new(true, origin, game.world_data, "dungeon_" + key)
+    var replay_bounds: Rect2 = _replay_bounds(key, origin)
+    if replay_bounds.has_area():
+        map.bounds = Rect2(replay_bounds.position - Vector2(origin.x, origin.z), replay_bounds.size)
+        map.landmarks.clear()
     builder = Builder.new()
     builder.build_dungeon(game, key, origin, map, str(data["name"]))
     _dress_rooms(data)
@@ -266,7 +297,7 @@ func enter(key: String) -> void:
     player.global_position = entry
     player.velocity = Vector3.ZERO
     player.respawn_point = entry
-    player.move_bounds = game.world_data.region_bounds("dungeon_" + key)
+    player.move_bounds = replay_bounds if replay_bounds.has_area() else game.world_data.region_bounds("dungeon_" + key)
     player.open_world = false
     player.invulnerable_time = 0.6
     if game.camera_rig != null:
@@ -281,7 +312,7 @@ func enter(key: String) -> void:
 
 
 func leave() -> void:
-    if not active():
+    if not active() or active_key.is_empty():
         return
     var player: PrototypePlayer = game.player
     var back: Vector3 = return_position
@@ -301,6 +332,7 @@ func leave() -> void:
     builder.queue_free()
     builder = null
     active_key = ""
+    difficulty = "normal"
     _apply_mood(false)
     player.global_position = back + Vector3(0.0, 0.6, 2.6)
     player.respawn_point = _return_respawn
@@ -356,6 +388,9 @@ func _apply_mood(inside: bool) -> void:
 # --- Diễn biến trong hầm -----------------------------------------------------------------
 
 func update(delta: float) -> void:
+    if is_instance_valid(endgame_mode):
+        endgame_mode.update(delta)
+        return
     if not active() or not is_instance_valid(builder):
         return
     if _respawn_grace > 0.0:
@@ -405,6 +440,7 @@ func _start_combat(room: String) -> void:
             "instance_enemy", "elite" if index == elite_index else "")
         if enemy != null:
             enemy.set_meta("instance_room", room)
+            _apply_difficulty(enemy)
     var stage_no: int = _order.find(room) + 1
     var total_stages: int = _order.size()
     game._show_combat_text("ẢI %d/%d · %s" % [stage_no, total_stages, str(ROOM_TITLES.get(room, "CHIẾN ĐẤU"))])
@@ -446,6 +482,7 @@ func _spawn_boss() -> void:
     enemy.element_hit_number.connect(game._on_damage_number)
     enemy.minions_requested.connect(game._summon_enemy_minions)
     enemy.phase_changed.connect(_on_boss_phase)
+    _apply_difficulty(enemy)
     game.enemies.append(enemy)
     game._attach_boss_frame(enemy, "%s  ·  PHA 1" % str(info["name"]).to_upper())
     boss = enemy
@@ -456,6 +493,7 @@ func _on_boss_phase(phase: int) -> void:
     if not is_instance_valid(boss):
         return
     var title: String = "%s  ·  PHA %d" % [boss.enemy_name.to_upper(), phase]
+    _difficulty_boss_phase(phase)
     SkillVFX.shockwave(game, boss.global_position, Color("#FF8A5B"), 4.5, 0.7)
     game._show_combat_text(title)
     if is_instance_valid(game.boss_name_label):
@@ -464,6 +502,9 @@ func _on_boss_phase(phase: int) -> void:
 
 ## Gọi từ _on_enemy_defeated của màn chính (sau khi đã xoá thanh máu).
 func on_enemy_defeated(enemy: PrototypeEnemy) -> void:
+    if is_instance_valid(endgame_mode) and enemy.has_meta("endgame_enemy"):
+        endgame_mode.on_enemy_defeated(enemy)
+        return
     var stats: CharacterStats = game.char_stats
     var region: String = str(spec().get("region", "r1_forest"))
     game.enemies.erase(enemy)
@@ -501,8 +542,11 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
     for other: Variant in game.enemies.duplicate():
         if is_instance_valid(other) and (other as Node).has_meta("summoned_minion"):
             game._remove_enemy(other)
-    clears[active_key] = int(clears.get(active_key, 0)) + 1
-    var first: bool = int(clears[active_key]) == 1
+    if difficulty == "normal":
+        clears[active_key] = int(clears.get(active_key, 0)) + 1
+    else:
+        _record_difficulty_clear(active_key, difficulty)
+    var first: bool = difficulty == "normal" and int(clears.get(active_key, 0)) == 1
     var at: Vector3 = game._enemy_loot_position(enemy)
     game._drop_regional_gear(at, region, false, true)
     # Lượt thắng hầm đầu tiên trong ngày (Đợt A6): x2 Mảnh Đúc Vũ Khí + 1 Trang Sách Cổ.
@@ -515,16 +559,19 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
         var weapon: Dictionary = WeaponLoot.choose(region, stats.character_id, false, true)
         if not weapon.is_empty():
             game._drop_forged_weapon(at + Vector3(0.0, 0.0, 1.0), weapon)
+    _drop_difficulty_rewards(at, region)
     var boss_id: String = str(data["boss"]["id"])
     game.quest_manager.record_boss_defeat(boss_id)
     if game.bounty_boards != null:
         game.bounty_boards.on_dungeon_clear(active_key)
     var quest_id: String = str(data.get("quest", ""))
-    if str(game.quest_manager.get_quest(quest_id).get("giver_npc", "")).is_empty():
+    if not quest_id.is_empty() and str(game.quest_manager.get_quest(quest_id).get("giver_npc", "")).is_empty():
         game._grant_quest_reward(quest_id)
     builder.set_gate_open("reward", true, true)
     Sfx.stinger(&"victory")
     var name_text: String = str(data["name"])
+    if difficulty != "normal":
+        name_text = "%s · %s" % [Loc.t(name_text), Loc.t(difficulty_name(difficulty))]
     game._show_progress_banner("%s · Chinh phục%s" % [name_text, " lần đầu" if first else ""])
     var popup := ModalPopup.open(game.popup_layer, name_text + " đã được chinh phục", 760)
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
@@ -581,6 +628,9 @@ func _on_strike(origin: Vector3, direction: Vector3, reach: float, area: bool, e
 
 ## Chết trong hầm: hồi sinh ở phòng đầu, trận đang dở được dọn để vào lại phòng là đánh lại.
 func _on_player_defeated() -> void:
+    if is_instance_valid(endgame_mode):
+        endgame_mode.on_player_defeated()
+        return
     if not active():
         return
     for enemy: Variant in game.enemies.duplicate():
@@ -594,3 +644,214 @@ func _on_player_defeated() -> void:
     _encounter = ""
     _presence = ""
     _respawn_grace = RESPAWN_GRACE
+
+
+# ---------- Endgame (Đợt B5): độ khó hầm ----------
+
+func _load_difficulty_data() -> void:
+    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIFFICULTY_PATH))
+    if not parsed is Dictionary:
+        return
+    difficulty_defs = (parsed as Dictionary).get("difficulties", {})
+    difficulty_affixes = (parsed as Dictionary).get("affixes", [])
+    replay_defs.clear()
+    var replays: Dictionary = (parsed as Dictionary).get("replays", {})
+    for key: String in replays:
+        var info: Dictionary = (replays[key] as Dictionary).duplicate(true)
+        var base: Dictionary = Builder.load_spec(key)
+        info["rooms"] = base.get("rooms", [])
+        replay_defs[key] = info
+    _difficulty_rng.randomize()
+
+
+func difficulty_name(level_of_difficulty: String) -> String:
+    return str(difficulty_defs.get(level_of_difficulty, {}).get("name", "Bình Thường"))
+
+
+## Mọi hầm có độ khó: 8 hầm vùng + Hải Đăng (bản chơi lại).
+func difficulty_keys() -> Array[String]:
+    var keys: Array[String] = []
+    keys.assign(defs.keys())
+    for key: String in replay_defs:
+        keys.append(key)
+    return keys
+
+
+func difficulty_clear_count(key: String, level_of_difficulty: String) -> int:
+    if level_of_difficulty == "normal":
+        if replay_defs.has(key):
+            return 1 if bool(game.get("dungeon_cleared")) else 0
+        return int(clears.get(key, 0))
+    return int((difficulty_clears.get(key, {}) as Dictionary).get(level_of_difficulty, 0))
+
+
+## Thường luôn mở (trừ Hải Đăng: bản Thường là cốt truyện một lần); Tinh Anh mở sau khi thắng Thường;
+## Ác Mộng mở sau khi thắng Tinh Anh.
+func difficulty_unlocked(key: String, level_of_difficulty: String) -> bool:
+    match level_of_difficulty:
+        "normal":
+            return not replay_defs.has(key)
+        "elite":
+            return difficulty_clear_count(key, "normal") > 0
+        "nightmare":
+            return difficulty_clear_count(key, "elite") > 0
+    return false
+
+
+func _record_difficulty_clear(key: String, level_of_difficulty: String) -> void:
+    var entry: Dictionary = difficulty_clears.get(key, {})
+    entry[level_of_difficulty] = int(entry.get(level_of_difficulty, 0)) + 1
+    difficulty_clears[key] = entry
+
+
+func difficulty_to_save() -> Dictionary:
+    return difficulty_clears.duplicate(true)
+
+
+func restore_difficulty(data: Variant) -> void:
+    difficulty_clears.clear()
+    if not data is Dictionary:
+        return
+    for key: String in data:
+        var entry: Variant = data[key]
+        if not entry is Dictionary:
+            continue
+        var clean: Dictionary = {}
+        for level_of_difficulty: String in ["elite", "nightmare"]:
+            var count: int = int((entry as Dictionary).get(level_of_difficulty, 0))
+            if count > 0:
+                clean[level_of_difficulty] = count
+        if not clean.is_empty():
+            difficulty_clears[key] = clean
+
+
+## Hải Đăng đã chinh phục cốt truyện: mở popup chọn Tinh Anh/Ác Mộng. Trả về true nếu đã mở.
+func offer_lighthouse_replay() -> bool:
+    if not replay_defs.has("lighthouse") or not bool(game.get("dungeon_cleared")) or active() or game.in_dungeon:
+        return false
+    confirm("lighthouse")
+    return true
+
+
+func _replay_bounds(key: String, origin: Vector3) -> Rect2:
+    if not replay_defs.has(key):
+        return Rect2()
+    var info: Dictionary = replay_defs[key]
+    var region: String = str(info.get("map_region", "dungeon_" + key))
+    var canon: Array = info.get("canonical_origin", [origin.x, origin.y, origin.z])
+    var world: Rect2 = game.world_data.region_bounds(region)
+    return Rect2(world.position - Vector2(float(canon[0]), float(canon[2])) + Vector2(origin.x, origin.z), world.size)
+
+
+## Popup vào hầm có 3 nút độ khó (khóa thì mờ + ghi điều kiện); mặc định Thường (Hải Đăng: Tinh Anh).
+func _open_difficulty_popup(key: String, body_text: String) -> void:
+    var data: Dictionary = spec(key)
+    _picked_difficulty = "normal" if difficulty_unlocked(key, "normal") else "elite"
+    var popup := ModalPopup.open(game.popup_layer, str(data["name"]), 860)
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    var text := Label.new()
+    text.text = body_text
+    text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    popup.body.add_child(text)
+    var row := HBoxContainer.new()
+    row.name = "DifficultyRow"
+    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    row.add_theme_constant_override("separation", 14)
+    popup.body.add_child(row)
+    var info := Label.new()
+    info.name = "DifficultyInfo"
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    info.theme_type_variation = &"MutedLabel"
+    var buttons: Dictionary = {}
+    for level_of_difficulty: String in DIFFICULTY_ORDER:
+        var button := Button.new()
+        button.name = "Difficulty_" + level_of_difficulty
+        button.toggle_mode = true
+        button.custom_minimum_size = Vector2(230, 72)
+        var unlocked: bool = difficulty_unlocked(key, level_of_difficulty)
+        button.disabled = not unlocked
+        button.text = Loc.t(difficulty_name(level_of_difficulty)) if unlocked \
+            else "%s (%s)" % [Loc.t(difficulty_name(level_of_difficulty)), Loc.t("Khóa")]
+        button.theme_type_variation = &"GhostButton"
+        buttons[level_of_difficulty] = button
+        row.add_child(button)
+    var refresh := func() -> void:
+        for id: String in buttons:
+            (buttons[id] as Button).set_pressed_no_signal(id == _picked_difficulty)
+            (buttons[id] as Button).theme_type_variation = &"PrimaryButton" if id == _picked_difficulty else &"GhostButton"
+        info.text = _difficulty_hint(key, _picked_difficulty)
+    for id: String in buttons:
+        (buttons[id] as Button).pressed.connect(func() -> void:
+            _picked_difficulty = id
+            refresh.call())
+    popup.body.add_child(info)
+    refresh.call()
+    popup.add_action("Huỷ", Callable(), false)
+    popup.add_action("Vào hầm", func() -> void: enter(key, _picked_difficulty), true)
+
+
+func _difficulty_hint(key: String, level_of_difficulty: String) -> String:
+    var def: Dictionary = difficulty_defs.get(level_of_difficulty, {})
+    var lines: Array[String] = []
+    if level_of_difficulty == "normal":
+        lines.append(Loc.t("Bình Thường · chỉ số gốc như cốt truyện."))
+    else:
+        lines.append("%s · %s" % [Loc.t(difficulty_name(level_of_difficulty)), Loc.t(str(def.get("summary", "")))])
+        var wins: int = difficulty_clear_count(key, level_of_difficulty)
+        if wins > 0:
+            lines.append(Loc.t("Đã thắng %d lần.") % wins)
+    if not difficulty_unlocked(key, "elite"):
+        lines.append(Loc.t("Thắng Bình Thường để mở Tinh Anh."))
+    elif not difficulty_unlocked(key, "nightmare"):
+        lines.append(Loc.t("Thắng Tinh Anh để mở Ác Mộng."))
+    return "\n".join(PackedStringArray(lines))
+
+
+## Gọi cho mọi quái/boss hầm vừa tạo. Thường: không đổi gì.
+func _apply_difficulty(enemy: PrototypeEnemy) -> void:
+    if difficulty == "normal" or not is_instance_valid(enemy):
+        return
+    var def: Dictionary = difficulty_defs.get(difficulty, {})
+    enemy.maximum_health *= float(def.get("hp", 1.0))
+    enemy.health = enemy.maximum_health
+    enemy.attack_damage *= float(def.get("attack", 1.0))
+    enemy.set_meta("difficulty", difficulty)
+    if is_instance_valid(enemy.health_bar):
+        enemy.health_bar.max_value = enemy.maximum_health
+        enemy.health_bar.value = enemy.health
+    for index in int(def.get("affixes", 0)):
+        if difficulty_affixes.is_empty():
+            break
+        var affix: Dictionary = difficulty_affixes[_difficulty_rng.randi_range(0, difficulty_affixes.size() - 1)]
+        Arena.apply_affix(enemy, affix)
+
+
+## Ác Mộng: boss vào pha 2–3 đánh nhanh hơn.
+func _difficulty_boss_phase(phase: int) -> void:
+    if difficulty != "nightmare" or phase < 2 or not is_instance_valid(boss):
+        return
+    var haste: float = float(difficulty_defs.get("nightmare", {}).get("boss_phase_haste", 1.25))
+    boss.attack_speed *= haste
+    boss.move_speed *= 1.0 + (haste - 1.0) * 0.5
+    boss.set_meta("nightmare_haste", int(boss.get_meta("nightmare_haste", 0)) + 1)
+
+
+func _drop_difficulty_rewards(at: Vector3, region: String) -> void:
+    if difficulty == "normal":
+        return
+    var rewards: Dictionary = difficulty_defs.get(difficulty, {}).get("rewards", {})
+    for index in int(rewards.get("ssr_gear", 0)):
+        var ssr: String = Arena.ssr_item_id(region, _difficulty_rng)
+        if not ssr.is_empty():
+            game._spawn_item_drop(at + Vector3(-1.0, 0.0, -0.8 - 0.4 * index), ssr)
+    var shards: int = int(rewards.get("ur_fragments", 0))
+    if shards > 0:
+        var fragment: String = Arena.ur_fragment_id(region, _difficulty_rng)
+        if not fragment.is_empty():
+            game._spawn_item_drop(at + Vector3(1.0, 0.0, -0.8), fragment, {}, "", shards)
+    var items: Array = rewards.get("items", [])
+    for index in items.size():
+        var pair: Array = items[index]
+        game._spawn_item_drop(at + Vector3(0.4 * index - 0.4, 0.0, 1.6), str(pair[0]), {}, "", int(pair[1]))

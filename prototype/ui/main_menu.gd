@@ -7,9 +7,12 @@ const SETTINGS_PATH := "user://settings.json"
 signal new_game_requested
 signal continue_requested(character_id: String)
 signal training_requested
+## Đợt B2: mở màn 5 Khay Nhân Vật (TIẾP TỤC khi có ≥2 nhân vật, ĐỔI NHÂN VẬT, hoặc khi đã đủ 5 khay).
+signal slots_requested
 
 var save_data: Dictionary
 var continue_button: Button
+var switch_button: Button
 var status_label: Label
 var menu_column: VBoxContainer
 var settings: Dictionary = {"music": 0.8, "sfx": 0.8, "vibration": true}
@@ -53,11 +56,12 @@ func _build() -> void:
     side.set_anchors_preset(Control.PRESET_CENTER_LEFT)
     side.offset_left = 84
     side.offset_right = 744
-    side.offset_top = -375
-    side.offset_bottom = 375
+    # Đợt B2: thêm nút ĐỔI NHÂN VẬT → khung cao hơn chút, nút thấp hơn chút để bản PC debug (7 nút) không tràn.
+    side.offset_top = -415
+    side.offset_bottom = 415
     add_child(side)
     menu_column = VBoxContainer.new()
-    menu_column.add_theme_constant_override("separation", 18)
+    menu_column.add_theme_constant_override("separation", 12)
     menu_column.alignment = BoxContainer.ALIGNMENT_CENTER
     side.add_child(menu_column)
     var logo := CozyTheme.label_style(Label.new(), 64, CozyTheme.CREAM, true, 12)
@@ -73,6 +77,10 @@ func _build() -> void:
     menu_column.add_child(status_label)
     continue_button = _button("TIẾP TỤC", _continue_game, true)
     menu_column.add_child(continue_button)
+    switch_button = _button("ĐỔI NHÂN VẬT", slots_requested.emit, false)
+    switch_button.name = "SwitchCharacterButton"
+    switch_button.custom_minimum_size.y = 62
+    menu_column.add_child(switch_button)
     menu_column.add_child(_button("CHƠI MỚI", _new_game, true))
     if OS.is_debug_build():
         # Chỉ bản debug: Phòng Tập thử mọi kỹ năng của mọi lớp, không đụng tới bản lưu.
@@ -87,7 +95,7 @@ func _button(caption: String, callback: Callable, primary: bool) -> Button:
     var b := Button.new()
     b.text = caption
     b.theme_type_variation = &"PrimaryButton" if primary else &"GhostButton"
-    b.custom_minimum_size = Vector2(480, 74)
+    b.custom_minimum_size = Vector2(480, 68)
     b.add_theme_font_size_override("font_size", 28)
     b.pressed.connect(callback)
     return b
@@ -96,6 +104,8 @@ func _refresh_save_state() -> void:
     var valid := not save_data.is_empty()
     continue_button.disabled = not valid
     continue_button.modulate.a = 1.0 if valid else 0.45
+    # ĐỔI NHÂN VẬT chỉ hiện khi tài khoản đã có ít nhất một nhân vật.
+    switch_button.visible = SaveSystem.used_slot_count() > 0
     if not valid:
         status_label.text = "Chưa có hành trình được lưu"
         return
@@ -107,15 +117,28 @@ func _refresh_save_state() -> void:
     status_label.text = "%s  ·  Cấp %d\n%s" % [CharacterDB.display_name(str(stats.get("character_id", "rogue"))), int(stats.get("level", 1)), tracked]
 
 func _continue_game() -> void:
-    if not save_data.is_empty():
-        continue_requested.emit(str(save_data.get("stats", {}).get("character_id", "rogue")))
-
-func _new_game() -> void:
-    if not save_data.is_empty():
-        var popup := ModalPopup.confirm(self, "Bắt đầu hành trình mới", "Hành trình hiện tại sẽ bị ghi đè sau khi chọn nhân vật.", func(): new_game_requested.emit.call_deferred(), "Chơi mới", "Hủy")
-        _style_popup(popup)
+    if save_data.is_empty():
         return
-    new_game_requested.emit()
+    # Có từ 2 nhân vật trở lên: chọn nhân vật ở màn 5 Khay; chỉ 1 nhân vật thì vào thẳng như cũ.
+    if SaveSystem.used_slot_count() > 1:
+        slots_requested.emit()
+        return
+    continue_requested.emit(str(save_data.get("stats", {}).get("character_id", "rogue")))
+
+## Chơi mới KHÔNG BAO GIỜ ghi đè nhân vật cũ: nhân vật mới luôn vào khay trống (đủ 5 khay thì mời mở màn Khay
+## Nhân Vật để xoá bớt).
+func _new_game() -> void:
+    if SaveSystem.used_slot_count() == 0 and save_data.is_empty():
+        new_game_requested.emit()
+        return
+    var free_slot: int = SaveSystem.first_empty_slot()
+    if free_slot < 0:
+        var full := ModalPopup.confirm(self, "Đã đủ nhân vật", "Mọi khay nhân vật đều đã có người. Mở Khay Nhân Vật để chọn hoặc xoá bớt một nhân vật.", func(): slots_requested.emit.call_deferred(), "Mở Khay Nhân Vật", "Đóng")
+        _style_popup(full)
+        return
+    var message: String = Loc.t("Nhân vật mới sẽ ở Khay %d. Các hành trình hiện có vẫn được giữ nguyên.") % (free_slot + 1)
+    var popup := ModalPopup.confirm(self, "Tạo nhân vật mới", message, func(): new_game_requested.emit.call_deferred(), "Tạo mới", "Hủy")
+    _style_popup(popup)
 
 func _style_popup(popup: ModalPopup) -> void:
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(24))

@@ -1,0 +1,399 @@
+{
+ "version": 1,
+ "classes": {
+  "rogue": [
+   {
+    "id": "rogue_poison_burst",
+    "name": "Sát Thủ Độc Bạo",
+    "description": "Rải độc diện rộng bằng Nọc Xanh, rồi lẻn ra sau lưng bằng Bóng Đêm để kích nổ độc tố.",
+    "schools": [
+     {
+      "school": "rogue_martial_3",
+      "focus": [
+       "rogue_martial_3_02",
+       "rogue_martial_3_05",
+       "rogue_martial_3_08",
+       "rogue_martial_3_10"
+      ]
+     },
+     {
+      "school": "rogue_martial_2",
+      "focus": [
+       "rogue_martial_2_01",
+       "rogue_martial_2_04",
+       "rogue_martial_2_07",
+       "rogue_martial_2_09",
+       "rogue_martial_2_13"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_06",
+     "inner_art_12",
+     "inner_art_03",
+     "inner_art_09"
+    ]
+   },
+   {
+    "id": "rogue_wind_chain",
+    "name": "Gió Bạc Liên Hoàn",
+    "description": "Lướt liên tục mài sắc đòn kế tiếp, chuỗi chém luôn chí mạng ở nhát cuối.",
+    "schools": [
+     {
+      "school": "rogue_martial_1",
+      "focus": [
+       "jump_slash",
+       "rogue_martial_1_04",
+       "rogue_martial_1_07",
+       "rogue_martial_1_09",
+       "rogue_martial_1_13"
+      ]
+     },
+     {
+      "school": "rogue_martial_2",
+      "focus": [
+       "rogue_martial_2_01",
+       "rogue_martial_2_04",
+       "rogue_martial_2_07",
+       "rogue_martial_2_09",
+       "rogue_martial_2_13"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_05",
+     "inner_art_11",
+     "inner_art_03",
+     "inner_art_09"
+    ]
+   },
+   {
+    "id": "rogue_shadow_dodge",
+    "name": "Bóng Ma Né Tránh",
+    "description": "Khói đen và ảo ảnh che chắn, né đòn rồi phản kích từ trong bóng tối.",
+    "schools": [
+     {
+      "school": "rogue_martial_2",
+      "focus": [
+       "rogue_martial_2_02",
+       "rogue_martial_2_05",
+       "rogue_martial_2_08",
+       "rogue_martial_2_10"
+      ]
+     },
+     {
+      "school": "rogue_martial_1",
+      "focus": [
+       "whirlwind",
+       "rogue_martial_1_05",
+       "rogue_martial_1_08",
+       "sky_dance"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_03",
+     "inner_art_09",
+     "inner_art_02",
+     "inner_art_08"
+    ]
+   }
+  ],
+  "knight": [
+   {
+    "id": "knight_iron_fortress",
+    "name": "Pháo Đài Thép",
+    "description": "Chặn đòn, phản đòn và hồi phục; đứng vững giữa vòng vây.",
+    "schools": [
+     {
+      "school": "knight_martial_1",
+      "focus": [
+       "shield_bash",
+       "knight_martial_1_04",
+       "knight_martial_1_07",
+       "knight_martial_1_09",
+       "knight_martial_1_13"
+      ]
+     },
+     {
+      "school": "knight_martial_3",
+      "focus": [
+       "knight_martial_3_02",
+       "knight_martial_3_05",
+       "knight_martial_3_08",
+       "knight_martial_3_10"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_01",
+     "inner_art_07",
+     "inner_art_06",
+     "inner_art_12"
+    ]
+   },
+   {
+    "id": "knight_storm_lance",
+    "name": "Giáo Bão Xung Phong",
+    "description": "Lao vào đội hình địch bằng giáo dài, đâm xuyên hàng rồi giữ địch quanh khiên.",
+    "schools": [
+     {
+      "school": "knight_martial_2",
+      "focus": [
+       "knight_martial_2_01",
+       "knight_martial_2_04",
+       "knight_martial_2_07",
+       "knight_martial_2_09",
+       "knight_martial_2_13"
+      ]
+     },
+     {
+      "school": "knight_martial_1",
+      "focus": [
+       "armor_break",
+       "knight_martial_1_05",
+       "knight_martial_1_08",
+       "aether_citadel"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_01",
+     "inner_art_07",
+     "inner_art_04",
+     "inner_art_10"
+    ]
+   }
+  ],
+  "mage": [
+   {
+    "id": "mage_frost_fire",
+    "name": "Pháp Sư Băng Lửa — Kích Nổ",
+    "description": "Đóng băng địch bằng Băng Giá rồi thiêu bằng Lửa Hồng để kích nổ phản ứng nguyên tố.",
+    "schools": [
+     {
+      "school": "mage_martial_2",
+      "focus": [
+       "mage_martial_2_02",
+       "mage_martial_2_05",
+       "mage_martial_2_08",
+       "mage_martial_2_10"
+      ]
+     },
+     {
+      "school": "mage_martial_1",
+      "focus": [
+       "fire_bolt",
+       "mage_martial_1_04",
+       "mage_martial_1_07",
+       "mage_martial_1_09",
+       "mage_martial_1_13"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_04",
+     "inner_art_10",
+     "inner_art_05",
+     "inner_art_11"
+    ]
+   },
+   {
+    "id": "mage_inferno",
+    "name": "Bão Lửa Thiêu Rụi",
+    "description": "Cộng dồn Bỏng diện rộng, gọi sao băng dọn sạch bầy quái.",
+    "schools": [
+     {
+      "school": "mage_martial_1",
+      "focus": [
+       "frost_ring",
+       "mage_martial_1_05",
+       "mage_martial_1_08",
+       "lighthouse_fall"
+      ]
+     },
+     {
+      "school": "mage_martial_3",
+      "focus": [
+       "mage_martial_3_02",
+       "mage_martial_3_05",
+       "mage_martial_3_08",
+       "mage_martial_3_10"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_04",
+     "inner_art_10",
+     "inner_art_02",
+     "inner_art_08"
+    ]
+   },
+   {
+    "id": "mage_star_guard",
+    "name": "Chiêm Tinh Hộ Thân",
+    "description": "Sét dây chuyền và cổng sao giữ khoảng cách, giáp băng cứu mạng khi nguy cấp.",
+    "schools": [
+     {
+      "school": "mage_martial_3",
+      "focus": [
+       "mage_martial_3_01",
+       "mage_martial_3_04",
+       "mage_martial_3_07",
+       "mage_martial_3_09",
+       "mage_martial_3_13"
+      ]
+     },
+     {
+      "school": "mage_martial_2",
+      "focus": [
+       "mage_martial_2_01",
+       "mage_martial_2_04",
+       "mage_martial_2_07",
+       "mage_martial_2_09",
+       "mage_martial_2_13"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_02",
+     "inner_art_08",
+     "inner_art_05",
+     "inner_art_11"
+    ]
+   }
+  ],
+  "ranger": [
+   {
+    "id": "ranger_forest_trap",
+    "name": "Thợ Săn Bẫy Rừng",
+    "description": "Giăng bẫy, giữ khoảng cách hoàn hảo và gọi linh thú vây săn.",
+    "schools": [
+     {
+      "school": "ranger_martial_1",
+      "focus": [
+       "charged_shot",
+       "ranger_martial_1_04",
+       "ranger_martial_1_07",
+       "ranger_martial_1_09",
+       "ranger_martial_1_13"
+      ]
+     },
+     {
+      "school": "ranger_martial_3",
+      "focus": [
+       "ranger_martial_3_02",
+       "ranger_martial_3_05",
+       "ranger_martial_3_08",
+       "ranger_martial_3_10"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_06",
+     "inner_art_12",
+     "inner_art_05",
+     "inner_art_11"
+    ]
+   },
+   {
+    "id": "ranger_night_venom",
+    "name": "Nỏ Độc Ám Sát",
+    "description": "Mũi nỏ tẩm độc lây lan, rune nổ dọn đường cho phát bắn nạp lực.",
+    "schools": [
+     {
+      "school": "ranger_martial_2",
+      "focus": [
+       "ranger_martial_2_01",
+       "ranger_martial_2_04",
+       "ranger_martial_2_07",
+       "ranger_martial_2_09",
+       "ranger_martial_2_13"
+      ]
+     },
+     {
+      "school": "ranger_martial_1",
+      "focus": [
+       "multi_shot",
+       "ranger_martial_1_05",
+       "ranger_martial_1_08",
+       "starfall_barrage"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_03",
+     "inner_art_09",
+     "inner_art_06",
+     "inner_art_12"
+    ]
+   }
+  ],
+  "barbarian": [
+   {
+    "id": "barbarian_blood_inferno",
+    "name": "Cuồng Nộ Hỏa Ngục",
+    "description": "Càng mất máu càng mạnh; hoá thú lao vào giữa bầy địch.",
+    "schools": [
+     {
+      "school": "barbarian_martial_1",
+      "focus": [
+       "heavy_chop",
+       "barbarian_martial_1_04",
+       "barbarian_martial_1_07",
+       "barbarian_martial_1_09",
+       "barbarian_martial_1_13"
+      ]
+     },
+     {
+      "school": "barbarian_martial_3",
+      "focus": [
+       "barbarian_martial_3_01",
+       "barbarian_martial_3_04",
+       "barbarian_martial_3_07",
+       "barbarian_martial_3_09",
+       "barbarian_martial_3_13"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_04",
+     "inner_art_10",
+     "inner_art_03",
+     "inner_art_09"
+    ]
+   },
+   {
+    "id": "barbarian_mountain",
+    "name": "Núi Đá Bất Động",
+    "description": "Dậm đất, dựng cột đá và gọi golem giữ trận địa.",
+    "schools": [
+     {
+      "school": "barbarian_martial_2",
+      "focus": [
+       "barbarian_martial_2_02",
+       "barbarian_martial_2_05",
+       "barbarian_martial_2_08",
+       "barbarian_martial_2_10"
+      ]
+     },
+     {
+      "school": "barbarian_martial_1",
+      "focus": [
+       "leap_slam",
+       "barbarian_martial_1_05",
+       "barbarian_martial_1_08",
+       "earthshatter"
+      ]
+     }
+    ],
+    "inner_arts": [
+     "inner_art_02",
+     "inner_art_08",
+     "inner_art_01",
+     "inner_art_07"
+    ]
+   }
+  ]
+ }
+}

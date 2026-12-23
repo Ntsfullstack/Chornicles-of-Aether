@@ -372,7 +372,17 @@
       "material": "ice",
       "element": "water",
       "description": "Cánh cung kéo dài cho thế bắn xa.",
-      "attack": 10
+      "attack": 10,
+      "unique_passive": {
+        "id": "tidal_far_shot",
+        "name": "Mũi Tên Hải Triều",
+        "trigger": "far_hit",
+        "min_distance": 7.0,
+        "mana": 4.0,
+        "power": 0.25,
+        "element": "water",
+        "description": "Nội tại UR: đòn đánh thường trúng kẻ địch cách từ 7 m trở lên hồi 4 Mana và bắn thêm một mũi tên nước gây 25% Tấn công."
+      }
     },
     {
       "id": "twin_bow",
@@ -1607,7 +1617,18 @@
       "description": "Đinh ba vàng của người gác Hải Đăng xưa, ngân lên mỗi khi sóng lớn.",
       "attack": 16,
       "signature": true,
-      "keep_material": true
+      "keep_material": true,
+      "unique_passive": {
+        "id": "tide_vortex",
+        "name": "Xoáy Thủy Triều",
+        "trigger": "third_hit",
+        "every": 3,
+        "radius": 5.0,
+        "pull": 0.6,
+        "power": 0.5,
+        "element": "water",
+        "description": "Nội tại UR: cứ đòn đánh thường thứ 3 tạo sóng xoáy kéo kẻ địch trong 5 m vào tâm, gây 50% Tấn công sát thương Nước."
+      }
     },
     {
       "id": "mire_fang",
@@ -1621,7 +1642,17 @@
       "description": "Lưỡi dao xanh độc mài từ nanh của Mẫu Thụ Mục Rữa.",
       "attack": 15,
       "signature": true,
-      "keep_material": true
+      "keep_material": true,
+      "unique_passive": {
+        "id": "mire_venom_burst",
+        "name": "Nọc Bùng Phát",
+        "trigger": "poison_hit",
+        "radius": 3.0,
+        "power": 0.35,
+        "element": "wood",
+        "internal_cooldown": 1.0,
+        "description": "Nội tại UR: đòn đánh thường gây Độc; trúng kẻ địch đang nhiễm độc thì nọc bùng phát 3 m, gây 35% Tấn công sát thương Rừng (1 lần mỗi giây)."
+      }
     },
     {
       "id": "sun_staff",
@@ -1663,7 +1694,18 @@
       "signature": true,
       "keep_material": true,
       "description": "Đũa cân bằng ánh sáng và bóng tối của thánh điện.",
-      "orb": true
+      "orb": true,
+      "unique_passive": {
+        "id": "eclipse_sun_ray",
+        "name": "Tia Sáng Nhật Thực",
+        "trigger": "skill_cast",
+        "chance": 0.35,
+        "cooldown_cut": 2.0,
+        "power": 0.8,
+        "range": 10.0,
+        "element": "light",
+        "description": "Nội tại UR: mỗi lần tung kỹ năng có 35% gọi tia sáng đánh kẻ địch gần nhất (80% Tấn công) và giảm 2 giây hồi chiêu mọi kỹ năng."
+      }
     },
     {
       "id": "ignaros_greatsword",
@@ -1676,7 +1718,17 @@
       "attack": 24,
       "signature": true,
       "keep_material": true,
-      "description": "Đại kiếm rèn trong lửa của Ignaros."
+      "description": "Đại kiếm rèn trong lửa của Ignaros.",
+      "unique_passive": {
+        "id": "ignaros_flame_wave",
+        "name": "Sóng Lửa Ignaros",
+        "trigger": "crit",
+        "radius": 4.0,
+        "power": 0.4,
+        "element": "fire",
+        "internal_cooldown": 0.35,
+        "description": "Nội tại UR: mỗi đòn chí mạng tạo sóng lửa lan 4 m, gây 40% Tấn công sát thương Lửa lên kẻ địch xung quanh."
+      }
     },
     {
       "id": "highland_volcanic_hammer",

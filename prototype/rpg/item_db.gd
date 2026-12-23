@@ -53,6 +53,10 @@ const DEFS := [
 	["martial_tome_fragment", "Trang Sách Cổ", "SR", "material", "", {}, {}, K + "adventurers/props/spellbook_closed.gltf", "Trang sách cổ dùng nâng Chiến Kỹ lên cấp cao."],
 	["appraisal_scroll", "Cuộn Giám Định", "R", "material", "", {}, {}, K + "adventurers/props/spellbook_open.gltf", "Đọc to lời chú trên cuộn để lộ chỉ số ẩn của một món trang bị. Dùng tại lò rèn."],
 	["reforge_stone", "Đá Tái Rèn", "SR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Small.gltf", "Đá nung chảy ma lực, dùng ở lò rèn để rèn lại một chỉ số ẩn."],
+	# Items (Đợt B6): Khóa Dòng Affix ở Lò Rèn Hagan — id thống nhất với agent endgame (thưởng hầm khó).
+	["stone_affix_lock", "Đá Khóa Dòng", "SSR", "material", "", {}, {}, K + "resources/models/Stone_Chunks_Small.gltf", "Đá khắc ấn phong, dùng ở Lò Rèn Hagan để giữ nguyên một chỉ số ẩn khi tẩy lại các dòng còn lại."],
+	# Endgame (Đợt B4): tiền tệ Rạn Nứt Aether, rơi sau mỗi phòng/ván Rạn Nứt.
+	["rift_point", "Điểm Rạn Nứt", "SR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Tinh thể vỡ từ Rạn Nứt Aether. Tích lũy để đổi phần thưởng endgame."],
 	["aether_shard", "Mảnh Aether", "SSR", "material", "", {}, {}, K + "resources/models/Gold_Nugget_Large.gltf", "Mảnh Aether dùng cho tinh luyện cao cấp."],
 	# --- Bộ trang bị vùng ---
 	["grove_armor", "Giáp Lá Rừng Lam", "SR", "equipment", "armor", {"armor": 30, "hp": 90}, {}, "res://assets/custom/items/grove_armor.glb", "Một mảnh của Bộ Lá Rừng Lam."],

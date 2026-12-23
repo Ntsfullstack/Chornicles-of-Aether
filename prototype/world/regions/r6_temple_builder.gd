@@ -66,6 +66,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_shrines(host, capture)
     _build_chests(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_edge_walls()
     if capture:
         streamer.load_all()
@@ -836,3 +837,15 @@ func _build_edge_walls() -> void:
     _collider("TempleEdgeEast", _box(Vector3(1.5, 60, b.size.y)), Vector3(b.end.x - 0.8, y, b.get_center().y))
     _collider("TempleEdgeNorth", _box(Vector3(b.size.x, 60, 1.5)), Vector3(b.get_center().x, y, b.position.y + 0.8))
     _collider("TempleEdgeSouth", _box(Vector3(b.size.x, 60, 1.5)), Vector3(b.get_center().x, y, b.end.y - 0.8))
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Tư Tế Aurel (Chương 8 · đại điện Thánh Điện).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Tư Tế Aurel",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

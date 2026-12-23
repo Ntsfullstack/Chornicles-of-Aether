@@ -185,6 +185,48 @@
       "icon": "open-book"
     },
     {
+      "id": "story_lighthouse_soul",
+      "name": "Linh Hồn Gác Hải Đăng",
+      "description": "Biết được sự thật về thân phận của mình trên Đỉnh Tinh Tú.",
+      "metric": "story:twist",
+      "target": 1,
+      "reward": {
+        "gold": 800,
+        "items": []
+      },
+      "title": "Linh Hồn Gác Hải Đăng",
+      "category": "journey",
+      "icon": "open-book"
+    },
+    {
+      "id": "story_path_mercy",
+      "name": "Ngọn Đèn Nhân Từ",
+      "description": "Khép lại cốt truyện trên con đường Nhân từ.",
+      "metric": "story:path_mercy",
+      "target": 1,
+      "reward": {
+        "gold": 1500,
+        "items": []
+      },
+      "title": "Ngọn Đèn Nhân Từ",
+      "category": "journey",
+      "icon": "open-book"
+    },
+    {
+      "id": "story_path_resolve",
+      "name": "Lưỡi Gươm Cương Quyết",
+      "description": "Khép lại cốt truyện trên con đường Cương quyết.",
+      "metric": "story:path_resolve",
+      "target": 1,
+      "reward": {
+        "gold": 1500,
+        "items": []
+      },
+      "title": "Lưỡi Gươm Cương Quyết",
+      "category": "journey",
+      "icon": "open-book"
+    },
+    {
       "id": "kills_100",
       "name": "Thợ Săn 100",
       "description": "Hạ tổng cộng 100 quái.",
@@ -550,6 +592,90 @@
       "title": "",
       "category": "life",
       "icon": "fishing"
+    },
+    {
+      "id": "spire_10",
+      "name": "Tháp Aether · Tầng 10",
+      "description": "Vượt tầng 10 Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 10,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "Lữ Khách Tháp Aether",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "spire_20",
+      "name": "Tháp Aether · Tầng 20",
+      "description": "Vượt tầng 20 Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 20,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "spire_30",
+      "name": "Tháp Aether · Tầng 30",
+      "description": "Vượt tầng 30 Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 30,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "Người Vượt Tầng Mây",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "spire_50",
+      "name": "Tháp Aether · Tầng 50",
+      "description": "Vượt tầng 50 Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 50,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "spire_75",
+      "name": "Tháp Aether · Tầng 75",
+      "description": "Vượt tầng 75 Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 75,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "Bá Chủ Tháp Aether",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "spire_100",
+      "name": "Tháp Aether · Tầng 100",
+      "description": "Chinh phục đỉnh Tháp Aether.",
+      "metric": "spire_floor",
+      "target": 100,
+      "reward": {
+        "gold": 0,
+        "items": []
+      },
+      "title": "Đỉnh Tháp Aether",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
     }
   ],
   "categories": [

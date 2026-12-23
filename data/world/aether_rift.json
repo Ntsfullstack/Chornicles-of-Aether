@@ -1,0 +1,63 @@
+{
+  "unlock_level": 15,
+  "unlock_flag": "aether_rift_unlocked",
+  "origin": [1600, 0, 600],
+  "themes": ["lighthouse", "coast_grotto", "swamp_crypt", "peak_vault", "isles_fortress", "temple_catacomb", "highland_lair", "mushroom_cave", "snow_cave"],
+  "rooms": [
+    {"type": "swarm", "title": "Phòng Quái Nhanh", "count": 5},
+    {"type": "swarm", "title": "Phòng Quái Nhanh", "count": 6},
+    {"type": "elite", "title": "Phòng Tinh Anh", "count": 2},
+    {"type": "swarm", "title": "Phòng Quái Nhanh", "count": 6},
+    {"type": "boss", "title": "Boss Biến Thể", "count": 2}
+  ],
+  "mob_hp": 0.85,
+  "mob_attack": 0.9,
+  "elite_hp": 1.0,
+  "boss_hp": 0.55,
+  "boss_attack": 0.9,
+  "boss_variants": [
+    {"id": "giant", "name": "Khổng Lồ", "hp": 1.3, "scale": 1.2},
+    {"id": "frenzied", "name": "Cuồng Bạo", "attack_speed": 1.3},
+    {"id": "swift", "name": "Lướt Gió", "move": 1.4},
+    {"id": "warded", "name": "Hộ Thuẫn", "shield": 0.2}
+  ],
+  "rewards": {
+    "room": [["rift_point", 2]],
+    "elite": [["reforge_stone", 1], ["rift_point", 2]],
+    "clear": [["reforge_stone", 2], ["martial_tome_fragment", 3], ["ur_fragment", 4], ["rift_point", 10]]
+  },
+  "groups": {
+    "skill": "Đổi Cơ Chế Kỹ Năng",
+    "reaction": "Cường Hóa Phản Ứng",
+    "dodge": "Né & Phản Đòn",
+    "cursed": "Mạo Hiểm Nguyền Rủa"
+  },
+  "blessings": [
+    {"id": "echo_one", "group": "skill", "name": "Dư Âm Song Ảnh", "description": "Kỹ năng 1 phát thêm một sóng chấn sau 0,4 giây, gây 60% Công quanh 4m.", "trigger": "skill_1", "aoe": 0.6, "radius": 4.0, "delay": 0.4},
+    {"id": "vortex_one", "group": "skill", "name": "Tâm Xoáy", "description": "Kỹ năng 1 hút quái trong 6m về phía bạn.", "trigger": "skill_1", "pull": 6.0},
+    {"id": "refund_one", "group": "skill", "name": "Hồi Lưu Mana", "description": "Kỹ năng 1 hoàn lại 12 Mana.", "trigger": "skill_1", "mana": 12.0},
+    {"id": "chain_two", "group": "skill", "name": "Xích Lôi Liên Hoàn", "description": "Kỹ năng 2 phóng tia sét nảy tới 3 quái gần nhất, mỗi tia 45% Công.", "trigger": "skill_2", "chain": 3, "power": 0.45, "radius": 8.0},
+    {"id": "frost_two", "group": "skill", "name": "Dấu Băng", "description": "Kỹ năng 2 làm chậm mọi quái trong 5m trong 3 giây.", "trigger": "skill_2", "status": "slow", "status_time": 3.0, "radius": 5.0},
+    {"id": "swap_cd", "group": "skill", "name": "Giao Hoán Nhịp", "description": "Dùng kỹ năng 1 giảm 1,5 giây hồi chiêu kỹ năng 2 và ngược lại.", "trigger": "skill_any", "swap_cooldown": 1.5},
+    {"id": "nova_ult", "group": "skill", "name": "Tuyệt Kỹ Bùng Nổ", "description": "Tuyệt kỹ gây thêm vụ nổ 120% Công quanh 5m.", "trigger": "ultimate", "aoe": 1.2, "radius": 5.0},
+    {"id": "reaction_burst", "group": "reaction", "name": "Nổ Phản Ứng", "description": "Mỗi phản ứng nguyên tố nổ lan 50% sát thương ra quái quanh 3m.", "trigger": "reaction", "splash": 0.5, "radius": 3.0},
+    {"id": "reaction_echo", "group": "reaction", "name": "Dư Chấn Nguyên Tố", "description": "Phản ứng nguyên tố gây thêm 35% sát thương lên chính mục tiêu.", "trigger": "reaction", "echo": 0.35},
+    {"id": "reaction_heal", "group": "reaction", "name": "Hấp Thụ Nguyên Tố", "description": "Mỗi phản ứng nguyên tố hồi 3% HP tối đa.", "trigger": "reaction", "heal": 0.03},
+    {"id": "reaction_mana", "group": "reaction", "name": "Cộng Hưởng Mana", "description": "Mỗi phản ứng nguyên tố hồi 6 Mana.", "trigger": "reaction", "mana": 6.0},
+    {"id": "reaction_burn", "group": "reaction", "name": "Hỏa Ấn Lan", "description": "Phản ứng nguyên tố thiêu đốt quái quanh 4m trong 3 giây.", "trigger": "reaction", "status": "burn", "status_time": 3.0, "radius": 4.0},
+    {"id": "reaction_stun", "group": "reaction", "name": "Sét Tê Liệt", "description": "Phản ứng nguyên tố có 30% làm choáng mục tiêu 0,8 giây.", "trigger": "reaction", "stun_chance": 0.3, "stun": 0.8},
+    {"id": "element_ward", "group": "reaction", "name": "Lá Chắn Ngũ Hành", "description": "Nhận ít hơn 15% sát thương nguyên tố.", "trigger": "passive", "resist": 0.15},
+    {"id": "dodge_nova", "group": "dodge", "name": "Bước Lốc", "description": "Né tạo luồng gió gây 40% Công quanh 3m.", "trigger": "dodge", "aoe": 0.4, "radius": 3.0},
+    {"id": "dodge_frost", "group": "dodge", "name": "Vệt Băng", "description": "Né làm chậm quái quanh 3,5m trong 2,5 giây.", "trigger": "dodge", "status": "slow", "status_time": 2.5, "radius": 3.5},
+    {"id": "dodge_mana", "group": "dodge", "name": "Lướt Mana", "description": "Mỗi lần né hồi 8 Mana.", "trigger": "dodge", "mana": 8.0},
+    {"id": "dodge_shield", "group": "dodge", "name": "Màn Chắn Né", "description": "Né đòn thành công hồi 4% HP tối đa.", "trigger": "evade", "heal": 0.04},
+    {"id": "counter_spike", "group": "dodge", "name": "Phản Đòn Gai", "description": "Né đòn thành công phản 80% Công lên quái gần nhất trong 5m.", "trigger": "evade", "counter": 0.8, "radius": 5.0},
+    {"id": "dodge_haste", "group": "dodge", "name": "Gió Đuổi", "description": "Né đòn thành công giảm 1 giây hồi chiêu mọi kỹ năng.", "trigger": "evade", "cooldown": 1.0},
+    {"id": "cursed_blood", "group": "cursed", "name": "Khế Ước Máu", "description": "+45% sát thương, −20% HP tối đa.", "trigger": "passive", "attack": 0.45, "hp_scale": 0.8},
+    {"id": "cursed_frenzy", "group": "cursed", "name": "Cuồng Huyết", "description": "+45% sát thương, −20% HP tối đa. Hạ quái hồi 5% HP.", "trigger": "kill", "attack": 0.45, "hp_scale": 0.8, "heal": 0.05},
+    {"id": "cursed_ember", "group": "cursed", "name": "Tro Nguyền", "description": "+45% sát thương, −20% HP tối đa. Quái bị hạ phát nổ 40% Công quanh 3m.", "trigger": "kill", "attack": 0.45, "hp_scale": 0.8, "aoe": 0.4, "radius": 3.0},
+    {"id": "cursed_storm", "group": "cursed", "name": "Bão Nguyền", "description": "+45% sát thương, −20% HP tối đa. Mọi kỹ năng gây thêm sóng 30% Công quanh 3,5m.", "trigger": "skill_any", "attack": 0.45, "hp_scale": 0.8, "aoe": 0.3, "radius": 3.5},
+    {"id": "cursed_pact", "group": "cursed", "name": "Giao Ước Tinh Tú", "description": "+45% sát thương, −20% HP tối đa. Dọn xong mỗi phòng hồi 30% HP.", "trigger": "room", "attack": 0.45, "hp_scale": 0.8, "heal": 0.3},
+    {"id": "cursed_glass", "group": "cursed", "name": "Thủy Tinh Đỏ", "description": "+45% sát thương, −20% HP tối đa. Né đòn thành công giảm 0,5 giây hồi chiêu.", "trigger": "evade", "attack": 0.45, "hp_scale": 0.8, "cooldown": 0.5}
+  ]
+}

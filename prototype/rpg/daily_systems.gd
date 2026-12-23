@@ -4,6 +4,10 @@ extends RefCounted
 ## Logic thuần, không phụ thuộc cây cảnh: nguồn thời gian tiêm được (`now_unix_override` hoặc tham số `now`)
 ## để test tua ngày/giờ. Ngày tính theo giờ địa phương dạng YYYY-MM-DD.
 ## Lưu trong save chính dưới khóa "daily" (to_dict/from_dict); save cũ thiếu khóa → mặc định an toàn.
+## Đợt B2 (Save v2): 7 Ngày, Đèn Hải Đăng và reset ngày (Ủy Thác 3/3, Hầm x2) dùng CHUNG tài khoản — mỗi lần
+## lưu khay, SaveSystem chép khối "daily" (trừ SaveSystem.DAILY_SLOT_KEYS = gifted_inner_arts, quà đã cộng vào
+## riêng nhân vật đó) lên account_save.json; khi tải dùng SaveSystem.daily_for_slot(). Save khay cũ có "daily"
+## mà account chưa có → lần đầu lấy của khay (migrate một lần, không mất ngày/quà đã nhận).
 ## Không class_name: nơi dùng preload("res://prototype/rpg/daily_systems.gd").
 
 const REWARDS_PATH := "res://data/progression/seven_day_rewards.json"

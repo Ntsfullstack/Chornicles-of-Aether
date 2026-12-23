@@ -295,6 +295,9 @@ func set_visual(character: KayKitCharacter) -> void:
             hover.tween_property(visual, "position:y", 0.15, 0.85)
 
 func combat_element() -> String:
+    # Boss Tháp Aether: nguyên tố theo tầng (meta do aether_spire gắn), không theo luật Quang/Ám của boss.
+    if has_meta("element_override"):
+        return str(get_meta("element_override"))
     if archetype_id in ["isles_kraken", "highland_ancient_dragon"]:
         return EnemyDB.element_for(archetype_id)
     if archetype_id == "temple_eclipse_knight":

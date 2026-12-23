@@ -1,0 +1,31 @@
+{
+  "unlock_level": 20,
+  "max_floor": 100,
+  "origin": [2000, 0, 600],
+  "base_level": 14,
+  "hp_per_floor": 0.02,
+  "attack_per_floor": 0.012,
+  "theme_band": 10,
+  "themes": ["lighthouse", "coast_grotto", "swamp_crypt", "mushroom_cave", "peak_vault", "snow_cave", "isles_fortress", "temple_catacomb", "highland_lair", "lighthouse"],
+  "boss_every": 5,
+  "boss_hp": 0.6,
+  "boss_attack": 0.95,
+  "boss_rotation": [
+    {"element": "fire", "archetype": "highland_flame_warden", "name": "Hỏa Vệ Tháp"},
+    {"element": "water", "archetype": "coast_captain", "name": "Thủy Vệ Tháp"},
+    {"element": "wood", "archetype": "swamp_rotten_tree", "name": "Mộc Vệ Tháp"},
+    {"element": "earth", "archetype": "bone_giant", "name": "Thổ Vệ Tháp"},
+    {"element": "metal", "archetype": "peak_warden", "name": "Kim Vệ Tháp"},
+    {"element": "light", "archetype": "temple_sun_gargoyle", "name": "Quang Vệ Tháp"},
+    {"element": "dark", "archetype": "temple_eclipse_knight", "name": "Ám Vệ Tháp"}
+  ],
+  "milestones": {
+    "10": {"achievement": "spire_10", "star_points": 2},
+    "20": {"achievement": "spire_20", "star_points": 2, "ur_chest": 1},
+    "30": {"achievement": "spire_30", "star_points": 3},
+    "50": {"achievement": "spire_50", "star_points": 3, "ur_chest": 1, "aura": 1},
+    "75": {"achievement": "spire_75", "star_points": 4, "ur_chest": 1},
+    "100": {"achievement": "spire_100", "star_points": 6, "ur_chest": 2, "aura": 2}
+  },
+  "ur_chest": [["aether_core", 1], ["ur_fragment", 5], ["reforge_stone", 2]]
+}

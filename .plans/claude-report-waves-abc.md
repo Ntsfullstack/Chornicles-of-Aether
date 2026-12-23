@@ -137,3 +137,67 @@ Máy đo: Intel UHD 730, chạy `--headless`. CPU nền đang tải ~70–80 % (
 3. **Thẻ "Mặc ngay" trên màn dọc/19.5:9:** xem có đè nút kỹ năng không.
 4. **Cột Đèn Hải Đăng:** vị trí ở quảng trường có hợp mắt ông không.
 5. **"Chơi lại từ đầu" trong menu Cài đặt:** hiện chưa vào màn mở đầu ch0, vì luồng này không đặt `start_fresh`. Nút "Chơi mới" ở màn chính thì có vào màn mở đầu.
+
+---
+
+## CHẶNG 2 — Đợt B (B1–B6)
+
+Bốn agent làm song song: story (B1), slots (B2), items (B3 + B6), endgame (B4 + B5). File nào thuộc agent nào và quy tắc với file dùng chung ghi trong `C:/tmp/waves/WAVE_B_CONTRACTS.md`.
+
+### Tính năng
+| Hạng mục | Nội dung chính | File chính |
+|---|---|---|
+| B1 Cốt truyện Lyra–Nyx | `dialogue_overlay.gd` viết lại (tương thích ngược): phát beat có chân dung, có lựa chọn (`choice_made` → cờ cốt truyện).<br>15 quest có `dialogue_beats`. Lyra đồng hành ở R0, R2–R9. Nyx xuất hiện qua cue + phụ đề.<br>3 danh hiệu cốt truyện. Cờ `aether_rift_unlocked` bật khi xong `ch7_epilogue`. | `data/story/story_beats.json`, `prototype/world/story_cast.gd`, `prototype/dialogue_overlay.gd`, khối Story B1 trong `prototype_main.gd` |
+| B2 5 slot + Rương Chung + Cộng Hưởng | Save v2: `account_save.json` + `slot_0..4.json`. Tự chuyển save v1 → slot 0, giữ bản `prototype_save.v1.bak.json`.<br>Màn chọn nhân vật; xoá slot (đổi tên thành `.deleted.bak.json`). Rương Chung ở làng (-11.2, 0, 2.6).<br>Cộng Hưởng: mỗi lớp đạt Lv30/60/100 cho +3% ATK / +3% HP / +2% Chí mạng. | `prototype/rpg/save_system.gd`, `shared_stash.gd`, `ui/character_slots_screen.gd`, `ui/shared_stash_popup.gd` |
+| B3 Preset build + mốc cấp | 12 build gợi ý. Nút "Gợi ý Build" trong tab Chiến Kỹ chỉ tô sáng nhánh, không đổi bố cục cây. Thẻ mốc cấp trong CharacterMenu. | `data/skills/build_presets.json`, `prototype/rpg/itemization.gd` |
+| B4 Rạn Nứt Aether | Mỗi ván 5 phòng: 3 quái, 1 Elite, 1 Boss biến thể. 26 Chúc Phúc chia 4 nhóm; chọn 3 thẻ sau mỗi phòng.<br>Mở khi Lv15 hoặc có cờ cốt truyện. Cổng ở làng (-17.5, 0, -19.5). | `data/world/aether_rift.json`, `prototype/world/aether_rift.gd`, `endgame_arena.gd`, `ui/rift_blessing_popup.gd` |
+| B5 3 độ khó + Tháp 100 tầng | Bình Thường / Elite / Nightmare (HP ×1.8/×3, ATK ×1.45/×2, thêm affix, rơi đồ riêng). Chơi lại Hầm Hải Đăng.<br>Tháp Aether: mở Lv20, đổi theme mỗi 10 tầng, boss mỗi 5 tầng, mốc thưởng ở tầng 10/20/30/50/75/100. Cổng ở (5.0, 0, -23.5). | `data/world/dungeon_difficulty.json`, `aether_spire.json`, `prototype/world/aether_spire.gd`, khối cuối `instance_dungeon.gd` |
+| B6 Đồ cực phẩm + Khóa Dòng + Codex | 5 vũ khí UR có `unique_passive`. Đá Khóa Dòng (SSR, 480 vàng ở Hagan): khóa 1 dòng, tẩy lại các dòng còn lại.<br>Thưởng Codex: Sổ Quái +ATK%, Sổ Cá +HP%, vùng 100% +Kỹ năng/+Chí mạng. | `prototype/rpg/itemization.gd`, `shop_menu.gd`, `journal_tabs.gd`, `item_db.gd` |
+
+Mọi field save mới đều có giá trị mặc định khi thiếu (khóa `endgame`, `story`, account v2), nên save cũ vẫn load bình thường. Không đụng tư thế cưỡi ngựa, bố cục cây Chiến Kỹ, VFX Tượng Băng, `double_jump`.
+
+### Kiểm tra giao diện bằng Gemini + sửa lỗi
+- 56 ảnh trước sửa (VI 1600×900, 1280×720, EN) ở `C:/tmp/waves/shots/waveB/` kèm `REVIEW.md`. Ảnh sau sửa ở `C:/tmp/waves/shots/waveB_fix/`.
+- Tôi đã tự xem lại các ảnh trước/sau sửa của mục 1, 2, 3, 4, 6, 8: đấu trường Rạn Nứt, cổng Rạn Nứt, boss tầng 5, Codex, phụ đề Nyx, lò Hagan EN.
+
+| # | Lỗi | Sửa |
+|---|---|---|
+| 1 | Mặt biển R2 (±5 km, y=0) tràn qua sàn đấu trường Rạn Nứt/Tháp | `endgame_arena.gd` ẩn `CoastSea` khi vào, bật lại khi ra; mặt nền tối 400 m |
+| 2 | Cổng Rạn Nứt nằm trong cây | dời tới (-17.5, 0, -19.5); cổng to hơn, mặt cổng tím phát sáng, có đèn; nhãn `no_depth_test` |
+| 3 | Cổng Tháp sát cột cờ | dời tới (5.0, 0, -23.5), cùng cách làm cho dễ đọc (vàng) |
+| 4 | Nhãn 3D tên đấu trường che mặt người chơi | chuyển lên tường bắc |
+| 5 | Tên quái chồng thành đống (Gemini bỏ sót, tôi phát hiện) | điểm sinh so le, cách nhau ≥ 2.5 m |
+| 6 | Boss Hỏa tầng 5 hiện nguyên tố "Ánh Sáng" | meta `element_override` (chỉ áp dụng khi được gắn) → ô nguyên tố hiện "Lửa" |
+| 7 | Khung boss đè nút "Thăng hạng" (lỗi có từ trước, gặp với mọi boss) | ẩn nút khi khung boss đang hiện. Nút vốn đã bị khóa trong hầm |
+| 8 | Panel Codex chữ mờ, đẩy nút vùng ra khỏi màn hình | gọn 2 dòng, chữ đậm, có nút "?"; nút vùng nằm trong ScrollContainer; vừa cả 1280×720 |
+| 9 | Phụ đề Nyx đè HUD trái trên | neo giữa-dưới, rộng 840 px, tự né hộp thoại |
+| 10 | Lò Hagan bản EN còn "phá khiên"; phần Khóa Dòng nằm dưới mép khung | dịch dòng affix; 2 nút Rèn lại / Khóa đặt cạnh nhau, thấy ngay không cần cuộn |
+| 11 | Rương Chung thiếu icon | `ItemPortrait.make` |
+| 12 | Loại vũ khí trên thẻ trường phái Chiến Kỹ, "TC" ở shop chưa dịch | chỉ bọc `Loc.t`, không đổi bố cục |
+| 13 | Lyra ở R4 lún vào đá, đứng sát Golem Lv46; bảng tên chạm mũ | điểm đặt cố định ở R4; tự tìm chỗ phẳng, cách quái ≥ 7 m; bảng tên y 3.15 |
+| 14 | Nút "Xoá" slot màu vàng | đổi sang kiểu đỏ (nguy hiểm) |
+| 15 | Thiếu icon `rift_point`, `stone_affix_lock` | bake bằng `tools/bake_item_icons.gd` |
+
+### Lỗi test ngoài Đợt B, đã sửa
+- **`fishing_test`** fail từ commit e7b7011: cửa sông R2 nuốt mất chỗ đứng của `fish_r2_south`. Dời điểm từ z=23 sang z=30; chỗ đứng đi được, nước vẫn là biển.
+- **`equipment_set_test`** đọc nhầm `account_save.json` thật (mage Lv100 → +3% HP Cộng Hưởng): thêm `SaveSystem.enabled = false` để test tất định.
+  - Còn 6 test khác (`affix`, `appraisal_reforge`, `constellation`, `peak_combat`, `skill_tree`, `temple_combat`) cũng chưa cô lập save. Hiện chúng vẫn qua.
+
+### i18n
+- Gộp 5 nhóm (story, slots, endgame, items, fixB_ui): mỗi ngôn ngữ **3 401 mục**, 0 mục bị từ chối.
+- `i18n_coverage_test` (en): PASS.
+
+### Test
+Suite `waveB2`: 53 test (27 test nền + 26 test Đợt A/B và liên quan), chạy lại sau khi sửa.
+- **52/53 PASS** ở lần chạy suite. Test fail duy nhất là `equipment_set_test`; sau khi sửa, chạy lại riêng thì PASS.
+- Test mới Đợt B, đều exit 0 và 0 SCRIPT ERROR: `multi_slot_save_test`, `story_beats_test`, `aether_rift_test`, `endgame_spire_difficulty_test`, `itemization_endgame_test`.
+- `shop_forge_save_test` cần tham số thư mục output và cửa sổ: chạy riêng thì exit 0, `match=true`.
+- `swamp_escape_test` vẫn chập chờn từ trước: PASS trong `waveB2`, fail ở `waveB`. Chạy lại 3 lần lúc máy đang bận: 1/3 PASS.
+- Android `export_exclude_check`: `wrongly_excluded=0`. Các file JSON/GD mới không khớp pattern loại trừ nào.
+
+### Cần ông kiểm bằng mắt
+1. **Chuyển save:** save thật của ông (Corin, mage Lv100) đã tự chuyển sang `slot_0.json` lúc 12:11 hôm nay. Bản gốc còn ở `prototype_save.v1.bak.json`. Ông mở game xem nhân vật, đồ, quest còn đủ không.
+2. **Hội thoại có lựa chọn và Lyra** ở các vùng R3, R5, R7, R9: Gemini chưa chụp những vùng này.
+3. **Một ván Rạn Nứt trọn 5 phòng:** cảm giác 6–8 phút, độ khó Chúc Phúc "cursed".
+4. **"Chơi lại từ đầu" trong Cài đặt:** agent slots cho biết giờ nó xoá rồi tạo lại slot đang chơi. Tôi chưa kiểm bằng mắt.
+5. **Điểm Rạn Nứt** mới chỉ tích luỹ, chưa có shop để đổi. Icon đang là cục vàng vì KayKit không có model tinh thể.

@@ -804,6 +804,10 @@ func _compute_derived() -> Dictionary:
 	var awakening_multiplier: float = 1.0 + awakening_tier * AWAKENING_HP_ATK_PER_TIER * 0.01
 	hp *= awakening_multiplier
 	atk *= awakening_multiplier
+	# Slots (Đợt B2): Cộng Hưởng Toàn Tài Khoản — +% ATK / +% HP / + Chí mạng theo mốc cấp của từng lớp.
+	var account_res: Dictionary = resonance_bonus(); hp *= 1.0 + float(account_res.hp_percent) * 0.01; atk *= 1.0 + float(account_res.atk_percent) * 0.01; crit += float(account_res.crit)
+	# Items (Đợt B6): Codex Stat Bonus từ Sổ Tay — +% ATK (Sổ Quái) / +% HP (Sổ Cá) / + Sức mạnh kỹ năng & Chí mạng (vùng 100%).
+	var codex: Dictionary = codex_bonus(); hp *= 1.0 + float(codex.hp_percent) * 0.01; atk *= 1.0 + float(codex.atk_percent) * 0.01; crit += float(codex.crit); bonuses["skill_power"] = float(bonuses.get("skill_power", 0.0)) + float(codex.skill_power) * 0.01
 	crit += awakening_tier * AWAKENING_CRIT_PER_TIER
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
@@ -1653,3 +1657,26 @@ func bestiary_damage(archetype: String) -> float:
 ## Tên hiện trên HUD: tên người chơi đặt, hoặc tên lớp nhân vật nếu chưa đặt.
 func display_name() -> String:
 	return player_name if not player_name.is_empty() else str(character_def().get("name", "Lữ Khách"))
+
+
+# ---------- Slots (Đợt B2): Cộng Hưởng Toàn Tài Khoản ----------
+## Mỗi lớp trong tài khoản đạt Cấp 30 / 60 / 100 cộng vĩnh viễn +3% ATK / +3% HP / +2% Chí mạng cho MỌI nhân vật
+## (tối đa 5 lớp = +15% ATK, +15% HP, +10% Chí mạng). Đọc bảng cấp đã ghi trong account_save.json (cập nhật mỗi lần
+## lưu khay, kể cả nhân vật đang chơi vừa lên cấp → có hiệu lực sau lần tự lưu kế tiếp). Tắt lưu / test cũ dùng đường dẫn
+## tùy chỉnh → bảng rỗng → không cộng gì (chỉ số y như trước Đợt B2).
+## Trả {"atk_percent", "hp_percent", "crit", "classes"} — xem SaveSystem.resonance_totals.
+func resonance_bonus() -> Dictionary:
+	return SaveSystem.resonance_totals(SaveSystem.resonance_levels())
+
+
+# ---------- Items (Đợt B6): Codex Stat Bonus ----------
+## Sổ Quái: mỗi 10 loài đạt mốc săn đầu +1% ATK · Sổ Cá: mỗi 5 loài +2% HP tối đa ·
+## mỗi vùng xong 100% Tinh Thể Aether + Rương Bí Thuật: +1% Sức mạnh kỹ năng & +1% Chí mạng.
+## Số vùng hoàn tất do prototype_main đẩy vào (_items_sync_codex) từ crystals_found/mystic_caches đã lưu,
+## nên không có field save mới — save cũ load bình thường.
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+var codex_regions_complete: int = 0
+
+## Trả {"atk_percent", "hp_percent", "skill_power", "crit", "bestiary_species", "fish_species", "regions_complete"}.
+func codex_bonus() -> Dictionary:
+	return ItemsItemization.codex_bonus_for(self)

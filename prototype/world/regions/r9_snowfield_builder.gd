@@ -55,6 +55,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_shrines(host, capture)
     _build_chests(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_edge_walls()
     if capture:
         streamer.load_all()
@@ -631,3 +632,15 @@ func _build_edge_walls() -> void:
     # Biển ở vịnh: tường nước nông ngoài mép (tàu đưa đi, không bơi ra khơi).
     _collider("SnowSeaEast", _box(Vector3(1.5, 30, 40.0)), Vector3(b.end.x - 0.8, 10, b.end.y - 20.0))
     _collider("SnowSeaSouth", _box(Vector3(40.0, 30, 1.5)), Vector3(b.end.x - 20.0, 10, b.end.y - 0.8))
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Bà Lão Sigrid (Chương 6 · làng Đồng Tuyết).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Bà Lão Sigrid",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

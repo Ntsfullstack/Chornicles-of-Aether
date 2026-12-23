@@ -1013,6 +1013,7 @@ func _cast_martial(slot: String, action_name: String) -> bool:
     energy -= cost
     energy_changed.emit(energy, max_energy)
     cooldowns[node_id] = stats.skill_cooldown(float(values.get("cooldown", 0.0)))
+    _unique_passive_on_skill()  # Items B6: nội tại vũ khí UR (chỉ khi đang cầm)
     attack_serial += 1
     attack_cooldown = maxf(attack_cooldown, 0.45)
     var animation: String = str(profile.get("anim", "attack"))
@@ -1377,6 +1378,7 @@ func _cast(id: String, action_name: String) -> void:
     energy -= cost
     energy_changed.emit(energy, max_energy)
     cooldowns[id] = stats.skill_cooldown(SkillDB.cooldown_for(id, lv, stats.character_id))
+    _unique_passive_on_skill()  # Items B6: nội tại vũ khí UR (chỉ khi đang cầm)
     action_fired.emit(action_name)
     var anim := {"jump_slash": "Melee_1H_Attack_Jump_Chop", "whirlwind": "Melee_2H_Attack_Spin", "sky_dance": "Melee_2H_Attack_Spinning"}
     if visual != null:
@@ -1553,6 +1555,7 @@ func _passive_vs(enemy: Node3D, crit: bool) -> float:
 func _after_hit(enemy: Node3D, was_alive: bool, crit: bool, melee: bool) -> void:
     if stats == null:
         return
+    _unique_passive_on_hit(enemy, crit, melee)  # Items B6: nội tại vũ khí UR (chỉ khi đang cầm)
     if melee and _passive("barbarian_martial_3_03"):
         heal(max_health * 0.005)
     if was_alive and enemy is PrototypeEnemy and (enemy as PrototypeEnemy).dead and _passive("rogue_martial_2_09"):
@@ -1668,3 +1671,149 @@ func _update_statuses(delta: float) -> void:
         _status_fx_cd = 0.8
         for status: String in current:
             SkillVFX.player_status(self, status)
+
+
+# ---------- Items (Đợt B6): Nội tại Đổi Cơ Chế của vũ khí UR ----------
+## Dữ liệu ở "unique_passive" của công thức trong data/weapons/recipes.json, chỉ bậc UR có hiệu lực
+## (xem prototype/rpg/itemization.gd). Không cầm vũ khí như vậy thì mọi hàm dưới đây trả về ngay,
+## không đổi chỉ số hay hành vi. Sát thương nội tại gọi thẳng take_damage (không qua _after_hit) nên
+## không tự kích hoạt dây chuyền.
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+var _unique_last_proc: Dictionary = {}
+var _unique_hit_count: int = 0
+var _unique_last_serial: int = -1
+var _unique_busy: bool = false
+## Số lần nội tại đã kích hoạt theo id (để kiểm thử / thống kê).
+var unique_passive_procs: Dictionary = {}
+
+
+func equipped_unique_passive() -> Dictionary:
+    if stats == null:
+        return {}
+    var entry: Variant = stats.equipped.get("weapon")
+    return ItemsItemization.unique_passive(entry if entry is Dictionary else {})
+
+
+func _unique_ready(passive: Dictionary) -> bool:
+    var id: String = str(passive.get("id", ""))
+    var gap_ms: float = float(passive.get("internal_cooldown", 0.0)) * 1000.0
+    var now: int = Time.get_ticks_msec()
+    if _unique_last_proc.has(id) and float(now - int(_unique_last_proc[id])) < gap_ms:
+        return false
+    _unique_last_proc[id] = now
+    return true
+
+
+func _unique_count(passive: Dictionary) -> void:
+    var id: String = str(passive.get("id", ""))
+    unique_passive_procs[id] = int(unique_passive_procs.get(id, 0)) + 1
+
+
+## Móc từ _after_hit: chí mạng (sóng lửa), đòn thường thứ 3 (xoáy kéo quái), độc bùng phát, bắn xa hồi mana.
+func _unique_passive_on_hit(enemy: Node3D, crit: bool, melee: bool) -> void:
+    if _unique_busy or not (enemy is PrototypeEnemy):
+        return
+    var passive: Dictionary = equipped_unique_passive()
+    if passive.is_empty():
+        return
+    var target: PrototypeEnemy = enemy
+    match str(passive.get("trigger", "")):
+        "crit":
+            if crit and _unique_ready(passive):
+                _unique_area(passive, target.global_position, Color("#FF7A2E"))
+        "third_hit":
+            # Đếm theo nhịp vung (một đòn quét trúng nhiều quái vẫn là một đòn).
+            if melee and attack_serial != _unique_last_serial:
+                _unique_last_serial = attack_serial
+                _unique_hit_count += 1
+                if _unique_hit_count >= maxi(1, int(passive.get("every", 3))):
+                    _unique_hit_count = 0
+                    _unique_vortex(passive, target.global_position)
+        "poison_hit":
+            if melee:
+                if Elements.marked(target.element_state, "poison") and _unique_ready(passive):
+                    _unique_area(passive, target.global_position, Color("#7BE05A"))
+                if not target.dead:
+                    Elements.apply_skill_status(target, "poison", 3.0)
+        "far_hit":
+            var far: float = float(passive.get("min_distance", 7.0))
+            if melee and global_position.distance_to(target.global_position) >= far:
+                energy = minf(max_energy, energy + float(passive.get("mana", 0.0)))
+                energy_changed.emit(energy, max_energy)
+                _unique_count(passive)
+                if not target.dead:
+                    _unique_damage(target, passive, global_position)
+
+
+## Móc ngay sau khi kỹ năng/Chiến Kỹ vào hồi chiêu: roll < chance → tia sáng + giảm hồi chiêu mọi kỹ năng.
+## Trả true nếu kích hoạt. roll < 0 = tự tung randf() (chỉ khi đang cầm vũ khí, để không đổi chuỗi
+## ngẫu nhiên lúc không cầm); kiểm thử truyền roll cố định.
+func _unique_passive_on_skill(roll: float = -1.0) -> bool:
+    var passive: Dictionary = equipped_unique_passive()
+    if passive.is_empty() or str(passive.get("trigger", "")) != "skill_cast":
+        return false
+    if roll < 0.0:
+        roll = randf()
+    if roll >= float(passive.get("chance", 0.0)):
+        return false
+    _unique_count(passive)
+    var cut: float = float(passive.get("cooldown_cut", 0.0))
+    for key: Variant in cooldowns.keys():
+        cooldowns[key] = maxf(0.0, float(cooldowns[key]) - cut)
+    var reach: float = float(passive.get("range", 10.0))
+    var best: PrototypeEnemy = null
+    var best_distance: float = INF
+    for value: Variant in _martial_enemies():
+        if not (value is PrototypeEnemy) or not is_instance_valid(value) or (value as PrototypeEnemy).dead:
+            continue
+        var distance: float = global_position.distance_to((value as PrototypeEnemy).global_position)
+        if distance <= reach and distance < best_distance:
+            best = value
+            best_distance = distance
+    if best != null:
+        _unique_damage(best, passive, best.global_position)
+        _unique_fx(best.global_position, Color("#FFE89A"), 1.4)
+    return true
+
+
+func _unique_damage(target: PrototypeEnemy, passive: Dictionary, origin: Vector3) -> void:
+    if stats == null or target == null or target.dead:
+        return
+    var element: String = str(passive.get("element", "none"))
+    var roll: Array = stats.roll_damage(float(passive.get("power", 0.3)), false)
+    _unique_busy = true
+    target.take_damage(float(roll[0]) * _damage_bonus(element), origin, bool(roll[1]), element, self)
+    _unique_busy = false
+
+
+func _unique_area(passive: Dictionary, center: Vector3, color: Color) -> void:
+    _unique_count(passive)
+    var radius: float = float(passive.get("radius", 3.0))
+    for value: Variant in _martial_enemies():
+        if not (value is PrototypeEnemy) or not is_instance_valid(value):
+            continue
+        var enemy: PrototypeEnemy = value
+        if not enemy.dead and enemy.global_position.distance_to(center) <= radius + _body_radius(enemy):
+            _unique_damage(enemy, passive, center)
+    _unique_fx(center, color, radius)
+
+
+## Sóng xoáy: kéo quái thường/tinh anh trong bán kính về tâm (trùm đứng yên), rồi gây sát thương vùng.
+func _unique_vortex(passive: Dictionary, center: Vector3) -> void:
+    var radius: float = float(passive.get("radius", 5.0))
+    var pull: float = clampf(float(passive.get("pull", 0.6)), 0.0, 1.0)
+    for value: Variant in _martial_enemies():
+        if not (value is PrototypeEnemy) or not is_instance_valid(value):
+            continue
+        var enemy: PrototypeEnemy = value
+        if enemy.dead or enemy.rank == "boss" or enemy.global_position.distance_to(center) > radius + _body_radius(enemy):
+            continue
+        var goal := Vector3(center.x, enemy.global_position.y, center.z)
+        enemy.global_position = enemy.global_position.lerp(goal, pull)
+    _unique_area(passive, center, Color("#5FC8F0"))
+
+
+func _unique_fx(at: Vector3, color: Color, radius: float) -> void:
+    var parent: Node = get_parent()
+    if parent != null and is_inside_tree() and DisplayServer.get_name() != "headless":
+        SkillVFX.shockwave(parent, at, color, radius, 0.5)

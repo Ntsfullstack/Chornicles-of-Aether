@@ -1,0 +1,32 @@
+{
+  "order": ["normal", "elite", "nightmare"],
+  "difficulties": {
+    "normal": {"name": "Bình Thường", "hp": 1.0, "attack": 1.0, "affixes": 0},
+    "elite": {"name": "Tinh Anh", "hp": 1.8, "attack": 1.45, "affixes": 1, "requires": "normal",
+      "summary": "Máu ×1,8 · Công ×1,45 · +1 phụ tố quái · rơi đồ SSR + Đá Tái Rèn",
+      "rewards": {"ssr_gear": 1, "items": [["reforge_stone", 2]]}},
+    "nightmare": {"name": "Ác Mộng", "hp": 3.0, "attack": 2.0, "affixes": 1, "requires": "elite", "boss_phase_haste": 1.25,
+      "summary": "Máu ×3 · Công ×2 · boss tăng tốc pha 2–3 · rơi Mảnh Vũ Khí UR + Đá Khóa Dòng",
+      "rewards": {"ur_fragments": 6, "items": [["stone_affix_lock", 1], ["reforge_stone", 1]]}}
+  },
+  "affixes": [
+    {"id": "swift", "name": "Mau Lẹ", "move": 1.35},
+    {"id": "frenzy", "name": "Cuồng Nộ", "attack_speed": 1.25},
+    {"id": "steadfast", "name": "Kiên Cường", "cc_scale": 0.5},
+    {"id": "warded", "name": "Hộ Thuẫn", "shield": 0.18}
+  ],
+  "replays": {
+    "lighthouse": {
+      "name": "Hầm Hải Đăng",
+      "region": "r1_forest",
+      "level": 15,
+      "origin": [1500, 0, 600],
+      "canonical_origin": [600, 0, 600],
+      "map_region": "dungeon_lighthouse",
+      "boss": {"id": "lighthouse_replay_boss", "archetype": "stone_sentinel", "name": "Vệ Binh Aether"},
+      "mood": {"background": "#141A24", "ambient": "#7C92B0", "fog": "#1E2834"},
+      "quest": "",
+      "requires_story": true
+    }
+  }
+}

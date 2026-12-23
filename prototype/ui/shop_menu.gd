@@ -11,7 +11,7 @@ const STOCK := [
     ["short_sword_r", 100], ["round_shield_r", 130], ["spear_r", 150],
     ["dagger_r", 95], ["short_bow_r", 110], ["staff_ember_r", 110],
     ["gem_fire", 85], ["gem_earth", 85], ["key_basic", 18],
-    ["appraisal_scroll", 25], ["reforge_stone", 140],
+    ["appraisal_scroll", 25], ["reforge_stone", 140], ["stone_affix_lock", 480],
     ["rpg_pickaxe_01", 38], ["rpg_shovel_01", 30],
 ]
 const CRAFT_STOCK: Dictionary = {
@@ -662,17 +662,29 @@ func _affix_panel(col: VBoxContainer, entry: Dictionary, reforge: bool) -> void:
         return
     col.add_child(_forge_text("Chọn một dòng rồi rèn lại. Các dòng khác giữ nguyên; dòng mới khác nhóm và vừa ngân sách độ hiếm."))
     var reforge_cost: Dictionary = stats.reforge_cost(entry)
-    _cost_lines(col, reforge_cost)
+    # Fix B: chi phí gọn một hàng + nút Rèn lại và Khóa Dòng cạnh nhau → vũ khí 4 dòng vẫn thấy cả hai nút
+    # mà không phải cuộn.
+    var costs := HFlowContainer.new()
+    costs.name = "ReforgeCosts"
+    costs.add_theme_constant_override("h_separation", 22)
+    col.add_child(costs)
+    _cost_lines(costs, reforge_cost)
+    var actions := HBoxContainer.new()
+    actions.name = "ReforgeActions"
+    actions.add_theme_constant_override("separation", 12)
     var forge: Button = Button.new()
     forge.name = "ReforgeButton"
     forge.text = "Rèn lại dòng đã chọn"
     forge.custom_minimum_size.y = 56
+    forge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    forge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     forge.theme_type_variation = &"PrimaryButton"
     forge.disabled = not stats.can_reforge(entry, _affix_line)
     forge.pressed.connect(func():
         _reforge_result = stats.reforge_affix(entry, _affix_line)
         _refresh())
-    col.add_child(forge)
+    actions.add_child(forge)
+    _affix_lock_controls(col, entry, costs, actions)  # Items B6: Khóa 1 Dòng Affix khi tẩy lại
 
 
 func _affix_row(id: String, value: float, hidden: bool, selectable: bool) -> Control:
@@ -752,11 +764,13 @@ func _reforge_choice(col: VBoxContainer, entry: Dictionary) -> void:
     row.add_child(keep_old)
 
 
-func _cost_lines(col: VBoxContainer, cost: Dictionary) -> void:
+func _cost_lines(col: Container, cost: Dictionary) -> void:
     for key: String in cost:
         var have: int = stats.gold if key == "gold" else stats.count_of(key)
         var label: Label = _forge_text("%s   %d / %d" % ["Vàng" if key == "gold" else ItemDB.get_item(key).item_name, have, int(cost[key])])
         label.add_theme_color_override("font_color", CozyTheme.GOOD if have >= int(cost[key]) else CozyTheme.BAD)
+        if col is FlowContainer:  # hàng chi phí gọn: mỗi mục giữ trên một dòng
+            label.autowrap_mode = TextServer.AUTOWRAP_OFF
         col.add_child(label)
 
 
@@ -813,11 +827,12 @@ func _stat_summary(entry: Dictionary) -> String:
         return item.description
     var parts: Array[String] = []
     if item.slot == "weapon":
-        parts.append(str(WeaponTypes.profile(item.weapon_class).name))
+        parts.append(Loc.t(str(WeaponTypes.profile(item.weapon_class).name)))
     for key in ["atk", "hp", "mana", "armor", "dodge", "crit"]:
         var v := CharacterStats.entry_stat(entry, key)
         if v != 0.0:
-            var n: String = {"hp": "HP", "mana": "Mana", "atk": "TC", "armor": "Giáp", "dodge": "Né", "crit": "CM"}[key]
+            # Fix B: chữ viết tắt qua bản dịch (chuỗi ghép bằng ", " nên nhãn không tự dịch được từng phần).
+            var n: String = Loc.t({"hp": "HP", "mana": "Mana", "atk": "TC", "armor": "Giáp", "dodge": "Né", "crit": "CM"}[key])
             parts.append("%s %s%s" % [n, ("+" if v > 0 else ""), ("%.1f%%" % v) if key in ["dodge", "crit"] else str(roundi(v))])
     return ", ".join(parts)
 
@@ -834,3 +849,38 @@ func _show_toast(message: String) -> void:
     _toast_tween.tween_interval(1.5)
     _toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.25)
     _toast_tween.tween_callback(func(): _toast.visible = false)
+
+
+# ---------------- Items (Đợt B6): Khóa 1 Dòng Affix khi tẩy lại ----------------
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+
+
+## Giữ nguyên dòng đang chọn (▶), tung lại mọi dòng còn lại; tốn thêm 1 Đá Khóa Dòng.
+## Fix B: đá khóa thêm vào hàng chi phí, nút Khóa đứng cạnh nút Rèn lại, mô tả ngắn ngay dưới hai nút.
+func _affix_lock_controls(col: VBoxContainer, entry: Dictionary, costs: Container, actions: HBoxContainer) -> void:
+    col.add_child(actions)
+    var affixes: Dictionary = entry.get("affixes", {})
+    if affixes.size() < 2 or not affixes.has(_affix_line):
+        return
+    var reforge_cost: Dictionary = stats.reforge_cost(entry)
+    var cost: Dictionary = ItemsItemization.lock_reforge_cost(stats, entry)
+    var extra: Dictionary = {}  # phần chỉ Khóa Dòng mới cần (Đá Khóa Dòng)
+    for key: String in cost:
+        if int(cost[key]) != int(reforge_cost.get(key, 0)):
+            extra[key] = cost[key]
+    _cost_lines(costs, extra)
+    var lock: Button = Button.new()
+    lock.name = "LockRerollButton"
+    lock.text = "Khóa dòng & tẩy lại"
+    lock.custom_minimum_size.y = 56
+    lock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    lock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    lock.disabled = not ItemsItemization.can_lock_reforge(stats, entry, _affix_line)
+    lock.pressed.connect(func():
+        var kept: String = _affix_line
+        if not ItemsItemization.lock_reforge(stats, entry, kept).is_empty():
+            _show_toast(Loc.t("Đã tẩy lại · giữ %s") % Loc.t(AffixDB.format_line(kept, float((entry.get("affixes", {}) as Dictionary).get(kept, 0.0))))))
+    actions.add_child(lock)
+    var info: Label = _forge_text(Loc.t("Khóa Dòng: giữ nguyên %s, tẩy lại %d dòng còn lại.") % [Loc.t(AffixDB.format_line(_affix_line, float(affixes[_affix_line]))), affixes.size() - 1])
+    info.name = "AffixLockInfo"
+    col.add_child(info)

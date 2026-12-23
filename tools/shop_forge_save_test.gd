@@ -13,6 +13,8 @@ func _shot(path: String) -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out)
+	# Save v2 (Đợt B2): test lưu vào file tạm biệt lập — không bao giờ chạm khay nhân vật thật trong user://.
+	SaveSystem.path = OS.get_temp_dir().path_join("shop-forge-save-%d.json" % OS.get_process_id())
 	# Sao lưu save thật ra file riêng. Nếu lần chạy trước bị treo giữa chừng, khôi phục từ đó trước.
 	const BACKUP := "user://prototype_save.test_backup.json"
 	const NO_SAVE := "__no_save__"
@@ -20,11 +22,11 @@ func _run() -> void:
 		var leftover := FileAccess.get_file_as_string(BACKUP)
 		SaveSystem.wipe()
 		if leftover != NO_SAVE:
-			FileAccess.open(SaveSystem.PATH, FileAccess.WRITE).store_string(leftover)
+			FileAccess.open(SaveSystem.path, FileAccess.WRITE).store_string(leftover)
 		print("[recover] khôi phục save từ lần test bị ngắt")
 	var backup := ""
-	if FileAccess.file_exists(SaveSystem.PATH):
-		backup = FileAccess.get_file_as_string(SaveSystem.PATH)
+	if FileAccess.file_exists(SaveSystem.path):
+		backup = FileAccess.get_file_as_string(SaveSystem.path)
 	FileAccess.open(BACKUP, FileAccess.WRITE).store_string(backup if backup != "" else NO_SAVE)
 	SaveSystem.wipe()
 	SaveSystem.enabled = true
@@ -86,7 +88,7 @@ func _run() -> void:
 	# Khôi phục save thật
 	SaveSystem.wipe()
 	if backup != "":
-		var f := FileAccess.open(SaveSystem.PATH, FileAccess.WRITE)
+		var f := FileAccess.open(SaveSystem.path, FileAccess.WRITE)
 		f.store_string(backup)
 		f.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(BACKUP))

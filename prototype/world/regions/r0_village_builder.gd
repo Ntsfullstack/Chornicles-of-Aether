@@ -76,6 +76,9 @@ func build(host: Node3D) -> void:
     _add_npcs(host)
     _add_shrine_interaction(host)
     _add_lighthouse_lantern(host)
+    _add_shared_stash_chest(host)  # Slots B2: Rương Chung tài khoản
+    _add_endgame_gates(host)  # Endgame B4/B5: cổng Rạn Nứt Aether + Tháp Aether
+    _add_story_lyra(host)  # Story B1: Lyra đồng hành
     if not host.has_meta("capture_region"):
         VFX.fireflies(self, Vector3(0.0, 1.8, 0.0), Vector3(26.0, 1.4, 26.0))
 
@@ -1501,3 +1504,173 @@ func _mesh_from_scene(path: String) -> Mesh:
 func _first_of(root_node: Node, pattern: String, type_name: String) -> Node:
     var found: Array[Node] = root_node.find_children(pattern, type_name, true, false)
     return found[0] if not found.is_empty() else null
+
+
+# ---------- Slots (Đợt B2): Rương Chung ----------
+## Rương gỗ cạnh cột Đèn Hải Đăng: mở popup Rương Chung 40 ô dùng chung mọi nhân vật trong tài khoản
+## (prototype/ui/shared_stash_popup.gd, dữ liệu ở account_save.json).
+const SHARED_STASH_AT := Vector3(-11.2, 0.0, 2.6)
+const SharedStashPopup := preload("res://prototype/ui/shared_stash_popup.gd")
+var shared_stash_chest: Node3D
+
+func _add_shared_stash_chest(host: Node3D) -> void:
+    var chest := TreasureChest.new()
+    chest.name = "SharedStashChest"
+    chest.position = SHARED_STASH_AT
+    chest.rotation_degrees.y = 90.0
+    add_child(chest)
+    chest.build(Color("#C9E4FF"))
+    shared_stash_chest = chest
+    var label := Label3D.new()
+    label.text = "Rương Chung"
+    label.font_size = 40
+    label.outline_size = 9
+    label.pixel_size = 0.008
+    label.position = Vector3(0.0, 1.6, 0.0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.no_depth_test = true
+    label.render_priority = 10
+    label.outline_render_priority = 9
+    label.visibility_range_end = 30.0
+    chest.add_child(label)
+    var body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(1.4, 0.7, 1.0)
+    shape.shape = box
+    shape.position.y = 0.35
+    body.add_child(shape)
+    chest.add_child(body)
+    npcs.append({"node": chest, "prompt": "Mở Rương Chung", "action": func() -> void:
+        if is_instance_valid(host) and host.get("popup_layer") != null and host.get("char_stats") != null:
+            chest.set_open(true, true)
+            var popup: ModalPopup = SharedStashPopup.open(host)
+            popup.closed.connect(func() -> void:
+                if is_instance_valid(chest):
+                    chest.set_open(false))})
+
+
+# ---------- Endgame (Đợt B4/B5): cổng Rạn Nứt Aether + Tháp Aether ----------
+## Rạn Nứt: cổng tím cuối lối nhỏ phía tây Đền Lam Vụ (mở Cấp 15 / cờ Chương 9), quay về ngã rẽ đường.
+## Tháp: cổng vàng phía đông đường Bắc, trước tháp canh (mở Cấp 20). Tương tác gọi _endgame_open_rift/_spire ở main.
+## Vị trí đã dò trống: không chạm nhà/tháp canh/đền, tán sồi (-15,-26) & (-23,-29), tuyến đi của Aldric và Elf gác cổng.
+const RIFT_GATE_AT := Vector3(-17.5, 0.0, -19.5)
+const SPIRE_GATE_AT := Vector3(5.0, 0.0, -23.5)
+const ENDGAME_PORTAL := "res://assets/custom/dungeons/dng_world_portal.glb"
+## Cỡ khung cổng (mô hình gốc rộng 5,2 m, cao 4,6 m).
+const ENDGAME_GATE_SCALE := 1.1
+var rift_gate: Node3D
+var spire_gate: Node3D
+
+func _add_endgame_gates(host: Node3D) -> void:
+    rift_gate = _endgame_gate(host, "AetherRiftGate", RIFT_GATE_AT, 20.0, "temple_catacomb", Color("#B07CFF"),
+        "Rạn Nứt Aether", "Vào Rạn Nứt Aether", "_endgame_open_rift")
+    spire_gate = _endgame_gate(host, "AetherSpireGate", SPIRE_GATE_AT, -20.0, "peak_vault", Color("#FFD45C"),
+        "Tháp Aether", "Leo Tháp Aether", "_endgame_open_spire")
+
+func _endgame_gate(host: Node3D, gate_name: String, at: Vector3, yaw: float, theme: String, accent: Color,
+        title: String, prompt: String, method: String) -> Node3D:
+    var gate := Node3D.new()
+    gate.name = gate_name
+    gate.position = at
+    gate.rotation_degrees.y = yaw
+    add_child(gate)
+    var k: float = ENDGAME_GATE_SCALE
+    var packed := load(ENDGAME_PORTAL) as PackedScene
+    if packed != null:
+        var doorway: Node3D = packed.instantiate()
+        doorway.rotation_degrees.y = 180.0
+        doorway.scale = Vector3.ONE * k
+        gate.add_child(doorway)
+        var material := preload("res://world/rooms/room_library.gd").make_arch_material(theme, "wall_open")
+        for child in doorway.find_children("*", "MeshInstance3D", true, false):
+            (child as MeshInstance3D).material_override = material
+    # Mặt cổng phát sáng: gradient tròn (tâm sáng, viền đậm màu cổng) + quầng cộng sáng phía trước, thở nhẹ.
+    var veil := MeshInstance3D.new()
+    veil.name = "PortalVeil"
+    var quad := QuadMesh.new()
+    quad.size = Vector2(2.7, 3.3) * k
+    veil.mesh = quad
+    veil.position = Vector3(0, 1.75 * k, 0.15)
+    veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var veil_mat := StandardMaterial3D.new()
+    veil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    veil_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    veil_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    veil_mat.albedo_texture = _portal_gradient([Color(accent.lightened(0.75), 0.98), Color(accent.lightened(0.25), 0.92),
+        Color(accent, 0.85), Color(accent.darkened(0.35), 0.7)], [0.0, 0.3, 0.68, 1.0])
+    veil.material_override = veil_mat
+    gate.add_child(veil)
+    var halo := MeshInstance3D.new()
+    halo.name = "PortalHalo"
+    var halo_quad := QuadMesh.new()
+    halo_quad.size = Vector2(5.2, 5.4) * k
+    halo.mesh = halo_quad
+    halo.position = Vector3(0, 2.0 * k, 1.25 * k)
+    halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var halo_mat := StandardMaterial3D.new()
+    halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+    halo_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    halo_mat.albedo_texture = _portal_gradient([Color(accent, 0.55), Color(accent, 0.22), Color(accent, 0.0)], [0.0, 0.45, 1.0])
+    halo.material_override = halo_mat
+    gate.add_child(halo)
+    var start_pulse := func() -> void:
+        var pulse := veil.create_tween().set_loops()
+        pulse.tween_property(veil, "scale", Vector3(1.04, 1.03, 1.0), 1.4).set_trans(Tween.TRANS_SINE)
+        pulse.tween_property(veil, "scale", Vector3.ONE, 1.4).set_trans(Tween.TRANS_SINE)
+    if veil.is_inside_tree():
+        start_pulse.call()
+    else:
+        veil.ready.connect(start_pulse, CONNECT_ONE_SHOT)
+    var lamp := OmniLight3D.new()
+    lamp.light_color = accent
+    lamp.light_energy = 2.4
+    lamp.omni_range = 8.0
+    lamp.shadow_enabled = false
+    lamp.position = Vector3(0, 2.0 * k, 1.6 * k)
+    gate.add_child(lamp)
+    # Nhãn cỡ như các mốc làng (Đèn Hải Đăng, Rương Chung) nhưng to hơn chút, tô màu cổng, không bị che.
+    var label := Label3D.new()
+    label.text = title
+    label.font_size = 52
+    label.outline_size = 12
+    label.pixel_size = 0.0085
+    label.modulate = accent.lightened(0.55)
+    label.outline_modulate = accent.darkened(0.78)
+    label.position = Vector3(0.0, 4.6 * k + 0.7, 0.0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.no_depth_test = true
+    label.render_priority = 10
+    label.outline_render_priority = 9
+    label.visibility_range_end = 40.0
+    gate.add_child(label)
+    for side: float in [-1.0, 1.0]:
+        _box_collision(at + Vector3(side * 2.1, 1.6, 0.0).rotated(Vector3.UP, deg_to_rad(yaw)), Vector3(0.7, 3.2, 0.8), deg_to_rad(yaw))
+    npcs.append({"node": gate, "prompt": prompt, "action": Callable(host, method)})
+    return gate
+
+static func _portal_gradient(colors: Array, offsets: Array) -> GradientTexture2D:
+    var gradient := Gradient.new()
+    gradient.colors = PackedColorArray(colors)
+    gradient.offsets = PackedFloat32Array(offsets)
+    var texture := GradientTexture2D.new()
+    texture.gradient = gradient
+    texture.fill = GradientTexture2D.FILL_RADIAL
+    texture.fill_from = Vector2(0.5, 0.5)
+    texture.fill_to = Vector2(1.0, 0.5)
+    texture.width = 128
+    texture.height = 128
+    return texture
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra ở quảng trường gần Eira: hiện ở Chương 1 (trước Hầm Hải Đăng) và sau hồi kết.
+func _add_story_lyra(host: Node3D) -> void:
+    if host.has_meta("capture_region"):
+        return
+    StoryCastScript.spawn_lyra(self, host, "r0_village", "Eira", Callable(),
+        func(p: Vector2) -> bool: return _plaza_sdf(p) < -1.0)

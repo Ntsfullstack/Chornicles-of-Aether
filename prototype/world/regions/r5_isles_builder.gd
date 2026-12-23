@@ -47,6 +47,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_charts(host, capture)
     _build_star_gate(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_edge_walls()
     if capture:
         streamer.load_all()
@@ -659,3 +660,15 @@ func _build_star_gate(host: Node3D, capture: bool) -> void:
 func set_star_gate_open(open: bool) -> void:
     if _star_gate != null:
         _star_gate.visible = open
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Thuyền Trưởng Mira (Chương 7 · Bến Gió Muối).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Thuyền Trưởng Mira",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

@@ -169,12 +169,21 @@ static func build_bestiary(content: Control, stats: CharacterStats) -> void:
     side.add_child(_label("SỔ TAY QUÁI VẬT", 26, CozyTheme.INK, true))
     side.add_child(_label("Đã ghi %d/%d loài" % [known_total, total], 20, CozyTheme.INK_SOFT))
     side.add_child(_bar(known_total, total, "green", 16))
+    side.add_child(_codex_bonus_panel(stats))  # Items B6: tổng thưởng Codex
+    # Fix B: danh sách vùng cuộn riêng + nút gọn để 11 nút vừa màn 16:9 (không bị cắt đáy).
+    var region_list := VBoxContainer.new()
+    region_list.name = "RegionFilterList"
+    region_list.add_theme_constant_override("separation", 4)
+    var region_scroll := _scroll(region_list)
+    region_scroll.name = "RegionFilterScroll"
+    side.add_child(region_scroll)
+    side = region_list
     var rebuild: Callable = func() -> void:
         _clear(content)
         build_bestiary(content, stats)
-    side.add_child(_side_button("Tất cả  %d/%d" % [known_total, total], _region == "all", func() -> void:
+    side.add_child(_compact_side(_side_button("Tất cả  %d/%d" % [known_total, total], _region == "all", func() -> void:
         _region = "all"
-        rebuild.call()))
+        rebuild.call())))
     for region: String in REGION_ORDER:
         var list: Array = by_region[region]
         if list.is_empty():
@@ -183,9 +192,9 @@ static func build_bestiary(content: Control, stats: CharacterStats) -> void:
         for id: Variant in list:
             known += int(int(stats.bestiary_kills.get(str(id), 0)) > 0)
         var key: String = region
-        side.add_child(_side_button("%s  %d/%d" % [str(REGION_SHORT[region]), known, list.size()], _region == region, func() -> void:
+        side.add_child(_compact_side(_side_button("%s  %d/%d" % [str(REGION_SHORT[region]), known, list.size()], _region == region, func() -> void:
             _region = key
-            rebuild.call()))
+            rebuild.call())))
     # --- Lưới thẻ ---
     var shown: Array[String] = []
     for region: String in REGION_ORDER:
@@ -481,3 +490,79 @@ static func _achievement_card(definition: Dictionary, done: bool, metrics: Dicti
     if not str(definition.get("title", "")).is_empty():
         reward_col.add_child(_wrap(_label("Danh hiệu «%s»" % str(definition["title"]), 18, CozyTheme.AMBER)))
     return card
+
+
+# =====================================================================
+# Items (Đợt B6): Codex Stat Bonus — tổng thưởng vĩnh viễn từ Sổ Tay
+# =====================================================================
+static func _codex_bonus_panel(stats: CharacterStats) -> PanelContainer:
+    # Fix B: gọn 3 dòng chữ mực đậm (cùng màu chữ cột trái); luật đầy đủ ẩn sau nút "?".
+    var bonus: Dictionary = stats.codex_bonus()
+    var panel := _panel(false, 10)
+    panel.name = "CodexBonusPanel"
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 1)
+    panel.add_child(box)
+    var head := HBoxContainer.new()
+    head.add_theme_constant_override("separation", 6)
+    box.add_child(head)
+    var title := _label("THƯỞNG CODEX", 17, CozyTheme.AMBER.darkened(0.15), true)
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    head.add_child(title)
+    var help := Button.new()
+    help.name = "CodexBonusHelp"
+    help.text = "?"
+    help.toggle_mode = true
+    help.focus_mode = Control.FOCUS_NONE
+    help.theme_type_variation = &"GhostButton"
+    _compact_side(help, 34.0, 17)
+    help.custom_minimum_size.x = 40
+    head.add_child(help)
+    var hunted: int = int(bonus.get("bestiary_species", 0))
+    var fish: int = int(bonus.get("fish_species", 0))
+    var regions: int = int(bonus.get("regions_complete", 0))
+    var lines: Array[String] = [
+        Loc.t("+%d%% Tấn công · +%d%% HP") % [roundi(float(bonus.get("atk_percent", 0.0))), roundi(float(bonus.get("hp_percent", 0.0)))],
+        Loc.t("+%d%% Kỹ năng · +%d%% Chí mạng") % [roundi(float(bonus.get("skill_power", 0.0))), roundi(float(bonus.get("crit", 0.0)))],
+        Loc.t("%d loài săn · %d loài cá · %d vùng") % [hunted, fish, regions],
+    ]
+    # Hai dòng tổng thưởng luôn hiện; dòng đếm tiến độ + luật đầy đủ chỉ hiện khi bấm "?" (giữ cột trái gọn).
+    var details := VBoxContainer.new()
+    details.name = "CodexBonusDetails"
+    details.add_theme_constant_override("separation", 2)
+    details.visible = false
+    for i: int in lines.size():
+        var line := _wrap(_label(lines[i], 16 if i < 2 else 14, CozyTheme.INK if i < 2 else CozyTheme.INK_SOFT, i < 2))
+        line.name = "CodexBonusLine%d" % i
+        (box if i < 2 else details).add_child(line)
+    var rule: String = "Mỗi 10 loài đạt mốc săn +1% Tấn công · mỗi 5 loài cá +2% HP · mỗi vùng đủ Tinh Thể Aether và Rương Bí Thuật +1% Sức mạnh kỹ năng, +1% Chí mạng."
+    panel.tooltip_text = rule
+    var hint := _wrap(_label(rule, 14, CozyTheme.INK_SOFT))
+    hint.name = "CodexBonusRule"
+    details.add_child(hint)
+    box.add_child(details)
+    help.toggled.connect(func(on: bool) -> void: details.visible = on)
+    return panel
+
+
+## Nút lọc vùng gọn hơn (Sổ Tay có tới 11 nút).
+## Khung nút thấp hơn (lề trên/dưới nhỏ) để 11 nút vừa khung 1920×1080 logic (1600×900, 1280×720).
+static func _compact_side(button: Button, height: float = 46.0, font_size: int = 18) -> Button:
+    button.custom_minimum_size = Vector2(0, height)
+    button.add_theme_font_size_override("font_size", font_size)
+    var theme: Theme = CozyTheme.get_theme()
+    var variation: String = str(button.theme_type_variation) if not str(button.theme_type_variation).is_empty() else "Button"
+    for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+        var type: String = variation if theme.has_stylebox(state, variation) else "Button"
+        var source: StyleBox = theme.get_stylebox(state, type)
+        if not source is StyleBoxTexture:
+            continue
+        var sb := source.duplicate() as StyleBoxTexture
+        var shift: float = 3.0 if state.contains("pressed") else 0.0
+        sb.texture_margin_top = minf(sb.texture_margin_top, 14.0)
+        sb.texture_margin_bottom = minf(sb.texture_margin_bottom, 20.0)
+        sb.content_margin_top = 4.0 + shift
+        sb.content_margin_bottom = 10.0 - shift
+        button.add_theme_stylebox_override(state, sb)
+    return button

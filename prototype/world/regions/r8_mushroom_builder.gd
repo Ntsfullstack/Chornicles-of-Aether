@@ -53,6 +53,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_shrines(host, capture)
     _build_chests(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_edge_walls()
     if capture:
         streamer.load_all()
@@ -646,3 +647,15 @@ func _build_edge_walls() -> void:
     var south_len: float = b.end.y - (pass_z + 7.0)
     _collider("MushroomEdgeEastA", _box(Vector3(1.5, 80, north_len)), Vector3(b.end.x - 0.8, 20, b.position.y + north_len * 0.5))
     _collider("MushroomEdgeEastB", _box(Vector3(1.5, 80, south_len)), Vector3(b.end.x - 0.8, 20, b.end.y - south_len * 0.5))
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+const StoryCastScript := preload("res://prototype/world/story_cast.gd")
+
+## Lyra cạnh Học Giả Bào Tử Ilsa (Chương 4 · Rừng Nấm Phát Quang).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, Layout.ID, "Học Giả Bào Tử Ilsa",
+        func(p: Vector2) -> float: return Layout.height(p),
+        func(p: Vector2) -> bool: return Layout.walkable(p))

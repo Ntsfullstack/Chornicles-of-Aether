@@ -54,6 +54,7 @@ func build(host: Node3D, capture: bool = false) -> void:
     _build_shrines(host, capture)
     _build_chests(host, capture)
     _build_npcs(host, capture)
+    _add_story_lyra(host, capture)  # Story B1: Lyra đồng hành
     _build_edge_walls()
     if capture:
         streamer.load_all()
@@ -866,3 +867,14 @@ func _build_edge_walls() -> void:
 ## Ghi đè các API R6 không dùng ở R7.
 func both_altars_lit() -> bool:
     return false
+
+
+# ---------- Story B1: Lyra đồng hành (xem prototype/world/story_cast.gd) ----------
+# (StoryCastScript kế thừa từ r6_temple_builder.gd; hàm dưới ghi đè bản của R6.)
+## Lyra cạnh Người Giữ Lửa Brann (Chương 9 · trại người giữ lửa).
+func _add_story_lyra(host: Node3D, capture: bool) -> void:
+    if capture:
+        return
+    StoryCastScript.spawn_lyra(self, host, HL.ID, "Người Giữ Lửa Brann",
+        func(p: Vector2) -> float: return HL.height(p),
+        func(p: Vector2) -> bool: return HL.walkable(p))

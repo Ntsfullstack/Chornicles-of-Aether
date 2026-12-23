@@ -88,6 +88,7 @@ func _ready() -> void:
     right.size_flags_vertical = Control.SIZE_EXPAND_FILL
     right.add_theme_constant_override("separation", 10)
     add_child(right)
+    right.add_child(_build_hint_header())  # Items B3: nút "Gợi ý Build" (chỉ thêm, không đổi cây)
     right.add_child(_school_bar(schools))
     var detail_scroll := ScrollContainer.new()
     detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -145,7 +146,7 @@ func _school_bar(schools: Array) -> Control:
         box.add_child(title)
         var weapon: String = str(s.get("weapon", ""))
         var sub := CozyTheme.label_style(Label.new(), 15, Color("#D8C6A6") if active else CozyTheme.INK_SOFT, false, 0)
-        sub.text = "%s · %s" % [weapon.left(1).to_upper() + weapon.substr(1), Elements.display_name(str(s.get("element", "none")))]
+        sub.text = "%s · %s" % [Loc.t(weapon.left(1).to_upper() + weapon.substr(1)), Elements.display_name(str(s.get("element", "none")))]
         sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
         box.add_child(sub)
         var mastery := ProgressBar.new()
@@ -201,6 +202,7 @@ func _tree_panel() -> Control:
     _layout_nodes.call_deferred()
     if _saved_scroll_y > 0:
         _tree_scroll.set_deferred("scroll_vertical", _saved_scroll_y)
+    _build_hint_attach()  # Items B3: lớp vẽ đè tô sáng nhánh gợi ý (không đổi vị trí ô/đường nối)
     return panel
 
 
@@ -1079,3 +1081,165 @@ func _cell(text: String, font_size: int) -> Label:
     var label := _body(text, font_size)
     label.autowrap_mode = TextServer.AUTOWRAP_OFF
     return label
+
+
+# ---------------------------------------------------------------- Items (Đợt B3): Gợi ý Build
+## Chỉ thêm nút + popup + lớp vẽ đè (viền vàng quanh ô và dải sáng trên đường nối có sẵn) cho nhánh
+## gợi ý. Không đụng SLOT_LAYOUT, _layout_nodes, _build_edge_routes hay số ô của cây.
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+const BUILD_MARK := Color("#FFD45C")
+## Build đang được đánh dấu (giữ qua các lần dựng lại tab); rỗng = không đánh dấu.
+static var hint_build_id: String = ""
+static var hint_class_id: String = ""
+
+
+func _build_hint_header() -> Control:
+    var row := HBoxContainer.new()
+    row.name = "BuildHintRow"
+    row.add_theme_constant_override("separation", 10)
+    var note := CozyTheme.label_style(Label.new(), 15, CozyTheme.INK_SOFT, false, 0)
+    note.name = "BuildHintActive"
+    note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    note.clip_text = true
+    var active: Dictionary = _active_build()
+    note.text = (Loc.t("✦ Đang đánh dấu: %s") % Loc.t(str(active.get("name", "")))) if not active.is_empty() else ""
+    row.add_child(note)
+    var button := Button.new()
+    button.name = "BuildHintButton"
+    button.text = "Gợi ý Build"
+    button.focus_mode = Control.FOCUS_NONE
+    button.custom_minimum_size = Vector2(170, 48)
+    button.add_theme_font_size_override("font_size", 18)
+    button.pressed.connect(_open_build_hint_popup)
+    row.add_child(button)
+    return row
+
+
+func _active_build() -> Dictionary:
+    if hint_build_id.is_empty() or hint_class_id != stats.character_id:
+        return {}
+    return ItemsItemization.preset(stats.character_id, hint_build_id)
+
+
+func _build_focus() -> Array[String]:
+    return ItemsItemization.focus_nodes(_active_build(), school_id)
+
+
+func _build_hint_attach() -> void:
+    for id: String in buttons:
+        var b: Control = buttons[id]
+        b.draw.connect(_draw_build_mark.bind(b, id))
+    graph.draw.connect(_draw_build_branch)
+
+
+## Viền vàng quanh ô thuộc nhánh gợi ý (vẽ sau _draw_node nên nằm đè lên trên).
+func _draw_build_mark(b: Control, id: String) -> void:
+    if not id in _build_focus():
+        return
+    var c := Vector2(NODE_SIZE * 0.5, NODE_SIZE * 0.5 - 5.0)
+    var kind: String = str(_node_by_id(id).get("kind", "active"))
+    var r: float = (40.0 if kind == "ultimate" else (32.0 if kind == "passive" else 36.0)) + 15.0
+    b.draw_arc(c, r, 0.0, TAU, 48, Color(BUILD_MARK, 0.85), 3.0, true)
+    b.draw_arc(c, r + 4.0, 0.0, TAU, 48, Color(BUILD_MARK, 0.25), 5.0, true)
+    b.draw_string(CozyTheme.font(true, 800), c + Vector2(-r * 0.78 - 6.0, -r * 0.62), "✦", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, BUILD_MARK)
+
+
+## Dải sáng chạy dọc các đường nối có sẵn giữa hai ô cùng thuộc nhánh gợi ý.
+func _draw_build_branch() -> void:
+    var focus: Array[String] = _build_focus()
+    if focus.is_empty():
+        return
+    var pulse: float = 0.5 + 0.5 * sin(_time * 3.0)
+    for edge: Dictionary in _edges_cache:
+        if str(edge["from_id"]) in focus and str(edge["to_id"]) in focus:
+            var pts: PackedVector2Array = edge["points"]
+            if pts.size() >= 2:
+                graph.draw_polyline(pts, Color(BUILD_MARK, 0.18 + 0.14 * pulse), 12.0, true)
+                graph.draw_polyline(pts, Color(BUILD_MARK, 0.75), 2.4, true)
+
+
+func _popup_host() -> Node:
+    var node: Node = get_parent()
+    while node != null:
+        if node is CharacterMenu:
+            return node
+        node = node.get_parent()
+    return self
+
+
+func _open_build_hint_popup() -> void:
+    var class_id: String = stats.character_id
+    var popup: ModalPopup = ModalPopup.open(_popup_host(), Loc.t("Gợi ý Build · %s") % Loc.t(CharacterDB.display_name(class_id)), 1000)
+    popup.name = "BuildHintPopup"
+    popup.theme = CozyTheme.get_theme()
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.custom_minimum_size = Vector2(0, 560)
+    popup.body.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    list.add_theme_constant_override("separation", 14)
+    scroll.add_child(list)
+    for value: Variant in ItemsItemization.presets(class_id):
+        list.add_child(_build_card(value as Dictionary, popup))
+    if not _active_build().is_empty():
+        popup.add_action("Bỏ đánh dấu", func():
+            hint_build_id = ""
+            _rebuild())
+    popup.add_action("Đóng", Callable(), true)
+
+
+func _build_card(build: Dictionary, popup: ModalPopup) -> Control:
+    var class_id: String = stats.character_id
+    var build_id: String = str(build.get("id", ""))
+    var card := PanelContainer.new()
+    card.name = "BuildCard_" + build_id
+    card.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(16))
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 6)
+    card.add_child(box)
+    var title := CozyTheme.label_style(Label.new(), 26, CozyTheme.WOOD_DARK, true, 0)
+    title.text = str(build.get("name", build_id))
+    box.add_child(title)
+    box.add_child(_body(str(build.get("description", "")), 17))
+    var parts: Array[String] = []
+    for entry_value: Variant in build.get("schools", []):
+        var entry: Dictionary = entry_value
+        var sid: String = str(entry.get("school", ""))
+        var names: Array[String] = []
+        for focus: Variant in entry.get("focus", []):
+            names.append(Loc.t(str(MartialArtsDB.node(class_id, sid, str(focus)).get("name_vi", focus))))
+        parts.append("%s (%s)" % [Loc.t(str(MartialArtsDB.school(class_id, sid).get("name_vi", sid))), " → ".join(names)])
+    var schools_label := _body(Loc.t("Trường phái: %s") % " + ".join(parts), 16)
+    schools_label.name = "BuildSchools"
+    box.add_child(schools_label)
+    var arts: Array[String] = []
+    for art: Variant in build.get("inner_arts", []):
+        var book: Dictionary = InnerArtsDB.get_book(str(art))
+        arts.append(("✓ " if stats.owns_inner_art(str(art)) else "") + Loc.t(str(book.get("name_vi", art))))
+    var arts_label := _body(Loc.t("Ấn Ký nên đi kèm: %s") % ", ".join(arts), 16)
+    arts_label.name = "BuildInnerArts"
+    box.add_child(arts_label)
+    var mark := Button.new()
+    mark.name = "MarkBuild_" + build_id
+    mark.text = "Đang đánh dấu" if build_id == hint_build_id and hint_class_id == class_id else "Đánh dấu nhánh"
+    mark.custom_minimum_size = Vector2(220, 50)
+    mark.size_flags_horizontal = Control.SIZE_SHRINK_END
+    mark.theme_type_variation = &"PrimaryButton"
+    mark.pressed.connect(func():
+        popup.close()
+        _mark_build(build))
+    box.add_child(mark)
+    return card
+
+
+## Đánh dấu nhánh gợi ý; nếu trường phái đang xem không thuộc build thì chuyển sang trường phái đầu của build.
+func _mark_build(build: Dictionary) -> void:
+    hint_build_id = str(build.get("id", ""))
+    hint_class_id = stats.character_id
+    var ids: Array[String] = ItemsItemization.preset_school_ids(build)
+    if not ids.is_empty() and not school_id in ids:
+        school_id = ids[0]
+        selected_id = ""
+    _rebuild()

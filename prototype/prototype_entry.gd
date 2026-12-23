@@ -2,6 +2,8 @@ extends Node
 ## Splash, menu chính, mở đầu, chọn nhân vật và vào trò chơi.
 
 const KEY_ART := "res://assets/ui/menu/key_art.png"
+## Đợt B2: màn 5 Khay Nhân Vật (không class_name).
+const CharacterSlotsScreen := preload("res://prototype/ui/character_slots_screen.gd")
 var layer: CanvasLayer
 var overlay: Control
 var splash_active := false
@@ -31,6 +33,8 @@ func _ready() -> void:
         window.focus_entered.connect(_restore_frame_limit)
         if not window.has_focus():
             _limit_background_rendering()
+    # Save v2: migrate save v1 → slot_0 (một lần, có bản .bak) và chọn khay đang chơi trước khi đọc save.
+    SaveSystem.boot()
     layer = CanvasLayer.new()
     layer.layer = 200
     # Theme không truyền qua CanvasLayer -> gắn cho từng Control con.
@@ -97,6 +101,7 @@ func _show_menu() -> void:
     menu.save_data = SaveSystem.load_data()
     menu.continue_requested.connect(_start_game)
     menu.new_game_requested.connect(_begin_onboarding)
+    menu.slots_requested.connect(_show_slots)
     menu.training_requested.connect(func() -> void: _start_game("rogue", true, "", true))
     layer.add_child(menu)
 
@@ -104,8 +109,34 @@ func _apply_theme(n: Node) -> void:
     if n is Control:
         (n as Control).theme = CozyTheme.get_theme()
 
-func _begin_onboarding() -> void:
+# ---------- Slots (Đợt B2): màn 5 Khay Nhân Vật ----------
+func _show_slots() -> void:
     _clear_overlay()
+    var screen: Control = CharacterSlotsScreen.new()
+    screen.name = "CharacterSlots"
+    layer.add_child(screen)
+    overlay = screen
+    screen.back_requested.connect(_show_menu)
+    screen.play_requested.connect(func(slot: int, character_id: String) -> void:
+        SaveSystem.select_slot(slot)
+        _start_game(character_id))
+    screen.create_requested.connect(func(slot: int) -> void:
+        _begin_onboarding(slot))
+
+## Tạo nhân vật mới ở khay `slot` (-1 = khay trống đầu tiên). Không bao giờ dùng khay đã có nhân vật.
+## Phim mở đầu chỉ chiếu cho nhân vật đầu tiên của tài khoản (nhân vật sau vào thẳng màn chọn lớp);
+## vào game vẫn là ván mới (start_fresh → cảnh mở đầu ch0, tutorial_stage 0).
+func _begin_onboarding(slot: int = -1) -> void:
+    var target: int = slot if slot >= 0 and not SaveSystem.slot_used(slot) else SaveSystem.first_empty_slot()
+    if target < 0:
+        _show_slots()
+        return
+    var first_hero: bool = SaveSystem.used_slot_count() == 0
+    SaveSystem.select_slot(target)
+    _clear_overlay()
+    if not first_hero:
+        _show_character_select()
+        return
     var intro := IntroCinematic.new()
     layer.add_child(intro)
     overlay = intro

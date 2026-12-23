@@ -533,6 +533,7 @@ func _item_detail(entry: Dictionary, preview_only: bool = false) -> Control:
         _add_affix_lines(col, entry, rarity_col)
         var set_id: String = item.set_id
         _add_set_lines(col, set_id, int(SetDB.counts(stats.equipped).get(set_id, 0)))
+        _add_unique_passive_lines(col, item)  # Items B6: nội tại vũ khí UR
         var slot_now = stats.equipped.get(stats.target_slot(item))
         var cmp := Label.new()
         cmp.text = "So với: %s" % (CharacterStats.entry_name(slot_now) if slot_now != null else "(trống)")
@@ -886,6 +887,7 @@ func _show_equipment_detail(slot: String, label: String, entry: Dictionary) -> v
     _add_affix_lines(popup.body, entry, CozyTheme.RARITY.get(item.rarity, CozyTheme.INK))
     var set_id: String = item.set_id
     _add_set_lines(popup.body, set_id, int(SetDB.counts(stats.equipped).get(set_id, 0)))
+    _add_unique_passive_lines(popup.body, item)  # Items B6: nội tại vũ khí UR
     popup.add_action("Đóng", Callable())
     var unequip := func():
         if is_same(stats.equipped.get(slot), entry):
@@ -918,6 +920,7 @@ func _stats_panel() -> Control:
     var crit: int = tier * CharacterStats.AWAKENING_CRIT_PER_TIER
     bonus.text = "+%d%% HP tối đa · +%d%% Tấn công\n+%d điểm %% Chí mạng" % [hp_atk, hp_atk, crit]
     col.add_child(bonus)
+    col.add_child(_unlock_milestone_card())  # Items B3: thẻ Mốc Mở Khóa
     col.add_child(HSeparator.new())
     var d := stats.derived()
     for row in STAT_ROWS:
@@ -1367,3 +1370,67 @@ func _fmt_stat(key: String, value: float, signed: bool) -> String:
     if key == "armor":
         return "%s%.1f" % [prefix, value]
     return "%s%d" % [prefix, roundi(value)]
+
+
+# ---------- Items (Đợt B3 + B6): Mốc Mở Khóa · nội tại vũ khí UR ----------
+const ItemsItemization := preload("res://prototype/rpg/itemization.gd")
+
+
+## Dòng nội tại đổi cơ chế của vũ khí UR trong chi tiết vật phẩm (không có nội tại thì không thêm gì).
+func _add_unique_passive_lines(parent: Control, item: ItemData) -> void:
+    var passive: Dictionary = ItemsItemization.unique_passive_for_item(item)
+    if passive.is_empty():
+        return
+    var title := Label.new()
+    title.name = "UniquePassiveTitle"
+    title.text = Loc.t("Nội tại: %s") % Loc.t(str(passive.get("name", "")))
+    title.theme_type_variation = &"GoldLabel"
+    title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    parent.add_child(title)
+    var body := Label.new()
+    body.name = "UniquePassiveText"
+    body.text = str(passive.get("description", ""))
+    body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    body.add_theme_color_override("font_color", CozyTheme.RARITY.get("UR", CozyTheme.AMBER))
+    parent.add_child(body)
+
+
+## Thẻ nhỏ "Mốc Mở Khóa" trong tab Trang bị: mốc cấp kế tiếp (5/10/20/30/50/70) sẽ mở những gì.
+func _unlock_milestone_card() -> Control:
+    var card := PanelContainer.new()
+    card.name = "UnlockMilestoneCard"
+    card.add_theme_stylebox_override("panel", CozyTheme.inset_panel(true, 14))
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 4)
+    card.add_child(box)
+    var head := Label.new()
+    head.name = "UnlockMilestoneTitle"
+    head.theme_type_variation = &"GoldLabel"
+    box.add_child(head)
+    var next: Dictionary = ItemsItemization.next_milestone(stats)
+    if next.is_empty():
+        head.text = "MỐC MỞ KHÓA · Đã qua mọi mốc"
+        return card
+    head.text = Loc.t("MỐC MỞ KHÓA · Cấp %d (còn %d cấp)") % [int(next["level"]), int(next["level"]) - stats.level]
+    var items: Array = next.get("items", [])
+    if items.is_empty():
+        var none := Label.new()
+        none.text = "Tăng sức mạnh chỉ số và điểm kỹ năng."
+        none.theme_type_variation = &"MutedLabel"
+        box.add_child(none)
+        return card
+    var shown: int = mini(items.size(), 5)
+    for i: int in shown:
+        var item: Dictionary = items[i]
+        var line := Label.new()
+        line.name = "UnlockMilestoneLine%d" % i
+        line.text = Loc.t("Cấp %d · %s") % [int(item["level"]), str(item["text"])]
+        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        line.add_theme_font_size_override("font_size", 18)
+        box.add_child(line)
+    if items.size() > shown:
+        var more := Label.new()
+        more.text = Loc.t("… và %d mục khác") % (items.size() - shown)
+        more.theme_type_variation = &"MutedLabel"
+        box.add_child(more)
+    return card
