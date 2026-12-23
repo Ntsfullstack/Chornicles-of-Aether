@@ -9,6 +9,7 @@ var failed: bool = false
 
 
 func _initialize() -> void:
+    SaveSystem.enabled = false  # Save v2: không đọc/ghi account_save.json thật (Cộng Hưởng) → test tất định
     _run.call_deferred()
 
 

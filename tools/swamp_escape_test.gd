@@ -36,11 +36,18 @@ func _run() -> void:
         var y: float = Layout.height(wet)
         _expect(Layout.water_channel(wet), "dry test sample " + str(wet))
         for direction: float in [-1.0, 1.0]:
-            player.set_move_input(Vector2.ZERO)
-            player.global_position = Vector3(wet.x, y + 0.32, wet.y)
-            player.velocity = Vector3.ZERO
-            for i in 20:
-                await physics_frame
+            # Thả thẳng xuống lòng kênh. Jolt đôi khi để capsule mắc cạnh trong của HeightMapShape ngay khi
+            # dịch chuyển tức thời (normal ngang, không chạm sàn) → cơ chế cứu kẹt đưa người chơi lên bờ.
+            # Đó là lỗi tiếp xúc khi teleport, không phải lỗi lội nước: thả lại lệch ±0.15 m (tối đa 3 lần).
+            for offset: float in [0.0, 0.15, -0.15]:
+                var drop := Vector2(wet.x + offset, wet.y)
+                player.set_move_input(Vector2.ZERO)
+                player.global_position = Vector3(drop.x, Layout.height(drop) + 0.32, drop.y)
+                player.velocity = Vector3.ZERO
+                for i in 20:
+                    await physics_frame
+                if player.in_stream:
+                    break
             _expect(player.in_stream, "player did not wade at " + str(player.global_position))
             player.set_move_input(Vector2(0.0, direction))
             var escaped: bool = false

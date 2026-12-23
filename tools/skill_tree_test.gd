@@ -3,6 +3,7 @@ extends SceneTree
 var _failed := false
 
 func _initialize() -> void:
+    SaveSystem.enabled = false  # Save v2: không đọc/ghi account_save.json thật (Cộng Hưởng) → test tất định
     for id: String in CharacterDB.ORDER:
         var stats := CharacterStats.new()
         stats.configure_character(id)
