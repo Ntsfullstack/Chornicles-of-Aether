@@ -47,6 +47,8 @@ var equipped_martial_arts: Array[String] = []
 var martial_bindings: Dictionary = {"skill_one": "", "skill_two": "", "ultimate": ""}
 var inner_art_slots: int = 4
 var inner_arts: Array[String] = []
+## Ấn Ký mở sớm bằng quà 7 Ngày (daily_systems.gd giữ danh sách trong save "daily" và gán lại khi tải).
+var gifted_inner_arts: Array[String] = []
 var mystic_skills: Dictionary = {"fire_seal": false, "lockpick": false, "spirit_eye": false, "earth_seal": false, "water_walk": false, "taming": false}
 ## Sổ Tay Quái Vật: loài (archetype gốc) → số lần hạ.
 var bestiary_kills: Dictionary = {}
@@ -78,6 +80,10 @@ var fishing_catches: Dictionary = {}
 var star_points: int = 0
 var constellation_stars: Dictionary = {}
 var _refine_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## FTUE Đợt A (A2/A3/A7): bậc HUD hướng dẫn — 99 = đã xong (save cũ, Phòng Tập), chơi mới bắt đầu 0.
+var tutorial_stage: int = 99
+## Cờ một-lần của FTUE: "eira_gift", "free_forge_used", "guide" (mũi tên Chiến Kỹ → Chòm Sao), "ach_seen" (số thành tựu đã xem).
+var ftue_flags: Dictionary = {}
 
 
 func _init() -> void:
@@ -375,7 +381,7 @@ func martial_cast_profile(slot: String) -> Dictionary:
 	return MartialArtsDB.cast_profile(character_id, school_id, node_id, martial_node_level(node_id))
 
 func owns_inner_art(book_id: String) -> bool:
-	return not InnerArtsDB.get_book(book_id).is_empty() and level >= InnerArtsDB.unlock_level(book_id)
+	return not InnerArtsDB.get_book(book_id).is_empty() and (level >= InnerArtsDB.unlock_level(book_id) or book_id in gifted_inner_arts)
 
 func can_equip_inner_art(book_id: String) -> bool:
 	return owns_inner_art(book_id) and book_id not in inner_arts and inner_arts.size() < inner_art_slots
@@ -1447,7 +1453,8 @@ func to_dict() -> Dictionary:
 		"known_recipes": known_recipes.duplicate(), "fishing_catches": fishing_catches.duplicate(),
 		"bestiary_kills": bestiary_kills.duplicate(), "achievements_done": achievements_done.duplicate(),
 		"reputation": reputation.duplicate(), "contracts": contracts.duplicate(true),
-		"contracts_done": contracts_done.duplicate(), "reputation_tiers_claimed": reputation_tiers_claimed.duplicate()}
+		"contracts_done": contracts_done.duplicate(), "reputation_tiers_claimed": reputation_tiers_claimed.duplicate(),
+		"tutorial_stage": tutorial_stage, "ftue_flags": ftue_flags.duplicate(true)}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -1562,7 +1569,37 @@ func from_dict(d: Dictionary) -> void:
 		var entry: Dictionary = _load_entry(saved) if saved is Dictionary else {}
 		equipped[slot] = entry if not entry.is_empty() else null
 		invalidate_derived()
+	_load_ftue(d)
 	changed.emit()
+
+
+# ---------- FTUE (Đợt A) ----------
+func _load_ftue(d: Dictionary) -> void:
+	tutorial_stage = clampi(int(d.get("tutorial_stage", 99)), 0, 99)
+	var saved_flags: Variant = d.get("ftue_flags", null)
+	ftue_flags = (saved_flags as Dictionary).duplicate(true) if saved_flags is Dictionary else {}
+	if not d.has("ftue_flags"):
+		# Save cũ: coi mọi thành tựu đã đạt là đã xem (không bật chấm đỏ hàng loạt).
+		ftue_flags["ach_seen"] = achievements_done.size()
+
+func ftue_flag(key: String) -> bool:
+	return bool(ftue_flags.get(key, false))
+
+## Lần tinh luyện đầu tiên ở Lò Rèn Hagan miễn phí (luôn +1 vì dưới mốc an toàn).
+func free_upgrade_available(entry: Dictionary) -> bool:
+	if ftue_flag("free_forge_used") or entry.is_empty() or not owns_entry(entry):
+		return false
+	return entry.item.category == "equipment" and int(entry.get("plus", 0)) < SAFE_REFINE_PLUS
+
+func upgrade_free(entry: Dictionary) -> bool:
+	if not free_upgrade_available(entry):
+		return false
+	entry.plus = int(entry.get("plus", 0)) + 1
+	entry["refine_fails"] = 0
+	ftue_flags["free_forge_used"] = true
+	invalidate_derived()
+	changed.emit()
+	return true
 
 
 # =====================================================================

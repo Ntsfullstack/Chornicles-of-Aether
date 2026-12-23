@@ -75,6 +75,7 @@ func build(host: Node3D) -> void:
     _batch_static_scenery()
     _add_npcs(host)
     _add_shrine_interaction(host)
+    _add_lighthouse_lantern(host)
     if not host.has_meta("capture_region"):
         VFX.fireflies(self, Vector3(0.0, 1.8, 0.0), Vector3(26.0, 1.4, 26.0))
 
@@ -1159,6 +1160,116 @@ func _add_shrine_interaction(host: Node3D) -> void:
     add_child(shrine)
     npcs.append({"node": shrine, "prompt": "Lưu và hồi máu",
         "action": Callable(host, "_use_village_shrine").bind(shrine_respawn_point())})
+
+# ---------- Đèn Hải Đăng tích lũy offline (Đợt A5) ----------
+## Cột đèn ở góc tây bắc quảng trường. Hào quang vàng bật khi Đèn tích đủ ≥1 giờ (set_lantern_glow);
+## tương tác mở popup nhận thưởng (_daily_open_lantern ở prototype_main).
+const LIGHTHOUSE_LANTERN_AT := Vector3(-9.0, 0.0, 1.2)
+var lantern_beacon: Node3D
+var _lantern_aura: Node3D
+var _lantern_glow_tween: Tween
+
+func _add_lighthouse_lantern(host: Node3D) -> void:
+    var beacon := Node3D.new()
+    beacon.name = "LighthouseLantern"
+    beacon.position = LIGHTHOUSE_LANTERN_AT
+    add_child(beacon)
+    lantern_beacon = beacon
+    var stone := MeshInstance3D.new()
+    var base := CylinderMesh.new()
+    base.top_radius = 0.62
+    base.bottom_radius = 0.72
+    base.height = 0.42
+    stone.mesh = base
+    stone.position.y = 0.21
+    stone.material_override = _material(Color("#9C9488"))
+    beacon.add_child(stone)
+    var packed := load(K + "halloween/models/post_lantern.gltf") as PackedScene
+    if packed != null:
+        var post: Node3D = packed.instantiate()
+        post.position.y = 0.4
+        post.scale = Vector3.ONE * 1.45
+        beacon.add_child(post)
+    var aura := Node3D.new()
+    aura.name = "GoldenAura"
+    aura.visible = false
+    beacon.add_child(aura)
+    _lantern_aura = aura
+    var glow := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.9
+    sphere.height = 1.8
+    sphere.radial_segments = 16
+    sphere.rings = 8
+    glow.mesh = sphere
+    glow.position.y = 2.6
+    glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var gold := StandardMaterial3D.new()
+    gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    gold.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    gold.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+    gold.albedo_color = Color(1.0, 0.78, 0.32, 0.34)
+    gold.cull_mode = BaseMaterial3D.CULL_DISABLED
+    glow.material_override = gold
+    aura.add_child(glow)
+    var ring := MeshInstance3D.new()
+    var disc := CylinderMesh.new()
+    disc.top_radius = 1.5
+    disc.bottom_radius = 1.5
+    disc.height = 0.02
+    ring.mesh = disc
+    ring.position.y = 0.45
+    ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var ring_mat := gold.duplicate() as StandardMaterial3D
+    ring_mat.albedo_color = Color(1.0, 0.72, 0.25, 0.22)
+    ring.material_override = ring_mat
+    aura.add_child(ring)
+    var lamp := OmniLight3D.new()
+    lamp.light_color = Color("#FFC861")
+    lamp.light_energy = 1.6
+    lamp.omni_range = 6.5
+    lamp.shadow_enabled = false
+    lamp.position.y = 2.6
+    aura.add_child(lamp)
+    var label := Label3D.new()
+    label.text = "Đèn Hải Đăng"
+    label.font_size = 40
+    label.outline_size = 9
+    label.pixel_size = 0.008
+    # Trên đỉnh cột (cột post_lantern ×1,45 cao ~4,6 m) + không bị cột/thanh gỗ che (như dấu nhiệm vụ NPC).
+    label.position = Vector3(0.0, 5.3, 0.0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    label.no_depth_test = true
+    label.render_priority = 10
+    label.outline_render_priority = 9
+    label.visibility_range_end = 30.0
+    beacon.add_child(label)
+    var body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var cylinder := CylinderShape3D.new()
+    cylinder.radius = 0.55
+    cylinder.height = 2.6
+    shape.shape = cylinder
+    shape.position.y = 1.3
+    body.add_child(shape)
+    beacon.add_child(body)
+    npcs.append({"node": beacon, "prompt": "Đèn Hải Đăng", "action": Callable(host, "_daily_open_lantern")})
+
+func set_lantern_glow(on: bool) -> void:
+    if not is_instance_valid(_lantern_aura) or _lantern_aura.visible == on:
+        return
+    _lantern_aura.visible = on
+    if _lantern_glow_tween != null and _lantern_glow_tween.is_valid():
+        _lantern_glow_tween.kill()
+    _lantern_glow_tween = null
+    _lantern_aura.scale = Vector3.ONE
+    if on and is_inside_tree():
+        _lantern_glow_tween = create_tween().set_loops()
+        _lantern_glow_tween.tween_property(_lantern_aura, "scale", Vector3.ONE * 1.12, 1.1).set_trans(Tween.TRANS_SINE)
+        _lantern_glow_tween.tween_property(_lantern_aura, "scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
+
+func lantern_glowing() -> bool:
+    return is_instance_valid(_lantern_aura) and _lantern_aura.visible
 
 func _add_grass_bushes() -> void:
     var multimesh_instance := MultiMeshInstance3D.new()

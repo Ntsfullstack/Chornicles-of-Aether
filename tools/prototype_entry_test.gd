@@ -19,21 +19,69 @@ func _run() -> void:
         _fail("Menu did not start with Continue disabled")
         return
     menu._new_game()
-    # Phim mở đầu thay trang chữ đầu tiên; xong phim thì vào thẳng trang 1.
+    # Phim mở đầu 3 shot (~15–18 giây), xong phim vào thẳng màn chọn lớp (không còn trang giấy da).
     var intro := entry.overlay as IntroCinematic
     if intro == null:
         _fail("Intro cinematic missing")
         return
-    intro.finished.emit()
-    for page in range(1, entry.STORY_PAGES.size()):
-        if entry.title_label == null or entry.story_index != page:
-            _fail("Onboarding page %d missing" % page)
-            return
-        entry.action_button.pressed.emit()
-    var select := entry.layer.get_child(0) as CharacterSelect
-    if select == null or select.confirm_button.text != "BẮT ĐẦU HÀNH TRÌNH":
-        _fail("Character selection missing")
+    if IntroCinematic.SHOTS.size() != 3:
+        _fail("Intro should have 3 shots, has %d" % IntroCinematic.SHOTS.size())
         return
+    var intro_seconds: float = IntroCinematic.total_duration()
+    if intro_seconds < 15.0 or intro_seconds > 18.0:
+        _fail("Intro length %.1fs outside 15–18s" % intro_seconds)
+        return
+    if (entry.get_script() as Script).get_script_constant_map().has("STORY_PAGES"):
+        _fail("Parchment story pages still present in entry")
+        return
+    await process_frame
+    if intro._index != 0:
+        _fail("Intro did not start on shot 1")
+        return
+    intro._gui_input(touch)
+    if intro._index != 1:
+        _fail("Tapping the intro did not advance to shot 2")
+        return
+    var intro_done: Array[bool] = [false]
+    intro.finished.connect(func() -> void: intro_done[0] = true)
+    (intro.find_child("IntroSkip", true, false) as Button).pressed.emit()
+    for i: int in 120:
+        if intro_done[0]:
+            break
+        await process_frame
+    await process_frame
+    var select := entry.layer.get_child(0) as CharacterSelect
+    if not intro_done[0] or select == null or select.confirm_button.text != "BẮT ĐẦU HÀNH TRÌNH":
+        _fail("Skipping the intro did not open character selection directly")
+        return
+    # Nút "Thử chiêu" ngay dưới bệ xoay 3D: bấm phát chiêu, bấm lại phát lại, đổi lớp thì dừng.
+    var try_button := select.try_button
+    if try_button == null or not try_button.is_inside_tree() or try_button.text != "Thử chiêu":
+        _fail("Try-skill button missing")
+        return
+    var stage := select.preview.get_parent()
+    if try_button.get_parent().get_parent() != stage or try_button.get_parent().get_index() != select.preview.get_index() + 1:
+        _fail("Try-skill button is not right under the 3D preview")
+        return
+    for id: String in CharacterDB.ORDER:
+        select._select(id)
+        try_button.pressed.emit()
+        if not select.preview.showcase_playing or select.preview.showcase_fx.get_child_count() == 0:
+            _fail("Try-skill did not start (anim + VFX) for %s" % id)
+            return
+        await create_timer(0.35).timeout
+        try_button.pressed.emit()
+        await create_timer(0.3).timeout
+    select._select("mage")
+    if select.preview.showcase_playing or select.preview.showcase_fx.get_children().any(func(n: Node) -> bool: return not n.is_queued_for_deletion()):
+        _fail("Changing class did not stop the try-skill showcase")
+        return
+    try_button.pressed.emit()
+    await create_timer(3.5).timeout
+    if select.preview.showcase_playing or select.preview.character.current_animation != "Idle_A":
+        _fail("Try-skill did not return to idle (%s)" % select.preview.character.current_animation)
+        return
+    select._select("rogue")
     select.confirm_button.pressed.emit()
     var naming := entry.layer.find_child("NameEntry", true, false) as NameEntry
     if naming == null:
@@ -91,7 +139,7 @@ func _run() -> void:
         return
     SaveSystem.enabled = false
     SaveSystem.wipe()
-    print("[entry] splash tap/timer, new game, overwrite confirmation, continue=ok")
+    print("[entry] splash tap/timer, 3-shot intro (%.1fs) -> select, try-skill, new game, overwrite confirmation, continue=ok" % IntroCinematic.total_duration())
     quit(0)
 
 func _fail(message: String) -> void:

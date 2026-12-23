@@ -255,12 +255,26 @@ func turn_in(region: String, index: int) -> bool:
     stats.contracts_done[region] = int(stats.contracts_done.get(region, 0)) + 1
     var before: int = tier_of(int(stats.reputation.get(region, 0)))
     stats.reputation[region] = int(stats.reputation.get(region, 0)) + int(c["rep"])
+    # Ủy Thác Ngày (Đợt A6): ủy thác thứ 3 trong ngày → danh vọng của 3 ủy thác được nhân đôi + 1 Điểm Sao.
+    var daily_bonus: Dictionary = game._daily_on_contract_turned_in(region, int(c["rep"])) if game.has_method("_daily_on_contract_turned_in") else {}
+    var bonus_rep: Dictionary = daily_bonus.get("bonus_rep", {})
+    for other: String in bonus_rep:
+        if other == region or not defs.has(other):
+            continue
+        var other_before: int = tier_of(int(stats.reputation.get(other, 0)))
+        stats.reputation[other] = int(stats.reputation.get(other, 0)) + int(bonus_rep[other])
+        for tier: int in range(other_before + 1, tier_of(int(stats.reputation[other])) + 1):
+            _grant_tier(other, tier)
+    stats.reputation[region] = int(stats.reputation[region]) + int(bonus_rep.get(region, 0))
+    stats.star_points += int(daily_bonus.get("stars", 0))
     var after: int = tier_of(int(stats.reputation[region]))
     ensure_contracts(region)
     for tier: int in range(before + 1, after + 1):
         _grant_tier(region, tier)
     stats.changed.emit()
     game._show_combat_text("+%d vàng · +%d danh vọng %s" % [int(c["gold"]), int(c["rep"]), str(defs[region]["faction"])])
+    if not daily_bonus.is_empty():
+        game._show_progress_banner("Ủy Thác Ngày 3/3 · x2 Danh Vọng + 1 Điểm Sao")
     game._queue_save()
     return true
 
@@ -316,6 +330,10 @@ func open(region: String) -> void:
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
     var next_text: String = " · bậc kế: %d" % TIERS[tier] if tier < TIERS.size() else " · bậc cao nhất"
     popup.body.add_child(game._make_label("Danh vọng: %d (%s)%s" % [rep, TIER_NAMES[tier], next_text]))
+    if game.has_method("_daily_contract_status_text"):
+        var daily_line: Label = game._make_label(game._daily_contract_status_text())
+        daily_line.name = "DailyContracts"
+        popup.body.add_child(daily_line)
     for index: int in list.size():
         var c: Dictionary = list[index]
         var row := HBoxContainer.new()

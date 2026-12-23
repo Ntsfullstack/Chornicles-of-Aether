@@ -545,6 +545,14 @@ func _forge_detail() -> Control:
                 after["plus"] = mini(int(entry.get("plus", 0)) + 1, CharacterStats.MAX_PLUS)
                 cost = CharacterStats.upgrade_cost(entry) if available else {}
                 action = func() -> bool: return stats.upgrade(entry)
+                # Đợt A3: lần tinh luyện đầu tiên ở Lò Rèn Hagan miễn phí.
+                if available and stats.free_upgrade_available(entry):
+                    cost = {}
+                    action_title = "Tinh luyện · Miễn phí lần đầu"
+                    action = func() -> bool: return stats.upgrade_free(entry)
+                    var free_note: Label = _forge_text("Miễn phí lần đầu · Hagan tặng bạn một lần rèn +1", &"GoldLabel")
+                    free_note.name = "FreeForgeNote"
+                    col.add_child(free_note)
     var next: ItemData = after.item
     var heading: Label = _forge_text(CharacterStats.entry_name(after), &"HeaderLabel")
     heading.add_theme_font_size_override("font_size", 26)
@@ -587,7 +595,7 @@ func _forge_detail() -> Control:
     forge.disabled = not available or not stats.has_cost(cost)
     var refining: bool = _forge_option == 0
     forge.pressed.connect(func():
-        if refining and not stats.can_upgrade(entry):
+        if refining and not stats.can_upgrade(entry) and not stats.free_upgrade_available(entry):
             return
         var success: bool = action.call()
         if refining:

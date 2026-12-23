@@ -315,6 +315,7 @@ func _ready() -> void:
         "action": Callable(self, "_take_ferry").bind("swamp_to_coast")})
     _style_npc_name_tags()
     _build_player(saved)
+    _ftue_setup()
     _build_attack_range_ring()
     _build_fire_seals()
     _load_forest_floor()
@@ -336,6 +337,8 @@ func _ready() -> void:
     _register_stables()
     _apply_mystic_world_state()
     _build_ui()
+    _ftue_build_hud()
+    _daily_boot()
     await _boot_mark("ui")
     var router_for_select := get_node_or_null("/root/Router")
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
@@ -361,6 +364,7 @@ func _ready() -> void:
     quest_manager.quest_started.connect(_on_quest_started)
     quest_manager.quest_completed.connect(_on_quest_completed)
     quest_manager.chapter_started.connect(_on_chapter_started)
+    _ftue_start()
     _sync_graveyard_trace()
     if resume_dungeon_room in [1, 2, 3] and not dungeon_cleared:
         _enter_dungeon()
@@ -717,13 +721,13 @@ func _process(_delta: float) -> void:
     var has_mount: bool = player.can_use_mystic("taming")
     if action_buttons.has("fire_seal"):
         var fs_btn: PrototypeActionButton = action_buttons["fire_seal"]
-        fs_btn.visible = has_fire_seal
+        fs_btn.visible = has_fire_seal and _tutorial_hud_allows(fs_btn)  # mở khoá VÀ đủ bậc HUD (FTUE)
         if has_fire_seal:
             fs_btn.position = Vector2(418.0, -150.0)
             fs_btn.set_cooldown(player._fire_seal_cooldown, 1.0)
     if action_buttons.has("mount"):
         var m_btn: PrototypeActionButton = action_buttons["mount"]
-        m_btn.visible = has_mount
+        m_btn.visible = has_mount and _tutorial_hud_allows(m_btn)
         if has_mount:
             m_btn.position = Vector2(286.0 if has_fire_seal else 418.0, -150.0)
             m_btn.set_cooldown(player._mount_cooldown, 1.0)
@@ -2026,6 +2030,9 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         enemy_health_bars.erase(enemy)
         if is_instance_valid(bar):
             bar.queue_free()
+    if enemy.has_meta("ftue_opening") and ftue != null:
+        ftue.on_opening_enemy_defeated(enemy)
+        return
     if enemy.has_meta("instance_enemy") or enemy.has_meta("instance_boss"):
         instance_dungeon.on_enemy_defeated(enemy)
         return
@@ -2330,6 +2337,8 @@ func _collect_drop(loot: Node3D) -> void:
     else:
         char_stats.add_weapon_drop(item, str(modifiers["material"]), str(modifiers["weapon_element"]))
     quest_manager.record_collect(item.id)
+    if ftue != null:
+        ftue.on_item_collected(item)
     Sfx.at(&"item_pickup", at)
     _show_combat_text("+%d %s" % [count, item.item_name])
 
@@ -2462,7 +2471,7 @@ func _nearest_enemy() -> Node:
                 nearest = enemy
     return nearest
 
-func _open_inventory() -> void:
+func _open_inventory(start_tab: int = -1) -> void:
     if is_instance_valid(_trial_arena):
         return
     Sfx.ui(&"ui_open")
@@ -2472,7 +2481,7 @@ func _open_inventory() -> void:
         return
     _set_hud_visible(false)
     get_tree().paused = true
-    character_menu = CharacterMenu.open(popup_layer, char_stats, _use_item, 1 if char_stats.has_unspent_points() else 0, _on_breakthrough_pressed)
+    character_menu = CharacterMenu.open(popup_layer, char_stats, _use_item, start_tab if start_tab >= 0 else (1 if char_stats.has_unspent_points() else 0), _on_breakthrough_pressed)
     character_menu.tree_exiting.connect(func():
         character_menu = null
         _set_hud_visible(true)
@@ -2701,6 +2710,7 @@ func _load_game(data: Dictionary) -> void:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
         return
+    _daily_load(data)
     char_stats.from_dict(data.get("stats", {}))
     char_stats.complete_breakthrough_trial(false)
     quest_manager.set_player_level(char_stats.level)
@@ -2817,6 +2827,7 @@ func _save_game() -> void:
         "pending_boss_weapon": _pending_boss_weapon,
         "pending_treasure": _pending_treasure,
         "boss_gate_unlocked": _boss_gate_unlocked,
+        "daily": _daily_to_save(),
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
         "mystic_caches": mystic_caches.claimed if mystic_caches != null else [],
@@ -2905,6 +2916,9 @@ func _horizontal_distance(from: Vector3, to: Vector3) -> float:
     return Vector2(from.x - to.x, from.z - to.z).length()
 
 func _quest_target() -> Vector3:
+    var ftue_target: Vector3 = ftue.quest_target_override() if ftue != null else Vector3.INF
+    if ftue_target.is_finite():
+        return ftue_target
     var quest := quest_manager.tracked_quest()
     if quest.is_empty():
         return Vector3.INF
@@ -3229,7 +3243,9 @@ func _update_progress_hud() -> void:
     if quest_label != null:
         quest_label.text = _quest_text()
         quest_label.add_theme_color_override("font_color", CozyTheme.GOOD if quest_manager.get_status(quest_manager.tracked_id) == QuestManager.COMPLETED else CozyTheme.INK)
-    if bag_badge != null:
+    if ftue != null:
+        ftue.mark_badges_dirty()  # chấm đỏ thông minh: FtueDirector tính lại tối đa 2 lần/giây
+    elif bag_badge != null:
         bag_badge.visible = char_stats.has_unspent_points()
 
 func _on_level_up(new_level: int) -> void:
@@ -3991,7 +4007,9 @@ func _update_npcs(delta: float) -> void:
         var shown: Label3D = n.get("quest_marker")
         if shown != null and shown.visible and shown.has_meta("base_y"):
             shown.position.y = float(shown.get_meta("base_y")) + sin(Time.get_ticks_msec() * 0.004) * 0.12
-        if d < best and (not in_dungeon or node != dungeon_root.chest or not dungeon_reward_claimed):
+        # FTUE Đợt A: không bật "Hái …"/"Nói chuyện" quanh chỗ đứng mở màn khi ch0 đang chạy.
+        if d < best and (not in_dungeon or node != dungeon_root.chest or not dungeon_reward_claimed) \
+                and (ftue == null or not ftue.hides_interaction(node)):
             best = d
             nearest = n
     _current_npc = nearest
@@ -4780,3 +4798,229 @@ func _claim_snow_chest(id: String) -> void:
     _drop_chest_fragments(id, chest.global_position, SNOWFIELD)
     Sfx.at(&"chest_open", chest.global_position)
     _save_game()
+
+
+# ---------- Daily / 7 ngày / Đèn Hải Đăng ----------
+## Đợt A4–A6: logic ở prototype/rpg/daily_systems.gd (lưu khóa "daily"), popup 7 ngày ở
+## prototype/ui/seven_day_popup.gd, cột Đèn Hải Đăng ở r0_village_builder.gd. Nút HUD nằm trong khung
+## thuộc group "tutorial_hud_2" (Progressive HUD ẩn/hiện khung), còn điều kiện riêng (đã nhận hết 7 ngày,
+## Đèn chưa đủ 1 giờ) ẩn/hiện chính nút bên trong → hai điều kiện kết hợp AND.
+const DailySystemsScript := preload("res://prototype/rpg/daily_systems.gd")
+const SevenDayPopupScript := preload("res://prototype/ui/seven_day_popup.gd")
+const DAILY_TICK_SECONDS := 15.0
+var daily: RefCounted
+var daily_seven_button: Button
+var daily_seven_badge: Panel
+var daily_lantern_button: Button
+var _daily_timer: Timer
+
+func _daily() -> RefCounted:
+    if daily == null:
+        daily = DailySystemsScript.new()
+    return daily
+
+func _daily_load(data: Dictionary) -> void:
+    daily = DailySystemsScript.new()
+    daily.from_dict(data.get("daily", {}))
+    if char_stats != null:
+        daily.apply_to_stats(char_stats)
+
+func _daily_to_save() -> Dictionary:
+    return _daily().to_dict()
+
+func _daily_boot() -> void:
+    var d: RefCounted = _daily()
+    d.lantern_guard_clock()
+    var new_day: bool = d.register_login()
+    d.apply_to_stats(char_stats)
+    _daily_build_hud()
+    if _daily_timer == null:
+        _daily_timer = Timer.new()
+        _daily_timer.name = "DailyTimer"
+        _daily_timer.wait_time = DAILY_TICK_SECONDS
+        _daily_timer.timeout.connect(_daily_tick)
+        add_child(_daily_timer)
+        _daily_timer.start()
+    _daily_refresh()
+    if new_day and SaveSystem.enabled and d.seven_day_pending_count() > 0:
+        _show_combat_text("Quà Hành Trình 7 Ngày đã sẵn sàng")
+
+func _daily_tick() -> void:
+    if char_stats == null:
+        return
+    var d: RefCounted = _daily()
+    d.lantern_guard_clock()
+    if d.register_login():
+        _queue_save()
+        if d.seven_day_pending_count() > 0:
+            _show_combat_text("Ngày mới · quà Hành Trình 7 Ngày đã sẵn sàng")
+    _daily_refresh()
+
+func _daily_make_hud_button(holder_name: String, slot: int, caption: String, icon: Texture2D, callback: Callable) -> Button:
+    # Cùng hàng nút gỗ góc trên phải (Bản đồ/Túi đồ/Nhật ký/Menu ở ô 0–3), xếp tiếp sang trái.
+    var right: float = -30.0 - float(slot) * 82.0
+    var holder := Control.new()
+    holder.name = holder_name
+    holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _set_hud_rect(holder, 1.0, 0.0, 1.0, 0.0, right - 74.0, 260.0, right, 342.0)
+    holder.add_to_group("tutorial_hud_2")
+    hud_root.add_child(holder)
+    var b := Button.new()
+    b.name = "Button"
+    b.text = ""
+    b.theme_type_variation = &"IconButton"
+    b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var ic := TextureRect.new()
+    ic.texture = icon
+    ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    ic.position = Vector2(16.0, 6.0)
+    ic.size = Vector2(42.0, 42.0)
+    b.add_child(ic)
+    var text := CozyTheme.label_style(_label_text(caption), 15, CozyTheme.CREAM, false, 5)
+    text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    text.position = Vector2(-6.0, 46.0)
+    text.size = Vector2(86.0, 24.0)
+    b.add_child(text)
+    b.pressed.connect(callback)
+    holder.add_child(b)
+    return b
+
+func _daily_build_hud() -> void:
+    if hud_root == null or is_instance_valid(daily_seven_button):
+        return
+    daily_seven_button = _daily_make_hud_button("SevenDay", 4, "7 Ngày",
+        load("res://assets/icons/game-icons/ui_levelup.svg") as Texture2D, _daily_open_seven_day)
+    daily_seven_badge = Panel.new()
+    daily_seven_badge.name = "Badge"
+    var dot := StyleBoxFlat.new()
+    dot.bg_color = CozyTheme.BAD
+    dot.border_color = CozyTheme.CREAM
+    dot.set_border_width_all(3)
+    dot.set_corner_radius_all(12)
+    daily_seven_badge.add_theme_stylebox_override("panel", dot)
+    daily_seven_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    daily_seven_badge.position = Vector2(56.0, -8.0)
+    daily_seven_badge.size = Vector2(24.0, 24.0)
+    daily_seven_badge.visible = false
+    daily_seven_button.add_child(daily_seven_badge)
+    daily_lantern_button = _daily_make_hud_button("LanternClaim", 5, "Đèn",
+        load("res://prototype/icons/items/lantern_star.png") as Texture2D, _daily_open_lantern)
+    daily_lantern_button.modulate = Color(1.0, 0.92, 0.62)
+    if has_method("_apply_tutorial_hud"):
+        call("_apply_tutorial_hud")
+
+## Cập nhật nút HUD, chấm đỏ và hào quang cột Đèn ở làng.
+func _daily_refresh() -> void:
+    var d: RefCounted = _daily()
+    if is_instance_valid(daily_seven_button):
+        daily_seven_button.visible = not d.seven_day_finished()
+        daily_seven_badge.visible = d.seven_day_pending_count() > 0
+    var glowing: bool = d.lantern_glowing()
+    if is_instance_valid(daily_lantern_button):
+        daily_lantern_button.visible = glowing
+    if village_root != null and village_root.has_method("set_lantern_glow"):
+        village_root.set_lantern_glow(glowing)
+
+func _daily_open_seven_day() -> void:
+    if char_stats == null or popup_layer == null:
+        return
+    SevenDayPopupScript.open(self, _daily(), func() -> void:
+        _daily_refresh()
+        _queue_save())
+
+func _daily_open_lantern() -> void:
+    if char_stats == null or popup_layer == null:
+        return
+    var d: RefCounted = _daily()
+    if d.lantern_guard_clock():
+        _queue_save()
+    var elapsed: int = d.lantern_elapsed()
+    var cap: int = d.lantern_cap_hours()
+    var popup := ModalPopup.open(popup_layer, "Đèn Hải Đăng", 860)
+    popup.name = "LanternPopup"
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    var info := Loc.t("Đã tích lũy %d giờ %d phút / tối đa %d giờ") % [floori(elapsed / 3600.0), floori((elapsed % 3600) / 60.0), cap]
+    popup.body.add_child(_make_label(info))
+    if d.lantern_ready():
+        var preview: Dictionary = d.lantern_preview(char_stats.level, char_stats.realm_index)
+        popup.body.add_child(_make_label(_daily_reward_text(preview)))
+        popup.add_action("Để sau", Callable(), false)
+        popup.add_action("Nhận", _daily_claim_lantern, true)
+    else:
+        var wait_min: int = maxi(1, int(ceil(float(DailySystemsScript.LANTERN_MIN_SECONDS - elapsed) / 60.0)))
+        popup.body.add_child(_make_label(Loc.t("Đèn đang tích lũy ánh sáng · quay lại sau %d phút") % wait_min))
+        popup.add_action("Đóng", Callable(), true)
+
+func _daily_reward_text(reward: Dictionary) -> String:
+    var parts: Array[String] = [Loc.t("+%d vàng") % int(reward.get("gold", 0))]
+    var items: Dictionary = reward.get("items", {})
+    for id: String in items:
+        var item: ItemData = ItemDB.get_item(id)
+        if item != null:
+            parts.append(Loc.t("%s ×%d") % [Loc.t(item.item_name), int(items[id])])
+    return " · ".join(parts)
+
+func _daily_claim_lantern() -> Dictionary:
+    var reward: Dictionary = _daily().claim_lantern(char_stats)
+    _daily_refresh()
+    if reward.is_empty():
+        _show_combat_text("Đèn Hải Đăng chưa tích đủ ánh sáng")
+        return reward
+    Sfx.ui(&"quest_new")
+    _show_progress_banner(Loc.t("Đèn Hải Đăng · %s") % _daily_reward_text(reward))
+    _queue_save()
+    return reward
+
+## Bảng Ủy Thác gọi khi nộp một ủy thác: đủ 3/3 trong ngày → {"bonus_rep": {vùng: rep}, "stars": 1}.
+func _daily_on_contract_turned_in(region: String, rep: int) -> Dictionary:
+    var bonus: Dictionary = _daily().register_contract(region, rep)
+    _queue_save()
+    return bonus
+
+func _daily_contract_status_text() -> String:
+    var d: RefCounted = _daily()
+    if d.daily_contract_bonus_claimed:
+        return "Ủy Thác Ngày 3/3 · đã nhận thưởng x2 Danh Vọng hôm nay"
+    return Loc.t("Ủy Thác Ngày %d/%d · đủ 3/3 thưởng x2 Danh Vọng + 1 Điểm Sao") % [d.daily_contract_progress(), DailySystemsScript.DAILY_CONTRACT_GOAL]
+
+func _daily_dungeon_bonus_available() -> bool:
+    return _daily().dungeon_bonus_available()
+
+## Hầm vùng gọi khi hạ boss: lượt thắng đầu tiên trong ngày → true (x2 Mảnh Đúc Vũ Khí + 1 Trang Sách Cổ).
+func _daily_consume_dungeon_bonus() -> bool:
+    var used: bool = _daily().consume_dungeon_bonus()
+    if used:
+        _queue_save()
+    return used
+
+
+# ---------- FTUE Đợt A: Hố Sao Băng · Progressive HUD · Mặc ngay · Chấm đỏ (A2/A3/A7) ----------
+## Logic nằm ở prototype/ui/ftue_director.gd; ở đây chỉ là các móc. Hợp đồng Progressive HUD:
+## mọi Control trong group "tutorial_hud_<n>" chỉ hiện khi char_stats.tutorial_stage >= n (n = 0..4);
+## nút có điều kiện mở khoá riêng (mount/fire_seal) phải thoả CẢ HAI (xem _process).
+const FtueDirectorScript := preload("res://prototype/ui/ftue_director.gd")
+var ftue: Node
+
+func _ftue_setup() -> void:
+    ftue = FtueDirectorScript.new()
+    ftue.name = "FtueDirector"
+    add_child(ftue)
+    ftue.setup(self, start_fresh and not training_mode)
+
+func _ftue_build_hud() -> void:
+    if ftue != null:
+        ftue.build_hud()
+
+func _ftue_start() -> void:
+    if ftue != null:
+        ftue.start()
+
+## Gọi lại khi bậc hướng dẫn đổi hoặc khi thêm nút HUD mới vào group "tutorial_hud_<n>".
+func _apply_tutorial_hud() -> void:
+    if ftue != null:
+        ftue.apply_hud()
+
+func _tutorial_hud_allows(control: Node) -> bool:
+    return ftue == null or ftue.tutorial_allows(control)

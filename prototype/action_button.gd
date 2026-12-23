@@ -83,8 +83,15 @@ func setup(caption: String, callback: Callable, is_large := false) -> void:
         caption_size -= 1
     CozyTheme.label_style(label, caption_size, CozyTheme.CREAM, true, 7)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    label.position = Vector2(-20.0, d - 4.0) if outside else Vector2(0, d * 0.6)
-    label.size = Vector2(d + 40.0, 26.0) if outside else Vector2(d, d * 0.32)
+    # Neo theo bề ngang nút (không đặt size cố định): lúc chưa vào cây/chưa dịch, cỡ tối thiểu của nhãn
+    # còn lớn nên size bị kéo rộng rồi kẹt lại → chữ lệch phải, tràn khỏi vòng tròn (EN "Mana Potion").
+    label.anchor_left = 0.0
+    label.anchor_right = 1.0
+    label.offset_left = -20.0 if outside else 0.0
+    label.offset_right = 20.0 if outside else 0.0
+    label.offset_top = d - 4.0 if outside else d * 0.6
+    label.offset_bottom = d + 22.0 if outside else d * 0.92
+    label.grow_horizontal = Control.GROW_DIRECTION_BOTH
     add_child(label)
     # Lớp phủ (hồi chiêu / khoá / sẵn sàng) vẽ đè lên icon và chữ.
     _overlay = Control.new()

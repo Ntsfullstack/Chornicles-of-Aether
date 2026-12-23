@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "_note": "Hành Trình 7 Ngày Sao Rơi (Đợt A4). Ngày = số ngày đăng nhập khác nhau (không cần liên tiếp). Mọi id phải có trong ItemDB (tools/daily_retention_test.gd kiểm). Ngày 7: không có vũ khí SSR riêng theo lớp nên dùng bản _ssr của công thức vũ khí đúng lớp + mảnh bộ SSR có thật.",
+  "days": [
+    {
+      "day": 1,
+      "title": "Quà Ngày Đầu",
+      "gold": 200,
+      "items": [["stone_heal", 5], ["martial_tome_fragment", 2]]
+    },
+    {
+      "day": 2,
+      "title": "Vũ Khí Sử Thi",
+      "class_items": {
+        "rogue": "dagger_sr",
+        "knight": "long_sword_sr",
+        "mage": "staff_ember_sr",
+        "ranger": "short_bow_sr",
+        "barbarian": "double_axe_sr"
+      }
+    },
+    {
+      "day": 3,
+      "title": "Giáp Rừng Lam",
+      "items": [["grove_armor", 1]],
+      "star_points": 2
+    },
+    {
+      "day": 4,
+      "title": "Đá Tái Rèn",
+      "gold": 500,
+      "items": [["reforge_stone", 3]]
+    },
+    {
+      "day": 5,
+      "title": "Ấn Ký Bậc 2",
+      "inner_art": {
+        "rogue": "inner_art_02",
+        "knight": "inner_art_07",
+        "mage": "inner_art_02",
+        "ranger": "inner_art_02",
+        "barbarian": "inner_art_07"
+      },
+      "inner_art_fallback": ["inner_art_07", "inner_art_02"],
+      "fallback_items": [["martial_tome_fragment", 2]],
+      "fallback_gold": 300
+    },
+    {
+      "day": 6,
+      "title": "Sách Cổ & Aether",
+      "items": [["martial_tome_fragment", 5], ["aether_shard", 3]]
+    },
+    {
+      "day": 7,
+      "title": "Rương Sao Rơi",
+      "choose": 2,
+      "class_choices": {
+        "rogue": ["twin_daggers_ssr", "dagger_ssr"],
+        "knight": ["long_sword_ssr", "halberd_ssr"],
+        "mage": ["staff_ember_ssr", "wand_orb_ssr"],
+        "ranger": ["long_bow_ssr", "twin_bow_ssr"],
+        "barbarian": ["double_axe_ssr", "war_hammer_ssr"]
+      },
+      "common_choices": ["star_armor", "star_amulet", "grove_charm", "grove_ring"]
+    }
+  ]
+}

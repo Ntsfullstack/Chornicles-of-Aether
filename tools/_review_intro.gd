@@ -16,18 +16,17 @@ func _run() -> void:
     layer.add_child(intro)
     var ended: Array[bool] = [false]
     intro.finished.connect(func() -> void: ended[0] = true)
-    await create_timer(2.5).timeout
-    await _shot(out, "intro_a")
-    await create_timer(7.5).timeout
-    await _shot(out, "intro_b")
-    await create_timer(7.0).timeout
-    await _shot(out, "intro_c")
-    await create_timer(7.5).timeout
-    await _shot(out, "intro_d")
-    await create_timer(7.0).timeout
-    await _shot(out, "intro_e")
-    await create_timer(7.0).timeout
-    await _shot(out, "intro_f")
-    await create_timer(8.0).timeout
+    # 3 shot x 5.5s: chụp giữa mỗi khung hình (shot 1 và 2 có 2 khung).
+    await create_timer(1.6).timeout
+    await _shot(out, "intro_1a")
+    await create_timer(2.8).timeout
+    await _shot(out, "intro_1b")
+    await create_timer(2.6).timeout
+    await _shot(out, "intro_2a")
+    await create_timer(2.8).timeout
+    await _shot(out, "intro_2b")
+    await create_timer(2.9).timeout
+    await _shot(out, "intro_3")
+    await create_timer(4.5).timeout
     print("[intro] ended=", ended[0])
     quit()

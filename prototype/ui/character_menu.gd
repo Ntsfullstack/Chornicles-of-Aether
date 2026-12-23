@@ -7,6 +7,7 @@ signal closed
 const ConstellationTabScript: GDScript = preload("res://prototype/ui/constellation_tab.gd")
 const FragmentTabScript: GDScript = preload("res://prototype/ui/fragment_tab.gd")
 const FRAGMENT_TAB: int = 6
+const SmartBadges := preload("res://prototype/ui/smart_badges.gd")
 const TAB_NAMES := ["Túi đồ", "Trang bị", "Kỹ năng", "Chiến Kỹ", "Ấn Ký", "Chòm Sao", "Ghép Đồ", "Sổ Tay", "Thành Tựu"]
 const FILTERS := [["all", "Tất cả"], ["equipment", "Trang bị"], ["consumable", "Tiêu hao"], ["material", "Nguyên liệu"], ["tool", "Công cụ"], ["key", "Chìa khóa"]]
 const STAT_ROWS := [
@@ -133,11 +134,33 @@ func _set_tab_badge(b: Button, on: bool) -> void:
         sb.set_corner_radius_all(12)
         dot.add_theme_stylebox_override("panel", sb)
         dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        dot.size = Vector2(24, 24)
+        # custom_minimum_size: preset TOP_RIGHT (PRESET_MODE_MINSIZE) co Control về min size, đặt size trước sẽ thành 0×0.
+        dot.custom_minimum_size = Vector2(24, 24)
+        dot.z_index = 1
         b.add_child(dot)
-        dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-        dot.position += Vector2(-16, -8)
+        dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+        dot.offset_left = -26.0
+        dot.offset_right = -2.0
+        dot.offset_top = -6.0
+        dot.offset_bottom = 18.0
     dot.visible = on
+
+
+## Mũi tên/chấm sáng sau quà Eira cuối ch1_return: Chiến Kỹ trước, rồi Chòm Sao (cờ "guide" trong save).
+func _guide_tab() -> int:
+    match str(stats.ftue_flags.get("guide", "")):
+        "martial": return SmartBadges.TAB_MARTIAL
+        "stars": return SmartBadges.TAB_STARS
+    return -1
+
+
+## Mở đúng tab đang được chỉ thì chuyển sang bước sau (không phát changed: chỉ là cờ giao diện).
+func _advance_guide() -> void:
+    var guide: String = str(stats.ftue_flags.get("guide", ""))
+    if guide == "martial" and _tab == SmartBadges.TAB_MARTIAL:
+        stats.ftue_flags["guide"] = "stars"
+    elif guide == "stars" and _tab == SmartBadges.TAB_STARS:
+        stats.ftue_flags.erase("guide")
 
 
 func _style_tab(button: Button, variation: StringName) -> void:
@@ -195,13 +218,19 @@ func _restore_scrolls(tab_index: int, gen: int) -> void:
 func _refresh() -> void:
     if not is_instance_valid(_content):
         return
+    # Chấm đỏ thông minh (Đợt A7): tab Thành Tựu đang mở thì coi như đã xem.
+    if _tab == SmartBadges.TAB_ACHIEVEMENTS:
+        SmartBadges.mark_achievements_seen(stats)
+    var badges: Dictionary = SmartBadges.tab_badges(stats)
+    _advance_guide()
     for i in _tab_buttons.size():
         var b := _tab_buttons[i]
         b.set_pressed_no_signal(i == _tab)
         _style_tab(b, &"PrimaryButton" if i == _tab else &"GhostButton")
-        var badge := (i == 1 and stats.attribute_points > 0) or (i == 2 and stats.skill_points > 0) or (i == 5 and stats.star_points > 0) or (i == FRAGMENT_TAB and stats.has_ready_fragment())
+        var badge: bool = badges.has(i)
         b.text = TAB_NAMES[i]
         _set_tab_badge(b, badge)
+        SmartBadges.set_glow(b, _guide_tab() == i)
     _gold_label.text = "Vàng: %d" % stats.gold
 
     # Cộng điểm nội tại trong tab Trang bị: chỉ cập nhật bảng chỉ số tại chỗ, giữ nguyên vị trí cuộn & mẫu 3D!

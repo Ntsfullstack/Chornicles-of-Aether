@@ -1,12 +1,50 @@
 {
   "quests": [
     {
+      "id": "ch0_awakening",
+      "chapter": 1,
+      "title": "Ánh Sao Dưới Cỏ Cháy",
+      "type": "main",
+      "giver_npc": "Eira",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "ch0_opening",
+          "count": 2,
+          "target": "meteor_crater",
+          "enemy_name": "Sói Lam Vụ"
+        },
+        {
+          "type": "collect",
+          "item_id": "aether_shard",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "exp": 0,
+        "gold": 20,
+        "items": []
+      },
+      "next": [
+        "ch1_intro"
+      ],
+      "dialogue_start": [
+        "Bạn mở mắt giữa cỏ cháy bên Hố Sao Băng. Hai con Sói Lam Vụ bị ánh sao kéo tới — đứng dậy và chiến đấu!"
+      ],
+      "dialogue_complete": [
+        "Mảnh Aether ấm lên trong tay bạn. Từ phía Cổng Bắc có tiếng gọi vọng tới: «Lữ khách! Lại đây, mau lên!»"
+      ]
+    },
+    {
       "id": "ch1_intro",
       "chapter": 1,
       "title": "Tiếng gọi bên cổng làng",
       "type": "main",
       "giver_npc": "Eira",
-      "prerequisites": [],
+      "prerequisites": [
+        "ch0_awakening"
+      ],
       "objectives": [
         {
           "type": "talk",

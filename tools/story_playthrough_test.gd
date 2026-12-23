@@ -32,6 +32,7 @@ func _run() -> void:
     SaveSystem.enabled = false
     SaveSystem.path = OS.get_temp_dir().path_join("fantasty-story-%d.json" % OS.get_process_id())
     game = GameScene.instantiate()
+    game.start_fresh = true  # Chơi mới thật: bắt đầu từ màn mở đầu Hố Sao Băng (ch0_awakening)
     root.add_child(game)
     for i: int in 5:
         await process_frame

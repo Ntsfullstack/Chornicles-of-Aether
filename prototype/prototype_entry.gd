@@ -1,20 +1,10 @@
 extends Node
 ## Splash, menu chính, mở đầu, chọn nhân vật và vào trò chơi.
 
-const STORY_PAGES := [
-    ["VÌ SAO RƠI XUỐNG", "Gió lạnh. Cỏ cháy. Một vệt sao xanh đang tắt bên cạnh bạn.", "Bạn không nhớ mình là ai. Chỉ biết mình đã rơi từ bầu trời xuống rừng Lam Vụ."],
-    ["NGƯỜI DẪN ĐƯỜNG", "Lyra tìm thấy bạn bên mảnh Aether còn cháy.", "Cô ấy đưa bạn về làng, nơi Eira đang chờ một người có thể nghe thấy tiếng gọi của Hải Đăng."],
-    ["DẤU VẾT TRONG NGHĨA ĐỊA", "Bộ xương đang trồi lên từ lòng đất.", "Hãy tìm hiểu chuyện gì đang kéo chúng dậy, rồi quyết định con đường của riêng bạn."],
-]
-
 const KEY_ART := "res://assets/ui/menu/key_art.png"
 var layer: CanvasLayer
 var overlay: Control
-var story_index := 0
 var splash_active := false
-var body_label: Label
-var title_label: Label
-var action_button: Button
 const BACKGROUND_FPS := 10
 var _previous_fps := -1
 
@@ -119,80 +109,8 @@ func _begin_onboarding() -> void:
     var intro := IntroCinematic.new()
     layer.add_child(intro)
     overlay = intro
-    intro.finished.connect(func() -> void:
-        # Trang chữ đầu ("Vì sao rơi xuống") đã có trong phim: vào thẳng trang Lyra.
-        story_index = 1
-        _show_story())
-
-func _show_story() -> void:
-    _clear_overlay()
-    overlay = _base_overlay()
-    var frame := PanelContainer.new()
-    frame.add_theme_stylebox_override("panel", CozyTheme.wood_panel(22))
-    frame.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    frame.offset_left = -640
-    frame.offset_right = 640
-    frame.offset_top = -330
-    frame.offset_bottom = 330
-    overlay.add_child(frame)
-    var paper := PanelContainer.new()
-    paper.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(44))
-    frame.add_child(paper)
-    var content := VBoxContainer.new()
-    content.add_theme_constant_override("separation", 18)
-    paper.add_child(content)
-    title_label = CozyTheme.label_style(Label.new(), 54, CozyTheme.WOOD_DARK, true, 0)
-    content.add_child(title_label)
-    var rule := ColorRect.new()
-    rule.color = Color(CozyTheme.WOOD, 0.4)
-    rule.custom_minimum_size = Vector2(0, 3)
-    content.add_child(rule)
-    body_label = CozyTheme.label_style(Label.new(), 30, CozyTheme.INK, false, 0)
-    body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    content.add_child(body_label)
-    var footer := HBoxContainer.new()
-    footer.add_theme_constant_override("separation", 16)
-    content.add_child(footer)
-    var dots := HBoxContainer.new()
-    dots.add_theme_constant_override("separation", 10)
-    dots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    dots.alignment = BoxContainer.ALIGNMENT_BEGIN
-    footer.add_child(dots)
-    for i in STORY_PAGES.size():
-        var dot := Panel.new()
-        dot.custom_minimum_size = Vector2(44 if i == story_index else 18, 18)
-        dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-        var sb := StyleBoxFlat.new()
-        sb.bg_color = CozyTheme.AMBER if i <= story_index else Color(CozyTheme.WOOD_DARK, 0.2)
-        sb.set_corner_radius_all(9)
-        dot.add_theme_stylebox_override("panel", sb)
-        dots.add_child(dot)
-    var skip := Button.new()
-    skip.text = "BỎ QUA"
-    skip.custom_minimum_size = Vector2(200, 68)
-    skip.pressed.connect(_show_character_select)
-    footer.add_child(skip)
-    action_button = Button.new()
-    action_button.text = "TIẾP TỤC"
-    action_button.theme_type_variation = &"PrimaryButton"
-    action_button.custom_minimum_size = Vector2(300, 72)
-    action_button.pressed.connect(_next_story_page)
-    footer.add_child(action_button)
-    _render_story_page()
-
-func _render_story_page() -> void:
-    var page: Array = STORY_PAGES[story_index]
-    title_label.text = str(page[0])
-    body_label.text = "%s\n\n%s" % [str(page[1]), str(page[2])]
-    action_button.text = "CHỌN NHÂN VẬT" if story_index == STORY_PAGES.size() - 1 else "TIẾP TỤC"
-
-func _next_story_page() -> void:
-    if story_index >= STORY_PAGES.size() - 1:
-        _show_character_select()
-        return
-    story_index += 1
-    _show_story()
+    # Phim 3 shot đã kể đủ "vì sao rơi": xong phim (hoặc bấm Bỏ qua) vào thẳng màn chọn lớp.
+    intro.finished.connect(_show_character_select)
 
 func _show_character_select() -> void:
     _clear_overlay()

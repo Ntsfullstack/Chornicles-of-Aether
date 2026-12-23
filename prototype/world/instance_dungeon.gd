@@ -13,6 +13,9 @@ const DOORWAY := "res://assets/custom/dungeons/dng_world_portal.glb"
 const GATE_ACTIVATE := 70.0
 const QUEST_RADIUS := 14.0
 const BOSS_SCALE := 1.55
+## Thưởng lượt thắng hầm đầu ngày (daily_systems.gd): x2 mảnh rơi từ boss + thêm Trang Sách Cổ.
+const DAILY_BONUS_TOMES := 1
+const DAILY_BONUS_TEXT := "Thưởng x2 Hôm nay: x2 Mảnh Đúc Vũ Khí · +1 Trang Sách Cổ"
 const ROOM_TITLES := {
     "combat_small": "PHÒNG CHIẾN ĐẤU NHỎ",
     "combat_mid": "PHÒNG PHỤC KÍCH",
@@ -172,6 +175,8 @@ func update_gates(delta: float) -> void:
         var room_count: int = (defs[key].get("rooms", []) as Array).size()
         label.text = "%s\nCấp %d · %d ải%s" % [str(defs[key]["name"]), int(defs[key]["level"]), room_count,
             "  ·  Đã chinh phục" if int(clears.get(key, 0)) > 0 else ""]
+        if _daily_bonus_open():
+            label.text += "\nx2 Hôm nay"
         if flat.length() < QUEST_RADIUS:
             var quest_id: String = str(defs[key].get("quest", ""))
             var quests: QuestManager = game.quest_manager
@@ -207,8 +212,13 @@ func confirm(key: String) -> void:
         return
     var times: int = int(clears.get(key, 0))
     var room_count: int = (data.get("rooms", []) as Array).size()
-    var body: String = "Cấp đề nghị %d · %d ải. %s\nRời hầm giữa chừng sẽ quay về cổng." % [int(data["level"]), room_count,
-        "Đã chinh phục %d lần." % times if times > 0 else "Lần đầu chinh phục thưởng Trang Sách Cổ và vũ khí boss."]
+    # Dịch từng câu trước khi ghép: chuỗi nhiều dòng ghép sẵn không khớp mẫu dịch nào (PatternTranslation).
+    var record: String = Loc.t("Đã chinh phục %d lần.") % times if times > 0 \
+        else Loc.t("Lần đầu chinh phục thưởng Trang Sách Cổ và vũ khí boss.")
+    var body: String = "%s %s\n%s" % [Loc.t("Cấp đề nghị %d · %d ải.") % [int(data["level"]), room_count], record,
+        Loc.t("Rời hầm giữa chừng sẽ quay về cổng.")]
+    if _daily_bonus_open():
+        body += "\n" + Loc.t(DAILY_BONUS_TEXT)
     var popup := ModalPopup.confirm(game.popup_layer, str(data["name"]), body, enter.bind(key), "Vào hầm")
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
 
@@ -495,9 +505,12 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
     var first: bool = int(clears[active_key]) == 1
     var at: Vector3 = game._enemy_loot_position(enemy)
     game._drop_regional_gear(at, region, false, true)
-    game._drop_enemy_fragments(enemy, region)
+    # Lượt thắng hầm đầu tiên trong ngày (Đợt A6): x2 Mảnh Đúc Vũ Khí + 1 Trang Sách Cổ.
+    var daily_bonus: bool = game.has_method("_daily_consume_dungeon_bonus") and game._daily_consume_dungeon_bonus()
+    _drop_boss_fragments(enemy, region, at, daily_bonus)
     game._spawn_coin_drop(at + Vector3(0.6, 0.0, 0.3), int(data["level"]) * (60 if first else 20), true)
-    game._spawn_item_drop(at + Vector3(-0.6, 0.0, 0.4), "martial_tome_fragment", {}, "", 3 if first else 1)
+    game._spawn_item_drop(at + Vector3(-0.6, 0.0, 0.4), "martial_tome_fragment", {}, "",
+        (3 if first else 1) + (DAILY_BONUS_TOMES if daily_bonus else 0))
     if first or randf() < 0.35:
         var weapon: Dictionary = WeaponLoot.choose(region, stats.character_id, false, true)
         if not weapon.is_empty():
@@ -516,9 +529,27 @@ func _finish(enemy: PrototypeEnemy, region: String) -> void:
     var popup := ModalPopup.open(game.popup_layer, name_text + " đã được chinh phục", 760)
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
     popup.body.add_child(game._make_label("Nhặt chiến lợi phẩm rồi ra cổng hầm. Có thể quay lại chinh phục bất cứ lúc nào."))
+    if daily_bonus:
+        popup.body.add_child(game._make_label(DAILY_BONUS_TEXT))
     popup.add_action("Nhặt chiến lợi phẩm", Callable(), true)
     popup.add_action("Ra cổng hầm", leave)
     game._save_game()
+
+
+## Như _drop_enemy_fragments của màn chính (cùng RNG, cùng vị trí); lượt x2 nhân đôi số mảnh.
+func _drop_boss_fragments(enemy: PrototypeEnemy, region: String, at: Vector3, doubled: bool) -> void:
+    var bundle: Dictionary = FragmentDB.roll_enemy(region, enemy.rank, enemy.archetype_id, game._fragment_rng)
+    if bundle.is_empty() and doubled:
+        var fallback: String = FragmentDB.pick(region, game._fragment_rng)
+        if not fallback.is_empty():
+            bundle = {"id": fallback, "count": 2}
+    if bundle.is_empty():
+        return
+    game._spawn_item_drop(at + Vector3(-0.4, 0.0, 0.6), str(bundle["id"]), {}, "", int(bundle["count"]) * (2 if doubled else 1))
+
+
+func _daily_bonus_open() -> bool:
+    return game != null and game.has_method("_daily_dungeon_bonus_available") and game._daily_dungeon_bonus_available()
 
 
 func _claim_chest() -> void:

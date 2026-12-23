@@ -13,6 +13,7 @@ const AVAILABLE := "available"
 const ACTIVE := "active"
 const COMPLETED := "completed"
 const REWARDED := "rewarded"
+const OPENING_QUEST := "ch0_awakening"
 
 var _world_data: WorldData
 var definitions: Dictionary = {}
@@ -46,7 +47,25 @@ func reset() -> void:
     for id in definitions:
         states[id] = LOCKED
         progress[id] = []
+    # Màn mở đầu Hố Sao Băng chỉ bật khi Chơi mới (begin_opening); mặc định — và với save cũ thiếu
+    # trạng thái của nó — coi như đã xong để ch1_intro mở ngay như trước.
+    if definitions.has(OPENING_QUEST):
+        states[OPENING_QUEST] = REWARDED
     _refresh_availability()
+
+## Chơi mới: đưa chuỗi về trước ch1_intro và nhận nhiệm vụ mở màn ch0_awakening.
+## Chỉ chạy khi ch1_intro vừa tự mở và chưa có tiến độ (không đụng save đang chơi).
+func begin_opening() -> bool:
+    if not definitions.has(OPENING_QUEST) or get_status("ch1_intro") != ACTIVE or objective_progress("ch1_intro", 0) > 0:
+        return false
+    states["ch1_intro"] = LOCKED
+    progress["ch1_intro"] = []
+    states[OPENING_QUEST] = AVAILABLE
+    progress[OPENING_QUEST] = []
+    tracked_id = ""
+    var started: bool = start(OPENING_QUEST)
+    _refresh_availability()
+    return started
 
 func set_player_level(value: int) -> void:
     player_level = maxi(1, value)

@@ -24,6 +24,8 @@ var attr_bars := {}
 var skill_list: VBoxContainer
 var confirm_button: Button
 var cards: VBoxContainer
+## Nút "Thử chiêu" dưới bệ xoay: phát động tác kỹ năng đặc trưng + VFX nhỏ của lớp đang chọn.
+var try_button: Button
 
 static func open(host: Node, initial_id := "rogue") -> CharacterSelect:
     var menu := CharacterSelect.new()
@@ -107,6 +109,7 @@ func _stage() -> Control:
     preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
     preview.custom_minimum_size = Vector2(420, 520)
     col.add_child(preview)
+    col.add_child(_try_skill_row())
     title_label = CozyTheme.label_style(Label.new(), 52, CozyTheme.CREAM, true, 12)
     title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     col.add_child(title_label)
@@ -133,6 +136,23 @@ func _stage() -> Control:
     hint.modulate.a = 0.8
     col.add_child(hint)
     return col
+
+## Hàng nút "Thử chiêu" ngay dưới bệ xem nhân vật.
+func _try_skill_row() -> Control:
+    var center := CenterContainer.new()
+    try_button = Button.new()
+    try_button.name = "TrySkillButton"
+    try_button.text = "Thử chiêu"
+    try_button.custom_minimum_size = Vector2(260, 64)
+    try_button.focus_mode = Control.FOCUS_NONE
+    try_button.add_theme_font_size_override("font_size", 26)
+    try_button.pressed.connect(_try_skill)
+    center.add_child(try_button)
+    return center
+
+func _try_skill() -> void:
+    var accent: Color = CharacterDB.get_def(selected_id).get("accent", CozyTheme.AMBER)
+    preview.play_showcase(selected_id, accent)
 
 func _info_panel() -> Control:
     var col := VBoxContainer.new()
