@@ -2,6 +2,8 @@
 
 import { HttpError, ok, readJson, reqStr, nowSec } from './http.js';
 import { randomHex, sha256Hex, randomRecoveryCode, RECOVERY_CODE_RE } from './crypto.js';
+import { verifyProvider } from './providers.js';
+import { analyticsAccountHash } from './analytics.js';
 
 export const SESSION_TTL_S = 180 * 86400; // 180 ngày
 export const SESSION_REFRESH_BELOW_S = 90 * 86400; // còn < 90 ngày thì gia hạn
@@ -85,13 +87,19 @@ export async function handleRecover(request, env) {
   return ok(env, { account_id: account.account_id, session_token });
 }
 
-/** POST /api/auth/link (cần đăng nhập) */
+/**
+ * POST /api/auth/link (cần đăng nhập)
+ * play_games: {provider, id_token} hoặc {provider, server_auth_code}
+ * game_center: {provider, player_id, public_key_url, signature, salt, timestamp}
+ * provider_id KHÔNG còn được tin: server tự lấy từ token/chữ ký đã xác minh (xem providers.js).
+ * Chưa cấu hình GOOGLE_CLIENT_ID / APPLE_BUNDLE_ID → 501 provider_not_configured.
+ */
 export async function handleLink(request, env, auth) {
-  const body = await readJson(request);
+  const body = await readJson(request, 16 * 1024);
   const provider = reqStr(body, 'provider', null, 32);
   const column = PROVIDER_COLUMN[provider];
   if (!column) throw new HttpError(400, 'bad_request', { field: 'provider' });
-  const provider_id = reqStr(body, 'provider_id', /^[\x20-\x7e]{1,128}$/, 128);
+  const provider_id = await verifyProvider(env, provider, body);
 
   const other = await env.DB.prepare(`SELECT account_id FROM accounts WHERE ${column} = ?`).bind(provider_id).first();
   if (other && other.account_id !== auth.account_id) throw new HttpError(409, 'already_linked');
@@ -125,6 +133,9 @@ export async function authenticate(request, env) {
 export async function handleDeleteAccount(request, env, auth) {
   const id = auth.account_id;
   const tables = ['saves', 'leaderboard', 'ghosts', 'mail', 'devices', 'sessions', 'accounts'];
-  await env.DB.batch(tables.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE account_id = ?`).bind(id)));
+  const stmts = tables.map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE account_id = ?`).bind(id));
+  // Analytics chỉ lưu hash tài khoản; tính lại hash để xoá luôn sự kiện thô của người này.
+  stmts.push(env.DB.prepare('DELETE FROM analytics_events WHERE account_hash = ?').bind(await analyticsAccountHash(env, id)));
+  await env.DB.batch(stmts);
   return ok(env);
 }

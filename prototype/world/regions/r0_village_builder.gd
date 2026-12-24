@@ -78,7 +78,7 @@ func build(host: Node3D) -> void:
     _add_lighthouse_lantern(host)
     _add_shared_stash_chest(host)  # Slots B2: Rương Chung tài khoản
     _add_endgame_gates(host)  # Endgame B4/B5: cổng Rạn Nứt Aether + Tháp Aether
-    preload("res://prototype/net/ghost_arena_post.gd").build(self, host)  # LiveOps C2: cột Đấu Bóng Ma cạnh cổng Rạn Nứt
+    _lazy_spot(GhostArenaPostScript.build(self, host), Callable(GhostArenaPostScript, "build_visuals"))  # LiveOps C2: cột Đấu Bóng Ma
     _add_village_meta_spots(host)  # Village meta C1: bảng Nâng Cấp Làng + Bến Thuyền
     _add_story_lyra(host)  # Story B1: Lyra đồng hành
     if not host.has_meta("capture_region"):
@@ -459,6 +459,7 @@ func _add_food_decor() -> void:
 
 
 func update_life(delta: float, viewer: Vector3, boss_defeated: bool, show_speech: bool) -> void:
+    _update_lazy_spots(viewer)  # Đợt D (ram): dựng lười cổng/cột/bảng/bến/rương khi tới gần
     var speaker: VillageResident
     var nearest: float = VillageResident.SPEECH_RADIUS * VillageResident.SPEECH_RADIUS
     for resident: VillageResident in residents:
@@ -1512,7 +1513,7 @@ func _first_of(root_node: Node, pattern: String, type_name: String) -> Node:
 ## Rương gỗ cạnh cột Đèn Hải Đăng: mở popup Rương Chung 40 ô dùng chung mọi nhân vật trong tài khoản
 ## (prototype/ui/shared_stash_popup.gd, dữ liệu ở account_save.json).
 const SHARED_STASH_AT := Vector3(-11.2, 0.0, 2.6)
-const SharedStashPopup := preload("res://prototype/ui/shared_stash_popup.gd")
+const SharedStashPopup := "res://prototype/ui/shared_stash_popup.gd"  # Đợt D (ram): nạp khi mở rương
 var shared_stash_chest: Node3D
 
 func _add_shared_stash_chest(host: Node3D) -> void:
@@ -1521,8 +1522,28 @@ func _add_shared_stash_chest(host: Node3D) -> void:
     chest.position = SHARED_STASH_AT
     chest.rotation_degrees.y = 90.0
     add_child(chest)
-    chest.build(Color("#C9E4FF"))
     shared_stash_chest = chest
+    _lazy_spot(chest, _build_shared_stash_visuals)
+    var body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(1.4, 0.7, 1.0)
+    shape.shape = box
+    shape.position.y = 0.35
+    body.add_child(shape)
+    chest.add_child(body)
+    npcs.append({"node": chest, "prompt": "Mở Rương Chung", "action": func() -> void:
+        if is_instance_valid(host) and host.get("popup_layer") != null and host.get("char_stats") != null:
+            ensure_lazy_spot_built(chest)
+            chest.set_open(true, true)
+            var popup: ModalPopup = load(SharedStashPopup).open(host)
+            popup.closed.connect(func() -> void:
+                if is_instance_valid(chest):
+                    chest.set_open(false))})
+
+## Phần nhìn của Rương Chung (mô hình rương + nhãn) — dựng lười khi người chơi tới gần (_update_lazy_spots).
+func _build_shared_stash_visuals(chest: Node3D) -> void:
+    (chest as TreasureChest).build(Color("#C9E4FF"))
     var label := Label3D.new()
     label.text = "Rương Chung"
     label.font_size = 40
@@ -1535,21 +1556,6 @@ func _add_shared_stash_chest(host: Node3D) -> void:
     label.outline_render_priority = 9
     label.visibility_range_end = 30.0
     chest.add_child(label)
-    var body := StaticBody3D.new()
-    var shape := CollisionShape3D.new()
-    var box := BoxShape3D.new()
-    box.size = Vector3(1.4, 0.7, 1.0)
-    shape.shape = box
-    shape.position.y = 0.35
-    body.add_child(shape)
-    chest.add_child(body)
-    npcs.append({"node": chest, "prompt": "Mở Rương Chung", "action": func() -> void:
-        if is_instance_valid(host) and host.get("popup_layer") != null and host.get("char_stats") != null:
-            chest.set_open(true, true)
-            var popup: ModalPopup = SharedStashPopup.open(host)
-            popup.closed.connect(func() -> void:
-                if is_instance_valid(chest):
-                    chest.set_open(false))})
 
 
 # ---------- Endgame (Đợt B4/B5): cổng Rạn Nứt Aether + Tháp Aether ----------
@@ -1577,6 +1583,14 @@ func _endgame_gate(host: Node3D, gate_name: String, at: Vector3, yaw: float, the
     gate.position = at
     gate.rotation_degrees.y = yaw
     add_child(gate)
+    for side: float in [-1.0, 1.0]:
+        _box_collision(at + Vector3(side * 2.1, 1.6, 0.0).rotated(Vector3.UP, deg_to_rad(yaw)), Vector3(0.7, 3.2, 0.8), deg_to_rad(yaw))
+    npcs.append({"node": gate, "prompt": prompt, "action": Callable(host, method)})
+    _lazy_spot(gate, _build_endgame_gate_visuals.bind(theme, accent, title))
+    return gate
+
+## Phần nhìn của cổng (khung, mặt cổng, quầng, đèn, nhãn) — dựng lười khi người chơi tới gần.
+func _build_endgame_gate_visuals(gate: Node3D, theme: String, accent: Color, title: String) -> void:
     var k: float = ENDGAME_GATE_SCALE
     var packed := load(ENDGAME_PORTAL) as PackedScene
     if packed != null:
@@ -1648,10 +1662,6 @@ func _endgame_gate(host: Node3D, gate_name: String, at: Vector3, yaw: float, the
     label.outline_render_priority = 9
     label.visibility_range_end = 40.0
     gate.add_child(label)
-    for side: float in [-1.0, 1.0]:
-        _box_collision(at + Vector3(side * 2.1, 1.6, 0.0).rotated(Vector3.UP, deg_to_rad(yaw)), Vector3(0.7, 3.2, 0.8), deg_to_rad(yaw))
-    npcs.append({"node": gate, "prompt": prompt, "action": Callable(host, method)})
-    return gate
 
 static func _portal_gradient(colors: Array, offsets: Array) -> GradientTexture2D:
     var gradient := Gradient.new()
@@ -1690,6 +1700,8 @@ var village_board: Node3D
 var village_dock: Node3D
 var _village_ribbons: Dictionary = {}
 var _village_second_boat: Node3D
+## Cấp làng gần nhất (set_village_levels) — áp vào bảng/bến khi chúng được dựng lười.
+var _village_levels: Dictionary = {}
 
 func _add_village_meta_spots(host: Node3D) -> void:
     village_board = _village_board(host)
@@ -1725,6 +1737,13 @@ func _village_board(host: Node3D) -> Node3D:
     board.name = "VillageUpgradeBoard"
     board.position = VILLAGE_BOARD_AT
     add_child(board)
+    _box_collision(VILLAGE_BOARD_AT + Vector3(0.0, 1.2, 0.0), Vector3(2.4, 2.4, 0.4))
+    npcs.append({"node": board, "prompt": "Nâng Cấp Làng", "action": Callable(host, "_village_open_upgrades")})
+    _lazy_spot(board, _build_village_board_visuals)
+    return board
+
+## Phần nhìn của bảng Nâng Cấp Làng (cột, bảng, giấy, ruy-băng cấp, nhãn) — dựng lười khi tới gần.
+func _build_village_board_visuals(board: Node3D) -> void:
     var wood := Color("#8A5A3B")
     for side: float in [-1.05, 1.05]:
         _village_box(board, Vector3(0.18, 2.5, 0.18), Vector3(side, 1.25, 0.0), wood.darkened(0.15))
@@ -1744,11 +1763,8 @@ func _village_board(host: Node3D) -> Node3D:
         board.add_child(ribbon)
         _village_ribbons[id] = ribbon
         i += 1
-    _village_label(board, "Nâng Cấp Làng", 3.25)
-    _box_collision(VILLAGE_BOARD_AT + Vector3(0.0, 1.2, 0.0), Vector3(2.4, 2.4, 0.4))
-    npcs.append({"node": board, "prompt": "Nâng Cấp Làng", "action": Callable(host, "_village_open_upgrades")})
-    set_village_levels({})
-    return board
+    _village_label(board, "Nâng Cấp Làng", 3.75)
+    set_village_levels(_village_levels)
 
 func _village_dock(host: Node3D) -> Node3D:
     var dock := Node3D.new()
@@ -1756,6 +1772,14 @@ func _village_dock(host: Node3D) -> Node3D:
     dock.position = VILLAGE_DOCK_AT
     dock.rotation_degrees.y = 90.0
     add_child(dock)
+    # Phủ cả mặt ao (thuyền xoay 90°: trục z cục bộ = +x thế giới); mép tây/bắc/nam vẫn trong bán kính tương tác 4 m.
+    _box_collision(VILLAGE_DOCK_AT + Vector3(0.75, 0.45, 0.0), Vector3(4.7, 0.9, 5.5))
+    npcs.append({"node": dock, "prompt": "Bến Thuyền Thám Hiểm", "action": Callable(host, "_village_open_expedition")})
+    _lazy_spot(dock, _build_village_dock_visuals)
+    return dock
+
+## Phần nhìn của Bến Thuyền (ao, cầu tàu, thuyền, biển gỗ, thùng, nhãn) — dựng lười khi tới gần.
+func _build_village_dock_visuals(dock: Node3D) -> void:
     var plank := Color("#9C6B45")
     # fixC: ao nước nông nhỏ dưới thuyền để đọc ra là "bến" (không còn thuyền nằm trên cỏ khô).
     # Hai đĩa elip mỏng nâng nhẹ khỏi mặt đất (bờ cát y 0.025, nước y 0.05) → không z-fight với nền.
@@ -1778,7 +1802,7 @@ func _village_dock(host: Node3D) -> Node3D:
         _village_second_boat.scale = Vector3.ONE * 4.2
         _village_second_boat.position = Vector3(0.3, 0.03, 1.95)
         _village_second_boat.rotation_degrees.y = 80.0
-        _village_second_boat.visible = false
+        _village_second_boat.visible = int(_village_levels.get("dock", 1)) >= 3
         dock.add_child(_village_second_boat)
     var sign_scene := load(CUSTOM_ENV + "wooden_signpost.glb") as PackedScene
     if sign_scene != null:
@@ -1793,10 +1817,6 @@ func _village_dock(host: Node3D) -> Node3D:
         crate.scale = Vector3.ONE * 0.7
         dock.add_child(crate)
     _village_label(dock, "Bến Thuyền Thám Hiểm", 2.6)
-    # Phủ cả mặt ao (thuyền xoay 90°: trục z cục bộ = +x thế giới); mép tây/bắc/nam vẫn trong bán kính tương tác 4 m.
-    _box_collision(VILLAGE_DOCK_AT + Vector3(0.75, 0.45, 0.0), Vector3(4.7, 0.9, 5.5))
-    npcs.append({"node": dock, "prompt": "Bến Thuyền Thám Hiểm", "action": Callable(host, "_village_open_expedition")})
-    return dock
 
 ## Ao nông elip (bờ cát + mặt nước) cho Bến Thuyền; chỉ là hình trang trí, va chạm do _box_collision của bến lo.
 func _village_pond(parent: Node3D, at: Vector3, radii: Vector2) -> void:
@@ -1823,6 +1843,7 @@ func _village_pond(parent: Node3D, at: Vector3, radii: Vector2) -> void:
 
 ## Cập nhật trang trí theo cấp: {"forge": 1..5, ...}. Thiếu khóa → cấp 1.
 func set_village_levels(levels: Dictionary) -> void:
+    _village_levels = levels.duplicate()  # nhớ cấp cho bảng/bến chưa dựng (dựng lười)
     for id: String in _village_ribbons:
         var ribbon: Node3D = _village_ribbons[id]
         if not is_instance_valid(ribbon):
@@ -1835,3 +1856,54 @@ func set_village_levels(levels: Dictionary) -> void:
             _village_box(ribbon, Vector3(0.34, 0.15, 0.03), Vector3(0.0, -0.18 * float(k), 0.0), color.lightened(0.06 * float(k)))
     if is_instance_valid(_village_second_boat):
         _village_second_boat.visible = int(levels.get("dock", 1)) >= 3
+
+
+# ---------- Đợt D (ram): dựng lười các điểm Đợt B/C ở Làng ----------
+## Cổng Rạn Nứt/Tháp, cột Đấu Bóng Ma, bảng Nâng Cấp Làng, Bến Thuyền, Rương Chung: lúc boot chỉ tạo nút gốc
+## (tên + vị trí), va chạm và mục tương tác trong npcs; mô hình/vật liệu/nhãn/đèn dựng khi người chơi tới trong
+## LAZY_SPOT_RADIUS (update_life, mỗi khung tối đa một điểm). Dựng xong trông y như trước.
+## Tool/test cần phần nhìn ngay: ensure_lazy_spots_built().
+const GhostArenaPostScript := preload("res://prototype/net/ghost_arena_post.gd")
+const LAZY_SPOT_RADIUS := 45.0
+## [{node, build: Callable(node)}] chưa dựng.
+var _lazy_spots: Array[Dictionary] = []
+
+func _lazy_spot(node: Node3D, build_visuals: Callable) -> void:
+    if node != null:
+        _lazy_spots.append({"node": node, "build": build_visuals})
+
+func _update_lazy_spots(viewer: Vector3) -> void:
+    if _lazy_spots.is_empty():
+        return
+    var r2: float = LAZY_SPOT_RADIUS * LAZY_SPOT_RADIUS
+    for i: int in _lazy_spots.size():
+        var node: Variant = _lazy_spots[i]["node"]
+        if not is_instance_valid(node):
+            _lazy_spots.remove_at(i)
+            return
+        var d: Vector3 = (node as Node3D).global_position - viewer
+        if d.x * d.x + d.z * d.z <= r2:
+            _build_lazy_spot(i)
+            return  # mỗi khung một điểm, không giật dồn
+
+func _build_lazy_spot(index: int) -> void:
+    var entry: Dictionary = _lazy_spots[index]
+    _lazy_spots.remove_at(index)
+    var node: Variant = entry["node"]
+    if is_instance_valid(node):
+        (entry["build"] as Callable).call(node)
+
+## Dựng ngay phần nhìn của một điểm (vd. Rương Chung trước khi mở nắp). Idempotent.
+func ensure_lazy_spot_built(node: Node3D) -> void:
+    for i: int in _lazy_spots.size():
+        if _lazy_spots[i]["node"] == node:
+            _build_lazy_spot(i)
+            return
+
+## Cho tool/test/ảnh chụp: dựng hết các điểm còn chờ.
+func ensure_lazy_spots_built() -> void:
+    while not _lazy_spots.is_empty():
+        _build_lazy_spot(0)
+
+func lazy_spots_pending() -> int:
+    return _lazy_spots.size()

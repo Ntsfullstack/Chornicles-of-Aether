@@ -18,6 +18,7 @@ static func open(game: Node, liveops: Node, arena_mode: Node) -> ModalPopup:
 		game.char_stats.count_of("arena_point")], 24, CozyTheme.WOOD_DARK)
 	stats.name = "PowerLabel"
 	popup.body.add_child(stats)
+	preload("res://prototype/ui/endgame_shop_popup.gd").add_entry_button(game, popup.body, "arena")  # Đợt D: Cửa Hàng Đấu Trường
 	if not liveops.online():
 		var off := _label("Ngoại tuyến · bạn sẽ đấu với Bóng Ma Aether sinh từ chính sức mạnh của mình.", 21, Color("#7A3FB8"))
 		off.name = "OfflineNote"

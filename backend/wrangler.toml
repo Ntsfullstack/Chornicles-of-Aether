@@ -11,10 +11,33 @@ database_name = "aether-liveops"
 database_id = "REPLACE_ME"
 migrations_dir = "migrations"
 
-# Thứ Hai 00:00 UTC: chốt bảng xếp hạng tuần trước và gửi quà vào hộp thư.
+# "0 0 * * 1"  Thứ Hai 00:00 UTC: chốt bảng xếp hạng tuần trước và gửi quà vào hộp thư (+ dọn dẹp).
+# "30 0 * * *" Hằng ngày 00:30 UTC (Đợt D): dọn bộ đếm rate limit, gộp analytics, xoá analytics thô > 30 ngày.
 [triggers]
-crons = ["0 0 * * 1"]
+crons = ["0 0 * * 1", "30 0 * * *"]
 
 [vars]
 # Cho phép origin nào gọi API (CORS). "*" là đủ cho client Godot (không phải trình duyệt).
 CORS_ORIGIN = "*"
+
+# ---------- Đợt D (tuỳ chọn) ----------
+# Xác minh provider cho POST /api/auth/link. Chưa đặt → link trả 501 provider_not_configured.
+# GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"   # có thể nhiều id, cách nhau dấu phẩy
+# APPLE_BUNDLE_ID = "com.yourstudio.chroniclesofaether"
+# GOOGLE_JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"  # mặc định
+# Ghi đè sanity check bảng xếp hạng / rate limit (JSON, chỉ các field muốn đổi):
+# BOARD_RULES_JSON = '{"rift_week":{"min_duration_s":90}}'
+# RATE_LIMITS_JSON = '{"save_write":[{"scope":"account","limit":10,"window_s":60}]}'
+#
+# Secret (KHÔNG ghi vào file này): npx wrangler secret put <TÊN>
+#   ADMIN_TOKEN          bật /api/admin/* (≥ 16 ký tự). Không đặt → route admin trả 404.
+#   GOOGLE_CLIENT_SECRET chỉ cần nếu client gửi server_auth_code thay vì id_token.
+#   ANALYTICS_SALT       muối cho hash tài khoản trong analytics_events.
+#
+# Rate limiter gốc của Cloudflare (tuỳ chọn). Có binding này thì luật theo IP (cửa sổ ≤ 60 s) đi qua nó
+# thay vì D1; luật theo tài khoản vẫn dùng D1. Một binding = một ngưỡng (limit/period) cho mọi nhóm.
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 60, period = 60 }

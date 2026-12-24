@@ -3,38 +3,30 @@
 import { HttpError, ok, readJson, reqInt, reqNum, reqStr, cleanName, nowSec, CLASS_ID_RE } from './http.js';
 import { weekIdOf, parseWeekId } from './week.js';
 import { sha256Hex } from './crypto.js';
+import { DEFAULT_BOARD_RULES, rulesFor } from './board_rules.js';
 
-/**
- * Hằng số sanity check (chỉnh theo dữ liệu thật sau Soft Launch):
- *   - duration_s < min_duration_s  → "rejected" (chạy quá nhanh, không thể có thật)
- *   - duration_s > max_duration_s  → "rejected"
- *   - score > score_base + level * score_per_level + power * score_per_power → "rejected"
- * rift_week: điểm Rạn Nứt Aether Tuần (5 phòng). spire: tầng cao nhất Tháp Aether (tối đa 100).
- */
-export const BOARD_RULES = Object.freeze({
-  rift_week: { min_duration_s: 60, max_duration_s: 4 * 3600, score_base: 5000, score_per_level: 1000, score_per_power: 2, score_max: 10_000_000 },
-  spire: { min_duration_s: 20, max_duration_s: 6 * 3600, score_base: 10, score_per_level: 2, score_per_power: 0.01, score_max: 100 },
-});
+// Hằng số sanity check nằm ở board_rules.js (ghi đè được bằng env BOARD_RULES_JSON).
+export const BOARD_RULES = DEFAULT_BOARD_RULES;
 export const LEVEL_MAX = 200;
 export const POWER_MAX = 10_000_000;
 export const TOP_N = 50;
 
-export function scoreCap(board, level, power) {
-  const r = BOARD_RULES[board];
+export function scoreCap(board, level, power, rules = BOARD_RULES) {
+  const r = rules[board];
   return Math.min(r.score_max, Math.floor(r.score_base + level * r.score_per_level + power * r.score_per_power));
 }
 
 /** Kiểm tra một lần nộp điểm; trả null nếu hợp lệ, hoặc lý do bị từ chối. */
-export function sanityCheck({ board, score, duration_s, level, power }) {
-  const r = BOARD_RULES[board];
+export function sanityCheck({ board, score, duration_s, level, power }, rules = BOARD_RULES) {
+  const r = rules[board];
   if (!r) return 'board';
   if (duration_s < r.min_duration_s) return 'too_fast';
   if (duration_s > r.max_duration_s) return 'too_slow';
-  if (score > scoreCap(board, level, power)) return 'score_cap';
+  if (score > scoreCap(board, level, power, rules)) return 'score_cap';
   return null;
 }
 
-function parseBoard(v) {
+export function parseBoard(v) {
   if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(BOARD_RULES, v)) {
     throw new HttpError(400, 'bad_request', { field: 'board' });
   }
@@ -70,7 +62,7 @@ export async function handleSubmit(request, env, auth) {
   const level = reqInt(body, 'level', 1, LEVEL_MAX);
   const power = Math.floor(reqNum(body, 'power', 0, POWER_MAX));
 
-  const reason = sanityCheck({ board, score, duration_s, level, power });
+  const reason = sanityCheck({ board, score, duration_s, level, power }, rulesFor(env));
   if (reason) throw new HttpError(422, 'rejected', { reason });
 
   const week_id = weekIdOf(Date.now());

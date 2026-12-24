@@ -3,9 +3,11 @@ extends RefCounted
 ## (DELETE /api/account — yêu cầu Apple/Google). Offline: hiện "Cần kết nối mạng", không gọi gì.
 ## Dùng: preload("res://prototype/net/account_panel.gd").open(game, liveops)
 
+const NetClientScript := preload("res://prototype/net/net_client.gd")
+
 
 static func open(game: Node, liveops: Node) -> ModalPopup:
-	var popup := ModalPopup.open(game.popup_layer, "Tài Khoản", 900)
+	var popup := ModalPopup.open(game.popup_layer, "Tài Khoản", 960)
 	popup.name = "AccountPopup"
 	popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
 	CozyTheme.label_style(popup.title_label, 40, CozyTheme.INK)
@@ -46,6 +48,9 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 	input.placeholder_text = "Mã 8 ký tự"  # fixC: câu ngắn để không bị cắt (EN "8-character code")
 	input.max_length = 12
 	input.custom_minimum_size = Vector2(340, 56)
+	var input_box: StyleBox = input.get_theme_stylebox("normal").duplicate()
+	input_box.content_margin_left = 14.0
+	input.add_theme_stylebox_override("normal", input_box)
 	recover_row.add_child(input)
 	var recover := Button.new()
 	recover.name = "RecoverButton"
@@ -90,6 +95,18 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 					status.text = "Đã xoá dữ liệu tài khoản trên máy chủ." if bool(res.get("ok", false)) else "Không kết nối được, thử lại sau."
 					show_code.call(), "Xoá")
 		confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel()))
+	# --- Analytics (Đợt D): cờ tài khoản analytics_enabled, mặc định bật ---
+	grid.add_child(_label("Gửi dữ liệu sử dụng ẩn danh", 24, CozyTheme.INK))
+	var analytics_toggle := CheckButton.new()
+	analytics_toggle.name = "AnalyticsToggle"
+	analytics_toggle.button_pressed = NetClientScript.analytics_enabled()
+	analytics_toggle.custom_minimum_size = Vector2(220, 56)
+	analytics_toggle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	analytics_toggle.text = "Bật" if analytics_toggle.button_pressed else "Tắt"
+	analytics_toggle.toggled.connect(func(on: bool) -> void:
+		analytics_toggle.text = "Bật" if on else "Tắt"
+		NetClientScript.set_analytics_enabled(on))
+	grid.add_child(analytics_toggle)
 	popup.body.add_child(status)
 	popup.add_action("Đóng", Callable(), true)
 	return popup

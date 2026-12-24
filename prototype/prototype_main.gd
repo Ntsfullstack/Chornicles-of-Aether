@@ -344,6 +344,7 @@ func _ready() -> void:
     _daily_boot()
     _village_boot()  # Village meta C1 (khối cuối file)
     _season_boot()  # Season pass C2 (khối cuối file)
+    _analytics_track("session_start")  # Analytics (Đợt D)
     await _boot_mark("ui")
     var router_for_select := get_node_or_null("/root/Router")
     var selected_from_entry: bool = router_for_select != null and router_for_select.params.has("character_id")
@@ -1326,7 +1327,7 @@ func _cozy_bar(color: String, pos: Vector2, sz: Vector2) -> ProgressBar:
 
 func _hud_icon(icon_name: String, px: int, tint: Color) -> TextureRect:
     var t := TextureRect.new()
-    t.texture = load("res://assets/icons/game-icons/%s.svg" % icon_name)
+    t.texture = _hud_small_icon("res://assets/icons/game-icons/%s.svg" % icon_name)  # Đợt D (ram): bản 128 px
     t.custom_minimum_size = Vector2(px, px)
     t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -2506,6 +2507,7 @@ func _open_menu() -> void:
     popup.body.add_child(_make_label("Ngôn ngữ"))
     popup.body.add_child(preload("res://prototype/ui/main_menu.gd").language_picker())
     _liveops_menu_rows(popup)  # LiveOps C2: Tài khoản (mã khôi phục / xoá dữ liệu)
+    _cosmetics_menu_row(popup)  # Cosmetics Đợt D: Trang Phục & Hào Quang
     popup.add_action("Chơi lại từ đầu", func():
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
@@ -2738,7 +2740,9 @@ func _load_game(data: Dictionary) -> void:
     resume_dungeon_room = int(data.get("dungeon_room", 0))
     _instance_clears_saved = data.get("instance_dungeons", {})
     _endgame_load(data)  # Endgame B4/B5
+    _endgame_shop_load(data)  # Endgame shops Đợt D: khoá "endgame_shop"
     _liveops_load(data)  # LiveOps C2
+    _cosmetics_on_load(data)  # Cosmetics Đợt D: gộp season/liveops cosmetics vào tài khoản
     dungeon_puzzle_solved = bool(data.get("dungeon_puzzle_solved", false))
     dungeon_reward_claimed = bool(data.get("dungeon_reward_claimed", false))
     _shrine_activated = bool(data.get("village_shrine", false))
@@ -2832,6 +2836,7 @@ func _save_game() -> void:
         "dungeon_layout": DUNGEON_LAYOUT_VERSION,
         "instance_dungeons": instance_dungeon.to_save() if instance_dungeon != null else {},
         "endgame": _endgame_to_save(),  # Endgame B4/B5
+        "endgame_shop": _endgame_shop_to_save(),  # Endgame shops Đợt D
         "village_shrine": _shrine_activated,
         "coast_shrine": _coast_shrine, "coast_claims": _coast_claims,
         "swamp_claims": _swamp_claims, "burned_growth": _burned_growth,
@@ -2854,6 +2859,7 @@ func _save_game() -> void:
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
     _liveops_after_save()  # LiveOps C2: cloud save (tối đa 1 lần/60 s)
+    _cosmetics_sync_lists()  # Cosmetics Đợt D
 
 ## Gom nhiều thay đổi liên tiếp thành 1 lần ghi (sau 1 giây).
 func _queue_save() -> void:
@@ -3243,6 +3249,7 @@ func _update_progress_hud() -> void:
         var shown: String = char_stats.display_name()
         name_label.text = shown + " · " + title if not title.is_empty() else shown
         name_label.add_theme_font_size_override("font_size", 24 if not title.is_empty() else 32)
+    _cosmetics_apply_hud()  # Cosmetics Đợt D: khung/hào quang/danh hiệu (danh hiệu trang trí thay ô danh hiệu)
     if level_label != null:
         level_label.text = str(char_stats.level)
     if exp_bar != null:
@@ -4858,7 +4865,7 @@ func _claim_snow_chest(id: String) -> void:
 ## thuộc group "tutorial_hud_2" (Progressive HUD ẩn/hiện khung), còn điều kiện riêng (đã nhận hết 7 ngày,
 ## Đèn chưa đủ 1 giờ) ẩn/hiện chính nút bên trong → hai điều kiện kết hợp AND.
 const DailySystemsScript := preload("res://prototype/rpg/daily_systems.gd")
-const SevenDayPopupScript := preload("res://prototype/ui/seven_day_popup.gd")
+const SevenDayPopupScript := "res://prototype/ui/seven_day_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
 const DAILY_TICK_SECONDS := 15.0
 var daily: RefCounted
 var daily_seven_button: Button
@@ -4909,6 +4916,33 @@ func _daily_tick() -> void:
             _show_combat_text("Ngày mới · quà Hành Trình 7 Ngày đã sẵn sàng")
     _daily_refresh()
 
+## Đợt D (ram): icon HUD (vẽ 24–42 px) thu về cạnh dài 128 px — game-icons nhập 512² không nén (~1 MB RAM mỗi
+## cái); bản 128 px (64 KB) vẫn gấp ≥3 lần cỡ vẽ nên trông như cũ. Bản gốc nhả khỏi bộ nhớ sau khi thu nhỏ.
+## Dùng cho _hud_icon và các nút HUD Đợt A–C (7 Ngày, Đèn, Mùa). Không dùng cho ActionButton (logic tô màu
+## dựa trên CompressedTexture2D .svg).
+var _hud_small_icons: Dictionary = {}
+
+func _hud_small_icon(path: String, px: int = 128) -> Texture2D:
+    var key: String = "%s@%d" % [path, px]
+    if _hud_small_icons.has(key):
+        return _hud_small_icons[key]
+    var small: Texture2D = _hud_shrink_icon(path, px)
+    _hud_small_icons[key] = small
+    return small
+
+func _hud_shrink_icon(path: String, px: int) -> Texture2D:
+    var source := load(path) as Texture2D
+    if source == null or maxi(source.get_width(), source.get_height()) <= px:
+        return source
+    var image: Image = source.get_image()
+    if image == null or image.is_empty():
+        return source
+    if image.is_compressed():
+        image.decompress()
+    var k: float = float(px) / float(maxi(image.get_width(), image.get_height()))
+    image.resize(maxi(1, roundi(image.get_width() * k)), maxi(1, roundi(image.get_height() * k)), Image.INTERPOLATE_LANCZOS)
+    return ImageTexture.create_from_image(image)
+
 func _daily_make_hud_button(holder_name: String, slot: int, caption: String, icon: Texture2D, callback: Callable) -> Button:
     # Cùng hàng nút gỗ góc trên phải (Bản đồ/Túi đồ/Nhật ký/Menu ở ô 0–3), xếp tiếp sang trái.
     var right: float = -30.0 - float(slot) * 82.0
@@ -4950,7 +4984,7 @@ func _daily_build_hud() -> void:
     if hud_root == null or is_instance_valid(daily_seven_button):
         return
     daily_seven_button = _daily_make_hud_button("SevenDay", 4, "7 Ngày",
-        load("res://assets/icons/game-icons/ui_levelup.svg") as Texture2D, _daily_open_seven_day)
+        _hud_small_icon("res://assets/icons/game-icons/ui_levelup.svg"), _daily_open_seven_day)
     daily_seven_badge = Panel.new()
     daily_seven_badge.name = "Badge"
     var dot := StyleBoxFlat.new()
@@ -4965,7 +4999,7 @@ func _daily_build_hud() -> void:
     daily_seven_badge.visible = false
     daily_seven_button.add_child(daily_seven_badge)
     daily_lantern_button = _daily_make_hud_button("LanternClaim", 6, "Đèn",  # ô 5: Hành Trình Mùa (C2)
-        load("res://prototype/icons/items/lantern_star.png") as Texture2D, _daily_open_lantern)
+        null, _daily_open_lantern)  # Đợt D (ram): icon nạp khi nút hiện lần đầu (_daily_refresh)
     daily_lantern_button.modulate = Color(1.0, 0.92, 0.62)
     if has_method("_apply_tutorial_hud"):
         call("_apply_tutorial_hud")
@@ -4979,13 +5013,16 @@ func _daily_refresh() -> void:
     var glowing: bool = d.lantern_glowing()
     if is_instance_valid(daily_lantern_button):
         daily_lantern_button.visible = glowing
+        var lantern_icon := daily_lantern_button.get_child(0) as TextureRect
+        if glowing and lantern_icon != null and lantern_icon.texture == null:
+            lantern_icon.texture = _hud_small_icon("res://prototype/icons/items/lantern_star.png")
     if village_root != null and village_root.has_method("set_lantern_glow"):
         village_root.set_lantern_glow(glowing)
 
 func _daily_open_seven_day() -> void:
     if char_stats == null or popup_layer == null:
         return
-    SevenDayPopupScript.open(self, _daily(), func() -> void:
+    load(SevenDayPopupScript).open(self, _daily(), func() -> void:
         _daily_refresh()
         _queue_save())
 
@@ -5463,7 +5500,7 @@ func _story_metrics(metrics: Dictionary) -> void:
 ## Nút HUD "Hành Trình Mùa" cạnh "7 Ngày", nằm trong group "tutorial_hud_2" (hiện từ bậc hướng dẫn 2), có chấm đỏ.
 ## Chạy hoàn toàn offline; nếu có prototype/net/net_client.gd thì hỏi GET /api/season/current (không chặn khung hình).
 const SeasonPassScript := preload("res://prototype/net/season_pass.gd")
-const SeasonPassPopupScript := preload("res://prototype/ui/season_pass_popup.gd")
+const SeasonPassPopupScript := "res://prototype/ui/season_pass_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
 const SEASON_HUD_SLOT := 5
 const SEASON_TICK_SECONDS := 30.0
 var season_pass: RefCounted
@@ -5524,11 +5561,14 @@ func _season_record(event: String, amount: int = 1) -> void:
     if s.daily_key.is_empty():
         s.sync(char_stats.level)
     var before: int = s.level()
+    if event == "dungeon_clear":
+        _analytics_track("dungeon_clear", {"difficulty": _analytics_dungeon_difficulty()})  # Analytics (Đợt D)
     var done: Array[Dictionary] = s.record(event, amount)
     for m: Dictionary in done:
         _show_combat_text(Loc.t("Nhiệm vụ mùa hoàn thành · %s · +%d XP") % [Loc.t(str(m["name"])), int(m["xp"])])
     if s.level() > before:
         _show_progress_banner(Loc.t("Hành Trình Mùa · lên cấp %d") % s.level())
+        _analytics_track("season_level", {"level": s.level()})  # Analytics (Đợt D)
     if not done.is_empty():
         _season_refresh()
         _queue_save()
@@ -5546,7 +5586,7 @@ func _season_build_hud() -> void:
         return
     # Nhãn HUD ngắn "Mùa" (cỡ 15 như các nút khác) để không tràn ô 74 px; tiêu đề popup vẫn là "Hành Trình Mùa".
     season_button = _daily_make_hud_button("SeasonPass", SEASON_HUD_SLOT, "Mùa",
-        load("res://assets/icons/game-icons/passive_eagle.svg") as Texture2D, _season_open)
+        _hud_small_icon("res://assets/icons/game-icons/passive_eagle.svg"), _season_open)
     season_button.tooltip_text = "Hành Trình Mùa"
     season_badge = Panel.new()
     season_badge.name = "Badge"
@@ -5571,7 +5611,7 @@ func _season_open() -> void:
     if char_stats == null or popup_layer == null:
         return
     _season_sync()
-    SeasonPassPopupScript.open(self, _season(), func() -> void:
+    load(SeasonPassPopupScript).open(self, _season(), func() -> void:
         _season_refresh()
         _queue_save())
 
@@ -5596,8 +5636,8 @@ func _season_fetch_remote() -> void:
 ## prototype/ui/expedition_popup.gd. Điểm tương tác ở r0_village_builder.gd (bảng "Nâng Cấp Làng" cạnh chợ,
 ## Bến Thuyền ở cổng Đông). Lò rèn (shop_menu) đọc hiệu ứng qua VillageMetaScript.active.
 const VillageMetaScript := preload("res://prototype/rpg/village_meta.gd")
-const VillageUpgradePopupScript := preload("res://prototype/ui/village_upgrade_popup.gd")
-const ExpeditionPopupScript := preload("res://prototype/ui/expedition_popup.gd")
+const VillageUpgradePopupScript := "res://prototype/ui/village_upgrade_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
+const ExpeditionPopupScript := "res://prototype/ui/expedition_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
 var village_meta: RefCounted
 var _village_exp_note: int = 0
 
@@ -5635,6 +5675,7 @@ func _village_refresh_world() -> void:
         village_root.set_village_levels(_village().levels)
 
 func _village_after_change() -> void:
+    _analytics_village_diff()  # Analytics (Đợt D)
     _village().apply_to_daily(_daily())
     _daily_refresh()
     _village_refresh_world()
@@ -5643,12 +5684,13 @@ func _village_after_change() -> void:
 func _village_open_upgrades() -> void:
     if char_stats == null or popup_layer == null:
         return
-    VillageUpgradePopupScript.open(self, _village(), _village_after_change)
+    _analytics_village_levels = _village().levels.duplicate()  # Analytics (Đợt D)
+    load(VillageUpgradePopupScript).open(self, _village(), _village_after_change)
 
 func _village_open_expedition() -> void:
     if char_stats == null or popup_layer == null:
         return
-    ExpeditionPopupScript.open(self, _village(), _village_after_change)
+    load(ExpeditionPopupScript).open(self, _village(), _village_after_change)
 
 
 # ---------- LiveOps net (Đợt C2) ----------
@@ -5657,9 +5699,9 @@ func _village_open_expedition() -> void:
 ## Save: khoá "liveops" theo khay (xem liveops.gd); thiết bị/phiên ở tài khoản ("liveops_net").
 const LiveOpsScript := preload("res://prototype/net/liveops.gd")
 const GhostArenaScript := preload("res://prototype/net/ghost_arena.gd")
-const LeaderboardPopupScript := preload("res://prototype/ui/leaderboard_popup.gd")
-const GhostArenaPopupScript := preload("res://prototype/ui/ghost_arena_popup.gd")
-const AccountPanelScript := preload("res://prototype/net/account_panel.gd")
+const LeaderboardPopupScript := "res://prototype/ui/leaderboard_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
+const GhostArenaPopupScript := "res://prototype/ui/ghost_arena_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
+const AccountPanelScript := "res://prototype/net/account_panel.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
 var liveops: Node
 var ghost_arena: Node
 var _liveops_saved: Dictionary = {}
@@ -5705,10 +5747,12 @@ func _liveops_on_quit() -> void:
         liveops.on_quit()
 
 func _liveops_on_rift_finished(completed: bool) -> void:
+    _analytics_rift_end(completed)  # Analytics (Đợt D)
     if liveops != null and aether_rift != null and aether_rift.weekly and completed:
         liveops.on_rift_finished(true, aether_rift.rooms.size(), int(aether_rift.liveops_mutators.last_duration_s))
 
 func _liveops_on_spire_floor(floor_number: int) -> void:
+    _analytics_track("spire_floor", {"floor": floor_number})  # Analytics (Đợt D)
     if liveops == null or aether_spire == null:
         return
     var seconds: int = roundi(Time.get_ticks_msec() / 1000.0 - float(aether_spire.get("_floor_started")))
@@ -5716,12 +5760,12 @@ func _liveops_on_spire_floor(floor_number: int) -> void:
 
 func _liveops_open_leaderboard(board: String = "rift_week") -> void:
     if liveops != null and popup_layer != null:
-        LeaderboardPopupScript.open(self, liveops, board)
+        load(LeaderboardPopupScript).open(self, liveops, board)
 
 func _liveops_open_ghost_arena() -> void:
     if liveops == null or popup_layer == null or in_instance():
         return
-    GhostArenaPopupScript.open(self, liveops, ghost_arena)
+    load(GhostArenaPopupScript).open(self, liveops, ghost_arena)
 
 ## Thêm nút "Bảng Xếp Hạng" vào popup cổng Tháp vừa mở (popup cuối trong popup_layer).
 func _liveops_decorate_spire_gate() -> void:
@@ -5752,5 +5796,217 @@ func _liveops_menu_rows(popup: ModalPopup) -> void:
     account.theme_type_variation = &"GhostButton"
     account.pressed.connect(func() -> void:
         popup.close()
-        AccountPanelScript.open(self, liveops))
+        load(AccountPanelScript).open(self, liveops))
     popup.body.add_child(account)
+
+
+# ---------- Endgame shops (Đợt D) ----------
+## Cửa Hàng Rạn Nứt (rift_point) / Cửa Hàng Đấu Trường (arena_point): prototype/world/endgame_shop.gd,
+## popup prototype/ui/endgame_shop_popup.gd, dữ liệu data/world/endgame_shop.json.
+## Save theo khay: khoá "endgame_shop" = {week_id, bought}; save cũ thiếu khoá → mặc định. Nút vào ở popup cổng
+## Rạn Nứt (aether_rift.open_gate) và popup Đấu Bóng Ma.
+const EndgameShopScript := preload("res://prototype/world/endgame_shop.gd")
+const EndgameShopPopupScript := "res://prototype/ui/endgame_shop_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
+var _endgame_shop: RefCounted
+var endgame_shop: RefCounted:
+    get:
+        if _endgame_shop == null:
+            _endgame_shop = EndgameShopScript.new()
+        return _endgame_shop
+
+func _endgame_shop_load(data: Dictionary) -> void:
+    endgame_shop.restore(data.get("endgame_shop", {}))
+
+func _endgame_shop_to_save() -> Dictionary:
+    return endgame_shop.to_save()
+
+func _endgame_shop_open(shop_id: String) -> ModalPopup:
+    if popup_layer == null:
+        return null
+    return load(EndgameShopPopupScript).open(self, endgame_shop, shop_id)
+
+
+# ---------- Cosmetics (Đợt D) ----------
+## Trang Phục & Hào Quang: logic + lưu tài khoản ở prototype/rpg/cosmetics.gd, dữ liệu data/progression/cosmetics.json,
+## popup prototype/ui/cosmetics_popup.gd (nút "Trang Phục" trong Menu tạm dừng). Chỉ trang trí, không cộng chỉ số.
+## - Khung: vòng "CosmeticFrame" quanh chân dung HUD (PlayerStatus).
+## - Danh hiệu: "CosmeticTitleTag" ngay sau tên HUD, THAY danh hiệu Chuyển Chức ở ô "tên · danh hiệu".
+## - Hào quang: "CosmeticAura" (1 quad + shader) gắn ở gốc người chơi; tắt trong hầm/phó bản.
+const CosmeticsScript := preload("res://prototype/rpg/cosmetics.gd")
+const CosmeticsPopupScript := "res://prototype/ui/cosmetics_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
+var _cosmetics_timer: Timer
+
+## Gộp danh sách theo khay (season.cosmetics, liveops "cosmetics") vào tài khoản; idempotent.
+func _cosmetics_sync_lists() -> int:
+    var lists: Array = []
+    if season_pass != null:
+        lists.append(season_pass.get("cosmetics"))
+    elif _season_saved is Dictionary:
+        lists.append((_season_saved as Dictionary).get("cosmetics", []))  # mùa dựng lười: đọc bản lưu
+    if liveops != null and liveops.get("state") is Dictionary:
+        lists.append((liveops.get("state") as Dictionary).get("cosmetics", []))
+    return CosmeticsScript.merge_lists(lists)
+
+func _cosmetics_on_load(data: Dictionary) -> void:
+    CosmeticsScript.merge_from_save(data)
+    _cosmetics_apply_hud()
+
+func _cosmetics_on_changed(_kind: String) -> void:
+    if is_inside_tree():
+        _update_progress_hud()  # gọi lại _cosmetics_apply_hud()
+
+func _cosmetics_open_popup(tab: int = 0) -> void:
+    if popup_layer != null:
+        load(CosmeticsPopupScript).open(self, tab)
+
+func _cosmetics_menu_row(popup: ModalPopup) -> void:
+    var b := Button.new()
+    b.name = "CosmeticsButton"
+    b.text = "Trang Phục & Hào Quang"
+    b.custom_minimum_size = Vector2(300, 64)
+    b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    b.theme_type_variation = &"GhostButton"
+    b.pressed.connect(func() -> void:
+        popup.close()
+        _cosmetics_open_popup())
+    popup.body.add_child(b)
+
+## Đồng bộ khung + hào quang + danh hiệu với món đang trang bị. Rẻ: chỉ dựng lại khi id đổi.
+func _cosmetics_apply_hud() -> void:
+    if not CosmeticsScript.events().changed.is_connected(_cosmetics_on_changed):
+        CosmeticsScript.events().changed.connect(_cosmetics_on_changed)
+    _cosmetics_apply_frame()
+    _cosmetics_apply_aura()
+    _cosmetics_apply_title()
+
+func _cosmetics_apply_frame() -> void:
+    if level_label == null or level_label.get_parent() == null:
+        return
+    var badge: Control = level_label.get_parent() as Control
+    var top: Control = badge.get_parent() as Control
+    if top == null:
+        return
+    var id: String = CosmeticsScript.equipped("frame")
+    var ring: Control = top.get_node_or_null("CosmeticFrame") as Control
+    if ring != null and str(ring.get_meta("cosmetic_id", "")) == id:
+        return
+    if ring != null:
+        top.remove_child(ring)
+        ring.queue_free()
+    if id.is_empty():
+        return
+    ring = CosmeticsScript.make_frame_ring(id, 57.0)
+    ring.position = Vector2(78.0, 90.0) - ring.size * 0.5  # tâm chân dung (24,36)+108/2
+    top.add_child(ring)
+    top.move_child(ring, badge.get_index())  # dưới huy hiệu cấp
+
+func _cosmetics_apply_aura() -> void:
+    if player == null or not is_instance_valid(player):
+        return
+    var id: String = CosmeticsScript.equipped("aura")
+    var aura: Node3D = player.get_node_or_null("CosmeticAura") as Node3D
+    if aura != null and str(aura.get_meta("cosmetic_id", "")) != id:
+        player.remove_child(aura)
+        aura.queue_free()
+        aura = null
+    if id.is_empty():
+        if _cosmetics_timer != null:
+            _cosmetics_timer.stop()
+        return
+    if aura == null:
+        aura = CosmeticsScript.make_aura_node(id)
+        var feet_y: float = 0.0
+        if player.body_collision != null and player.body_collision.shape is CapsuleShape3D:
+            feet_y = player.body_collision.position.y - (player.body_collision.shape as CapsuleShape3D).height * 0.5
+        aura.position = Vector3(0.0, feet_y, 0.0)
+        player.add_child(aura)
+    if _cosmetics_timer == null:
+        _cosmetics_timer = Timer.new()
+        _cosmetics_timer.name = "CosmeticAuraTimer"
+        _cosmetics_timer.wait_time = 1.0
+        _cosmetics_timer.timeout.connect(_cosmetics_update_aura_visibility)
+        add_child(_cosmetics_timer)
+    if _cosmetics_timer.is_inside_tree() and _cosmetics_timer.is_stopped():
+        _cosmetics_timer.start()
+    _cosmetics_update_aura_visibility()
+
+## Tắt hào quang trong hầm / phó bản / đấu trường thử thách (không che combat).
+func _cosmetics_update_aura_visibility() -> void:
+    if player == null or not is_instance_valid(player):
+        return
+    var aura: Node3D = player.get_node_or_null("CosmeticAura") as Node3D
+    if aura != null:
+        aura.visible = not (in_dungeon or in_instance() or is_instance_valid(_trial_arena))
+
+func _cosmetics_apply_title() -> void:
+    if name_label == null or name_label.get_parent() == null or char_stats == null:
+        return
+    var row: Control = name_label.get_parent() as Control
+    var id: String = CosmeticsScript.equipped("title")
+    var text: String = ""
+    if id.begins_with(CosmeticsScript.ACH_PREFIX):
+        if CosmeticsScript.display_name(id) in Achievements.titles(char_stats):
+            text = CosmeticsScript.display_name(id)
+    elif not id.is_empty():
+        text = CosmeticsScript.display_name(id)
+    var tag: Label = row.get_node_or_null("CosmeticTitleTag") as Label
+    if text.is_empty():
+        if tag != null:
+            row.remove_child(tag)
+            tag.queue_free()
+        return
+    var shown: String = char_stats.display_name()
+    name_label.text = shown + " · "
+    name_label.add_theme_font_size_override("font_size", 24)
+    if tag == null:
+        tag = CozyTheme.label_style(Label.new(), 24, Color.WHITE, true, 6)
+        tag.name = "CosmeticTitleTag"
+        tag.clip_text = true
+        tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        row.add_child(tag)
+    tag.text = text
+    tag.add_theme_color_override("font_color", CosmeticsScript.color_of(id, Color("#FFD36B")))
+    var font: Font = name_label.get_theme_font("font")
+    var w: float = font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x if font != null else 160.0
+    tag.position = name_label.position + Vector2(w, 0.0)
+    tag.size = Vector2(maxf(60.0, name_label.size.x - w), name_label.size.y)
+
+
+# ---------- Analytics (Đợt D) ----------
+## Analytics nhẹ, ẩn danh: liveops.track → prototype/net/net_client.gd (bộ đệm ≤ 200 ở tài khoản, gửi lô ≤ 1 lần/60 s
+## và khi thoát; BASE_URL rỗng → chỉ đệm, 0 request). Tắt bằng công tắc "Gửi dữ liệu sử dụng ẩn danh" (account_panel.gd).
+## Tên/prop hợp lệ: backend/src/analytics.js. Điểm móc (1 dòng mỗi chỗ): session_start (_ready sau _season_boot),
+## season_level + dungeon_clear (_season_record), rift_run_end (_liveops_on_rift_finished), spire_floor
+## (_liveops_on_spire_floor), village_upgrade (_village_after_change), tutorial_stage (ftue_director.set_stage),
+## purchase_stub_tapped (season_pass_popup._premium_dialog).
+const AnalyticsNetScript := preload("res://prototype/net/net_client.gd")
+var _analytics_village_levels: Dictionary = {}
+
+func _analytics_track(event_name: String, props: Dictionary = {}) -> void:
+    if training_mode:
+        return
+    if liveops != null and liveops.has_method("track"):
+        liveops.track(event_name, props)
+    else:
+        AnalyticsNetScript.buffer_event(event_name, props)  # LiveOps chưa dựng: vẫn đệm, gửi sau
+
+func _analytics_dungeon_difficulty() -> String:
+    return str(instance_dungeon.difficulty) if instance_dungeon != null and in_instance() else "normal"
+
+func _analytics_rift_end(completed: bool) -> void:
+    if aether_rift == null:
+        return
+    var weekly: bool = bool(aether_rift.get("weekly"))
+    var props: Dictionary = {"weekly": weekly, "completed": completed, "rooms": aether_rift.rooms.size() if completed else 0}
+    if weekly and aether_rift.get("liveops_mutators") != null:
+        props["duration_s"] = int(aether_rift.liveops_mutators.last_duration_s)
+    _analytics_track("rift_run_end", props)
+
+func _analytics_village_diff() -> void:
+    if village_meta == null:
+        return
+    var now_levels: Dictionary = village_meta.levels
+    for id: Variant in now_levels:
+        if int(now_levels[id]) > int(_analytics_village_levels.get(id, now_levels[id])):
+            _analytics_track("village_upgrade", {"building": str(id), "level": int(now_levels[id])})
+    _analytics_village_levels = now_levels.duplicate()

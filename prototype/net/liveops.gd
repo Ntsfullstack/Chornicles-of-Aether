@@ -242,6 +242,8 @@ func note_saved() -> void:
 func on_quit() -> void:
 	if online() and SaveSystem.enabled:
 		push_save()
+	if net != null and net.has_method("flush_analytics"):
+		net.flush_analytics(true)  # Analytics (Đợt D)
 
 
 func push_save(force_base: int = -1) -> Dictionary:
@@ -430,6 +432,10 @@ func grant_rewards(rewards: Array) -> Array[String]:
 
 
 static func cosmetic_name(id: String) -> String:
+	# Tên đầy đủ từ data/progression/cosmetics.json; id lạ (server mới hơn client) dùng tên ghép bên dưới.
+	var named: Script = load("res://prototype/rpg/cosmetics.gd")
+	if named.all_defs().has(id):
+		return Loc.t(named.display_name(id))
 	if id.begins_with("avatar_frame_"):
 		return Loc.t("Khung Avatar %s") % id.trim_prefix("avatar_frame_").to_upper()
 	if id.begins_with("aura_"):
@@ -481,8 +487,9 @@ func _open_mail(mail: Array) -> void:
 			var lines: Array[String] = await claim_mail(id)
 			if is_instance_valid(claim):
 				claim.text = "Đã nhận" if not lines.is_empty() else "Lỗi"
-			if not lines.is_empty() and game != null:
-				game._show_combat_text(", ".join(PackedStringArray(lines))))
+			# Đợt D: hiện quà ngay trong thư — dòng chữ HUD nằm dưới lớp tối của popup và tràn qua minimap.
+			if not lines.is_empty() and is_instance_valid(text):
+				text.text += "\n+ " + ", ".join(PackedStringArray(lines)))
 		row.add_child(claim)
 		popup.body.add_child(row)
 	popup.add_action("Đóng", Callable(), true)
@@ -563,3 +570,12 @@ func recover_account(code: String) -> Dictionary:
 		(state["cloud"] as Dictionary)["base"] = 0
 		cloud_check()
 	return res
+
+
+# ---------- Analytics (Đợt D) ----------
+## Một cửa ghi sự kiện: liveops.track("rift_run_end", {"rooms": 5, "duration_s": 312, "weekly": true}).
+## Danh sách tên/prop hợp lệ: backend/src/analytics.js (EVENT_SCHEMA); tên lạ server bỏ qua.
+## Offline (BASE_URL rỗng): chỉ đệm ≤ 200 sự kiện ở tài khoản, 0 request. Tắt: NetClient.set_analytics_enabled(false).
+func track(event_name: String, props: Dictionary = {}) -> void:
+	if net != null and net.has_method("track"):
+		net.track(event_name, props)

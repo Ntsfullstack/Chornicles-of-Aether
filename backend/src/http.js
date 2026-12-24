@@ -3,11 +3,12 @@
 export const MAX_BODY_BYTES = 256 * 1024;
 
 export class HttpError extends Error {
-  constructor(status, code, extra = {}) {
+  constructor(status, code, extra = {}, headers = {}) {
     super(code);
     this.status = status;
     this.code = code;
     this.extra = extra;
+    this.headers = headers;
   }
 }
 
@@ -15,18 +16,20 @@ export function corsHeaders(env) {
   return {
     'Access-Control-Allow-Origin': (env && env.CORS_ORIGIN) || '*',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Admin-Token',
+    'Access-Control-Expose-Headers': 'Retry-After',
     'Access-Control-Max-Age': '86400',
   };
 }
 
-export function json(env, status, obj) {
+export function json(env, status, obj, extraHeaders = {}) {
   return new Response(JSON.stringify(obj), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       ...corsHeaders(env),
+      ...extraHeaders,
     },
   });
 }
@@ -37,7 +40,7 @@ export function ok(env, obj = {}) {
 
 export function errorResponse(env, err) {
   if (err instanceof HttpError) {
-    return json(env, err.status, { ok: false, error: err.code, ...err.extra });
+    return json(env, err.status, { ok: false, error: err.code, ...err.extra }, err.headers || {});
   }
   // Lỗi bất ngờ: chỉ ghi message vào log của Worker, không trả stack ra ngoài.
   try {

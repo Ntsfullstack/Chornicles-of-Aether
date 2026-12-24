@@ -167,7 +167,7 @@ static func _is_retryable(res: Dictionary) -> bool:
 	if bool(res.get("offline", false)):
 		return true
 	var code: int = int(res.get("code", 0))
-	return code == 0 or code >= 500
+	return code == 0 or code == 429 or code >= 500  # 429 rate_limited (Đợt D): giữ lại, gửi sau
 
 
 # ---------- API ----------
@@ -309,3 +309,87 @@ func _http(method: String, url: String, headers: PackedStringArray, text: String
 		return {"code": 0}
 	var bytes: PackedByteArray = result[3]
 	return {"code": int(result[1]), "body": bytes.get_string_from_utf8()}
+
+
+# ---------- Analytics (Đợt D) ----------
+## track(name, props): sự kiện vào bộ đệm ở TÀI KHOẢN (khoá "analytics_buffer", tối đa 200, bỏ cũ nhất),
+## gửi lô POST /api/analytics/batch (≤ 50) tối đa 1 lần / 60 s và khi thoát. BASE_URL rỗng → chỉ đệm,
+## không request nào. Người chơi tắt bằng cờ tài khoản "analytics_enabled" (mặc định bật); tắt → xoá bộ đệm.
+## Không dùng hàng chờ ghi chung: bộ đệm chính là hàng chờ gửi lại của analytics.
+const ANALYTICS_BUFFER_KEY := "analytics_buffer"
+const ANALYTICS_ENABLED_KEY := "analytics_enabled"
+const ANALYTICS_MAX := 200
+const ANALYTICS_BATCH := 50
+const ANALYTICS_INTERVAL := 60.0
+var _analytics_last_ms: int = -1000000
+var _analytics_busy: bool = false
+var _analytics_scheduled: bool = false
+
+
+static func analytics_enabled() -> bool:
+	return bool(SaveSystem.account_get(ANALYTICS_ENABLED_KEY, true))
+
+
+static func set_analytics_enabled(on: bool) -> void:
+	SaveSystem.account_set(ANALYTICS_ENABLED_KEY, on)
+	if not on:
+		SaveSystem.account_set(ANALYTICS_BUFFER_KEY, [])
+
+
+static func analytics_buffer() -> Array:
+	var value: Variant = SaveSystem.account_get(ANALYTICS_BUFFER_KEY, [])
+	return (value as Array).duplicate(true) if value is Array else []
+
+
+## Chỉ ghi vào bộ đệm tài khoản (dùng được cả khi chưa có node NetClient). Trả false nếu đang tắt.
+static func buffer_event(event_name: String, props: Dictionary = {}) -> bool:
+	if event_name.is_empty() or not analytics_enabled():
+		return false
+	var buf: Array = analytics_buffer()
+	buf.append({"name": event_name, "t": int(Time.get_unix_time_from_system()), "props": props.duplicate(true)})
+	while buf.size() > ANALYTICS_MAX:
+		buf.pop_front()
+	SaveSystem.account_set(ANALYTICS_BUFFER_KEY, buf)
+	return true
+
+
+func track(event_name: String, props: Dictionary = {}) -> void:
+	if buffer_event(event_name, props):
+		maybe_flush_analytics()
+
+
+## Gửi nếu đã qua 60 s từ lần trước; chưa thì hẹn giờ một lần. Offline/tắt/bộ đệm rỗng → không làm gì.
+func maybe_flush_analytics() -> void:
+	if not online() or not analytics_enabled() or analytics_buffer().is_empty():
+		return
+	var wait: float = ANALYTICS_INTERVAL - float(Time.get_ticks_msec() - _analytics_last_ms) / 1000.0
+	if wait <= 0.0:
+		flush_analytics()
+	elif not _analytics_scheduled and is_inside_tree():
+		_analytics_scheduled = true
+		get_tree().create_timer(wait, true).timeout.connect(func() -> void:
+			_analytics_scheduled = false
+			maybe_flush_analytics())
+
+
+## Gửi một lô (≤ 50) ngay. force=true (thoát game) bỏ qua giãn cách 60 s.
+## Thành công hoặc lỗi 4xx vĩnh viễn → bỏ các sự kiện đã gửi; mạng/5xx/429 → giữ lại lần sau.
+func flush_analytics(force: bool = false) -> Dictionary:
+	if not online() or not analytics_enabled() or _analytics_busy:
+		return {"ok": false, "offline": not online()}
+	if not force and float(Time.get_ticks_msec() - _analytics_last_ms) / 1000.0 < ANALYTICS_INTERVAL:
+		return {"ok": false, "throttled": true}
+	var buf: Array = analytics_buffer()
+	if buf.is_empty():
+		return {"ok": true, "accepted": 0}
+	var batch: Array = buf.slice(0, ANALYTICS_BATCH)
+	_analytics_busy = true
+	_analytics_last_ms = Time.get_ticks_msec()
+	var res: Dictionary = await _authed("POST", "/api/analytics/batch", {"events": batch})
+	_analytics_busy = false
+	if not _is_retryable(res):
+		var now_buf: Array = analytics_buffer()
+		for i in mini(batch.size(), now_buf.size()):
+			now_buf.pop_front()
+		SaveSystem.account_set(ANALYTICS_BUFFER_KEY, now_buf)
+	return res

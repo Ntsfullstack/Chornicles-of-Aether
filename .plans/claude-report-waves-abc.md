@@ -1,4 +1,4 @@
-# Báo cáo triển khai — Chặng 0 · Đợt A · Đợt B · Đợt C
+# Báo cáo triển khai — Chặng 0 · Đợt A · Đợt B · Đợt C · Đợt D
 
 Nhánh `r0-village-rebuild`, xuất phát từ HEAD `e6c94ce`.
 
@@ -302,3 +302,66 @@ Mỗi đợt đều được Gemini chụp và review, sửa lỗi, rồi chụp
 | A | `C:/tmp/waves/shots/waveA/` | `waveA_fix/` |
 | B | `C:/tmp/waves/shots/waveB/` | `waveB_fix/` |
 | C | `C:/tmp/waves/shots/waveC_qa/` | `waveC_fix/` |
+
+---
+
+## CHẶNG 4 — Đợt D (nhóm 2 + phần nhóm 3–4 không cần tài khoản ngoài)
+
+### Tính năng
+| Phần | Nội dung |
+|---|---|
+| Shop điểm | Cửa Hàng Rạn Nứt và Cửa Hàng Đấu Trường (`data/world/endgame_shop.json`, `prototype/world/endgame_shop.gd`). Trang phục giá 8–12 lượt chơi, Đá Khóa Dòng ~2,5 lượt, nguyên liệu giới hạn theo tuần. |
+| Trang phục | 19 món gồm khung avatar, hào quang, danh hiệu (`data/progression/cosmetics.json`). Mở từ Menu tạm dừng → "Trang Phục & Hào Quang". Chỉ trang trí, không cộng chỉ số, dùng chung 5 khay. |
+| Mùa | Quyền Cao Cấp lưu ở cấp tài khoản, vẫn mua theo từng mùa. |
+| Menu chính | Thêm nút TÀI KHOẢN. |
+| Backend | Kiểm token Google/Apple, rate limit, siết kiểm tra điểm bảng xếp hạng, nhận analytics ẩn danh, trang thống kê cho admin. **Chưa deploy.** |
+| Analytics trong game | Có công tắc trong bảng Tài Khoản. `BASE_URL` đang rỗng nên chưa gửi gì đi. |
+| RAM | Dựng lười 6 điểm ở làng, 9 popup chỉ nạp script khi mở, icon HUD thu về 128 px. |
+
+### Boot và RAM
+Đo xen kẽ với commit `ade4f2d`, 4 lượt mỗi bản, cùng điều kiện máy (máy đang chạy cả test của dự án khác):
+
+| | Trước Đợt D | Sau Đợt D |
+|---|---|---|
+| RAM tĩnh cuối `_ready` (mục tiêu < 260 MB) | 262,66 MB | **256,93 MB** |
+| `first_frame_ms`, trung vị (mục tiêu < 5000) | 6536 | 5913 |
+
+- RAM đạt mục tiêu.
+- Tốc độ không tệ hơn bản cũ, nhưng **chưa đo được dưới 5000 ms** vì máy bận. Cần đo lại lúc máy rảnh hoặc trên thiết bị thật.
+- R2/R3 dựng ngay sau boot vì điểm xuất phát nằm trong lề dựng vùng, như từ trước. RAM lúc đó lên khoảng 410 MB.
+
+### i18n
+6 ngôn ngữ × 3 687 mục, 0 mục bị loại.
+
+### Test
+- Game: 55/55 đạt, không có SCRIPT ERROR. `story_playthrough_test` lần đầu hết 600 giây khi máy quá tải; chạy lại riêng thì PASS 185 bước trong 261 giây.
+- Backend: 45/45.
+- `export_exclude_check` Android: 0 file bị loại nhầm.
+- Sửa 2 lỗi trong test: `season_pass_test` phụ thuộc ngày chạy; `liveops_offline_fallback_test` trượt khi nhân vật né ngẫu nhiên.
+
+### Kiểm tra giao diện bằng Gemini + sửa lỗi
+Gemini chụp hơn 180 ảnh (VI/EN ở 1600×900 và 1280×720, thêm DE cho menu chính). Shop, menu chính, icon HUD, bản tiếng Anh: đạt. Các lỗi:
+
+| Lỗi | Xử lý |
+|---|---|
+| Quà thư hiện ở dòng chữ HUD, bị lớp tối che và tràn qua minimap | Hiện ngay trong thư |
+| Công tắc analytics trông như nút trống | Thu gọn, thêm chữ "Bật/Tắt" |
+| Bảng Tài Khoản sát lề, ô nhập mã dính mép | Nới popup 960, thêm lề trái |
+| Icon ổ khóa trắng trên nút xám (Trang Phục, Mùa) | Đổi sang màu đậm |
+| Nhãn "Nâng Cấp Làng" bị lều che chữ cuối | Nâng nhãn 0,5 m |
+| Bản dịch "Điểm Đấu Trường" ở số ít | Đổi sang số nhiều |
+| Vương miện khung Quán Quân chạm viền thẻ | Bỏ qua, rất nhỏ |
+| Cánh cối xay gió quét ngang trước cổng Rạn Nứt | Chưa sửa, do vị trí đặt cổng từ Đợt B |
+
+Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh các chỗ đã sửa, và chạy lại 8 test liên quan: đều đạt. Ảnh: `C:/tmp/waves/shots/waveD_qa/` (trước), `waveD_fix/` (sau).
+
+### Lỗi có sẵn, chưa sửa — cần ông quyết
+**Nhân vật chính lơ lửng 0,9 m trên mặt đất.** Đo ở làng: đáy mô hình y = 0,898, mặt đất y = 0. Khung va chạm cao 1,8 m có tâm ở gốc nhân vật, còn mô hình cũng đặt tại gốc thay vì ở chân. Nhánh `main` cũng như vậy. Hào quang nằm đúng mặt đất nên khoảng hở nay dễ thấy hơn. Sửa thì phải hạ mô hình 0,9 m, ảnh hưởng tư thế cưỡi ngựa và độ cao hiệu ứng, nên tôi chưa động vào.
+
+### Cần ông quyết / cung cấp
+1. **Analytics mặc định BẬT.** Tôi khuyên hỏi đồng ý một lần trước khi mở online, vì có người chơi EU.
+2. **Deploy:** tài khoản Cloudflare; `GOOGLE_CLIENT_ID` và secret, `APPLE_BUNDLE_ID`, `ADMIN_TOKEN`, `ANALYTICS_SALT`.
+3. **Đăng nhập:** game chưa gọi `/api/auth/link`, cần plugin Godot lấy token. Server chưa kiểm chuỗi chứng chỉ Apple tới gốc.
+4. **IAP thật** chưa có.
+5. **Đấu Bóng Ma không giới hạn lượt mỗi ngày,** nên điểm Đấu Trường cày được không giới hạn (nguyên liệu đã chặn theo tuần).
+6. **Giá shop và các con số cân bằng Đợt C** cần ông duyệt.

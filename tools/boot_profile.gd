@@ -15,6 +15,11 @@ func _initialize() -> void:
     root.add_child(instance)
     var t_ready := Time.get_ticks_msec() - t0
     print("[boot] load_ms=%d ready_ms=%d" % [t_load, t_ready])
+    # Đợt D (ram): RAM tĩnh chính xác ngay cuối _ready (chỉ tiêu < 260 MB) — trước khi R2/R3 dựng lười.
+    if instance.has_signal("boot_finished"):
+        instance.boot_finished.connect(func() -> void:
+            print("[boot] ready_static_mb=%.2f" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)),
+            CONNECT_ONE_SHOT)
     process_frame.connect(_tick)
 
 

@@ -115,6 +115,7 @@ func open_gate() -> void:
     var confirm := ModalPopup.confirm(game.popup_layer, "Rạn Nứt Aether", body, start_run, "Vào Rạn Nứt")
     confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
     _liveops_gate(confirm)  # LiveOps C2: Đột Biến Tuần + Bảng Xếp Hạng
+    preload("res://prototype/ui/endgame_shop_popup.gd").add_entry_button(game, confirm.body, "rift")  # Đợt D: Cửa Hàng Rạn Nứt
 
 
 # --- Vòng đời ván --------------------------------------------------------------------

@@ -16,6 +16,7 @@ const ConflictPopup := preload("res://prototype/ui/cloud_save_conflict_popup.gd"
 var failed: bool = false
 var fake_log: Array[String] = []
 var fake_mode: String = "ok"
+var analytics_bodies: Array = []
 
 
 func _initialize() -> void:
@@ -38,6 +39,9 @@ func _fake(method: String, url: String, headers: PackedStringArray, body: String
 		return {"code": 200, "body": JSON.stringify({"ok": true, "account_id": "acc1", "session_token": "tok1", "recovery_code": "ABCD2345"})}
 	if fake_mode == "down":
 		return {"code": 0}
+	if path == "/api/analytics/batch":
+		analytics_bodies.append(JSON.parse_string(body))
+		return {"code": 200, "body": JSON.stringify({"ok": true, "accepted": 50, "dropped": 0})}
 	if path.begins_with("/api/leaderboard/"):
 		var entries: Array = []
 		for i in 12:
@@ -146,6 +150,7 @@ func _run() -> void:
 	qnet2.queue_free()
 	SaveSystem.enabled = false
 	SaveSystem.path = OS.get_temp_dir().path_join("liveops-test-%d.json" % OS.get_process_id())
+	await _analytics_checks()
 	# ------------------------------------------------------------------ Quyết định xung đột
 	var d1: Dictionary = LiveOps.decide(2000, 1000, 1500, true)
 	_expect(d1["action"] == "upload" and d1["newer"] == "local", "local newer than cloud → keep/upload local %s" % [d1])
@@ -208,7 +213,14 @@ func _run() -> void:
 	foe.take_damage(foe.maximum_health * 10.0, player.global_position)
 	for frame in 3:
 		await process_frame
-	_expect(mut.explosions >= 1 and player.health < hp_before, "enemy explodes on death and hurts the player (%.0f → %.0f)" % [hp_before, player.health])
+	_expect(mut.explosions >= 1, "enemy explodes on death")
+	# Người chơi có tỉ lệ né ngẫu nhiên: né được thì cho nổ lại (tối đa 20 lần) để test tất định.
+	for attempt in 20:
+		if player.health < hp_before:
+			break
+		player.invulnerable_time = 0.0
+		mut._explode(player.global_position)
+	_expect(player.health < hp_before, "enemy explodes on death and hurts the player (%.0f → %.0f)" % [hp_before, player.health])
 	rift.leave(false)
 	await physics_frame
 	_expect(not mut.active and not rift.weekly and mut.effects.is_empty(), "mutators removed on leave")
@@ -347,6 +359,13 @@ func _run() -> void:
 	await process_frame
 	var code: Label = panel.find_child("RecoveryCode", true, false) as Label
 	_expect(code != null and code.text == "Cần kết nối mạng", "recovery code offline shows 'Cần kết nối mạng'")
+	var atoggle: CheckButton = panel.find_child("AnalyticsToggle", true, false) as CheckButton
+	_expect(atoggle != null and atoggle.button_pressed == NetClient.analytics_enabled(), "account panel shows the analytics toggle")
+	if atoggle != null:
+		atoggle.button_pressed = false
+		_expect(not NetClient.analytics_enabled(), "analytics toggle off → analytics_enabled false")
+		atoggle.button_pressed = true
+		_expect(NetClient.analytics_enabled(), "analytics toggle on → analytics_enabled true")
 	(panel.find_child("DeleteAccountButton", true, false) as Button).pressed.emit()
 	await process_frame
 	var status: Label = panel.find_child("Status", true, false) as Label
@@ -355,6 +374,60 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	print("[liveops_offline_fallback] %s" % ("FAIL" if failed else "PASS"))
 	quit(1 if failed else 0)
+
+
+## Analytics (Đợt D): bộ đệm ≤ 200 ở tài khoản, 0 request khi BASE_URL rỗng, gửi lô qua transport giả, tôn trọng opt-out.
+func _analytics_checks() -> void:
+	NetClient.set_analytics_enabled(true)
+	SaveSystem.account_set(NetClient.ANALYTICS_BUFFER_KEY, [])
+	_expect(NetClient.analytics_enabled(), "analytics enabled by default")
+	var anet: Node = NetClient.new()
+	root.add_child(anet)
+	for i in 250:
+		anet.track("spire_floor", {"floor": i})
+	var buf: Array = NetClient.analytics_buffer()
+	_expect(buf.size() == NetClient.ANALYTICS_MAX, "offline analytics buffer bounded at 200 (%d)" % buf.size())
+	_expect(int(((buf[0] as Dictionary)["props"] as Dictionary)["floor"]) == 50 and int(((buf[buf.size() - 1] as Dictionary)["props"] as Dictionary)["floor"]) == 249,
+		"oldest analytics events dropped first")
+	_expect(str((buf[0] as Dictionary)["name"]) == "spire_floor" and int((buf[0] as Dictionary)["t"]) > 1700000000, "event has name + unix t")
+	var off: Dictionary = await anet.flush_analytics(true)
+	anet.maybe_flush_analytics()
+	await process_frame
+	_expect(bool(off.get("offline", false)) and anet.sent_count == 0, "empty BASE_URL: analytics makes zero requests (%d)" % anet.sent_count)
+	# Opt-out: xoá bộ đệm, không ghi thêm.
+	NetClient.set_analytics_enabled(false)
+	anet.track("session_start")
+	_expect(NetClient.analytics_buffer().is_empty() and not NetClient.analytics_enabled(), "opt-out clears the buffer and stops tracking")
+	_expect(not NetClient.buffer_event("session_start"), "opt-out: static buffer_event refuses too")
+	NetClient.set_analytics_enabled(true)
+	# Gửi qua transport giả: ≤ 50 sự kiện / lô, giãn cách 60 s, lỗi mạng giữ lại.
+	for i in 120:
+		NetClient.buffer_event("rift_run_end", {"rooms": 5, "duration_s": 300 + i, "weekly": true})
+	anet.transport = _fake
+	fake_mode = "ok"
+	fake_log.clear()
+	analytics_bodies.clear()
+	var r1: Dictionary = await anet.flush_analytics(true)
+	_expect(bool(r1.get("ok", false)) and analytics_bodies.size() == 1, "analytics batch sent via fake transport")
+	var sent_events: Array = (analytics_bodies[0] as Dictionary).get("events", []) if not analytics_bodies.is_empty() else []
+	_expect(sent_events.size() == NetClient.ANALYTICS_BATCH and str((sent_events[0] as Dictionary)["name"]) == "rift_run_end", "batch holds 50 events (%d)" % sent_events.size())
+	_expect(NetClient.analytics_buffer().size() == 70, "sent events removed from the buffer (%d left)" % NetClient.analytics_buffer().size())
+	var r2: Dictionary = await anet.flush_analytics()
+	_expect(bool(r2.get("throttled", false)) and analytics_bodies.size() == 1, "flush at most once every 60 s")
+	fake_mode = "down"
+	await anet.flush_analytics(true)
+	_expect(NetClient.analytics_buffer().size() == 70, "network failure keeps analytics buffered")
+	fake_mode = "ok"
+	NetClient.set_analytics_enabled(false)
+	var before: int = analytics_bodies.size()
+	var r3: Dictionary = await anet.flush_analytics(true)
+	_expect(analytics_bodies.size() == before and not bool(r3.get("ok", false)), "opt-out: no analytics request even online")
+	NetClient.set_analytics_enabled(true)
+	anet.transport = Callable()
+	anet.forget_session(true)
+	anet.queue_free()
+	SaveSystem.account_set(NetClient.ANALYTICS_BUFFER_KEY, [])
+	fake_log.clear()
 
 
 func _foes(game: Node) -> Array:

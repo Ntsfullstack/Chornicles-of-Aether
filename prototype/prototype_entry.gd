@@ -103,7 +103,26 @@ func _show_menu() -> void:
     menu.new_game_requested.connect(_begin_onboarding)
     menu.slots_requested.connect(_show_slots)
     menu.training_requested.connect(func() -> void: _start_game("rogue", true, "", true))
+    menu.account_requested.connect(_open_menu_account.bind(menu))  # Đợt D: Tài Khoản ở màn chính
     layer.add_child(menu)
+
+## Đợt D: popup Tài Khoản ở màn chính (không có cảnh game). LiveOps + NetClient riêng, sống cùng menu;
+## offline thì panel tự báo "Cần kết nối mạng". Xoá tài khoản (yêu cầu Apple/Google) vào được mà không cần vào game.
+## Xung đột bản lưu đám mây (nếu có sau khi khôi phục) để game xử lý ở lần vào sau.
+func _open_menu_account(menu: MainMenu) -> void:
+    if not is_instance_valid(menu):
+        return
+    var lo: Node = menu.get_node_or_null("MenuLiveOps")
+    if lo == null:
+        lo = preload("res://prototype/net/liveops.gd").new()
+        lo.name = "MenuLiveOps"
+        lo.process_mode = Node.PROCESS_MODE_ALWAYS
+        menu.add_child(lo)
+        lo.setup(menu)
+        var saved: Variant = SaveSystem.load_data().get("liveops", {})
+        lo.restore(saved if saved is Dictionary else {})
+        lo.conflict_handler = func(_info: Dictionary) -> void: pass
+    preload("res://prototype/net/account_panel.gd").open(menu, lo)
 
 func _apply_theme(n: Node) -> void:
     if n is Control:

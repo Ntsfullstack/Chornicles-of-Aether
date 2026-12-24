@@ -1,0 +1,52 @@
+{
+  "_pricing": [
+    "Rift: 1 full run = 5 rooms x 2 + elite 2 + clear 10 = 22 rift_point (data/world/aether_rift.json). Arena: 1 win = 5 arena_point (ghost_arena.gd WIN_POINTS).",
+    "Cosmetic ~ 8-12 runs/wins: rift 180/220/260 = 8.2/10.0/11.8 runs; arena 40/50/60 = 8/10/12 wins.",
+    "stone_affix_lock ~ 2-3 runs: rift 55 = 2.5 runs; arena 12 = 2.4 wins.",
+    "A run already drops 3 reforge_stone, 3 martial_tome_fragment, 4 random UR fragments: shop copies cost ~1/3-1/2 run so they top up, not replace."
+  ],
+  "shops": {
+    "rift": {
+      "title": "Cửa Hàng Rạn Nứt",
+      "currency": "rift_point",
+      "accent": "#7A3FB8",
+      "entries": [
+        {"cosmetic": "avatar_frame_rift", "kind": "frame", "color": "#9B5CFF", "price": 260},
+        {"cosmetic": "aura_rift_violet", "kind": "aura", "color": "#B57BFF", "price": 220},
+        {"cosmetic": "title_rift_walker", "kind": "title", "color": "#7A3FB8", "price": 180},
+        {"id": "stone_affix_lock", "count": 1, "price": 55, "weekly": 3},
+        {"id": "reforge_stone", "count": 1, "price": 8, "weekly": 10},
+        {"id": "martial_tome_fragment", "count": 1, "price": 6, "weekly": 15},
+        {"id": "frag_grove_staff_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_tide_trident_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_mire_fang_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_sun_staff_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_halberd_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_ember_blade_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_eclipse_wand_ur", "count": 1, "price": 8, "weekly": 10},
+        {"id": "frag_ignaros_greatsword_ur", "count": 1, "price": 8, "weekly": 10}
+      ]
+    },
+    "arena": {
+      "title": "Cửa Hàng Đấu Trường",
+      "currency": "arena_point",
+      "accent": "#B8452E",
+      "entries": [
+        {"cosmetic": "avatar_frame_arena", "kind": "frame", "color": "#E0663A", "price": 60},
+        {"cosmetic": "aura_arena_ember", "kind": "aura", "color": "#FF8A3D", "price": 50},
+        {"cosmetic": "title_arena_duelist", "kind": "title", "color": "#B8452E", "price": 40},
+        {"id": "stone_affix_lock", "count": 1, "price": 12, "weekly": 2},
+        {"id": "reforge_stone", "count": 1, "price": 2, "weekly": 10},
+        {"id": "martial_tome_fragment", "count": 1, "price": 2, "weekly": 10},
+        {"id": "frag_grove_staff_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_tide_trident_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_mire_fang_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_sun_staff_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_halberd_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_ember_blade_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_eclipse_wand_ur", "count": 1, "price": 2, "weekly": 5},
+        {"id": "frag_ignaros_greatsword_ur", "count": 1, "price": 2, "weekly": 5}
+      ]
+    }
+  }
+}

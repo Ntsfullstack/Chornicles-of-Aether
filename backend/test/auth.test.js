@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, call, newAccount } from './helpers.js';
 import { sha256Hex } from '../src/crypto.js';
+import { providerSetup, gameCenterBody } from './provider_fixtures.js';
 
 test('auth/device: tạo tài khoản, token 32 byte hex, mã khôi phục 8 ký tự', async () => {
   const env = makeEnv();
@@ -68,18 +69,32 @@ test('auth/recover: thiết bị mới lấy lại tài khoản bằng mã khôi
   assert.equal(bad.status, 400);
 });
 
-test('auth/link: Game Center / Play Games; không cho hai tài khoản cùng provider_id', async () => {
-  const env = makeEnv();
-  const a = await newAccount(env, 'ios');
-  const b = await newAccount(env, 'ios');
-  const r = await call(env, 'POST', '/api/auth/link', { token: a.token, body: { provider: 'game_center', provider_id: 'G:1234' } });
-  assert.deepEqual(r.json, { ok: true });
-  assert.equal((await call(env, 'POST', '/api/auth/link', { token: a.token, body: { provider: 'game_center', provider_id: 'G:1234' } })).status, 200);
-  const c = await call(env, 'POST', '/api/auth/link', { token: b.token, body: { provider: 'game_center', provider_id: 'G:1234' } });
-  assert.equal(c.status, 409);
-  assert.equal(c.json.error, 'already_linked');
-  assert.equal((await call(env, 'POST', '/api/auth/link', { token: b.token, body: { provider: 'steam', provider_id: 'x' } })).status, 400);
-  assert.equal((await call(env, 'POST', '/api/auth/link', { body: { provider: 'play_games', provider_id: 'x' } })).status, 401);
+test('auth/link: Game Center / Play Games (đã xác minh); không cho hai tài khoản cùng provider_id', async () => {
+  const fx = await providerSetup();
+  try {
+    const env = makeEnv(fx.env);
+    const a = await newAccount(env, 'ios');
+    const b = await newAccount(env, 'ios');
+    const gc = await gameCenterBody(fx.apple.privateKey, { player_id: 'G:1234' });
+    const r = await call(env, 'POST', '/api/auth/link', { token: a.token, body: gc });
+    assert.deepEqual(r.json, { ok: true });
+    assert.equal(env.DB.count('accounts', 'game_center_id = ?', 'G:1234'), 1);
+    assert.equal((await call(env, 'POST', '/api/auth/link', { token: a.token, body: await gameCenterBody(fx.apple.privateKey, { player_id: 'G:1234' }) })).status, 200);
+    const c = await call(env, 'POST', '/api/auth/link', { token: b.token, body: await gameCenterBody(fx.apple.privateKey, { player_id: 'G:1234' }) });
+    assert.equal(c.status, 409);
+    assert.equal(c.json.error, 'already_linked');
+    // Play Games: provider_id = sub của ID token đã kiểm.
+    const pg = await call(env, 'POST', '/api/auth/link', { token: b.token, body: { provider: 'play_games', id_token: await fx.idToken({ sub: 'pg-777' }) } });
+    assert.deepEqual(pg.json, { ok: true });
+    assert.equal(env.DB.count('accounts', 'account_id = ? AND play_games_id = ?', b.account_id, 'pg-777'), 1);
+    // provider_id client tự gửi KHÔNG còn được tin.
+    const legacy = await call(env, 'POST', '/api/auth/link', { token: a.token, body: { provider: 'play_games', provider_id: 'x' } });
+    assert.equal(legacy.status, 400);
+    assert.equal((await call(env, 'POST', '/api/auth/link', { token: b.token, body: { provider: 'steam', provider_id: 'x' } })).status, 400);
+    assert.equal((await call(env, 'POST', '/api/auth/link', { body: { provider: 'play_games', provider_id: 'x' } })).status, 401);
+  } finally {
+    fx.net.restore();
+  }
 });
 
 test('Bearer thiếu / sai → 401 unauthorized', async () => {

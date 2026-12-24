@@ -386,6 +386,7 @@ func set_stage(value: int) -> void:
         return
     var previous: int = stats.tutorial_stage
     stats.tutorial_stage = next
+    if game.has_method("_analytics_track"): game._analytics_track("tutorial_stage", {"stage": next})  # Analytics (Đợt D)
     apply_hud()
     if previous < 1 and next >= 1 and next < DONE_STAGE:
         _pulse([game.action_buttons.get("skill_one"), game.action_buttons.get("dodge")], 6.0)

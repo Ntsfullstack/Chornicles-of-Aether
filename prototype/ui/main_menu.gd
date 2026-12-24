@@ -9,12 +9,17 @@ signal continue_requested(character_id: String)
 signal training_requested
 ## Đợt B2: mở màn 5 Khay Nhân Vật (TIẾP TỤC khi có ≥2 nhân vật, ĐỔI NHÂN VẬT, hoặc khi đã đủ 5 khay).
 signal slots_requested
+## Đợt D: mở popup Tài Khoản (mã khôi phục / xoá dữ liệu tài khoản) ngay từ màn chính — prototype_entry nối.
+signal account_requested
 
 var save_data: Dictionary
 var continue_button: Button
 var switch_button: Button
 var status_label: Label
 var menu_column: VBoxContainer
+var account_button: Button
+## Đợt D: account_panel.gd mở popup vào `game.popup_layer` → ở màn chính chính là menu này.
+var popup_layer: Node
 var settings: Dictionary = {"music": 0.8, "sfx": 0.8, "vibration": true}
 
 func _ready() -> void:
@@ -22,6 +27,7 @@ func _ready() -> void:
     theme = CozyTheme.get_theme()
     process_mode = Node.PROCESS_MODE_ALWAYS
     settings = read_settings()
+    popup_layer = self
     _apply_audio()
     _build()
 
@@ -85,7 +91,21 @@ func _build() -> void:
     if OS.is_debug_build():
         # Chỉ bản debug: Phòng Tập thử mọi kỹ năng của mọi lớp, không đụng tới bản lưu.
         menu_column.add_child(_button("PHÒNG TẬP", training_requested.emit, false))
-    menu_column.add_child(_button("CÀI ĐẶT", _open_settings, false))
+    # Đợt D: CÀI ĐẶT + TÀI KHOẢN chung một hàng để khung không cao thêm.
+    var settings_row := HBoxContainer.new()
+    settings_row.name = "SettingsAccountRow"
+    settings_row.add_theme_constant_override("separation", 12)
+    menu_column.add_child(settings_row)
+    for spec: Array in [["CÀI ĐẶT", _open_settings, "SettingsButton"], ["TÀI KHOẢN", account_requested.emit, "AccountButton"]]:
+        var half := _button(str(spec[0]), spec[1], false)
+        half.name = str(spec[2])
+        half.custom_minimum_size = Vector2(234, 68)
+        half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        half.add_theme_font_size_override("font_size", 24)
+        half.clip_text = true
+        settings_row.add_child(half)
+        if spec[2] == "AccountButton":
+            account_button = half
     menu_column.add_child(_button("GHI CÔNG", _open_credits, false))
     if not OS.has_feature("mobile"):
         menu_column.add_child(_button("THOÁT", _quit_game, false))

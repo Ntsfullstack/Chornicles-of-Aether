@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import worker from '../src/index.js';
 
-const MIGRATION = fileURLToPath(new URL('../migrations/0001_init.sql', import.meta.url));
+const MIGRATIONS = ['0001_init.sql', '0002_ratelimit_analytics.sql']
+  .map((f) => fileURLToPath(new URL('../migrations/' + f, import.meta.url)));
 
 function normParam(v) {
   if (v === undefined) throw new Error('D1_TYPE_ERROR: undefined không được hỗ trợ');
@@ -78,10 +79,10 @@ export class MockD1 {
   }
 }
 
-export function makeEnv() {
+export function makeEnv(extra = {}) {
   const DB = new MockD1();
-  DB.db.exec(readFileSync(MIGRATION, 'utf8'));
-  return { DB, CORS_ORIGIN: '*' };
+  for (const m of MIGRATIONS) DB.db.exec(readFileSync(m, 'utf8'));
+  return { DB, CORS_ORIGIN: '*', ...extra };
 }
 
 /** Thời gian xử lý mỗi route (ms), cho báo cáo latency. */

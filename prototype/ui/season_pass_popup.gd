@@ -222,6 +222,7 @@ static func _tile(game: Node, season: RefCounted, lv: int, track: String, curren
     elif premium and not season.premium_owned:
         b.text = "Cao Cấp"
         b.icon = load(LOCK_ICON) as Texture2D
+        b.add_theme_color_override("icon_disabled_color", CozyTheme.INK_SOFT)
         b.expand_icon = true
         b.disabled = true
     else:
@@ -283,6 +284,7 @@ static func _after_claim(game: Node, season: RefCounted, popup: ModalPopup, on_c
 # ---------- Cao cấp (stub) ----------
 
 static func _premium_dialog(game: Node, season: RefCounted, parent: ModalPopup, on_change: Callable) -> ModalPopup:
+    if game.has_method("_analytics_track"): game._analytics_track("purchase_stub_tapped", {"product": "season_premium"})  # Analytics (Đợt D)
     var ok: bool = season.purchase_premium()
     var dialog := ModalPopup.open(game.popup_layer, "Hành Trình Cao Cấp", 900)
     dialog.name = "SeasonPremiumDialog"

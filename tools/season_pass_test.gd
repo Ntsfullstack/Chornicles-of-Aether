@@ -35,6 +35,7 @@ func _run() -> void:
     _test_clock_guard()
     _test_rollover()
     _test_save()
+    _test_account_premium()
     await _test_game_integration()
     SaveSystem.wipe()
     SaveSystem.enabled = false
@@ -236,6 +237,7 @@ func _test_clock_guard() -> void:
 
 
 func _test_rollover() -> void:
+    SaveSystem.account_set(SeasonPass.ACCOUNT_PREMIUM_KEY, {})  # Đợt D: Cao Cấp ở tài khoản — bỏ cờ S0 của test trước
     var stats := CharacterStats.new()
     var s: RefCounted = _new_pass()
     s.sync(1, EPOCH + 29 * DAY)
@@ -282,6 +284,39 @@ func _test_save() -> void:
     var junk: RefCounted = _new_pass()
     junk.restore({"xp": -50, "claimed_free": [3, 3, "2"], "daily_progress": {"d_login": "4"}, "pending_grants": "x"})
     _expect(junk.xp == 0 and junk.claimed_free == [2, 3] and junk.daily_progress["d_login"] == 4 and junk.pending_grants.is_empty(), "corrupt values sanitised")
+
+
+## Đợt D: Cao Cấp ở cấp tài khoản — một lần mua cho mọi khay của mùa đó; mùa mới tự reset; migrate cờ khay cũ.
+func _test_account_premium() -> void:
+    SaveSystem.account_set(SeasonPass.ACCOUNT_PREMIUM_KEY, {})
+    var a: RefCounted = _new_pass()
+    var b: RefCounted = _new_pass()
+    a.sync(1, T0)
+    b.sync(1, T0)
+    _expect(not a.premium_owned and not b.premium_owned, "account premium starts empty")
+    SeasonPass.debug_allow_premium = true
+    _expect(a.purchase_premium(), "slot A buys premium (debug)")
+    SeasonPass.debug_allow_premium = false
+    _expect(b.premium_owned, "slot B sees premium bought by slot A (account level)")
+    _expect((SaveSystem.account_get(SeasonPass.ACCOUNT_PREMIUM_KEY, {}) as Dictionary).get("S0", false) == true, "stored as season_premium {S0: true}")
+    _expect(not b.purchase_premium() or b.last_message == "Đã sở hữu Hành Trình Cao Cấp", "second slot does not buy again")
+    b.sync(1, EPOCH + 31 * DAY)
+    _expect(b.season_id == "S1" and not b.premium_owned, "next season resets premium for the slot that rolled over")
+    _expect(a.premium_owned, "slot still in S0 keeps S0 premium")
+    _expect("premium_owned" in b.to_save(), "old premium_owned key still written")
+    # Migrate cờ theo khay của save cũ.
+    SaveSystem.account_set(SeasonPass.ACCOUNT_PREMIUM_KEY, {})
+    var legacy: RefCounted = _new_pass()
+    legacy.restore({"season_id": "S0", "xp": 10, "premium_owned": true})
+    _expect(legacy.premium_owned and (SaveSystem.account_get(SeasonPass.ACCOUNT_PREMIUM_KEY, {}) as Dictionary).get("S0", false) == true, "legacy per-slot premium migrated to account")
+    var other: RefCounted = _new_pass()
+    other.restore({"season_id": "S0", "premium_owned": false})
+    _expect(other.premium_owned, "a slot without the flag does not lower the account flag")
+    var fresh: RefCounted = _new_pass()
+    fresh.restore({"premium_owned": true})
+    fresh.sync(1, EPOCH + 31 * DAY)
+    _expect(fresh.season_id == "S1" and fresh.premium_owned, "flag set before season known is written on first sync")
+    SaveSystem.account_set(SeasonPass.ACCOUNT_PREMIUM_KEY, {})
 
 
 # ---------- Tích hợp prototype_main ----------
@@ -415,10 +450,32 @@ func _test_game_integration() -> void:
     root.add_child(legacy)
     await process_frame
     var ls: RefCounted = legacy.season_pass
-    _expect(ls != null and ls.xp == 0 and ls.claimed_free.is_empty() and ls.daily_ids.size() > 0, "old save without season loads cleanly")
+    # Lúc load game ghi một lần "login" (ngày mới) → XP mùa = XP các nhiệm vụ login đã có trong lượt chọn hôm nay
+    # mà một lần đăng nhập hoàn thành (+ nhiệm vụ tuần "daily_mission" nếu số nhiệm vụ ngày vừa xong đủ mục tiêu).
+    var login_xp: int = _expected_login_xp(ls) if ls != null else 0
+    _expect(ls != null and ls.xp == login_xp and ls.claimed_free.is_empty() and ls.daily_ids.size() > 0, "old save without season loads cleanly (xp %d, expected %d)" % [ls.xp if ls != null else -1, login_xp])
     _expect(legacy.season_badge.visible, "old save: level 1 reward waiting")
     legacy.free()
     SaveSystem.enabled = false
+
+
+## XP mà đúng một sự kiện "login" mang lại cho lượt nhiệm vụ của `pass` (tính từ định nghĩa, không chạy record()).
+func _expected_login_xp(pass_obj: RefCounted) -> int:
+    var xp: int = 0
+    var daily_done: int = 0
+    for id: String in pass_obj.daily_ids:
+        var def: Dictionary = SeasonPass.mission_def(id)
+        if str(def.get("event", "")) == "login" and int(def.get("target", 1)) <= 1:
+            xp += int(def.get("xp", 0))
+            daily_done += 1
+    for id: String in pass_obj.weekly_ids:
+        var def: Dictionary = SeasonPass.mission_def(id)
+        var target: int = int(def.get("target", 1))
+        if str(def.get("event", "")) == "login" and target <= 1:
+            xp += int(def.get("xp", 0))
+        elif str(def.get("event", "")) == "daily_mission" and daily_done > 0 and target <= daily_done:
+            xp += int(def.get("xp", 0))
+    return xp
 
 
 func _clear_popups(game: Node) -> void:

@@ -15,6 +15,9 @@ extends RefCounted
 ## - Cao cấp: CHỈ cờ premium_owned + purchase_premium() giả (trả false, "Chưa hỗ trợ trên bản này") trừ khi bật
 ##   debug_allow_premium. KHÔNG có mã thanh toán thật.
 ## Lưu trong save chính dưới khóa "season" (to_save/restore); save cũ thiếu khóa → mặc định an toàn.
+## - Đợt D: cờ Cao Cấp ở cấp TÀI KHOẢN — SaveSystem.account_get("season_premium") = {season_id: true}, một lần mua
+##   dùng cho cả 5 khay trong mùa đó; mùa mới (season_id khác) tự về chưa sở hữu. Save khay cũ có
+##   "premium_owned": true được chuyển lên tài khoản khi restore (khóa cũ vẫn ghi để không vỡ save).
 
 const DATA_PATH := "res://data/liveops/season_pass.json"
 const EPOCH := 1767225600
@@ -24,6 +27,7 @@ const TRACK_FREE := "free"
 const TRACK_PREMIUM := "premium"
 const MAX_PENDING := 200
 const NO_OVERRIDE := -2147483648
+const ACCOUNT_PREMIUM_KEY := "season_premium"
 
 ## Bật cho bản debug/test để purchase_premium() thành công (không bao giờ bật ở bản phát hành).
 static var debug_allow_premium: bool = false
@@ -41,7 +45,19 @@ var season_ends_at: int = 0
 var xp: int = 0
 var claimed_free: Array[int] = []
 var claimed_premium: Array[int] = []
-var premium_owned: bool = false
+## Cao Cấp của MÙA HIỆN TẠI, đọc/ghi ở tài khoản (Đợt D). season_id rỗng → giữ tạm trong bộ nhớ.
+var premium_owned: bool:
+    get:
+        if season_id.is_empty():
+            return _premium_unsynced
+        var owned: Variant = SaveSystem.account_get(ACCOUNT_PREMIUM_KEY, {})
+        return owned is Dictionary and bool((owned as Dictionary).get(season_id, false))
+    set(value):
+        if season_id.is_empty():
+            _premium_unsynced = value
+            return
+        _set_account_premium(season_id, value)
+var _premium_unsynced: bool = false
 var cosmetics: Array[String] = []
 var last_seen_unix: int = 0
 var daily_key: String = ""
@@ -169,6 +185,9 @@ func sync(player_level: int = 1, now: int = -1) -> Dictionary:
     var s: Dictionary = season_at(at)
     if season_id.is_empty():
         season_id = str(s["season_id"])
+        if _premium_unsynced:  # cờ Cao Cấp đặt trước khi biết mùa → ghi lên tài khoản
+            _premium_unsynced = false
+            _set_account_premium(season_id, true)
     elif str(s["season_id"]) != season_id:
         _rollover(str(s["season_id"]))
         result["rolled"] = true
@@ -202,7 +221,7 @@ func _rollover(new_id: String) -> void:
     xp = 0
     claimed_free.clear()
     claimed_premium.clear()
-    premium_owned = false
+    # Cao Cấp theo mùa ở tài khoản: mùa mới chưa có cờ → tự "chưa sở hữu" (không xoá cờ khay khác vừa mua).
 
 
 func _queue_grant(lv: int, track: String) -> void:
@@ -443,6 +462,19 @@ func purchase_premium() -> bool:
     return true
 
 
+## Ghi cờ Cao Cấp của một mùa ở tài khoản (chỉ giữ mùa có cờ true).
+static func _set_account_premium(id: String, value: bool) -> void:
+    var raw: Variant = SaveSystem.account_get(ACCOUNT_PREMIUM_KEY, {})
+    var owned: Dictionary = (raw as Dictionary).duplicate() if raw is Dictionary else {}
+    if bool(owned.get(id, false)) == value:
+        return
+    if value:
+        owned[id] = true
+    else:
+        owned.erase(id)
+    SaveSystem.account_set(ACCOUNT_PREMIUM_KEY, owned)
+
+
 # ---------- Lưu ----------
 
 func to_save() -> Dictionary:
@@ -464,7 +496,13 @@ func restore(saved: Variant) -> void:
     xp = maxi(0, int(d.get("xp", 0)))
     claimed_free = _int_array(d.get("claimed_free", []))
     claimed_premium = _int_array(d.get("claimed_premium", []))
-    premium_owned = bool(d.get("premium_owned", false))
+    _premium_unsynced = false
+    # Migrate: cờ cũ theo khay → tài khoản (cho đúng mùa đã lưu); không bao giờ hạ cờ tài khoản.
+    if bool(d.get("premium_owned", false)):
+        if season_id.is_empty():
+            _premium_unsynced = true
+        else:
+            _set_account_premium(season_id, true)
     cosmetics = _str_array(d.get("cosmetics", []))
     last_seen_unix = maxi(0, int(d.get("last_seen_unix", 0)))
     daily_key = str(d.get("daily_key", ""))

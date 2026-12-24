@@ -2,12 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, call, newAccount } from './helpers.js';
+import { providerSetup } from './provider_fixtures.js';
 
 const BUDGET_MS = 150;
 const ROUNDS = 20;
 
 test('latency: mỗi handler < 150 ms trên mock (tham khảo)', async (t) => {
-  const env = makeEnv();
+  // Provider thật được giả lập bằng khoá sinh tại chỗ; rate limit nới rộng để đo handler (vẫn chạy qua bộ đếm D1).
+  const fx = await providerSetup();
+  t.after(() => fx.net.restore());
+  const big = [{ scope: 'account', limit: 100000, window_s: 60 }];
+  const env = makeEnv({ ...fx.env, RATE_LIMITS_JSON: JSON.stringify({ save_write: big, lb_submit: big, ghost_upload: big, auth_link: big, analytics: big }) });
+  const idToken = await fx.idToken({ sub: 'pg-me' });
   // Dữ liệu nền: 200 người chơi trên bảng và có ghost.
   const ps = [];
   for (let i = 0; i < 200; i++) {
@@ -22,7 +28,7 @@ test('latency: mỗi handler < 150 ms trên mock (tham khảo)', async (t) => {
   const cases = {
     'POST /api/auth/device': () => call(env, 'POST', '/api/auth/device', { body: { device_id: me.device_id, platform: 'android' } }),
     'POST /api/auth/recover': () => call(env, 'POST', '/api/auth/recover', { body: { recovery_code: me.recovery_code, device_id: me.device_id } }),
-    'POST /api/auth/link': () => call(env, 'POST', '/api/auth/link', { token: me.token, body: { provider: 'play_games', provider_id: 'pg-me' } }),
+    'POST /api/auth/link': () => call(env, 'POST', '/api/auth/link', { token: me.token, body: { provider: 'play_games', id_token: idToken } }),
     'POST /api/save': async () => {
       const r = await call(env, 'POST', '/api/save', { token: me.token, body: { slot: 0, updated_at: base + 1, base_updated_at: base, data: saveData } });
       base = r.json.updated_at;
@@ -37,6 +43,7 @@ test('latency: mỗi handler < 150 ms trên mock (tham khảo)', async (t) => {
     'GET /api/mail': () => call(env, 'GET', '/api/mail', { token: me.token }),
     'POST /api/mail/claim': () => call(env, 'POST', '/api/mail/claim', { token: me.token, body: { id: 'deadbeefdeadbeef' } }),
     'GET /api/season/current': () => call(env, 'GET', '/api/season/current'),
+    'POST /api/analytics/batch': () => call(env, 'POST', '/api/analytics/batch', { token: me.token, body: { events: Array.from({ length: 50 }, (_, i) => ({ name: 'rift_run_end', t: Math.floor(Date.now() / 1000), props: { rooms: 5, duration_s: 300 + i, weekly: true } })) } }),
   };
   const lines = [];
   for (const [name, fn] of Object.entries(cases)) {

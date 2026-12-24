@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kinds": {
+    "frame": {"tab": "Khung", "none": "Khung gỗ mặc định"},
+    "aura": {"tab": "Hào Quang", "none": "Không hào quang"},
+    "title": {"tab": "Danh Hiệu", "none": "Danh hiệu Chuyển Chức (mặc định)"}
+  },
+  "cosmetics": {
+    "avatar_frame_season_bronze": {
+      "kind": "frame", "order": 10,
+      "name": "Khung Avatar Mùa · Đồng",
+      "desc": "Viền đồng ấm cho người mới bước vào mùa.",
+      "source": "Hành Trình Mùa cấp 1 (Cao Cấp)",
+      "visual": {"color": "#C8844A", "accent": "#F2C58E", "width": 6.0, "style": "plain"}
+    },
+    "avatar_frame_season_silver": {
+      "kind": "frame", "order": 11,
+      "name": "Khung Avatar Mùa · Bạc",
+      "desc": "Viền bạc sáng với bốn đinh tán.",
+      "source": "Hành Trình Mùa cấp 20 (Cao Cấp)",
+      "visual": {"color": "#C9D3DE", "accent": "#FFFFFF", "width": 7.0, "style": "studs"}
+    },
+    "avatar_frame_season_gold": {
+      "kind": "frame", "order": 12,
+      "name": "Khung Avatar Mùa · Vàng",
+      "desc": "Viền vàng ròng, tám đinh tán lấp lánh.",
+      "source": "Hành Trình Mùa cấp 40 (Cao Cấp)",
+      "visual": {"color": "#F0B43C", "accent": "#FFF1B0", "width": 8.0, "style": "gems"}
+    },
+    "avatar_frame_top1": {
+      "kind": "frame", "order": 1,
+      "name": "Khung Avatar Quán Quân",
+      "desc": "Vương miện tím-vàng dành cho người đứng đầu.",
+      "source": "Top 1% Bảng Xếp Hạng tuần",
+      "visual": {"color": "#B07CFF", "accent": "#FFD36B", "width": 9.0, "style": "crown", "pulse": true}
+    },
+    "avatar_frame_top5": {
+      "kind": "frame", "order": 2,
+      "name": "Khung Avatar Tinh Anh",
+      "desc": "Viền ngọc lam đôi của nhóm tinh anh.",
+      "source": "Top 5% Bảng Xếp Hạng tuần",
+      "visual": {"color": "#4FD1C5", "accent": "#D7FFF9", "width": 8.0, "style": "double"}
+    },
+    "avatar_frame_top10": {
+      "kind": "frame", "order": 3,
+      "name": "Khung Avatar Thách Đấu",
+      "desc": "Viền xanh lam của những người thách đấu.",
+      "source": "Top 10% Bảng Xếp Hạng tuần",
+      "visual": {"color": "#5B8CFF", "accent": "#CFE0FF", "width": 7.0, "style": "studs"}
+    },
+    "avatar_frame_rift": {
+      "kind": "frame", "order": 20,
+      "name": "Khung Avatar Rạn Nứt",
+      "desc": "Viền tím nứt vỡ, rỉ ánh Aether.",
+      "source": "Cửa Hàng Rạn Nứt",
+      "visual": {"color": "#8A4DFF", "accent": "#E2CCFF", "width": 7.0, "style": "dashed"}
+    },
+    "avatar_frame_arena": {
+      "kind": "frame", "order": 21,
+      "name": "Khung Avatar Đấu Trường",
+      "desc": "Viền đỏ than hồng của đấu sĩ.",
+      "source": "Cửa Hàng Đấu Trường Bóng Ma",
+      "visual": {"color": "#E2553A", "accent": "#FFC27A", "width": 7.0, "style": "gems"}
+    },
+    "aura_season_mist": {
+      "kind": "aura", "order": 10,
+      "name": "Hào Quang Sương Lam",
+      "desc": "Một vòng sương lam nhẹ quanh chân.",
+      "source": "Hành Trình Mùa cấp 10 (Cao Cấp)",
+      "visual": {"color": "#7FC8FF", "style": "ring", "speed": 0.25, "intensity": 0.55}
+    },
+    "aura_season_starfall": {
+      "kind": "aura", "order": 11,
+      "name": "Hào Quang Sao Rơi",
+      "desc": "Những đốm sao vàng xoay chậm dưới chân.",
+      "source": "Hành Trình Mùa cấp 30 (Cao Cấp)",
+      "visual": {"color": "#FFE08A", "style": "stars", "speed": 0.35, "intensity": 0.7}
+    },
+    "aura_season_aether": {
+      "kind": "aura", "order": 12,
+      "name": "Hào Quang Aether",
+      "desc": "Vòng phù văn Aether xoay hai chiều.",
+      "source": "Hành Trình Mùa cấp 50 (Cao Cấp)",
+      "visual": {"color": "#9C7BFF", "style": "runes", "speed": 0.45, "intensity": 0.75}
+    },
+    "aura_top1": {
+      "kind": "aura", "order": 1,
+      "name": "Hào Quang Quán Quân",
+      "desc": "Vầng sáng vàng thánh của người đứng đầu.",
+      "source": "Top 1% Bảng Xếp Hạng tuần",
+      "visual": {"color": "#FFD36B", "style": "runes", "speed": 0.6, "intensity": 0.9}
+    },
+    "aura_top5": {
+      "kind": "aura", "order": 2,
+      "name": "Hào Quang Tinh Anh",
+      "desc": "Vòng ngọc lam lấp lánh sao.",
+      "source": "Top 5% Bảng Xếp Hạng tuần",
+      "visual": {"color": "#4FD1C5", "style": "stars", "speed": 0.5, "intensity": 0.8}
+    },
+    "aura_rift_violet": {
+      "kind": "aura", "order": 20,
+      "name": "Hào Quang Tím Rạn Nứt",
+      "desc": "Vòng tím đứt quãng như vết nứt không gian.",
+      "source": "Cửa Hàng Rạn Nứt",
+      "visual": {"color": "#A35BFF", "style": "ring", "speed": 0.4, "intensity": 0.75}
+    },
+    "aura_arena_ember": {
+      "kind": "aura", "order": 21,
+      "name": "Hào Quang Than Hồng",
+      "desc": "Than hồng đỏ cam âm ỉ quanh đấu sĩ.",
+      "source": "Cửa Hàng Đấu Trường Bóng Ma",
+      "visual": {"color": "#FF7A3A", "style": "stars", "speed": 0.55, "intensity": 0.8}
+    },
+    "title_season_wanderer": {
+      "kind": "title", "order": 10,
+      "name": "Lữ Khách Mùa",
+      "desc": "Danh hiệu cho người đi hết nửa chặng mùa.",
+      "source": "Hành Trình Mùa cấp 25 (Cao Cấp)",
+      "visual": {"color": "#8FD3FF"}
+    },
+    "title_season_legend": {
+      "kind": "title", "order": 11,
+      "name": "Huyền Thoại Mùa",
+      "desc": "Danh hiệu cho người chạm cấp mùa tối đa.",
+      "source": "Hành Trình Mùa cấp 50 (Cao Cấp)",
+      "visual": {"color": "#FFC94A"}
+    },
+    "title_rift_walker": {
+      "kind": "title", "order": 20,
+      "name": "Kẻ Bước Qua Rạn Nứt",
+      "desc": "Danh hiệu của người quen đường trong Rạn Nứt Aether.",
+      "source": "Cửa Hàng Rạn Nứt",
+      "visual": {"color": "#B98BFF"}
+    },
+    "title_arena_duelist": {
+      "kind": "title", "order": 21,
+      "name": "Đấu Sĩ Bóng Ma",
+      "desc": "Danh hiệu của người thắng nhiều trận Đấu Trường.",
+      "source": "Cửa Hàng Đấu Trường Bóng Ma",
+      "visual": {"color": "#FF8A5B"}
+    }
+  }
+}
