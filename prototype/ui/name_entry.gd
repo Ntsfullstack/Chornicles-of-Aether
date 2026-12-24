@@ -6,6 +6,7 @@ extends Control
 signal confirmed(player_name: String)
 
 const MAX_LENGTH := 16
+const NameFilter := preload("res://prototype/net/name_filter.gd")
 const FIRST := ["Aren", "Lyss", "Kael", "Mira", "Dorin", "Elara", "Tobin", "Seren", "Rowan", "Isolde", "Garrick", "Nyra",
     "Bran", "Talia", "Orrin", "Vesper", "Corin", "Ilsa", "Fenwick", "Aveline", "Thorne", "Wren", "Edric", "Liora"]
 const EPITHET := ["Gió Lam", "Sao Rơi", "Bạch Triều", "Tro Bạc", "Đá Xám", "Lửa Sớm", "Mây Bắc", "Trăng Non"]
@@ -106,6 +107,9 @@ func _validate() -> bool:
     var text: String = clean(_input.text)
     var ok: bool = text.length() >= 2
     _hint.text = "" if ok else "Tên cần ít nhất 2 ký tự"
+    if ok and not NameFilter.allowed(text):
+        ok = false
+        _hint.text = "Tên này không dùng được, hãy chọn tên khác"
     _confirm.disabled = not ok
     return ok
 

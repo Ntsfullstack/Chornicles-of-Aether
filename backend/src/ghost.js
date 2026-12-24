@@ -21,9 +21,10 @@ export async function handleUpload(request, env, auth) {
   if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
     throw new HttpError(400, 'bad_request', { field: 'snapshot' });
   }
+  const name = cleanName(snapshot.name);
+  if ('name' in snapshot) snapshot.name = name; // snapshot cũng được gửi cho người khác
   const text = JSON.stringify(snapshot);
   if (byteLength(text) > MAX_SNAPSHOT_BYTES) throw new HttpError(413, 'too_large');
-  const name = cleanName(snapshot.name);
   const t = nowSec();
   const hash = await accountHash(auth.account_id);
   await env.DB.batch([
@@ -73,7 +74,7 @@ export async function handleMatch(request, env, auth, url) {
   return ok(env, {
     ghost: {
       account_hash: row.account_hash,
-      name: row.name,
+      name: row.name || 'Lữ Khách ' + row.account_hash.slice(0, 4).toUpperCase(),
       class_id: row.class_id,
       level: row.level,
       power: row.power,

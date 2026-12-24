@@ -161,6 +161,21 @@ func was_pushed(slot: int, at: int) -> bool:
 	return false
 
 
+## Vân tay nội dung lần đồng bộ gần nhất (phần tài khoản): biết máy này có đổi gì từ đó không.
+func sync_hash(slot: int) -> String:
+	return str(_sync_of(_state(), slot).get("hash", ""))
+
+
+func set_sync_hash(slot: int, value: String) -> void:
+	var d: Dictionary = _state()
+	var all: Dictionary = d.get("sync", {}) if d.get("sync") is Dictionary else {}
+	var one: Dictionary = _sync_of(d, slot)
+	one["hash"] = value
+	all[str(slot)] = one
+	d["sync"] = all
+	_store(d)
+
+
 func set_known(slot: int, at: int) -> void:
 	_store_sync(slot, at, -1)
 

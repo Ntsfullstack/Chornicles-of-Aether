@@ -1,11 +1,14 @@
 extends SceneTree
 ## Cloud save giữa 2 máy với server giả có trạng thái (cùng luật 409 như backend/src/save.js):
-## nén save, thoát game mất trả lời, khôi phục tài khoản trên máy mới, đổi tài khoản, xoá tài khoản, hỏi analytics.
+## phần tài khoản (Rương Chung, trang phục, quà), lọc tên, giới hạn Đấu Bóng Ma, nén save, thoát game mất trả lời, khôi phục tài khoản trên máy mới, đổi tài khoản, xoá tài khoản, hỏi analytics.
 ##   Godot --headless --path . --script res://tools/cloud_save_test.gd
 
 const NetClient := preload("res://prototype/net/net_client.gd")
 const LiveOps := preload("res://prototype/net/liveops.gd")
 const Entry := preload("res://prototype/prototype_entry.gd")
+const AccountSync := preload("res://prototype/net/account_sync.gd")
+const NameFilter := preload("res://prototype/net/name_filter.gd")
+const GhostArena := preload("res://prototype/net/ghost_arena.gd")
 const BODY_LIMIT := 256 * 1024
 
 var failed: bool = false
@@ -151,6 +154,9 @@ func _run() -> void:
 	_expect(not lo.online() and lo.net.sent_count == before and not saves.has("acc1:0"), "deleted account stays offline after restart")
 	lo.net.set_opted_out(false)
 	_expect(lo.online(), "player can turn online back on")
+	await _account_checks()
+	_name_checks()
+	_arena_checks()
 	# Hỏi analytics đúng một lần, mặc định tắt.
 	var host := Control.new()
 	root.add_child(host)
@@ -169,6 +175,100 @@ func _run() -> void:
 	SaveSystem.enabled = false
 	print("cloud_save_test: %s" % ("FAIL" if failed else "PASS"))
 	quit(1 if failed else 0)
+
+
+func _acc(key: String) -> Variant:
+	return SaveSystem.account().get(key)
+
+
+func _stash_count(id: String) -> int:
+	var n: int = 0
+	for entry: Dictionary in _acc("shared_stash"):
+		if str(entry["id"]) == id:
+			n += int(entry.get("count", 1))
+	return n
+
+
+func _account_checks() -> void:
+	var gear: String = ""
+	for id: String in ["sword_ancient", "axe_terracotta", "dagger_traveler"]:
+		var item: ItemData = ItemDB.get_item(id)
+		if item != null and not item.stackable():
+			gear = id
+	_expect(not gear.is_empty() and ItemDB.get_item("stone_affix_lock").stackable(), "test items exist (%s)" % gear)
+	for d: String in ["D", "E"]:
+		DirAccess.make_dir_recursive_absolute(_base.path_join(d))
+	var lo: Node = _device("D")
+	var acc: Dictionary = SaveSystem.account()
+	acc["shared_stash"] = [{"id": gear, "count": 1, "level": 7}, {"id": "stone_affix_lock", "count": 4}]
+	acc["cosmetics"] = {"owned": ["aura_top1"], "equipped": {"aura": "aura_top1"}}
+	acc["season_premium"] = {"S11": true}
+	acc["daily"] = {"login_days_count": 5, "seven_day_claimed": [1, 2, 3], "last_daily_reset_date": "2026-12-20", "first_play_date": "2026-12-01"}
+	SaveSystem.save_account()
+	await lo.account_sync()
+	var account: String = lo.net.account_id()
+	var blob: String = JSON.stringify(LiveOps.unpack_save(saves[account + ":15"]["data"]))
+	_expect(saves.has(account + ":15") and not blob.contains("session_token") and not blob.contains("CODE") and not blob.contains("device_id"), "account part uploaded without any login data")
+	var sent: int = lo.net.sent_count
+	await lo.push_account()
+	_expect(lo.net.sent_count == sent, "nothing changed → nothing sent")
+	# Máy mới: khôi phục lấy lại tất cả, giữ cả đồ đang có trên máy mới.
+	lo = _device("E")
+	SaveSystem.account()["shared_stash"] = [{"id": gear, "count": 1, "level": 2}, {"id": "stone_affix_lock", "count": 1}]
+	SaveSystem.account()["daily"] = {"login_days_count": 1, "seven_day_claimed": [1], "last_daily_reset_date": "2026-12-24", "first_play_date": "2026-12-24"}
+	SaveSystem.save_account()
+	await lo.recover_account("CODE" + account.to_upper())
+	_expect(_stash_count(gear) == 2 and _stash_count("stone_affix_lock") == 4, "stash merged: no gear lost, stacks not doubled")
+	_expect("aura_top1" in _acc("cosmetics")["owned"] and bool(_acc("season_premium")["S11"]), "cosmetics and season premium restored")
+	_expect(int(_acc("daily")["login_days_count"]) == 5 and (_acc("daily")["seven_day_claimed"] as Array).size() == 3
+		and str(_acc("daily")["first_play_date"]) == "2026-12-01", "claimed gifts stay claimed")
+	await lo.push_account()
+	# Máy D không đổi gì → nhận nguyên bản mới; đồ đã lấy ra ở E không sống lại ở D.
+	SaveSystem.account()["shared_stash"] = [{"id": "stone_affix_lock", "count": 1}]
+	SaveSystem.save_account()
+	await lo.push_account()
+	lo = _device("D")
+	await lo.account_sync()
+	_expect(_stash_count(gear) == 0 and _stash_count("stone_affix_lock") == 1, "unchanged device follows the cloud, no duplicated items")
+	lo = _device("D")
+	_expect(_stash_count("stone_affix_lock") == 1 and lo.net.session_token() != "", "account data persisted to disk")
+	# Cả hai cùng đổi trong lúc mất trả lời.
+	SaveSystem.account()["shared_stash"] = [{"id": "stone_affix_lock", "count": 9}]
+	SaveSystem.save_account()
+	drop_reply = true
+	await lo.push_account()
+	drop_reply = false
+	SaveSystem.account()["shared_stash"] = [{"id": "stone_affix_lock", "count": 2}]
+	SaveSystem.save_account()
+	await lo.push_account()
+	_expect(int((LiveOps.unpack_save(saves[account + ":15"]["data"])["shared_stash"] as Array)[0]["count"]) == 2 and _stash_count("stone_affix_lock") == 2,
+		"lost reply: own older upload is not merged back")
+
+
+func _name_checks() -> void:
+	var missed: Array = ["Fuck", "f.u.c.k", "FUUUUCK", "sh1t", "xXb1tchXx", "Lồn", "thằng cặc", "dcm", "Hijo de Puta", "Cabrón", "Admin"].filter(NameFilter.allowed)
+	_expect(missed.is_empty(), "bad names blocked %s" % [missed])
+	var good: Array = ["Lớn", "Các Bạn", "Dịu Dàng", "Phúc", "Bích", "Scunthorpe", "Niger", "Lữ Khách 1234", "Đức", "Computa", "太郎"]
+	for first: String in NameEntry.FIRST:
+		for epithet: String in NameEntry.EPITHET:
+			good.append("%s %s" % [first, epithet])
+	var wrong: Array = good.filter(func(n: String) -> bool: return not NameFilter.allowed(n))
+	_expect(wrong.is_empty(), "normal and random names allowed %s" % [wrong])
+	var entry := NameEntry.open(root, "Pháp Sư", "Sh1t")
+	_expect(entry._confirm.disabled and not entry._hint.text.is_empty(), "name screen refuses a bad name with a hint")
+	entry._input.text = "Elara"
+	_expect(entry._validate() and not entry._confirm.disabled, "name screen accepts a good name")
+	entry.queue_free()
+
+
+func _arena_checks() -> void:
+	SaveSystem.account_set(GhostArena.ACCOUNT_KEY, {})
+	var paid: int = 0
+	for i in 8:
+		paid += int(GhostArena.take_rewarded_win("2026-12-24"))
+	_expect(paid == GhostArena.DAILY_REWARDED_WINS and GhostArena.rewarded_left("2026-12-24") == 0, "only 5 rewarded wins per day (%d)" % paid)
+	_expect(GhostArena.rewarded_left("2026-12-23") == 0, "turning the clock back gives nothing")
+	_expect(GhostArena.rewarded_left("2026-12-25") == 5 and GhostArena.take_rewarded_win("2026-12-25") and GhostArena.rewarded_left("2026-12-25") == 4, "next day resets")
 
 
 func _expect(ok: bool, message: String) -> void:

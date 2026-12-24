@@ -107,6 +107,7 @@ func _show_menu() -> void:
     layer.add_child(menu)
     if NetClientScript.live_allowed():
         ask_analytics_once(menu)
+        _menu_liveops(menu).account_sync()  # nền; vào game giữa chừng thì bỏ dở, lần sau làm lại
 
 const NetClientScript := preload("res://prototype/net/net_client.gd")
 
@@ -130,6 +131,13 @@ static func ask_analytics_once(host: Node) -> ModalPopup:
 func _open_menu_account(menu: MainMenu) -> void:
     if not is_instance_valid(menu):
         return
+    var panel: ModalPopup = preload("res://prototype/net/account_panel.gd").open(menu, _menu_liveops(menu))
+    # Vừa tải nhân vật về: dựng lại menu để nút Tiếp Tục / Khay nhận ra.
+    panel.closed.connect(func() -> void:
+        if is_instance_valid(menu) and menu.has_meta("slots_restored"):
+            _show_menu.call_deferred())
+
+func _menu_liveops(menu: MainMenu) -> Node:
     var lo: Node = menu.get_node_or_null("MenuLiveOps")
     if lo == null:
         lo = preload("res://prototype/net/liveops.gd").new()
@@ -141,11 +149,7 @@ func _open_menu_account(menu: MainMenu) -> void:
         lo.restore(saved if saved is Dictionary else {})
         lo.conflict_handler = func(_info: Dictionary) -> void: pass
         lo.slots_restored.connect(func(_count: int) -> void: menu.set_meta("slots_restored", true))
-    var panel: ModalPopup = preload("res://prototype/net/account_panel.gd").open(menu, lo)
-    # Vừa tải nhân vật về: dựng lại menu để nút Tiếp Tục / Khay nhận ra.
-    panel.closed.connect(func() -> void:
-        if is_instance_valid(menu) and menu.has_meta("slots_restored"):
-            _show_menu.call_deferred())
+    return lo
 
 func _apply_theme(n: Node) -> void:
     if n is Control:

@@ -11,6 +11,7 @@ extends Node
 
 const Week := preload("res://prototype/net/week.gd")
 const NetClient := preload("res://prototype/net/net_client.gd")
+const AccountSync := preload("res://prototype/net/account_sync.gd")
 const POOL_PATH := "res://data/liveops/mutators.json"
 const PUSH_INTERVAL := 60.0
 const BOARDS: Array[String] = ["rift_week", "spire"]
@@ -31,6 +32,7 @@ var state: Dictionary = {}
 var _last_push_ms: int = -1000000
 var _push_scheduled: bool = false
 var _pushing: bool = false
+var _account_busy: bool = false
 var _conflict_open: bool = false
 ## Gọi khi có xung đột (test thay bằng hàm ghi nhận). Mặc định mở popup.
 var conflict_handler: Callable = Callable()
@@ -266,6 +268,7 @@ func note_saved() -> void:
 ## Thoát game: đẩy ngay (không đợi kết quả).
 func on_quit() -> void:
 	if online() and SaveSystem.enabled:
+		push_account()
 		push_save()
 	if net != null and net.has_method("flush_analytics"):
 		net.flush_analytics(true)  # Analytics (Đợt D)
@@ -290,6 +293,7 @@ func push_save(force_base: int = -1) -> Dictionary:
 		{"slot": slot, "updated_at": updated_at, "base_updated_at": base, "data": pack_save(data)}, "save:%d" % slot)
 	_pushing = false
 	_handle_save_result(res, slot)
+	push_account()
 	return res
 
 
@@ -313,6 +317,54 @@ func _handle_save_result(res: Dictionary, slot: int = -1) -> void:
 func _on_queue_item_done(key: String, res: Dictionary) -> void:
 	if key.begins_with("save:"):
 		_handle_save_result(res, int(key.trim_prefix("save:")))
+
+
+# ---------- Phần tài khoản (Rương Chung, trang phục, quyền Mùa, 7 Ngày...) ----------
+
+## Chỉ gọi ở menu chính (chưa vào game): trong game, 7 Ngày/Mùa đang nằm trong bộ nhớ và sẽ ghi đè bản vừa gộp.
+func account_sync() -> void:
+	if not online() or _account_busy or not SaveSystem.account_persistent() or game != null and game.get("char_stats") != null:
+		return
+	_account_busy = true
+	var slot: int = AccountSync.CLOUD_SLOT
+	var res: Dictionary = await net.api("GET", "/api/save?slot=%d" % slot)
+	if bool(res.get("ok", false)):
+		var server_at: int = int(res.get("updated_at", 0))
+		if net.was_pushed(slot, server_at):
+			net.set_known(slot, server_at)
+		var cloud: Dictionary = unpack_save(res.get("data"))
+		if not cloud.is_empty() and server_at > net.known_at(slot):
+			var local: Dictionary = AccountSync.snapshot()
+			var unchanged: bool = AccountSync.digest(local) == net.sync_hash(slot)
+			if AccountSync.apply(cloud if unchanged else AccountSync.merge(local, cloud)):
+				net.set_known(slot, server_at)
+				net.set_sync_hash(slot, AccountSync.digest(cloud))
+	_account_busy = false
+	await push_account()
+
+
+## Đẩy phần tài khoản nếu có thay đổi. Server có bản lạ → 409: bỏ qua, lần vào menu sau sẽ gộp.
+func push_account() -> void:
+	if not online() or _account_busy or not SaveSystem.account_persistent():
+		return
+	var slot: int = AccountSync.CLOUD_SLOT
+	var data: Dictionary = AccountSync.snapshot()
+	var digest: String = AccountSync.digest(data)
+	if data.is_empty() or digest == net.sync_hash(slot):
+		return
+	_account_busy = true
+	var at: int = maxi(Week.now_unix(), net.known_at(slot) + 1)
+	net.note_pushed(slot, at)
+	var res: Dictionary = await net.api("POST", "/api/save",
+		{"slot": slot, "updated_at": at, "base_updated_at": net.known_at(slot), "data": pack_save(data)})
+	_account_busy = false
+	if bool(res.get("ok", false)):
+		net.set_known(slot, int(res.get("updated_at", 0)))
+		net.set_sync_hash(slot, digest)
+	elif int(res.get("code", 0)) == 409 and net.was_pushed(slot, int(res.get("server_updated_at", 0))) \
+			and int(res.get("server_updated_at", 0)) > net.known_at(slot):
+		net.set_known(slot, int(res["server_updated_at"]))
+		await push_account()
 
 
 func _raise_conflict(server_data: Variant, server_at: int) -> void:
@@ -607,6 +659,7 @@ func recover_account(code: String) -> Dictionary:
 		res["restored"] = restored
 		if restored > 0:
 			slots_restored.emit(restored)
+		await account_sync()
 		cloud_check()
 	return res
 

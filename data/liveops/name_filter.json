@@ -1,0 +1,12 @@
+{
+  "leet": {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"},
+  "fold": {
+    "a": "àáảãạăằắẳẵặâầấẩẫậäåā", "c": "ç", "d": "đ", "e": "èéẻẽẹêềếểễệëē", "i": "ìíỉĩịïîī", "n": "ñ",
+    "o": "òóỏõọôồốổỗộơờớởỡợöøō", "s": "š", "u": "ùúủũụưừứửữựüûū", "y": "ỳýỷỹỵÿ", "z": "ž"
+  },
+  "contains": ["fuck", "motherf", "nigger", "nigga", "faggot", "asshole", "bitch", "whore", "pussy", "blowjob", "porn", "hitler",
+    "arschloch", "hurensohn", "fotze", "wichser", "hijodeputa", "connard", "salope", "encule", "caralho", "buceta", "kontol", "ngentot"],
+  "words": ["địt", "đụ", "đụt", "đéo", "đĩ", "điếm", "lồn", "cặc", "buồi", "dái", "đcm", "đkm", "đmm", "djt", "dcm", "dkm", "dmm", "vcl", "vkl", "clgt", "cmm"],
+  "words_folded": ["cunt", "shit", "slut", "rape", "rapist", "nazi", "penis", "vagina", "puta", "puto", "mierda", "cabron", "pendejo", "maricon",
+    "putain", "pute", "merda", "porra", "viado", "memek", "bangsat", "jancok", "admin", "administrator", "moderator", "gamemaster"]
+}

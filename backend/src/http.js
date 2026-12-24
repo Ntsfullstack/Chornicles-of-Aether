@@ -1,5 +1,7 @@
 // Tiện ích HTTP dùng chung: JSON response, lỗi có mã, CORS, đọc body có giới hạn.
 
+import { nameAllowed } from './name_filter.js';
+
 export const MAX_BODY_BYTES = 256 * 1024;
 
 export class HttpError extends Error {
@@ -107,7 +109,8 @@ export function reqStr(obj, key, re, maxLen = 128) {
 export function cleanName(v) {
   if (typeof v !== 'string') return '';
   // eslint-disable-next-line no-control-regex
-  return v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24);
+  const name = v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24);
+  return nameAllowed(name) ? name : ''; // tên xấu → rỗng: nơi gọi tự dùng tên mặc định
 }
 
 export const CLASS_ID_RE = /^[a-z0-9_]{1,32}$/;

@@ -6,6 +6,10 @@ extends Node
 
 const Arena := preload("res://prototype/world/endgame_arena.gd")
 const WIN_POINTS := 5
+## Mỗi ngày (UTC) chỉ 5 trận thắng đầu có điểm, tính chung cả tài khoản (5 khay). Hết lượt vẫn đấu được.
+const DAILY_REWARDED_WINS := 5
+const ACCOUNT_KEY := "arena_daily"
+const Week := preload("res://prototype/net/week.gd")
 const HP_RATIO := 9.0
 const ATTACK_RATIO := 2.0
 ## Lớp của bóng ma → phòng hầm (boss hầm đó làm thân bóng ma).
@@ -34,6 +38,27 @@ func owns(node: Node) -> bool:
 
 func update(_delta: float) -> void:
 	pass
+
+
+static func rewarded_left(today: String = "") -> int:
+	var raw: Variant = SaveSystem.account_get(ACCOUNT_KEY, {})
+	var d: Dictionary = raw if raw is Dictionary else {}
+	# Chỉnh lùi đồng hồ không mở lại lượt: ngày đã lưu mới hơn thì vẫn dùng ngày đó.
+	if (today if not today.is_empty() else Week.day_key()) > str(d.get("day", "")):
+		return DAILY_REWARDED_WINS
+	return maxi(0, DAILY_REWARDED_WINS - int(d.get("wins", 0)))
+
+
+## Dùng một lượt có thưởng. false = hôm nay đã hết.
+static func take_rewarded_win(today: String = "") -> bool:
+	var day: String = today if not today.is_empty() else Week.day_key()
+	var left: int = rewarded_left(day)
+	if left <= 0:
+		return false
+	var raw: Variant = SaveSystem.account_get(ACCOUNT_KEY, {})
+	var stored: String = str((raw as Dictionary).get("day", "")) if raw is Dictionary else ""
+	SaveSystem.account_set(ACCOUNT_KEY, {"day": day if day > stored else stored, "wins": DAILY_REWARDED_WINS - left + 1})
+	return true
 
 
 ## Máu/công của bóng ma: chuẩn boss Rạn Nứt ở cấp bóng ma × tỉ lệ chỉ số snapshot / chỉ số người chơi.
@@ -94,7 +119,8 @@ func _finish(won: bool) -> void:
 	running = false
 	last_result = "win" if won else "lose"
 	boss = null
-	if won:
+	var rewarded: bool = won and take_rewarded_win()
+	if rewarded:
 		var item: ItemData = ItemDB.get_item("arena_point")
 		if item != null:
 			game.char_stats.add_item(item, WIN_POINTS)
@@ -102,7 +128,8 @@ func _finish(won: bool) -> void:
 	arena = null
 	if won:
 		Sfx.stinger(&"victory")
-		game._show_progress_banner(Loc.t("Thắng Bóng Ma · +%d Điểm Đấu Trường") % WIN_POINTS)
+		game._show_progress_banner(Loc.t("Thắng Bóng Ma · +%d Điểm Đấu Trường") % WIN_POINTS if rewarded
+			else Loc.t("Thắng Bóng Ma · hôm nay đã nhận đủ điểm"))
 	else:
 		game._show_combat_text(Loc.t("Bóng Ma đã thắng · quay về làng"))
 	fight_finished.emit(won)

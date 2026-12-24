@@ -18,6 +18,9 @@ static func open(game: Node, liveops: Node, arena_mode: Node) -> ModalPopup:
 		game.char_stats.count_of("arena_point")], 24, CozyTheme.WOOD_DARK)
 	stats.name = "PowerLabel"
 	popup.body.add_child(stats)
+	var left := _label(Loc.t("Trận thắng có thưởng hôm nay: còn %d/%d") % [GhostArena.rewarded_left(), GhostArena.DAILY_REWARDED_WINS], 21, CozyTheme.INK_SOFT)
+	left.name = "DailyLeft"
+	popup.body.add_child(left)
 	preload("res://prototype/ui/endgame_shop_popup.gd").add_entry_button(game, popup.body, "arena")  # Đợt D: Cửa Hàng Đấu Trường
 	if not liveops.online():
 		var off := _label("Ngoại tuyến · bạn sẽ đấu với Bóng Ma Aether sinh từ chính sức mạnh của mình.", 21, Color("#7A3FB8"))

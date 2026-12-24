@@ -414,7 +414,14 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 - Suite đầy đủ 55/55 và `cloud_save_test` đạt. Sau suite, server thật có 0 tài khoản: không test nào chạm vào.
 
 ### Còn thiếu
-- Dữ liệu cấp tài khoản (Rương Chung, trang phục, quyền Mùa) **chưa** được lưu đám mây, chỉ có nhân vật.
 - Chưa thử trên điện thoại thật.
 - Trước khi lên store cần trang Chính Sách Quyền Riêng Tư và khai báo dữ liệu thu thập.
-- Tên người chơi hiện công khai trên bảng xếp hạng, chưa có bộ lọc từ cấm.
+
+## CHẶNG 7 — Lưu đám mây phần tài khoản, lọc tên, giới hạn Đấu Bóng Ma
+
+- **Phần tài khoản lên đám mây** (`prototype/net/account_sync.gd`, khay server 15): Rương Chung, trang phục, quyền Mùa, 7 Ngày + Đèn, cộng hưởng, thám hiểm, lượt Đấu Bóng Ma. Không gửi phiên đăng nhập, mã khôi phục hay cờ thống kê.
+  - Tải về và gộp chỉ ở menu chính; trong game chỉ đẩy lên.
+  - Máy không đổi gì thì nhận nguyên bản đám mây. Hai máy cùng đổi thì tự gộp, không hỏi: không mất đồ, quà đã nhận vẫn tính là đã nhận.
+  - Giới hạn: nếu cả hai máy cùng đổi Rương Chung khi chưa đồng bộ, món đã lấy ra ở một máy có thể xuất hiện lại. Chọn vậy để không bao giờ làm mất đồ.
+- **Lọc tên**: danh sách chung `data/liveops/name_filter.json`; game báo ngay ở màn đặt tên, server thay tên xấu bằng "Lữ Khách XXXX" trên bảng xếp hạng và bóng ma. Thêm từ mới phải sửa cả `backend/src/name_filter.js` (có test so khớp) rồi deploy lại.
+- **Đấu Bóng Ma**: 5 trận thắng đầu mỗi ngày (UTC, tức 7 giờ sáng Việt Nam) có điểm, tính chung cả 5 khay. Hết lượt vẫn đấu được, không có điểm. Chỉnh lùi đồng hồ không mở lại lượt.
