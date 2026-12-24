@@ -256,7 +256,7 @@ Không có `CF-Connecting-IP` (chỉ khi chạy local/test) thì bỏ qua luật
   | `village_upgrade` | `building` (chuỗi), `level` |
   | `purchase_stub_tapped` | `product` (chuỗi) |
 - Lưu thô vào `analytics_events` (hash tài khoản, ngày UTC, tên, props JSON). Cron hằng ngày gộp vào `analytics_daily` (`count`, `uniques`, và với mỗi prop số `{avg, p50, p90, max}`, prop bool → `<prop>_true`), rồi xoá dữ liệu thô > 30 ngày. Xem qua `GET /api/admin/analytics/daily`.
-- Client (`prototype/net/liveops.gd` → `track(name, props)`): hàng chờ tối đa 200 sự kiện lưu ở tài khoản, gửi lô tối đa 1 lần / 60 s và lúc thoát; BASE_URL rỗng thì chỉ giữ hàng chờ, không gửi request nào; người chơi tắt được bằng công tắc "Gửi dữ liệu sử dụng ẩn danh" trong bảng Tài khoản (`analytics_enabled`, mặc định bật). Tắt → xoá hàng chờ và không ghi thêm.
+- Client (`prototype/net/liveops.gd` → `track(name, props)`): hàng chờ tối đa 200 sự kiện lưu ở tài khoản, gửi lô tối đa 1 lần / 60 s và lúc thoát; BASE_URL rỗng thì chỉ giữ hàng chờ, không gửi request nào; người chơi tắt được bằng công tắc "Gửi dữ liệu sử dụng ẩn danh" trong bảng Tài khoản (`analytics_enabled`, mặc định tắt, hỏi một lần ở menu chính). Tắt → xoá hàng chờ và không ghi thêm.
 
 ### Ghi chú quyền riêng tư cho analytics
 - Không lưu `account_id`, `device_id`, IP, vị trí, định danh quảng cáo hay văn bản tự do. Chỉ lưu `account_hash` = 16 hex đầu của SHA-256(`ANALYTICS_SALT` + account_id), ngày, tên sự kiện và vài số liệu gameplay.
@@ -278,7 +278,7 @@ Không có `CF-Connecting-IP` (chỉ khi chạy local/test) thì bỏ qua luật
 - Không lưu email, IP, vị trí hay định danh quảng cáo. (Bộ đếm rate limit chỉ giữ hash IP trong thời gian cửa sổ, tối đa 1 ngày.)
 - `DELETE /api/account` xoá **toàn bộ** các hàng của tài khoản trong mọi bảng: `saves`, `leaderboard`, `ghosts`, `mail`, `devices`, `sessions`, `accounts`. Việc xoá chạy trong một batch, có hiệu lực ngay, và token cũ bị vô hiệu.
   - App Store (Guideline 5.1.1(v)) và Google Play (Data deletion) yêu cầu có tính năng này. Client phải có nút "Xoá tài khoản" gọi endpoint này.
-  - Privacy Policy URL cần mô tả các dữ liệu trên.
+  - Privacy Policy: `GET /privacy` (`?lang=vi|en`, nội dung ở `src/privacy.js`). Thêm loại dữ liệu mới, SDK, quảng cáo hay mua hàng thì phải sửa trang này trước. Tên nhà phát hành và email: `PUBLISHER_NAME`, `PRIVACY_CONTACT` trong `wrangler.toml`.
 - Backup D1 (Time Travel) có thể còn giữ dữ liệu đã xoá tới 30 ngày. Nên ghi điều này vào Privacy Policy.
 
 ## Việc còn lại trước khi lên store

@@ -124,9 +124,22 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 		analytics_toggle.text = "Bật" if on else "Tắt"
 		NetClientScript.set_analytics_enabled(on))
 	grid.add_child(analytics_toggle)
+	# --- Chính sách quyền riêng tư (Apple/Google yêu cầu có link trong app) ---
+	grid.add_child(_label("Chính sách quyền riêng tư", 24, CozyTheme.INK))
+	var privacy := Button.new()
+	privacy.name = "PrivacyButton"
+	privacy.text = "Xem trang web"
+	privacy.custom_minimum_size = Vector2(300, 56)
+	privacy.theme_type_variation = &"GhostButton"
+	privacy.pressed.connect(func() -> void: OS.shell_open(privacy_url()))
+	grid.add_child(privacy)
 	popup.body.add_child(status)
 	popup.add_action("Đóng", Callable(), true)
 	return popup
+
+
+static func privacy_url() -> String:
+	return "%s/privacy?lang=%s" % [NetClientScript.BASE_URL, "vi" if Loc.current() == "vi" else "en"]
 
 
 static func _label(text: String, size: int, color: Color) -> Label:

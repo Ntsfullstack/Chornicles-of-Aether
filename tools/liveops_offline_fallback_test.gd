@@ -359,6 +359,8 @@ func _run() -> void:
 	await process_frame
 	var code: Label = panel.find_child("RecoveryCode", true, false) as Label
 	_expect(code != null and code.text == "Cần kết nối mạng", "recovery code offline shows 'Cần kết nối mạng'")
+	_expect(panel.find_child("PrivacyButton", true, false) != null
+		and preload("res://prototype/net/account_panel.gd").privacy_url().begins_with("https://"), "account panel links to the privacy policy")
 	var atoggle: CheckButton = panel.find_child("AnalyticsToggle", true, false) as CheckButton
 	_expect(atoggle != null and atoggle.button_pressed == NetClient.analytics_enabled(), "account panel shows the analytics toggle")
 	if atoggle != null:

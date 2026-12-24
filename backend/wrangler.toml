@@ -19,6 +19,9 @@ crons = ["0 0 * * 1", "30 0 * * *"]
 [vars]
 # Cho phép origin nào gọi API (CORS). "*" là đủ cho client Godot (không phải trình duyệt).
 CORS_ORIGIN = "*"
+# Hiện công khai trên trang /privacy. Để rỗng → trang chỉ người đọc tới mục hỗ trợ ở cửa hàng ứng dụng.
+PUBLISHER_NAME = ""
+PRIVACY_CONTACT = ""
 
 # ---------- Đợt D (tuỳ chọn) ----------
 # Xác minh provider cho POST /api/auth/link. Chưa đặt → link trả 501 provider_not_configured.

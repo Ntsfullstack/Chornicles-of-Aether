@@ -415,7 +415,7 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 
 ### Còn thiếu
 - Chưa thử trên điện thoại thật.
-- Trước khi lên store cần trang Chính Sách Quyền Riêng Tư và khai báo dữ liệu thu thập.
+- Trước khi lên store cần khai báo dữ liệu thu thập (App Privacy / Data safety).
 
 ## CHẶNG 7 — Lưu đám mây phần tài khoản, lọc tên, giới hạn Đấu Bóng Ma
 
@@ -431,3 +431,8 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 - Chạy game thật với save tạm: phần tài khoản lên server đúng, không kèm thông tin đăng nhập; đã xoá tài khoản thử.
 - Tải bản sạch của nhánh, import từ đầu, chạy test và đóng gói dữ liệu iOS trên Windows. Bước tạo project Xcode và ký app chỉ làm được trên Mac, chưa thử.
 - Bổ sung 103 file `.import` và 42 file `.uid` của asset/script thật chưa từng được commit.
+
+### Chính Sách Quyền Riêng Tư
+- Trang `https://aether-liveops.sondevgemini.workers.dev/privacy` (`?lang=vi|en`), nội dung ở `backend/src/privacy.js`; có nút mở trong bảng Tài Khoản.
+- **Còn thiếu** tên nhà phát hành và email liên hệ: điền `PUBLISHER_NAME`, `PRIVACY_CONTACT` trong `backend/wrangler.toml` rồi deploy lại.
+- Bật mua hàng thật, quảng cáo, đăng nhập Google/Apple hay SDK mới thì phải sửa trang trước.

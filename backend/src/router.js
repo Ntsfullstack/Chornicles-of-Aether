@@ -12,6 +12,7 @@ import * as season from './season.js';
 import * as analytics from './analytics.js';
 import * as admin from './admin.js';
 import { currentMutators } from './mutators.js';
+import { handlePrivacy } from './privacy.js';
 import { enforce, clientIp } from './ratelimit.js';
 
 async function mutatorCurrent(request, env) {
@@ -19,6 +20,7 @@ async function mutatorCurrent(request, env) {
 }
 
 export const ROUTES = [
+  ['GET', '/privacy', 'none', handlePrivacy, ''],
   ['POST', '/api/auth/device', 'none', auth.handleDevice, 'auth'],
   ['POST', '/api/auth/recover', 'none', auth.handleRecover, 'auth'],
   ['POST', '/api/auth/link', 'required', auth.handleLink, 'auth_link'],
