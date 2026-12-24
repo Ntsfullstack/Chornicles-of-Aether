@@ -247,7 +247,7 @@ static func seed_of(text: String) -> int:
 static func pick_missions(pool_key: String, count: int, seed_text: String, player_level: int = 99) -> Array[String]:
     var eligible: Array[String] = []
     for m: Variant in data().get(pool_key, []):
-        if m is Dictionary and int(m.get("min_level", 1)) <= player_level:
+        if m is Dictionary and int(m.get("min_level", 1)) <= player_level and preload("res://prototype/rpg/release_gate.gd").since(m):
             eligible.append(str(m["id"]))
     var rng := RandomNumberGenerator.new()
     rng.seed = seed_of(seed_text)

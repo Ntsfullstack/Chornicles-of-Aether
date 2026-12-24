@@ -1,0 +1,47 @@
+{
+	"active": "1.0",
+	"versions": [
+		{
+			"id": "1.0", "level_cap": 35, "chapter": 3,
+			"regions": ["r0_village", "r1_forest", "r2_coast", "r3_swamp"],
+			"dungeons": ["lighthouse", "coast_grotto", "swamp_crypt"],
+			"classes": ["knight", "mage", "rogue"],
+			"features": ["rift", "village", "seven_day", "cloud_save"],
+			"ending": [
+				"Mẫu Thụ đã yên nghỉ. Sương Mực rút khỏi Đầm Lầy.",
+				"Nhưng bên kia đèo bắc, tiếng chuông vẫn còn vọng lại.",
+				"Câu chuyện còn tiếp. Rạn Nứt Aether, hầm ngục và Bảng Ủy Thác vẫn chờ bạn."
+			]
+		},
+		{
+			"id": "1.1", "level_cap": 35, "chapter": 3,
+			"features": ["season", "cosmetics", "rift_weekly", "leaderboard", "rift_shop"]
+		},
+		{
+			"id": "1.2", "level_cap": 55, "chapter": 5,
+			"regions": ["r8_mushroom", "r4_peak"],
+			"dungeons": ["mushroom_cave", "peak_vault"],
+			"classes": ["ranger"]
+		},
+		{
+			"id": "1.3", "level_cap": 55, "chapter": 5,
+			"features": ["spire", "elite", "ghost_arena", "arena_shop"]
+		},
+		{
+			"id": "1.4", "level_cap": 70, "chapter": 7,
+			"regions": ["r9_snowfield", "r5_isles"],
+			"dungeons": ["snow_cave", "isles_fortress"],
+			"classes": ["barbarian"],
+			"features": ["expedition"]
+		},
+		{
+			"id": "1.5", "level_cap": 70, "chapter": 7,
+			"features": ["nightmare", "ur_craft", "codex_bonus"]
+		},
+		{
+			"id": "2.0", "level_cap": 100, "chapter": 9,
+			"regions": ["r6_temple", "r7_highland"],
+			"dungeons": ["temple_catacomb", "highland_lair"]
+		}
+	]
+}

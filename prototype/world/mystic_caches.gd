@@ -29,6 +29,8 @@ var specs: Dictionary = {}
 var nodes: Dictionary = {}
 var claimed: Array[String] = []
 var interactions: Array[Dictionary] = []
+## Rương đã mở nhưng không có trong bản này: giữ nguyên khi lưu.
+var _held: Array[String] = []
 
 
 func build(host: Node) -> void:
@@ -41,6 +43,8 @@ func build(host: Node) -> void:
     for row: Variant in (contents as Dictionary).get("caches", []):
         var spec: Dictionary = row
         var id: String = str(spec["id"])
+        if not _released(spec):
+            continue
         specs[id] = spec
         var pos: Array = spec["pos"]
         var node := Node3D.new()
@@ -65,6 +69,16 @@ func build(host: Node) -> void:
         node.add_child(_glow(KIND_TINT[kind]))
         nodes[id] = node
         interactions.append({"node": node, "prompt": str(KIND_NAME[kind]), "action": use.bind(id)})
+
+
+## Vùng đã phát hành và Bí Thuật cần để mở đã học được trong bản này.
+func _released(spec: Dictionary) -> bool:
+    if not preload("res://prototype/rpg/release_gate.gd").region(str(spec["region"])):
+        return false
+    for npc: String in TEACHERS:
+        if TEACHERS[npc][0] == KIND_SKILL[str(spec["kind"])]:
+            return not game.quest_manager.get_quest(TEACHERS[npc][1]).is_empty()
+    return true
 
 
 ## Quầng sáng nổi trên rương chưa mở để thấy được giữa bụi cây.
@@ -151,11 +165,18 @@ func _lock_label() -> Sprite3D:
 
 func restore(saved: Variant) -> void:
     claimed.clear()
+    _held.clear()
     if saved is Array:
         for id: Variant in saved:
             if id is String and nodes.has(id) and id not in claimed:
                 claimed.append(id)
+            elif id is String and not nodes.has(id) and id not in _held:
+                _held.append(id)
     refresh()
+
+
+func to_save() -> Array:
+    return claimed + _held
 
 
 ## Ẩn/hiện theo Bí Thuật đã học và trạng thái đã mở.

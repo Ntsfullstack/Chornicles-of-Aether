@@ -436,3 +436,23 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 - Trang `https://aether-liveops.sondevgemini.workers.dev/privacy` (`?lang=vi|en`), nội dung ở `backend/src/privacy.js`; có nút mở trong bảng Tài Khoản.
 - **Còn thiếu** tên nhà phát hành và email liên hệ: điền `PUBLISHER_NAME`, `PRIVACY_CONTACT` trong `backend/wrangler.toml` rồi deploy lại.
 - Bật mua hàng thật, quảng cáo, đăng nhập Google/Apple hay SDK mới thì phải sửa trang trước.
+
+## CHẶNG 8 — Cổng phiên bản: bản 1.0 chỉ có Chương 1–3
+
+- **Một file quyết định nội dung**: `data/release.json`. Mỗi bản chỉ ghi phần thêm mới (cấp tối đa, chương, vùng, hầm, lớp, tính năng); `"active"` là bản sẽ phát hành, hiện là `1.0`. Code đọc qua `prototype/rpg/release_gate.gd`.
+- **Bản đóng gói** dùng `active`. **Chạy từ editor** vẫn mở đủ nội dung; muốn xem bản cắt thì thêm `-- --release=1.0`.
+- **Bản 1.0 còn**: Làng, Rừng, Bờ Biển, Đầm Lầy; 3 hầm; Bóng Lam, Hiệp Sĩ, Pháp Sư; cấp 35; Rạn Nứt, Nâng Cấp Làng, 7 Ngày, lưu đám mây.
+- **Bản 1.0 ẩn**: Mùa, trang phục, Rạn Nứt Tuần, bảng xếp hạng, cửa hàng Rạn Nứt, Tháp, Tinh Anh/Ác Mộng, Đấu Bóng Ma, Bến Thuyền, công thức rèn UR, thưởng Codex, cùng các thành tựu, trang Sổ Tay, Ấn Ký và mốc cấp thuộc phần chưa ra.
+- **Hết Chương 3**: có màn kết "còn tiếp"; ô nhiệm vụ chỉ sang Rạn Nứt, hầm ngục, ủy thác. Phía bắc Đầm Lầy và đèo bắc của Rừng có vách đá, biển báo và tường chặn.
+- **Cấp 35**: thanh EXP đầy thì dừng. Lên bản 1.2 chỉ tăng ngay 1 cấp, không nhảy nhiều cấp một lúc.
+- **Bản lưu không mất gì**: tiến độ thuộc phần chưa ra vẫn được giữ và ghi lại. Nhân vật đang đứng ở vùng chưa ra sẽ về làng; nhân vật vượt cấp 35 hoặc thuộc lớp chưa ra vẫn chơi được.
+- **App cũ gặp bản lưu của app mới hơn**: không tải về, không ghi đè, nhắc cập nhật game.
+- **Gói cài** loại 6 vùng chưa ra (`export_presets.cfg`).
+
+### Khi phát hành bản kế
+1. Đổi `active` trong `data/release.json`.
+2. Bỏ các vùng vừa mở khỏi `exclude_filter` của cả iOS và Android trong `export_presets.cfg`. `tools/release_gate_test.gd` báo lỗi nếu hai file lệch nhau.
+3. Viết `ending` cho chương cuối của bản đó và dịch 6 ngôn ngữ.
+
+### Giới hạn
+- Chữ của các chương sau (nhiệm vụ, tên vùng, bản dịch) vẫn nằm trong file dữ liệu của gói; người mở gói ra đọc sẽ thấy. Trong game không lộ.

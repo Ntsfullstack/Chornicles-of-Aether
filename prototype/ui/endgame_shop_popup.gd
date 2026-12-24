@@ -204,7 +204,8 @@ static func buy(game: Node, shop: RefCounted, shop_id: String, key: String, popu
 
 ## Nút "Cửa Hàng" gắn vào popup có sẵn (cổng Rạn Nứt, Đấu Bóng Ma). Game cần _endgame_shop_open(shop_id).
 static func add_entry_button(game: Node, container: Control, shop_id: String) -> Button:
-	if game == null or not game.has_method("_endgame_shop_open") or container == null:
+	if game == null or not game.has_method("_endgame_shop_open") or container == null \
+			or not preload("res://prototype/rpg/release_gate.gd").feature(shop_id + "_shop"):
 		return null
 	var b := Button.new()
 	b.name = "EndgameShopButton"

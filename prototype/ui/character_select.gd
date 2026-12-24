@@ -62,8 +62,9 @@ func _build() -> void:
     body.add_child(_card_column())
     body.add_child(_stage())
     body.add_child(_info_panel())
-    for id in CharacterDB.ORDER:
-        cards.add_child(_card(id))
+    for id: String in CharacterDB.ORDER:
+        if preload("res://prototype/rpg/release_gate.gd").character(id):
+            cards.add_child(_card(id))
 
 func _header() -> Control:
     var center := CenterContainer.new()

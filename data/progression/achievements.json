@@ -29,7 +29,7 @@
       "icon": "upgrade"
     },
     {
-      "id": "level_50",
+      "id": "level_50", "release": "1.2",
       "name": "Cấp 50",
       "description": "Đạt cấp 50.",
       "metric": "level",
@@ -45,7 +45,7 @@
       "icon": "upgrade"
     },
     {
-      "id": "level_70",
+      "id": "level_70", "release": "1.4",
       "name": "Cấp 70",
       "description": "Đạt cấp 70.",
       "metric": "level",
@@ -61,7 +61,7 @@
       "icon": "upgrade"
     },
     {
-      "id": "level_100",
+      "id": "level_100", "release": "2.0",
       "name": "Cấp 100",
       "description": "Đạt cấp 100.",
       "metric": "level",
@@ -121,7 +121,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_ch4",
+      "id": "story_ch4", "release": "1.2",
       "name": "Bản Đồ Sao",
       "description": "Hoàn thành chương 4.",
       "metric": "quest:ch4_epilogue",
@@ -137,7 +137,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_ch5",
+      "id": "story_ch5", "release": "1.4",
       "name": "Chúa Tể Biển Khơi",
       "description": "Hoàn thành chương 5.",
       "metric": "quest:ch5_epilogue",
@@ -153,7 +153,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_ch6",
+      "id": "story_ch6", "release": "2.0",
       "name": "Nhật Nguyệt Đồng Quang",
       "description": "Hoàn thành chương 6.",
       "metric": "quest:ch6_epilogue",
@@ -169,7 +169,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_ch7",
+      "id": "story_ch7", "release": "2.0",
       "name": "Người Thắp Hải Đăng",
       "description": "Hoàn thành chương 7.",
       "metric": "quest:ch7_epilogue",
@@ -185,7 +185,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_lighthouse_soul",
+      "id": "story_lighthouse_soul", "release": "2.0",
       "name": "Linh Hồn Gác Hải Đăng",
       "description": "Biết được sự thật về thân phận của mình trên Đỉnh Tinh Tú.",
       "metric": "story:twist",
@@ -199,7 +199,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_path_mercy",
+      "id": "story_path_mercy", "release": "2.0",
       "name": "Ngọn Đèn Nhân Từ",
       "description": "Khép lại cốt truyện trên con đường Nhân từ.",
       "metric": "story:path_mercy",
@@ -213,7 +213,7 @@
       "icon": "open-book"
     },
     {
-      "id": "story_path_resolve",
+      "id": "story_path_resolve", "release": "2.0",
       "name": "Lưỡi Gươm Cương Quyết",
       "description": "Khép lại cốt truyện trên con đường Cương quyết.",
       "metric": "story:path_resolve",
@@ -287,7 +287,7 @@
       "icon": "spell-book"
     },
     {
-      "id": "bestiary_30",
+      "id": "bestiary_30", "release": "1.2",
       "name": "Học Giả Quái Vật",
       "description": "Mở trang Sổ Tay cho 30 loài.",
       "metric": "bestiary_species",
@@ -348,7 +348,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "dungeon_half",
+      "id": "dungeon_half", "release": "1.2",
       "name": "Người Phá Hầm",
       "description": "Chinh phục 3 hầm vùng khác nhau.",
       "metric": "dungeons_distinct",
@@ -364,7 +364,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "dungeon_all",
+      "id": "dungeon_all", "release": "1.4",
       "name": "Chúa Tể Hầm Ngục",
       "description": "Chinh phục cả 6 hầm vùng.",
       "metric": "dungeons_distinct",
@@ -411,7 +411,7 @@
       "icon": "crystal-growth"
     },
     {
-      "id": "crystals_50",
+      "id": "crystals_50", "release": "1.2",
       "name": "Tinh Thể 50",
       "description": "Nhặt 50 Tinh Thể Aether.",
       "metric": "crystals",
@@ -425,7 +425,7 @@
       "icon": "crystal-growth"
     },
     {
-      "id": "crystals_105",
+      "id": "crystals_105", "release": "1.4",
       "name": "Tinh Thể 105",
       "description": "Nhặt 105 Tinh Thể Aether.",
       "metric": "crystals",
@@ -441,7 +441,7 @@
       "icon": "crystal-growth"
     },
     {
-      "id": "mystic_all",
+      "id": "mystic_all", "release": "1.4",
       "name": "Bí Thuật Toàn Thông",
       "description": "Học đủ 7 Bí Thuật.",
       "metric": "mystic_learned",
@@ -471,7 +471,7 @@
       "icon": "locked-chest"
     },
     {
-      "id": "caches_all",
+      "id": "caches_all", "release": "2.0",
       "name": "Không Rương Nào Sót",
       "description": "Mở tất cả rương Bí Thuật.",
       "metric": "caches_all",
@@ -594,7 +594,7 @@
       "icon": "fishing"
     },
     {
-      "id": "spire_10",
+      "id": "spire_10", "release": "1.3",
       "name": "Tháp Aether · Tầng 10",
       "description": "Vượt tầng 10 Tháp Aether.",
       "metric": "spire_floor",
@@ -608,7 +608,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "spire_20",
+      "id": "spire_20", "release": "1.3",
       "name": "Tháp Aether · Tầng 20",
       "description": "Vượt tầng 20 Tháp Aether.",
       "metric": "spire_floor",
@@ -622,7 +622,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "spire_30",
+      "id": "spire_30", "release": "1.3",
       "name": "Tháp Aether · Tầng 30",
       "description": "Vượt tầng 30 Tháp Aether.",
       "metric": "spire_floor",
@@ -636,7 +636,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "spire_50",
+      "id": "spire_50", "release": "1.3",
       "name": "Tháp Aether · Tầng 50",
       "description": "Vượt tầng 50 Tháp Aether.",
       "metric": "spire_floor",
@@ -650,7 +650,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "spire_75",
+      "id": "spire_75", "release": "1.3",
       "name": "Tháp Aether · Tầng 75",
       "description": "Vượt tầng 75 Tháp Aether.",
       "metric": "spire_floor",
@@ -664,7 +664,7 @@
       "icon": "dungeon-gate"
     },
     {
-      "id": "spire_100",
+      "id": "spire_100", "release": "1.3",
       "name": "Tháp Aether · Tầng 100",
       "description": "Chinh phục đỉnh Tháp Aether.",
       "metric": "spire_floor",

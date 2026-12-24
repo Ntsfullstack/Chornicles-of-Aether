@@ -403,6 +403,8 @@ static func leave(game: Node, arena: Node3D, back: Dictionary) -> void:
 
 # --- Phần thưởng -------------------------------------------------------------------------
 
+const Release := preload("res://prototype/rpg/release_gate.gd")
+
 ## Mảnh vũ khí UR (ưu tiên vùng; không có thì lấy bất kỳ).
 static func ur_fragment_id(region: String, rng: RandomNumberGenerator) -> String:
     var regional: Array[String] = []
@@ -451,6 +453,8 @@ static func grant_bundle(game: Node, bundle: Array, region: String, rng: RandomN
         var pair: Array = entry
         var id: String = str(pair[0])
         var count: int = int(pair[1])
+        if id == "rift_point" and not Release.feature("rift_shop") or id == "arena_point" and not Release.feature("arena_shop"):
+            continue  # chưa có cửa hàng để tiêu
         if id == "ur_fragment":
             id = ur_fragment_id(region, rng)
         var item: ItemData = ItemDB.get_item(id) if not id.is_empty() else null

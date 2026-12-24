@@ -12,6 +12,7 @@ const R6Layout = preload("res://prototype/world/regions/r6_layout.gd")
 const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
 const RouteSeals = preload("res://prototype/world/route_seals.gd")
+const Release := preload("res://prototype/rpg/release_gate.gd")  # Cổng phiên bản (data/release.json)
 const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
@@ -437,6 +438,8 @@ func _boot_region_ids(saved: Dictionary, capture_region: String) -> Array[String
 
 
 func _region_in_build_range(region_id: String, at: Vector3) -> bool:
+    if not Release.region(region_id):
+        return false
     var map: MapAreaScript = _region_map(region_id)
     if map == null:
         return false
@@ -456,7 +459,7 @@ func _ensure_region_built(region_id: String) -> Node3D:
     var root: Node3D = _region_root(region_id)
     if root != null or _regions_building.has(region_id):
         return root
-    if not is_inside_tree():
+    if not is_inside_tree() or not Release.region(region_id):
         return null
     root = _build_region(region_id)
     if root == null or not _capture_region.is_empty():
@@ -1022,6 +1025,8 @@ func _load_forest_floor() -> void:
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
     for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
+        if not Release.region(region_id):
+            continue
         for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
             for slot in int(zone.get("max_alive", 1)):
                 var member: Dictionary = zone.duplicate()
@@ -1748,8 +1753,10 @@ func _open_world_map() -> void:
     _set_hud_visible(false)
     var map_area := _current_map_area()
     _reveal_map_position()
+    var areas: Array = [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, dungeon_map].filter(
+        func(area: MapAreaScript) -> bool: return Release.region(area.region_id))
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
-            player.rotation.y, [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, dungeon_map])
+            player.rotation.y, areas)
     world_map.quest_npcs = quest_npc_marks
     world_map.closed.connect(_close_world_map)
 
@@ -1803,7 +1810,8 @@ func _route_links() -> Array:
     ]
     if _isles_unlocked():
         links.append([r2_map, "coast_ferry", r5_map, "isles_ferry", 1])
-    return links
+    return links.filter(func(link: Array) -> bool:
+        return Release.region(link[0].region_id) and Release.region(link[2].region_id))
 
 ## Mũi tên chỉ đường ngoài vùng hiện tại: tìm đường ngắn nhất qua các lối nối, trỏ về lối ra đầu tiên.
 func _overworld_waypoint(area: MapAreaScript, at: Vector3) -> Vector3:
@@ -1839,6 +1847,11 @@ func _region_min_level(area: MapAreaScript) -> int:
 
 func _can_enter_region(at: Vector3, notify: bool) -> bool:
     var area: MapAreaScript = _map_area_at(at)
+    if not Release.region(area.region_id):
+        if notify and _gate_message_cooldown <= 0.0:
+            _gate_message_cooldown = 2.5
+            _show_combat_text("Đường phía trước bị chặn kín, không thể đi tiếp.")
+        return false
     var need: int = _region_min_level(area)
     if char_stats.level >= need:
         return true
@@ -2654,6 +2667,8 @@ func _grant_quest_reward(id: String) -> void:
         _finish_story()
         _save_game()
         return
+    if id == _release_last_quest():
+        _finish_release_story()
     _queue_save()
 
 func _set_hud_visible(value: bool) -> void:
@@ -2761,6 +2776,8 @@ func _load_game(data: Dictionary) -> void:
     var coords: Variant = data.get("world_position", [])
     if coords is Array and coords.size() == 3:
         var at := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
+        if at.is_finite() and not Release.region(_map_area_at(at).region_id):
+            at = Vector3.INF  # vùng chưa có trong bản này: giữ chỗ xuất hiện ở làng
         var ground := Vector2(at.x, at.z)
         if at.is_finite() and r2_map.bounds.has_point(ground) and _coast_unlocked():
             if not R2Layout.walkable(ground) and not R2Layout.on_bridge(ground):
@@ -2832,6 +2849,7 @@ func _save_game() -> void:
         at = _trial_return
     _last_saved_position = at
     SaveSystem.save({
+        "release": Release.version(),
         "world_position": [at.x, at.y, at.z],
         "stats": char_stats.to_dict(), "quest_manager": quest_manager.to_dict(),
         "dungeon_room": dungeon_room if in_dungeon and not dungeon_cleared else 0,
@@ -2856,8 +2874,8 @@ func _save_game() -> void:
         "season": _season_to_save(),  # Season pass C2
         "liveops": _liveops_to_save(),  # LiveOps C2
         "foraging": foraging.snapshot() if foraging != null else {},
-        "crystals_found": aether_crystals.crystals_found if aether_crystals != null else [],
-        "mystic_caches": mystic_caches.claimed if mystic_caches != null else [],
+        "crystals_found": aether_crystals.to_save() if aether_crystals != null else [],
+        "mystic_caches": mystic_caches.to_save() if mystic_caches != null else [],
         "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()},
     })
     _liveops_after_save()  # LiveOps C2: cloud save (tối đa 1 lần/60 s)
@@ -2887,6 +2905,8 @@ func _notification(what: int) -> void:
 func _quest_text() -> String:
     var tracked := quest_manager.tracked_quest()
     if tracked.is_empty():
+        if _release_story_done():
+            return "%s\n%s" % [Loc.t("Hết Chương %d · Còn tiếp") % Release.last_chapter(), Loc.t("Rạn Nứt, hầm ngục và ủy thác đang chờ")]
         return "Chưa theo dõi nhiệm vụ"
     var id := str(tracked["id"])
     var objective_lines: Array[String] = [str(tracked["title"])]
@@ -3115,8 +3135,31 @@ func _show_progress_banner(message: String) -> void:
     fade.tween_property(banner, "modulate:a", 0.0, 0.3)
     fade.tween_callback(banner.queue_free)
 
+## Nhiệm vụ chính cuối cùng có trong bản này ("" khi bản mở đủ cốt truyện).
+func _release_last_quest() -> String:
+    return "" if Release.chapter(9) else quest_manager.last_main_quest()
+
+func _release_story_done() -> bool:
+    var last: String = _release_last_quest()
+    return not last.is_empty() and quest_manager.get_status(last) == QuestManager.REWARDED
+
+## Hết phần cốt truyện của bản này: màn kết chương "còn tiếp".
+func _finish_release_story() -> void:
+    var chapter: int = Release.last_chapter()
+    _show_story_ending(Loc.t("Hết Chương %d") % chapter, quest_manager.chapter_title(chapter), Release.ending_lines())
+
 func _finish_story() -> void:
     story_complete = true
+    var lines: Array[String] = [
+        "Ignaros mang hòn than của Brann vượt qua biển mây.",
+        "Ánh Hải Đăng lại soi đường qua mọi miền. Sương Mực rút dần khỏi các đảo.",
+        "Dưới trời quang, những con đường cũ lại mở ra.",
+        "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
+    ]
+    lines = _story_ending_lines(lines)  # Story B1: ở lại mặt đất + tuyến lựa chọn + vết nứt Aether
+    _show_story_ending("Hải Đăng Thiên Không bừng sáng", "Chương 7 · Cao Nguyên Rồng Ngủ — Hồi kết", lines)
+
+func _show_story_ending(heading: String, subheading: String, lines: Array[String]) -> void:
     # Màn kết điện ảnh: nền tối dần, hai dải đen trên/dưới, chữ lớn hiện rồi mờ.
     var overlay := Control.new()
     overlay.name = "StoryEndingOverlay"
@@ -3138,7 +3181,7 @@ func _finish_story() -> void:
         bar.anchor_bottom = 0.12 if top else 1.0
         overlay.add_child(bar)
     var title: Label = CozyTheme.label_style(Label.new(), 64, Color("#FFD36B"), true, 12)
-    title.text = "Hải Đăng Thiên Không bừng sáng"
+    title.text = heading
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.mouse_filter = Control.MOUSE_FILTER_IGNORE
     title.anchor_right = 1.0
@@ -3146,7 +3189,7 @@ func _finish_story() -> void:
     title.anchor_bottom = 0.42
     overlay.add_child(title)
     var subtitle: Label = CozyTheme.label_style(Label.new(), 26, CozyTheme.CREAM, false, 6)
-    subtitle.text = "Chương 7 · Cao Nguyên Rồng Ngủ — Hồi kết"
+    subtitle.text = subheading
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
     subtitle.anchor_right = 1.0
@@ -3162,13 +3205,6 @@ func _finish_story() -> void:
     toast.modulate.a = 0.0
     hud_layer.add_child(toast)
     _set_hud_rect(toast, 0.14, 0.56, 0.86, 0.74, 0.0, 0.0, 0.0, 0.0)
-    var lines: Array[String] = [
-        "Ignaros mang hòn than của Brann vượt qua biển mây.",
-        "Ánh Hải Đăng lại soi đường qua mọi miền. Sương Mực rút dần khỏi các đảo.",
-        "Dưới trời quang, những con đường cũ lại mở ra.",
-        "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
-    ]
-    lines = _story_ending_lines(lines)  # Story B1: ở lại mặt đất + tuyến lựa chọn + vết nứt Aether
     var fade_in: Tween = overlay.create_tween()
     fade_in.tween_property(overlay, "modulate:a", 1.0, 1.2)
     var sequence: Tween = toast.create_tween()
@@ -3258,9 +3294,9 @@ func _update_progress_hud() -> void:
         exp_bar.max_value = CharacterStats.exp_to_next(char_stats.level)
         exp_bar.value = char_stats.xp
     if realm_label != null:
-        realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.realm_cap()]
+        realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.shown_cap()]
     if breakthrough_button != null:
-        breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.MAX_LEVEL \
+        breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.max_level() \
             and not is_instance_valid(boss_frame)  # khung boss neo giữa đè lên nút này
         breakthrough_button.disabled = is_instance_valid(_trial_arena) or in_instance() or not char_stats.can_breakthrough()
     if quest_progress != null:
@@ -4201,6 +4237,8 @@ func _register_stables() -> void:
 
 func _restore_overworld_respawn() -> void:
     var shrine: Dictionary = world_data.poi(_coast_shrine)
+    if not Release.region(str(shrine.get("region", ""))):
+        shrine = {}
     if _coast_unlocked() and shrine.get("region") == COAST and shrine.get("type") == "shrine":
         player.respawn_point = r2_root.shrine_respawn(_coast_shrine)
     elif shrine.get("region") == ISLES and shrine.get("type") == "shrine":
@@ -5526,6 +5564,8 @@ func _season_to_save() -> Dictionary:
     return _season().to_save() if season_pass != null else _season_saved.duplicate(true)
 
 func _season_boot() -> void:
+    if not Release.feature("season"):
+        return
     _season_sync()
     _season_build_hud()
     if _season_timer == null:
@@ -5559,12 +5599,14 @@ func _season_sync() -> void:
 func _season_record(event: String, amount: int = 1) -> void:
     if char_stats == null or training_mode:
         return
+    if event == "dungeon_clear":
+        _analytics_track("dungeon_clear", {"difficulty": _analytics_dungeon_difficulty()})  # Analytics (Đợt D)
+    if not Release.feature("season"):
+        return
     var s: RefCounted = _season()
     if s.daily_key.is_empty():
         s.sync(char_stats.level)
     var before: int = s.level()
-    if event == "dungeon_clear":
-        _analytics_track("dungeon_clear", {"difficulty": _analytics_dungeon_difficulty()})  # Analytics (Đợt D)
     var done: Array[Dictionary] = s.record(event, amount)
     for m: Dictionary in done:
         _show_combat_text(Loc.t("Nhiệm vụ mùa hoàn thành · %s · +%d XP") % [Loc.t(str(m["name"])), int(m["xp"])])
@@ -5774,7 +5816,7 @@ func _liveops_decorate_spire_gate() -> void:
     if popup_layer == null or popup_layer.get_child_count() == 0:
         return
     var popup := popup_layer.get_child(popup_layer.get_child_count() - 1) as ModalPopup
-    if popup == null or popup.title_label.text != "Tháp Aether":
+    if popup == null or popup.title_label.text != "Tháp Aether" or not Release.feature("leaderboard"):
         return
     var board := Button.new()
     board.name = "LeaderboardButton"
@@ -5862,6 +5904,8 @@ func _cosmetics_open_popup(tab: int = 0) -> void:
         load(CosmeticsPopupScript).open(self, tab)
 
 func _cosmetics_menu_row(popup: ModalPopup) -> void:
+    if not Release.feature("cosmetics"):
+        return
     var b := Button.new()
     b.name = "CosmeticsButton"
     b.text = "Trang Phục & Hào Quang"

@@ -174,7 +174,8 @@ func online() -> bool:
 func boot_sync() -> void:
 	if not online():
 		return
-	await refresh_mutators()
+	if Release.feature("rift_weekly"):
+		await refresh_mutators()
 	await cloud_check()
 	await fetch_mail()
 	await maybe_upload_ghost()
@@ -213,6 +214,10 @@ static func pack_save(data: Dictionary) -> Dictionary:
 	return {"gz": Marshalls.raw_to_base64(JSON.stringify(data).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))}
 
 
+const Release := preload("res://prototype/rpg/release_gate.gd")
+const NEWER_SAVE_TEXT := "Bản lưu trên đám mây thuộc phiên bản game mới hơn. Hãy cập nhật game trên cửa hàng để chơi tiếp; bản lưu đó vẫn an toàn."
+## Khay có bản lưu mây mới hơn app đang chạy (không đẩy đè lên).
+var _newer_slots: Dictionary = {}
 const UNPACK_MAX := 16 * 1024 * 1024
 
 
@@ -275,7 +280,7 @@ func on_quit() -> void:
 
 
 func push_save(force_base: int = -1) -> Dictionary:
-	if not online() or _pushing or _conflict_open:
+	if not online() or _pushing or _conflict_open or _newer_slots.has(_slot()):
 		return {"ok": false}
 	var data: Dictionary = SaveSystem.load_data()
 	if data.is_empty():
@@ -333,6 +338,10 @@ func account_sync() -> void:
 		if net.was_pushed(slot, server_at):
 			net.set_known(slot, server_at)
 		var cloud: Dictionary = unpack_save(res.get("data"))
+		if Release.newer_save(cloud):
+			_newer_slots[slot] = true
+			_account_busy = false
+			return
 		if not cloud.is_empty() and server_at > net.known_at(slot):
 			var local: Dictionary = AccountSync.snapshot()
 			var unchanged: bool = AccountSync.digest(local) == net.sync_hash(slot)
@@ -345,7 +354,7 @@ func account_sync() -> void:
 
 ## Đẩy phần tài khoản nếu có thay đổi. Server có bản lạ → 409: bỏ qua, lần vào menu sau sẽ gộp.
 func push_account() -> void:
-	if not online() or _account_busy or not SaveSystem.account_persistent():
+	if not online() or _account_busy or _newer_slots.has(AccountSync.CLOUD_SLOT) or not SaveSystem.account_persistent():
 		return
 	var slot: int = AccountSync.CLOUD_SLOT
 	var data: Dictionary = AccountSync.snapshot()
@@ -356,7 +365,7 @@ func push_account() -> void:
 	var at: int = maxi(Week.now_unix(), net.known_at(slot) + 1)
 	net.note_pushed(slot, at)
 	var res: Dictionary = await net.api("POST", "/api/save",
-		{"slot": slot, "updated_at": at, "base_updated_at": net.known_at(slot), "data": pack_save(data)})
+		{"slot": slot, "updated_at": at, "base_updated_at": net.known_at(slot), "data": pack_save(data.merged({"release": Release.version()}))})
 	_account_busy = false
 	if bool(res.get("ok", false)):
 		net.set_known(slot, int(res.get("updated_at", 0)))
@@ -369,6 +378,9 @@ func push_account() -> void:
 
 func _raise_conflict(server_data: Variant, server_at: int) -> void:
 	var cloud_data: Dictionary = unpack_save(server_data)
+	if Release.newer_save(cloud_data):
+		_block_newer_save(_slot())
+		return
 	var info: Dictionary = {"local": SaveSystem.load_data(), "cloud": cloud_data, "server_updated_at": server_at,
 		"local_unix": int((state["cloud"] as Dictionary).get("saved_unix", 0))}
 	cloud_conflict.emit(info)
@@ -389,6 +401,23 @@ func _raise_conflict(server_data: Variant, server_at: int) -> void:
 
 
 ## "Giữ bản máy": ghi đè đám mây bằng bản máy.
+## Bản trên mây do phiên bản game mới hơn ghi: không tải về, không ghi đè; nhắc cập nhật một lần.
+func _block_newer_save(slot: int) -> void:
+	if _newer_slots.has(slot):
+		return
+	_newer_slots[slot] = true
+	if game == null or game.get("popup_layer") == null:
+		return
+	var popup := ModalPopup.open(game.popup_layer, "Cần cập nhật game", 760)
+	popup.name = "NewerSavePopup"
+	var text := Label.new()
+	text.text = NEWER_SAVE_TEXT
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	popup.body.add_child(text)
+	popup.add_action("Đóng", Callable(), true)
+
+
 func keep_local(server_at: int) -> void:
 	push_save(server_at)
 
@@ -461,7 +490,7 @@ func on_spire_floor(floor_number: int, duration_s: int) -> Dictionary:
 
 
 func submit(board: String, score: int, duration_s: int) -> Dictionary:
-	if not online():
+	if not online() or not Release.feature("leaderboard"):
 		return {"ok": false, "offline": true}
 	var stats: CharacterStats = game.char_stats if game != null else null
 	var body := {"board": board, "class_id": _class_id(), "score": score, "duration_s": duration_s,
@@ -603,7 +632,7 @@ func snapshot() -> Dictionary:
 
 ## Tải snapshot lên tối đa 1 lần / ngày.
 func maybe_upload_ghost() -> Dictionary:
-	if not online() or game == null or game.get("char_stats") == null:
+	if not online() or not Release.feature("ghost_arena") or game == null or game.get("char_stats") == null:
 		return {}
 	var today: String = Week.day_key()
 	if str(state.get("ghost_day", "")) == today:
@@ -657,6 +686,7 @@ func recover_account(code: String) -> Dictionary:
 	if bool(res.get("ok", false)):
 		var restored: int = await restore_empty_slots()
 		res["restored"] = restored
+		res["newer"] = _newer_slots.size()
 		if restored > 0:
 			slots_restored.emit(restored)
 		await account_sync()
@@ -675,6 +705,9 @@ func restore_empty_slots() -> int:
 			continue
 		var res: Dictionary = await net.api("GET", "/api/save?slot=%d" % slot)
 		var data: Dictionary = unpack_save(res.get("data"))
+		if Release.newer_save(data):
+			_newer_slots[slot] = true
+			continue
 		if bool(res.get("ok", false)) and not data.is_empty() and SaveSystem.import_slot(slot, data):
 			net.set_known(slot, int(res.get("updated_at", 0)))
 			count += 1

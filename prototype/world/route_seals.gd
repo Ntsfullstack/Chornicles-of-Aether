@@ -6,6 +6,9 @@ extends Node3D
 const R1_BOUNDS := Rect2(-80, -195, 160, 160)
 const R3Layout = preload("res://prototype/world/regions/r3_layout.gd")
 const R4Layout = preload("res://prototype/world/regions/r4_layout.gd")
+const Release := preload("res://prototype/rpg/release_gate.gd")
+const CLIFFS: Array[String] = ["res://assets/custom/environment/village/cliff_moss_tall_a.glb",
+    "res://assets/custom/environment/village/cliff_moss_tall_b.glb"]
 const ROCK := "res://assets/lowpoly_packs/RocksPack/split/rock_big_b_gray_2.tscn"
 const BOAT := "res://assets/kaykit/hexagon_extra/boat.gltf"
 
@@ -28,7 +31,8 @@ func build(world: WorldData) -> void:
     var pass_at := Vector2(peak_gate.x, -195.0)
     _rockslide(pass_at, R4Layout.height(pass_at))
     _sign(Vector3(pass_at.x - 4.0, R4Layout.height(pass_at + Vector2(0, 5)), pass_at.y + 5.0),
-        "Đèo Sạt Lở\nĐường lên Đỉnh Tinh Tú\nđi qua Rừng Nấm Phát Quang")
+        "Đèo Sạt Lở\nĐường lên Đỉnh Tinh Tú\nđi qua Rừng Nấm Phát Quang" if Release.region("r4_peak")
+            else "Đèo Sạt Lở\nĐất đá lấp kín lối lên núi")
     # Bến đò Đầm Lầy + biển cấp ở hai lối vào mới.
     var landing: Vector3 = world.poi_position("swamp_landing")
     var land2 := Vector2(landing.x, landing.z)
@@ -45,9 +49,60 @@ func build(world: WorldData) -> void:
     landing_marker.name = "SwampFerryMarker"
     landing_marker.position = landing + Vector3(0, 0, -3.0)
     add_child(landing_marker)
+    _seal_unreleased(world)
     var west: Vector3 = world.poi_position("peak_west_gate")
     var west2 := Vector2(west.x, west.z)
     _sign(Vector3(west.x + 3.0, R4Layout.height(west2 + Vector2(3, 4)), west.z + 4.0), "Đỉnh Tinh Tú\nVùng cấp 42–50")
+
+
+## Vùng đã có trong bản này giáp vùng chưa có: tường vô hình dọc ranh giới, cảnh chắn ở lối đi và biển báo.
+func _seal_unreleased(world: WorldData) -> void:
+    if Release.region("r3_swamp") and not Release.region("r8_mushroom"):
+        var gate: Vector3 = world.poi_position("mushroom_gate")
+        var seam := Vector2(gate.x, -145.0)
+        _cliffs("CliffSwampNorth", Vector3(-238, -3.5, -151.0), Vector3(-82, -3.5, -151.0), 9, 2.9, Color(0.5, 0.54, 0.52))
+        _wall("SealSwampNorth", Vector3(-150, 30, -144.4), Vector3(140, 90, 1.5))
+        _rockslide(seam, R3Layout.height(seam + Vector2(0, 2)))
+        _sign(Vector3(seam.x + 4.0, R3Layout.height(seam + Vector2(4, 6)), seam.y + 6.0),
+            "Đường Bắc Sạt Lở\nĐất đá lấp kín lối đi,\ndân làng đang dọn dần")
+    if not Release.region("r4_peak"):
+        _cliffs("CliffForestNorth", Vector3(20, 2.0, -201.0), Vector3(64, 2.0, -201.0), 3, 2.8, Color(0.9, 0.9, 0.9))
+    if Release.region("r4_peak") and not Release.region("r9_snowfield"):
+        _cliffs("CliffPeakEast", Vector3(87, 4.0, -310), Vector3(87, 4.0, -200), 7, 2.7, Color(0.9, 0.9, 0.9), -PI * 0.5)
+        var pass_at: Vector3 = world.poi_position("snow_gate")
+        _wall("SealPeakEast", Vector3(79.4, 60, -255), Vector3(1.5, 160, 120))
+        _sign(Vector3(76.0, R4Layout.height(Vector2(76, pass_at.z)), pass_at.z), "Đèo Gió Bấc\nBão tuyết phủ kín, chưa qua được")
+
+
+## Dãy vách đá rêu (mẫu của làng, MultiMesh) che khoảng trống phía sau ranh giới vùng chưa dựng.
+func _cliffs(node_name: String, from: Vector3, to: Vector3, count: int, size: float, tint: Color, yaw: float = 0.0) -> void:
+    # Màu + AO của vách nằm trong vertex color: cùng shader với vách viền làng.
+    var mat := ShaderMaterial.new()
+    mat.shader = preload("res://world/shared/vegetation.gdshader")
+    mat.set_shader_parameter("wind", 0.0)
+    mat.set_shader_parameter("use_vertex_color", true)
+    mat.set_shader_parameter("sun_wrap", 0.35)
+    mat.set_shader_parameter("color", tint)
+    for k: int in CLIFFS.size():
+        var model: Node3D = _model(CLIFFS[k])
+        if model == null:
+            return
+        var source: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+        var multi := MultiMesh.new()
+        multi.transform_format = MultiMesh.TRANSFORM_3D
+        multi.mesh = source.mesh
+        multi.instance_count = (count + 1 - k) / 2
+        for i: int in multi.instance_count:
+            var index: int = i * 2 + k
+            var turn := Basis(Vector3.UP, yaw + sin(index * 2.4) * 0.16)
+            multi.set_instance_transform(i, Transform3D(turn.scaled(Vector3(size, size * (1.0 + 0.16 * sin(index * 1.7)), size)),
+                from.lerp(to, float(index) / float(count - 1))))
+        var row := MultiMeshInstance3D.new()
+        row.name = "%s_%d" % [node_name, k]
+        row.multimesh = multi
+        row.material_override = mat
+        add_child(row)
+        model.free()
 
 
 func _wall(node_name: String, at: Vector3, size: Vector3) -> void:

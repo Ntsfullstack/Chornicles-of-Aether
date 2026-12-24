@@ -8,6 +8,7 @@ signal quest_completed(quest_id: String)
 signal chapter_started(chapter: int)
 
 const DATA_PATH := "res://data/quests.json"
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const LOCKED := "locked"
 const AVAILABLE := "available"
 const ACTIVE := "active"
@@ -23,6 +24,8 @@ var tracked_id := ""
 var current_chapter: int = 1
 var _chapter_titles: Dictionary = {}
 var player_level: int = 1
+## Tiến độ của nhiệm vụ chưa có trong bản này: giữ nguyên để ghi lại vào bản lưu.
+var _held: Dictionary = {}
 
 func _init(world_data: WorldData = null) -> void:
     _world_data = world_data if world_data != null else WorldData.new()
@@ -36,10 +39,13 @@ func _load_definitions() -> void:
     _chapter_titles = parsed.get("chapters", {})
     for raw in parsed.get("quests", []):
         if raw is Dictionary and raw.has("id"):
+            if raw.get("chapter") != null and not Release.chapter(int(raw["chapter"])):
+                continue
             var quest: Dictionary = raw.duplicate(true)
             definitions[str(quest["id"])] = quest
 
 func reset() -> void:
+    _held.clear()
     states.clear()
     progress.clear()
     tracked_id = ""
@@ -245,7 +251,17 @@ func objective_progress(id: String, index: int) -> int:
 func to_dict() -> Dictionary:
     var chapter := current_chapter
     var title := str(tracked_quest().get("title", ""))
-    return {"states": states.duplicate(true), "progress": progress.duplicate(true), "tracked_id": tracked_id, "current_chapter": chapter, "tracked_title": title}
+    var all_states: Dictionary = states.duplicate(true)
+    all_states.merge(_held)
+    return {"states": all_states, "progress": progress.duplicate(true), "tracked_id": tracked_id, "current_chapter": chapter, "tracked_title": title}
+
+## Nhiệm vụ chính cuối chuỗi trong các nhiệm vụ đang có.
+func last_main_quest() -> String:
+    for id: String in definitions:
+        var quest: Dictionary = definitions[id]
+        if quest.get("type") == "main" and not (quest.get("next", []) as Array).any(func(n: Variant) -> bool: return definitions.has(str(n))):
+            return id
+    return ""
 
 func chapter_title(chapter: int) -> String:
     return str(_chapter_titles.get(str(chapter), "Chương %d" % chapter))
@@ -256,6 +272,8 @@ func from_dict(data: Dictionary) -> void:
         for id in data.states:
             if definitions.has(str(id)):
                 states[str(id)] = str(data.states[id])
+            elif not Release.is_full():
+                _held[str(id)] = str(data.states[id])
         progress = data.get("progress", {}).duplicate(true)
         tracked_id = str(data.get("tracked_id", ""))
         current_chapter = int(data.get("current_chapter", 1))

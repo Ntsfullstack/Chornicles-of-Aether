@@ -80,10 +80,14 @@ static func _refresh(popup: ModalPopup, liveops: Node, state: Dictionary, boards
 	for child: Node in boards.get_children() + classes.get_children() + list.get_children():
 		child.queue_free()
 	for id: String in Liveops.BOARDS:
+		if id == "spire" and not preload("res://prototype/rpg/release_gate.gd").feature("spire"):
+			continue
 		_tab(boards, str(Liveops.BOARD_NAMES[id]), id == state["board"], func() -> void:
 			state["board"] = id
 			again.call_deferred())
 	for class_id: String in CharacterDB.ORDER:
+		if not preload("res://prototype/rpg/release_gate.gd").character(class_id):
+			continue
 		_tab(classes, CharacterDB.display_name(class_id), class_id == state["class_id"], func() -> void:
 			state["class_id"] = class_id
 			again.call_deferred(), 19)

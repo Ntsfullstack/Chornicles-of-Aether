@@ -151,7 +151,7 @@ static func growth_hint(stats: CharacterStats) -> Dictionary:
         var ratio: float = float(stats.star_points) / float(star_cost)
         if ratio >= HINT_RATIO and ratio > float(best.get("ratio", 0.0)):
             best = {"text": Loc.t("Còn %d Điểm Sao nữa thắp sao kế tiếp") % (star_cost - stats.star_points), "tab": TAB_STARS, "ratio": ratio}
-    if stats.level < CharacterStats.MAX_LEVEL and stats.level < stats.realm_cap():
+    if stats.level < CharacterStats.max_level() and stats.level < stats.realm_cap():
         var need: int = CharacterStats.exp_to_next(stats.level)
         var ratio_xp: float = float(stats.xp) / float(maxi(1, need))
         if ratio_xp >= HINT_RATIO and ratio_xp < 1.0 and ratio_xp > float(best.get("ratio", 0.0)):

@@ -1000,10 +1000,10 @@ func _build_skills() -> void:
     pts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     head.add_child(pts)
     var realm := Label.new()
-    realm.text = "%s · Trần %d" % [stats.realm_name(), stats.realm_cap()]
+    realm.text = "%s · Trần %d" % [stats.realm_name(), stats.shown_cap()]
     realm.theme_type_variation = &"MutedLabel"
     head.add_child(realm)
-    if on_breakthrough.is_valid() and stats.level >= stats.realm_cap() and stats.level < CharacterStats.MAX_LEVEL:
+    if on_breakthrough.is_valid() and stats.level >= stats.realm_cap() and stats.level < CharacterStats.max_level():
         var breakthrough := Button.new()
         breakthrough.text = "Thăng hạng"
         breakthrough.disabled = not stats.can_breakthrough()
@@ -1299,6 +1299,8 @@ func _build_inner_arts() -> void:
         var book: Dictionary = value if value is Dictionary else {}
         var book_id: String = str(book.get("id", ""))
         var equipped: bool = book_id in stats.inner_arts
+        if not InnerArtsDB.released(book_id) and not equipped and not stats.owns_inner_art(book_id):
+            continue
         var system: String = str(book.get("system", ""))
         var color: Color = INNER_SYSTEM_COLORS.get(system, CozyTheme.WOOD)
         var card := PanelContainer.new()

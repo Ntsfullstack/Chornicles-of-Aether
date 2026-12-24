@@ -18,6 +18,8 @@ static func snapshot() -> Dictionary:
 
 
 static func digest(data: Dictionary) -> String:
+	data = data.duplicate()
+	data.erase("release")  # nhãn phiên bản không tính là thay đổi
 	return JSON.stringify(data, "", true).sha256_text()
 
 

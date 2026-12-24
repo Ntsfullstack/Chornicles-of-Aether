@@ -6,6 +6,7 @@ extends RefCounted
 
 const PORTRAITS := "res://assets/ui/bestiary/"
 const ACHIEVEMENT_ICONS := "res://assets/icons/achievements/"
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const REGION_ORDER: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r8_mushroom", "r4_peak", "r9_snowfield", "r5_isles", "r6_temple", "r7_highland", ""]
 const REGION_NAMES: Dictionary = {
     "r1_forest": "Rừng Lam Vụ", "r2_coast": "Bờ Biển Hải Đăng", "r3_swamp": "Đầm Lầy Sương Mực",
@@ -133,6 +134,15 @@ static func _species_regions() -> Dictionary:
     return _regions_cache
 
 
+## Loài không có bãi quái ngoài trời (trùm...): xét theo tiền tố tên vùng, vd "peak_warden" → r4_peak.
+static func _species_released(id: String) -> bool:
+    var prefix: String = id.get_slice("_", 0)
+    for region: String in REGION_ORDER:
+        if region.length() > 3 and region.substr(3).begins_with(prefix) and not Release.region(region):
+            return false
+    return true
+
+
 static func _all_species() -> Dictionary:
     var regions_of: Dictionary = _species_regions()
     var by_region: Dictionary = {}
@@ -145,6 +155,8 @@ static func _all_species() -> Dictionary:
         var region: String = str(regions_of.get(id, ""))
         if not by_region.has(region):
             region = ""
+        if not Release.region(region) or region.is_empty() and not _species_released(id):
+            continue
         (by_region[region] as Array).append(id)
     return by_region
 
@@ -169,7 +181,8 @@ static func build_bestiary(content: Control, stats: CharacterStats) -> void:
     side.add_child(_label("SỔ TAY QUÁI VẬT", 26, CozyTheme.INK, true))
     side.add_child(_label("Đã ghi %d/%d loài" % [known_total, total], 20, CozyTheme.INK_SOFT))
     side.add_child(_bar(known_total, total, "green", 16))
-    side.add_child(_codex_bonus_panel(stats))  # Items B6: tổng thưởng Codex
+    if Release.feature("codex_bonus"):
+        side.add_child(_codex_bonus_panel(stats))  # Items B6: tổng thưởng Codex
     # Fix B: danh sách vùng cuộn riêng + nút gọn để 11 nút vừa màn 16:9 (không bị cắt đáy).
     var region_list := VBoxContainer.new()
     region_list.name = "RegionFilterList"

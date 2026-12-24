@@ -20,6 +20,7 @@ extends RefCounted
 ## Thời gian: unix giây; đồng hồ tua ngược → kẹp (không âm, không thưởng thêm).
 
 const DATA_PATH := "res://data/world/village_upgrades.json"
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const BUILDINGS: Array[String] = ["forge", "garden", "lighthouse", "dock"]
 const ACCOUNT_KEY := "village_expeditions"
 const SAVE_VERSION := 1
@@ -140,7 +141,7 @@ func effect_lines(id: String, lv: int = -1) -> Array[String]:
 		"forge":
 			out.append(Loc.t("Tinh luyện từ +10: +%d%% thành công") % roundi(float(e.get("refine_bonus", 0.0)) * 100.0))
 			out.append(Loc.t("Tẩy dòng: hoàn %d%% vàng") % roundi(float(e.get("reforge_discount", 0.0)) * 100.0))
-			if bool(e.get("ur_recipes", false)):
+			if bool(e.get("ur_recipes", false)) and Release.feature("ur_craft"):
 				out.append(Loc.t("Mở thêm công thức đúc vũ khí UR"))
 		"garden":
 			out.append(Loc.t("%d món mỗi 4 giờ") % roundi(float(e.get("per_hour", 0.5)) * 4.0))
@@ -176,7 +177,7 @@ func forge_reforge_discount() -> float:
 
 
 func forge_ur_unlocked() -> bool:
-	return bool(effects("forge").get("ur_recipes", false))
+	return Release.feature("ur_craft") and bool(effects("forge").get("ur_recipes", false))
 
 
 static func active_refine_bonus() -> float:
@@ -194,6 +195,10 @@ static func active_forge_level() -> int:
 ## Danh sách đúc vũ khí của lò: `base` (ShopMenu.CRAFT_STOCK) + công thức UR khi Lò Rèn cấp 5.
 static func craft_stock(base: Dictionary) -> Dictionary:
 	var out: Dictionary = base.duplicate()
+	if not Release.feature("ur_craft"):
+		for id: String in base:
+			if id.ends_with("_ur"):
+				out.erase(id)
 	if active == null or not active.forge_ur_unlocked():
 		return out
 	var extra: Dictionary = data().get("forge_ur_recipes", {})

@@ -21,6 +21,7 @@ const ATTRIBUTE_HINTS := {
 const POINTS_PER_LEVEL := 5
 const SKILL_POINTS_PER_LEVEL := 1
 const MAX_LEVEL := 100
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const MAX_AWAKENING_TIER: int = 5
 const AWAKENING_HP_ATK_PER_TIER: int = 4
 const AWAKENING_CRIT_PER_TIER: int = 2
@@ -381,7 +382,7 @@ func martial_cast_profile(slot: String) -> Dictionary:
 	return MartialArtsDB.cast_profile(character_id, school_id, node_id, martial_node_level(node_id))
 
 func owns_inner_art(book_id: String) -> bool:
-	return not InnerArtsDB.get_book(book_id).is_empty() and (level >= InnerArtsDB.unlock_level(book_id) or book_id in gifted_inner_arts)
+	return not InnerArtsDB.get_book(book_id).is_empty() and (level >= InnerArtsDB.unlock_level(book_id) and InnerArtsDB.released(book_id) or book_id in gifted_inner_arts)
 
 func can_equip_inner_art(book_id: String) -> bool:
 	return owns_inner_art(book_id) and book_id not in inner_arts and inner_arts.size() < inner_art_slots
@@ -409,7 +410,18 @@ func learn_mystic_skill(skill_id: String) -> bool:
 	return true
 
 
+## Cấp tối đa của bản đang phát hành (data/release.json).
+static func max_level() -> int:
+	return Release.level_cap(MAX_LEVEL)
+
+
+## Trần cấp hiện cho người chơi: cảnh giới hoặc bản phát hành, cái nào thấp hơn.
+func shown_cap() -> int:
+	return maxi(level, mini(realm_cap(), max_level()))
+
+
 func add_exp(amount: int) -> int:
+	var cap: int = max_level()
 	var gained_levels := 0
 	var gained: int = maxi(0, amount)
 	total_exp_earned += gained
@@ -417,8 +429,9 @@ func add_exp(amount: int) -> int:
 		tu_vi = ProgressionSystem.target_tu_vi(total_exp_earned)
 		changed.emit()
 		return 0
+	var xp_before: int = xp
 	xp += gained
-	while level < MAX_LEVEL and level < realm_cap() and xp >= exp_to_next(level):
+	while level < cap and level < realm_cap() and xp >= exp_to_next(level):
 		xp -= exp_to_next(level)
 		level += 1
 		invalidate_derived()
@@ -427,7 +440,12 @@ func add_exp(amount: int) -> int:
 		skill_points += SKILL_POINTS_PER_LEVEL
 		gained_levels += 1
 		leveled_up.emit(level)
-	if level >= realm_cap() and level < MAX_LEVEL:
+	if level >= cap and level < MAX_LEVEL:
+		# Trần của bản phát hành: đầy thanh EXP thì dừng, bản sau chỉ lên ngay 1 cấp.
+		var kept: int = mini(xp, maxi(exp_to_next(level), xp_before if gained_levels == 0 else 0))
+		total_exp_earned -= xp - kept
+		xp = kept
+	if level >= realm_cap() and level < cap:
 		breakthrough_ready = true
 	if level >= MAX_LEVEL:
 		tu_vi = ProgressionSystem.target_tu_vi(total_exp_earned)
@@ -1495,7 +1513,7 @@ func from_dict(d: Dictionary) -> void:
 			var unlocked: int = clampi(int(saved_stars.get(id, 0)), 0, ConstellationDB.STAR_COUNT)
 			if unlocked > 0:
 				constellation_stars[id] = unlocked
-	breakthrough_ready = bool(d.get("breakthrough_ready", level >= realm_cap() and level < MAX_LEVEL))
+	breakthrough_ready = bool(d.get("breakthrough_ready", level >= realm_cap() and level < max_level()))
 	breakthrough_trial_active = bool(d.get("breakthrough_trial_active", false))
 	var saved_trial: Variant = d.get("breakthrough_trial", {})
 	breakthrough_trial = saved_trial.duplicate(true) if saved_trial is Dictionary else {}

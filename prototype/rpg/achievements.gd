@@ -5,16 +5,19 @@ extends RefCounted
 
 const DATA_PATH := "res://data/progression/achievements.json"
 
+const Release := preload("res://prototype/rpg/release_gate.gd")
 static var _defs: Array = []
+static var _defs_release: String = ""
 ## Bảng chỉ số mới nhất (cho tab Thành Tựu đọc).
 static var last_metrics: Dictionary = {}
 
 
 static func defs() -> Array:
-    if _defs.is_empty():
+    if _defs.is_empty() or _defs_release != Release.version():
+        _defs_release = Release.version()
         var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
         if parsed is Dictionary:
-            _defs = (parsed as Dictionary).get("achievements", [])
+            _defs = (parsed as Dictionary).get("achievements", []).filter(func(a: Dictionary) -> bool: return Release.since(a))
     return _defs
 
 

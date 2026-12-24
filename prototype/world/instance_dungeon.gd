@@ -52,6 +52,7 @@ const RESPAWN_GRACE := 3.0
 ## Thường giữ y nguyên hành vi cũ; Tinh Anh/Ác Mộng nhân máu/công + 1 phụ tố quái, rơi thêm đồ.
 ## Hầm Hải Đăng (cốt truyện, một lần) chơi lại Tinh Anh/Ác Mộng qua bản sao dựng tại replay origin.
 const Arena := preload("res://prototype/world/endgame_arena.gd")
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const DIFFICULTY_PATH := "res://data/world/dungeon_difficulty.json"
 const DIFFICULTY_ORDER: Array[String] = ["normal", "elite", "nightmare"]
 var difficulty_defs: Dictionary = {}
@@ -72,7 +73,7 @@ func setup(host: Node) -> void:
     game = host
     var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
     for key: String in parsed:
-        if key != "lighthouse":
+        if key != "lighthouse" and Release.dungeon(key):
             defs[key] = parsed[key]
     for key: String in defs:
         _build_gate(key)
@@ -690,6 +691,8 @@ func difficulty_clear_count(key: String, level_of_difficulty: String) -> int:
 ## Thường luôn mở (trừ Hải Đăng: bản Thường là cốt truyện một lần); Tinh Anh mở sau khi thắng Thường;
 ## Ác Mộng mở sau khi thắng Tinh Anh.
 func difficulty_unlocked(key: String, level_of_difficulty: String) -> bool:
+    if level_of_difficulty != "normal" and not Release.feature(level_of_difficulty):
+        return false
     match level_of_difficulty:
         "normal":
             return not replay_defs.has(key)
@@ -729,7 +732,7 @@ func restore_difficulty(data: Variant) -> void:
 
 ## Hải Đăng đã chinh phục cốt truyện: mở popup chọn Tinh Anh/Ác Mộng. Trả về true nếu đã mở.
 func offer_lighthouse_replay() -> bool:
-    if not replay_defs.has("lighthouse") or not bool(game.get("dungeon_cleared")) or active() or game.in_dungeon:
+    if not Release.feature("elite") or not replay_defs.has("lighthouse") or not bool(game.get("dungeon_cleared")) or active() or game.in_dungeon:
         return false
     confirm("lighthouse")
     return true
@@ -760,14 +763,18 @@ func _open_difficulty_popup(key: String, body_text: String) -> void:
     row.name = "DifficultyRow"
     row.alignment = BoxContainer.ALIGNMENT_CENTER
     row.add_theme_constant_override("separation", 14)
+    row.visible = Release.feature("elite")
     popup.body.add_child(row)
     var info := Label.new()
+    info.visible = row.visible
     info.name = "DifficultyInfo"
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     info.theme_type_variation = &"MutedLabel"
     var buttons: Dictionary = {}
     for level_of_difficulty: String in DIFFICULTY_ORDER:
+        if level_of_difficulty != "normal" and not Release.feature(level_of_difficulty):
+            continue
         var button := Button.new()
         button.name = "Difficulty_" + level_of_difficulty
         button.toggle_mode = true
@@ -806,7 +813,7 @@ func _difficulty_hint(key: String, level_of_difficulty: String) -> String:
             lines.append(Loc.t("Đã thắng %d lần.") % wins)
     if not difficulty_unlocked(key, "elite"):
         lines.append(Loc.t("Thắng Bình Thường để mở Tinh Anh."))
-    elif not difficulty_unlocked(key, "nightmare"):
+    elif Release.feature("nightmare") and not difficulty_unlocked(key, "nightmare"):
         lines.append(Loc.t("Thắng Tinh Anh để mở Ác Mộng."))
     return "\n".join(PackedStringArray(lines))
 

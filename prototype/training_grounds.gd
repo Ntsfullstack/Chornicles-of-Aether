@@ -196,6 +196,8 @@ func _build_panel() -> Control:
 	classes.add_theme_constant_override("h_separation", 8)
 	classes.add_theme_constant_override("v_separation", 6)
 	for id: String in CharacterDB.ORDER:
+		if not preload("res://prototype/rpg/release_gate.gd").character(id):
+			continue
 		var b := _button(CharacterDB.display_name(id), _switch_class.bind(id), id == stats.character_id, 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

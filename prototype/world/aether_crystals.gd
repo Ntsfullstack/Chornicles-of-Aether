@@ -9,6 +9,8 @@ const DRAW_DISTANCE: float = 60.0
 var nodes: Dictionary[String, Node3D] = {}
 var crystals_found: Array[String] = []
 var interactions: Array[Dictionary] = []
+## Tinh thể đã nhặt ở vùng chưa có trong bản này: giữ nguyên khi lưu.
+var _held: Array[String] = []
 var _time: float
 
 
@@ -20,6 +22,8 @@ func build(host: Node3D) -> void:
         return
     var halo: GradientTexture2D = _halo_texture()
     for region: String in REGIONS:
+        if not preload("res://prototype/rpg/release_gate.gd").region(region):
+            continue
         var positions: Array = contents.get(region, [])
         for index: int in positions.size():
             var coords: Array = positions[index]
@@ -84,11 +88,18 @@ func collect(id: String, stats: CharacterStats) -> bool:
 
 func restore(saved: Variant) -> void:
     crystals_found.clear()
+    _held.clear()
     if saved is Array:
         for id: Variant in saved:
             if id is String and nodes.has(id) and id not in crystals_found:
                 crystals_found.append(id)
+            elif id is String and not nodes.has(id) and id not in _held:
+                _held.append(id)
     refresh()
+
+
+func to_save() -> Array:
+    return crystals_found + _held
 
 
 func refresh() -> void:

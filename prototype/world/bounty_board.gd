@@ -32,7 +32,10 @@ func build(host: Node) -> void:
     if not parsed is Dictionary:
         return
     defs = (parsed as Dictionary).get("factions", {})
-    for region: String in defs:
+    for region: String in defs.keys():
+        if not preload("res://prototype/rpg/release_gate.gd").region(region):
+            defs.erase(region)
+            continue
         var data: Dictionary = defs[region]
         var at: Array = data["board"]
         var node := _board_mesh()

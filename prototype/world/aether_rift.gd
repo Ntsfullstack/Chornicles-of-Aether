@@ -31,6 +31,7 @@ var boss: PrototypeEnemy
 var boss_variant: Dictionary = {}
 ## Thưởng đã trao trong ván (id -> số lượng) để hiện tổng kết.
 var run_rewards: Dictionary = {}
+const Release := preload("res://prototype/rpg/release_gate.gd")
 var popup: Control
 ## Thống kê lưu (khóa save "endgame" → "rift").
 var runs_started: int = 0
@@ -105,16 +106,17 @@ func open_gate() -> void:
     if running or game.in_instance():
         return
     if not unlocked():
-        game._show_combat_text(Loc.t("Rạn Nứt Aether · Cần đạt cấp %d hoặc hoàn thành Chương 9") % unlock_level())
+        game._show_combat_text(Loc.t("%s · Cần đạt cấp %d") % [Loc.t("Rạn Nứt Aether"), unlock_level()])
         return
-    var body: String = "%s\n%s\n%s" % [Loc.t("5 phòng nối tiếp từ 9 hầm ngục: 3 phòng quái nhanh, 1 Tinh Anh, 1 Boss Biến Thể."),
+    var body: String = "%s\n%s\n%s" % [Loc.t("5 phòng nối tiếp từ nhiều hầm ngục: 3 phòng quái nhanh, 1 Tinh Anh, 1 Boss Biến Thể."),
         Loc.t("Sau mỗi phòng chọn 1 trong 3 Chúc Phúc Đột Biến; hiệu ứng chỉ tồn tại trong ván."),
         Loc.t("Thua hoặc rời giữa chừng sẽ quay về cổng, giữ nguyên phần thưởng đã nhận.")]
     if runs_completed > 0:
         body += "\n" + Loc.t("Đã vượt Rạn Nứt %d lần.") % runs_completed
     var confirm := ModalPopup.confirm(game.popup_layer, "Rạn Nứt Aether", body, start_run, "Vào Rạn Nứt")
     confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
-    _liveops_gate(confirm)  # LiveOps C2: Đột Biến Tuần + Bảng Xếp Hạng
+    if Release.feature("rift_weekly"):
+        _liveops_gate(confirm)  # LiveOps C2: Đột Biến Tuần + Bảng Xếp Hạng
     preload("res://prototype/ui/endgame_shop_popup.gd").add_entry_button(game, confirm.body, "rift")  # Đợt D: Cửa Hàng Rạn Nứt
 
 
@@ -127,7 +129,7 @@ func start_run(seed_value: int = -1) -> bool:
         _rng.seed = seed_value
     else:
         _rng.randomize()
-    var themes: Array = (config.get("themes", []) as Array).duplicate()
+    var themes: Array = (config.get("themes", []) as Array).filter(func(id: Variant) -> bool: return Release.dungeon(str(id)))
     for index in range(themes.size() - 1, 0, -1):
         var swap: int = _rng.randi_range(0, index)
         var temp: Variant = themes[index]
@@ -713,7 +715,7 @@ func _liveops_gate(confirm: ModalPopup) -> void:
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hint.theme_type_variation = &"MutedLabel"
     confirm.body.add_child(hint)
-    if game.has_method("_liveops_open_leaderboard"):
+    if game.has_method("_liveops_open_leaderboard") and Release.feature("leaderboard"):
         var board := Button.new()
         board.name = "LeaderboardButton"
         board.text = "Bảng Xếp Hạng"

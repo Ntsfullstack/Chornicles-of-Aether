@@ -74,6 +74,8 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 		status.text = (Loc.t("Đã khôi phục tài khoản · tải về %d nhân vật.") % int(res["restored"]) if int(res.get("restored", 0)) > 0
 			else "Đã khôi phục tài khoản. Bản lưu đám mây sẽ được kiểm tra.") if bool(res.get("ok", false)) \
 			else ("Mã không đúng." if int(res.get("code", 0)) == 404 else "Không kết nối được, thử lại sau.")
+		if int(res.get("newer", 0)) > 0:
+			status.text = liveops.NEWER_SAVE_TEXT
 		show_code.call())
 	# --- Xoá tài khoản ---
 	grid.add_child(_label("Xoá dữ liệu tài khoản", 24, CozyTheme.INK))

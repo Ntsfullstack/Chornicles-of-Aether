@@ -33,6 +33,9 @@ const SOURCE_NAMES: Dictionary = {
     "r3_swamp": "Đầm Lầy Sương Mực", "r4_peak": "Đỉnh Tinh Tú", "r5_isles": "Quần Đảo Hải Tặc",
     "r6_temple": "Thánh Điện Nhật Nguyệt", "r7_highland": "Cao Nguyên Rồng Ngủ", "r8_mushroom": "Rừng Nấm Phát Quang", "r9_snowfield": "Đồng Tuyết Gió Bấc",
 }
+## Vùng nguồn của Ấn Ký đã có trong bản này chưa.
+static func released(id: String) -> bool:
+    return preload("res://prototype/rpg/release_gate.gd").region(str(get_book(id).get("sources", "")))
 static func unlock_level(id: String) -> int:
     return int(SOURCE_LEVELS.get(str(get_book(id).get("sources", "")), 1))
 static func source_name(id: String) -> String:

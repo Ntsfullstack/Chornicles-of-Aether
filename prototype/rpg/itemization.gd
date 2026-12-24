@@ -27,6 +27,7 @@ const CODEX_FISH_STEP := 5
 const CODEX_FISH_HP := 2.0
 const CODEX_REGION_SKILL := 1.0
 const CODEX_REGION_CRIT := 1.0
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const CODEX_REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield"]
 
 static var _presets: Dictionary = {}
@@ -151,7 +152,7 @@ static func unlocks_between(stats, from_level: int, to_level: int) -> Array[Dict
     for book: Variant in InnerArtsDB.books():
         var book_id: String = str((book as Dictionary).get("id", ""))
         var lv: int = InnerArtsDB.unlock_level(book_id)
-        if inside.call(lv):
+        if inside.call(lv) and InnerArtsDB.released(book_id):
             out.append({"level": lv, "text": Loc.t("Ấn Ký: %s") % Loc.t(str((book as Dictionary).get("name_vi", book_id)))})
     # Vùng mới (cấp đầu của level_range).
     var regions: Variant = _json(REGIONS_PATH)
@@ -159,6 +160,8 @@ static func unlocks_between(stats, from_level: int, to_level: int) -> Array[Dict
         var region_list: Variant = (regions as Dictionary).get("regions", [])
         for region: Variant in (region_list.values() if region_list is Dictionary else region_list):
             var range_value: Variant = (region as Dictionary).get("level_range", [])
+            if not Release.region(str((region as Dictionary).get("id", ""))):
+                continue
             if range_value is Array and not (range_value as Array).is_empty():
                 var lv: int = int((range_value as Array)[0])
                 if inside.call(lv):
@@ -286,6 +289,9 @@ static func fish_species_caught(stats) -> int:
 
 ## {"atk_percent", "hp_percent", "skill_power" (điểm %), "crit" (điểm %), + đếm nguồn để hiện trong Sổ Tay}.
 static func codex_bonus_for(stats) -> Dictionary:
+    if not Release.feature("codex_bonus"):
+        return {"atk_percent": 0.0, "hp_percent": 0.0, "skill_power": 0.0, "crit": 0.0, "bestiary_species": 0,
+            "fish_species": 0, "regions_complete": 0}
     var hunted: int = bestiary_species_hunted(stats)
     var fish: int = fish_species_caught(stats)
     var regions: int = int(stats.codex_regions_complete)

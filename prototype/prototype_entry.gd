@@ -116,7 +116,7 @@ static func ask_analytics_once(host: Node) -> ModalPopup:
     if bool(SaveSystem.account_get(NetClientScript.ANALYTICS_ASKED_KEY, false)):
         return null
     var popup := ModalPopup.confirm(host, "Giúp cải thiện trò chơi?",
-        "Cho phép gửi số liệu chơi ẩn danh (như tầng Tháp đã qua, cấp Mùa) để cân bằng game tốt hơn? Không gửi tên hay bản lưu. Bạn có thể đổi bất cứ lúc nào trong mục Tài Khoản.",
+        "Cho phép gửi số liệu chơi ẩn danh (như cấp độ, chương đã qua, thời gian chơi) để cân bằng game tốt hơn? Không gửi tên hay bản lưu. Bạn có thể đổi bất cứ lúc nào trong mục Tài Khoản.",
         func() -> void: NetClientScript.set_analytics_enabled(true), "Đồng ý", "Không, cảm ơn")
     popup.name = "AnalyticsConsentPopup"
     popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())

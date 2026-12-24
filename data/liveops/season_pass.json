@@ -1273,7 +1273,7 @@
    "min_level": 15
   },
   {
-   "id": "d_spire_2",
+   "id": "d_spire_2", "release": "1.3",
    "name": "Vượt 2 tầng Tháp Aether",
    "event": "spire_floor",
    "target": 2,
@@ -1355,7 +1355,7 @@
    "min_level": 15
   },
   {
-   "id": "w_spire_10",
+   "id": "w_spire_10", "release": "1.3",
    "name": "Vượt 10 tầng Tháp Aether",
    "event": "spire_floor",
    "target": 10,

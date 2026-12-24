@@ -78,7 +78,8 @@ func build(host: Node3D) -> void:
     _add_lighthouse_lantern(host)
     _add_shared_stash_chest(host)  # Slots B2: Rương Chung tài khoản
     _add_endgame_gates(host)  # Endgame B4/B5: cổng Rạn Nứt Aether + Tháp Aether
-    _lazy_spot(GhostArenaPostScript.build(self, host), Callable(GhostArenaPostScript, "build_visuals"))  # LiveOps C2: cột Đấu Bóng Ma
+    if Release.feature("ghost_arena"):
+        _lazy_spot(GhostArenaPostScript.build(self, host), Callable(GhostArenaPostScript, "build_visuals"))  # LiveOps C2: cột Đấu Bóng Ma
     _add_village_meta_spots(host)  # Village meta C1: bảng Nâng Cấp Làng + Bến Thuyền
     _add_story_lyra(host)  # Story B1: Lyra đồng hành
     if not host.has_meta("capture_region"):
@@ -1562,6 +1563,7 @@ func _build_shared_stash_visuals(chest: Node3D) -> void:
 ## Rạn Nứt: cổng tím cuối lối nhỏ phía tây Đền Lam Vụ (mở Cấp 15 / cờ Chương 9), quay về ngã rẽ đường.
 ## Tháp: cổng vàng phía đông đường Bắc, trước tháp canh (mở Cấp 20). Tương tác gọi _endgame_open_rift/_spire ở main.
 ## Vị trí đã dò trống: không chạm nhà/tháp canh/đền, tán sồi (-15,-26) & (-23,-29), tuyến đi của Aldric và Elf gác cổng.
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const RIFT_GATE_AT := Vector3(-17.5, 0.0, -19.5)
 const SPIRE_GATE_AT := Vector3(5.0, 0.0, -23.5)
 const ENDGAME_PORTAL := "res://assets/custom/dungeons/dng_world_portal.glb"
@@ -1573,6 +1575,8 @@ var spire_gate: Node3D
 func _add_endgame_gates(host: Node3D) -> void:
     rift_gate = _endgame_gate(host, "AetherRiftGate", RIFT_GATE_AT, 20.0, "temple_catacomb", Color("#B07CFF"),
         "Rạn Nứt Aether", "Vào Rạn Nứt Aether", "_endgame_open_rift")
+    if not Release.feature("spire"):
+        return
     spire_gate = _endgame_gate(host, "AetherSpireGate", SPIRE_GATE_AT, -20.0, "peak_vault", Color("#FFD45C"),
         "Tháp Aether", "Leo Tháp Aether", "_endgame_open_spire")
 
@@ -1705,7 +1709,8 @@ var _village_levels: Dictionary = {}
 
 func _add_village_meta_spots(host: Node3D) -> void:
     village_board = _village_board(host)
-    village_dock = _village_dock(host)
+    if Release.feature("expedition"):
+        village_dock = _village_dock(host)
 
 func _village_label(parent: Node3D, text: String, height: float) -> void:
     var label := Label3D.new()
@@ -1757,6 +1762,8 @@ func _build_village_board_visuals(board: Node3D) -> void:
     # Ruy-băng cấp công trình: 4 dải, mỗi cấp một đoạn.
     var i: int = 0
     for id: String in ["forge", "garden", "lighthouse", "dock"]:
+        if id == "dock" and not Release.feature("expedition"):
+            continue
         var ribbon := Node3D.new()
         ribbon.name = "Ribbon_" + id
         ribbon.position = Vector3(-0.78 + float(i) * 0.52, 1.16, 0.08)

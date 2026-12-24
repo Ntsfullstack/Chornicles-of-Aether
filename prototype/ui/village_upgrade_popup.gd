@@ -26,6 +26,8 @@ static func open(game: Node, village: RefCounted, on_change: Callable = Callable
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	popup.body.add_child(row)
 	for id: String in VillageMeta.BUILDINGS:
+		if id == "dock" and not VillageMeta.Release.feature("expedition"):
+			continue
 		row.add_child(_card(game, village, stats, id, popup, on_change))
 	popup.add_action("Đóng", Callable(), true)
 	return popup
