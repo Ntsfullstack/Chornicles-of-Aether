@@ -1,5 +1,5 @@
-# Cloudflare Worker cho Async LiveOps (Đợt C2). CHƯA deploy.
-# Trước khi deploy: `npx wrangler d1 create aether-liveops` rồi dán database_id vào bên dưới.
+# Cloudflare Worker cho Async LiveOps (Đợt C2).
+# Sang tài khoản khác: `npx wrangler d1 create aether-liveops` rồi thay database_id bên dưới.
 name = "aether-liveops"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
@@ -8,7 +8,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "aether-liveops"
-database_id = "REPLACE_ME"
+database_id = "30ccdb72-2ff5-460d-b3da-32cc0c5ea127"
 migrations_dir = "migrations"
 
 # "0 0 * * 1"  Thứ Hai 00:00 UTC: chốt bảng xếp hạng tuần trước và gửi quà vào hộp thư (+ dọn dẹp).

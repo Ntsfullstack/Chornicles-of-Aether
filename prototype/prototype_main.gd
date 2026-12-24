@@ -885,6 +885,8 @@ func _build_player(saved: Dictionary) -> void:
     player.snow_bounds = r9_map.bounds
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
+    # Gốc nhân vật nằm ở CHÂN (như quái, ngựa và mọi hiệu ứng). Trước đây tâm khung ở gốc → cả người và ngựa lơ lửng 0,9 m.
+    player.body_collision.position.y = 0.9
     player.add_child(player.body_collision)
     var visual = KayKitCharacterScript.new()
     visual.name = "Rogue_Hooded"
@@ -2763,40 +2765,40 @@ func _load_game(data: Dictionary) -> void:
         if at.is_finite() and r2_map.bounds.has_point(ground) and _coast_unlocked():
             if not R2Layout.walkable(ground) and not R2Layout.on_bridge(ground):
                 var dry: Vector3 = world_data.poi_position("coast_entrance")
-                player.position = dry + Vector3.UP
+                player.position = dry + Vector3.UP * 0.3
             else:
-                player.position = Vector3(at.x, (R2Layout.BRIDGE_DECK_Y if R2Layout.on_bridge(ground) else R2Layout.baked_height(ground)) + 1.0, at.z)
+                player.position = Vector3(at.x, (R2Layout.BRIDGE_DECK_Y if R2Layout.on_bridge(ground) else R2Layout.baked_height(ground)) + 0.2, at.z)
         elif at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at
         elif at.is_finite() and r3_map.bounds.has_point(ground):
-            player.position = Vector3(at.x, R3Layout.height(ground) + 1.0, at.z)
+            player.position = Vector3(at.x, R3Layout.height(ground) + 0.2, at.z)
         elif at.is_finite() and r8_map.bounds.has_point(ground):
-            player.position = Vector3(at.x, R8Layout.height(ground) + 1.0, at.z)
+            player.position = Vector3(at.x, R8Layout.height(ground) + 0.2, at.z)
         elif at.is_finite() and r9_map.bounds.has_point(ground):
             if R9Layout.walkable(ground):
-                player.position = Vector3(at.x, R9Layout.height(ground) + 1.0, at.z)
+                player.position = Vector3(at.x, R9Layout.height(ground) + 0.2, at.z)
             else:
                 var harbor: Vector3 = world_data.poi_position("snow_harbor")
-                player.position = harbor + Vector3.UP * 1.5
+                player.position = harbor + Vector3.UP * 0.3
         elif at.is_finite() and r4_map.bounds.has_point(ground):
-            player.position = Vector3(at.x, R4Layout.height(ground) + 1.0, at.z)
+            player.position = Vector3(at.x, R4Layout.height(ground) + 0.2, at.z)
         elif at.is_finite() and r7_map.bounds.has_point(ground) and at.y > R7Layout.BASE - 40.0:
             if R7Layout.walkable(ground):
-                player.position = Vector3(at.x, R7Layout.height(ground) + 1.0, at.z)
+                player.position = Vector3(at.x, R7Layout.height(ground) + 0.2, at.z)
             else:
                 var dock7: Vector3 = world_data.poi_position("highland_dock")
-                player.position = Vector3(dock7.x, R7Layout.height(Vector2(dock7.x, dock7.z)) + 1.5, dock7.z)
+                player.position = Vector3(dock7.x, R7Layout.height(Vector2(dock7.x, dock7.z)) + 0.3, dock7.z)
         elif at.is_finite() and r6_map.bounds.has_point(ground) and at.y > R6Layout.BASE - 40.0:
             if R6Layout.walkable(ground):
-                player.position = Vector3(at.x, R6Layout.height(ground) + 1.0, at.z)
+                player.position = Vector3(at.x, R6Layout.height(ground) + 0.2, at.z)
             else:
-                player.position = world_data.poi_position("temple_dock") + Vector3(0, R6Layout.BASE + 1.5, 0)
+                player.position = world_data.poi_position("temple_dock") + Vector3(0, R6Layout.BASE + 0.3, 0)
         elif at.is_finite() and r5_map.bounds.has_point(ground):
             if R5Layout.walkable(ground):
-                player.position = Vector3(at.x, maxf(R5Layout.height(ground), R5Layout.WATER_Y - 0.4) + 1.0, at.z)
+                player.position = Vector3(at.x, maxf(R5Layout.height(ground), R5Layout.WATER_Y - 0.4) + 0.2, at.z)
             else:
-                player.position = world_data.poi_position("isles_dock") + Vector3.UP * 1.5
+                player.position = world_data.poi_position("isles_dock") + Vector3.UP * 0.8
         elif at.is_finite() and (dungeon_map.bounds.has_point(dungeon_map.local(at))
                 or Rect2(588.0, 586.0, 24.0, 28.0).has_point(ground)):
             resume_dungeon_room = maxi(1, resume_dungeon_room)
@@ -3704,7 +3706,7 @@ func _leave_dungeon() -> void:
     player.open_world = true
     _restore_overworld_respawn()
     player.velocity = Vector3.ZERO
-    player.global_position = dungeon_gate_position + Vector3(0.0, 1.05, 4.0)
+    player.global_position = dungeon_gate_position + Vector3(0.0, 0.4, 4.0)
     _place_boss_weapon(player.global_position + Vector3.FORWARD * 0.7)
     _load_forest_floor()
     _sync_overworld_spawns()

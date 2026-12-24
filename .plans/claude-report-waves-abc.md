@@ -365,3 +365,27 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 4. **IAP thật** chưa có.
 5. **Đấu Bóng Ma không giới hạn lượt mỗi ngày,** nên điểm Đấu Trường cày được không giới hạn (nguyên liệu đã chặn theo tuần).
 6. **Giá shop và các con số cân bằng Đợt C** cần ông duyệt.
+
+---
+
+## CHẶNG 5 — Nhân vật chạm đất + deploy backend
+
+### Nhân vật lơ lửng 0,9 m: đã sửa
+- Nguyên nhân: tâm khung va chạm đặt ở gốc nhân vật, còn mô hình, ngựa và hiệu ứng đều coi gốc là chân.
+- Sửa: nâng khung va chạm lên 0,9 m (`_build_player` trong `prototype_main.gd`). Không đụng code tư thế cưỡi ngựa.
+- Đo được: khoảng hở chân 0,898 m → −0,002 m; ngựa 0,892 m → −0,008 m; độ cao người cưỡi so với gốc giữ 1,837 m.
+- Ảnh hưởng nhỏ: gốc nhân vật nay cùng độ cao với quái, nên khoảng cách 3D giữa hai bên ngắn hơn một chút khi đứng gần.
+- Ảnh trước/sau: `C:/tmp/waves/shots/ground/` (`tools/_shot_player_ground.gd`).
+
+### Backend: đã deploy lên Cloudflare
+- Địa chỉ: `https://aether-liveops.sondevgemini.workers.dev`, database riêng `aether-liveops`, 2 lịch chạy tự động.
+- Kiểm trên server thật: 20/20 bước API đạt (đăng ký, lưu, xung đột, khôi phục, bảng xếp hạng, chặn điểm gian lận, bóng ma, rate limit, quyền admin). Trễ trung vị 271 ms.
+- Client Godot nối được server thật: tạo phiên, luật tuần, lưu, tải, xoá tài khoản. Đã xoá tài khoản thử.
+- Lịch tự động (chia quà tuần) chưa được thấy chạy thật.
+- **Game vẫn để `BASE_URL` rỗng**, tức là chưa bật online, chờ quyết định về analytics.
+
+### Test
+- Suite sau khi nâng khung va chạm: 56/57. `day0_ftue_test` trượt vì các điểm đặt nhân vật cũ cộng sẵn 0,5–1,5 m để bù lỗi, nên nhân vật rơi xuống.
+- Đã hạ các điểm đó xuống sát sàn (tải save ở R2–R9, ra khỏi hầm, mở màn, đền bờ biển). Bến Quần Đảo và cửa ra hầm có sàn cao hơn toạ độ gốc nên đặt riêng theo số đo.
+- Sau đó chạy lại `day0_ftue_test`, smoke và 25 test di chuyển / hầm / save / vùng: đều đạt. Chưa chạy lại toàn bộ 57 test lần nữa.
+- Backend: 45/45.

@@ -710,7 +710,7 @@ func restore_claims(claims: Dictionary, animated_id: String = "") -> void:
 
 
 func shrine_respawn(id: String) -> Vector3:
-    return _grounded(_world.poi_position(id) + Vector3(0.0, 0.0, 1.6)) + Vector3.UP * 1.05
+    return _grounded(_world.poi_position(id) + Vector3(0.0, 0.0, 1.6)) + Vector3.UP * 0.3
 
 func _label(parent: Node3D, caption: String, y: float, size_px: int) -> Label3D:
     var label: Label3D = Label3D.new()

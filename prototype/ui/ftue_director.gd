@@ -68,7 +68,7 @@ func setup(main: Node, opening: bool) -> void:
         stats.tutorial_stage = 0
         spawn_point = opening_spawn()
         var player: PrototypePlayer = main.player
-        player.position = spawn_point + Vector3.UP * 0.5
+        player.position = spawn_point + Vector3.UP * 0.1
         player.rotation.y = _yaw_toward(spawn_point, _crater())
         player.respawn_point = spawn_point + Vector3.UP * 0.3
 

@@ -1,7 +1,9 @@
 # Chronicles of Aether — Backend Async LiveOps (Đợt C2)
 
-> ⚠️ **CHƯA DEPLOY.** Backend này chưa từng được triển khai lên Cloudflare: chưa có tài khoản, token hay database thật.
-> `wrangler.toml` vẫn để `database_id = "REPLACE_ME"`. Client mặc định **không gọi mạng** cho tới khi bạn đặt base URL.
+> **Đã deploy 24/12/2026:** `https://aether-liveops.sondevgemini.workers.dev`, database D1 `aether-liveops` (APAC).
+> Client mặc định **vẫn không gọi mạng** cho tới khi đặt base URL (xem "Client tìm base URL thế nào").
+> `ADMIN_TOKEN` và `ANALYTICS_SALT` đã đặt trên Cloudflare; bản sao nằm ở `backend/.dev.vars` trên máy deploy (git bỏ qua).
+> Chưa đặt `GOOGLE_CLIENT_ID` / `APPLE_BUNDLE_ID` nên `/api/auth/link` trả 501.
 
 Cloudflare Workers + D1 (SQLite). JavaScript thuần (ES modules), **không có runtime dependency**.
 `wrangler` chỉ là devDependency để chạy local và deploy.
@@ -46,7 +48,7 @@ npm test
 
 Lưu ý: Node 22 không nhận thư mục cho `--test` (`node --test test/` báo lỗi), nên phải truyền glob như trên.
 
-## Thiết lập & deploy (khi đã có tài khoản Cloudflare)
+## Thiết lập & deploy (tài khoản mới; để cập nhật bản đang chạy chỉ cần hai lệnh cuối)
 
 ```bash
 cd backend
