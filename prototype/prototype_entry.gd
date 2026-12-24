@@ -105,6 +105,24 @@ func _show_menu() -> void:
     menu.training_requested.connect(func() -> void: _start_game("rogue", true, "", true))
     menu.account_requested.connect(_open_menu_account.bind(menu))  # Đợt D: Tài Khoản ở màn chính
     layer.add_child(menu)
+    if NetClientScript.live_allowed():
+        ask_analytics_once(menu)
+
+const NetClientScript := preload("res://prototype/net/net_client.gd")
+
+## Hỏi MỘT lần có gửi số liệu ẩn danh không. Không trả lời / đóng popup = không gửi.
+static func ask_analytics_once(host: Node) -> ModalPopup:
+    if bool(SaveSystem.account_get(NetClientScript.ANALYTICS_ASKED_KEY, false)):
+        return null
+    var popup := ModalPopup.confirm(host, "Giúp cải thiện trò chơi?",
+        "Cho phép gửi số liệu chơi ẩn danh (như tầng Tháp đã qua, cấp Mùa) để cân bằng game tốt hơn? Không gửi tên hay bản lưu. Bạn có thể đổi bất cứ lúc nào trong mục Tài Khoản.",
+        func() -> void: NetClientScript.set_analytics_enabled(true), "Đồng ý", "Không, cảm ơn")
+    popup.name = "AnalyticsConsentPopup"
+    popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
+    CozyTheme.label_style(popup.title_label, 40, CozyTheme.INK)
+    CozyTheme.label_style(popup.body.get_child(0) as Label, 24, CozyTheme.INK, false, 0)
+    popup.closed.connect(func() -> void: SaveSystem.account_set(NetClientScript.ANALYTICS_ASKED_KEY, true))
+    return popup
 
 ## Đợt D: popup Tài Khoản ở màn chính (không có cảnh game). LiveOps + NetClient riêng, sống cùng menu;
 ## offline thì panel tự báo "Cần kết nối mạng". Xoá tài khoản (yêu cầu Apple/Google) vào được mà không cần vào game.
@@ -122,7 +140,12 @@ func _open_menu_account(menu: MainMenu) -> void:
         var saved: Variant = SaveSystem.load_data().get("liveops", {})
         lo.restore(saved if saved is Dictionary else {})
         lo.conflict_handler = func(_info: Dictionary) -> void: pass
-    preload("res://prototype/net/account_panel.gd").open(menu, lo)
+        lo.slots_restored.connect(func(_count: int) -> void: menu.set_meta("slots_restored", true))
+    var panel: ModalPopup = preload("res://prototype/net/account_panel.gd").open(menu, lo)
+    # Vừa tải nhân vật về: dựng lại menu để nút Tiếp Tục / Khay nhận ra.
+    panel.closed.connect(func() -> void:
+        if is_instance_valid(menu) and menu.has_meta("slots_restored"):
+            _show_menu.call_deferred())
 
 func _apply_theme(n: Node) -> void:
     if n is Control:

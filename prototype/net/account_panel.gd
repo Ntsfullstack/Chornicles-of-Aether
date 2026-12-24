@@ -71,7 +71,8 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 		if not is_instance_valid(status):
 			return
 		recover.disabled = false
-		status.text = "Đã khôi phục tài khoản. Bản lưu đám mây sẽ được kiểm tra." if bool(res.get("ok", false)) \
+		status.text = (Loc.t("Đã khôi phục tài khoản · tải về %d nhân vật.") % int(res["restored"]) if int(res.get("restored", 0)) > 0
+			else "Đã khôi phục tài khoản. Bản lưu đám mây sẽ được kiểm tra.") if bool(res.get("ok", false)) \
 			else ("Mã không đúng." if int(res.get("code", 0)) == 404 else "Không kết nối được, thử lại sau.")
 		show_code.call())
 	# --- Xoá tài khoản ---
@@ -82,7 +83,22 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 	wipe.custom_minimum_size = Vector2(300, 56)
 	wipe.theme_type_variation = &"GhostButton"
 	grid.add_child(wipe)
+	# Đã xoá tài khoản → online tắt hẳn; nút này đổi thành bật lại.
+	var refresh_wipe := func() -> void:
+		wipe.text = "Bật lại tính năng trực tuyến" if net.opted_out() else "Xoá dữ liệu tài khoản"
+	refresh_wipe.call()
+	if net.opted_out():
+		status.text = "Tính năng trực tuyến đang tắt vì tài khoản đã bị xoá."
 	wipe.pressed.connect(func() -> void:
+		if net.opted_out():
+			net.set_opted_out(false)
+			refresh_wipe.call()
+			status.text = "Đang kết nối…"
+			await net.ensure_session()
+			if is_instance_valid(status):
+				status.text = ""
+				show_code.call()
+			return
 		if not liveops.online():
 			status.text = "Ngoại tuyến · không có dữ liệu tài khoản nào trên máy chủ để xoá."
 			return
@@ -93,9 +109,10 @@ static func open(game: Node, liveops: Node) -> ModalPopup:
 				var res: Dictionary = await liveops.delete_account()
 				if is_instance_valid(status):
 					status.text = "Đã xoá dữ liệu tài khoản trên máy chủ." if bool(res.get("ok", false)) else "Không kết nối được, thử lại sau."
-					show_code.call(), "Xoá")
+					show_code.call()
+					refresh_wipe.call(), "Xoá")
 		confirm.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel()))
-	# --- Analytics (Đợt D): cờ tài khoản analytics_enabled, mặc định bật ---
+	# --- Analytics (Đợt D): cờ tài khoản analytics_enabled, mặc định TẮT (hỏi ở menu chính) ---
 	grid.add_child(_label("Gửi dữ liệu sử dụng ẩn danh", 24, CozyTheme.INK))
 	var analytics_toggle := CheckButton.new()
 	analytics_toggle.name = "AnalyticsToggle"

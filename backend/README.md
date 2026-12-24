@@ -1,7 +1,7 @@
 # Chronicles of Aether — Backend Async LiveOps (Đợt C2)
 
 > **Đã deploy 24/12/2026:** `https://aether-liveops.sondevgemini.workers.dev`, database D1 `aether-liveops` (APAC).
-> Client mặc định **vẫn không gọi mạng** cho tới khi đặt base URL (xem "Client tìm base URL thế nào").
+> Game thật nối thẳng vào địa chỉ này. Test, công cụ `--script`, headless, `--perf`, `--ui-shots` không bao giờ nối (`NetClient.live_allowed()`).
 > `ADMIN_TOKEN` và `ANALYTICS_SALT` đã đặt trên Cloudflare; bản sao nằm ở `backend/.dev.vars` trên máy deploy (git bỏ qua).
 > Chưa đặt `GOOGLE_CLIENT_ID` / `APPLE_BUNDLE_ID` nên `/api/auth/link` trả 501.
 
@@ -87,9 +87,10 @@ Secret thì dùng `npx wrangler secret put <TÊN>`, còn khi chạy local thì g
 
 ## Client tìm base URL thế nào
 
-- Client Godot gọi qua **một** client duy nhất là `prototype/net/net_client.gd` (do agent netclient phụ trách).
-- Base URL lấy từ `ProjectSettings` hoặc một hằng số, **mặc định RỖNG**. Bản build mặc định vì vậy không gửi request nào, mọi lời gọi trả ngay `{ok:false, offline:true}` và game chạy offline 100%.
-- Sau khi deploy, người dùng đặt base URL thành `https://aether-liveops.<subdomain>.workers.dev` (không có `/` ở cuối). Client tự nối thêm `/api/...`.
+- Client Godot gọi qua **một** client duy nhất là `prototype/net/net_client.gd`, hằng `BASE_URL`.
+- Trỏ sang server khác (staging) mà không sửa code: đặt `[liveops] base_url` trong `project.godot`.
+- Mất mạng thì mọi lời gọi thất bại êm, game vẫn chơi được bình thường.
+- `data` của cloud save là `{"gz": "<base64 của JSON nén gzip>"}`; client vẫn đọc được bản không nén.
 
 ## API
 

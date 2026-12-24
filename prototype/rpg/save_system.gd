@@ -328,6 +328,23 @@ static func delete_slot(i: int, keep_active: bool = false) -> bool:
 	return true
 
 
+## Ghi một save tải từ đám mây vào khay TRỐNG. Không bao giờ ghi đè khay đang có nhân vật.
+static func import_slot(i: int, data: Dictionary) -> bool:
+	if not enabled or custom_path_mode() or i < 0 or i >= SLOT_COUNT or slot_used(i) or data.is_empty():
+		return false
+	if not _write_atomic(slot_path(i), JSON.stringify(data, "\t")):
+		return false
+	var acc: Dictionary = account()
+	(acc["roster_summary"] as Dictionary)[str(i)] = summarize(data)
+	_bump_resonance(acc, data)
+	if not slot_used(active_slot):
+		active_slot = i
+		path = slot_path(i)
+		acc["active_slot"] = i
+	save_account()
+	return true
+
+
 ## Thẻ tóm tắt một save (hiển thị ở màn Khay Nhân Vật).
 static func summarize(data: Dictionary) -> Dictionary:
 	var stats: Dictionary = data.get("stats", {}) if data.get("stats", {}) is Dictionary else {}

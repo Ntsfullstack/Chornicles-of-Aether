@@ -93,7 +93,7 @@ func _run() -> void:
 	SaveSystem.path = OS.get_temp_dir().path_join("liveops-test-%d.json" % OS.get_process_id())
 	var net: Node = NetClient.new()
 	root.add_child(net)
-	_expect(not net.online(), "BASE_URL empty → offline")
+	_expect(not NetClient.live_allowed() and net.base_url.is_empty() and not net.online(), "tests never reach the live server")
 	var done: Array = []
 	(func() -> void:
 		var r: Dictionary = await net.api("GET", "/api/mutator/current", null, false)
@@ -153,7 +153,7 @@ func _run() -> void:
 	await _analytics_checks()
 	# ------------------------------------------------------------------ Quyết định xung đột
 	var d1: Dictionary = LiveOps.decide(2000, 1000, 1500, true)
-	_expect(d1["action"] == "upload" and d1["newer"] == "local", "local newer than cloud → keep/upload local %s" % [d1])
+	_expect(d1["action"] == "ask" and d1["newer"] == "local", "unseen cloud copy → always ask, even if local is newer %s" % [d1])
 	var d2: Dictionary = LiveOps.decide(1200, 1000, 1500, true)
 	_expect(d2["action"] == "ask" and d2["newer"] == "cloud", "cloud newer → ask with conflict popup %s" % [d2])
 	_expect(LiveOps.decide(1200, 1000, 0, false)["action"] == "upload", "no cloud copy → upload")
@@ -378,9 +378,9 @@ func _run() -> void:
 
 ## Analytics (Đợt D): bộ đệm ≤ 200 ở tài khoản, 0 request khi BASE_URL rỗng, gửi lô qua transport giả, tôn trọng opt-out.
 func _analytics_checks() -> void:
+	_expect(not NetClient.analytics_enabled() and not NetClient.buffer_event("session_start"), "analytics off until the player agrees")
 	NetClient.set_analytics_enabled(true)
 	SaveSystem.account_set(NetClient.ANALYTICS_BUFFER_KEY, [])
-	_expect(NetClient.analytics_enabled(), "analytics enabled by default")
 	var anet: Node = NetClient.new()
 	root.add_child(anet)
 	for i in 250:

@@ -389,3 +389,32 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
 - Đã hạ các điểm đó xuống sát sàn (tải save ở R2–R9, ra khỏi hầm, mở màn, đền bờ biển). Bến Quần Đảo và cửa ra hầm có sàn cao hơn toạ độ gốc nên đặt riêng theo số đo.
 - Sau đó chạy lại `day0_ftue_test`, smoke và 25 test di chuyển / hầm / save / vùng: đều đạt. Chưa chạy lại toàn bộ 57 test lần nữa.
 - Backend: 45/45.
+
+---
+
+## CHẶNG 6 — Bật online
+
+- Game nối vào `https://aether-liveops.sondevgemini.workers.dev`: cloud save, bảng xếp hạng, bóng ma, luật tuần, hộp thư. Mất mạng vẫn chơi bình thường.
+- Test và công cụ không bao giờ chạm server thật (`NetClient.live_allowed()`).
+- Thống kê ẩn danh **mặc định tắt**, hỏi một lần ở menu chính, đổi được trong Tài Khoản. Không gửi gì ghi từ trước khi đồng ý.
+
+### Lỗi tìm thấy và sửa trước khi bật
+| Lỗi | Sửa |
+|---|---|
+| Bản Android không có quyền Internet | Thêm `permissions/internet=true` |
+| Save nhân vật cấp 100 nặng 375 KB, server chỉ nhận 256 KB | Nén gzip trước khi gửi, còn ~23 KB |
+| Khôi phục tài khoản trên máy mới rồi chơi: nhân vật mới ghi đè bản đám mây mà không hỏi | Server có bản máy này chưa thấy thì luôn hỏi |
+| Khôi phục xong không có nhân vật nào về máy | Tải nhân vật về các khay trống, không đụng khay đang dùng |
+| Thoát game trước khi nhận trả lời thì lần sau bị hỏi xung đột oan | Ghi nhớ các mốc đã gửi theo tài khoản |
+| Xoá tài khoản xong, lần mở sau tự tạo lại và tải save lên | Tắt online tới khi người chơi bật lại |
+
+### Kiểm tra
+- `tools/cloud_save_test.gd` (mới): 19 bước mô phỏng nhiều máy, đạt.
+- Chạy game thật với thư mục save tạm: tự đăng ký, tải save lên, bản trên server đọc lại được; đã xoá tài khoản thử. Save thật không đổi.
+- Suite đầy đủ 55/55 và `cloud_save_test` đạt. Sau suite, server thật có 0 tài khoản: không test nào chạm vào.
+
+### Còn thiếu
+- Dữ liệu cấp tài khoản (Rương Chung, trang phục, quyền Mùa) **chưa** được lưu đám mây, chỉ có nhân vật.
+- Chưa thử trên điện thoại thật.
+- Trước khi lên store cần trang Chính Sách Quyền Riêng Tư và khai báo dữ liệu thu thập.
+- Tên người chơi hiện công khai trên bảng xếp hạng, chưa có bộ lọc từ cấm.

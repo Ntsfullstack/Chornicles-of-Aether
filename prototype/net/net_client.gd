@@ -1,6 +1,7 @@
 extends Node
 ## Client HTTP DUY NHẤT của LiveOps (Đợt C2). Offline-first:
-## - BASE_URL rỗng (mặc định) và không có transport giả → mọi lời gọi trả {ok:false, offline:true} ở khung
+## - Test/công cụ (--script), headless, --perf, --ui-shots: live_allowed() = false → base_url rỗng, KHÔNG BAO GIỜ chạm server thật.
+## - base_url rỗng và không có transport giả → mọi lời gọi trả {ok:false, offline:true} ở khung
 ##   hình SAU (deferred, không đệ quy đồng bộ), không tạo request nào.
 ## - Có base URL: HTTPRequest bất đồng bộ, timeout ≤ 6 s, không bao giờ chặn khung hình.
 ## - Đăng nhập thiết bị ẩn danh: device_id + session_token lưu ở tài khoản (SaveSystem.account_get/set,
@@ -9,14 +10,12 @@ extends Node
 ## - Trạng thái offline là bình thường: không push_error, chỉ print_verbose.
 ## Không class_name: preload("res://prototype/net/net_client.gd"). Thêm làm node con của prototype_main.
 ##
-## Đặt base URL sau khi deploy (không có "/" cuối), một trong hai cách:
-##   1) Sửa hằng BASE_URL bên dưới, hoặc
-##   2) project.godot: [liveops] base_url="https://aether-liveops.<subdomain>.workers.dev"
+## Server thật: hằng BASE_URL. Đổi server (staging) mà không sửa code: project.godot [liveops] base_url="https://..."
 ##
 ## Test: gán `transport` = Callable(method: String, url: String, headers: PackedStringArray, body: String)
 ##   → Dictionary {code: int, body: Variant} (có thể là coroutine). Khi có transport, client coi như online.
 
-const BASE_URL := ""
+const BASE_URL := "https://aether-liveops.sondevgemini.workers.dev"
 const SETTING_KEY := "liveops/base_url"
 const TIMEOUT := 6.0
 const QUEUE_MAX := 50
@@ -25,7 +24,7 @@ const ACCOUNT_KEY := "liveops_net"
 signal queue_item_done(key: String, result: Dictionary)
 signal auth_changed
 
-var base_url: String = BASE_URL
+var base_url: String = ""
 ## Transport giả (test). Callable rỗng = dùng HTTPRequest thật.
 var transport: Callable = Callable()
 ## Số request đã thực sự gửi đi (test kiểm offline = 0).
@@ -38,9 +37,8 @@ signal _auth_finished
 
 
 func _init() -> void:
-	if BASE_URL.is_empty() and ProjectSettings.has_setting(SETTING_KEY):
-		base_url = str(ProjectSettings.get_setting(SETTING_KEY, ""))
-	base_url = base_url.strip_edges().trim_suffix("/")
+	if live_allowed():
+		base_url = str(ProjectSettings.get_setting(SETTING_KEY, BASE_URL)).strip_edges().trim_suffix("/")
 	match OS.get_name():
 		"Android":
 			_platform = "android"
@@ -50,8 +48,31 @@ func _init() -> void:
 			_platform = "pc"
 
 
+## Chỉ game thật được nối server. Chạy bằng `--script` thì SceneTree có gắn script → là test/công cụ.
+static func live_allowed() -> bool:
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop == null or loop.get_script() != null or DisplayServer.get_name() == "headless":
+		return false
+	var args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for flag: String in ["--perf", "perf", "--ui-shots", "ui-shots"]:
+		if args.has(flag):
+			return false
+	return true
+
+
 func online() -> bool:
-	return not base_url.is_empty() or transport.is_valid()
+	return (not base_url.is_empty() or transport.is_valid()) and not opted_out()
+
+
+## Người chơi đã xoá tài khoản: ngừng mọi kết nối, nếu không lần mở sau sẽ tự lập tài khoản và tải save lên lại.
+func opted_out() -> bool:
+	return bool(_state().get("opted_out", false))
+
+
+func set_opted_out(on: bool) -> void:
+	var d: Dictionary = _state()
+	d["opted_out"] = on
+	_store(d)
 
 
 # ---------- Lưu trạng thái ở tài khoản ----------
@@ -93,6 +114,9 @@ func account_id() -> String:
 
 func _save_session(token: String, account: String, recovery: String = "") -> void:
 	var d: Dictionary = _state()
+	if str(d.get("account_id", "")) != account and not str(d.get("account_id", "")).is_empty():
+		d["sync"] = {}  # đổi tài khoản: mốc đồng bộ và lệnh chờ của tài khoản cũ không còn đúng
+		d["queue"] = []
 	d["session_token"] = token
 	d["account_id"] = account
 	if not recovery.is_empty():
@@ -107,10 +131,57 @@ func forget_session(clear_queue: bool = true) -> void:
 	d.erase("session_token")
 	d.erase("account_id")
 	d.erase("recovery_code")
+	d.erase("sync")
 	if clear_queue:
 		d["queue"] = []
 	_store(d)
 	auth_changed.emit()
+
+
+# ---------- Mốc đồng bộ cloud save (theo tài khoản + khay) ----------
+## known = updated_at mới nhất trên server mà máy này đã thấy; pushed = các mốc máy này đã gửi (kể cả khi chưa nhận
+## được trả lời, vd. lúc thoát game). Server có mốc nằm ngoài hai thứ này = bản lưu của máy khác → phải hỏi.
+const PUSHED_KEEP := 8
+
+
+func _sync_of(d: Dictionary, slot: int) -> Dictionary:
+	var all: Dictionary = d.get("sync", {}) if d.get("sync") is Dictionary else {}
+	var one: Variant = all.get(str(slot), {})
+	return one if one is Dictionary else {}
+
+
+func known_at(slot: int) -> int:
+	return int(_sync_of(_state(), slot).get("known", 0))
+
+
+func was_pushed(slot: int, at: int) -> bool:
+	for value: Variant in _sync_of(_state(), slot).get("pushed", []):
+		if int(value) == at:
+			return true
+	return false
+
+
+func set_known(slot: int, at: int) -> void:
+	_store_sync(slot, at, -1)
+
+
+func note_pushed(slot: int, at: int) -> void:
+	_store_sync(slot, -1, at)
+
+
+func _store_sync(slot: int, known: int, pushed: int) -> void:
+	var d: Dictionary = _state()
+	var all: Dictionary = d.get("sync", {}) if d.get("sync") is Dictionary else {}
+	var one: Dictionary = _sync_of(d, slot)
+	if known >= 0:
+		one["known"] = known
+	if pushed >= 0:
+		var list: Array = one.get("pushed", [])
+		list.append(pushed)
+		one["pushed"] = list.slice(-PUSHED_KEEP)
+	all[str(slot)] = one
+	d["sync"] = all
+	_store(d)
 
 
 # ---------- Hàng chờ gửi lại ----------
@@ -314,10 +385,11 @@ func _http(method: String, url: String, headers: PackedStringArray, text: String
 # ---------- Analytics (Đợt D) ----------
 ## track(name, props): sự kiện vào bộ đệm ở TÀI KHOẢN (khoá "analytics_buffer", tối đa 200, bỏ cũ nhất),
 ## gửi lô POST /api/analytics/batch (≤ 50) tối đa 1 lần / 60 s và khi thoát. BASE_URL rỗng → chỉ đệm,
-## không request nào. Người chơi tắt bằng cờ tài khoản "analytics_enabled" (mặc định bật); tắt → xoá bộ đệm.
+## không request nào. Cờ tài khoản "analytics_enabled" MẶC ĐỊNH TẮT; hỏi một lần ở menu chính, đổi trong Tài Khoản. Đổi cờ → xoá bộ đệm.
 ## Không dùng hàng chờ ghi chung: bộ đệm chính là hàng chờ gửi lại của analytics.
 const ANALYTICS_BUFFER_KEY := "analytics_buffer"
 const ANALYTICS_ENABLED_KEY := "analytics_enabled"
+const ANALYTICS_ASKED_KEY := "analytics_asked"
 const ANALYTICS_MAX := 200
 const ANALYTICS_BATCH := 50
 const ANALYTICS_INTERVAL := 60.0
@@ -327,13 +399,13 @@ var _analytics_scheduled: bool = false
 
 
 static func analytics_enabled() -> bool:
-	return bool(SaveSystem.account_get(ANALYTICS_ENABLED_KEY, true))
+	return bool(SaveSystem.account_get(ANALYTICS_ENABLED_KEY, false))
 
 
 static func set_analytics_enabled(on: bool) -> void:
 	SaveSystem.account_set(ANALYTICS_ENABLED_KEY, on)
-	if not on:
-		SaveSystem.account_set(ANALYTICS_BUFFER_KEY, [])
+	SaveSystem.account_set(ANALYTICS_ASKED_KEY, true)
+	SaveSystem.account_set(ANALYTICS_BUFFER_KEY, [])  # không gửi gì ghi từ trước khi đồng ý
 
 
 static func analytics_buffer() -> Array:

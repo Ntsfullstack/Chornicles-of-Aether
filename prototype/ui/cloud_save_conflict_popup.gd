@@ -8,7 +8,7 @@ const Liveops := preload("res://prototype/net/liveops.gd")
 
 
 static func open(host: Node, info: Dictionary, on_keep_local: Callable, on_use_cloud: Callable) -> ModalPopup:
-	var popup := ModalPopup.open(host, "Bản Lưu Đám Mây Mới Hơn", 1180)
+	var popup := ModalPopup.open(host, "Hai Bản Lưu Khác Nhau", 1180)
 	popup.name = "CloudSaveConflictPopup"
 	popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
 	CozyTheme.label_style(popup.title_label, 40, CozyTheme.INK)

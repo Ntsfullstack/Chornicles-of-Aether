@@ -1,7 +1,7 @@
 extends Node
 ## LiveOps (Đợt C2, client): Đột Biến Tuần, cloud save, bảng xếp hạng, hộp thư, tải bóng ma.
 ## Mọi việc mạng đi qua net_client.gd và chạy nền (await), không bao giờ chặn khung hình hay màn tải.
-## Không mạng (mặc định, BASE_URL rỗng): luật tuần dùng công thức cục bộ, kỷ lục lưu cục bộ, không popup nào.
+## Không mạng (hoặc test, xem NetClient.live_allowed): luật tuần dùng công thức cục bộ, kỷ lục lưu cục bộ, không popup nào.
 ## Không class_name: preload("res://prototype/net/liveops.gd").
 ##
 ## Khoá save "liveops" (theo khay) — thiếu khoá = mặc định:
@@ -23,6 +23,7 @@ static var _server: Dictionary = {}
 
 signal cloud_conflict(info: Dictionary)
 signal mail_received(mail: Array)
+signal slots_restored(count: int)
 
 var game: Node
 var net: Node
@@ -192,17 +193,39 @@ func _slot() -> int:
 
 ## Quyết định khi so bản máy với bản đám mây (thuần, test được).
 ##   local_unix: lúc lưu bản máy; base: updated_at server lần đồng bộ gần nhất; server: updated_at trên server.
+## Server có bản máy này chưa từng thấy → LUÔN hỏi, kể cả khi bản máy mới hơn: máy mới vừa khôi phục tài khoản rồi
+## tạo nhân vật mới sẽ có giờ lưu mới hơn, tự tải lên là mất bản cũ.
 ## → {action: "upload" | "none" | "ask", newer: "local" | "cloud"}
 static func decide(local_unix: int, base: int, server_updated_at: int, server_has_data: bool) -> Dictionary:
 	if not server_has_data or server_updated_at <= 0:
 		return {"action": "upload", "newer": "local"}
 	if server_updated_at <= base:
 		return {"action": "upload" if local_unix > base else "none", "newer": "local"}
-	if local_unix > server_updated_at:
-		return {"action": "upload", "newer": "local"}
 	if local_unix == server_updated_at:
 		return {"action": "none", "newer": "local"}
-	return {"action": "ask", "newer": "cloud"}
+	return {"action": "ask", "newer": "local" if local_unix > server_updated_at else "cloud"}
+
+
+## Save ~375 KB (nhân vật cấp 100) vượt giới hạn 256 KB của server → gửi bản nén gzip (~23 KB).
+static func pack_save(data: Dictionary) -> Dictionary:
+	return {"gz": Marshalls.raw_to_base64(JSON.stringify(data).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))}
+
+
+const UNPACK_MAX := 16 * 1024 * 1024
+
+
+## Bản nén hoặc bản thường → Dictionary save; hỏng → {}.
+static func unpack_save(value: Variant) -> Dictionary:
+	if not (value is Dictionary):
+		return {}
+	var d: Dictionary = value
+	if not d.has("gz"):
+		return d
+	var raw: PackedByteArray = Marshalls.base64_to_raw(str(d["gz"]))
+	if raw.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(raw.decompress_dynamic(UNPACK_MAX, FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+	return parsed if parsed is Dictionary else {}
 
 
 func cloud_check() -> void:
@@ -214,12 +237,14 @@ func cloud_check() -> void:
 		return
 	var server_at: int = int(res.get("updated_at", 0))
 	var cloud: Dictionary = state["cloud"]
-	var decision: Dictionary = decide(int(cloud.get("saved_unix", 0)), int(cloud.get("base", 0)), server_at, res.get("data") is Dictionary)
+	if net.was_pushed(slot, server_at):
+		net.set_known(slot, server_at)  # chính máy này gửi, chưa kịp nhận trả lời (vd. lúc thoát game)
+	var decision: Dictionary = decide(int(cloud.get("saved_unix", 0)), net.known_at(slot), server_at, res.get("data") is Dictionary)
 	match str(decision["action"]):
 		"upload":
 			await push_save(server_at)
 		"none":
-			cloud["base"] = maxi(int(cloud.get("base", 0)), server_at)
+			net.set_known(slot, server_at)
 		"ask":
 			_raise_conflict(res.get("data"), server_at)
 
@@ -254,34 +279,44 @@ func push_save(force_base: int = -1) -> Dictionary:
 		return {"ok": false}
 	_pushing = true
 	_last_push_ms = Time.get_ticks_msec()
-	var cloud: Dictionary = state["cloud"]
 	var updated_at: int = int(((data.get("liveops", {}) as Dictionary).get("cloud", {}) as Dictionary).get("saved_unix", 0)) \
 		if data.get("liveops") is Dictionary else 0
 	if updated_at <= 0:
 		updated_at = Week.now_unix()
-	var base: int = force_base if force_base >= 0 else int(cloud.get("base", 0))
 	var slot: int = _slot()
+	var base: int = force_base if force_base >= 0 else net.known_at(slot)
+	net.note_pushed(slot, updated_at)
 	var res: Dictionary = await net.api_write("POST", "/api/save",
-		{"slot": slot, "updated_at": updated_at, "base_updated_at": base, "data": data}, "save:%d" % slot)
+		{"slot": slot, "updated_at": updated_at, "base_updated_at": base, "data": pack_save(data)}, "save:%d" % slot)
 	_pushing = false
-	_handle_save_result(res)
+	_handle_save_result(res, slot)
 	return res
 
 
-func _handle_save_result(res: Dictionary) -> void:
+func _handle_save_result(res: Dictionary, slot: int = -1) -> void:
+	if slot < 0:
+		slot = _slot()
 	if bool(res.get("ok", false)):
-		(state["cloud"] as Dictionary)["base"] = int(res.get("updated_at", 0))
+		net.set_known(slot, int(res.get("updated_at", 0)))
 	elif int(res.get("code", 0)) == 409 and str(res.get("error", "")) == "conflict":
-		_raise_conflict(res.get("server_data"), int(res.get("server_updated_at", 0)))
+		var server_at: int = int(res.get("server_updated_at", 0))
+		if net.was_pushed(slot, server_at):
+			var retry: bool = server_at > net.known_at(slot)
+			net.set_known(slot, server_at)
+			if retry and slot == _slot():
+				push_save()
+			return
+		if slot == _slot():
+			_raise_conflict(res.get("server_data"), server_at)
 
 
 func _on_queue_item_done(key: String, res: Dictionary) -> void:
 	if key.begins_with("save:"):
-		_handle_save_result(res)
+		_handle_save_result(res, int(key.trim_prefix("save:")))
 
 
 func _raise_conflict(server_data: Variant, server_at: int) -> void:
-	var cloud_data: Dictionary = server_data if server_data is Dictionary else {}
+	var cloud_data: Dictionary = unpack_save(server_data)
 	var info: Dictionary = {"local": SaveSystem.load_data(), "cloud": cloud_data, "server_updated_at": server_at,
 		"local_unix": int((state["cloud"] as Dictionary).get("saved_unix", 0))}
 	cloud_conflict.emit(info)
@@ -311,6 +346,7 @@ func use_cloud(cloud_data: Dictionary, server_at: int) -> void:
 	var data: Dictionary = cloud_data.duplicate(true)
 	var lo: Dictionary = data.get("liveops", {}) if data.get("liveops") is Dictionary else {}
 	lo["cloud"] = {"base": server_at, "saved_unix": server_at}
+	net.set_known(_slot(), server_at)
 	data["liveops"] = lo
 	SaveSystem.save(data)
 	if game != null and game.is_inside_tree():
@@ -560,22 +596,42 @@ func delete_account() -> Dictionary:
 	var res: Dictionary = await net.api("DELETE", "/api/account")
 	if bool(res.get("ok", false)):
 		net.forget_session(true)
-		(state["cloud"] as Dictionary)["base"] = 0
+		net.set_opted_out(true)
 	return res
 
 
 func recover_account(code: String) -> Dictionary:
 	var res: Dictionary = await net.recover(code)
 	if bool(res.get("ok", false)):
-		(state["cloud"] as Dictionary)["base"] = 0
+		var restored: int = await restore_empty_slots()
+		res["restored"] = restored
+		if restored > 0:
+			slots_restored.emit(restored)
 		cloud_check()
 	return res
+
+
+## Sau khi khôi phục tài khoản: tải nhân vật trên đám mây về các khay TRỐNG. Khay đang có nhân vật không bị đụng
+## tới (vào game khay đó sẽ được hỏi chọn bản). Trả số nhân vật đã tải.
+func restore_empty_slots() -> int:
+	if not online() or not SaveSystem.enabled or SaveSystem.custom_path_mode():
+		return 0
+	var count: int = 0
+	for slot: int in SaveSystem.SLOT_COUNT:
+		if SaveSystem.slot_used(slot):
+			continue
+		var res: Dictionary = await net.api("GET", "/api/save?slot=%d" % slot)
+		var data: Dictionary = unpack_save(res.get("data"))
+		if bool(res.get("ok", false)) and not data.is_empty() and SaveSystem.import_slot(slot, data):
+			net.set_known(slot, int(res.get("updated_at", 0)))
+			count += 1
+	return count
 
 
 # ---------- Analytics (Đợt D) ----------
 ## Một cửa ghi sự kiện: liveops.track("rift_run_end", {"rooms": 5, "duration_s": 312, "weekly": true}).
 ## Danh sách tên/prop hợp lệ: backend/src/analytics.js (EVENT_SCHEMA); tên lạ server bỏ qua.
-## Offline (BASE_URL rỗng): chỉ đệm ≤ 200 sự kiện ở tài khoản, 0 request. Tắt: NetClient.set_analytics_enabled(false).
+## Offline: chỉ đệm ≤ 200 sự kiện ở tài khoản, 0 request. Tắt: NetClient.set_analytics_enabled(false).
 func track(event_name: String, props: Dictionary = {}) -> void:
 	if net != null and net.has_method("track"):
 		net.track(event_name, props)
