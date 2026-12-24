@@ -425,3 +425,9 @@ Sau khi sửa, tôi chụp lại VI 1600×900 và DE 1280×720, tự xem ảnh c
   - Giới hạn: nếu cả hai máy cùng đổi Rương Chung khi chưa đồng bộ, món đã lấy ra ở một máy có thể xuất hiện lại. Chọn vậy để không bao giờ làm mất đồ.
 - **Lọc tên**: danh sách chung `data/liveops/name_filter.json`; game báo ngay ở màn đặt tên, server thay tên xấu bằng "Lữ Khách XXXX" trên bảng xếp hạng và bóng ma. Thêm từ mới phải sửa cả `backend/src/name_filter.js` (có test so khớp) rồi deploy lại.
 - **Đấu Bóng Ma**: 5 trận thắng đầu mỗi ngày (UTC, tức 7 giờ sáng Việt Nam) có điểm, tính chung cả 5 khay. Hết lượt vẫn đấu được, không có điểm. Chỉnh lùi đồng hồ không mở lại lượt.
+
+### Kiểm tra
+- Suite 55 test và `cloud_save_test` đều đạt; backend 48/48; đã deploy, thử API thật đạt.
+- Chạy game thật với save tạm: phần tài khoản lên server đúng, không kèm thông tin đăng nhập; đã xoá tài khoản thử.
+- Tải bản sạch của nhánh, import từ đầu, chạy test và đóng gói dữ liệu iOS trên Windows. Bước tạo project Xcode và ký app chỉ làm được trên Mac, chưa thử.
+- Bổ sung 103 file `.import` và 42 file `.uid` của asset/script thật chưa từng được commit.
