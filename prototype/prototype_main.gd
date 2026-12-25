@@ -103,6 +103,11 @@ var _wildlife: Dictionary[String, Node3D] = {}
 var _forest_heights: Image
 var quest_panel: PanelContainer
 var quest_expanded := true
+## Khối "Nhiệm vụ phụ" dưới nhiệm vụ chính trên HUD: tối đa SIDE_QUEST_ROWS dòng, dư thì ghi "+N".
+const SIDE_QUEST_ROWS := 3
+var side_quest_box: VBoxContainer
+var side_quest_labels: Array[Label] = []
+var side_quest_more: Label
 var world_map: PrototypeWorldMap
 var hud_debug_frames: int = 0
 var selected_character_id := "rogue"
@@ -1525,6 +1530,23 @@ func _build_ui() -> void:
     quest_progress.add_theme_stylebox_override("fill", CozyTheme.bar_box("green"))
     quest_progress.add_theme_stylebox_override("background", CozyTheme.bar_box("back"))
     quest_stack.add_child(quest_progress)
+    side_quest_box = VBoxContainer.new()
+    side_quest_box.name = "SideQuests"
+    side_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    side_quest_box.add_theme_constant_override("separation", 6)
+    side_quest_box.hide()
+    quest_stack.add_child(side_quest_box)
+    side_quest_box.add_child(CozyTheme.label_style(_label_text("NHIỆM VỤ PHỤ"), 21, CozyTheme.WOOD, true, 0))
+    for index in SIDE_QUEST_ROWS:
+        var side_label := CozyTheme.label_style(Label.new(), 21, CozyTheme.INK, false, 0)
+        side_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        side_quest_box.add_child(side_label)
+        side_quest_labels.append(side_label)
+    side_quest_more = CozyTheme.label_style(Label.new(), 19, CozyTheme.WOOD, false, 0)
+    side_quest_box.add_child(side_quest_more)
+    # Container chỉ tự nở, không tự co: bớt dòng thì kéo tấm giấy về vừa nội dung.
+    quest_panel.custom_minimum_size.y = 168.0
+    quest_panel.minimum_size_changed.connect(func() -> void: quest_panel.set_deferred("size", Vector2(quest_panel.size.x, 0.0)))
 
     # ---------- Minimap la bàn gỗ ----------
     minimap = PrototypeMinimap.new()
@@ -1740,6 +1762,7 @@ func _toggle_quest_panel() -> void:
     quest_expanded = not quest_expanded
     if quest_progress != null:
         quest_progress.visible = quest_expanded
+    _update_side_quest_hud()
     if quest_panel != null:
         quest_panel.custom_minimum_size.y = 168.0 if quest_expanded else 74.0
 
@@ -2918,6 +2941,49 @@ func _quest_text() -> String:
         objective_lines.append("%s %d/%d" % [_objective_label(objective), quest_manager.objective_progress(id, index), int(objective.get("count", 1))])
     return "\n".join(objective_lines)
 
+## Nhiệm vụ đã nhận nhưng không nằm ở ô chính (phụ, chuyển chức); chờ trả thưởng xếp trước.
+func _side_quest_ids() -> Array[String]:
+    var shown := str(quest_manager.tracked_quest().get("id", ""))
+    var ready: Array[String] = []
+    var doing: Array[String] = []
+    for id: String in quest_manager.definitions:
+        if id == shown or not quest_manager.get_quest(id).has("title"):
+            continue
+        match quest_manager.get_status(id):
+            QuestManager.ACTIVE: doing.append(id)
+            QuestManager.COMPLETED:
+                if not str(quest_manager.get_quest(id).get("giver_npc", "")).is_empty():
+                    ready.append(id)
+    ready.append_array(doing)
+    return ready
+
+## Tên nhiệm vụ + mục tiêu đang làm (chỉ mục tiêu chưa xong đầu tiên, cho gọn).
+func _side_quest_text(id: String) -> String:
+    var quest := quest_manager.get_quest(id)
+    if quest_manager.get_status(id) == QuestManager.COMPLETED:
+        return "%s\nTrở về gặp %s" % [quest["title"], quest["giver_npc"]]
+    var objectives: Array = quest.get("objectives", [])
+    for index in objectives.size():
+        var need := int(objectives[index].get("count", 1))
+        var done := quest_manager.objective_progress(id, index)
+        if done < need:
+            return "%s\n%s %d/%d" % [quest["title"], _objective_label(objectives[index]), done, need]
+    return str(quest["title"])
+
+func _update_side_quest_hud() -> void:
+    if side_quest_box == null:
+        return
+    var ids := _side_quest_ids()
+    side_quest_box.visible = quest_expanded and not ids.is_empty()
+    for index in side_quest_labels.size():
+        var label := side_quest_labels[index]
+        label.visible = index < ids.size()
+        if label.visible:
+            label.text = _side_quest_text(ids[index])
+            label.add_theme_color_override("font_color", CozyTheme.GOOD if quest_manager.get_status(ids[index]) == QuestManager.COMPLETED else CozyTheme.INK)
+    side_quest_more.visible = ids.size() > side_quest_labels.size()
+    side_quest_more.text = "+%d nhiệm vụ khác" % (ids.size() - side_quest_labels.size())
+
 func _objective_label(objective: Dictionary) -> String:
     match str(objective.get("type", "")):
         "talk": return "Nói chuyện với %s" % quest_manager.talk_target(objective)
@@ -3312,6 +3378,7 @@ func _update_progress_hud() -> void:
     if quest_label != null:
         quest_label.text = _quest_text()
         quest_label.add_theme_color_override("font_color", CozyTheme.GOOD if quest_manager.get_status(quest_manager.tracked_id) == QuestManager.COMPLETED else CozyTheme.INK)
+    _update_side_quest_hud()
     if ftue != null:
         ftue.mark_badges_dirty()  # chấm đỏ thông minh: FtueDirector tính lại tối đa 2 lần/giây
     elif bag_badge != null:

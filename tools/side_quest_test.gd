@@ -23,6 +23,37 @@ func _spawn_members(game: Node, poi_id: String) -> Array:
     var table: Array = poi.get("enemy_table", [])
     return table.slice(0, int(poi.get("max_alive", table.size())))
 
+## Khung nhiệm vụ trên HUD: nhiệm vụ chính ở trên, nhiệm vụ phụ đã nhận hiện bên dưới, thu gọn/trả xong thì ẩn.
+func _check_tracker(game: Node, qm: QuestManager) -> void:
+    qm.states.clear()
+    qm.progress.clear()
+    qm.states["ch2_pirates"] = QuestManager.ACTIVE
+    qm.tracked_id = "ch2_pirates"
+    game._update_progress_hud()
+    _expect(not game.side_quest_box.visible, "HUD: chưa nhận nhiệm vụ phụ mà vẫn hiện khối phụ")
+    qm.states["side_coast_drowned"] = QuestManager.ACTIVE
+    var goal: Dictionary = qm.get_quest("side_coast_drowned")["objectives"][0]
+    var tags: Array[String] = []
+    qm.record_kill(str(goal["archetype"]), tags, 2)
+    var row: Label = game.side_quest_labels[0]
+    _expect(game.side_quest_box.visible and row.text.contains("Người Chết Đuối Ở Vũng Triều") and row.text.contains("2/5"), "HUD: dòng phụ sai: " + row.text)
+    _expect(game.quest_label.text.begins_with("Pháo Đài Hải Tặc"), "HUD: nhiệm vụ chính bị đẩy khỏi ô trên")
+    qm.record_kill(str(goal["archetype"]), tags, 3)
+    _expect(row.text.contains("Trở về gặp Maelis"), "HUD: phụ xong không báo người trả: " + row.text)
+    for id: String in ["side_forest_wolves", "side_forest_bandits", "side_coast_quarry"]:
+        qm.states[id] = QuestManager.ACTIVE
+    game._update_progress_hud()
+    _expect(row.text.contains("Trở về gặp Maelis") and game.side_quest_more.visible and game.side_quest_more.text.begins_with("+1"), "HUD: quá 3 nhiệm vụ phụ phải ghi +1")
+    await process_frame
+    await process_frame
+    var tall: float = game.quest_panel.size.y
+    game._toggle_quest_panel()
+    _expect(not game.side_quest_box.visible, "HUD: thu gọn vẫn hiện nhiệm vụ phụ")
+    for i in 3:
+        await process_frame
+    _expect(game.quest_panel.size.y < tall, "HUD: thu gọn mà khung không co lại")
+    game._toggle_quest_panel()
+
 func _run() -> void:
     SaveSystem.enabled = false
     SaveSystem.path = OS.get_temp_dir().path_join("fantasty-side-%d.json" % OS.get_process_id())
@@ -81,6 +112,7 @@ func _run() -> void:
                 and stats.gold - gold > int(q["rewards"].get("gold", 0)))
         _expect(gold_ok, "%s: vàng sai (%d, thưởng %d, cấp %d→%d)" % [id, stats.gold - gold, int(q["rewards"].get("gold", 0)), level_before, stats.level])
         checked += 1
+    await _check_tracker(game, qm)
     print("[side] %d nhiệm vụ phụ đã chạy" % checked)
     print("[side] " + ("PASS" if fails.is_empty() and checked >= 25 else "FAIL"))
     quit(0 if fails.is_empty() and checked >= 25 else 1)

@@ -136,6 +136,12 @@ func _run() -> void:
                 child.queue_free()
             paused = false
             await _settle()
+    for id: String in qm.definitions:
+        qm.states[id] = QuestManager.ACTIVE if qm.get_quest(id).get("type") == "side" else QuestManager.LOCKED
+    game._update_progress_hud()
+    await _settle()
+    _scan(game.hud_layer, "side_quests")
+    qm.states = saved_states
     game._toggle_quest_panel()
     await _settle()
     _scan(root, "quest_panel")
