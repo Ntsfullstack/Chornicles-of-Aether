@@ -42,7 +42,7 @@ func _init() -> void:
 	var cam := Camera3D.new()
 	camera = cam
 	cam.fov = 30.0
-	cam.position = Vector3(0, 1.25, 6.2)
+	cam.position = Vector3(0, 1.75, 6.4)
 	cam.rotation_degrees.x = -6.0
 	viewport.add_child(cam)
 	viewport.add_child(pivot)

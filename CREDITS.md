@@ -25,6 +25,8 @@ Tất cả do Kay Lousberg (www.kaylousberg.com) tạo, license **CC0 1.0**. Kh�
 | KayKit Resource Bits (FREE) | 1.0 | `assets/kaykit/resources/` |
 | KayKit Halloween Bits (FREE) | 1.0 | `assets/kaykit/halloween/` |
 
+Nhân vật người chơi trong `assets/custom/heroes/` dựng lại trên khung xương KayKit Adventurers (CC0) để dùng chung hoạt ảnh.
+
 ## Icon kỹ năng & chỉ số (assets/icons/game-icons/)
 Icon từ **game-icons.net**, license **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/) — **bắt buộc ghi công** trong game (màn Credits) và trang store.
 - Tác giả **Lorc** (http://lorcblog.blogspot.com): plain-dagger, dodging, saber-slash, whirlwind, sword-spin, shadow-follower, eagle-emblem, heart-organ, brain, feather, drop, crossed-swords, checked-shield, padlock, sun, magic-swirl

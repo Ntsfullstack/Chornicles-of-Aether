@@ -9,7 +9,7 @@ signal finished
 
 const FRAMES := 8
 const LINGER := 4.0
-const CHARACTER := "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb"
+const CHARACTER := "res://assets/custom/heroes/rogue.glb"
 const SKELETON := "res://assets/kaykit/skeletons/characters/Skeleton_Warrior.glb"
 const PROPS := [
     "res://assets/kaykit/dungeon/models/floor_wood_large.gltf",

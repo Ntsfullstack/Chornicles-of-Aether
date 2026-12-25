@@ -361,7 +361,7 @@ func _select(id: String) -> void:
     _fill_skills(d.get("skills", []))
     preview.setup(d.model, d.texture)
     preview.set_weapon(weapon)
-    preview.camera.position = Vector3(0, 1.15, 7.6)
+    preview.camera.position = Vector3(0, 1.65, 7.6)
     for card in cards.get_children():
         _style_card(card, card.name == selected_id)
 
