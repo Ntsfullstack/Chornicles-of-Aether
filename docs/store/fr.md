@@ -185,3 +185,20 @@ Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative.
 - Tên: Compagnons
 - Câu ngắn: 11 petits amis vous attendent dans la nature
 - Câu dài: Trouvez un compagnon dans chaque région, donnez-lui son plat préféré et emmenez-le avec vous.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Chapitre 11 : L'Abîme, la fin de l'histoire de Nyx
+• Affrontez votre propre ombre
+• Nouveau donjon : le Caveau des Souvenirs
+• Sept ennemis, des contrats et des trésors inédits
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: L'Abîme
+- Câu ngắn: La fin de l'histoire de Nyx
+- Câu dài: Franchissez la faille, allumez trois lanternes et retrouvez Nyx sous le Phare Inversé.

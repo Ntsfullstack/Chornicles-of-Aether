@@ -28,7 +28,7 @@ const CODEX_FISH_HP := 2.0
 const CODEX_REGION_SKILL := 1.0
 const CODEX_REGION_CRIT := 1.0
 const Release := preload("res://prototype/rpg/release_gate.gd")
-const CODEX_REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield", "r10_glass"]
+const CODEX_REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield", "r10_glass", "r11_abyss"]
 
 static var _presets: Dictionary = {}
 static var _region_totals: Dictionary = {}

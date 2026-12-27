@@ -185,3 +185,20 @@ Playable without a connection. No ads. Optional cloud save.
 - Tên: Companions
 - Câu ngắn: 11 little friends are waiting in the wild
 - Câu dài: Find wild companions in every region, feed them their favourite food and take one along.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Chapter 11: The Abyss, the end of Nyx's story
+• Fight your own shadow
+• New dungeon: the Memory Vault
+• Seven new foes, new bounties and hidden treasure
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: The Abyss
+- Câu ngắn: The end of Nyx's story. Will you open the door?
+- Câu dài: Step through the rift, light three lanterns and meet Nyx beneath the Inverted Lighthouse in the final chapter.

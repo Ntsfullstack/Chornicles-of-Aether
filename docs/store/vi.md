@@ -185,3 +185,20 @@ Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến
 - Tên: Thú Đồng Hành
 - Câu ngắn: 11 người bạn nhỏ đang chờ bạn trong thế giới
 - Câu dài: Tìm thú hoang ở từng vùng, cho ăn món chúng thích và chọn một con đi cùng bạn.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Chương 11: Vực Thẳm, hồi kết của Nyx
+• Đấu với chính cái bóng của bạn
+• Hầm ngục mới: Hầm Ký Ức
+• Bảy loại quái, một ủy thác và nhiều kho báu mới
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Vực Thẳm
+- Câu ngắn: Hồi kết của Nyx. Bạn có mở cửa không?
+- Câu dài: Bước qua khe nứt, thắp ba ngọn đèn và gặp Nyx dưới Hải Đăng Ngược trong chương cuối.

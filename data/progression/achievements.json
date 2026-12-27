@@ -201,6 +201,23 @@
       "icon": "open-book"
     },
     {
+      "id": "story_ch11", "release": "2.4",
+      "name": "Người Mở Cửa",
+      "description": "Hoàn thành chương 11.",
+      "metric": "quest:ch11_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 24000,
+        "items": [
+          "martial_tome_fragment",
+          "martial_tome_fragment"
+        ]
+      },
+      "title": "Người Mở Cửa",
+      "category": "journey",
+      "icon": "open-book"
+    },
+    {
       "id": "story_lighthouse_soul", "release": "2.0",
       "name": "Linh Hồn Gác Hải Đăng",
       "description": "Biết được sự thật về thân phận của mình trên Đỉnh Tinh Tú.",

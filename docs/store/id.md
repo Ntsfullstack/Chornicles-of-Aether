@@ -185,3 +185,20 @@ Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau.
 - Tên: Sahabat Hewan
 - Câu ngắn: 11 teman kecil menunggumu di alam liar
 - Câu dài: Temukan hewan di tiap wilayah, beri makanan kesukaannya, dan ajak satu berpetualang.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Bab 11: Jurang Kelam, akhir kisah Nyx
+• Lawan bayanganmu sendiri
+• Dungeon baru: Ruang Kenangan
+• Tujuh musuh, misi buruan, dan harta baru
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Jurang Kelam
+- Câu ngắn: Akhir kisah Nyx
+- Câu dài: Masuki celah, nyalakan tiga lentera, dan temui Nyx di bawah Mercusuar Terbalik di bab terakhir.

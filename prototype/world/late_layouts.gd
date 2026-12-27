@@ -6,6 +6,7 @@ extends RefCounted
 
 const ALL := {
 	"r10_glass": preload("res://prototype/world/regions/r10_layout.gd"),
+	"r11_abyss": preload("res://prototype/world/regions/r11_layout.gd"),
 }
 
 

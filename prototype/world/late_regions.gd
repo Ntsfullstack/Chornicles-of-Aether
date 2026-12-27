@@ -5,6 +5,7 @@ extends RefCounted
 const Late := preload("res://prototype/world/late_layouts.gd")
 const Release := preload("res://prototype/rpg/release_gate.gd")
 const MapArea := preload("res://prototype/map_area.gd")
+const AbyssSelf := preload("res://prototype/vfx/abyss_self.gd")
 const SEEN: Array[String] = [QuestManager.ACTIVE, QuestManager.COMPLETED, QuestManager.REWARDED]
 const CHEST_GOLD: int = 130
 const SHOW_MARGIN: float = 40.0
@@ -95,6 +96,7 @@ func update_visibility(at: Vector3) -> void:
 		if root.visible != near:
 			root.visible = near
 		if near:
+			AbyssSelf.hero = game.char_stats.character_id
 			root.streamer.update_position(at)
 			root.follow(at)
 
@@ -131,6 +133,9 @@ func spawn_allowed(zone: Dictionary, at: Vector3, current: RefCounted) -> bool:
 	if current != maps[id] or not Late.walkable(id, Vector2(at.x, at.z)) or not roots.has(id):
 		return false
 	var quest: String = str(zone.get("unlock_quest", ""))
+	# Boss đã làm hoà trong cốt truyện (Nyx) thì không quay lại đánh nữa.
+	if zone.get("retire", false) and game.quest_manager.get_status(quest) in [QuestManager.COMPLETED, QuestManager.REWARDED]:
+		return false
 	return quest.is_empty() or game.quest_manager.get_status(quest) in SEEN
 
 
@@ -146,6 +151,9 @@ func reachable(id: String) -> bool:
 
 ## Đặt rồng / cổng đi tới vùng mới ở vùng cũ, khi vùng cũ đã dựng và đường đã mở. Gọi lại bao nhiêu lần cũng được.
 func sync_travel_points() -> void:
+	for root: Node in roots.values():
+		if root.has_method("sync_story"):
+			root.sync_story(game.quest_manager)
 	for id: String in Late.ALL:
 		var travel: Dictionary = layout(id).TRAVEL
 		var home: Node3D = game._region_root(str(travel["from"]))
@@ -176,6 +184,8 @@ func route_links() -> Array:
 
 ## Chỗ hạ xuống khi bay tới `id`: vùng mới thì bãi đáp của nó, vùng cũ thì chỗ rồng đậu.
 func arrival(id: String, coming_from: String) -> Vector3:
+	if id == "r0_village":  # cửa về nhà ở Vực Thẳm
+		return game.world_data.poi_position("npc_eira") + Vector3(2.5, 0.5, 2.5)
 	var spot: Vector2
 	if Late.has(id) and not (Late.has(coming_from) and str(layout(coming_from).TRAVEL["from"]) == id):
 		spot = layout(id).LANDING

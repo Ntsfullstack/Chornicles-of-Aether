@@ -82,6 +82,16 @@
         "speaker": "Lyra",
         "text": "Nếu trong gương có một ta khác... cậu sẽ nhận ra ta chứ?"
       }
+    ],
+    "11": [
+      {
+        "speaker": "Lyra",
+        "text": "Mặt nước này soi một bầu trời mà ta chưa từng thấy. Ta không biết tên ngôi sao nào cả."
+      },
+      {
+        "speaker": "Lyra",
+        "text": "Nếu ta có một cái bóng ở đây, ta mong nó cũng có người đi cùng."
+      }
     ]
   },
   "nyx": {
@@ -181,6 +191,28 @@
         {
           "speaker": "",
           "text": "Khe nứt trong gương mở rộng thêm một chút."
+        }
+      ]
+    },
+    "ch11": {
+      "quest": "ch11_boss",
+      "duration": 13.0,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Ngươi lại thắng. Lần nào ánh sáng cũng thắng."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Ngươi có biết đứng ngoài cửa suốt ngàn năm là thế nào không?"
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Nếu định kết thúc thì làm đi. Ta mệt rồi."
+        },
+        {
+          "speaker": "",
+          "text": "Nyx ngồi xuống dưới ngọn đèn chưa bao giờ cháy."
         }
       ]
     }

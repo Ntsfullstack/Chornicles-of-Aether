@@ -71,6 +71,16 @@
 		{
 			"id": "2.3", "level_cap": 100, "chapter": 10,
 			"features": ["pets"]
+		},
+		{
+			"id": "2.4", "level_cap": 100, "chapter": 11,
+			"regions": ["r11_abyss"],
+			"dungeons": ["memory_vault"],
+			"ending": [
+				"Lần đầu tiên, có một ngọn đèn cháy dưới Vực Thẳm.",
+				"Nyx không còn phải đứng ngoài cửa nữa. Từ nay, mỗi phía của bầu trời có một người gác đèn.",
+				"Câu chuyện của Hải Đăng khép lại ở đây. Cuộc phiêu lưu của bạn thì chưa."
+			]
 		}
 	]
 }

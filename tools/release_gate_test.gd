@@ -48,6 +48,8 @@ func _test_rules() -> void:
 	Release.use("2.1")
 	_expect(Release.chapter(9) and not Release.chapter(10) and Release.region("r7_highland") and not Release.region("r10_glass"), "2.1 chưa có Sa Mạc (id vùng hai chữ số)")
 	_expect(not Release.feature("pets"), "2.1 chưa có thú đồng hành")
+	Release.use("2.3")
+	_expect(Release.chapter(10) and not Release.chapter(11) and not Release.region("r11_abyss"), "2.3 chưa có Vực Thẳm")
 	Release.use("1.4")
 	_expect(Release.region("r8_mushroom") and Release.feature("season") and Release.feature("expedition") and not Release.feature("nightmare")
 		and Release.level_cap() == 70, "1.4 cộng dồn các bản trước")
@@ -77,7 +79,7 @@ func _test_data_ids() -> void:
 			"nightmare", "ghost_arena", "expedition", "ur_craft", "codex_bonus", "star_level", "boss_rush", "pets"]:
 		if not Release.feature(feature):
 			missing.append(feature)
-	_expect(missing.is_empty() and Release.level_cap() == 100 and Release.chapter(10), "bản cuối mở hết: thiếu %s" % [missing])
+	_expect(missing.is_empty() and Release.level_cap() == 100 and Release.chapter(11), "bản cuối mở hết: thiếu %s" % [missing])
 	_expect(Release.config()["versions"].any(func(v: Dictionary) -> bool: return v["id"] == Release.config()["active"]), "active hợp lệ")
 	# Mỗi bản có thêm chương mà chưa hết truyện phải có câu kết của riêng nó.
 	var chapter: int = 0
@@ -96,7 +98,7 @@ func _test_data_ids() -> void:
 			continue
 		var filter: String = presets.get_value(section, "exclude_filter")
 		var wrong: Array = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom",
-			"r9_snowfield", "r10_glass"].filter(func(id: String) -> bool: return filter.contains("world/regions/%s/*" % id) == Release.region(id))
+			"r9_snowfield", "r10_glass", "r11_abyss"].filter(func(id: String) -> bool: return filter.contains("world/regions/%s/*" % id) == Release.region(id))
 		_expect(wrong.is_empty(), "gói %s khớp bản %s: sai %s" % [presets.get_value(section, "name", ""), Release.version(), wrong])
 
 

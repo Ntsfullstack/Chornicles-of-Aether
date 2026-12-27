@@ -34,6 +34,7 @@ Ba bản A/B, giữ cùng đoạn kết để so sánh công bằng.
 | 2.1 Liên Trảm | Trùm vừa gục, trùm sau đã lao tới | Bốn trùm liên tiếp, đồng hồ chạy ở góc | Thanh Cấp Sao đầy, vòng sáng nổ ra | "Bạn trụ được mấy bậc?" |
 | 2.2 Sa Mạc Gương | Chân bước lên cát, cát rạn thành kính | Bay trên lưng rồng, ba tia sáng chụm về vương điện | Nữ Hoàng Gương vỡ tan, trong mảnh cuối có khe nứt nhìn xuống | "Đừng nhìn quá lâu" |
 | 2.3 Thú Đồng Hành | Chó con ngậm túi vàng chạy tới | Cho cáo ăn nấm, cáo dẫn tới rương; rồng nhí bay theo | Cả 11 con đứng quanh đống lửa | "Bạn chọn con nào?" |
+| 2.4 Vực Thẳm | Khe nứt tím mở ra giữa sa mạc, người chơi bước vào | Ngôi làng quen thuộc nhưng tối đen, cửa sổ vẫn sáng; đánh nhau với chính cái bóng của mình | Nyx ngồi dưới ngọn hải đăng lộn ngược, đèn vụt sáng | "Bạn có mở cửa cho Nyx không?" |
 
 ## Lịch đăng cho một bản
 

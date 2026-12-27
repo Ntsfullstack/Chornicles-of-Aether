@@ -26,8 +26,8 @@ func _run() -> void:
     stats.invalidate_derived()
     game.player.refresh_stats(true)
     var keys: Array[String] = dungeon.difficulty_keys()
-    _expect(keys.size() == 10 and "lighthouse" in keys, "difficulty covers all 10 dungeons %s" % [keys])
-    _expect(dungeon.defs.size() == 9, "region dungeon list unchanged (9 gates)")
+    _expect(keys.size() == 11 and "lighthouse" in keys, "difficulty covers all 11 dungeons %s" % [keys])
+    _expect(dungeon.defs.size() == 10, "region dungeon list unchanged (10 gates)")
     var full_flow: Array[String] = [str(dungeon.defs.keys()[0]), "lighthouse"]
     for key: String in keys:
         await _check_dungeon(game, dungeon, key, key in full_flow)

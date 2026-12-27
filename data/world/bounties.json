@@ -185,6 +185,24 @@
         "glass_sentinel"
       ],
       "dungeon": "glass_tomb"
+    },
+    "r11_abyss": {
+      "faction": "Hội Giữ Lửa Vực Thẳm",
+      "board": [
+        823,
+        -29
+      ],
+      "level": 100,
+      "normals": [
+        "abyss_shade",
+        "abyss_hollow",
+        "abyss_echo",
+        "abyss_hound"
+      ],
+      "elites": [
+        "abyss_self"
+      ],
+      "dungeon": "memory_vault"
     }
   }
 }

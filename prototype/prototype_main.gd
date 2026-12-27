@@ -179,7 +179,7 @@ var r9_root:
     get: return _ensure_region_built(SNOWFIELD)
     set(value): _r9_root = value  # test/tool gán thẳng một builder giả
 const LAZY_REGIONS: Array[String] = ["r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland",
-    "r8_mushroom", "r9_snowfield", "r10_glass"]
+    "r8_mushroom", "r9_snowfield", "r10_glass", "r11_abyss"]
 ## Bán kính (m, quanh biên vùng) để bắt đầu dựng khi người chơi tới gần = tầm hiện vùng + 20 m.
 const REGION_BUILD_MARGIN := {"r2_coast": 115.0, "r3_swamp": 95.0, "r4_peak": 130.0, "r5_isles": 110.0,
     "r6_temple": 100.0, "r7_highland": 100.0, "r8_mushroom": 80.0, "r9_snowfield": 80.0}
@@ -3186,6 +3186,7 @@ func _on_quest_updated(id: String) -> void:
         r2_root.set_gate_open(_coast_unlocked())
     if id == "ch2_opening" and quest_manager.get_status(id) == QuestManager.REWARDED and _r2_root != null:
         r2_root.light_beacon(true)
+    late.sync_travel_points()
     _update_progress_hud()
     _queue_save()
 
@@ -5499,7 +5500,7 @@ const STORY_BEATS_PATH := "res://data/story/story_beats.json"
 const StoryCastScript := preload("res://prototype/world/story_cast.gd")
 const STORY_RIFT_FLAG := "aether_rift_unlocked"
 ## Nhiệm vụ hạ boss → cảnh bóng Nyx (cuối Ch1 · Ch5 · Ch8 · Ch9).
-const STORY_NYX_QUESTS := {"ch1_boss": "ch1", "ch4_summit": "ch5", "ch6_boss": "ch8", "ch7_boss": "ch9", "ch10_boss": "ch10"}
+const STORY_NYX_QUESTS := {"ch1_boss": "ch1", "ch4_summit": "ch5", "ch6_boss": "ch8", "ch7_boss": "ch9", "ch10_boss": "ch10", "ch11_boss": "ch11"}
 ## Vùng → chương Lyra có mặt (Làng: Ch1 trước Hầm Hải Đăng và sau hồi kết).
 const STORY_REGION_CHAPTER := {"r0_village": 1, "r2_coast": 2, "r3_swamp": 3, "r8_mushroom": 4, "r4_peak": 5,
     "r9_snowfield": 6, "r5_isles": 7, "r6_temple": 8, "r7_highland": 9}

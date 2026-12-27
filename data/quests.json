@@ -4135,7 +4135,9 @@
           "aether_core"
         ]
       },
-      "next": [],
+      "next": [
+        "ch11_opening"
+      ],
       "dialogue_start": [
         "Samira cần biết chuyện này. Khe nứt đang rộng ra từng ngày."
       ],
@@ -4319,6 +4321,524 @@
         "Hầm Lăng Kính đã bị chinh phục."
       ],
       "min_level": 95
+    },
+    {
+      "id": "ch11_opening",
+      "chapter": 11,
+      "title": "Bước Xuống",
+      "type": "main",
+      "giver_npc": "Thủ Lĩnh Samira",
+      "prerequisites": [
+        "ch10_epilogue"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "abyss_landing",
+          "radius": 12
+        },
+        {
+          "type": "talk",
+          "target": "abyss_keeper",
+          "dialogue": [
+            "Một ngôi sao rơi xuống tận đây... mà vẫn còn sáng. Ngồi xuống bên lửa đi.",
+            "Ta là Oren. Trước ngươi, ta từng gác Hải Đăng Thiên Không. Ta là người đầu tiên."
+          ]
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 5000,
+        "items": []
+      },
+      "next": [
+        "ch11_shades"
+      ],
+      "dialogue_start": [
+        "Khe nứt mở hẳn rồi. Đêm qua, ta thấy bầu trời sao ở dưới đó.",
+        "Đoàn ta sẽ giữ lửa ở phía trên. Bước xuống đi, Người Gác, và nhớ đường về."
+      ],
+      "dialogue_complete": [
+        "Ngồi xuống bên lửa đi. Ở đây, đó là thứ duy nhất có thật."
+      ],
+      "dialogue_beats": {
+        "start@Người Gác Cũ Oren": [
+          {
+            "speaker": "Lyra",
+            "text": "Dưới này cũng có biển, có trời sao... nhưng tất cả đều lộn ngược."
+          },
+          {
+            "speaker": "Người Gác Cũ Oren",
+            "text": "Mọi thứ ngọn đèn soi tới đều có một cái bóng. Bóng rơi xuống, và gom lại thành nơi này."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Vậy Vực Thẳm là... bóng của Hải Đăng?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch11_shades",
+      "chapter": 11,
+      "title": "Đốm Lửa Cuối",
+      "type": "main",
+      "giver_npc": "Người Gác Cũ Oren",
+      "prerequisites": [
+        "ch11_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "abyss_hound",
+          "count": 4,
+          "poi": "abyss_spawn_1"
+        },
+        {
+          "type": "kill",
+          "archetype": "abyss_shade",
+          "count": 2,
+          "poi": "abyss_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 220000,
+        "gold": 5200,
+        "items": [
+          "stone_heal",
+          "stone_heal",
+          "stone_heal"
+        ]
+      },
+      "next": [
+        "ch11_lanterns"
+      ],
+      "dialogue_start": [
+        "Bóng Lang Thang ngửi thấy hơi ấm của ngươi. Chúng sẽ kéo tới dập ngọn lửa này.",
+        "Giữ lửa giúp ta một đêm. Sau đó ta sẽ kể ngươi nghe về Nyx."
+      ],
+      "dialogue_complete": [
+        "Lửa còn cháy. Ngươi gác đèn giỏi hơn ta ngày xưa."
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Người Gác Cũ Oren",
+            "text": "Ngày ta thắp Hải Đăng lần đầu, ánh sáng mạnh tới mức một cái bóng đứng dậy và nói chuyện với ta."
+          },
+          {
+            "speaker": "Người Gác Cũ Oren",
+            "text": "Nó hỏi: \"Ai sẽ thắp đèn cho ta?\" Ta sợ quá. Ta đóng cửa lại."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cái bóng đó... là Nyx."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch11_lanterns",
+      "chapter": 11,
+      "title": "Ba Ngọn Đèn",
+      "type": "main",
+      "giver_npc": "Người Gác Cũ Oren",
+      "prerequisites": [
+        "ch11_shades"
+      ],
+      "objectives": [
+        {
+          "type": "solve",
+          "target": "abyss_lanterns",
+          "poi": "abyss_lantern_1"
+        },
+        {
+          "type": "talk",
+          "target": "abyss_eira"
+        }
+      ],
+      "rewards": {
+        "exp": 260000,
+        "gold": 5600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch11_self"
+      ],
+      "dialogue_start": [
+        "Ta từng dựng ba ngọn đèn trên đường tới Hải Đăng Ngược. Chúng tắt đã lâu. Thắp lại đi, lối vào sẽ hiện ra.",
+        "Xong thì ghé Làng Trong Bóng. Ở đó có một người ngươi sẽ nhận ra."
+      ],
+      "dialogue_complete": [
+        "Đèn sáng rồi. Lần đầu tiên ta nhìn thấy tay mình.",
+        "Đừng sợ. Ta không phải bà ấy, ta chỉ nhớ những gì bà ấy nhớ."
+      ]
+    },
+    {
+      "id": "ch11_self",
+      "chapter": 11,
+      "title": "Bóng Của Chính Mình",
+      "type": "main",
+      "giver_npc": "Bóng Của Eira",
+      "prerequisites": [
+        "ch11_lanterns"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "abyss_forest",
+          "radius": 12
+        },
+        {
+          "type": "kill",
+          "archetype": "abyss_self",
+          "count": 1,
+          "poi": "abyss_elite"
+        }
+      ],
+      "rewards": {
+        "exp": 300000,
+        "gold": 6200,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch11_boss"
+      ],
+      "dialogue_start": [
+        "Ai rơi xuống đây cũng để lại một cái bóng. Bóng của ngươi đứng trong Rừng Hoá Đá, từ cái đêm ngươi nhảy khỏi bầu trời.",
+        "Nó giữ phần ký ức mà ngươi đánh rơi. Nhưng nó sẽ không trả lại dễ dàng đâu."
+      ],
+      "dialogue_complete": [
+        "Ngươi nhớ ra rồi, phải không? Ta thấy trong mắt ngươi."
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Bạn",
+            "text": "«Đêm đó Nyx không tới để cướp Mảnh Lõi. Ả gõ cửa. Ả xin một chút ánh sáng.»"
+          },
+          {
+            "speaker": "Bạn",
+            "text": "«Tôi đã không mở cửa. Tôi sợ, giống như Oren. Rồi tôi nhảy.»"
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cả ngàn năm, chưa ai từng mở cửa cho ả..."
+          },
+          {
+            "speaker": "Bóng Của Eira",
+            "text": "Vậy thì lần này, hãy là người mở cửa. Nhưng ả đã đau quá lâu rồi, ả sẽ không nghe đâu. Ngươi phải khiến ả dừng lại trước đã."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch11_boss",
+      "chapter": 11,
+      "title": "Nyx, Kẻ Gác Vực Thẳm",
+      "type": "main",
+      "giver_npc": "Bóng Của Eira",
+      "prerequisites": [
+        "ch11_self"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "abyss_tower",
+          "radius": 13
+        },
+        {
+          "type": "defeat_boss",
+          "target": "abyss_nyx",
+          "poi": "abyss_tower"
+        }
+      ],
+      "rewards": {
+        "exp": 600000,
+        "gold": 12000,
+        "items": []
+      },
+      "next": [
+        "ch11_epilogue"
+      ],
+      "dialogue_start": [
+        "Hải Đăng Ngược ở phía đông. Ngọn đèn của nó chúc xuống đất, chưa một lần được thắp.",
+        "Khi mặt trời đen hiện dưới chân ngươi, hãy chạy. Đừng đứng lại nhìn."
+      ],
+      "dialogue_complete": [
+        "Yên tĩnh quá. Ngươi nghe không? Biển đêm đang thở."
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Lyra",
+            "text": "Ả ngồi đó, dưới ngọn đèn chưa bao giờ cháy. Ả đang đợi cậu nói gì đó.",
+            "choices": [
+              {
+                "text": "«Xin lỗi vì đã để cô đứng ngoài cửa lâu đến vậy.»",
+                "set_flag": "nyx",
+                "value": "sorry",
+                "next": "sorry"
+              },
+              {
+                "text": "«Từ nay sẽ có người gác đèn cho cả hai phía.»",
+                "set_flag": "nyx",
+                "value": "guard",
+                "next": "guard"
+              }
+            ]
+          },
+          {
+            "speaker": "Nyx",
+            "text": "...Ngươi là người đầu tiên nói câu đó.",
+            "id": "sorry",
+            "next": "light"
+          },
+          {
+            "speaker": "Nyx",
+            "text": "Cho cả hai phía... Vậy là ta không phải đứng ngoài nữa.",
+            "id": "guard",
+            "next": "light"
+          },
+          {
+            "speaker": "",
+            "text": "Bạn đặt Mảnh Lõi vào ngọn đèn lộn ngược. Lần đầu tiên, Vực Thẳm có ánh sáng.",
+            "id": "light"
+          },
+          {
+            "speaker": "Nyx",
+            "text": "Ấm thật. Về nhà đi, vì sao nhỏ. Ta sẽ gác ở đây."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch11_epilogue",
+      "chapter": 11,
+      "title": "Ánh Sáng Ở Lại",
+      "type": "main",
+      "giver_npc": "Bóng Của Eira",
+      "prerequisites": [
+        "ch11_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "npc_eira",
+          "dialogue": [
+            "Về rồi đấy à. Trà còn nóng, ngồi xuống đi.",
+            "Tối qua ta mơ thấy mình đứng ở một ngôi làng tối. Rồi có người thắp đèn lên."
+          ]
+        }
+      ],
+      "rewards": {
+        "exp": 350000,
+        "gold": 15000,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_core",
+          "aether_core"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Có một cánh cửa vừa mở cạnh Hải Đăng Ngược. Nó dẫn thẳng về làng của ngươi.",
+        "Gặp bà ấy thì nhắn giúp ta: bên này cũng có người nhớ mùi trà của bà."
+      ],
+      "dialogue_complete": [
+        "Trà còn nóng. Lần này thì ở lại lâu một chút nhé."
+      ],
+      "dialogue_beats": {
+        "start@Eira": [
+          {
+            "speaker": "Eira",
+            "text": "Nhìn lên kìa. Tối nay có hai ngôi sao mới, nằm sát nhau."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Một ngôi sao sáng trên trời. Một ngôi sao sáng dưới nước."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Cậu nghĩ ả có nhìn thấy chúng ta không?"
+          },
+          {
+            "speaker": "Bạn",
+            "text": "«Có. Đèn vẫn sáng mà.»"
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_abyss_hollows",
+      "chapter": 11,
+      "title": "Lời Thề Còn Lại",
+      "type": "side",
+      "giver_npc": "Người Gác Cũ Oren",
+      "prerequisites": [
+        "ch11_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "abyss_hollow",
+          "count": 5,
+          "poi": "abyss_spawn_5"
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 5000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Hiệp Sĩ Rỗng từng xuống đây tìm ta. Giáp còn đi, người thì không còn. Hãy cho năm người được nằm xuống."
+      ],
+      "dialogue_complete": [
+        "Ta sẽ khắc tên họ lên đá. Ta vẫn nhớ hết."
+      ]
+    },
+    {
+      "id": "side_abyss_echoes",
+      "chapter": 11,
+      "title": "Tiếng Gọi Từ Biển Đêm",
+      "type": "side",
+      "giver_npc": "Bóng Của Eira",
+      "prerequisites": [
+        "ch11_lanterns"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "abyss_echo",
+          "count": 5,
+          "poi": "abyss_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 5000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Tiếng Vọng lặp lại câu cuối cùng người ta nói trước khi rơi. Nghe mãi đau lòng lắm. Hãy để năm tiếng được im."
+      ],
+      "dialogue_complete": [
+        "Tiếng cuối cùng nói \"cảm ơn\". Ngươi có nghe thấy không?"
+      ]
+    },
+    {
+      "id": "side_abyss_tendrils",
+      "chapter": 11,
+      "title": "Thứ Dưới Mặt Nước",
+      "type": "side",
+      "giver_npc": "Người Gác Cũ Oren",
+      "prerequisites": [
+        "ch11_shades"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "abyss_tendril",
+          "count": 5,
+          "poi": "abyss_spawn_4"
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 5000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Đừng đứng gần mép nước quá lâu. Chặt năm Xúc Tu Vực, đường qua biển đêm sẽ dễ đi hơn."
+      ],
+      "dialogue_complete": [
+        "Mặt nước phẳng lại rồi. Trông gần như đẹp."
+      ]
+    },
+    {
+      "id": "side_abyss_hounds",
+      "chapter": 11,
+      "title": "Bầy Sói Không Trăng",
+      "type": "side",
+      "giver_npc": "Ilyra",
+      "prerequisites": [
+        "ch11_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "abyss_hound",
+          "count": 6,
+          "poi": "abyss_spawn_6"
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 5000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Sói Đêm tru vì chúng không tìm thấy mặt trăng. Đêm nào chúng cũng tới gần lều ta hơn một chút."
+      ],
+      "dialogue_complete": [
+        "Cảm ơn. Đêm nay ta sẽ vẽ cho chúng một mặt trăng trên đá."
+      ]
+    },
+    {
+      "id": "dungeon_memory_vault",
+      "chapter": 11,
+      "title": "Chinh phục Hầm Ký Ức",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch11_opening"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "memory_vault_boss",
+          "poi": "memory_vault_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 260000,
+        "gold": 4000,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một cánh cửa đá hé mở: Hầm Ký Ức. Bên trong, Kẻ Giữ Ký Ức canh những điều đã bị lãng quên."
+      ],
+      "dialogue_complete": [
+        "Hầm Ký Ức đã bị chinh phục."
+      ],
+      "min_level": 98
     }
   ],
   "chapters": {
@@ -4331,6 +4851,7 @@
     "7": "Quần Đảo Hải Tặc",
     "8": "Thánh Điện Nhật Nguyệt",
     "9": "Cao Nguyên Rồng Ngủ",
-    "10": "Sa Mạc Gương Vỡ"
+    "10": "Sa Mạc Gương Vỡ",
+    "11": "Vực Thẳm"
   }
 }

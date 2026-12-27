@@ -2265,5 +2265,305 @@
         "boss": "glass_tomb_boss"
       }
     ]
+  },
+  "memory_vault": {
+    "name": "Hầm Ký Ức",
+    "region": "r11_abyss",
+    "level": 100,
+    "origin": [
+      1400,
+      0,
+      760
+    ],
+    "gate": [
+      800,
+      24
+    ],
+    "boss": {
+      "id": "memory_vault_boss",
+      "archetype": "abyss_self",
+      "name": "Kẻ Giữ Ký Ức",
+      "hp": 262000,
+      "attack": 680
+    },
+    "mood": {
+      "background": "#0C0A1E",
+      "ambient": "#7F78C8",
+      "fog": "#1B1540"
+    },
+    "quest": "dungeon_memory_vault",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "abyss_hound",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "abyss_echo",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "abyss_echo",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "combat_mid"
+        }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_gauntlet"
+        },
+        "enemies": [
+          {
+            "id": "abyss_hound",
+            "at": [
+              -4.2,
+              -1.5
+            ]
+          },
+          {
+            "id": "abyss_echo",
+            "at": [
+              0.0,
+              -3.6
+            ]
+          },
+          {
+            "id": "abyss_hollow",
+            "at": [
+              4.0,
+              -1.0
+            ]
+          },
+          {
+            "id": "abyss_shade",
+            "at": [
+              1.5,
+              2.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "combat_gauntlet",
+        "template": "combat_gauntlet",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "combat_mid",
+          "N": "corridor_2"
+        },
+        "enemies": [
+          {
+            "id": "abyss_echo",
+            "at": [
+              -3.0,
+              3.2
+            ]
+          },
+          {
+            "id": "abyss_hound",
+            "at": [
+              3.0,
+              2.0
+            ]
+          },
+          {
+            "id": "abyss_hollow",
+            "at": [
+              -2.5,
+              -1.2
+            ]
+          },
+          {
+            "id": "abyss_shade",
+            "at": [
+              2.8,
+              -2.5
+            ]
+          },
+          {
+            "id": "abyss_tendril",
+            "at": [
+              0.0,
+              -5.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor_2",
+        "template": "corridor",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_gauntlet",
+          "N": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          14,
+          -44
+        ],
+        "doors": {
+          "S": "corridor_2",
+          "W": "puzzle"
+        },
+        "enemies": [
+          {
+            "id": "abyss_hollow",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "abyss_shade",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "abyss_hound",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "abyss_echo",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "abyss_hound",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "abyss_echo",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -44
+        ],
+        "doors": {
+          "E": "combat_large",
+          "N": "reward"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          0,
+          -54
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          0,
+          -70
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "memory_vault_boss"
+      }
+    ]
   }
 }

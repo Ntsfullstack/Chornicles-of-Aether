@@ -185,3 +185,20 @@ Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch.
 - Tên: Gefährten
 - Câu ngắn: 11 kleine Freunde warten in der Wildnis
 - Câu dài: Finde Gefährten in jeder Region, füttere sie mit ihrem Lieblingsessen und nimm einen mit.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Kapitel 11: Der Abgrund, das Ende von Nyx' Geschichte
+• Kämpfe gegen deinen eigenen Schatten
+• Neuer Dungeon: das Gedächtnisgewölbe
+• Sieben neue Gegner, Aufträge und Schätze
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Der Abgrund
+- Câu ngắn: Das Ende von Nyx' Geschichte
+- Câu dài: Tritt durch den Riss, entzünde drei Laternen und stelle dich Nyx unter dem Umgekehrten Leuchtturm.

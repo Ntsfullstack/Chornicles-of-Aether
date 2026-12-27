@@ -185,3 +185,20 @@ Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional.
 - Tên: Companheiros
 - Câu ngắn: 11 amiguinhos esperam você na natureza
 - Câu dài: Encontre companheiros em cada região, dê a comida favorita deles e leve um com você.
+
+## Bản 2.4
+
+**Có gì mới:**
+
+```
+• Capítulo 11: O Abismo, o fim da história de Nyx
+• Lute contra a sua própria sombra
+• Nova masmorra: a Cripta da Memória
+• Sete inimigos, contratos e tesouros novos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: O Abismo
+- Câu ngắn: O fim da história de Nyx
+- Câu dài: Atravesse a fenda, acenda três lanternas e encontre Nyx sob o Farol Invertido no capítulo final.

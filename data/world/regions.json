@@ -4711,6 +4711,16 @@
             28
           ],
           "name": "Hầm Lăng Kính"
+        },
+        {
+          "id": "glass_rift",
+          "type": "perch",
+          "pos": [
+            610,
+            0,
+            -22
+          ],
+          "name": "Khe Nứt Dưới Cát"
         }
       ]
     },
@@ -4724,6 +4734,445 @@
       ],
       "bounds": [
         1288.0,
+        676.0,
+        36.0,
+        92.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "r11_abyss",
+      "name": "Vực Thẳm",
+      "bounds": [
+        760,
+        -110,
+        192,
+        160
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        100,
+        100
+      ],
+      "elements": [
+        "dark",
+        "light"
+      ],
+      "trail": [
+        "abyss_landing",
+        "abyss_camp",
+        "abyss_village",
+        "abyss_tower"
+      ],
+      "routes": [
+        [
+          "abyss_landing",
+          "abyss_camp",
+          "abyss_village",
+          "abyss_tower"
+        ],
+        [
+          "abyss_village",
+          "abyss_forest"
+        ],
+        [
+          "abyss_camp",
+          "memory_vault_gate",
+          "abyss_stars",
+          "abyss_village"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "abyss_landing",
+          "type": "landmark",
+          "pos": [
+            778,
+            0,
+            -30
+          ],
+          "name": "Bờ Rơi"
+        },
+        {
+          "id": "abyss_camp",
+          "type": "landmark",
+          "pos": [
+            814,
+            0,
+            -32
+          ],
+          "name": "Đốm Lửa Cuối"
+        },
+        {
+          "id": "abyss_village",
+          "type": "landmark",
+          "pos": [
+            866,
+            0,
+            -18
+          ],
+          "name": "Làng Trong Bóng"
+        },
+        {
+          "id": "abyss_forest",
+          "type": "landmark",
+          "pos": [
+            880,
+            0,
+            -82
+          ],
+          "name": "Rừng Hoá Đá"
+        },
+        {
+          "id": "abyss_stars",
+          "type": "landmark",
+          "pos": [
+            878,
+            0,
+            26
+          ],
+          "name": "Nghĩa Địa Sao"
+        },
+        {
+          "id": "abyss_tower",
+          "type": "camp",
+          "pos": [
+            926,
+            0,
+            -42
+          ],
+          "name": "Hải Đăng Ngược"
+        },
+        {
+          "id": "abyss_lantern_1",
+          "type": "landmark",
+          "pos": [
+            842,
+            0,
+            -30
+          ],
+          "name": "Ngọn Đèn Bờ Tây"
+        },
+        {
+          "id": "abyss_lantern_2",
+          "type": "landmark",
+          "pos": [
+            873,
+            0,
+            -56
+          ],
+          "name": "Ngọn Đèn Rừng Đá"
+        },
+        {
+          "id": "abyss_lantern_3",
+          "type": "landmark",
+          "pos": [
+            866,
+            0,
+            24
+          ],
+          "name": "Ngọn Đèn Nghĩa Địa Sao"
+        },
+        {
+          "id": "abyss_shrine_1",
+          "type": "shrine",
+          "pos": [
+            821,
+            0,
+            -37
+          ],
+          "name": "Điểm Lưu Đốm Lửa"
+        },
+        {
+          "id": "abyss_shrine_2",
+          "type": "shrine",
+          "pos": [
+            874,
+            0,
+            -21
+          ],
+          "name": "Điểm Lưu Làng Trong Bóng"
+        },
+        {
+          "id": "abyss_keeper",
+          "type": "npc",
+          "pos": [
+            811,
+            0,
+            -37
+          ],
+          "name": "Người Gác Cũ Oren"
+        },
+        {
+          "id": "abyss_eira",
+          "type": "npc",
+          "pos": [
+            860,
+            0,
+            -14
+          ],
+          "name": "Bóng Của Eira"
+        },
+        {
+          "id": "abyss_chest_01",
+          "type": "landmark",
+          "pos": [
+            796,
+            0,
+            -46
+          ],
+          "name": "Rương Vực Thẳm 1"
+        },
+        {
+          "id": "abyss_chest_02",
+          "type": "landmark",
+          "pos": [
+            830,
+            0,
+            -50
+          ],
+          "name": "Rương Vực Thẳm 2"
+        },
+        {
+          "id": "abyss_chest_03",
+          "type": "landmark",
+          "pos": [
+            850,
+            0,
+            -2
+          ],
+          "name": "Rương Vực Thẳm 3"
+        },
+        {
+          "id": "abyss_chest_04",
+          "type": "landmark",
+          "pos": [
+            864,
+            0,
+            -92
+          ],
+          "name": "Rương Vực Thẳm 4"
+        },
+        {
+          "id": "abyss_chest_05",
+          "type": "landmark",
+          "pos": [
+            896,
+            0,
+            -70
+          ],
+          "name": "Rương Vực Thẳm 5"
+        },
+        {
+          "id": "abyss_chest_06",
+          "type": "landmark",
+          "pos": [
+            816,
+            0,
+            20
+          ],
+          "name": "Rương Vực Thẳm 6"
+        },
+        {
+          "id": "abyss_chest_07",
+          "type": "landmark",
+          "pos": [
+            888,
+            0,
+            34
+          ],
+          "name": "Rương Vực Thẳm 7"
+        },
+        {
+          "id": "abyss_chest_08",
+          "type": "landmark",
+          "pos": [
+            900,
+            0,
+            -16
+          ],
+          "name": "Rương Vực Thẳm 8"
+        },
+        {
+          "id": "abyss_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            838,
+            0,
+            -16
+          ],
+          "name": "Bầy bóng đêm 1",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_hound",
+            "abyss_hound",
+            "abyss_shade"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            804,
+            0,
+            -8
+          ],
+          "name": "Bầy bóng đêm 2",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_shade",
+            "abyss_hound",
+            "abyss_hollow"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            870,
+            0,
+            -44
+          ],
+          "name": "Bầy bóng đêm 3",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_echo",
+            "abyss_tendril",
+            "abyss_shade"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            872,
+            0,
+            8
+          ],
+          "name": "Bầy bóng đêm 4",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_tendril",
+            "abyss_echo",
+            "abyss_hollow"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            840,
+            0,
+            31
+          ],
+          "name": "Bầy bóng đêm 5",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_hollow",
+            "abyss_echo",
+            "abyss_shade"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_spawn_6",
+          "type": "spawn_zone",
+          "pos": [
+            902,
+            0,
+            -24
+          ],
+          "name": "Bầy bóng đêm 6",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "abyss_hound",
+            "abyss_echo",
+            "abyss_hollow"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "abyss_elite",
+          "type": "spawn_zone",
+          "pos": [
+            880,
+            0,
+            -84
+          ],
+          "name": "Bóng Của Bạn",
+          "max_alive": 1,
+          "level": 100,
+          "radius": 3.0,
+          "enemy_table": [
+            "abyss_self"
+          ],
+          "local_spawn": true,
+          "rank": "elite"
+        },
+        {
+          "id": "abyss_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            927,
+            0,
+            -44
+          ],
+          "name": "Nyx, Kẻ Gác Vực Thẳm",
+          "max_alive": 1,
+          "level": 100,
+          "radius": 4.0,
+          "enemy_table": [
+            "abyss_nyx"
+          ],
+          "local_spawn": true,
+          "rank": "boss",
+          "camp": "abyss_tower",
+          "unlock_quest": "ch11_boss",
+          "retire": true
+        },
+        {
+          "id": "memory_vault_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            800,
+            0,
+            24
+          ],
+          "name": "Hầm Ký Ức"
+        }
+      ]
+    },
+    {
+      "id": "dungeon_memory_vault",
+      "name": "Hầm Ký Ức",
+      "origin": [
+        1400,
+        0,
+        760
+      ],
+      "bounds": [
+        1388.0,
         676.0,
         36.0,
         92.0

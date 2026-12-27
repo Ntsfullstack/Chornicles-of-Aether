@@ -522,6 +522,42 @@
         "Con rồng của ngươi ăn hết ba con lạc đà. Ta tính vào sổ rồi.",
         "Đi về phía đông thì nhớ mang nhiều bình."
       ]
+    },
+    {
+      "id": "abyss_elf_painter",
+      "region": "r11_abyss",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Ilyra",
+      "title": "Hoạ sĩ Elf",
+      "pos": [
+        806.0,
+        -25.5
+      ],
+      "yaw": 0.6,
+      "activity": "Idle_A",
+      "lines": [
+        "Ta rơi xuống khi đang vẽ hoàng hôn. Giờ ta vẽ lại nó mỗi ngày, để khỏi quên.",
+        "Mực ở đây lấy thẳng từ biển. Khô rồi vẫn còn lấp lánh."
+      ]
+    },
+    {
+      "id": "abyss_orc_miner",
+      "region": "r11_abyss",
+      "race": "Orc_Male",
+      "outfit": "Male_Ranger",
+      "name": "Thokk",
+      "title": "Thợ mỏ Orc",
+      "pos": [
+        830.0,
+        -34.0
+      ],
+      "yaw": -0.6,
+      "activity": "Idle_B",
+      "lines": [
+        "Ta đào sâu quá. Vợ ta đã cảnh báo rồi.",
+        "Đá ở đây nhẹ như bánh mì. Mà nhai thì không được."
+      ]
     }
   ]
 }

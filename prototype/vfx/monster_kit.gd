@@ -16,6 +16,8 @@ extends KayKitCharacter
 @export var glow := Color("#FFCE79")
 
 var signature: Array[String] = []
+## Thêm vào khoá bộ nhớ đệm lưới khi một cảnh có nhiều thân (abyss_self).
+var mesh_key: String = ""
 var body: MeshInstance3D
 var _orbit_nodes: Array[Node3D] = []
 
@@ -56,7 +58,7 @@ func _ready() -> void:
             hats.clear()
             bodies.assign([generated_body])
     signature.assign(["+".join(heads), "+".join(bodies), "+".join(hats)])
-    body = CharacterMesh.merge(skeleton, parts, scene_file_path, 0.012, tint if generated_body.is_empty() or mist else Color.WHITE, mist)
+    body = CharacterMesh.merge(skeleton, parts, scene_file_path + mesh_key, 0.012, tint if generated_body.is_empty() or mist else Color.WHITE, mist)
     for part: Dictionary in originals:
         (part["mesh"] as MeshInstance3D).free()
     for donor: Node3D in foreign:

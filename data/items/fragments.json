@@ -287,7 +287,8 @@
     "shape": "plate",
     "regions": [
       "r7_highland",
-      "r10_glass"
+      "r10_glass",
+      "r11_abyss"
     ],
     "boss": "highland_ancient_dragon"
   },
@@ -296,7 +297,8 @@
     "shape": "jewel",
     "regions": [
       "r7_highland",
-      "r10_glass"
+      "r10_glass",
+      "r11_abyss"
     ],
     "boss": "highland_ancient_dragon"
   },
@@ -305,7 +307,8 @@
     "shape": "jewel",
     "regions": [
       "r7_highland",
-      "r10_glass"
+      "r10_glass",
+      "r11_abyss"
     ],
     "boss": "highland_ancient_dragon"
   },
@@ -314,7 +317,8 @@
     "shape": "jewel",
     "regions": [
       "r7_highland",
-      "r10_glass"
+      "r10_glass",
+      "r11_abyss"
     ],
     "boss": "highland_ancient_dragon"
   },
@@ -323,7 +327,8 @@
     "shape": "blade",
     "regions": [
       "r7_highland",
-      "r10_glass"
+      "r10_glass",
+      "r11_abyss"
     ],
     "boss": "highland_ancient_dragon"
   }
