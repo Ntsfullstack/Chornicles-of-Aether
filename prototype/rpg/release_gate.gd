@@ -64,7 +64,8 @@ static func _has(kind: String, id: String) -> bool:
 
 ## Vùng ngoài trời. Id không phải vùng rN_ (rỗng, hầm ngục...) luôn được coi là mở.
 static func region(id: String) -> bool:
-	return not (id.length() > 2 and id[0] == "r" and id[1].is_valid_int() and id[2] == "_") or _has("regions", id)
+	var number: String = id.get_slice("_", 0).trim_prefix("r")
+	return not (id.begins_with("r") and id.contains("_") and number.is_valid_int()) or _has("regions", id)
 
 
 static func dungeon(id: String) -> bool:
@@ -91,12 +92,18 @@ static func chapter(n: int) -> bool:
 ## Câu kết khi chơi hết cốt truyện của bản đang chạy ("ending" của bản gần nhất có ghi).
 static func ending_lines() -> Array[String]:
 	var out: Array[String] = []
+	if is_full():
+		for v: Dictionary in config().get("versions", []):
+			out.assign(v.get("ending", out))
+		return out
 	out.assign(_open.get("ending", []))
 	return out
 
 
 static func last_chapter() -> int:
-	return 9 if is_full() else int(_open["chapter"])
+	if is_full():
+		return (config().get("versions", []) as Array).reduce(func(top: int, v: Dictionary) -> int: return maxi(top, int(v.get("chapter", 0))), 0)
+	return int(_open["chapter"])
 
 
 static func level_cap(full_cap: int = 100) -> int:

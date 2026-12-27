@@ -185,6 +185,22 @@
       "icon": "open-book"
     },
     {
+      "id": "story_ch10", "release": "2.2",
+      "name": "Người Phá Gương",
+      "description": "Hoàn thành chương 10.",
+      "metric": "quest:ch10_epilogue",
+      "target": 1,
+      "reward": {
+        "gold": 18000,
+        "items": [
+          "martial_tome_fragment"
+        ]
+      },
+      "title": "Người Phá Gương",
+      "category": "journey",
+      "icon": "open-book"
+    },
+    {
       "id": "story_lighthouse_soul", "release": "2.0",
       "name": "Linh Hồn Gác Hải Đăng",
       "description": "Biết được sự thật về thân phận của mình trên Đỉnh Tinh Tú.",

@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/skeletons/characters/Skeleton_Minion.glb" id="2"]
+
+[node name="glass_mummy" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+proportions = {"head": [Vector3(0.92, 0.92, 0.92), Vector3(0, 0, 0), Vector3(0, 0, 0)], "chest": [Vector3(1.22, 1, 1.25), Vector3(-9, 0, 0), Vector3(0, 0, 0)]}
+tint = Color(0.86, 0.71, 0.48, 1)
+glow = Color(0.45, 0.95, 0.92, 1)
+model_scale = 1.15

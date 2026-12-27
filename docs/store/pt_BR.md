@@ -136,3 +136,36 @@ Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional.
 - Tên: O final do Farol
 - Câu ngắn: O último dragão está acordando
 - Câu dài: Atravesse o Portal Estelar até o Santuário do Sol e da Lua e o Planalto do Dragão Adormecido.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Maratona de Chefes: 10 graus contra o relógio
+• Nível Estelar: continue evoluindo após o nível 100
+• Recompensas semanais e novos títulos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Maratona de Chefes
+- Câu ngắn: Chefe após chefe. Quantos graus você vence?
+- Câu dài: Lute contra os chefes em sequência, bata seu tempo e ganhe Níveis Estelares após o nível 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Capítulo 10: o Deserto do Espelho Partido
+• Novo chefe: Zahira, a Rainha dos Espelhos
+• Nova masmorra: a Tumba do Prisma
+• Seis monstros, contratos e tesouros novos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Deserto do Espelho Partido
+- Câu ngắn: A areia virou vidro. Não olhe por muito tempo.
+- Câu dài: Voe com Ignaros até uma nova terra, gire três prismas e enfrente Zahira, a Rainha dos Espelhos.

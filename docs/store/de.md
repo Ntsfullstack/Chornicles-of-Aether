@@ -136,3 +136,36 @@ Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch.
 - Tên: Finale am Leuchtturm
 - Câu ngắn: Der letzte Drache erwacht
 - Câu dài: Reise durch das Sternentor zum Sonne-und-Mond-Heiligtum und ins Hochland des Schlafenden Drachen.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Bossjagd: 10 Ränge gegen die Uhr
+• Sternstufen: nach Stufe 100 weiter wachsen
+• Wochenbelohnungen und neue Titel
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Bossjagd
+- Câu ngắn: Boss auf Boss. Wie viele Ränge schaffst du?
+- Câu dài: Kämpfe gegen alle Bosse am Stück, schlage deine Bestzeit und steige über Stufe 100 hinaus auf.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Kapitel 10: Wüste der Zerbrochenen Spiegel
+• Neuer Boss: Zahira, die Spiegelkönigin
+• Neuer Dungeon: das Prismengrab
+• Sechs neue Monster, neue Aufträge und Schätze
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Wüste der Spiegel
+- Câu ngắn: Der Sand ist jetzt Glas. Schau nicht zu lange.
+- Câu dài: Fliege auf Ignaros in ein neues Land, drehe drei Prismen und stelle dich der Spiegelkönigin Zahira.

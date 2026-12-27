@@ -8,7 +8,8 @@
     "dungeon": "res://assets/audio/music/crystal_cave.ogg",
     "boss": "res://assets/audio/music/battle_theme_a.ogg",
     "boss_intro": "res://assets/audio/music/dramatic_boss_encounter.ogg",
-    "victory": "res://assets/audio/music/victory_theme.mp3"
+    "victory": "res://assets/audio/music/victory_theme.mp3",
+    "desert": "res://assets/audio/music/mysterious_ambience.ogg"
   },
   "events": {
     "sword_swing": {

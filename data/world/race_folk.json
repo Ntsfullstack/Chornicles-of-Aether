@@ -486,6 +486,42 @@
         "Tàu phá băng của Hanne là chiếc cuối cùng còn chạy được.",
         "Gió bấc thổi ra khơi — đi về Quần Đảo nhanh lắm."
       ]
+    },
+    {
+      "id": "glass_elf_weaver",
+      "region": "r10_glass",
+      "race": "Elf_Female",
+      "outfit": "Female_Peasant",
+      "name": "Nadira",
+      "title": "Thợ dệt Elf",
+      "pos": [
+        541.0,
+        -38.0
+      ],
+      "yaw": 0.6,
+      "activity": "Idle_A",
+      "lines": [
+        "Ta dệt lều từ lụa cũ. Lụa mới thì cắt đứt tay.",
+        "Đừng soi mình xuống mặt cát lúc hoàng hôn."
+      ]
+    },
+    {
+      "id": "glass_orc_guard",
+      "region": "r10_glass",
+      "race": "Orc_Male",
+      "outfit": "Male_Ranger",
+      "name": "Borag",
+      "title": "Vệ sĩ Orc",
+      "pos": [
+        519.0,
+        -37.0
+      ],
+      "yaw": 1.6,
+      "activity": "Idle_B",
+      "lines": [
+        "Con rồng của ngươi ăn hết ba con lạc đà. Ta tính vào sổ rồi.",
+        "Đi về phía đông thì nhớ mang nhiều bình."
+      ]
     }
   ]
 }

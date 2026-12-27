@@ -108,7 +108,7 @@ func _run() -> void:
                 counter += 1
                 placed += 1
                 blockers.append(c)
-                caches.append({"id": "%s_%s_%02d" % [region.left(2), kind, counter], "region": region, "kind": kind,
+                caches.append({"id": "%s_%s_%02d" % [region.get_slice("_", 0), kind, counter], "region": region, "kind": kind,
                     "pos": [snappedf(c.x, 0.1), snappedf(c.y, 0.001), snappedf(c.z, 0.1)], "yaw": snappedf(rng.randf() * TAU, 0.01)})
             print("[caches] %s %s %d/%d (land=%d water=%d)" % [region, kind, placed, want, land.size(), water.size()])
     var file := FileAccess.open("res://data/world/mystic_caches.json", FileAccess.WRITE)

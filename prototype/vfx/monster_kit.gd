@@ -144,6 +144,13 @@ func _attach(skeleton: Skeleton3D, item: Dictionary) -> void:
     elif bone in ["hand_l", "handslot.l"]:
         _left_weapon = prop
     apply_toon(socket, null, true, 0.012)
+    if item.get("vertex_color", false):  # mô hình tự dựng tô bằng màu đỉnh, không có texture
+        for part: MeshInstance3D in prop.find_children("*", "MeshInstance3D", true, false) + ([prop] if prop is MeshInstance3D else []):
+            for surface: int in part.mesh.get_surface_count():
+                var material := part.get_active_material(surface) as ShaderMaterial
+                if material != null:
+                    material.set_shader_parameter("base_color", Color.WHITE)
+                    material.set_shader_parameter("character_vertex_color", true)
     if item.get("orbit", false):
         _orbit_nodes.append(prop)
 

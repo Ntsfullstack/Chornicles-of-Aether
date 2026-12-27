@@ -136,3 +136,36 @@ Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative.
 - Tên: Le final du Phare
 - Câu ngắn: Le dernier dragon s'éveille
 - Câu dài: Par la Porte des Étoiles, rejoignez le Sanctuaire puis les Hautes-Terres du Dragon Endormi.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Assaut des Boss : 10 rangs contre la montre
+• Niveau stellaire : progressez après le niveau 100
+• Récompenses hebdo et nouveaux titres
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Assaut des Boss
+- Câu ngắn: Boss après boss. Combien de rangs ?
+- Câu dài: Affrontez les boss à la suite, battez votre record et gagnez des niveaux stellaires après le 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Chapitre 10 : le Désert du Miroir Brisé
+• Nouveau boss : Zahira, la Reine des Miroirs
+• Nouveau donjon : le Tombeau du Prisme
+• Six monstres, des contrats et des trésors inédits
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Désert du Miroir Brisé
+- Câu ngắn: Le sable est devenu verre. Détournez les yeux.
+- Câu dài: Volez avec Ignaros vers une terre nouvelle, tournez trois prismes et affrontez Zahira.

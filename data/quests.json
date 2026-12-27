@@ -2559,7 +2559,9 @@
           "frag_dragonscale_ring"
         ]
       },
-      "next": [],
+      "next": [
+        "ch10_opening"
+      ],
       "dialogue_start": [
         "Lại đây, Kẻ Rơi Từ Sao. Ta đã giữ hòn than cuối cùng suốt ba trăm năm, và giờ Ignaros đã sẵn sàng mang nó về Hải Đăng."
       ],
@@ -3854,6 +3856,469 @@
         "Động Băng đã bị chinh phục."
       ],
       "min_level": 52
+    },
+    {
+      "id": "ch10_opening",
+      "chapter": 10,
+      "title": "Cát Hóa Thành Gương",
+      "type": "main",
+      "giver_npc": "Người Giữ Lửa Brann",
+      "prerequisites": [
+        "ch7_epilogue"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "glass_landing",
+          "radius": 12
+        },
+        {
+          "type": "talk",
+          "target": "glass_caravan",
+          "dialogue": [
+            "Ngươi cưỡi rồng tới đây sao? Vậy lời đồn là thật: Hải Đăng đã sáng lại.",
+            "Ta là Samira. Đoàn của ta đi qua sa mạc này hai mươi năm. Rồi một đêm, bóng tím rơi xuống, và cát chảy ra thành gương."
+          ]
+        }
+      ],
+      "rewards": {
+        "exp": 120000,
+        "gold": 4000,
+        "items": []
+      },
+      "next": [
+        "ch10_beetles"
+      ],
+      "dialogue_start": [
+        "Đêm Nyx tan vỡ, một mảnh bóng của ả đã rơi về phía đông. Người lữ hành nói cát ở đó đang hóa thành gương.",
+        "Ignaros đợi ngươi bên trại. Hãy cưỡi nó tới Sa Mạc Gương Vỡ và tìm đoàn lữ hành."
+      ],
+      "dialogue_complete": [
+        "Ở lại bên lửa đã. Đêm sa mạc không tha cho kẻ đi một mình."
+      ],
+      "dialogue_beats": {
+        "start@Thủ Lĩnh Samira": [
+          {
+            "speaker": "Lyra",
+            "text": "Nhìn mặt cát kìa... Bóng của chúng ta trong gương không cử động cùng lúc với ta."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Đừng nhìn lâu quá. Ta nghe thấy tiếng Nyx, rất khẽ, từ phía dưới."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch10_beetles",
+      "chapter": 10,
+      "title": "Đường Tới Ốc Đảo",
+      "type": "main",
+      "giver_npc": "Thủ Lĩnh Samira",
+      "prerequisites": [
+        "ch10_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "glass_jackal",
+          "count": 4,
+          "poi": "glass_spawn_1"
+        },
+        {
+          "type": "kill",
+          "archetype": "glass_raider",
+          "count": 2,
+          "poi": "glass_spawn_1"
+        }
+      ],
+      "rewards": {
+        "exp": 150000,
+        "gold": 4200,
+        "items": [
+          "stone_heal",
+          "stone_heal",
+          "stone_heal"
+        ]
+      },
+      "next": [
+        "ch10_lenses"
+      ],
+      "dialogue_start": [
+        "Chó rừng ở đây đã uống phải nước gương, da chúng rắn như kính. Bọn cướp thì lợi dụng chúng để chặn đoàn ta.",
+        "Dọn sạch lối vào trại, rồi ta sẽ chỉ cho ngươi thứ ta tìm thấy."
+      ],
+      "dialogue_complete": [
+        "Đêm nay trẻ con trong trại sẽ ngủ được. Giờ thì nghe ta kể về ba lăng kính."
+      ]
+    },
+    {
+      "id": "ch10_lenses",
+      "chapter": 10,
+      "title": "Ba Lăng Kính",
+      "type": "main",
+      "giver_npc": "Thủ Lĩnh Samira",
+      "prerequisites": [
+        "ch10_beetles"
+      ],
+      "objectives": [
+        {
+          "type": "solve",
+          "target": "glass_prisms",
+          "poi": "glass_prism_1"
+        },
+        {
+          "type": "talk",
+          "target": "glass_smith",
+          "dialogue": [
+            "Ba tia sáng cùng chụm lại... Ta không nghĩ mình còn sống để thấy cảnh này.",
+            "Vương Điện là của Zahira. Bà ấy từng là một nữ hoàng tốt."
+          ]
+        }
+      ],
+      "rewards": {
+        "exp": 180000,
+        "gold": 4600,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch10_ruins"
+      ],
+      "dialogue_start": [
+        "Người xưa dựng ba lăng kính để dẫn ánh sáng về Vương Điện. Xoay cả ba, cánh cổng gương sẽ hiện ra.",
+        "Xong việc thì hỏi Idris. Ông ấy từng thổi kính cho nữ hoàng cuối cùng của thành phố này."
+      ],
+      "dialogue_complete": [
+        "Ba tia sáng cùng chụm lại... Ta không nghĩ mình còn sống để thấy cảnh này.",
+        "Vương Điện là của Zahira. Bà ấy từng là một nữ hoàng tốt."
+      ]
+    },
+    {
+      "id": "ch10_ruins",
+      "chapter": 10,
+      "title": "Thành Phố Chìm",
+      "type": "main",
+      "giver_npc": "Thợ Kính Idris",
+      "prerequisites": [
+        "ch10_lenses"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "glass_ruins",
+          "radius": 12
+        },
+        {
+          "type": "kill",
+          "archetype": "glass_sentinel",
+          "count": 1,
+          "poi": "glass_elite"
+        }
+      ],
+      "rewards": {
+        "exp": 220000,
+        "gold": 5200,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [
+        "ch10_boss"
+      ],
+      "dialogue_start": [
+        "Thành phố của ta nằm dưới cát phía bắc. Vệ Thần Gương vẫn canh ở đó, nhưng nó không còn nhận ra ai nữa.",
+        "Đánh vỡ nó. Mảnh kính trong ngực nó là chìa khóa vào Vương Điện."
+      ],
+      "dialogue_complete": [
+        "Mảnh kính này... còn giữ khuôn mặt của Zahira ngày xưa. Bà ấy cười đẹp lắm."
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Thợ Kính Idris",
+            "text": "Bóng tối hỏi Zahira muốn gì. Bà ấy nói: muốn thành phố của mình sống mãi."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Và Nyx đã cho bà ấy đúng điều đó. Sống mãi... trong gương."
+          },
+          {
+            "speaker": "Thợ Kính Idris",
+            "text": "Nếu còn cách nào giải thoát cho bà ấy, xin ngươi hãy làm."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch10_boss",
+      "chapter": 10,
+      "title": "Nữ Hoàng Gương Zahira",
+      "type": "main",
+      "giver_npc": "Thợ Kính Idris",
+      "prerequisites": [
+        "ch10_ruins"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "target": "glass_palace",
+          "radius": 13
+        },
+        {
+          "type": "defeat_boss",
+          "target": "glass_queen",
+          "poi": "glass_palace"
+        }
+      ],
+      "rewards": {
+        "exp": 400000,
+        "gold": 8000,
+        "items": []
+      },
+      "next": [
+        "ch10_epilogue"
+      ],
+      "dialogue_start": [
+        "Vương Điện Gương ở phía đông. Mỗi tấm gương ở đó là một người dân của ta.",
+        "Đừng để bà ấy đập vỡ gương quanh ngươi. Khi vòng sáng hiện lên thì chạy ra ngay."
+      ],
+      "dialogue_complete": [
+        "Gương đã lặng rồi. Lần đầu sau bao năm, ta chỉ thấy bóng của chính mình."
+      ],
+      "dialogue_beats": {
+        "complete": [
+          {
+            "speaker": "Lyra",
+            "text": "Zahira... bà ấy đã mỉm cười, trước khi tan đi."
+          },
+          {
+            "speaker": "Thợ Kính Idris",
+            "text": "Trong tấm gương cuối cùng có một khe nứt. Nó không soi gì cả. Nó nhìn xuống."
+          },
+          {
+            "speaker": "Bạn",
+            "text": "«Vực Thẳm.»"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch10_epilogue",
+      "chapter": 10,
+      "title": "Khe Nứt Dưới Cát",
+      "type": "main",
+      "giver_npc": "Thợ Kính Idris",
+      "prerequisites": [
+        "ch10_boss"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": "glass_caravan",
+          "dialogue": [
+            "Khe nứt đang rộng ra sao? Vậy đoàn ta sẽ ở lại canh nó.",
+            "Khi nó mở hẳn, ngươi sẽ là người đầu tiên ta báo."
+          ]
+        }
+      ],
+      "rewards": {
+        "exp": 250000,
+        "gold": 9000,
+        "items": [
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_shard",
+          "aether_core"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Samira cần biết chuyện này. Khe nứt đang rộng ra từng ngày."
+      ],
+      "dialogue_complete": [
+        "Đoàn ta sẽ canh khe nứt này. Khi nó mở hẳn, ngươi sẽ là người đầu tiên ta báo."
+      ],
+      "dialogue_beats": {
+        "start@Thủ Lĩnh Samira": [
+          {
+            "speaker": "Thủ Lĩnh Samira",
+            "text": "Vậy là gương đã vỡ, nhưng bóng tối thì chưa."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Nyx không ở đây. Ả ở dưới kia, đang tự ghép mình lại."
+          },
+          {
+            "speaker": "Lyra",
+            "text": "Lần này ta sẽ không đợi ả lên. Chúng ta sẽ xuống."
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_glass_raiders",
+      "chapter": 10,
+      "title": "Hàng Của Đoàn Lữ Hành",
+      "type": "side",
+      "giver_npc": "Thủ Lĩnh Samira",
+      "prerequisites": [
+        "ch10_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "glass_raider",
+          "count": 5,
+          "poi": "glass_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 120000,
+        "gold": 4000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Bọn cướp lấy mất sáu thùng hàng của đoàn. Hạ năm tên, chúng sẽ nhớ mà tránh xa."
+      ],
+      "dialogue_complete": [
+        "Hàng về đủ rồi. Phần này là của ngươi."
+      ]
+    },
+    {
+      "id": "side_glass_mummies",
+      "chapter": 10,
+      "title": "Người Canh Mộ",
+      "type": "side",
+      "giver_npc": "Thợ Kính Idris",
+      "prerequisites": [
+        "ch10_lenses"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "glass_mummy",
+          "count": 5,
+          "poi": "glass_spawn_5"
+        }
+      ],
+      "rewards": {
+        "exp": 130000,
+        "gold": 4200,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Xác ướp là lính canh của thành phố ta. Họ xứng đáng được nghỉ. Hãy cho năm người yên giấc."
+      ],
+      "dialogue_complete": [
+        "Cảm ơn ngươi. Ta đã đọc tên từng người."
+      ]
+    },
+    {
+      "id": "side_glass_slimes",
+      "chapter": 10,
+      "title": "Kính Lỏng",
+      "type": "side",
+      "giver_npc": "Thợ Kính Idris",
+      "prerequisites": [
+        "ch10_opening"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "glass_slime",
+          "count": 5,
+          "poi": "glass_spawn_4"
+        }
+      ],
+      "rewards": {
+        "exp": 120000,
+        "gold": 4000,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Slime Thủy Tinh là thứ kính trong nhất ta từng thấy. Mang về cho ta phần lõi của năm con."
+      ],
+      "dialogue_complete": [
+        "Trong như nước! Từ thứ này ta sẽ thổi được một ngọn đèn mới."
+      ]
+    },
+    {
+      "id": "side_glass_djinns",
+      "chapter": 10,
+      "title": "Lời Thì Thầm Trong Gió",
+      "type": "side",
+      "giver_npc": "Nadira",
+      "prerequisites": [
+        "ch10_beetles"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetype": "glass_djinn",
+          "count": 4,
+          "poi": "glass_spawn_3"
+        }
+      ],
+      "rewards": {
+        "exp": 130000,
+        "gold": 4200,
+        "items": [
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Đêm nào Tinh Linh Gương cũng gọi tên ta bằng giọng của mẹ. Làm ơn, bắt chúng im đi."
+      ],
+      "dialogue_complete": [
+        "Yên tĩnh quá. Ta đã quên sa mạc có thể yên tĩnh thế này."
+      ]
+    },
+    {
+      "id": "dungeon_glass_tomb",
+      "chapter": 10,
+      "title": "Chinh phục Hầm Lăng Kính",
+      "type": "side",
+      "giver_npc": "",
+      "prerequisites": [
+        "ch10_opening"
+      ],
+      "objectives": [
+        {
+          "type": "defeat_boss",
+          "target": "glass_tomb_boss",
+          "poi": "glass_tomb_gate"
+        }
+      ],
+      "rewards": {
+        "exp": 200000,
+        "gold": 3000,
+        "items": [
+          "aether_shard",
+          "aether_shard"
+        ]
+      },
+      "next": [],
+      "dialogue_start": [
+        "Một lối hầm cổ mở ra: Hầm Lăng Kính. Bên trong, Vệ Thần Lăng Kính canh giữ kho báu."
+      ],
+      "dialogue_complete": [
+        "Hầm Lăng Kính đã bị chinh phục."
+      ],
+      "min_level": 95
     }
   ],
   "chapters": {
@@ -3865,6 +4330,7 @@
     "6": "Đồng Tuyết Gió Bấc",
     "7": "Quần Đảo Hải Tặc",
     "8": "Thánh Điện Nhật Nguyệt",
-    "9": "Cao Nguyên Rồng Ngủ"
+    "9": "Cao Nguyên Rồng Ngủ",
+    "10": "Sa Mạc Gương Vỡ"
   }
 }

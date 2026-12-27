@@ -96,6 +96,8 @@ var temple_bounds: Rect2
 var highland_bounds: Rect2
 var mushroom_bounds: Rect2
 var snow_bounds: Rect2
+## prototype/world/late_layouts.gd (vùng thêm sau R9); prototype_main gán khi tạo người chơi.
+var late_layouts: GDScript
 var peak_bounds: Rect2
 var body_collision: CollisionShape3D
 var air_jumps_used: int = 0
@@ -234,7 +236,7 @@ func _physics_process(delta: float) -> void:
     var keyboard: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
     var input_dir: Vector2 = keyboard if keyboard.length() > 0.05 else move_input
     var direction: Vector3 = Vector3(input_dir.x, 0.0, input_dir.y)
-    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)) or R5Layout.is_wading(_feet_at(global_position)))
+    in_stream = open_world and (R1Layout.is_wading(_feet_at(global_position)) or _is_coast_water(_feet_at(global_position)) or R3Layout.is_wading(_feet_at(global_position)) or R5Layout.is_wading(_feet_at(global_position)) or (late_layouts != null and late_layouts.is_wading(_feet_at(global_position))))
     var wading_scale: float = 1.0 if (not in_stream or can_use_mystic("water_walk")) else 0.6
     var movement: float = Elements.movement_scale(self) * wading_scale * cold_movement_scale() * (MOUNT_SPEED if mounted else 1.0)
     if movement <= 0.0:
@@ -637,6 +639,8 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     var in_highland := highland_bounds.has_point(planar) and at.y > R7Layout.BASE - 40.0
     var in_mushroom := mushroom_bounds.has_point(planar)
     var in_snow := snow_bounds.has_point(planar)
+    var late_bounds: Rect2 = late_layouts.bounds_at(at) if late_layouts != null else Rect2()
+    var in_late: bool = late_bounds.has_area()
     if in_stream and input_dir.length_squared() > 0.0025:
         if planar.distance_squared_to(Vector2(_water_last_position.x, _water_last_position.z)) < 0.01:
             _water_stall_time += delta
@@ -645,7 +649,7 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
             _water_last_position = at
             _water_ripple_time -= delta
             if _water_ripple_time <= 0.0 and is_on_floor():
-                var surface: float = R2Layout.WATER_Y if in_coast or in_isles else (R3Layout.WATER_Y if in_swamp else R1Layout.WATER_Y)
+                var surface: float = at.y + 0.3 if in_late else R2Layout.WATER_Y if in_coast or in_isles else (R3Layout.WATER_Y if in_swamp else R1Layout.WATER_Y)
                 VFX.water_ripple(get_parent(), Vector3(at.x, surface, at.z))
                 _water_ripple_time = 0.22
     else:
@@ -654,14 +658,14 @@ func _update_position_recovery(delta: float, input_dir: Vector2) -> void:
     _recovery_check_time -= delta
     var below_ground := false
     var invalid_save := false
-    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow) and not is_on_floor() and _recovery_check_time <= 0.0):
-        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow)
+    if _check_loaded_position or ((in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow or in_late) and not is_on_floor() and _recovery_check_time <= 0.0):
+        var hit := _ground_hit(at, in_forest or in_coast or in_swamp or in_peak or in_isles or in_temple or in_highland or in_mushroom or in_snow or in_late)
         below_ground = not hit.is_empty() and _feet_at(at).y < hit.position.y - 0.32
         invalid_save = _check_loaded_position and (in_stream or not _fits_at(at + Vector3.UP * 0.08))
         _check_loaded_position = false
         _recovery_check_time = 0.22
     if below_ground or invalid_save or _water_stall_time >= 3.0 or at.y < -8.0 or (in_forest and R1Layout.under_bridge(at)):
-        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (isles_bounds if in_isles else (temple_bounds if in_temple else (highland_bounds if in_highland else (mushroom_bounds if in_mushroom else (snow_bounds if in_snow else (forest_bounds if in_forest else Rect2()))))))))
+        var terrain_bounds: Rect2 = coast_bounds if in_coast else (swamp_bounds if in_swamp else (peak_bounds if in_peak else (isles_bounds if in_isles else (temple_bounds if in_temple else (highland_bounds if in_highland else (mushroom_bounds if in_mushroom else (snow_bounds if in_snow else (forest_bounds if in_forest else late_bounds))))))))
         _recover_to_walkable_ground(terrain_bounds)
 
 func _is_coast_water(at: Vector3) -> bool:

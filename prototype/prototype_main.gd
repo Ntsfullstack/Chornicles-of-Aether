@@ -15,6 +15,8 @@ const RouteSeals = preload("res://prototype/world/route_seals.gd")
 const Release := preload("res://prototype/rpg/release_gate.gd")  # Cổng phiên bản (data/release.json)
 const Events := preload("res://prototype/net/events.gd")  # Sự kiện theo lịch (data/liveops/events.json)
 const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
+const LateLayouts = preload("res://prototype/world/late_layouts.gd")  # vùng thêm sau 2.0 (R10+)
+const LateRegionsScript = preload("res://prototype/world/late_regions.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 const R1Scene := preload("res://world/regions/r1_forest/region.tscn")
@@ -177,7 +179,7 @@ var r9_root:
     get: return _ensure_region_built(SNOWFIELD)
     set(value): _r9_root = value  # test/tool gán thẳng một builder giả
 const LAZY_REGIONS: Array[String] = ["r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland",
-    "r8_mushroom", "r9_snowfield"]
+    "r8_mushroom", "r9_snowfield", "r10_glass"]
 ## Bán kính (m, quanh biên vùng) để bắt đầu dựng khi người chơi tới gần = tầm hiện vùng + 20 m.
 const REGION_BUILD_MARGIN := {"r2_coast": 115.0, "r3_swamp": 95.0, "r4_peak": 130.0, "r5_isles": 110.0,
     "r6_temple": 100.0, "r7_highland": 100.0, "r8_mushroom": 80.0, "r9_snowfield": 80.0}
@@ -205,6 +207,8 @@ var r7_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r7_highland")
 var r8_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r8_mushroom")
 var r9_map := MapAreaScript.new(false, Vector3.ZERO, world_data, "r9_snowfield")
 var dungeon_map := MapAreaScript.new(true, DUNGEON_ORIGIN, world_data)
+## Vùng thêm sau bản 2.0 (R10+): bản đồ, gốc vùng, đi lại, công tắc… (prototype/world/late_regions.gd)
+var late := LateRegionsScript.new(self)
 var dungeon_root: DungeonBuilder
 var dungeon_puzzle_hint: PanelContainer
 var _dungeon_puzzle_feedback: Label
@@ -333,7 +337,7 @@ func _ready() -> void:
     camera_rig.global_position = player.global_position + Vector3(0.0, 13.8, 16.4)
     foraging.refresh(Time.get_unix_time_from_system())
     foraging.update_map(r1_map, r2_map)
-    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map] + late.map_list())
     _register_forest_gate()
     instance_dungeon = InstanceDungeon.new()
     instance_dungeon.name = "InstanceDungeon"
@@ -409,7 +413,7 @@ func _region_root(region_id: String) -> Node3D:
         HIGHLAND: return _r7_root
         MUSHROOM: return _r8_root
         SNOWFIELD: return _r9_root
-    return null
+    return late.roots.get(region_id)
 
 
 func _region_map(region_id: String) -> MapAreaScript:
@@ -422,7 +426,7 @@ func _region_map(region_id: String) -> MapAreaScript:
         HIGHLAND: return r7_map
         MUSHROOM: return r8_map
         SNOWFIELD: return r9_map
-    return null
+    return late.maps.get(region_id)
 
 
 ## Vùng R2–R9 dựng TRONG boot: vùng chụp (tool), hoặc vùng chứa vị trí đã lưu (Tiếp tục). Chơi mới: không
@@ -511,6 +515,9 @@ func _build_region(region_id: String) -> Node3D:
         SNOWFIELD:
             _r9_root = load("res://world/regions/r9_snowfield/region.tscn").instantiate() as Node3D
             root = _r9_root
+        _:
+            if late.has(region_id):
+                root = late.build_root(region_id)
     if root == null:
         _regions_building.erase(region_id)
         return null
@@ -557,6 +564,10 @@ func _on_region_built(region_id: String, at_boot: bool) -> void:
         SNOWFIELD:
             if not _graphics_level.is_empty():
                 r9_root.set_graphics(_graphics_level)
+        _:
+            if late.has(region_id) and not _graphics_level.is_empty():
+                late.roots[region_id].set_graphics(_graphics_level)
+    late.sync_travel_points()
     var root: Node3D = _region_root(region_id)
     if player != null and root != null and root.get("streamer") != null:
         (root.get("streamer") as WorldStreamer).update_position(player.global_position)
@@ -581,6 +592,8 @@ func _restore_region_claims(region_id: String) -> void:
             r6_root.set_altar_lit(altar, _swamp_claims.has("temple_altar_" + altar), true)
         if r6_root.both_altars_lit():
             quest_manager.record_event("solve", "temple_altars")
+    elif late.has(region_id):
+        late.restore_claims(region_id)
     elif region_id == HIGHLAND:
         for rune: String in _r7_root.RUNE_ORDER:
             r7_root.set_rune_lit(rune, _swamp_claims.has("highland_rune_" + rune), true)
@@ -647,6 +660,7 @@ func _update_region_visibility(at: Vector3) -> void:
         if r9_root.visible != near_snow:
             r9_root.visible = near_snow
         r9_root.follow(at)
+    late.update_visibility(at)
 
 
 func _process(_delta: float) -> void:
@@ -893,6 +907,7 @@ func _build_player(saved: Dictionary) -> void:
     player.highland_bounds = r7_map.bounds
     player.mushroom_bounds = r8_map.bounds
     player.snow_bounds = r9_map.bounds
+    player.late_layouts = LateLayouts
     add_child(player)
     player.body_collision = _collision_shape(CapsuleShape3D.new(), 0.55, 1.8)
     # Gốc nhân vật nằm ở CHÂN (như quái, ngựa và mọi hiệu ứng). Trước đây tâm khung ở gốc → cả người và ngựa lơ lửng 0,9 m.
@@ -1021,6 +1036,8 @@ func _load_forest_floor() -> void:
         streamer = r8_root.streamer
     elif r9_map.bounds.has_point(r9_map.local(at)):
         streamer = r9_root.streamer
+    elif late.map_at(at) != null:
+        streamer = late.streamer_at(at)
     elif r1_map.bounds.has_point(r1_map.local(at)):
         streamer = world_streamer
     if streamer != null:
@@ -1031,7 +1048,7 @@ func _load_forest_floor() -> void:
 
 func _build_enemies() -> void:
     spawn_zones = world_data.pois_of_type("r0_village", "spawn_zone")
-    for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
+    for region_id: String in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD] + late.ids():
         if not Release.region(region_id):
             continue
         for zone: Dictionary in world_data.pois_of_type(region_id, "spawn_zone"):
@@ -1056,7 +1073,7 @@ func _on_forest_chunk_changed(_coord: Vector2i) -> void:
 func _spawn_at(zone: Dictionary) -> Vector3:
     var offset_from_anchor: Vector3 = zone.get("offset", Vector3.ZERO)
     var at: Vector3 = world_data.poi_position(str(zone.get("anchor", zone.id))) + offset_from_anchor
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD] and not late.has(zone.region):
         return at
     if int(zone.get("max_alive", 1)) > 1:
         var member: int = int(zone["member"])
@@ -1092,6 +1109,9 @@ func _spawn_at(zone: Dictionary) -> Vector3:
     if zone.region == SNOWFIELD:
         at.y = R9Layout.height(Vector2(at.x, at.z)) + 0.22
         return at
+    if late.has(zone.region):
+        at.y = late.spawn_height(zone.region, at)
+        return at
     var map_point := Vector2(at.x, at.z) - world_streamer.bounds.position
     at.y = R1Layout.baked_height(_forest_heights, map_point) + 0.22
     return at
@@ -1100,11 +1120,16 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
     if training_mode or in_instance() or is_instance_valid(_trial_arena) or _coast_claims.has(str(zone.id)):
         return false
     var current: MapAreaScript = _current_map_area()
+    if late.has(zone.region):
+        if not late.spawn_allowed(zone, at, current):
+            return false
+    elif current in late.map_list():
+        return false
     if current == r7_map and zone.region != HIGHLAND:
         return false
     if current == r6_map and zone.region != SANCTUARY:
         return false
-    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD]:
+    if zone.region not in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD] and not late.has(zone.region):
         return current not in [r2_map, r3_map, r4_map, r5_map, r8_map, r9_map]
     if zone.region == COAST and (current != r2_map or not _coast_unlocked()):
         return false
@@ -1157,6 +1182,9 @@ func _overworld_spawn_eligible(zone: Dictionary, at: Vector3, already_spawned: b
             streamer = r8_root.streamer if _r8_root != null else null
         SNOWFIELD:
             streamer = r9_root.streamer if _r9_root != null else null
+        _:
+            if late.has(zone.region):
+                streamer = late.roots[zone.region].streamer
     if streamer == null or not streamer.is_spawn_zone_active(at):
         return false
     if not zone.get("local_spawn", false):
@@ -1784,7 +1812,8 @@ func _open_world_map() -> void:
     _set_hud_visible(false)
     var map_area := _current_map_area()
     _reveal_map_position()
-    var areas: Array = [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, dungeon_map].filter(
+    var areas: Array = [village_map, r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map] + late.map_list() + [dungeon_map]
+    areas = areas.filter(
         func(area: MapAreaScript) -> bool: return Release.region(area.region_id))
     world_map = WorldMapScript.open(popup_layer, map_area, player.global_position, _quest_target(), positions,
             player.rotation.y, areas)
@@ -1815,15 +1844,21 @@ func _current_map_area() -> MapAreaScript:
         return r8_map
     if r9_map.bounds.has_point(r9_map.local(player.global_position)):
         return r9_map
+    var late_map: RefCounted = late.map_at(player.global_position)
+    if late_map != null:
+        return late_map
     var p: Vector2 = Vector2(player.global_position.x, player.global_position.z)
     return r1_map if r1_map.bounds.has_point(p) else village_map
 
 ## Vùng chứa một điểm (cùng thứ tự với _current_map_area).
 func _map_area_at(at: Vector3) -> MapAreaScript:
-    for area: MapAreaScript in [r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, r1_map]:
+    for area: MapAreaScript in [r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map, r1_map] + late.map_list():
         if area != null and area.bounds.has_point(area.local(at)):
             return area
     return village_map
+
+func _map_area_by_id(region_id: String) -> MapAreaScript:
+    return village_map if region_id == "r0_village" else (r1_map if region_id == FOREST else _region_map(region_id))
 
 ## Các lối nối vùng: [vùng A, điểm ra ở A, vùng B, điểm tới ở B, chiều (2 = hai chiều, 1 = chỉ A → B)].
 func _route_links() -> Array:
@@ -1841,6 +1876,7 @@ func _route_links() -> Array:
     ]
     if _isles_unlocked():
         links.append([r2_map, "coast_ferry", r5_map, "isles_ferry", 1])
+    links.append_array(late.route_links())
     return links.filter(func(link: Array) -> bool:
         return Release.region(link[0].region_id) and Release.region(link[2].region_id))
 
@@ -2128,7 +2164,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
     if gained == 0:
         _update_progress_hud()
     var idx := enemy.spawn_index
-    if enemy.archetype_id in ["swamp_root_mother", "mushroom_queen", "snow_yeti_king", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"]:
+    if enemy.archetype_id in ["swamp_root_mother", "mushroom_queen", "snow_yeti_king", "peak_star_keeper", "isles_kraken", "temple_twin_gods", "highland_ancient_dragon"] or late.is_boss(enemy):
         quest_manager.record_boss_defeat(enemy.archetype_id)
     if enemy.archetype_id == "temple_twin_gods":
         var beam_start: Vector3 = loot_at + Vector3.UP
@@ -2173,7 +2209,7 @@ func _spawn_loot(at: Vector3) -> void:
     _spawn_item_drop(at, pick)
 
 func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
-    if not region in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD, "dungeon_lighthouse"]:
+    if not region in [FOREST, COAST, SWAMP, PEAK, ISLES, SANCTUARY, HIGHLAND, MUSHROOM, SNOWFIELD, "dungeon_lighthouse"] and not late.has(region):
         region = "r1_forest"
     var elite: bool = enemy.rank in ["elite", "champion"]
     var at: Vector3 = _enemy_loot_position(enemy)
@@ -2185,7 +2221,7 @@ func _roll_regional_loot(enemy: PrototypeEnemy, region: String) -> void:
     var peak_boss: bool = region == PEAK and enemy.rank == "boss"
     var isles_boss: bool = region == ISLES and enemy.rank == "boss"
     var temple_boss: bool = region == SANCTUARY and enemy.rank == "boss"
-    var highland_boss: bool = region == HIGHLAND and enemy.rank == "boss"
+    var highland_boss: bool = (region == HIGHLAND or late.has(region)) and enemy.rank == "boss"
     if highland_boss:
         _spawn_coin_drop(at + Vector3.RIGHT, randi_range(185, 225), true)
         _spawn_item_drop(at + Vector3(0.15, 0.0, 0.85), "aether_core")
@@ -2257,7 +2293,7 @@ func _drop_chest_fragments(id: String, at: Vector3, region: String) -> void:
 
 func _drop_regional_gear(at: Vector3, region: String, elite: bool, boss: bool) -> void:
     var drops: Array[String] = SetDB.roll_loot(region, elite, boss, _regional_loot_rng)
-    if boss and region == HIGHLAND:
+    if boss and (region == HIGHLAND or late.has(region)):
         var shards: int = drops.count("aether_shard")
         if shards > 0:
             _spawn_item_drop(at + Vector3(0.65, 0.0, -0.6), "aether_shard", {}, "", shards)
@@ -2572,6 +2608,8 @@ func apply_graphics(level: String) -> void:
         r1_root.set_graphics(level)
     if _r9_root != null:
         r9_root.set_graphics(level)
+    for late_root: Node3D in late.roots.values():
+        late_root.set_graphics(level)
     for nature: Node in get_tree().get_nodes_in_group("nature_vegetation"):
         (nature as NatureVegetation).set_graphics(level)
 
@@ -2771,6 +2809,7 @@ func _load_game(data: Dictionary) -> void:
         r7_map.restore(str(exploration.get("r7_highland", "")))
         r8_map.restore(str(exploration.get("r8_mushroom", "")))
         r9_map.restore(str(exploration.get("r9_snowfield", "")))
+        late.restore_masks(exploration)
         if int(data.get("dungeon_layout", 0)) == DUNGEON_LAYOUT_VERSION:
             dungeon_map.restore(str(exploration.get("dungeon", "")))
     if data.is_empty():
@@ -2824,6 +2863,8 @@ func _load_game(data: Dictionary) -> void:
         elif at.is_finite() and at.y > -4.0 and at.y < 24.0 and (r1_map.bounds.has_point(ground)
                 or world_data.region_bounds("r0_village").has_point(ground)):
             player.position = at
+        elif at.is_finite() and late.has(LateLayouts.region_at(at)):
+            player.position = late.loaded_position(at)
         elif at.is_finite() and r3_map.bounds.has_point(ground):
             player.position = Vector3(at.x, R3Layout.height(ground) + 0.2, at.z)
         elif at.is_finite() and r8_map.bounds.has_point(ground):
@@ -2912,7 +2953,7 @@ func _save_game() -> void:
         "foraging": foraging.snapshot() if foraging != null else {},
         "crystals_found": aether_crystals.to_save() if aether_crystals != null else [],
         "mystic_caches": mystic_caches.to_save() if mystic_caches != null else [],
-        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()},
+        "map_exploration": {"village": village_map.save_mask(), "r1_forest": r1_map.save_mask(), "r2_coast": r2_map.save_mask(), "r3_swamp": r3_map.save_mask(), "r4_peak": r4_map.save_mask(), "r5_isles": r5_map.save_mask(), "r6_temple": r6_map.save_mask(), "r7_highland": r7_map.save_mask(), "r8_mushroom": r8_map.save_mask(), "r9_snowfield": r9_map.save_mask(), "dungeon": dungeon_map.save_mask()}.merged(late.save_masks()),
     })
     _liveops_after_save()  # LiveOps C2: cloud save (tối đa 1 lần/60 s)
     _cosmetics_sync_lists()  # Cosmetics Đợt D
@@ -3019,6 +3060,9 @@ func _objective_label(objective: Dictionary) -> String:
                 return "Thắp hai Bàn Thờ"
             if objective.get("target") == "highland_runes":
                 return "Đánh thức ba Đá Rune"
+            var switch_text: String = late.switch_label(str(objective.get("target", "")))
+            if not switch_text.is_empty():
+                return switch_text
             return "Giải câu đố %s" % world_data.poi(str(objective.get("target", ""))).get("name", "")
         "collect":
             var item: ItemData = ItemDB.get_item(objective["item_id"])
@@ -3082,6 +3126,10 @@ func _quest_target() -> Vector3:
                 var rune: String = r7_root.next_rune()
                 if not rune.is_empty():
                     return world_data.poi_position("highland_rune_" + rune)
+            if kind == "solve":
+                var next_switch: Vector3 = late.next_switch(str(objective.get("target", "")))
+                if next_switch.is_finite():
+                    return next_switch
             var at := quest_manager.objective_position(objective)
             if at.is_finite():
                 return at
@@ -3141,6 +3189,8 @@ func _on_quest_updated(id: String) -> void:
 func _on_quest_started(id: String) -> void:
     _quest_mark_clock = 0.0
     _sync_star_gate()
+    late.sync_travel_points()
+    late.sync_switch_quests()
     Sfx.ui(&"quest_new")
     var quest := quest_manager.get_quest(id)
     _show_combat_text("Nhiệm vụ mới · %s" % quest["title"])
@@ -3195,6 +3245,8 @@ func _sync_awakening_aura() -> void:
                 floor_glow.material_override = material
 
 func _on_chapter_started(chapter: int) -> void:
+    if chapter == 10 and not story_complete:
+        return  # màn kết Chương 9 đang mở, không đè biển chương mới lên
     _show_progress_banner("Chương %d · %s" % [chapter, quest_manager.chapter_title(chapter)])
 
 func _show_progress_banner(message: String) -> void:
@@ -3219,7 +3271,8 @@ func _show_progress_banner(message: String) -> void:
 
 ## Nhiệm vụ chính cuối cùng có trong bản này ("" khi bản mở đủ cốt truyện).
 func _release_last_quest() -> String:
-    return "" if Release.chapter(9) else quest_manager.last_main_quest()
+    var last: String = quest_manager.last_main_quest()
+    return "" if last == "ch7_epilogue" else last  # Chương 9 có màn kết riêng (_finish_story)
 
 func _release_story_done() -> bool:
     var last: String = _release_last_quest()
@@ -3238,6 +3291,8 @@ func _finish_story() -> void:
         "Dưới trời quang, những con đường cũ lại mở ra.",
         "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
     ]
+    if Release.chapter(10):
+        lines[3] = "Nhưng ở rìa phía đông, cát đang hóa thành gương — hành trình vẫn còn tiếp."
     lines = _story_ending_lines(lines)  # Story B1: ở lại mặt đất + tuyến lựa chọn + vết nứt Aether
     _show_story_ending("Hải Đăng Thiên Không bừng sáng", "Chương 9 · Cao Nguyên Rồng Ngủ — Hồi kết", lines)
 
@@ -3757,7 +3812,8 @@ func _apply_sky(day: float) -> void:
         sky_shader.set_shader_parameter(key, (a as Color).lerp(b, day) if a is Color else lerpf(float(a), float(b), day))
 
 func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, in_swamp: bool = false, in_peak: bool = false, in_highland: bool = false, in_mushroom: bool = false, in_snow: bool = false) -> void:
-    Sfx.area(&"swamp" if in_swamp else (&"coast" if in_coast else (&"forest" if in_forest else &"village")))
+    var late_music: StringName = late.music_at(player.global_position)
+    Sfx.area(late_music if late_music != &"" else &"swamp" if in_swamp else (&"coast" if in_coast else (&"forest" if in_forest else &"village")))
     _forest_light = move_toward(_forest_light, float(in_forest), delta * 1.4)
     _coast_light = move_toward(_coast_light, float(in_coast), delta * 1.4)
     # Rừng: nắng vàng ấm, bóng xanh trời, sương sáng (kiểu Stylized Nature MegaKit).
@@ -3810,6 +3866,7 @@ func _update_forest_mood(delta: float, in_forest: bool, in_coast: bool = false, 
         world_environment.ambient_light_color = world_environment.ambient_light_color.lerp(Color("#7E93B4"), _snow_light)
         world_environment.fog_light_color = world_environment.fog_light_color.lerp(Color("#AEBFD4"), _snow_light)
         fog = fog.lerp(Vector3(0.6, 40.0, 140.0), _snow_light)
+    fog = late.apply_mood(delta, player.global_position, sun_light, world_environment, fog)
     world_environment.fog_density = fog.x * (0.2 if story_complete else 1.0)
     world_environment.fog_depth_begin = fog.y
     world_environment.fog_depth_end = fog.z
@@ -4345,6 +4402,8 @@ func _restore_overworld_respawn() -> void:
         player.respawn_point = r8_root.shrine_respawn(_coast_shrine)
     elif shrine.get("region") == SNOWFIELD and shrine.get("type") == "shrine":
         player.respawn_point = r9_root.shrine_respawn(_coast_shrine)
+    elif late.has(str(shrine.get("region", ""))) and shrine.get("type") == "shrine":
+        player.respawn_point = _ensure_region_built(str(shrine["region"])).shrine_respawn(_coast_shrine)
     else:
         player.respawn_point = village_root.shrine_respawn_point() if _shrine_activated else world_data.poi_position("village_spawn")
 
@@ -4377,7 +4436,7 @@ func _collect_aether_crystal(id: String) -> void:
         return
     if not aether_crystals.collect(id, char_stats):
         return
-    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map])
+    aether_crystals.update_map([r1_map, r2_map, r3_map, r4_map, r5_map, r6_map, r7_map, r8_map, r9_map] + late.map_list())
     _show_combat_text("Tinh Thể Aether %d/%d · +1 điểm sao" % [aether_crystals.crystals_found.size(), aether_crystals.nodes.size()])
     _save_game()
 
@@ -4993,6 +5052,62 @@ func _claim_snow_chest(id: String) -> void:
     _save_game()
 
 
+# ---------- Vùng thêm sau bản 2.0 (R10+): hàm chung cho mọi vùng, xem late_regions.gd ----------
+func _use_late_shrine(id: String) -> void:
+    _coast_shrine = id
+    player.respawn_point = _region_root(str(world_data.poi(id).region)).shrine_respawn(id)
+    _heal_at_shrine(str(world_data.poi(id).name))
+
+func _talk_late_npc(id: String, message: String) -> void:
+    _talk_to_quest_npc(str(world_data.poi(id).get("name", "")), _show_combat_text.bind(message))
+
+func _claim_late_chest(id: String) -> void:
+    var region: String = str(world_data.poi(id).get("region", ""))
+    var root: Node3D = _region_root(region)
+    if root == null or not root.chests.has(id):
+        return
+    var chest: TreasureChest = root.chests[id]
+    if chest.opened or player.global_position.distance_to(chest.global_position) > 4.5 or not _use_chest_key("key_basic"):
+        return
+    _swamp_claims[id] = true
+    chest.set_open(true, true)
+    _treasure_reward(id, chest.global_position, LateRegionsScript.CHEST_GOLD, "aether_shard")
+    _drop_chest_fragments(id, chest.global_position, region)
+    Sfx.at(&"chest_open", chest.global_position)
+    _save_game()
+
+func _touch_late_switch(id: String) -> void:
+    late.touch_switch(id)
+
+## Cưỡi rồng / qua cổng giữa một vùng thêm sau và vùng nối với nó.
+func _late_travel(destination: String) -> void:
+    var from: String = LateLayouts.region_at(player.global_position)
+    if from.is_empty() and not late.reachable(destination):
+        return
+    var target: Vector3 = late.arrival(destination, from)
+    if not _can_enter_region(target, true):
+        return
+    var fade := ColorRect.new()
+    fade.color = Color(0.02, 0.05, 0.08, 0.0)
+    fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+    fade.mouse_filter = Control.MOUSE_FILTER_STOP
+    hud_layer.add_child(fade)
+    var tween := fade.create_tween()
+    tween.tween_property(fade, "color:a", 1.0, 0.45)
+    tween.tween_callback(func() -> void:
+        player.global_position = target
+        player.velocity = Vector3.ZERO
+        _gate_safe_position = target
+        _load_forest_floor()
+        if camera_rig != null:
+            camera_rig.global_position = player.global_position + Vector3(0, 13.8, 16.4)
+        _show_combat_text(world_data.region_name(destination))
+        _queue_save())
+    tween.tween_interval(0.35)
+    tween.tween_property(fade, "color:a", 0.0, 0.45)
+    tween.tween_callback(fade.queue_free)
+
+
 # ---------- Daily / 7 ngày / Đèn Hải Đăng ----------
 ## Đợt A4–A6: logic ở prototype/rpg/daily_systems.gd (lưu khóa "daily"), popup 7 ngày ở
 ## prototype/ui/seven_day_popup.gd, cột Đèn Hải Đăng ở r0_village_builder.gd. Nút HUD nằm trong khung
@@ -5375,7 +5490,7 @@ const STORY_BEATS_PATH := "res://data/story/story_beats.json"
 const StoryCastScript := preload("res://prototype/world/story_cast.gd")
 const STORY_RIFT_FLAG := "aether_rift_unlocked"
 ## Nhiệm vụ hạ boss → cảnh bóng Nyx (cuối Ch1 · Ch5 · Ch8 · Ch9).
-const STORY_NYX_QUESTS := {"ch1_boss": "ch1", "ch4_summit": "ch5", "ch6_boss": "ch8", "ch7_boss": "ch9"}
+const STORY_NYX_QUESTS := {"ch1_boss": "ch1", "ch4_summit": "ch5", "ch6_boss": "ch8", "ch7_boss": "ch9", "ch10_boss": "ch10"}
 ## Vùng → chương Lyra có mặt (Làng: Ch1 trước Hầm Hải Đăng và sau hồi kết).
 const STORY_REGION_CHAPTER := {"r0_village": 1, "r2_coast": 2, "r3_swamp": 3, "r8_mushroom": 4, "r4_peak": 5,
     "r9_snowfield": 6, "r5_isles": 7, "r6_temple": 8, "r7_highland": 9}
@@ -5551,6 +5666,8 @@ func _story_sync_companions() -> void:
         return
     var chapter: int = quest_manager.current_chapter
     var finale: bool = quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED
+    if late.story_chapter() > 0:
+        finale = false
     var talk_new: bool = not bool((story_state["seen"] as Dictionary).get("lyra:" + _story_lyra_key(), false))
     for node: Node in get_tree().get_nodes_in_group(StoryCastScript.GROUP):
         var lyra := node as Node3D
@@ -5570,12 +5687,12 @@ func _story_lyra_visible(region: String, chapter: int, finale: bool) -> bool:
         return chapter <= 1 and not boss_down and quest_manager.get_status(QuestManager.OPENING_QUEST) == QuestManager.REWARDED
     if region == "r2_coast":
         return chapter == 2 or (chapter <= 1 and boss_down)
-    return int(STORY_REGION_CHAPTER.get(region, -1)) == chapter
+    return int(STORY_REGION_CHAPTER.get(region, late.region_chapter(region))) == chapter
 
 
 func _story_lyra_key() -> String:
     if quest_manager.get_status("ch7_epilogue") == QuestManager.REWARDED:
-        return "finale"
+        return str(late.story_chapter()) if late.story_chapter() > 0 else "finale"
     return str(maxi(1, quest_manager.current_chapter))
 
 

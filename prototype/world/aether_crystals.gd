@@ -3,7 +3,7 @@ extends Node3D
 
 const DATA_PATH: String = "res://data/world/aether_crystals.json"
 const GEM_PATH: String = "res://assets/quaternius/pirate/UI_Gem_Blue.gltf"
-const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield"]
+const REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield", "r10_glass"]
 const DRAW_DISTANCE: float = 60.0
 
 var nodes: Dictionary[String, Node3D] = {}
@@ -27,7 +27,7 @@ func build(host: Node3D) -> void:
         var positions: Array = contents.get(region, [])
         for index: int in positions.size():
             var coords: Array = positions[index]
-            var id: String = "%s_%02d" % [region.left(2), index + 1]
+            var id: String = "%s_%02d" % [region.get_slice("_", 0), index + 1]
             var node: Node3D = Node3D.new()
             node.name = id
             node.position = Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
@@ -109,7 +109,7 @@ func refresh() -> void:
 
 func update_map(areas: Array) -> void:
     for area: RefCounted in areas:
-        var prefix: String = area.region_id.left(2) + "_"
+        var prefix: String = area.region_id.get_slice("_", 0) + "_"
         var found: int = 0
         var total: int = 0
         for id: String in nodes:

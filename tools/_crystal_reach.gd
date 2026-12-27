@@ -50,7 +50,7 @@ func _run() -> void:
                     break
             player.set_move_input(Vector2.ZERO)
             if not ok:
-                bad.append("%s_%02d %s" % [region.left(2), index + 1, target])
+                bad.append("%s_%02d %s" % [region.get_slice("_", 0), index + 1, target])
     Engine.time_scale = 1.0
     print("[reach] unreachable=%d" % bad.size())
     for line: String in bad:

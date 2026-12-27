@@ -28,7 +28,7 @@ const CODEX_FISH_HP := 2.0
 const CODEX_REGION_SKILL := 1.0
 const CODEX_REGION_CRIT := 1.0
 const Release := preload("res://prototype/rpg/release_gate.gd")
-const CODEX_REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield"]
+const CODEX_REGIONS: Array[String] = ["r1_forest", "r2_coast", "r3_swamp", "r4_peak", "r5_isles", "r6_temple", "r7_highland", "r8_mushroom", "r9_snowfield", "r10_glass"]
 
 static var _presets: Dictionary = {}
 static var _region_totals: Dictionary = {}
@@ -317,7 +317,7 @@ static func region_totals() -> Dictionary:
         if crystals is Dictionary:
             var positions: Array = (crystals as Dictionary).get(region, [])
             for i: int in positions.size():
-                crystal_ids.append("%s_%02d" % [region.left(2), i + 1])
+                crystal_ids.append("%s_%02d" % [region.get_slice("_", 0), i + 1])
         var cache_ids: Array[String] = []
         if caches is Dictionary:
             for spec: Variant in (caches as Dictionary).get("caches", []):

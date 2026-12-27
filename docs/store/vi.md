@@ -136,3 +136,36 @@ Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến
 - Tên: Hồi kết của Hải Đăng
 - Câu ngắn: Con rồng cuối cùng đang thức giấc
 - Câu dài: Qua Cổng Sao tới Thánh Điện Nhật Nguyệt và Cao Nguyên Rồng Ngủ để thắp lại Hải Đăng.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Liên Trảm Thủ Lĩnh: 10 bậc, đua thời gian
+• Cấp Sao: tiếp tục mạnh lên sau cấp 100
+• Quà tuần và danh hiệu mới
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Liên Trảm Thủ Lĩnh
+- Câu ngắn: Các trùm nối tiếp nhau, bạn trụ được mấy bậc?
+- Câu dài: Đấu liền một mạch với các thủ lĩnh, phá kỷ lục thời gian và lên Cấp Sao sau cấp 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Chương 10: Sa Mạc Gương Vỡ
+• Trùm mới: Nữ Hoàng Gương Zahira
+• Hầm ngục mới: Hầm Lăng Kính
+• Sáu loại quái, một ủy thác và nhiều kho báu mới
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Sa Mạc Gương Vỡ
+- Câu ngắn: Cát đã hóa thành gương. Đừng nhìn quá lâu.
+- Câu dài: Cưỡi rồng Ignaros tới vùng đất mới, xoay ba lăng kính và đối mặt Nữ Hoàng Gương Zahira.

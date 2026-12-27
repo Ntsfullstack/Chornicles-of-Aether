@@ -137,7 +137,9 @@ func _check_ending(game: Main) -> void:
         await create_timer(3.0).timeout
         _expect(toast.text.contains("trời quang"), "Dòng thứ ba: những con đường mở ra")
         await create_timer(3.0).timeout
-        _expect(toast.text.contains("rộng mở"), "Dòng cuối khép lại câu chuyện")
+        # Bản có Chương 10 thì câu cuối dẫn sang sa mạc, bản 2.0/2.1 thì khép lại câu chuyện.
+        var closing: String = "cát đang hóa thành gương" if load("res://prototype/rpg/release_gate.gd").chapter(10) else "rộng mở"
+        _expect(toast.text.contains(closing), "Dòng cuối: %s" % closing)
         await create_timer(3.0).timeout
         _expect(not is_instance_valid(toast) and not paused and game._current_map_area() == game.r7_map, "Có thể tiếp tục khám phá sau hồi kết")
 

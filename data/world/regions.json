@@ -3403,6 +3403,16 @@
             -238
           ],
           "name": "Hang Lửa Rồng Ngủ"
+        },
+        {
+          "id": "highland_perch",
+          "type": "perch",
+          "pos": [
+            497,
+            0,
+            -222
+          ],
+          "name": "Bãi Đáp Ignaros"
         }
       ]
     },
@@ -4279,6 +4289,444 @@
         544.0,
         32.0,
         64.0
+      ],
+      "pois": []
+    },
+    {
+      "id": "r10_glass",
+      "name": "Sa Mạc Gương Vỡ",
+      "bounds": [
+        480,
+        -110,
+        192,
+        160
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "chunk_size": 32,
+      "level_range": [
+        95,
+        100
+      ],
+      "elements": [
+        "light",
+        "dark"
+      ],
+      "trail": [
+        "glass_landing",
+        "glass_camp",
+        "glass_field",
+        "glass_palace"
+      ],
+      "routes": [
+        [
+          "glass_landing",
+          "glass_camp",
+          "glass_field",
+          "glass_palace"
+        ],
+        [
+          "glass_field",
+          "glass_ruins"
+        ],
+        [
+          "glass_camp",
+          "glass_tomb_gate",
+          "glass_bones",
+          "glass_field"
+        ]
+      ],
+      "pois": [
+        {
+          "id": "glass_landing",
+          "type": "landmark",
+          "pos": [
+            498,
+            0,
+            -30
+          ],
+          "name": "Mỏm Đá Rồng Đáp"
+        },
+        {
+          "id": "glass_camp",
+          "type": "landmark",
+          "pos": [
+            536,
+            0,
+            -30
+          ],
+          "name": "Trại Ốc Đảo"
+        },
+        {
+          "id": "glass_field",
+          "type": "landmark",
+          "pos": [
+            588,
+            0,
+            -18
+          ],
+          "name": "Đồng Gương"
+        },
+        {
+          "id": "glass_ruins",
+          "type": "landmark",
+          "pos": [
+            604,
+            0,
+            -84
+          ],
+          "name": "Thành Phố Chìm"
+        },
+        {
+          "id": "glass_palace",
+          "type": "camp",
+          "pos": [
+            646,
+            0,
+            -44
+          ],
+          "name": "Vương Điện Gương"
+        },
+        {
+          "id": "glass_bones",
+          "type": "landmark",
+          "pos": [
+            596,
+            0,
+            30
+          ],
+          "name": "Bãi Xương Rồng"
+        },
+        {
+          "id": "glass_prism_1",
+          "type": "landmark",
+          "pos": [
+            566,
+            0,
+            -44
+          ],
+          "name": "Lăng Kính Bắc"
+        },
+        {
+          "id": "glass_prism_2",
+          "type": "landmark",
+          "pos": [
+            614,
+            0,
+            6
+          ],
+          "name": "Lăng Kính Nam"
+        },
+        {
+          "id": "glass_prism_3",
+          "type": "landmark",
+          "pos": [
+            584,
+            0,
+            -66
+          ],
+          "name": "Lăng Kính Cổ"
+        },
+        {
+          "id": "glass_shrine_1",
+          "type": "shrine",
+          "pos": [
+            524,
+            0,
+            -26
+          ],
+          "name": "Điểm Lưu Ốc Đảo"
+        },
+        {
+          "id": "glass_shrine_2",
+          "type": "shrine",
+          "pos": [
+            604,
+            0,
+            -32
+          ],
+          "name": "Điểm Lưu Đồng Gương"
+        },
+        {
+          "id": "glass_caravan",
+          "type": "npc",
+          "pos": [
+            533,
+            0,
+            -34.5
+          ],
+          "name": "Thủ Lĩnh Samira"
+        },
+        {
+          "id": "glass_smith",
+          "type": "npc",
+          "pos": [
+            532,
+            0,
+            -25.5
+          ],
+          "name": "Thợ Kính Idris"
+        },
+        {
+          "id": "glass_chest_01",
+          "type": "landmark",
+          "pos": [
+            508,
+            0,
+            -52
+          ],
+          "name": "Rương Sa Mạc 1"
+        },
+        {
+          "id": "glass_chest_02",
+          "type": "landmark",
+          "pos": [
+            556,
+            0,
+            -62
+          ],
+          "name": "Rương Sa Mạc 2"
+        },
+        {
+          "id": "glass_chest_03",
+          "type": "landmark",
+          "pos": [
+            578,
+            0,
+            16
+          ],
+          "name": "Rương Sa Mạc 3"
+        },
+        {
+          "id": "glass_chest_04",
+          "type": "landmark",
+          "pos": [
+            624,
+            0,
+            -66
+          ],
+          "name": "Rương Sa Mạc 4"
+        },
+        {
+          "id": "glass_chest_05",
+          "type": "landmark",
+          "pos": [
+            590,
+            0,
+            -100
+          ],
+          "name": "Rương Sa Mạc 5"
+        },
+        {
+          "id": "glass_chest_06",
+          "type": "landmark",
+          "pos": [
+            616,
+            0,
+            34
+          ],
+          "name": "Rương Sa Mạc 6"
+        },
+        {
+          "id": "glass_chest_07",
+          "type": "landmark",
+          "pos": [
+            540,
+            0,
+            14
+          ],
+          "name": "Rương Sa Mạc 7"
+        },
+        {
+          "id": "glass_chest_08",
+          "type": "landmark",
+          "pos": [
+            652,
+            0,
+            -14
+          ],
+          "name": "Rương Sa Mạc 8"
+        },
+        {
+          "id": "glass_spawn_1",
+          "type": "spawn_zone",
+          "pos": [
+            556,
+            0,
+            -8
+          ],
+          "name": "Bầy quái sa mạc 1",
+          "max_alive": 3,
+          "level": 96,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_jackal",
+            "glass_jackal",
+            "glass_raider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_spawn_2",
+          "type": "spawn_zone",
+          "pos": [
+            526,
+            0,
+            4
+          ],
+          "name": "Bầy quái sa mạc 2",
+          "max_alive": 3,
+          "level": 97,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_mummy",
+            "glass_raider",
+            "glass_jackal"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_spawn_3",
+          "type": "spawn_zone",
+          "pos": [
+            576,
+            0,
+            -46
+          ],
+          "name": "Bầy quái sa mạc 3",
+          "max_alive": 3,
+          "level": 98,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_slime",
+            "glass_djinn",
+            "glass_raider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_spawn_4",
+          "type": "spawn_zone",
+          "pos": [
+            602,
+            0,
+            8
+          ],
+          "name": "Bầy quái sa mạc 4",
+          "max_alive": 3,
+          "level": 99,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_slime",
+            "glass_mummy",
+            "glass_djinn"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_spawn_5",
+          "type": "spawn_zone",
+          "pos": [
+            600,
+            0,
+            -58
+          ],
+          "name": "Bầy quái sa mạc 5",
+          "max_alive": 3,
+          "level": 99,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_mummy",
+            "glass_djinn",
+            "glass_raider"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_spawn_6",
+          "type": "spawn_zone",
+          "pos": [
+            580,
+            0,
+            34
+          ],
+          "name": "Bầy quái sa mạc 6",
+          "max_alive": 3,
+          "level": 100,
+          "radius": 5.0,
+          "enemy_table": [
+            "glass_jackal",
+            "glass_mummy",
+            "glass_slime"
+          ],
+          "local_spawn": true
+        },
+        {
+          "id": "glass_elite",
+          "type": "spawn_zone",
+          "pos": [
+            604,
+            0,
+            -86
+          ],
+          "name": "Vệ Thần Gương",
+          "max_alive": 1,
+          "level": 100,
+          "radius": 3.0,
+          "enemy_table": [
+            "glass_sentinel"
+          ],
+          "local_spawn": true,
+          "rank": "elite"
+        },
+        {
+          "id": "glass_boss_spawn",
+          "type": "spawn_zone",
+          "pos": [
+            647,
+            0,
+            -46
+          ],
+          "name": "Nữ Hoàng Gương Zahira",
+          "max_alive": 1,
+          "level": 100,
+          "radius": 4.0,
+          "enemy_table": [
+            "glass_queen"
+          ],
+          "local_spawn": true,
+          "rank": "boss",
+          "camp": "glass_palace",
+          "unlock_quest": "ch10_boss"
+        },
+        {
+          "id": "glass_tomb_gate",
+          "type": "dungeon_gate",
+          "pos": [
+            516,
+            0,
+            28
+          ],
+          "name": "Hầm Lăng Kính"
+        }
+      ]
+    },
+    {
+      "id": "dungeon_glass_tomb",
+      "name": "Hầm Lăng Kính",
+      "origin": [
+        1300,
+        0,
+        760
+      ],
+      "bounds": [
+        1288.0,
+        676.0,
+        36.0,
+        92.0
       ],
       "pois": []
     }

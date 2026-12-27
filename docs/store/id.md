@@ -136,3 +136,36 @@ Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau.
 - Tên: Akhir Kisah Mercusuar
 - Câu ngắn: Naga terakhir mulai terbangun
 - Câu dài: Lewati Gerbang Bintang menuju Kuil Suci Matahari & Bulan dan Dataran Tinggi Naga Tidur.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Serbuan Bos: 10 tingkat melawan waktu
+• Level Bintang: terus berkembang setelah level 100
+• Hadiah mingguan dan gelar baru
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Serbuan Bos
+- Câu ngắn: Bos demi bos. Berapa tingkat kamu sanggup?
+- Câu dài: Lawan para bos tanpa henti, pecahkan rekor waktumu, dan raih Level Bintang setelah level 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Bab 10: Gurun Cermin Pecah
+• Bos baru: Zahira, Ratu Cermin
+• Dungeon baru: Makam Prisma
+• Enam monster, misi buruan, dan harta baru
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Gurun Cermin Pecah
+- Câu ngắn: Pasirnya kini kaca. Jangan menatap terlalu lama.
+- Câu dài: Terbang bersama Ignaros ke negeri baru, putar tiga prisma, dan hadapi Zahira, Ratu Cermin.

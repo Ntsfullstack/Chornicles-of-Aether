@@ -136,3 +136,36 @@ Se juega sin conexión. Sin anuncios. Guardado en la nube opcional.
 - Tên: El final del Faro
 - Câu ngắn: El último dragón despierta
 - Câu dài: Cruza la Puerta Estelar hacia el Santuario del Sol y la Luna y el Altiplano del Dragón Dormido.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Asalto de Jefes: 10 rangos contrarreloj
+• Nivel Estelar: sigue creciendo tras el nivel 100
+• Recompensas semanales y títulos nuevos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Asalto de Jefes
+- Câu ngắn: Jefe tras jefe. ¿Cuántos rangos superarás?
+- Câu dài: Lucha contra los jefes uno tras otro, mejora tu tiempo y gana Niveles Estelares tras el nivel 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Capítulo 10: el Desierto del Espejo Roto
+• Jefe nuevo: Zahira, la Reina Espejo
+• Mazmorra nueva: la Tumba del Prisma
+• Seis monstruos, encargos y tesoros nuevos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Desierto del Espejo Roto
+- Câu ngắn: La arena es cristal. No la mires mucho rato.
+- Câu dài: Vuela con Ignaros a una tierra nueva, gira tres prismas y enfréntate a Zahira, la Reina Espejo.

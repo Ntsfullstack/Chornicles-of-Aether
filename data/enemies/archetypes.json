@@ -2137,6 +2137,184 @@
         "snow_king_quake",
         "snow_yeti_slam"
       ]
+    },
+    "glass_jackal": {
+      "name": "Chó Rừng Kính",
+      "family": "glass",
+      "role": "melee",
+      "element": "light",
+      "base_hp": 43000,
+      "base_attack": 112,
+      "base_exp": 610,
+      "move_speed": 3.2,
+      "scale": 1.65,
+      "skills": [
+        "glass_jackal_bite"
+      ],
+      "ai": {
+        "preferred_distance": 1.55
+      },
+      "asset": "res://assets/characters/monsters/glass_jackal.tscn",
+      "weapon_kind": [
+        "fangs"
+      ],
+      "level": 96,
+      "region": "r10_glass",
+      "body_size": [
+        0.64,
+        1.02,
+        1.87
+      ]
+    },
+    "glass_raider": {
+      "name": "Cướp Sa Mạc",
+      "family": "glass",
+      "role": "flank",
+      "element": "fire",
+      "base_hp": 45000,
+      "base_attack": 118,
+      "base_exp": 620,
+      "move_speed": 2.7,
+      "scale": 1.05,
+      "skills": [
+        "glass_raider_slash"
+      ],
+      "ai": {
+        "flank": true,
+        "preferred_distance": 2.0
+      },
+      "asset": "res://assets/characters/monsters/glass_raider.tscn",
+      "weapon_kind": [
+        "blade"
+      ],
+      "level": 96,
+      "region": "r10_glass"
+    },
+    "glass_mummy": {
+      "name": "Xác Ướp Cát",
+      "family": "glass",
+      "role": "tank",
+      "element": "earth",
+      "base_hp": 60000,
+      "base_attack": 108,
+      "base_exp": 640,
+      "move_speed": 1.3,
+      "scale": 1.15,
+      "skills": [
+        "glass_mummy_grasp"
+      ],
+      "ai": {
+        "front_damage_scale": 0.65
+      },
+      "asset": "res://assets/characters/monsters/glass_mummy.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 97,
+      "region": "r10_glass"
+    },
+    "glass_slime": {
+      "name": "Slime Thủy Tinh",
+      "family": "glass",
+      "role": "caster",
+      "element": "light",
+      "base_hp": 47000,
+      "base_attack": 110,
+      "base_exp": 630,
+      "move_speed": 1.6,
+      "scale": 1.1,
+      "skills": [
+        "glass_slime_spit"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/glass_slime.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 98,
+      "region": "r10_glass"
+    },
+    "glass_djinn": {
+      "name": "Tinh Linh Gương",
+      "family": "glass",
+      "role": "ranged",
+      "element": "dark",
+      "base_hp": 44000,
+      "base_attack": 120,
+      "base_exp": 650,
+      "move_speed": 2.0,
+      "scale": 1.1,
+      "skills": [
+        "glass_djinn_bolt"
+      ],
+      "ai": {
+        "preferred_distance": 8.0,
+        "retreat_distance": 4.5
+      },
+      "asset": "res://assets/characters/monsters/glass_djinn.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 98,
+      "region": "r10_glass"
+    },
+    "glass_sentinel": {
+      "name": "Vệ Thần Gương",
+      "family": "glass",
+      "role": "tank",
+      "element": "light",
+      "base_hp": 38000,
+      "base_attack": 320,
+      "base_exp": 950,
+      "move_speed": 1.25,
+      "scale": 1.5,
+      "skills": [
+        "glass_sentinel_slam",
+        "glass_sentinel_ray"
+      ],
+      "ai": {
+        "front_damage_scale": 0.65
+      },
+      "asset": "res://assets/characters/monsters/glass_sentinel.tscn",
+      "weapon_kind": [
+        "unarmed"
+      ],
+      "level": 100,
+      "region": "r10_glass",
+      "rank": "elite"
+    },
+    "glass_queen": {
+      "name": "Nữ Hoàng Gương Zahira",
+      "family": "glass",
+      "role": "boss",
+      "element": "dark",
+      "base_hp": 46000,
+      "base_attack": 285,
+      "base_exp": 1200,
+      "move_speed": 1.3,
+      "scale": 2.1,
+      "skills": [
+        "glass_queen_shards",
+        "glass_queen_lance"
+      ],
+      "ai": {},
+      "asset": "res://assets/characters/monsters/glass_queen.tscn",
+      "weapon_kind": [
+        "magic"
+      ],
+      "level": 100,
+      "region": "r10_glass",
+      "rank": "boss",
+      "phase_two_skills": [
+        "glass_queen_shards",
+        "glass_queen_lance",
+        "glass_queen_storm"
+      ],
+      "phase_three_skills": [
+        "glass_queen_storm",
+        "glass_queen_shatter",
+        "glass_queen_lance"
+      ]
     }
   }
 }

@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://prototype/vfx/monster_kit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Mage.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit/adventurers/characters/Knight.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/custom/environment/glass/glass_shard.glb" id="4"]
+
+[node name="glass_queen" type="Node3D"]
+script = ExtResource("1")
+source = ExtResource("2")
+omit = PackedStringArray("Mage_Hat", "Mage_Cape")
+grafts = Array[Dictionary]([{"source": ExtResource("3"), "pieces": ["Knight_Cape"]}])
+props = Array[Dictionary]([{"source": ExtResource("4"), "vertex_color": true, "bone": "head", "scale": 0.3, "position": Vector3(0, 0.75, 0.05)}, {"source": ExtResource("4"), "vertex_color": true, "bone": "head", "scale": 0.24, "position": Vector3(0.34, 0.62, 0.05), "rotation": Vector3(0, 0, -34)}, {"source": ExtResource("4"), "vertex_color": true, "bone": "head", "scale": 0.24, "position": Vector3(-0.34, 0.62, 0.05), "rotation": Vector3(0, 0, 34)}, {"source": ExtResource("4"), "vertex_color": true, "bone": "chest", "scale": 0.42, "position": Vector3(0.75, 0.35, -0.45), "rotation": Vector3(0, 0, -40)}, {"source": ExtResource("4"), "vertex_color": true, "bone": "chest", "scale": 0.42, "position": Vector3(-0.75, 0.35, -0.45), "rotation": Vector3(0, 0, 40)}])
+tint = Color(0.66, 0.60, 1, 1)
+glow = Color(0.6, 1, 0.97, 1)

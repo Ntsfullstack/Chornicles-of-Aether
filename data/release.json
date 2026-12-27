@@ -57,6 +57,16 @@
 		{
 			"id": "2.1", "level_cap": 100, "chapter": 9,
 			"features": ["star_level", "boss_rush"]
+		},
+		{
+			"id": "2.2", "level_cap": 100, "chapter": 10,
+			"regions": ["r10_glass"],
+			"dungeons": ["glass_tomb"],
+			"ending": [
+				"Gương đã vỡ. Zahira và thành phố dưới cát cuối cùng cũng được yên nghỉ.",
+				"Nhưng trong tấm gương cuối cùng có một khe nứt, và nó đang nhìn xuống.",
+				"Câu chuyện còn tiếp dưới Vực Thẳm. Cấp Sao, Liên Trảm và hầm ngục vẫn chờ bạn."
+			]
 		}
 	]
 }

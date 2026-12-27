@@ -1,6 +1,6 @@
 class_name MysticCaches
 extends Node3D
-## Rương Bí Thuật khắp R1–R7 (data/world/mystic_caches.json), mỗi loại cần một Bí Thuật:
+## Rương Bí Thuật khắp các vùng (data/world/mystic_caches.json), mỗi loại cần một Bí Thuật:
 ##   hidden  – Rương Ẩn, chỉ hiện khi có Linh Nhãn (spirit_eye)
 ##   locked  – Rương Khoá Vàng, cần Khai Khoá (lockpick)
 ##   earth   – phiến đá cổ đè lên rương, cần Thổ Ấn (earth_seal) để hạ đá
@@ -13,7 +13,7 @@ const KIND_SKILL := {"hidden": "spirit_eye", "locked": "lockpick", "earth": "ear
 const KIND_NAME := {"hidden": "Rương Ẩn", "locked": "Rương Khoá Vàng", "earth": "Phiến Đá Cổ", "water": "Rương Trôi"}
 const KIND_TINT := {"hidden": Color("#C9A8FF"), "locked": Color("#FFD56A"), "earth": Color("#D8C09A"), "water": Color("#9FE6FF")}
 const KIND_ITEM := {"hidden": "martial_tome_fragment", "locked": "aether_shard", "earth": "martial_tome_fragment", "water": "aether_shard"}
-const REGION_LEVEL := {"r1_forest": 5, "r2_coast": 20, "r3_swamp": 37, "r4_peak": 50, "r5_isles": 64, "r6_temple": 79, "r7_highland": 93, "r8_mushroom": 38, "r9_snowfield": 55}
+const REGION_LEVEL := {"r1_forest": 5, "r2_coast": 20, "r3_swamp": 37, "r4_peak": 50, "r5_isles": 64, "r6_temple": 79, "r7_highland": 93, "r8_mushroom": 38, "r9_snowfield": 55, "r10_glass": 98}
 ## Người dạy: tên NPC → [Bí Thuật, nhiệm vụ chính phải xong (REWARDED)].
 const TEACHERS := {
     "Morten": ["lockpick", "ch2_pirates"],

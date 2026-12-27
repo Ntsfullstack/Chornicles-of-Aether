@@ -350,6 +350,17 @@ static func telegraph(parent: Node, pos: Vector3, dimensions: Vector2, shape: St
 
 # One recipe per runtime skill. Each lists its cast, impact, flight, and ground accents.
 const ENEMY_FX: Dictionary = {
+    "glass_jackal_bite": {"hit": "claw", "accent": "shatter", "flash": "short_flash_2"},
+    "glass_raider_slash": {"hit": "impact2", "accent": "slash"},
+    "glass_mummy_grasp": {"hit": "big_impact", "accent": "earth_spikes"},
+    "glass_slime_spit": {"hit": "shatter", "accent": "mist", "cast": "short_flash_1"},
+    "glass_djinn_bolt": {"shot": "evil_projectile", "hit": "evil_ball"},
+    "glass_sentinel_slam": {"hit": "big_impact2", "accent": "shatter", "flash": "wide_flash_4"},
+    "glass_sentinel_ray": {"hit": "impact2", "beam": 0.24},
+    "glass_queen_shards": {"shot": "mproj_basic_1", "hit": "shatter", "accent": "sparks"},
+    "glass_queen_lance": {"hit": "evil_ball", "accent": "storm"},
+    "glass_queen_storm": {"hit": "explosion_ground", "accent": "shatter", "cast": "big_flash_6"},
+    "glass_queen_shatter": {"hit": "evil_area", "accent": "vortex", "cast": "big_flash_4"},
     "snow_frost_bite": {"hit": "claw", "accent": "ice", "flash": "short_flash_2"},
     "snow_frost_cleave": {"hit": "hit2", "accent": "ice", "flash": "wide_flash_2"},
     "snow_ice_spit": {"hit": "shatter", "accent": "mist", "cast": "short_flash_1"},

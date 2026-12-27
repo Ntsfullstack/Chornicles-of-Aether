@@ -31,6 +31,8 @@ Ba bản A/B, giữ cùng đoạn kết để so sánh công bằng.
 | 1.4 Cuồng Chiến | Rìu bổ xuống, đất nứt về phía ống kính | Vua Người Tuyết, thuyền ra khơi, hải tặc | Bạch Tuộc trồi lên | "Tuyết trắng. Cờ đen." |
 | 1.5 Ác Mộng | Màn hình đỏ, nhân vật gục trong ba giây | Thử lại, né hoàn hảo, trùm còn ít máu | Rèn ra trang bị UR | "Khó nhất từ trước tới nay" |
 | 2.0 Hồi kết | Rồng mở mắt | Cổng Sao, hai vị thần, cao nguyên rồng | Hải Đăng bừng sáng trở lại | "Hồi kết đã tới" |
+| 2.1 Liên Trảm | Trùm vừa gục, trùm sau đã lao tới | Bốn trùm liên tiếp, đồng hồ chạy ở góc | Thanh Cấp Sao đầy, vòng sáng nổ ra | "Bạn trụ được mấy bậc?" |
+| 2.2 Sa Mạc Gương | Chân bước lên cát, cát rạn thành kính | Bay trên lưng rồng, ba tia sáng chụm về vương điện | Nữ Hoàng Gương vỡ tan, trong mảnh cuối có khe nứt nhìn xuống | "Đừng nhìn quá lâu" |
 
 ## Lịch đăng cho một bản
 

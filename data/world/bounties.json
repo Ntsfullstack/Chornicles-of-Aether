@@ -167,6 +167,24 @@
         "snow_ice_knight"
       ],
       "dungeon": "snow_cave"
+    },
+    "r10_glass": {
+      "faction": "Đoàn Lữ Hành Samira",
+      "board": [
+        547,
+        -33
+      ],
+      "level": 99,
+      "normals": [
+        "glass_raider",
+        "glass_mummy",
+        "glass_slime",
+        "glass_djinn"
+      ],
+      "elites": [
+        "glass_sentinel"
+      ],
+      "dungeon": "glass_tomb"
     }
   }
 }

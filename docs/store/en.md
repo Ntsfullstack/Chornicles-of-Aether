@@ -136,3 +136,36 @@ Playable without a connection. No ads. Optional cloud save.
 - Tên: The Lighthouse Finale
 - Câu ngắn: The last dragon is waking
 - Câu dài: Step through the Star Gate to the Sun & Moon Sanctum and the Sleeping Dragon Highlands.
+
+## Bản 2.1
+
+**Có gì mới:**
+
+```
+• Boss Rush: 10 tiers against the clock
+• Star Levels: keep growing after level 100
+• Weekly rewards and new titles
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Boss Rush
+- Câu ngắn: Boss after boss. How many tiers can you clear?
+- Câu dài: Fight the bosses back to back, beat your best time and earn Star Levels beyond level 100.
+
+## Bản 2.2
+
+**Có gì mới:**
+
+```
+• Chapter 10: the Shattered Mirror Desert
+• New boss: Zahira, the Mirror Queen
+• New dungeon: the Prism Tomb
+• Six new monsters, new bounties and hidden treasure
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Shattered Mirror Desert
+- Câu ngắn: The sand is now glass. Don't stare too long.
+- Câu dài: Ride the dragon Ignaros to a new land, turn three prisms and face Zahira, the Mirror Queen.

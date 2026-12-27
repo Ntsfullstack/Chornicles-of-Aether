@@ -72,6 +72,16 @@
         "speaker": "Lyra",
         "text": "Sao trời hôm nay sáng lạ thường... cậu có thấy không?"
       }
+    ],
+    "10": [
+      {
+        "speaker": "Lyra",
+        "text": "Cát ở đây hát khi gió thổi. Nghe kỹ sẽ thấy đó là tiếng người."
+      },
+      {
+        "speaker": "Lyra",
+        "text": "Nếu trong gương có một ta khác... cậu sẽ nhận ra ta chứ?"
+      }
     ]
   },
   "nyx": {
@@ -149,6 +159,28 @@
         {
           "speaker": "",
           "text": "Bóng Nyx vỡ tan thành bụi sao tím, rồi biến mất."
+        }
+      ]
+    },
+    "ch10": {
+      "quest": "ch10_boss",
+      "duration": 11.0,
+      "lines": [
+        {
+          "speaker": "Nyx",
+          "text": "Ngươi lại phá đồ chơi của ta, Người Gác."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Nhưng gương vỡ thì có thêm nhiều mảnh. Mỗi mảnh là một lối đi."
+        },
+        {
+          "speaker": "Nyx",
+          "text": "Xuống đây đi. Vực Thẳm đã đợi ngươi từ trước khi có Hải Đăng."
+        },
+        {
+          "speaker": "",
+          "text": "Khe nứt trong gương mở rộng thêm một chút."
         }
       ]
     }

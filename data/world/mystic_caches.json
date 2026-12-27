@@ -483,6 +483,72 @@
       ],
       "region": "r7_highland",
       "yaw": 3.77
+    },
+    {
+      "id": "r10_hidden_01",
+      "kind": "hidden",
+      "pos": [
+        497.6,
+        13.718,
+        -37.9
+      ],
+      "region": "r10_glass",
+      "yaw": 1.71
+    },
+    {
+      "id": "r10_hidden_02",
+      "kind": "hidden",
+      "pos": [
+        515.7,
+        11.949,
+        -0.2
+      ],
+      "region": "r10_glass",
+      "yaw": 0.55
+    },
+    {
+      "id": "r10_locked_03",
+      "kind": "locked",
+      "pos": [
+        592.7,
+        9.513,
+        -71.8
+      ],
+      "region": "r10_glass",
+      "yaw": 1.0
+    },
+    {
+      "id": "r10_locked_04",
+      "kind": "locked",
+      "pos": [
+        517.9,
+        13.33,
+        -26.6
+      ],
+      "region": "r10_glass",
+      "yaw": 0.31
+    },
+    {
+      "id": "r10_earth_05",
+      "kind": "earth",
+      "pos": [
+        522.3,
+        12.849,
+        35.6
+      ],
+      "region": "r10_glass",
+      "yaw": 4.65
+    },
+    {
+      "id": "r10_earth_06",
+      "kind": "earth",
+      "pos": [
+        552.9,
+        12.085,
+        -39.4
+      ],
+      "region": "r10_glass",
+      "yaw": 2.97
     }
   ]
 }

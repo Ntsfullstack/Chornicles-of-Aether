@@ -1965,5 +1965,305 @@
         "boss": "snow_cave_boss"
       }
     ]
+  },
+  "glass_tomb": {
+    "name": "Hầm Lăng Kính",
+    "region": "r10_glass",
+    "level": 100,
+    "origin": [
+      1300,
+      0,
+      760
+    ],
+    "gate": [
+      516,
+      28
+    ],
+    "boss": {
+      "id": "glass_tomb_boss",
+      "archetype": "glass_sentinel",
+      "name": "Vệ Thần Lăng Kính",
+      "hp": 236000,
+      "attack": 640
+    },
+    "mood": {
+      "background": "#141226",
+      "ambient": "#8F8AD0",
+      "fog": "#2A2148"
+    },
+    "quest": "dungeon_glass_tomb",
+    "rooms": [
+      {
+        "id": "combat_small",
+        "template": "combat_small",
+        "center": [
+          0,
+          0
+        ],
+        "doors": {
+          "N": "corridor"
+        },
+        "enemies": [
+          {
+            "id": "glass_jackal",
+            "at": [
+              -2.5,
+              -2
+            ]
+          },
+          {
+            "id": "glass_djinn",
+            "at": [
+              2.8,
+              -3.5
+            ]
+          },
+          {
+            "id": "glass_djinn",
+            "at": [
+              0,
+              -4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor",
+        "template": "corridor",
+        "center": [
+          0,
+          -10
+        ],
+        "doors": {
+          "S": "combat_small",
+          "N": "combat_mid"
+        }
+      },
+      {
+        "id": "combat_mid",
+        "template": "combat_mid",
+        "center": [
+          0,
+          -20
+        ],
+        "doors": {
+          "S": "corridor",
+          "E": "combat_gauntlet"
+        },
+        "enemies": [
+          {
+            "id": "glass_jackal",
+            "at": [
+              -4.2,
+              -1.5
+            ]
+          },
+          {
+            "id": "glass_djinn",
+            "at": [
+              0.0,
+              -3.6
+            ]
+          },
+          {
+            "id": "glass_mummy",
+            "at": [
+              4.0,
+              -1.0
+            ]
+          },
+          {
+            "id": "glass_raider",
+            "at": [
+              1.5,
+              2.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "combat_gauntlet",
+        "template": "combat_gauntlet",
+        "center": [
+          14,
+          -20
+        ],
+        "doors": {
+          "W": "combat_mid",
+          "N": "corridor_2"
+        },
+        "enemies": [
+          {
+            "id": "glass_djinn",
+            "at": [
+              -3.0,
+              3.2
+            ]
+          },
+          {
+            "id": "glass_jackal",
+            "at": [
+              3.0,
+              2.0
+            ]
+          },
+          {
+            "id": "glass_mummy",
+            "at": [
+              -2.5,
+              -1.2
+            ]
+          },
+          {
+            "id": "glass_raider",
+            "at": [
+              2.8,
+              -2.5
+            ]
+          },
+          {
+            "id": "glass_slime",
+            "at": [
+              0.0,
+              -5.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "corridor_2",
+        "template": "corridor",
+        "center": [
+          14,
+          -32
+        ],
+        "doors": {
+          "S": "combat_gauntlet",
+          "N": "combat_large"
+        }
+      },
+      {
+        "id": "combat_large",
+        "template": "combat_large",
+        "center": [
+          14,
+          -44
+        ],
+        "doors": {
+          "S": "corridor_2",
+          "W": "puzzle"
+        },
+        "enemies": [
+          {
+            "id": "glass_mummy",
+            "at": [
+              -4.2,
+              0
+            ]
+          },
+          {
+            "id": "glass_raider",
+            "at": [
+              3.3,
+              -1
+            ]
+          },
+          {
+            "id": "glass_jackal",
+            "at": [
+              0,
+              -4.5
+            ]
+          },
+          {
+            "id": "glass_djinn",
+            "at": [
+              -5.1,
+              -4.6
+            ]
+          },
+          {
+            "id": "glass_jackal",
+            "at": [
+              5.0,
+              -2.0
+            ]
+          },
+          {
+            "id": "glass_djinn",
+            "at": [
+              -2.0,
+              -6.0
+            ]
+          }
+        ],
+        "elite": 5
+      },
+      {
+        "id": "puzzle",
+        "template": "puzzle",
+        "center": [
+          0,
+          -44
+        ],
+        "doors": {
+          "E": "combat_large",
+          "N": "reward"
+        },
+        "puzzle": {
+          "element": "native",
+          "torches": [
+            [
+              -4,
+              2
+            ],
+            [
+              0,
+              -2.5
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "id": "reward",
+        "template": "reward",
+        "center": [
+          0,
+          -54
+        ],
+        "doors": {
+          "S": "puzzle",
+          "N": "boss"
+        },
+        "reward": {
+          "item": "",
+          "at": [
+            3.5,
+            -0.5
+          ]
+        }
+      },
+      {
+        "id": "boss",
+        "template": "boss",
+        "center": [
+          0,
+          -70
+        ],
+        "doors": {
+          "S": "reward"
+        },
+        "boss": "glass_tomb_boss"
+      }
+    ]
   }
 }
