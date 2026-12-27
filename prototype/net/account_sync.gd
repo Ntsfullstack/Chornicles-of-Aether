@@ -5,7 +5,7 @@ extends RefCounted
 
 const CLOUD_SLOT := 15
 const KEYS: Array[String] = ["shared_stash", "account_resonance", "daily", "cosmetics", "season_premium",
-	"village_expeditions", "arena_daily"]
+	"village_expeditions", "arena_daily", "pets"]
 
 
 ## Bản sao đã qua JSON để so sánh ổn định (int/float giống hệt bản tải về).
@@ -51,6 +51,7 @@ static func merge(local: Dictionary, cloud: Dictionary) -> Dictionary:
 	out["cosmetics"] = _merge_cosmetics(_dict(local.get("cosmetics")), _dict(cloud.get("cosmetics")))
 	out["daily"] = _merge_daily(_dict(local.get("daily")), _dict(cloud.get("daily")))
 	out["village_expeditions"] = _merge_expeditions(_dict(local.get("village_expeditions")), _dict(cloud.get("village_expeditions")))
+	out["pets"] = preload("res://prototype/rpg/pets_db.gd").merge(_dict(local.get("pets")), _dict(cloud.get("pets")))
 	out["arena_daily"] = _merge_arena(_dict(local.get("arena_daily")), _dict(cloud.get("arena_daily")))
 	return JSON.parse_string(JSON.stringify(out))
 

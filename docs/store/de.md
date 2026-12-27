@@ -169,3 +169,19 @@ Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch.
 - Tên: Wüste der Spiegel
 - Câu ngắn: Der Sand ist jetzt Glas. Schau nicht zu lange.
 - Câu dài: Fliege auf Ignaros in ein neues Land, drehe drei Prismen und stelle dich der Spiegelkönigin Zahira.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 Gefährten, einer in jeder Region
+• Füttere sie täglich und stärke eure Bindung
+• Jeder hat ein Talent: Beute holen, Schätze wittern, mehr Fische fangen…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Gefährten
+- Câu ngắn: 11 kleine Freunde warten in der Wildnis
+- Câu dài: Finde Gefährten in jeder Region, füttere sie mit ihrem Lieblingsessen und nimm einen mit.

@@ -169,3 +169,19 @@ Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional.
 - Tên: Deserto do Espelho Partido
 - Câu ngắn: A areia virou vidro. Não olhe por muito tempo.
 - Câu dài: Voe com Ignaros até uma nova terra, gire três prismas e enfrente Zahira, a Rainha dos Espelhos.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 companheiros, um em cada região
+• Alimente-os todo dia para aumentar o Vínculo
+• Cada um tem um talento: buscar itens, farejar tesouros, pescar mais…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Companheiros
+- Câu ngắn: 11 amiguinhos esperam você na natureza
+- Câu dài: Encontre companheiros em cada região, dê a comida favorita deles e leve um com você.

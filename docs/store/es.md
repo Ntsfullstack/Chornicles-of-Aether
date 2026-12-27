@@ -169,3 +169,19 @@ Se juega sin conexión. Sin anuncios. Guardado en la nube opcional.
 - Tên: Desierto del Espejo Roto
 - Câu ngắn: La arena es cristal. No la mires mucho rato.
 - Câu dài: Vuela con Ignaros a una tierra nueva, gira tres prismas y enfréntate a Zahira, la Reina Espejo.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 compañeros, uno en cada región
+• Aliméntalos cada día para subir el Vínculo
+• Cada uno tiene un talento: traer botín, rastrear tesoros, pescar más…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Compañeros
+- Câu ngắn: 11 amiguitos te esperan en la naturaleza
+- Câu dài: Encuentra compañeros en cada región, dales su comida favorita y llévate a uno contigo.

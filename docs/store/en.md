@@ -169,3 +169,19 @@ Playable without a connection. No ads. Optional cloud save.
 - Tên: Shattered Mirror Desert
 - Câu ngắn: The sand is now glass. Don't stare too long.
 - Câu dài: Ride the dragon Ignaros to a new land, turn three prisms and face Zahira, the Mirror Queen.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 companions, one in each region
+• Feed them daily to raise your Bond
+• Each has a talent: fetching loot, sniffing out treasure, catching extra fish…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Companions
+- Câu ngắn: 11 little friends are waiting in the wild
+- Câu dài: Find wild companions in every region, feed them their favourite food and take one along.

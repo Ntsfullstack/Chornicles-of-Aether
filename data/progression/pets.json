@@ -1,0 +1,266 @@
+{
+  "feeds_per_day": 5,
+  "favorite_points": 3,
+  "other_points": 1,
+  "befriend_need": 3,
+  "gifts_per_day": 8,
+  "levels": [
+    0,
+    6,
+    15,
+    27,
+    42,
+    60,
+    81,
+    105,
+    132,
+    162
+  ],
+  "perks": {
+    "magnet": {
+      "name": "Tha Đồ",
+      "text": "Hút đồ rơi từ xa thêm %s m"
+    },
+    "treasure": {
+      "name": "Đánh Hơi",
+      "text": "Chỉ chỗ rương và Tinh Thể trong vòng %s m"
+    },
+    "regen_hp": {
+      "name": "Chữa Lành",
+      "text": "Ngoài trận, hồi %s%% máu mỗi 2 giây"
+    },
+    "regen_mp": {
+      "name": "Ánh Sao",
+      "text": "Ngoài trận, hồi %s%% năng lượng mỗi 2 giây"
+    },
+    "gather": {
+      "name": "Hái Giỏi",
+      "text": "%s%% cơ hội nhận gấp đôi khi thu thập"
+    },
+    "fishing": {
+      "name": "Bắt Cá",
+      "text": "%s%% cơ hội câu được thêm một con"
+    },
+    "gold": {
+      "name": "Gọi Vàng",
+      "text": "Vàng nhặt được tăng %s%%"
+    },
+    "exp": {
+      "name": "Khích Lệ",
+      "text": "Kinh nghiệm từ quái tăng %s%%"
+    },
+    "gift_food": {
+      "name": "Quà Bếp",
+      "text": "Cứ %s phút mang về một món ăn"
+    },
+    "gift_shard": {
+      "name": "Đào Ngọc",
+      "text": "Cứ %s phút đào được một mảnh ngọc"
+    },
+    "gift_gold": {
+      "name": "Tai Thính",
+      "text": "Cứ %s phút tìm được một túi vàng"
+    }
+  },
+  "pets": {
+    "shiba": {
+      "name": "Đậu Vàng",
+      "region": "r0_village",
+      "food": "food_sausage",
+      "perk": "magnet",
+      "values": [
+        2.0,
+        6.0
+      ],
+      "desc": "Chó nhỏ không biết từ đâu tới, thích tha mọi thứ về cho chủ.",
+      "order": 0,
+      "pos": [
+        -0.2,
+        0.0,
+        12.5
+      ],
+      "need": 0,
+      "yaw": -0.23
+    },
+    "fox": {
+      "name": "Cáo Nấm",
+      "region": "r1_forest",
+      "food": "food_mushroom",
+      "perk": "treasure",
+      "values": [
+        25,
+        60
+      ],
+      "desc": "Mũi thính, lại hay tò mò. Có kho báu gần là nó chạy tới ngồi chờ.",
+      "order": 1,
+      "pos": [
+        7.6,
+        1.62,
+        -112.6
+      ],
+      "yaw": 0.17
+    },
+    "sea_slime": {
+      "name": "Giọt Biển",
+      "region": "r2_coast",
+      "food": "food_bass",
+      "perk": "regen_hp",
+      "values": [
+        0.5,
+        2.0
+      ],
+      "desc": "Mát lạnh và hơi mặn. Ngồi cạnh nó, vết thương dịu hẳn.",
+      "order": 2,
+      "pos": [
+        40.4,
+        0.17,
+        -0.2
+      ],
+      "yaw": 0.28
+    },
+    "wisp": {
+      "name": "Đốm Ma Trơi",
+      "region": "r3_swamp",
+      "food": "food_honey",
+      "perk": "gather",
+      "values": [
+        20,
+        60
+      ],
+      "desc": "Đốm sáng lạc trong đầm lầy, biết chỗ nào cây cỏ mọc tốt nhất.",
+      "order": 3,
+      "pos": [
+        -122.3,
+        0.75,
+        -79.0
+      ],
+      "yaw": 0.18
+    },
+    "alpaca": {
+      "name": "Bông Mây",
+      "region": "r4_peak",
+      "food": "food_carrot",
+      "perk": "gold",
+      "values": [
+        5,
+        15
+      ],
+      "desc": "Mềm như mây đỉnh núi. Người ta nói lông nó gọi được tiền vàng.",
+      "order": 4,
+      "pos": [
+        16.6,
+        12.47,
+        -229.9
+      ],
+      "yaw": 0.21
+    },
+    "octopus": {
+      "name": "Mực Nhí",
+      "region": "r5_isles",
+      "food": "food_salmon",
+      "perk": "fishing",
+      "values": [
+        20,
+        60
+      ],
+      "desc": "Bé tí mà tám cái chân đều biết bắt cá.",
+      "order": 5,
+      "pos": [
+        236.2,
+        0.84,
+        34.3
+      ],
+      "yaw": -0.36
+    },
+    "fawn": {
+      "name": "Nai Sao",
+      "region": "r6_temple",
+      "food": "food_apple",
+      "perk": "regen_mp",
+      "values": [
+        1.0,
+        4.0
+      ],
+      "desc": "Đốm trên lưng nó sáng theo các chòm sao.",
+      "order": 6,
+      "pos": [
+        -129.3,
+        68.74,
+        194.3
+      ],
+      "yaw": -0.33
+    },
+    "drakeling": {
+      "name": "Rồng Nhí",
+      "region": "r7_highland",
+      "food": "food_ham",
+      "perk": "exp",
+      "values": [
+        3,
+        10
+      ],
+      "desc": "Cháu họ xa của Ignaros. Phun lửa chỉ đủ nướng một quả táo.",
+      "order": 7,
+      "pos": [
+        494.4,
+        59.81,
+        -225.2
+      ],
+      "yaw": 0.32
+    },
+    "spore_slime": {
+      "name": "Bào Tử",
+      "region": "r8_mushroom",
+      "food": "food_pumpkin",
+      "perk": "gift_food",
+      "values": [
+        6,
+        3
+      ],
+      "desc": "Mọc nấm trên đầu, thỉnh thoảng đem tặng bạn đồ ăn.",
+      "order": 8,
+      "pos": [
+        -155.1,
+        1.55,
+        -159.7
+      ],
+      "yaw": -0.48
+    },
+    "husky": {
+      "name": "Tuyết",
+      "region": "r9_snowfield",
+      "food": "food_salmon",
+      "perk": "gift_shard",
+      "values": [
+        10,
+        5
+      ],
+      "desc": "Đào tuyết suốt ngày và luôn moi lên được thứ gì đó lấp lánh.",
+      "order": 9,
+      "pos": [
+        215.1,
+        18.62,
+        -228.0
+      ],
+      "yaw": -0.3
+    },
+    "sand_fox": {
+      "name": "Cáo Cát",
+      "region": "r10_glass",
+      "food": "food_orange",
+      "perk": "gift_gold",
+      "values": [
+        8,
+        4
+      ],
+      "desc": "Tai to để nghe tiếng vàng rơi dưới cát.",
+      "order": 10,
+      "pos": [
+        507.5,
+        12.77,
+        -23.6
+      ],
+      "yaw": -0.42
+    }
+  }
+}

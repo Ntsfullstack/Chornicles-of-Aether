@@ -169,3 +169,19 @@ Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau.
 - Tên: Gurun Cermin Pecah
 - Câu ngắn: Pasirnya kini kaca. Jangan menatap terlalu lama.
 - Câu dài: Terbang bersama Ignaros ke negeri baru, putar tiga prisma, dan hadapi Zahira, Ratu Cermin.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 sahabat hewan, satu di tiap wilayah
+• Beri makan tiap hari untuk menaikkan Ikatan
+• Masing-masing punya bakat: mengambil barang, mengendus harta, menangkap ikan…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Sahabat Hewan
+- Câu ngắn: 11 teman kecil menunggumu di alam liar
+- Câu dài: Temukan hewan di tiap wilayah, beri makanan kesukaannya, dan ajak satu berpetualang.

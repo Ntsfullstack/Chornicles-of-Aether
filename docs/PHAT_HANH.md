@@ -15,6 +15,7 @@ Tài liệu này giúp chủ dự án tự ra từng bản cập nhật mà khô
 | 2.0 | Chương 8–9, hồi kết, hai hầm ngục | 100 |
 | 2.1 | Cấp Sao (lên tiếp sau cấp 100), Liên Trảm Thủ Lĩnh | 100 |
 | 2.2 | Chương 10 (Sa Mạc Gương Vỡ), trùm Nữ Hoàng Gương, Hầm Lăng Kính | 100 |
+| 2.3 | Thú Đồng Hành: 11 con, độ thân, tài lẻ ngoài chiến đấu | 100 |
 
 Chi tiết nằm trong `data/release.json`. Chơi thử trước một bản trên máy tính: `godot --path . -- --release=1.2`.
 

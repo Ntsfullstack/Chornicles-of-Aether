@@ -304,6 +304,7 @@ func _ready() -> void:
         # Dân Elf/Orc: chỉ sinh ở làng, rừng và vùng boot; vùng R2–R9 còn lại sinh khi vùng dựng (_build_region).
         race_folk.build(self, ["r0_village", FOREST] + _boot_region_ids(saved, capture_region))
         npcs.append_array(race_folk.interactions)
+        _pets_build()  # Thú đồng hành 2.3
         await _boot_mark("world props")
     if capture_region.is_empty() or capture_region == FOREST:
         r1_root = R1Scene.instantiate() as R1Builder
@@ -2158,7 +2159,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         _roll_regional_loot(enemy, region)
     if randf() < 0.18:
         _spawn_item_drop(loot_at + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
-    var earned_exp := Events.boost("exp", enemy.experience_for(char_stats.level))
+    var earned_exp: int = PetsDB.boosted("exp", Events.boost("exp", enemy.experience_for(char_stats.level)))
     var gained := char_stats.add_exp(earned_exp)
     _show_combat_text("+%d EXP" % earned_exp)
     if gained == 0:
@@ -2376,6 +2377,7 @@ func _discard_drop(loot: Node3D) -> void:
 
 
 func _update_loot_pickup(delta: float = 0.0) -> void:
+    var pull: float = pets.pull_radius() if pets != null else 3.6
     for loot: Node3D in loot_nodes.duplicate():
         if not is_instance_valid(loot):
             loot_nodes.erase(loot)
@@ -2394,7 +2396,7 @@ func _update_loot_pickup(delta: float = 0.0) -> void:
             continue
         loot.set_meta("age", age)
         loot.rotate_y(1.65 * delta)
-        if distance < 3.6 and age > 0.32 and absf(loot.global_position.y - player.global_position.y) < 3.5:
+        if distance < pull and age > 0.32 and absf(loot.global_position.y - player.global_position.y) < 3.5:
             loot.global_position = loot.global_position.move_toward(player.global_position + Vector3.UP * 0.6, delta * 6.0)
         else:
             var bounce: float = 0.65 * sin(clampf(age / 0.38, 0.0, 1.0) * PI)
@@ -2412,7 +2414,7 @@ func _collect_drop(loot: Node3D) -> void:
     _discard_drop(loot)
     var coin_value: int = int(loot.get_meta("coin_value", 0))
     if coin_value > 0:
-        coin_value = Events.boost("gold", coin_value)
+        coin_value = PetsDB.boosted("gold", Events.boost("gold", coin_value))
         char_stats.gold += coin_value
         char_stats.changed.emit()
         Sfx.at(&"coin_pickup", at)
@@ -2591,6 +2593,7 @@ func _open_menu() -> void:
     popup.body.add_child(preload("res://prototype/ui/main_menu.gd").language_picker())
     _liveops_menu_rows(popup)  # LiveOps C2: Tài khoản (mã khôi phục / xoá dữ liệu)
     _cosmetics_menu_row(popup)  # Cosmetics Đợt D: Trang Phục & Hào Quang
+    _pets_menu_row(popup)  # Thú đồng hành 2.3
     popup.add_action("Chơi lại từ đầu", func():
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
@@ -4326,6 +4329,8 @@ func _achievement_metrics() -> Dictionary:
     metrics["spire_floor"] = _endgame_spire_floor()  # Endgame B5: mốc Tháp Aether
     metrics["boss_rush_tier"] = int(boss_rush.highest_tier) if boss_rush != null else 0
     metrics["star_level"] = char_stats.star_level
+    metrics["pets_owned"] = PetsDB.owned_count()
+    metrics["pet_bond"] = PetsDB.best_level()
     for value: Variant in Achievements.defs():
         var metric: String = str((value as Dictionary)["metric"])
         if metric.begins_with("quest:"):
@@ -4473,8 +4478,9 @@ func _harvest(id: String) -> void:
         foraging.update_map(r1_map, r2_map)
         _show_combat_text("Đã đào thấy kho báu")
     else:
-        char_stats.add_item(ItemDB.get_item(item_id))
-        _show_combat_text("Thu thập · " + ItemDB.get_item(item_id).item_name)
+        var amount: int = 2 if pets != null and pets.lucky("gather") else 1
+        char_stats.add_item(ItemDB.get_item(item_id), amount)
+        _show_combat_text("Thu thập · " + ItemDB.get_item(item_id).item_name + (" ×2" if amount > 1 else ""))
     _save_game()
 
 
@@ -4652,6 +4658,9 @@ func _start_fishing(region: String) -> void:
             char_stats.record_fishing_catch(item_id)
             _season_record("fish")  # Season pass C2
             var message: String = "Đã câu được " + ItemDB.get_item(item_id).item_name
+            if pets != null and pets.lucky("fishing"):
+                char_stats.add_item(ItemDB.get_item(item_id))
+                message += " ×2"
             if _fragment_rng.randf() < 0.03:
                 var fragment: ItemData = ItemDB.get_item(FragmentDB.pick(region, _fragment_rng, "jewel"))
                 if fragment != null:
@@ -6091,6 +6100,38 @@ func _endgame_shop_open(shop_id: String) -> ModalPopup:
     if popup_layer == null:
         return null
     return load(EndgameShopPopupScript).open(self, endgame_shop, shop_id)
+
+
+# ---------- Thú Đồng Hành (bản 2.3) ----------
+## Luật + bản lưu: prototype/rpg/pets_db.gd; cảnh: prototype/world/pets.gd; popup: prototype/ui/pets_popup.gd.
+const PetsDB := preload("res://prototype/rpg/pets_db.gd")
+const PetsPopupScript := "res://prototype/ui/pets_popup.gd"
+var pets: Node3D
+
+func _pets_build() -> void:
+    if PetsDB.ids().is_empty():
+        return
+    pets = load("res://prototype/world/pets.gd").new()
+    pets.build(self)
+    npcs.append_array(pets.interactions)
+
+## Vừa kết bạn hoặc lên độ thân: xét lại thành tựu.
+func _pets_changed() -> void:
+    _check_achievements()
+
+func _pets_menu_row(popup: ModalPopup) -> void:
+    if pets == null:
+        return
+    var b := Button.new()
+    b.name = "PetsButton"
+    b.text = "Thú Đồng Hành"
+    b.custom_minimum_size = Vector2(300, 64)
+    b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    b.theme_type_variation = &"GhostButton"
+    b.pressed.connect(func() -> void:
+        popup.close()
+        load(PetsPopupScript).open(self))
+    popup.body.add_child(b)
 
 
 # ---------- Cosmetics (Đợt D) ----------

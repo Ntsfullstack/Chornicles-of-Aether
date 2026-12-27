@@ -762,6 +762,62 @@
       "title": "Vì Sao Bất Diệt",
       "category": "combat",
       "icon": "star-formation"
+    },
+    {
+      "id": "pets_1", "release": "2.3",
+      "name": "Bạn Bốn Chân",
+      "description": "Kết bạn với một thú đồng hành.",
+      "metric": "pets_owned",
+      "target": 1,
+      "reward": {
+        "gold": 500,
+        "items": []
+      },
+      "title": "",
+      "category": "life",
+      "icon": "shaking-hands"
+    },
+    {
+      "id": "pets_5", "release": "2.3",
+      "name": "Người Giữ Thú",
+      "description": "Kết bạn với 5 thú đồng hành.",
+      "metric": "pets_owned",
+      "target": 5,
+      "reward": {
+        "gold": 4000,
+        "items": []
+      },
+      "title": "Người Giữ Thú",
+      "category": "life",
+      "icon": "shaking-hands"
+    },
+    {
+      "id": "pets_11", "release": "2.3",
+      "name": "Bạn Của Muôn Loài",
+      "description": "Kết bạn với cả 11 thú đồng hành.",
+      "metric": "pets_owned",
+      "target": 11,
+      "reward": {
+        "gold": 15000,
+        "items": []
+      },
+      "title": "Bạn Của Muôn Loài",
+      "category": "life",
+      "icon": "shaking-hands"
+    },
+    {
+      "id": "pet_bond_10", "release": "2.3",
+      "name": "Tri Kỷ",
+      "description": "Đạt Độ thân 10 với một thú đồng hành.",
+      "metric": "pet_bond",
+      "target": 10,
+      "reward": {
+        "gold": 8000,
+        "items": []
+      },
+      "title": "Tri Kỷ",
+      "category": "life",
+      "icon": "shaking-hands"
     }
   ],
   "categories": [

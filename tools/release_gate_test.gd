@@ -47,6 +47,7 @@ func _test_rules() -> void:
 	_expect(Release.chapter(3) and not Release.chapter(4) and Release.level_cap() == 35, "chương 3, cấp 35")
 	Release.use("2.1")
 	_expect(Release.chapter(9) and not Release.chapter(10) and Release.region("r7_highland") and not Release.region("r10_glass"), "2.1 chưa có Sa Mạc (id vùng hai chữ số)")
+	_expect(not Release.feature("pets"), "2.1 chưa có thú đồng hành")
 	Release.use("1.4")
 	_expect(Release.region("r8_mushroom") and Release.feature("season") and Release.feature("expedition") and not Release.feature("nightmare")
 		and Release.level_cap() == 70, "1.4 cộng dồn các bản trước")
@@ -73,7 +74,7 @@ func _test_data_ids() -> void:
 	var missing: Array = CharacterDB.ORDER.filter(func(id: String) -> bool: return not Release.character(id))
 	missing.append_array(dungeons.keys().filter(func(id: String) -> bool: return not Release.dungeon(id)))
 	for feature: String in ["season", "cosmetics", "rift_weekly", "leaderboard", "rift_shop", "arena_shop", "spire", "elite",
-			"nightmare", "ghost_arena", "expedition", "ur_craft", "codex_bonus", "star_level", "boss_rush"]:
+			"nightmare", "ghost_arena", "expedition", "ur_craft", "codex_bonus", "star_level", "boss_rush", "pets"]:
 		if not Release.feature(feature):
 			missing.append(feature)
 	_expect(missing.is_empty() and Release.level_cap() == 100 and Release.chapter(10), "bản cuối mở hết: thiếu %s" % [missing])

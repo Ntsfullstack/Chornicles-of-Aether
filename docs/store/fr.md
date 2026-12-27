@@ -169,3 +169,19 @@ Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative.
 - Tên: Désert du Miroir Brisé
 - Câu ngắn: Le sable est devenu verre. Détournez les yeux.
 - Câu dài: Volez avec Ignaros vers une terre nouvelle, tournez trois prismes et affrontez Zahira.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 compagnons, un par région
+• Nourrissez-les chaque jour pour renforcer le Lien
+• Chacun a un talent : rapporter le butin, flairer les trésors, mieux pêcher…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Compagnons
+- Câu ngắn: 11 petits amis vous attendent dans la nature
+- Câu dài: Trouvez un compagnon dans chaque région, donnez-lui son plat préféré et emmenez-le avec vous.

@@ -169,3 +169,19 @@ Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến
 - Tên: Sa Mạc Gương Vỡ
 - Câu ngắn: Cát đã hóa thành gương. Đừng nhìn quá lâu.
 - Câu dài: Cưỡi rồng Ignaros tới vùng đất mới, xoay ba lăng kính và đối mặt Nữ Hoàng Gương Zahira.
+
+## Bản 2.3
+
+**Có gì mới:**
+
+```
+• 11 thú đồng hành, mỗi vùng một con
+• Cho ăn mỗi ngày để tăng Độ thân
+• Mỗi con một tài lẻ: tha đồ, đánh hơi kho báu, câu thêm cá…
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Thú Đồng Hành
+- Câu ngắn: 11 người bạn nhỏ đang chờ bạn trong thế giới
+- Câu dài: Tìm thú hoang ở từng vùng, cho ăn món chúng thích và chọn một con đi cùng bạn.
