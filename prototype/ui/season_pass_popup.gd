@@ -6,11 +6,18 @@ extends RefCounted
 ## `game` cần popup_layer, char_stats, _show_progress_banner(); `season` là prototype/net/season_pass.gd.
 
 const SeasonPass := preload("res://prototype/net/season_pass.gd")
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const TAB_TRACK := 0
 const TAB_MISSIONS := 1
 const COLUMN_W := 164.0  # fixC: rộng hơn + chữ 13 (trước 15) để tên phần thưởng dài nhất (6 ngôn ngữ) không bị cắt
 const TILE_H := 230.0  # fixC: +16 để đủ 5 dòng chữ 13 (FR/ES/PT/DE tên dài xuống dòng)
 const LOCK_ICON := "res://assets/icons/game-icons/ui_lock.svg"
+
+
+## Hàng Cao Cấp chỉ hiện khi bản phát hành có thanh toán thật (tính năng "iap" trong release.json) hoặc đã sở hữu:
+## nút mua không dùng được dễ bị App Store từ chối.
+static func _shows_premium(season: RefCounted) -> bool:
+    return Release.feature("iap") or season.premium_owned
 
 
 static func open(game: Node, season: RefCounted, on_change: Callable = Callable(), tab: int = TAB_TRACK, scroll: int = -1) -> ModalPopup:
@@ -69,6 +76,7 @@ static func open(game: Node, season: RefCounted, on_change: Callable = Callable(
     premium.theme_type_variation = &"GhostButton"
     premium.disabled = season.premium_owned
     premium.pressed.connect(func() -> void: _premium_dialog(game, season, popup, on_change))
+    premium.visible = _shows_premium(season)
     popup.actions.add_child(premium)
     for b: Node in popup.actions.get_children():
         (b as Button).add_theme_font_size_override("font_size", 24)
@@ -108,7 +116,7 @@ static func _header(season: RefCounted) -> Control:
     var left: int = season.seconds_left()
     var time := CozyTheme.label_style(Label.new(), 22, CozyTheme.INK, true, 0)
     time.name = "TimeLeft"
-    time.text = Loc.t("Mùa %s · còn %d ngày %d giờ") % [str(season.season_id), left / 86400, (left % 86400) / 3600]
+    time.text = Loc.t("Mùa %s · còn %d ngày %d giờ") % [season.season_label(str(season.season_id)), left / 86400, (left % 86400) / 3600]
     time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     time.custom_minimum_size.x = 420
     row.add_child(time)
@@ -130,6 +138,7 @@ static func _track(game: Node, season: RefCounted, popup: ModalPopup, on_change:
     for spec: Array in [["Miễn phí", CozyTheme.GOOD], ["Cao Cấp", CozyTheme.AMBER]]:
         var h := CozyTheme.label_style(Label.new(), 24, spec[1], true, 0)
         h.text = str(spec[0])
+        h.visible = str(spec[0]) != "Cao Cấp" or _shows_premium(season)
         h.custom_minimum_size = Vector2(120, TILE_H)
         h.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
         h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -172,7 +181,8 @@ static func _column(game: Node, season: RefCounted, lv: int, current: int, popup
     head.custom_minimum_size.y = 34
     col.add_child(head)
     col.add_child(_tile(game, season, lv, SeasonPass.TRACK_FREE, current, popup, on_change))
-    col.add_child(_tile(game, season, lv, SeasonPass.TRACK_PREMIUM, current, popup, on_change))
+    if _shows_premium(season):
+        col.add_child(_tile(game, season, lv, SeasonPass.TRACK_PREMIUM, current, popup, on_change))
     return col
 
 

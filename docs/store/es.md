@@ -1,0 +1,138 @@
+# Chronicles of Aether · es
+
+Tạo bởi tools/store_text.py, đừng sửa tay.
+
+## Trang cửa hàng (bản 1.0)
+
+**Tên:** Chronicles of Aether
+
+**Phụ đề (App Store):** Reaviva el Faro perdido
+
+**Quảng bá (App Store):** El Faro se ha apagado y la Niebla de Tinta avanza. Elige entre tres héroes, domina las artes marciales y recupera la llama. Se juega sin conexión.
+
+**Từ khóa (App Store):** rpg,sin conexion,offline,accion,aventura,mazmorra,fantasia,historia,jefe,caballero,mago,mision
+
+**Mô tả ngắn (Google Play):** RPG de acción sin conexión: reaviva el Faro y disipa la Niebla de Tinta.
+
+**Mô tả đầy đủ:**
+
+```
+El Faro que iluminó el mundo durante siglos se ha apagado. La Niebla de Tinta cubre el bosque, la costa y el pantano. Despiertas cerca de la Aldea Mistvale, y la llama espera a quien la lleve de vuelta.
+
+TRES HÉROES
+• Errante de Bruma Azul: rápido, cuerpo a cuerpo, críticos
+• Caballero del Aether: resistente, rompe armaduras
+• Mago del Faro: fuego, hielo y rayos de Éter a distancia
+
+LUCHA A TU MANERA
+• Combina elementos para provocar reacciones
+• Aprende artes marciales, forja armas y tasa tu equipo
+• Enfréntate a jefes con ataques propios
+
+UN MUNDO POR EXPLORAR
+• Tres capítulos y muchas misiones secundarias
+• Tres mazmorras y la Grieta de Éter, distinta en cada intento
+• Mejora tu propia aldea
+
+Se juega sin conexión. Sin anuncios. Guardado en la nube opcional.
+```
+
+## Bản 1.1
+
+**Có gì mới:**
+
+```
+• Viaje de Temporada: 50 niveles de recompensas
+• Grieta Semanal: reglas nuevas cada semana
+• Clasificaciones y cosméticos
+• Eventos de fin de semana y fiestas con más EXP y oro
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Tu primer Viaje de Temporada
+- Câu ngắn: 50 niveles de recompensas, todas gratis
+- Câu dài: Completa misiones diarias y semanales, prueba la Grieta Semanal y sube en la clasificación.
+
+## Bản 1.2
+
+**Có gì mới:**
+
+```
+• Capítulos 4 y 5: Bosque Fulgurseta y Pico Estelar
+• Nuevo héroe: Guardabosques de Mistvale
+• Dos mazmorras nuevas
+• Nivel máximo: 55
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Bosque Fulgurseta y Pico
+- Câu ngắn: Dos capítulos y un héroe nuevos
+- Câu dài: Sigue las esporas hasta el Bosque Fulgurseta, escala el Pico Estelar y juega con el Guardabosques.
+
+## Bản 1.3
+
+**Có gì mới:**
+
+```
+• Aguja de Éter: un reto piso a piso
+• Dificultad Élite en las mazmorras
+• Duelo fantasma contra otros jugadores
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Se abre la Aguja de Éter
+- Câu ngắn: ¿Cuántos pisos podrás subir?
+- Câu dài: Sube la Aguja de Éter, supera mazmorras Élite y lucha contra los fantasmas de otros jugadores.
+
+## Bản 1.4
+
+**Có gì mới:**
+
+```
+• Capítulos 6 y 7: Campos Nevados del Cierzo e Islas Piratas
+• Nuevo héroe: Berserker de Terracota
+• Muelle de la aldea con expediciones
+• Nivel máximo: 70
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Cierzo y piratas
+- Câu ngắn: Nieve blanca, banderas negras y un héroe
+- Câu dài: Cruza los Campos Nevados del Cierzo, navega a las Islas Piratas y juega con el Berserker de Terracota.
+
+## Bản 1.5
+
+**Có gì mới:**
+
+```
+• Dificultad Pesadilla
+• Fabrica equipo UR
+• El códice ahora otorga bonificaciones
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Noches de Pesadilla
+- Câu ngắn: Las mazmorras más difíciles hasta ahora
+- Câu dài: Entra en mazmorras en dificultad Pesadilla, fabrica equipo UR y completa tu códice.
+
+## Bản 2.0
+
+**Có gì mới:**
+
+```
+• Capítulos 8 y 9: el final de la historia
+• Santuario del Sol y la Luna y Altiplano del Dragón Dormido
+• Dos mazmorras nuevas
+• Nivel máximo: 100
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: El final del Faro
+- Câu ngắn: El último dragón despierta
+- Câu dài: Cruza la Puerta Estelar hacia el Santuario del Sol y la Luna y el Altiplano del Dragón Dormido.

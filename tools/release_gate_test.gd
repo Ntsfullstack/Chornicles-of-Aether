@@ -76,6 +76,14 @@ func _test_data_ids() -> void:
 			missing.append(feature)
 	_expect(missing.is_empty() and Release.level_cap() == 100 and Release.chapter(9), "bản cuối mở hết: thiếu %s" % [missing])
 	_expect(Release.config()["versions"].any(func(v: Dictionary) -> bool: return v["id"] == Release.config()["active"]), "active hợp lệ")
+	# Mỗi bản có thêm chương mà chưa hết truyện phải có câu kết của riêng nó.
+	var chapter: int = 0
+	for v: Dictionary in Release.config()["versions"]:
+		if int(v["chapter"]) > chapter and int(v["chapter"]) < 9:
+			_expect(v.get("ending", []).size() >= 2, "bản %s có câu kết Chương %d" % [v["id"], v["chapter"]])
+		chapter = int(v["chapter"])
+	var first: int = int(Release.config().get("season_one", 0))
+	_expect(SeasonPass.season_label("S%d" % first) == ("1" if first > 0 else "S0") and SeasonPass.season_label("Tết") == "Tết", "số mùa bắt đầu từ season_one")
 	# Gói cài: vùng chưa ra phải bị loại khỏi gói, vùng đã ra phải còn (đổi "active" thì sửa cả export_presets.cfg).
 	Release.use(str(Release.config()["active"]))
 	var presets := ConfigFile.new()

@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Nội dung App Store / Google Play cho mọi bản, 7 ngôn ngữ. Sửa chữ ở đây rồi chạy lại:
+    py -I -X utf8 tools/store_text.py      → ghi docs/store/<ngôn ngữ>.md và báo chỗ nào quá dài."""
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent.parent / "docs/store"
+NAME = "Chronicles of Aether"
+LIMIT = {"subtitle": 30, "promo": 170, "keywords": 100, "short": 80, "event": 30, "event_short": 50, "event_long": 120}
+VERSIONS = ["1.1", "1.2", "1.3", "1.4", "1.5", "2.0"]
+# subtitle, promo, keywords, short (Google Play), body, rồi mỗi bản: (tên sự kiện, câu ngắn, câu dài, có gì mới)
+T = {
+"vi": dict(subtitle="Nhập vai thắp lại Hải Đăng", promo="Hải Đăng đã tắt, Sương Mực đang tràn về. Chọn một trong ba người hùng, học Chiến Kỹ và đi tìm ngọn lửa đã mất. Chơi được cả khi không có mạng.",
+ keywords="nhập vai,rpg,offline,phiêu lưu,hầm ngục,hành động,kiếm hiệp,phép thuật,cốt truyện,boss",
+ short="Nhập vai hành động offline: thắp lại Hải Đăng, xua tan Sương Mực.",
+ body=["Ngọn Hải Đăng giữ cho thế giới sáng suốt bao đời nay vừa tắt. Sương Mực tràn qua rừng, bờ biển và đầm lầy. Bạn tỉnh dậy bên Làng Lam Vụ, và ngọn lửa đang chờ người mang nó về.",
+ "BA NGƯỜI HÙNG\n• Lữ Khách Bóng Lam: nhanh, áp sát, chí mạng\n• Hiệp Sĩ Aether: chống chịu, phá giáp\n• Pháp Sư Hải Đăng: lửa, băng và tia Aether từ xa",
+ "CHIẾN ĐẤU THEO CÁCH CỦA BẠN\n• Phối hợp nguyên tố để tạo phản ứng mạnh\n• Học Chiến Kỹ, rèn vũ khí, giám định trang bị\n• Đối mặt trùm có đòn đánh riêng",
+ "THẾ GIỚI ĐỂ KHÁM PHÁ\n• Ba chương truyện với nhiều nhiệm vụ phụ\n• Ba hầm ngục và Rạn Nứt Aether thay đổi mỗi lần vào\n• Nâng cấp ngôi làng của bạn",
+ "Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến độ lên mây nếu muốn."],
+ v=[("Hành Trình Mùa đầu tiên","50 cấp phần thưởng mùa, hoàn toàn miễn phí","Làm nhiệm vụ ngày và tuần để lên cấp mùa, thử Rạn Nứt Tuần với luật chơi mới và leo bảng xếp hạng.","• Hành Trình Mùa: 50 cấp phần thưởng\n• Rạn Nứt Tuần: mỗi tuần một bộ luật mới\n• Bảng xếp hạng và trang trí nhân vật\n• Sự kiện cuối tuần và lễ hội tặng thêm EXP, vàng"),
+ ("Rừng Nấm & Đỉnh Tinh Tú","Hai chương mới và một người hùng mới","Theo bào tử phương bắc tới Rừng Nấm Phát Quang, leo Đỉnh Tinh Tú và chơi Cung Thủ Lam Vụ.","• Chương 4 và 5: Rừng Nấm Phát Quang, Đỉnh Tinh Tú\n• Người hùng mới: Cung Thủ Lam Vụ\n• Hai hầm ngục mới\n• Cấp tối đa tăng lên 55"),
+ ("Tháp Aether mở cửa","Bạn leo được bao nhiêu tầng?","Leo Tháp Aether, thử hầm ngục Tinh Anh và đấu với bóng ma của người chơi khác.","• Tháp Aether: thử thách leo tầng\n• Độ khó Tinh Anh cho hầm ngục\n• Đấu Bóng Ma với đội hình của người chơi khác"),
+ ("Gió Bấc và Hải Tặc","Tuyết trắng, cờ đen và một chiến binh mới","Băng qua Đồng Tuyết Gió Bấc, ra khơi tới Quần Đảo Hải Tặc và chơi Cuồng Chiến Đất Nung.","• Chương 6 và 7: Đồng Tuyết Gió Bấc, Quần Đảo Hải Tặc\n• Người hùng mới: Cuồng Chiến Đất Nung\n• Bến tàu và các chuyến thám hiểm\n• Cấp tối đa tăng lên 70"),
+ ("Đêm Ác Mộng","Hầm ngục khó nhất từ trước tới nay","Vào hầm ngục độ khó Ác Mộng, rèn trang bị bậc UR và hoàn thiện sổ sưu tầm.","• Độ khó Ác Mộng\n• Rèn trang bị bậc UR\n• Sổ sưu tầm cho thêm chỉ số"),
+ ("Hồi kết của Hải Đăng","Con rồng cuối cùng đang thức giấc","Qua Cổng Sao tới Thánh Điện Nhật Nguyệt và Cao Nguyên Rồng Ngủ để thắp lại Hải Đăng.","• Chương 8 và 9: hồi kết của câu chuyện\n• Thánh Điện Nhật Nguyệt và Cao Nguyên Rồng Ngủ\n• Hai hầm ngục mới\n• Cấp tối đa tăng lên 100")]),
+"en": dict(subtitle="Relight the lost Lighthouse", promo="The Lighthouse has gone dark and the Ink Mist is rising. Choose one of three heroes, master martial arts and bring back the flame. Plays offline.",
+ keywords="rpg,offline,action,adventure,dungeon,fantasy,story,boss,knight,mage,rogue,quest,loot,magic",
+ short="Offline action RPG: relight the Lighthouse and drive back the Ink Mist.",
+ body=["The Lighthouse that kept the world bright for ages has gone out. Ink Mist creeps over forest, coast and swamp. You wake near Mistvale Village, and the flame is waiting for someone to carry it home.",
+ "THREE HEROES\n• Bluemist Wanderer: fast, close range, critical hits\n• Aether Knight: sturdy, breaks armor\n• Lighthouse Mage: fire, ice and Aether beams from afar",
+ "FIGHT YOUR WAY\n• Combine elements to set off powerful reactions\n• Learn martial arts, forge weapons, appraise gear\n• Face bosses with attacks of their own",
+ "A WORLD TO EXPLORE\n• Three story chapters and plenty of side quests\n• Three dungeons, plus the Aether Rift that changes every run\n• Upgrade your own village",
+ "Playable without a connection. No ads. Optional cloud save."],
+ v=[("Your First Season Journey","50 levels of season rewards, all free","Clear daily and weekly missions, try the Weekly Rift with fresh rules and climb the leaderboard.","• Season Journey: 50 reward levels\n• Weekly Rift: a new set of rules every week\n• Leaderboards and cosmetics\n• Weekend and holiday events with bonus EXP and gold"),
+ ("Glowcap Woods & Starfall Peak","Two new chapters and a new hero","Follow the spores north to Glowcap Woods, climb Starfall Peak and play as the Mistvale Ranger.","• Chapters 4 and 5: Glowcap Woods and Starfall Peak\n• New hero: Mistvale Ranger\n• Two new dungeons\n• Level cap raised to 55"),
+ ("The Aether Spire Opens","How many floors can you climb?","Climb the Aether Spire, take on Elite dungeons and duel the ghosts of other players.","• Aether Spire: a floor-by-floor challenge\n• Elite difficulty for dungeons\n• Ghost Duel against other players' builds"),
+ ("Northwind & Pirates","White snow, black flags and a new fighter","Cross the Northwind Snowfields, sail to the Pirate Isles and play as the Terracotta Berserker.","• Chapters 6 and 7: Northwind Snowfields and Pirate Isles\n• New hero: Terracotta Berserker\n• A village dock with expeditions\n• Level cap raised to 70"),
+ ("Nightmare Nights","The hardest dungeons so far","Enter dungeons on Nightmare difficulty, craft UR gear and complete your codex.","• Nightmare difficulty\n• Craft UR gear\n• Codex entries now grant bonuses"),
+ ("The Lighthouse Finale","The last dragon is waking","Step through the Star Gate to the Sun & Moon Sanctum and the Sleeping Dragon Highlands.","• Chapters 8 and 9: the end of the story\n• Sun & Moon Sanctum and Sleeping Dragon Highlands\n• Two new dungeons\n• Level cap raised to 100")]),
+"de": dict(subtitle="Entfache den Leuchtturm neu", promo="Der Leuchtturm ist erloschen, der Tintennebel steigt. Wähle einen von drei Helden, lerne Kampfkünste und bring die Flamme zurück. Auch offline spielbar.",
+ keywords="rpg,rollenspiel,offline,action,abenteuer,dungeon,fantasy,story,boss,ritter,magier,quest,beute",
+ short="Offline-Action-RPG: Entfache den Leuchtturm und vertreibe den Nebel.",
+ body=["Der Leuchtturm, der die Welt seit Ewigkeiten erhellte, ist erloschen. Tintennebel kriecht über Wald, Küste und Sumpf. Du erwachst beim Dorf Nebeltal, und die Flamme wartet darauf, heimgebracht zu werden.",
+ "DREI HELDEN\n• Blaunebel-Wanderer: schnell, Nahkampf, kritische Treffer\n• Aetherritter: standhaft, bricht Rüstung\n• Leuchtturmmagier: Feuer, Eis und Aether-Strahlen aus der Ferne",
+ "KÄMPFE AUF DEINE ART\n• Verbinde Elemente zu starken Reaktionen\n• Lerne Kampfkünste, schmiede Waffen, begutachte Ausrüstung\n• Stell dich Bossen mit eigenen Angriffen",
+ "EINE WELT ZUM ENTDECKEN\n• Drei Kapitel und viele Nebenquests\n• Drei Dungeons und der Aether-Riss, der sich jedes Mal ändert\n• Baue dein eigenes Dorf aus",
+ "Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch."],
+ v=[("Deine erste Saisonreise","50 Stufen Belohnungen, alle kostenlos","Erfülle Tages- und Wochenmissionen, spiele den Wochenriss mit neuen Regeln und steige in der Rangliste auf.","• Saisonreise: 50 Belohnungsstufen\n• Wochenriss: jede Woche neue Regeln\n• Ranglisten und kosmetische Extras\n• Wochenend- und Festtagsevents mit mehr EP und Gold"),
+ ("Leuchtpilzwald & Gipfel","Zwei neue Kapitel und ein neuer Held","Folge den Sporen in den Leuchtpilzwald, erklimme den Sternfallgipfel und spiele den Nebeltal-Waldläufer.","• Kapitel 4 und 5: Leuchtpilzwald und Sternfallgipfel\n• Neuer Held: Nebeltal-Waldläufer\n• Zwei neue Dungeons\n• Höchststufe auf 55 erhöht"),
+ ("Der Aetherturm öffnet","Wie viele Etagen schaffst du?","Erklimme den Aetherturm, wage dich in Elite-Dungeons und kämpfe gegen die Geister anderer Spieler.","• Aetherturm: Etage für Etage\n• Elite-Schwierigkeit für Dungeons\n• Geisterduell gegen die Helden anderer Spieler"),
+ ("Nordwind und Piraten","Weißer Schnee, schwarze Flaggen, neuer Held","Durchquere die Nordwind-Schneefelder, segle zu den Pirateninseln und spiele den Terrakotta-Berserker.","• Kapitel 6 und 7: Nordwind-Schneefelder und Pirateninseln\n• Neuer Held: Terrakotta-Berserker\n• Dorfhafen mit Expeditionen\n• Höchststufe auf 70 erhöht"),
+ ("Albtraumnächte","Die bisher schwersten Dungeons","Betritt Dungeons auf Albtraum, stelle UR-Ausrüstung her und vervollständige dein Kompendium.","• Schwierigkeitsgrad Albtraum\n• UR-Ausrüstung herstellen\n• Das Kompendium gewährt jetzt Boni"),
+ ("Finale am Leuchtturm","Der letzte Drache erwacht","Reise durch das Sternentor zum Sonne-und-Mond-Heiligtum und ins Hochland des Schlafenden Drachen.","• Kapitel 8 und 9: das Ende der Geschichte\n• Sonne-und-Mond-Heiligtum und Hochland des Schlafenden Drachen\n• Zwei neue Dungeons\n• Höchststufe auf 100 erhöht")]),
+"es": dict(subtitle="Reaviva el Faro perdido", promo="El Faro se ha apagado y la Niebla de Tinta avanza. Elige entre tres héroes, domina las artes marciales y recupera la llama. Se juega sin conexión.",
+ keywords="rpg,sin conexion,offline,accion,aventura,mazmorra,fantasia,historia,jefe,caballero,mago,mision",
+ short="RPG de acción sin conexión: reaviva el Faro y disipa la Niebla de Tinta.",
+ body=["El Faro que iluminó el mundo durante siglos se ha apagado. La Niebla de Tinta cubre el bosque, la costa y el pantano. Despiertas cerca de la Aldea Mistvale, y la llama espera a quien la lleve de vuelta.",
+ "TRES HÉROES\n• Errante de Bruma Azul: rápido, cuerpo a cuerpo, críticos\n• Caballero del Aether: resistente, rompe armaduras\n• Mago del Faro: fuego, hielo y rayos de Éter a distancia",
+ "LUCHA A TU MANERA\n• Combina elementos para provocar reacciones\n• Aprende artes marciales, forja armas y tasa tu equipo\n• Enfréntate a jefes con ataques propios",
+ "UN MUNDO POR EXPLORAR\n• Tres capítulos y muchas misiones secundarias\n• Tres mazmorras y la Grieta de Éter, distinta en cada intento\n• Mejora tu propia aldea",
+ "Se juega sin conexión. Sin anuncios. Guardado en la nube opcional."],
+ v=[("Tu primer Viaje de Temporada","50 niveles de recompensas, todas gratis","Completa misiones diarias y semanales, prueba la Grieta Semanal y sube en la clasificación.","• Viaje de Temporada: 50 niveles de recompensas\n• Grieta Semanal: reglas nuevas cada semana\n• Clasificaciones y cosméticos\n• Eventos de fin de semana y fiestas con más EXP y oro"),
+ ("Bosque Fulgurseta y Pico","Dos capítulos y un héroe nuevos","Sigue las esporas hasta el Bosque Fulgurseta, escala el Pico Estelar y juega con el Guardabosques.","• Capítulos 4 y 5: Bosque Fulgurseta y Pico Estelar\n• Nuevo héroe: Guardabosques de Mistvale\n• Dos mazmorras nuevas\n• Nivel máximo: 55"),
+ ("Se abre la Aguja de Éter","¿Cuántos pisos podrás subir?","Sube la Aguja de Éter, supera mazmorras Élite y lucha contra los fantasmas de otros jugadores.","• Aguja de Éter: un reto piso a piso\n• Dificultad Élite en las mazmorras\n• Duelo fantasma contra otros jugadores"),
+ ("Cierzo y piratas","Nieve blanca, banderas negras y un héroe","Cruza los Campos Nevados del Cierzo, navega a las Islas Piratas y juega con el Berserker de Terracota.","• Capítulos 6 y 7: Campos Nevados del Cierzo e Islas Piratas\n• Nuevo héroe: Berserker de Terracota\n• Muelle de la aldea con expediciones\n• Nivel máximo: 70"),
+ ("Noches de Pesadilla","Las mazmorras más difíciles hasta ahora","Entra en mazmorras en dificultad Pesadilla, fabrica equipo UR y completa tu códice.","• Dificultad Pesadilla\n• Fabrica equipo UR\n• El códice ahora otorga bonificaciones"),
+ ("El final del Faro","El último dragón despierta","Cruza la Puerta Estelar hacia el Santuario del Sol y la Luna y el Altiplano del Dragón Dormido.","• Capítulos 8 y 9: el final de la historia\n• Santuario del Sol y la Luna y Altiplano del Dragón Dormido\n• Dos mazmorras nuevas\n• Nivel máximo: 100")]),
+"fr": dict(subtitle="Rallumez le Phare perdu", promo="Le Phare s'est éteint et la Brume d'Encre avance. Choisissez parmi trois héros, maîtrisez les arts martiaux et ramenez la flamme. Jouable hors ligne.",
+ keywords="rpg,hors ligne,offline,action,aventure,donjon,fantasy,histoire,boss,chevalier,mage,quete,butin",
+ short="RPG d'action hors ligne : rallumez le Phare et chassez la Brume d'Encre.",
+ body=["Le Phare qui éclairait le monde depuis des siècles s'est éteint. La Brume d'Encre gagne la forêt, la côte et le marais. Vous vous réveillez près du Village de Valbrume, et la flamme attend qu'on la ramène.",
+ "TROIS HÉROS\n• Vagabond de Brume Bleue : rapide, corps à corps, coups critiques\n• Chevalier d'Aether : solide, brise les armures\n• Mage du Phare : feu, glace et rayons d'Éther à distance",
+ "COMBATTEZ À VOTRE FAÇON\n• Combinez les éléments pour déclencher des réactions\n• Apprenez des arts martiaux, forgez des armes, expertisez votre équipement\n• Affrontez des boss aux attaques uniques",
+ "UN MONDE À EXPLORER\n• Trois chapitres et de nombreuses quêtes annexes\n• Trois donjons et la Faille d'Éther, différente à chaque visite\n• Améliorez votre propre village",
+ "Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative."],
+ v=[("Votre 1er Voyage de saison","50 niveaux de récompenses, tous gratuits","Accomplissez des missions, essayez la Faille hebdomadaire et grimpez dans le classement.","• Voyage de saison : 50 niveaux de récompenses\n• Faille hebdomadaire : de nouvelles règles chaque semaine\n• Classements et objets cosmétiques\n• Événements du week-end et des fêtes : EXP et or en plus"),
+ ("Bois de Luminelle et Pic","Deux chapitres et un héros inédits","Suivez les spores au Bois de Luminelle, gravissez le Pic des Étoiles et jouez le Rôdeur de Valbrume.","• Chapitres 4 et 5 : Bois de Luminelle et Pic des Étoiles\n• Nouveau héros : Rôdeur de Valbrume\n• Deux nouveaux donjons\n• Niveau maximum : 55"),
+ ("La Flèche d'Éther s'ouvre","Combien d'étages gravirez-vous ?","Gravissez la Flèche d'Éther, bravez les donjons Élite et affrontez les fantômes d'autres joueurs.","• Flèche d'Éther : un défi étage par étage\n• Difficulté Élite pour les donjons\n• Duel fantôme contre d'autres joueurs"),
+ ("La Bise et les pirates","Neige, drapeaux noirs et nouveau héros","Traversez les Champs de Neige de la Bise, voguez vers les Îles Pirates et jouez le Berserker.","• Chapitres 6 et 7 : Champs de Neige de la Bise et Îles Pirates\n• Nouveau héros : Berserker de Terre Cuite\n• Un quai au village et des expéditions\n• Niveau maximum : 70"),
+ ("Nuits de Cauchemar","Les donjons les plus durs à ce jour","Entrez dans les donjons en Cauchemar, fabriquez de l'équipement UR et complétez votre codex.","• Difficulté Cauchemar\n• Fabrication d'équipement UR\n• Le codex accorde désormais des bonus"),
+ ("Le final du Phare","Le dernier dragon s'éveille","Par la Porte des Étoiles, rejoignez le Sanctuaire puis les Hautes-Terres du Dragon Endormi.","• Chapitres 8 et 9 : la fin de l'histoire\n• Sanctuaire du Soleil et de la Lune, Hautes-Terres du Dragon Endormi\n• Deux nouveaux donjons\n• Niveau maximum : 100")]),
+"id": dict(subtitle="Nyalakan lagi Mercusuar", promo="Mercusuar padam dan Kabut Tinta merayap naik. Pilih satu dari tiga pahlawan, kuasai jurus dan bawa pulang apinya. Bisa dimainkan offline.",
+ keywords="rpg,offline,aksi,petualangan,dungeon,fantasi,cerita,bos,ksatria,penyihir,misi,sihir,game",
+ short="RPG aksi offline: nyalakan Mercusuar dan usir Kabut Tinta.",
+ body=["Mercusuar yang menerangi dunia sejak dahulu kini padam. Kabut Tinta merayap ke hutan, pesisir dan rawa. Kamu terbangun di dekat Desa Mistvale, dan api itu menunggu seseorang membawanya pulang.",
+ "TIGA PAHLAWAN\n• Pengembara Kabut Biru: gesit, jarak dekat, serangan kritis\n• Ksatria Aether: tangguh, penghancur zirah\n• Penyihir Mercusuar: api, es dan sinar Aether dari jauh",
+ "BERTARUNG DENGAN CARAMU\n• Padukan elemen untuk memicu reaksi kuat\n• Pelajari jurus, tempa senjata, taksir perlengkapan\n• Hadapi bos dengan serangan khasnya",
+ "DUNIA UNTUK DIJELAJAHI\n• Tiga bab cerita dan banyak misi sampingan\n• Tiga dungeon dan Retakan Aether yang selalu berubah\n• Tingkatkan desamu sendiri",
+ "Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau."],
+ v=[("Perjalanan Musim Pertama","50 tingkat hadiah musim, semuanya gratis","Selesaikan misi harian dan mingguan, coba Retakan Mingguan dan naiki papan peringkat.","• Perjalanan Musim: 50 tingkat hadiah\n• Retakan Mingguan: aturan baru setiap minggu\n• Papan peringkat dan kosmetik\n• Event akhir pekan dan hari raya dengan bonus EXP dan emas"),
+ ("Hutan Jamur & Puncak","Dua bab baru dan pahlawan baru","Ikuti spora ke Hutan Jamur Bercahaya, daki Puncak Bintang Jatuh dan mainkan Pemanah Mistvale.","• Bab 4 dan 5: Hutan Jamur Bercahaya dan Puncak Bintang Jatuh\n• Pahlawan baru: Pemanah Mistvale\n• Dua dungeon baru\n• Level maksimum naik ke 55"),
+ ("Menara Aether Dibuka","Berapa lantai yang bisa kamu daki?","Daki Menara Aether, taklukkan dungeon Elite dan lawan hantu pemain lain.","• Menara Aether: tantangan lantai demi lantai\n• Tingkat kesulitan Elite untuk dungeon\n• Duel Hantu melawan pemain lain"),
+ ("Angin Utara & Bajak Laut","Salju putih, bendera hitam, petarung baru","Seberangi Padang Salju Angin Utara, berlayar ke Kepulauan Bajak Laut, mainkan Berserker Terakota.","• Bab 6 dan 7: Padang Salju Angin Utara dan Kepulauan Bajak Laut\n• Pahlawan baru: Berserker Terakota\n• Dermaga desa dengan ekspedisi\n• Level maksimum naik ke 70"),
+ ("Malam Mimpi Buruk","Dungeon tersulit sejauh ini","Masuki dungeon tingkat Mimpi Buruk, buat perlengkapan UR dan lengkapi kodeksmu.","• Tingkat kesulitan Mimpi Buruk\n• Buat perlengkapan UR\n• Kodeks kini memberi bonus"),
+ ("Akhir Kisah Mercusuar","Naga terakhir mulai terbangun","Lewati Gerbang Bintang menuju Kuil Suci Matahari & Bulan dan Dataran Tinggi Naga Tidur.","• Bab 8 dan 9: akhir cerita\n• Kuil Suci Matahari & Bulan dan Dataran Tinggi Naga Tidur\n• Dua dungeon baru\n• Level maksimum naik ke 100")]),
+"pt_BR": dict(subtitle="Reacenda o Farol perdido", promo="O Farol se apagou e a Névoa de Tinta avança. Escolha entre três heróis, domine artes marciais e traga a chama de volta. Dá para jogar offline.",
+ keywords="rpg,offline,acao,aventura,masmorra,fantasia,historia,chefe,cavaleiro,mago,missao,magia,jogo",
+ short="RPG de ação offline: reacenda o Farol e afaste a Névoa de Tinta.",
+ body=["O Farol que iluminou o mundo por eras se apagou. A Névoa de Tinta cobre a floresta, a costa e o pântano. Você acorda perto da Vila do Vale Brumoso, e a chama espera por quem a leve para casa.",
+ "TRÊS HERÓIS\n• Andarilho da Névoa Azul: rápido, corpo a corpo, críticos\n• Cavaleiro de Aether: resistente, quebra armaduras\n• Mago do Farol: fogo, gelo e raios de Éter à distância",
+ "LUTE DO SEU JEITO\n• Combine elementos para causar reações\n• Aprenda artes marciais, forje armas e avalie equipamentos\n• Enfrente chefes com ataques próprios",
+ "UM MUNDO PARA EXPLORAR\n• Três capítulos e muitas missões secundárias\n• Três masmorras e a Fenda de Éter, diferente a cada visita\n• Melhore a sua própria vila",
+ "Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional."],
+ v=[("Sua 1ª Jornada da Temporada","50 níveis de recompensas, todas grátis","Complete missões diárias e semanais, encare a Fenda Semanal e suba no ranking.","• Jornada da Temporada: 50 níveis de recompensas\n• Fenda Semanal: regras novas toda semana\n• Rankings e cosméticos\n• Eventos de fim de semana e festas com mais EXP e ouro"),
+ ("Bosque Lumicogumelo e Pico","Dois capítulos e um herói novos","Siga os esporos ao Bosque Lumicogumelo, escale o Pico da Estrela Cadente e jogue com o Patrulheiro.","• Capítulos 4 e 5: Bosque Lumicogumelo e Pico da Estrela Cadente\n• Novo herói: Patrulheiro do Vale Brumoso\n• Duas novas masmorras\n• Nível máximo: 55"),
+ ("A Torre de Éter abre","Quantos andares você consegue subir?","Suba a Torre de Éter, encare masmorras de Elite e duele com fantasmas de outros jogadores.","• Torre de Éter: um desafio andar por andar\n• Dificuldade Elite nas masmorras\n• Duelo fantasma contra outros jogadores"),
+ ("Vento Norte e Piratas","Neve branca, bandeiras negras e novo herói","Cruze os Campos Nevados do Vento Norte, navegue às Ilhas Piratas e jogue com o Berserker.","• Capítulos 6 e 7: Campos Nevados do Vento Norte e Ilhas Piratas\n• Novo herói: Berserker de Terracota\n• Cais da vila com expedições\n• Nível máximo: 70"),
+ ("Noites de Pesadelo","As masmorras mais difíceis até agora","Entre em masmorras no Pesadelo, crie equipamentos UR e complete seu códice.","• Dificuldade Pesadelo\n• Crie equipamentos UR\n• O códice agora concede bônus"),
+ ("O final do Farol","O último dragão está acordando","Atravesse o Portal Estelar até o Santuário do Sol e da Lua e o Planalto do Dragão Adormecido.","• Capítulos 8 e 9: o fim da história\n• Santuário do Sol e da Lua e Planalto do Dragão Adormecido\n• Duas novas masmorras\n• Nível máximo: 100")]),
+}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    bad = 0
+
+    def check(lang, what, kind, text):
+        nonlocal bad
+        if len(text) > LIMIT[kind]:
+            bad += 1
+            print(f"QUÁ DÀI {lang} {what}: {len(text)}/{LIMIT[kind]} · {text}")
+        return text
+
+    for lang, t in T.items():
+        lines = [f"# {NAME} · {lang}", "", "Tạo bởi tools/store_text.py, đừng sửa tay.", "", "## Trang cửa hàng (bản 1.0)", "",
+            f"**Tên:** {NAME}", "", f"**Phụ đề (App Store):** {check(lang, 'phụ đề', 'subtitle', t['subtitle'])}", "",
+            f"**Quảng bá (App Store):** {check(lang, 'quảng bá', 'promo', t['promo'])}", "",
+            f"**Từ khóa (App Store):** {check(lang, 'từ khóa', 'keywords', t['keywords'])}", "",
+            f"**Mô tả ngắn (Google Play):** {check(lang, 'mô tả ngắn', 'short', t['short'])}", "", "**Mô tả đầy đủ:**", "", "```", "\n\n".join(t["body"]), "```"]
+        for version, (name, short, long, new) in zip(VERSIONS, t["v"]):
+            lines += ["", f"## Bản {version}", "", "**Có gì mới:**", "", "```", new, "```", "", "**Sự kiện trong ứng dụng (App Store):**", "",
+                f"- Tên: {check(lang, version + ' tên', 'event', name)}", f"- Câu ngắn: {check(lang, version + ' ngắn', 'event_short', short)}",
+                f"- Câu dài: {check(lang, version + ' dài', 'event_long', long)}"]
+        (OUT / f"{lang}.md").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    print(f"{len(T)} ngôn ngữ · {bad} chỗ quá dài")
+    return bad > 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

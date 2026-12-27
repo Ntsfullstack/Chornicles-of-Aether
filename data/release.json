@@ -1,5 +1,6 @@
 {
 	"active": "1.0",
+	"season_one": 0,
 	"versions": [
 		{
 			"id": "1.0", "level_cap": 35, "chapter": 3,
@@ -15,13 +16,18 @@
 		},
 		{
 			"id": "1.1", "level_cap": 35, "chapter": 3,
-			"features": ["season", "cosmetics", "rift_weekly", "leaderboard", "rift_shop"]
+			"features": ["season", "events", "cosmetics", "rift_weekly", "leaderboard", "rift_shop"]
 		},
 		{
 			"id": "1.2", "level_cap": 55, "chapter": 5,
 			"regions": ["r8_mushroom", "r4_peak"],
 			"dungeons": ["mushroom_cave", "peak_vault"],
-			"classes": ["ranger"]
+			"classes": ["ranger"],
+			"ending": [
+				"Người Giữ Sao đã rời đài quan sát. Gió lạnh trên đỉnh cũng lắng xuống.",
+				"Tấm bản đồ sao chỉ về phía đông, nơi tuyết chưa bao giờ tan.",
+				"Câu chuyện còn tiếp. Rạn Nứt Aether, hầm ngục và Bảng Ủy Thác vẫn chờ bạn."
+			]
 		},
 		{
 			"id": "1.3", "level_cap": 55, "chapter": 5,
@@ -32,7 +38,12 @@
 			"regions": ["r9_snowfield", "r5_isles"],
 			"dungeons": ["snow_cave", "isles_fortress"],
 			"classes": ["barbarian"],
-			"features": ["expedition"]
+			"features": ["expedition"],
+			"ending": [
+				"Bạch Tuộc Vực Sâu đã nằm lại đáy vịnh. Ngôi Sao Chìm lại tỏa sáng.",
+				"Trong ánh nước hiện lên một cánh cổng khắc mặt trời và mặt trăng.",
+				"Câu chuyện còn tiếp. Rạn Nứt Aether, hầm ngục và Bảng Ủy Thác vẫn chờ bạn."
+			]
 		},
 		{
 			"id": "1.5", "level_cap": 70, "chapter": 7,

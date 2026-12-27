@@ -1,0 +1,11 @@
+{
+	"_doc": "Sự kiện theo lịch, chạy offline theo ngày trên máy (prototype/net/events.gd). Mở từ bản có tính năng \"events\" trong release.json. exp/gold = hệ số thưởng khi hạ quái và nhặt vàng. Ưu tiên từ trên xuống; mỗi lúc chỉ một sự kiện. dates: từng đợt cố định [từ, đến]; yearly: lặp hằng năm [MM-DD, MM-DD] (được vắt qua năm mới); weekdays: 0 = Chủ nhật … 6 = thứ Bảy.",
+	"events": [
+		{"id": "lantern_spring", "name": "Hội Xuân Đèn Lồng", "exp": 1.25, "gold": 1.5,
+			"dates": [["2027-02-04", "2027-02-12"], ["2028-01-24", "2028-02-01"], ["2029-02-11", "2029-02-19"], ["2030-02-01", "2030-02-09"]]},
+		{"id": "first_snow", "name": "Lễ Tuyết Đầu Đông", "exp": 1.25, "gold": 1.25, "yearly": ["12-20", "01-02"]},
+		{"id": "pumpkin_night", "name": "Đêm Hội Bí Ngô", "exp": 1.5, "gold": 1.0, "yearly": ["10-25", "11-01"]},
+		{"id": "summer_sea", "name": "Hội Biển Mùa Hè", "exp": 1.0, "gold": 1.5, "yearly": ["07-01", "07-14"]},
+		{"id": "beacon_weekend", "name": "Cuối Tuần Hải Đăng", "exp": 1.25, "gold": 1.0, "weekdays": [6, 0]}
+	]
+}

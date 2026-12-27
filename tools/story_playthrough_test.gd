@@ -4,10 +4,11 @@ extends SceneTree
 ## Không gọi thẳng API nhiệm vụ. Ghi lại: chỗ kẹt, mũi tên không dẫn tới đâu, cấp người chơi so với quái
 ## và số quái phải cày thêm (ước tính) khi cốt truyện đi nhanh hơn cấp.
 ##   godot --headless --path . --script res://tools/story_playthrough_test.gd
+## Chơi hết cốt truyện của một bản phát hành (1.0, 1.2, 1.4...): thêm `-- --release=1.2`.
 
 const Main = preload("res://prototype/prototype_main.gd")
 const GameScene = preload("res://prototype/prototype_main.tscn")
-const FINAL := "ch7_epilogue"
+var final_quest: String = "ch7_epilogue"
 const MAX_STEPS := 900
 const STALL_LIMIT := 10
 ## Quái mạnh hơn người chơi quá mức này thì coi như phải đi cày trước.
@@ -37,12 +38,14 @@ func _run() -> void:
     for i: int in 5:
         await process_frame
     var quests: QuestManager = game.quest_manager
+    final_quest = quests.last_main_quest()
+    print("[story] bản %s · nhiệm vụ cuối %s" % [preload("res://prototype/rpg/release_gate.gd").version(), final_quest])
     var stall: int = 0
     var last_sig: String = ""
     var step: int = 0
     while step < MAX_STEPS:
         step += 1
-        if quests.get_status(FINAL) == QuestManager.REWARDED:
+        if quests.get_status(final_quest) == QuestManager.REWARDED:
             break
         _accept_dialogue()
         var id: String = quests.tracked_id
@@ -75,7 +78,7 @@ func _run() -> void:
             stall = 0
             last_sig = sig
     _close_quest_log()
-    var done: bool = quests.get_status(FINAL) == QuestManager.REWARDED
+    var done: bool = quests.get_status(final_quest) == QuestManager.REWARDED
     if not done and issues.is_empty():
         _issue("Hết %d bước mà chưa xong cốt truyện (đang ở %s)" % [MAX_STEPS, _current])
     print("\n[story] ===== Tóm tắt =====")

@@ -13,6 +13,7 @@ const R7Layout = preload("res://prototype/world/regions/r7_layout.gd")
 const R8Layout = preload("res://prototype/world/regions/r8_layout.gd")
 const RouteSeals = preload("res://prototype/world/route_seals.gd")
 const Release := preload("res://prototype/rpg/release_gate.gd")  # Cổng phiên bản (data/release.json)
+const Events := preload("res://prototype/net/events.gd")  # Sự kiện theo lịch (data/liveops/events.json)
 const R9Layout = preload("res://prototype/world/regions/r9_layout.gd")
 const ForestWildlife := preload("res://prototype/world/forest_wildlife.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
@@ -108,6 +109,7 @@ const SIDE_QUEST_ROWS := 3
 var side_quest_box: VBoxContainer
 var side_quest_labels: Array[Label] = []
 var side_quest_more: Label
+var event_label: Label
 var world_map: PrototypeWorldMap
 var hud_debug_frames: int = 0
 var selected_character_id := "rogue"
@@ -1544,6 +1546,12 @@ func _build_ui() -> void:
         side_quest_labels.append(side_label)
     side_quest_more = CozyTheme.label_style(Label.new(), 19, CozyTheme.WOOD, false, 0)
     side_quest_box.add_child(side_quest_more)
+    event_label = CozyTheme.label_style(Label.new(), 20, CozyTheme.WOOD, true, 0)
+    event_label.name = "EventLabel"
+    event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    event_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    event_label.hide()
+    quest_stack.add_child(event_label)
     # Container chỉ tự nở, không tự co: bớt dòng thì kéo tấm giấy về vừa nội dung.
     quest_panel.custom_minimum_size.y = 168.0
     quest_panel.minimum_size_changed.connect(func() -> void: quest_panel.set_deferred("size", Vector2(quest_panel.size.x, 0.0)))
@@ -2114,7 +2122,7 @@ func _on_enemy_defeated(enemy: PrototypeEnemy) -> void:
         _roll_regional_loot(enemy, region)
     if randf() < 0.18:
         _spawn_item_drop(loot_at + Vector3(0.9, 0.0, 0.4), ["candle_skull", "armor_bone", "stone_heal", "jar_mana"].pick_random())
-    var earned_exp := enemy.experience_for(char_stats.level)
+    var earned_exp := Events.boost("exp", enemy.experience_for(char_stats.level))
     var gained := char_stats.add_exp(earned_exp)
     _show_combat_text("+%d EXP" % earned_exp)
     if gained == 0:
@@ -2368,6 +2376,7 @@ func _collect_drop(loot: Node3D) -> void:
     _discard_drop(loot)
     var coin_value: int = int(loot.get_meta("coin_value", 0))
     if coin_value > 0:
+        coin_value = Events.boost("gold", coin_value)
         char_stats.gold += coin_value
         char_stats.changed.emit()
         Sfx.at(&"coin_pickup", at)
@@ -2630,6 +2639,9 @@ func _style_npc_name_tags() -> void:
         for child: Node in node.get_children():
             var tag := child as Label3D
             if tag == null or tag.name in [&"QuestMarker", &"SpeechBubble"] or not tag.text.begins_with(npc_name):
+                continue
+            if tag.name == &"NameTag":  # name_tag.gd đã đặt đúng kiểu
+                entry["name_tag"] = tag
                 continue
             tag.font = CozyTheme.font(false, 800)
             tag.font_size = 34
@@ -2973,6 +2985,9 @@ func _side_quest_text(id: String) -> String:
 func _update_side_quest_hud() -> void:
     if side_quest_box == null:
         return
+    var event_text: String = Events.summary()
+    event_label.visible = quest_expanded and not event_text.is_empty()
+    event_label.text = "%s · %s" % [Loc.t("SỰ KIỆN"), event_text]
     var ids := _side_quest_ids()
     side_quest_box.visible = quest_expanded and not ids.is_empty()
     for index in side_quest_labels.size():
@@ -3223,7 +3238,7 @@ func _finish_story() -> void:
         "Cốt truyện đã khép lại — thế giới vẫn rộng mở chờ bạn phiêu lưu.",
     ]
     lines = _story_ending_lines(lines)  # Story B1: ở lại mặt đất + tuyến lựa chọn + vết nứt Aether
-    _show_story_ending("Hải Đăng Thiên Không bừng sáng", "Chương 7 · Cao Nguyên Rồng Ngủ — Hồi kết", lines)
+    _show_story_ending("Hải Đăng Thiên Không bừng sáng", "Chương 9 · Cao Nguyên Rồng Ngủ — Hồi kết", lines)
 
 func _show_story_ending(heading: String, subheading: String, lines: Array[String]) -> void:
     # Màn kết điện ảnh: nền tối dần, hai dải đen trên/dưới, chữ lớn hiện rồi mờ.

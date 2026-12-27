@@ -154,6 +154,15 @@ static func computed_season(unix: int) -> Dictionary:
     return {"season_id": "S" + str(idx), "starts_at": start, "ends_at": start + SEASON_SECONDS, "index": idx}
 
 
+## Số mùa cho người chơi xem: "season_one" trong data/release.json là mùa đầu tiên mở bán ("S14" → "1"). 0 = chưa đặt.
+static func season_label(id: String) -> String:
+    var first: int = int(preload("res://prototype/rpg/release_gate.gd").config().get("season_one", 0))
+    var number: String = id.trim_prefix("S")
+    if first <= 0 or not number.is_valid_int() or int(number) < first:
+        return id
+    return str(int(number) - first + 1)
+
+
 func season_at(unix: int) -> Dictionary:
     var s: Dictionary = server_season
     if not s.is_empty() and unix >= int(s.get("starts_at", 0)) and unix < int(s.get("ends_at", 0)):
