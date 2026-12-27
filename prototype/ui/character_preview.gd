@@ -26,18 +26,19 @@ func _init() -> void:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("#9AA3C8")
-	e.ambient_light_energy = 0.8
+	e.ambient_light_energy = 0.55
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = e
 	viewport.add_child(env)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-35, -30, 0)
 	key.light_color = Color("#FFF0D6")
+	key.light_energy = 0.55
 	viewport.add_child(key)
 	var rim := DirectionalLight3D.new()
 	rim.rotation_degrees = Vector3(-15, 160, 0)
 	rim.light_color = Color("#6FE3FF")
-	rim.light_energy = 0.7
+	rim.light_energy = 0.3
 	viewport.add_child(rim)
 	var cam := Camera3D.new()
 	camera = cam
