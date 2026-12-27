@@ -142,7 +142,7 @@ Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến
 **Có gì mới:**
 
 ```
-• Liên Trảm Thủ Lĩnh: 10 bậc, đua thời gian
+• Liên Trảm Thủ Lĩnh: 20 bậc, đua thời gian
 • Cấp Sao: tiếp tục mạnh lên sau cấp 100
 • Quà tuần và danh hiệu mới
 ```
@@ -202,3 +202,19 @@ Chơi được khi không có mạng. Không quảng cáo. Có thể lưu tiến
 - Tên: Vực Thẳm
 - Câu ngắn: Hồi kết của Nyx. Bạn có mở cửa không?
 - Câu dài: Bước qua khe nứt, thắp ba ngọn đèn và gặp Nyx dưới Hải Đăng Ngược trong chương cuối.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Khế Ước Vực Thẳm: đấu lại mười trùm vùng
+• Tám điều khoản bất lợi do bạn tự chọn
+• Trùm của tuần, mốc quà và danh hiệu mới
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Khế Ước Vực Thẳm
+- Câu ngắn: Tự chọn thử thách, đấu lại mười trùm vùng
+- Câu dài: Ký khế ước với Nyx, tự đặt điều khoản bất lợi rồi đánh bại bóng của mười trùm để lấy thưởng lớn hơn.

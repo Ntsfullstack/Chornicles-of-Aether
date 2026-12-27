@@ -142,7 +142,7 @@ Se juega sin conexión. Sin anuncios. Guardado en la nube opcional.
 **Có gì mới:**
 
 ```
-• Asalto de Jefes: 10 rangos contrarreloj
+• Asalto de Jefes: 20 rangos contrarreloj
 • Nivel Estelar: sigue creciendo tras el nivel 100
 • Recompensas semanales y títulos nuevos
 ```
@@ -202,3 +202,19 @@ Se juega sin conexión. Sin anuncios. Guardado en la nube opcional.
 - Tên: El Abismo
 - Câu ngắn: El final de la historia de Nyx
 - Câu dài: Cruza la grieta, enciende tres faroles y encuentra a Nyx bajo el Faro Invertido en el capítulo final.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Pacto del Abismo: vuelve a luchar contra diez jefes
+• Ocho desventajas que eliges tú
+• Jefe de la semana, metas con recompensa y nuevos títulos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: El Pacto del Abismo
+- Câu ngắn: Tus reglas. Diez jefes regresan.
+- Câu dài: Firma un pacto con Nyx, elige tus desventajas y vence a las sombras de diez jefes por más recompensas.

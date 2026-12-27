@@ -753,6 +753,48 @@
       "icon": "dungeon-gate"
     },
     {
+      "id": "pact_10", "release": "2.5",
+      "name": "Khế Ước · 10 Dấu",
+      "description": "Có 10 Dấu Khế Ước Vực Thẳm.",
+      "metric": "pact_marks",
+      "target": 10,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Kẻ Ký Khế Ước",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "pact_80", "release": "2.5",
+      "name": "Khế Ước · 80 Dấu",
+      "description": "Có 80 Dấu Khế Ước Vực Thẳm.",
+      "metric": "pact_marks",
+      "target": 80,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "pact_160", "release": "2.5",
+      "name": "Khế Ước · 160 Dấu",
+      "description": "Có 160 Dấu Khế Ước Vực Thẳm.",
+      "metric": "pact_marks",
+      "target": 160,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Chúa Tể Khế Ước",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
       "id": "star_level_10", "release": "2.1",
       "name": "Cấp Sao 10",
       "description": "Đạt Cấp Sao 10.",

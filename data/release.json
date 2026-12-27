@@ -81,6 +81,10 @@
 				"Nyx không còn phải đứng ngoài cửa nữa. Từ nay, mỗi phía của bầu trời có một người gác đèn.",
 				"Câu chuyện của Hải Đăng khép lại ở đây. Cuộc phiêu lưu của bạn thì chưa."
 			]
+		},
+		{
+			"id": "2.5", "level_cap": 100, "chapter": 11,
+			"features": ["abyss_pact"]
 		}
 	]
 }

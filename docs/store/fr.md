@@ -142,7 +142,7 @@ Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative.
 **Có gì mới:**
 
 ```
-• Assaut des Boss : 10 rangs contre la montre
+• Assaut des Boss : 20 rangs contre la montre
 • Niveau stellaire : progressez après le niveau 100
 • Récompenses hebdo et nouveaux titres
 ```
@@ -202,3 +202,19 @@ Jouable sans connexion. Sans publicité. Sauvegarde en ligne facultative.
 - Tên: L'Abîme
 - Câu ngắn: La fin de l'histoire de Nyx
 - Câu dài: Franchissez la faille, allumez trois lanternes et retrouvez Nyx sous le Phare Inversé.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Pacte de l'Abîme : affrontez à nouveau dix boss
+• Huit handicaps, choisis par vous
+• Boss de la semaine, paliers de récompense et nouveaux titres
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Le Pacte de l'Abîme
+- Câu ngắn: Vos règles. Dix boss reviennent.
+- Câu dài: Signez un pacte avec Nyx, choisissez vos handicaps et battez les ombres de dix boss.

@@ -142,7 +142,7 @@ Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau.
 **Có gì mới:**
 
 ```
-• Serbuan Bos: 10 tingkat melawan waktu
+• Serbuan Bos: 20 tingkat melawan waktu
 • Level Bintang: terus berkembang setelah level 100
 • Hadiah mingguan dan gelar baru
 ```
@@ -202,3 +202,19 @@ Bisa dimainkan tanpa koneksi. Tanpa iklan. Simpan ke cloud bila mau.
 - Tên: Jurang Kelam
 - Câu ngắn: Akhir kisah Nyx
 - Câu dài: Masuki celah, nyalakan tiga lentera, dan temui Nyx di bawah Mercusuar Terbalik di bab terakhir.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Perjanjian Jurang: lawan lagi sepuluh bos wilayah
+• Delapan syarat yang kamu pilih sendiri
+• Bos mingguan, hadiah bertahap, dan gelar baru
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Perjanjian Jurang
+- Câu ngắn: Aturanmu sendiri. Sepuluh bos kembali.
+- Câu dài: Buat perjanjian dengan Nyx, pilih syarat yang merugikanmu, dan kalahkan bayangan sepuluh bos.

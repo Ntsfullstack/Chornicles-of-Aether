@@ -142,7 +142,7 @@ Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch.
 **Có gì mới:**
 
 ```
-• Bossjagd: 10 Ränge gegen die Uhr
+• Bossjagd: 20 Ränge gegen die Uhr
 • Sternstufen: nach Stufe 100 weiter wachsen
 • Wochenbelohnungen und neue Titel
 ```
@@ -202,3 +202,19 @@ Ohne Verbindung spielbar. Keine Werbung. Cloud-Speicherung auf Wunsch.
 - Tên: Der Abgrund
 - Câu ngắn: Das Ende von Nyx' Geschichte
 - Câu dài: Tritt durch den Riss, entzünde drei Laternen und stelle dich Nyx unter dem Umgekehrten Leuchtturm.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Pakt des Abgrunds: zehn Gebietsbosse kehren zurück
+• Acht Nachteile, die du selbst wählst
+• Boss der Woche, Meilensteine und neue Titel
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: Pakt des Abgrunds
+- Câu ngắn: Deine Regeln. Zehn Bosse kehren zurück.
+- Câu dài: Schließe einen Pakt mit Nyx, wähle deine Nachteile und besiege die Schatten von zehn Bossen.

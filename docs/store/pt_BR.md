@@ -142,7 +142,7 @@ Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional.
 **Có gì mới:**
 
 ```
-• Maratona de Chefes: 10 graus contra o relógio
+• Maratona de Chefes: 20 graus contra o relógio
 • Nível Estelar: continue evoluindo após o nível 100
 • Recompensas semanais e novos títulos
 ```
@@ -202,3 +202,19 @@ Jogue sem conexão. Sem anúncios. Salvamento na nuvem opcional.
 - Tên: O Abismo
 - Câu ngắn: O fim da história de Nyx
 - Câu dài: Atravesse a fenda, acenda três lanternas e encontre Nyx sob o Farol Invertido no capítulo final.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Pacto do Abismo: enfrente dez chefes outra vez
+• Oito desvantagens escolhidas por você
+• Chefe da semana, metas com recompensa e novos títulos
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: O Pacto do Abismo
+- Câu ngắn: Suas regras. Dez chefes estão de volta.
+- Câu dài: Assine um pacto com Nyx, escolha suas desvantagens e vença as sombras de dez chefes.

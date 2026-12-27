@@ -76,7 +76,7 @@ func _test_data_ids() -> void:
 	var missing: Array = CharacterDB.ORDER.filter(func(id: String) -> bool: return not Release.character(id))
 	missing.append_array(dungeons.keys().filter(func(id: String) -> bool: return not Release.dungeon(id)))
 	for feature: String in ["season", "cosmetics", "rift_weekly", "leaderboard", "rift_shop", "arena_shop", "spire", "elite",
-			"nightmare", "ghost_arena", "expedition", "ur_craft", "codex_bonus", "star_level", "boss_rush", "pets"]:
+			"nightmare", "ghost_arena", "expedition", "ur_craft", "codex_bonus", "star_level", "boss_rush", "pets", "abyss_pact"]:
 		if not Release.feature(feature):
 			missing.append(feature)
 	_expect(missing.is_empty() and Release.level_cap() == 100 and Release.chapter(11), "bản cuối mở hết: thiếu %s" % [missing])

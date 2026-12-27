@@ -1326,17 +1326,21 @@ func _add_enemy_health_bar(enemy: PrototypeEnemy) -> void:
 func _summon_enemy_minions(caster: PrototypeEnemy, archetype: String, count: int) -> void:
     var offset := caster.global_transform.basis.x * (1.35 * caster.body_scale)
     var context := "dungeon_enemy" if caster.has_meta("dungeon_enemy") else "overworld"
+    # Trùm vùng đánh trong đấu trường (Khế Ước Vực Thẳm): quái gọi thêm đứng quanh nó, không theo địa hình vùng.
+    var in_arena: bool = caster.has_meta("arena_center")
     for i in mini(count, PrototypeEnemy.MAX_ACTIVE - enemies.size()):
         var at := caster.global_position + offset * (-1.0 if i % 2 == 0 else 1.0)
-        if caster.archetype_id == "peak_star_keeper":
+        if in_arena:
+            at = Vector3(caster.get_meta("arena_center")) + Vector3([-6.0, 6.0, 0.0][i % 3], 0.5, 2.0)
+        elif caster.archetype_id == "peak_star_keeper":
             at.y = R4Layout.height(Vector2(at.x, at.z)) + 0.22
-        if caster.archetype_id == "isles_kraken":
+        elif caster.archetype_id == "isles_kraken":
             var beach_offsets: Array[Vector2] = [Vector2(-9, -4), Vector2(9, -4), Vector2(5, -8)]
             var edge: Vector2 = R5Layout.BOSS_BEACH + beach_offsets[i]
             at = Vector3(edge.x, maxf(R5Layout.height(edge), R5Layout.WATER_Y - 0.4) + 0.22, edge.y)
-        if caster.archetype_id == "temple_twin_gods":
+        elif caster.archetype_id == "temple_twin_gods":
             at.y = R6Layout.height(Vector2(at.x, at.z)) + 0.22
-        if caster.archetype_id == "highland_ancient_dragon":
+        elif caster.archetype_id == "highland_ancient_dragon":
             var xz: Vector2 = R7Layout.CALDERA + Vector2(-4.0 if i == 0 else 4.0, 2.0)
             at = Vector3(xz.x, R7Layout.height(xz) + 0.22, xz.y)
         var minion := _create_enemy(archetype, at, caster.enemy_level, "SummonedMinion", context)
@@ -4329,6 +4333,7 @@ func _achievement_metrics() -> Dictionary:
     metrics["fish"] = fish
     metrics["spire_floor"] = _endgame_spire_floor()  # Endgame B5: mốc Tháp Aether
     metrics["boss_rush_tier"] = int(boss_rush.highest_tier) if boss_rush != null else 0
+    metrics["pact_marks"] = int(abyss_pact.total_marks()) if abyss_pact != null else 0
     metrics["star_level"] = char_stats.star_level
     metrics["pets_owned"] = PetsDB.owned_count()
     metrics["pet_bond"] = PetsDB.best_level()
@@ -5404,10 +5409,12 @@ func _items_sync_codex() -> void:
 const AetherRiftScript := preload("res://prototype/world/aether_rift.gd")
 const AetherSpireScript := preload("res://prototype/world/aether_spire.gd")
 const BossRushScript := preload("res://prototype/world/boss_rush.gd")
+const AbyssPactScript := preload("res://prototype/world/abyss_pact.gd")
 const ENDGAME_AURA_COLORS: Array[Color] = [Color("#9FE9FF"), Color("#FFD86B")]
 var aether_rift: Node
 var aether_spire: Node
 var boss_rush: Node
+var abyss_pact: Node
 var _endgame_saved: Dictionary = {}
 var _endgame_aura: SkillFxNode
 var _endgame_aura_tier: int = 0
@@ -5427,6 +5434,10 @@ func _endgame_setup() -> void:
     boss_rush.name = "BossRush"
     add_child(boss_rush)
     boss_rush.setup(self)
+    abyss_pact = AbyssPactScript.new()
+    abyss_pact.name = "AbyssPact"
+    add_child(abyss_pact)
+    abyss_pact.setup(self)
     _endgame_apply_saved()
 
 func _endgame_load(data: Dictionary) -> void:
@@ -5441,6 +5452,7 @@ func _endgame_apply_saved() -> void:
     aether_spire.restore(_endgame_saved)
     aether_rift.restore(_endgame_saved.get("rift", {}))
     boss_rush.restore(_endgame_saved.get("boss_rush", {}))
+    abyss_pact.restore(_endgame_saved.get("pact", {}))
     _endgame_sync_aura()
 
 func _endgame_to_save() -> Dictionary:
@@ -5450,6 +5462,7 @@ func _endgame_to_save() -> Dictionary:
     out["difficulty_clears"] = instance_dungeon.difficulty_to_save() if instance_dungeon != null else {}
     out["rift"] = aether_rift.to_save()
     out["boss_rush"] = boss_rush.to_save()
+    out["pact"] = abyss_pact.to_save()
     return out
 
 func _endgame_open_rift() -> void:
@@ -5464,6 +5477,10 @@ func _endgame_open_spire() -> void:
 func _endgame_open_boss_rush() -> void:
     if boss_rush != null:
         boss_rush.open_gate()
+
+func _endgame_open_pact() -> void:
+    if abyss_pact != null:
+        abyss_pact.open_gate()
 
 func _endgame_spire_floor() -> int:
     return int(aether_spire.highest_floor) if aether_spire != null else 0

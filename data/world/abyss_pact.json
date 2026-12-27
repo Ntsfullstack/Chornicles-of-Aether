@@ -1,0 +1,48 @@
+{
+	"unlock_quest": "ch11_boss",
+	"origin": [2000, 0, 920],
+	"boss_hp": 0.7,
+	"boss_attack": 2.0,
+	"bosses": [
+		{"id": "coast_captain", "theme": "coast_grotto"},
+		{"id": "swamp_root_mother", "theme": "swamp_crypt"},
+		{"id": "mushroom_queen", "theme": "mushroom_cave"},
+		{"id": "peak_star_keeper", "theme": "peak_vault"},
+		{"id": "snow_yeti_king", "theme": "snow_cave"},
+		{"id": "isles_kraken", "theme": "isles_fortress"},
+		{"id": "temple_twin_gods", "theme": "temple_catacomb"},
+		{"id": "highland_ancient_dragon", "theme": "highland_lair"},
+		{"id": "glass_queen", "theme": "glass_tomb"},
+		{"id": "abyss_nyx", "theme": "memory_vault"}
+	],
+	"pacts": [
+		{"id": "blood", "name": "Máu Đặc", "heat": 1, "values": [30, 60, 100], "text": "Máu của trùm +%d%%"},
+		{"id": "fangs", "name": "Nanh Sắc", "heat": 1, "values": [18, 36, 60], "text": "Sát thương của trùm +%d%%"},
+		{"id": "burden", "name": "Bóng Đè", "heat": 1, "values": [20, 40], "text": "Máu tối đa của bạn −%d%%"},
+		{"id": "haste", "name": "Bước Vội", "heat": 2, "values": [15, 30], "text": "Trùm chạy và ra đòn nhanh hơn %d%%"},
+		{"id": "wounds", "name": "Vết Thương Hở", "heat": 2, "values": [50, 100], "text": "Mọi nguồn hồi máu của bạn −%d%%"},
+		{"id": "hourglass", "name": "Đồng Hồ Cát", "heat": 2, "values": [180, 120], "text": "Phải thắng trong %d giây"},
+		{"id": "brood", "name": "Bầy Bóng", "heat": 2, "values": [1, 2], "text": "Mỗi lần trùm đổi pha, gọi thêm %d Bóng Lang Thang"},
+		{"id": "quake", "name": "Vực Nứt", "heat": 2, "values": [6, 4], "text": "Cứ %d giây, vực nứt ra dưới chân bạn"}
+	],
+	"quake_windup": 1.1,
+	"quake_radius": 2.2,
+	"quake_damage": 0.14,
+	"gold": 4000,
+	"gold_per_heat": 700,
+	"exp": 30000,
+	"exp_per_heat": 3000,
+	"repeat_share": 0.34,
+	"weekly_heat": 5,
+	"weekly_bundle": [["aether_core", 2], ["ur_fragment", 3], ["reforge_stone", 3], ["stone_affix_lock", 1]],
+	"milestones": [
+		{"marks": 5, "stars": 2, "bundle": [["ur_fragment", 2]]},
+		{"marks": 10, "stars": 2, "bundle": [["aether_core", 1]]},
+		{"marks": 25, "stars": 3, "bundle": [["ur_fragment", 4]]},
+		{"marks": 50, "stars": 3, "bundle": [["aether_core", 2], ["reforge_stone", 3]]},
+		{"marks": 80, "stars": 4, "bundle": [["ur_fragment", 6], ["stone_affix_lock", 1]]},
+		{"marks": 120, "stars": 4, "bundle": [["aether_core", 3], ["ur_fragment", 6]]},
+		{"marks": 160, "stars": 5, "bundle": [["aether_core", 4], ["stone_affix_lock", 2]]},
+		{"marks": 200, "stars": 6, "bundle": [["aether_core", 6], ["ur_fragment", 10]]}
+	]
+}

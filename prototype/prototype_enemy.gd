@@ -558,7 +558,8 @@ func _begin_skill(skill: Dictionary) -> bool:
         skill_direction = global_transform.basis.z
     else:
         _face(skill_direction)
-    if archetype_id == "highland_ancient_dragon" and boss_phase == 2:
+    var in_arena: bool = has_meta("arena_center")  # trùm vùng đánh trong đấu trường, không có địa hình của vùng
+    if archetype_id == "highland_ancient_dragon" and boss_phase == 2 and not in_arena:
         destination.y = R7Layout.height(Vector2(destination.x, destination.z))
     skill_origin = origin
     skill_target_position = destination
@@ -579,9 +580,10 @@ func _begin_skill(skill: Dictionary) -> bool:
     var at := skill_target_position
     var dimensions := Vector2.ONE * (radius * 2.0)
     if skill["id"] == "isles_tsunami":
-        var beach: Vector2 = R5Layout.BOSS_BEACH
+        var arena: Vector3 = get_meta("arena_center", Vector3.ZERO)
+        var beach: Vector2 = Vector2(arena.x, arena.z) if in_arena else R5Layout.BOSS_BEACH
         var lane_x: float = clampf(destination.x, beach.x - 6.0, beach.x + 6.0)
-        skill_origin = Vector3(lane_x, R5Layout.height(beach), beach.y - 9.0)
+        skill_origin = Vector3(lane_x, arena.y if in_arena else R5Layout.height(beach), beach.y - 9.0)
         skill_target_position = Vector3(lane_x, skill_origin.y, beach.y + 9.0)
         origin = skill_origin
         destination = skill_target_position
@@ -612,6 +614,9 @@ func _begin_skill(skill: Dictionary) -> bool:
             var offset: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * float(index) / 4.0 + PI * 0.25) * 5.5
             var point: Vector3 = destination + offset
             var ground: Vector2 = Vector2(point.x, point.z)
+            if in_arena:
+                _add_ground_strike(point, radius, element, _meteor_points)
+                continue
             if not R7Layout.in_arena(ground):
                 ground = R7Layout.CALDERA + (ground - R7Layout.CALDERA).limit_length(R7Layout.ARENA_RADIUS - 1.0)
             _add_ground_strike(Vector3(ground.x, R7Layout.height(ground), ground.y), radius, element, _meteor_points)

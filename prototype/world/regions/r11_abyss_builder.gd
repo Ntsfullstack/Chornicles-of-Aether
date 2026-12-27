@@ -6,6 +6,7 @@ extends "res://prototype/world/regions/late_region_builder.gd"
 const L := preload("res://prototype/world/regions/r11_layout.gd")
 const HouseKit := preload("res://prototype/world/village_house_kit.gd")
 const RiftGate := preload("res://prototype/world/rift_gate.tscn")
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const MIRROR := preload("res://world/shared/abyss_mirror.gdshader")
 const ENV := "res://assets/custom/environment/"
 const GLASS_ART := "res://assets/custom/environment/glass/"
@@ -282,7 +283,10 @@ func sync_story(quests: QuestManager) -> void:
 	nyx.play("Sit_Floor_Idle" if nyx.has_anim("Sit_Floor_Idle") else "Idle_B")
 	block(nyx.position, 0.8, 2.0)
 	NameTag.attach(nyx, "Nyx", "Người gác phía bên này", 2.9)
-	_host.npcs.append({"node": nyx, "prompt": "Nói với Nyx", "action": Callable(_host, "_show_combat_text").bind("Đèn vẫn sáng. Ngươi cứ đi đi, vì sao nhỏ.")})
+	# Từ bản 2.5 Nyx giữ Khế Ước Vực Thẳm (cổng còn lại ở Làng Lam Vụ).
+	var talk: Callable = Callable(_host, "_endgame_open_pact") if Release.feature("abyss_pact") \
+		else Callable(_host, "_show_combat_text").bind("Đèn vẫn sáng. Ngươi cứ đi đi, vì sao nhỏ.")
+	_host.npcs.append({"node": nyx, "prompt": "Nói với Nyx", "action": talk})
 
 
 func _build_lanterns() -> void:

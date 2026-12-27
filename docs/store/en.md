@@ -142,7 +142,7 @@ Playable without a connection. No ads. Optional cloud save.
 **Có gì mới:**
 
 ```
-• Boss Rush: 10 tiers against the clock
+• Boss Rush: 20 tiers against the clock
 • Star Levels: keep growing after level 100
 • Weekly rewards and new titles
 ```
@@ -202,3 +202,19 @@ Playable without a connection. No ads. Optional cloud save.
 - Tên: The Abyss
 - Câu ngắn: The end of Nyx's story. Will you open the door?
 - Câu dài: Step through the rift, light three lanterns and meet Nyx beneath the Inverted Lighthouse in the final chapter.
+
+## Bản 2.5
+
+**Có gì mới:**
+
+```
+• Abyss Pact: fight ten region bosses again
+• Eight handicaps, chosen by you
+• A boss of the week, reward milestones and new titles
+```
+
+**Sự kiện trong ứng dụng (App Store):**
+
+- Tên: The Abyss Pact
+- Câu ngắn: Set your own rules. Face ten bosses again.
+- Câu dài: Sign a pact with Nyx, choose your own handicaps and beat the shadows of ten bosses for greater rewards.
