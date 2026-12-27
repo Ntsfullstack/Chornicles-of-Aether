@@ -9,6 +9,8 @@ extends RefCounted
 
 signal changed
 signal leveled_up(new_level: int)
+## Cấp Sao (bản 2.1): sau cấp 100, EXP tích thành Cấp Sao không giới hạn.
+signal star_gained(new_star: int)
 
 const ATTRIBUTES := ["str", "vit", "int", "agi"]
 const ATTRIBUTE_NAMES := {"str": "Sức mạnh", "vit": "Thể chất", "int": "Trí tuệ", "agi": "Nhanh nhẹn"}
@@ -41,6 +43,8 @@ var breakthrough_ready: bool = false
 var breakthrough_trial_active: bool = false
 var breakthrough_trial: Dictionary = {}
 var tu_vi: int = 0
+var star_level: int = 0
+var star_exp: int = 0
 var total_exp_earned: int = 0
 var martial_mastery: Dictionary = {}
 var martial_node_levels: Dictionary = {}
@@ -420,6 +424,51 @@ func shown_cap() -> int:
 	return maxi(level, mini(realm_cap(), max_level()))
 
 
+## ---------- Cấp Sao (bản 2.1) ----------
+## Mỗi Cấp Sao: +1 Điểm Sao, +0,2% Công và Máu (dừng cộng ở Sao 50, sau đó vẫn nhận Điểm Sao).
+const STAR_BONUS_CAP: int = 50
+const STAR_BONUS_PERCENT: float = 0.2
+## Trước bản 2.1 EXP dư ở cấp 100 vẫn để dành, tối đa chừng này Cấp Sao.
+const STAR_BANK: int = 5
+
+
+static func star_need(star: int) -> int:
+	return 100000 + 4000 * maxi(0, star)
+
+
+func stars_open() -> bool:
+	return level >= MAX_LEVEL and Release.feature("star_level")
+
+
+## EXP cần cho mốc kế tiếp và EXP đang có, dùng cho mọi thanh EXP (cấp thường hoặc Cấp Sao).
+func bar_need() -> int:
+	return star_need(star_level) if stars_open() else exp_to_next(level)
+
+
+func bar_exp() -> int:
+	return star_exp if stars_open() else xp
+
+
+func star_bonus_percent() -> float:
+	return float(mini(star_level, STAR_BONUS_CAP)) * STAR_BONUS_PERCENT if stars_open() else 0.0
+
+
+func _gain_star_exp(amount: int) -> void:
+	star_exp += amount
+	if not stars_open():
+		var bank: int = 0
+		for i: int in STAR_BANK:
+			bank += star_need(star_level + i)
+		star_exp = mini(star_exp, bank)
+		return
+	while star_exp >= star_need(star_level):
+		star_exp -= star_need(star_level)
+		star_level += 1
+		star_points += 1
+		invalidate_derived()
+		star_gained.emit(star_level)
+
+
 func add_exp(amount: int) -> int:
 	var cap: int = max_level()
 	var gained_levels := 0
@@ -427,6 +476,7 @@ func add_exp(amount: int) -> int:
 	total_exp_earned += gained
 	if level >= MAX_LEVEL:
 		tu_vi = ProgressionSystem.target_tu_vi(total_exp_earned)
+		_gain_star_exp(gained)
 		changed.emit()
 		return 0
 	var xp_before: int = xp
@@ -827,6 +877,9 @@ func _compute_derived() -> Dictionary:
 	# Items (Đợt B6): Codex Stat Bonus từ Sổ Tay — +% ATK (Sổ Quái) / +% HP (Sổ Cá) / + Sức mạnh kỹ năng & Chí mạng (vùng 100%).
 	var codex: Dictionary = codex_bonus(); hp *= 1.0 + float(codex.hp_percent) * 0.01; atk *= 1.0 + float(codex.atk_percent) * 0.01; crit += float(codex.crit); bonuses["skill_power"] = float(bonuses.get("skill_power", 0.0)) + float(codex.skill_power) * 0.01
 	crit += awakening_tier * AWAKENING_CRIT_PER_TIER
+	var star_bonus: float = 1.0 + star_bonus_percent() * 0.01
+	hp *= star_bonus
+	atk *= star_bonus
 	var reduction := clampf(armor / (armor + 100.0) + float(bonuses.get("damage_reduction", 0.0)), 0.0, 0.8)
 	return {
 		"hp": roundf(hp),
@@ -1465,7 +1518,7 @@ func to_dict() -> Dictionary:
 		eq[slot] = _save_entry(entry) if entry != null else null
 	return {"character_id": character_id, "player_name": player_name, "weapon_element": weapon_element, "level": level, "xp": xp, "awakening_tier": awakening_tier, "attributes": attributes, "attribute_points": attribute_points,
 		"skill_points": skill_points, "skill_levels": skill_levels, "skill_two": _equipped_skill_two, "skill_one": _equipped_skill_one, "equipped": eq, "inventory": inv, "gold": gold,
-		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "total_exp_earned": total_exp_earned,
+		"realm_index": realm_index, "breakthrough_ready": breakthrough_ready, "tu_vi": tu_vi, "star_level": star_level, "star_exp": star_exp, "total_exp_earned": total_exp_earned,
 		"breakthrough_trial_active": breakthrough_trial_active, "breakthrough_trial": breakthrough_trial,
 		"martial_mastery": martial_mastery, "equipped_martial_arts": equipped_martial_arts, "inner_art_slots": inner_art_slots,
 		"martial_node_levels": martial_node_levels,
@@ -1518,6 +1571,8 @@ func from_dict(d: Dictionary) -> void:
 	var saved_trial: Variant = d.get("breakthrough_trial", {})
 	breakthrough_trial = saved_trial.duplicate(true) if saved_trial is Dictionary else {}
 	tu_vi = maxi(0, int(d.get("tu_vi", 0)))
+	star_level = maxi(0, int(d.get("star_level", 0)))
+	star_exp = maxi(0, int(d.get("star_exp", 0)))
 	total_exp_earned = maxi(0, int(d.get("total_exp_earned", 0)))
 	var saved_mastery: Variant = d.get("martial_mastery", {})
 	martial_mastery = saved_mastery.duplicate() if saved_mastery is Dictionary else {}

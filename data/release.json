@@ -53,6 +53,10 @@
 			"id": "2.0", "level_cap": 100, "chapter": 9,
 			"regions": ["r6_temple", "r7_highland"],
 			"dungeons": ["temple_catacomb", "highland_lair"]
+		},
+		{
+			"id": "2.1", "level_cap": 100, "chapter": 9,
+			"features": ["star_level", "boss_rush"]
 		}
 	]
 }

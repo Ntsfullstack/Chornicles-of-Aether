@@ -1554,15 +1554,21 @@ func _build_shared_stash_visuals(chest: Node3D) -> void:
 const Release := preload("res://prototype/rpg/release_gate.gd")
 const RIFT_GATE_AT := Vector3(-17.5, 0.0, -19.5)
 const SPIRE_GATE_AT := Vector3(5.0, 0.0, -23.5)
+const RUSH_GATE_AT := Vector3(28.5, 0.0, -21.5)
+const RUSH_GATE_YAW: float = -20.0
 const ENDGAME_PORTAL := "res://assets/custom/dungeons/dng_world_portal.glb"
 ## Cỡ khung cổng (mô hình gốc rộng 5,2 m, cao 4,6 m).
 const ENDGAME_GATE_SCALE := 1.1
 var rift_gate: Node3D
 var spire_gate: Node3D
+var rush_gate: Node3D
 
 func _add_endgame_gates(host: Node3D) -> void:
     rift_gate = _endgame_gate(host, "AetherRiftGate", RIFT_GATE_AT, 20.0, "temple_catacomb", Color("#B07CFF"),
         "Rạn Nứt Aether", "Vào Rạn Nứt Aether", "_endgame_open_rift")
+    if Release.feature("boss_rush"):
+        rush_gate = _endgame_gate(host, "BossRushGate", RUSH_GATE_AT, RUSH_GATE_YAW, "highland_lair", Color("#FF7A59"),
+            "Liên Trảm Thủ Lĩnh", "Đấu Liên Trảm Thủ Lĩnh", "_endgame_open_boss_rush")
     if not Release.feature("spire"):
         return
     spire_gate = _endgame_gate(host, "AetherSpireGate", SPIRE_GATE_AT, -20.0, "peak_vault", Color("#FFD45C"),

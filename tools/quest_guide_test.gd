@@ -71,6 +71,14 @@ func _run() -> void:
 	for i: int in ceili(30.0 / guide.TICK):
 		guide._refresh_stray(guide.TICK)
 	_expect(guide.stray_nudges == 1, "đi lạc 30 giây được nhắc đúng một lần (%d)" % guide.stray_nudges)
+	# Trong đấu trường (Rạn Nứt, Tháp…) nhiệm vụ ở ngoài: không hiện "2000 m".
+	game.char_stats.level = 95
+	_expect(game.boss_rush.start(), "vào đấu trường")
+	await _settle()
+	_expect(not guide._arrow.visible and not guide._meters.visible, "trong đấu trường không chỉ mũi tên ra ngoài")
+	game.boss_rush.leave()
+	await _settle()
+	_expect(guide._arrow.visible, "về làng thì mũi tên hiện lại")
 	# Mọi nhiệm vụ chính đang theo dõi phải có điểm đến và gợi ý không lặp lại.
 	_expect(game.char_stats.ftue_flag("hint_attack") and game.char_stats.ftue_flag("hint_talk"), "bước đã xong được ghi nhớ")
 	game.char_stats.tutorial_stage = 99

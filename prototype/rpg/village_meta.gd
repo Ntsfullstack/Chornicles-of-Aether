@@ -465,7 +465,10 @@ static func trip_rewards(trip: Dictionary) -> Dictionary:
 	if rng.randf() < clampf(float(spec.get("lock_chance", 0.15)) * mult, 0.0, 1.0):
 		items["stone_affix_lock"] = 1
 	var lv: int = maxi(1, int(trip.get("level", 1)))
-	var xp_gain: int = roundi(float(CharacterStats.exp_to_next(lv)) * float(spec.get("exp_fraction", 0.35)) * mult)
+	var need: int = CharacterStats.exp_to_next(lv)
+	if lv >= CharacterStats.MAX_LEVEL and Release.feature("star_level"):
+		need = CharacterStats.star_need(0)
+	var xp_gain: int = roundi(float(need) * float(spec.get("exp_fraction", 0.35)) * mult)
 	return {"gold": roundi(float(spec.get("gold", 0)) * mult), "items": items, "exp": maxi(0, xp_gain)}
 
 

@@ -1,0 +1,19 @@
+{
+	"unlock_level": 90,
+	"max_tier": 20,
+	"origin": [2000, 0, 760],
+	"order": ["lighthouse", "coast_grotto", "swamp_crypt", "mushroom_cave", "peak_vault", "snow_cave", "isles_fortress", "temple_catacomb", "highland_lair"],
+	"boss_hp": 0.45,
+	"boss_attack": 0.85,
+	"hp_per_tier": 0.12,
+	"attack_per_tier": 0.05,
+	"rest_seconds": 3.0,
+	"rest_heal": 0.35,
+	"gold": 6000,
+	"gold_per_tier": 600,
+	"exp": 40000,
+	"exp_per_tier": 4000,
+	"first_star_points": 2,
+	"first_bundle": [["aether_core", 1], ["ur_fragment", 2]],
+	"weekly_bundle": [["aether_core", 2], ["ur_fragment", 4], ["reforge_stone", 3], ["stone_affix_lock", 1]]
+}

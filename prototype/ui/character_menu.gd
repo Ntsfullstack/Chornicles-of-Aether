@@ -714,18 +714,22 @@ func _build_equipment() -> void:
 
     var title := CozyTheme.label_style(Label.new(), 29, CozyTheme.WOOD_DARK)
     title.text = "%s  ·  Cấp %d" % [CharacterDB.display_name(stats.character_id), stats.level]
+    if stats.stars_open():
+        title.text = "%s  ·  %s" % [CharacterDB.display_name(stats.character_id), Loc.t("Cấp Sao %d") % stats.star_level]
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     center.add_child(title)
     var xp := ProgressBar.new()
-    xp.max_value = CharacterStats.exp_to_next(stats.level)
-    xp.value = stats.xp
+    xp.max_value = maxi(1, stats.bar_need())
+    xp.value = stats.bar_exp()
     xp.custom_minimum_size = Vector2(260, 14)
     xp.show_percentage = false
     xp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     center.add_child(xp)
     var xp_label := CozyTheme.label_style(Label.new(), 17, CozyTheme.INK_SOFT, false)
-    xp_label.text = "EXP %d / %d" % [stats.xp, CharacterStats.exp_to_next(stats.level)]
+    xp_label.text = "EXP %d / %d" % [stats.bar_exp(), stats.bar_need()]
+    if stats.stars_open():
+        xp_label.text += "  ·  " + Loc.t("Sao: +%s%% Công và Máu") % String.num(stats.star_bonus_percent(), 1)
     xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     center.add_child(xp_label)
     _preview = CharacterPreview.new()

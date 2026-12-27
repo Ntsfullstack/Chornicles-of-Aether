@@ -676,6 +676,76 @@
       "title": "Đỉnh Tháp Aether",
       "category": "dungeon",
       "icon": "dungeon-gate"
+    },
+    {
+      "id": "boss_rush_1", "release": "2.1",
+      "name": "Liên Trảm · Bậc 1",
+      "description": "Thắng bậc 1 Liên Trảm Thủ Lĩnh.",
+      "metric": "boss_rush_tier",
+      "target": 1,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Kẻ Săn Thủ Lĩnh",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "boss_rush_5", "release": "2.1",
+      "name": "Liên Trảm · Bậc 5",
+      "description": "Thắng bậc 5 Liên Trảm Thủ Lĩnh.",
+      "metric": "boss_rush_tier",
+      "target": 5,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "boss_rush_10", "release": "2.1",
+      "name": "Liên Trảm · Bậc 10",
+      "description": "Thắng bậc 10 Liên Trảm Thủ Lĩnh.",
+      "metric": "boss_rush_tier",
+      "target": 10,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Bất Bại Liên Trảm",
+      "category": "dungeon",
+      "icon": "dungeon-gate"
+    },
+    {
+      "id": "star_level_10", "release": "2.1",
+      "name": "Cấp Sao 10",
+      "description": "Đạt Cấp Sao 10.",
+      "metric": "star_level",
+      "target": 10,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Kẻ Mang Sao",
+      "category": "combat",
+      "icon": "star-formation"
+    },
+    {
+      "id": "star_level_50", "release": "2.1",
+      "name": "Cấp Sao 50",
+      "description": "Đạt Cấp Sao 50.",
+      "metric": "star_level",
+      "target": 50,
+      "reward": {
+        "gold": 5000,
+        "items": []
+      },
+      "title": "Vì Sao Bất Diệt",
+      "category": "combat",
+      "icon": "star-formation"
     }
   ],
   "categories": [

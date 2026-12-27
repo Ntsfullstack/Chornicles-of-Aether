@@ -2733,6 +2733,7 @@ func _setup_character_stats(saved: Dictionary) -> void:
     if router_name != null and router_name.params.has("player_name") and saved.is_empty():
         char_stats.player_name = str(router_name.params.player_name).strip_edges().left(16)
     char_stats.leveled_up.connect(_on_level_up)
+    char_stats.star_gained.connect(_on_star_gained)
     char_stats.changed.connect(_on_stats_changed)
     player.bind_stats(char_stats)
     _sync_weapon_visual()
@@ -3372,10 +3373,12 @@ func _update_progress_hud() -> void:
     if level_label != null:
         level_label.text = str(char_stats.level)
     if exp_bar != null:
-        exp_bar.max_value = CharacterStats.exp_to_next(char_stats.level)
-        exp_bar.value = char_stats.xp
+        exp_bar.max_value = maxi(1, char_stats.bar_need())
+        exp_bar.value = char_stats.bar_exp()
     if realm_label != null:
         realm_label.text = "%s · Trần %d" % [char_stats.realm_name(), char_stats.shown_cap()]
+        if char_stats.stars_open():
+            realm_label.text = "%s · %s" % [Loc.t(char_stats.realm_name()), Loc.t("Cấp Sao %d") % char_stats.star_level]
     if breakthrough_button != null:
         breakthrough_button.visible = char_stats.level >= char_stats.realm_cap() and char_stats.level < CharacterStats.max_level() \
             and not is_instance_valid(boss_frame)  # khung boss neo giữa đè lên nút này
@@ -3398,6 +3401,13 @@ func _update_progress_hud() -> void:
         ftue.mark_badges_dirty()  # chấm đỏ thông minh: FtueDirector tính lại tối đa 2 lần/giây
     elif bag_badge != null:
         bag_badge.visible = char_stats.has_unspent_points()
+
+func _on_star_gained(star: int) -> void:
+    Sfx.ui(&"level_up")
+    player.refresh_stats(true)
+    VFX.level_up(player)
+    _show_progress_banner(Loc.t("Cấp Sao %d · +1 Điểm Sao") % star)
+
 
 func _on_level_up(new_level: int) -> void:
     quest_manager.set_player_level(new_level)
@@ -4257,6 +4267,8 @@ func _achievement_metrics() -> Dictionary:
         fish += int(char_stats.fishing_catches[key])
     metrics["fish"] = fish
     metrics["spire_floor"] = _endgame_spire_floor()  # Endgame B5: mốc Tháp Aether
+    metrics["boss_rush_tier"] = int(boss_rush.highest_tier) if boss_rush != null else 0
+    metrics["star_level"] = char_stats.star_level
     for value: Variant in Achievements.defs():
         var metric: String = str((value as Dictionary)["metric"])
         if metric.begins_with("quest:"):
@@ -5266,9 +5278,11 @@ func _items_sync_codex() -> void:
 ## Save: khóa "endgame" = {spire_highest_floor, spire_claimed, spire_aura, difficulty_clears, rift}.
 const AetherRiftScript := preload("res://prototype/world/aether_rift.gd")
 const AetherSpireScript := preload("res://prototype/world/aether_spire.gd")
+const BossRushScript := preload("res://prototype/world/boss_rush.gd")
 const ENDGAME_AURA_COLORS: Array[Color] = [Color("#9FE9FF"), Color("#FFD86B")]
 var aether_rift: Node
 var aether_spire: Node
+var boss_rush: Node
 var _endgame_saved: Dictionary = {}
 var _endgame_aura: SkillFxNode
 var _endgame_aura_tier: int = 0
@@ -5284,6 +5298,10 @@ func _endgame_setup() -> void:
     aether_spire.name = "AetherSpire"
     add_child(aether_spire)
     aether_spire.setup(self)
+    boss_rush = BossRushScript.new()
+    boss_rush.name = "BossRush"
+    add_child(boss_rush)
+    boss_rush.setup(self)
     _endgame_apply_saved()
 
 func _endgame_load(data: Dictionary) -> void:
@@ -5297,6 +5315,7 @@ func _endgame_apply_saved() -> void:
         instance_dungeon.restore_difficulty(_endgame_saved.get("difficulty_clears", {}))
     aether_spire.restore(_endgame_saved)
     aether_rift.restore(_endgame_saved.get("rift", {}))
+    boss_rush.restore(_endgame_saved.get("boss_rush", {}))
     _endgame_sync_aura()
 
 func _endgame_to_save() -> Dictionary:
@@ -5305,6 +5324,7 @@ func _endgame_to_save() -> Dictionary:
     var out: Dictionary = aether_spire.to_save()
     out["difficulty_clears"] = instance_dungeon.difficulty_to_save() if instance_dungeon != null else {}
     out["rift"] = aether_rift.to_save()
+    out["boss_rush"] = boss_rush.to_save()
     return out
 
 func _endgame_open_rift() -> void:
@@ -5315,6 +5335,10 @@ func _endgame_open_spire() -> void:
     if aether_spire != null:
         aether_spire.open_gate()
         _liveops_decorate_spire_gate()  # LiveOps C2: nút Bảng Xếp Hạng
+
+func _endgame_open_boss_rush() -> void:
+    if boss_rush != null:
+        boss_rush.open_gate()
 
 func _endgame_spire_floor() -> int:
     return int(aether_spire.highest_floor) if aether_spire != null else 0

@@ -10,6 +10,7 @@ const NameTagStyle := preload("res://prototype/world/name_tag.gd")
 const GOLD := Color("#FFD23F")
 const NEAR := 5.0             # đã tới nơi: ẩn mũi tên
 const EXIT_NEAR := 9.0
+const INSTANCE_REACH := 120.0
 const ORBIT := 1.9
 const BEACON_RANGE := 70.0
 const LOOK_AHEAD := 7.0
@@ -190,6 +191,8 @@ func _process(delta: float) -> void:
 
 func _refresh_target() -> void:
 	target = game._quest_target()
+	if game.in_instance() and target.is_finite() and _flat(game.player.global_position, target) > INSTANCE_REACH:
+		target = Vector3.INF  # đang ở hầm/đấu trường mà nhiệm vụ ở ngoài kia: chỉ đường lúc này chỉ gây rối
 	aim = target
 	if not target.is_finite():
 		return

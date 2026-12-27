@@ -1,6 +1,6 @@
 # Cẩm nang phát hành
 
-Tài liệu này giúp chủ dự án tự ra từng bản cập nhật mà không cần ai viết thêm mã. Nội dung của cả bảy bản đã làm xong; mỗi lần phát hành chỉ là mở thêm phần đã có sẵn.
+Tài liệu này giúp chủ dự án tự ra từng bản cập nhật mà không cần ai viết thêm mã. Nội dung của mọi bản trong bảng dưới đây đã làm xong; mỗi lần phát hành chỉ là mở thêm phần đã có sẵn.
 
 ## Lịch các bản
 
@@ -13,6 +13,7 @@ Tài liệu này giúp chủ dự án tự ra từng bản cập nhật mà khô
 | 1.4 | Chương 6–7 (Đồng Tuyết, Quần Đảo), Cuồng Chiến, thám hiểm | 70 |
 | 1.5 | Độ khó Ác Mộng, rèn trang bị UR, thưởng sổ sưu tầm | 70 |
 | 2.0 | Chương 8–9, hồi kết, hai hầm ngục | 100 |
+| 2.1 | Cấp Sao (lên tiếp sau cấp 100), Liên Trảm Thủ Lĩnh | 100 |
 
 Chi tiết nằm trong `data/release.json`. Chơi thử trước một bản trên máy tính: `godot --path . -- --release=1.2`.
 
