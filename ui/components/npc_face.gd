@@ -155,7 +155,9 @@ static func _clone(source: Node3D) -> Node3D:
 	var clone := source.duplicate(0) as Node3D
 	if clone == null:
 		return null
-	for child: Node in clone.find_children("*", "", true, false):
+	for child: Variant in clone.find_children("*", "", true, false):
+		if not is_instance_valid(child):  # con của một nút vừa xoá (chức danh nằm dưới bảng tên)
+			continue
 		if child is Label3D or child is GPUParticles3D or child is CPUParticles3D or child is CollisionShape3D \
 				or child is Area3D or child is Light3D or child is Camera3D or child is Decal or child is Sprite3D:
 			child.get_parent().remove_child(child)

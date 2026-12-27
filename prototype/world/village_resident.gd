@@ -4,6 +4,7 @@ const SPEECH_RADIUS := 4.0
 const ACTIVE_RADIUS := 25.0
 const LINE_SECONDS := 3.4
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 var speech: Label3D
 var speech_offset: float = 2.75
 var before_boss: Array[String] = []
@@ -39,13 +40,7 @@ func setup_speech() -> void:
     _visual_meshes.assign(model.find_children("*", "MeshInstance3D", true, false))
     speech = Label3D.new()
     speech.name = "SpeechBubble"
-    speech.font = CozyTheme.font(false, 700)
-    speech.font_size = 39
-    speech.pixel_size = 0.003
-    speech.outline_size = 12
-    speech.modulate = CozyTheme.CREAM
-    speech.outline_modulate = CozyTheme.OUTLINE
-    speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    NameTag.style_speech(speech)
     speech.top_level = true
     add_child(speech)
     speech.hide()
@@ -112,7 +107,8 @@ func update_speech(delta: float, nearby: bool, boss_defeated: bool) -> void:
         _boss_was_defeated = boss_defeated
         _spoken = 0
         _line_left = 0.0
-    if not nearby:
+    var mark := get_node_or_null("QuestMarker") as Label3D
+    if not nearby or (mark != null and mark.visible):  # đang có dấu !/? ngay trên tên: nhường chỗ
         if speech.visible:
             _line_left = 0.0
         speech.hide()

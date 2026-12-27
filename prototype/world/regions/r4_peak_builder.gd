@@ -1,6 +1,7 @@
 extends "res://prototype/world/regions/region_builder.gd"
 ## Đỉnh Tinh Tú (R4): địa hình chunk + cây thông MegaKit + trạm gác, tàn tích thiên văn, đài thiên văn.
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout := preload("res://prototype/world/regions/r4_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/mountain_ground.gdshader")
@@ -782,9 +783,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         npc.setup_speech()
         if id == "peak_scholar":
             ItemModels.hold(npc, "book_alchemy_2")
-        var label: Label3D = _npc_label(npc, "%s\n%s" % [npc_name, entry[3]], 2.75, 24)
-        label.visibility_range_end = 25.0
-        npc.speech_offset = 3.55
+        NameTag.attach(npc, npc_name, str(entry[3]), 2.75)
         var marker: Label3D = _npc_label(npc, "!", 4.28, 44)
         marker.modulate = CozyTheme.AMBER
         marker.hide()

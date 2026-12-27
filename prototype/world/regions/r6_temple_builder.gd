@@ -2,6 +2,7 @@ extends "res://prototype/world/regions/region_builder.gd"
 ## Thánh Điện Nhật Nguyệt (R6): quần đảo bay trên biển mây. Bến Cổng Sao, Vườn Mặt Trời, Vườn Mặt Trăng,
 ## Thánh Điện ở giữa, Nội Điện Nhật Thực (boss) bị phong ấn tới khi thắp cả hai bàn thờ.
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout := preload("res://prototype/world/regions/r6_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/sky_ground.gdshader")
@@ -820,8 +821,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
     add_child(npc)
     npc.configure("res://assets/kaykit/adventurers/characters/Mage.glb", "res://assets/kaykit/adventurers_extra/mage_texture_alt_C.png", "")
     npc.setup_speech()
-    _label(npc, "%s\nTư tế Thánh Điện" % npc_name, 2.75, 24).visibility_range_end = 25.0
-    npc.speech_offset = 3.55
+    NameTag.attach(npc, npc_name, "Tư tế Thánh Điện", 2.75)
     var marker: Label3D = _label(npc, "!", 4.28, 44)
     marker.modulate = CozyTheme.AMBER
     marker.hide()

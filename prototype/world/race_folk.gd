@@ -3,6 +3,7 @@ extends Node3D
 ## Dân Elf/Orc rải khắp các vùng (data/world/race_folk.json): đứng làm việc hoặc đi tuần,
 ## nói chuyện khi người chơi lại gần. Mặt đất được dò khi người chơi tới gần (địa hình tải theo ô).
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Resident := preload("res://prototype/world/village_resident.gd")
 const DATA := "res://data/world/race_folk.json"
 const BODY_SCALE := 1.3
@@ -77,17 +78,7 @@ func _spawn(entry: Dictionary) -> void:
         npc.queue_free()
         return
     npc.setup_speech()
-    npc.speech_offset = 2.55
-    var label := Label3D.new()
-    label.name = "NameTag"
-    label.text = "%s\n%s" % [str(entry["name"]), str(entry.get("title", ""))]
-    label.position.y = 2.15
-    label.modulate = CozyTheme.CREAM
-    label.outline_modulate = CozyTheme.OUTLINE
-    label.outline_size = 8
-    label.font_size = 26
-    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    npc.add_child(label)
+    NameTag.attach(npc, str(entry["name"]), str(entry.get("title", "")), 2.7)
     var route: Array = entry.get("route", [])
     var patrol: bool = route.size() > 1
     if patrol:

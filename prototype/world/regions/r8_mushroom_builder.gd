@@ -3,6 +3,7 @@ extends "res://prototype/world/regions/region_builder.gd"
 ## Nấm khổng lồ phát sáng dựng bằng code, cây cổ thụ tối, rễ, cỏ tím, hồ nước đen, Trại Thợ Hái Nấm,
 ## Tàn Tích Mũ Đỏ (tinh anh), Hõm Nữ Hoàng Nấm (boss), bào tử trôi.
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout := preload("res://prototype/world/regions/r8_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/mushroom_ground.gdshader")
@@ -625,8 +626,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         npc.configure(str(spec[3]), "", "")
         npc.scale = Vector3.ONE * float(spec[4])
         npc.setup_speech()
-        _label(npc, "%s\n%s" % [npc_name, spec[1]], 2.75, 24).visibility_range_end = 25.0
-        npc.speech_offset = 3.55
+        NameTag.attach(npc, npc_name, str(spec[1]), 2.75 * maxf(1.0, float(spec[4])))
         if not capture and host.has_method("_talk_mushroom_npc"):
             npcs.append({"node": npc, "home_yaw": 0.0, "prompt": "Nói với " + npc_name, "npc_name": npc_name,
                 "action": Callable(host, "_talk_mushroom_npc").bind(id, message)})

@@ -258,9 +258,8 @@ func equip_forged_weapon(data: Dictionary, weapon_scale: float) -> void:
 	var angle: Vector3 = Vector3.ZERO
 	match weapon_class:
 		"bow":
-			# Weapons Kit bow limbs run along X, Adventurers bow limbs along Z.
-			if model_name != "bow.gltf":
-				angle.y = PI / 2.0
+			# Weapons Kit bow limbs run along X, Adventurers bow limbs along Z. Dây cung quay về phía người bắn.
+			angle.y = PI if model_name == "bow.gltf" else -PI / 2.0
 		"crossbow":
 			# The two-handed shooting clip aims along the right slot's +X.
 			angle.y = PI / 2.0

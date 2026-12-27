@@ -2,6 +2,7 @@ extends "res://prototype/world/regions/region_builder.gd"
 ## Quần Đảo Hải Tặc (R5): địa hình chunk (nước sâu = vách vô hình), cảng Gió Muối, Đảo Dừa Gãy,
 ## Pháo Đài Đầu Lâu, Vịnh Xác Tàu. Mặt biển dùng chung tấm nước của R2.
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout := preload("res://prototype/world/regions/r5_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/island_ground.gdshader")
@@ -555,7 +556,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
             holder.add_child(model)
             model.position = Vector3.ZERO
             _play_idle(model)
-        _label(holder, "%s\n%s" % [npc_name, entry[2]], 2.75, 24).visibility_range_end = 25.0
+        NameTag.attach(holder, npc_name, str(entry[2]), 2.75)
         var marker: Label3D = _label(holder, "!", 4.0, 44)
         marker.modulate = CozyTheme.AMBER
         marker.hide()

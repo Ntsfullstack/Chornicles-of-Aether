@@ -845,8 +845,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         npc.configure(str(spec[3]), str(spec[4]) if ResourceLoader.exists(str(spec[4])) else "", "")
         npc.scale = Vector3.ONE * float(spec[5])
         npc.setup_speech()
-        _label(npc, "%s\n%s" % [npc_name, spec[1]], 2.75 / float(spec[5]), 24).visibility_range_end = 25.0
-        npc.speech_offset = 3.55
+        NameTag.attach(npc, npc_name, str(spec[1]), 2.75)
         var marker: Label3D = _label(npc, "!", 4.28 / float(spec[5]), 44)
         marker.modulate = CozyTheme.AMBER
         marker.hide()

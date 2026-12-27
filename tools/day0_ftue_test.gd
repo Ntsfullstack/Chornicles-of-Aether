@@ -304,17 +304,12 @@ func _run() -> void:
 func _expect_stage_hud(game: Main, stage: int) -> void:
     var hud: Control = game.hud_root
     var buttons: Dictionary = game.action_buttons
-    var always: Array = [game.joystick, buttons["attack"], hud.get_node("PlayerStatus")]
+    # Nút chính hiện đủ ở mọi bậc: người chơi mới không được thấy HUD trống.
+    var always: Array = [game.joystick, buttons["attack"], hud.get_node("PlayerStatus"), buttons["skill_one"], buttons["dodge"],
+        buttons["potion_health"], buttons["potion_mana"], hud.get_node("Bag"), hud.get_node("Map"), game.quest_panel, hud.get_node("Gear"),
+        buttons["skill_two"], buttons["ultimate"]]
     for control: Control in always:
         _expect(control.visible, "stage %d: %s visible" % [stage, control.name])
-    var by_stage: Dictionary = {
-        1: [buttons["skill_one"], buttons["dodge"]],
-        2: [buttons["potion_health"], buttons["potion_mana"], hud.get_node("Bag"), hud.get_node("Map"), game.quest_panel, hud.get_node("Gear")],
-        3: [buttons["skill_two"], buttons["ultimate"]],
-    }
-    for needed: int in by_stage:
-        for control: Control in by_stage[needed]:
-            _expect(control.visible == (stage >= needed), "stage %d: %s %s" % [stage, control.name, "visible" if stage >= needed else "hidden"])
     _expect(buttons["fire_seal"].visible == (stage >= 4 and game.player.can_use_mystic("fire_seal")), "stage %d: fire seal follows unlock" % stage)
     _expect(buttons["mount"].visible == (stage >= 4 and game.player.can_use_mystic("taming")), "stage %d: mount follows unlock" % stage)
     _expect(not buttons.has("double_jump"), "no double jump button")

@@ -390,7 +390,11 @@ func _fill_skills(ids: Array) -> void:
         n.text = str(sd.get("name", sid))
         txt.add_child(n)
         var dl := CozyTheme.label_style(Label.new(), 16, CozyTheme.INK_SOFT, false, 0)
-        var desc := str(sd.get("desc", "")).replace("Nội tại: ", "").replace("Chiêu cuối: ", "")
+        # Dịch cả câu trước rồi mới bỏ nhãn "Nội tại:"/"Chiêu cuối:" (cắt trước thì không khớp bảng dịch).
+        var source := str(sd.get("desc", ""))
+        var desc := Loc.t(source)
+        if source.begins_with("Nội tại: ") or source.begins_with("Chiêu cuối: "):
+            desc = desc.substr(desc.find(":") + 1).strip_edges()
         dl.text = desc.left(1).to_upper() + desc.substr(1)
         dl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
         dl.custom_minimum_size.x = 100

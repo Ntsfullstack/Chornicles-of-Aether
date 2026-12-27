@@ -51,7 +51,7 @@ func _settle(n: int = 8) -> void:
 
 func _run() -> void:
     var args: PackedStringArray = OS.get_cmdline_user_args()
-    var out: String = args[0] if args.size() > 0 else "/tmp"
+    var out: String = args[0] if args.size() > 0 else OS.get_temp_dir()
     Loc.apply(args[1] if args.size() > 1 and not args[1].begins_with("--") else Loc.current())
     SaveSystem.enabled = false
     var game: Node = GameScene.instantiate()
@@ -153,6 +153,15 @@ func _run() -> void:
     await _settle()
     _scan(main_menu, "settings")
     main_menu.queue_free()
+    # Màn chọn nhân vật: đủ mọi lớp (chữ kỹ năng khác nhau từng lớp).
+    var select: CharacterSelect = load("res://prototype/ui/character_select.gd").new()
+    root.add_child(select)
+    await _settle()
+    for id: String in CharacterDB.ORDER:
+        select._select(id)
+        await _settle()
+        _scan(select, "select_" + id)
+    select.queue_free()
     var same := FileAccess.open(out + "/i18n_unchanged.json", FileAccess.WRITE)
     same.store_string(JSON.stringify(unchanged, "\t"))
     var file := FileAccess.open(out + "/i18n_missing.json", FileAccess.WRITE)

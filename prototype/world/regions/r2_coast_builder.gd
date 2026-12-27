@@ -1,6 +1,7 @@
 class_name R2CoastBuilder
 extends "res://prototype/world/regions/region_builder.gd"
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout: GDScript = preload("res://prototype/world/regions/r2_layout.gd")
 const Chunk: GDScript = preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground: Shader = preload("res://world/shared/ground.gdshader")
@@ -454,9 +455,7 @@ func _build_npcs() -> void:
             npc.waypoints = [npc.position, _grounded(npc.position + Vector3(4, 0, 2))]
             npc.motion_speed = 1.4
             npc.stop_seconds = 2.5
-        var label: Label3D = _label(npc, "%s\n%s" % [npc_name, entry[3]], 2.75, 24)
-        label.visibility_range_end = 25.0
-        npc.speech_offset = 3.55
+        NameTag.attach(npc, npc_name, str(entry[3]), 2.75)
         var marker: Label3D = _label(npc, "!", 4.28, 44)
         marker.modulate = CozyTheme.AMBER
         marker.hide()

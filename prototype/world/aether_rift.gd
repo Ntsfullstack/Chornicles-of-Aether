@@ -682,7 +682,7 @@ func _liveops_room_banner(title: String) -> void:
         return
     var head: Label3D = null
     for node: Node in arena.find_children("*", "Label3D", true, false):
-        if (node as Label3D).text == title.to_upper():
+        if (node as Label3D).text == Loc.t(title).to_upper():
             head = node as Label3D
             break
     if head == null:

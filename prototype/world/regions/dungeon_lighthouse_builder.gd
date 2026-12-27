@@ -55,7 +55,7 @@ func build_dungeon(host: Node3D, key: String, origin: Vector3, map: MapAreaScrip
             room.add_child(chest)
             chest.build(Color("#F7D59F"))
             room.collision_box(chest.position + Vector3.UP * 0.32, Vector3(1.4, 0.64, 1.0))
-            _chest_label = _label(room, "Rương " + title.trim_prefix("Hầm "), chest.position + Vector3.UP * 1.5)
+            _chest_label = _label(room, _chest_title(), chest.position + Vector3.UP * 1.5)
     _batch_static_geometry()
     for spec: Dictionary in room_specs:
         var room: Library = rooms[str(spec["id"])]
@@ -63,7 +63,7 @@ func build_dungeon(host: Node3D, key: String, origin: Vector3, map: MapAreaScrip
             var next: String = spec["doors"][side]
             if room_specs.find(spec) < _room_index(next):
                 _build_gate(room, side, str(spec["id"]), capture)
-    _label(rooms[first_room], title.to_upper(), Vector3(-3.7, 2.55, 3.3))
+    _label(rooms[first_room], Loc.t(title).to_upper(), Vector3(-3.7, 2.55, 3.3))
 
 static func load_spec(key: String) -> Dictionary:
     var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
@@ -288,8 +288,12 @@ func _set_torch(index: int, lit: bool, color: Color) -> void:
     puzzle_flames[index].visible = lit
     puzzle_labels[index].modulate = color.lightened(0.24) if lit else Color.WHITE
 
+## Dịch từng phần rồi mới ghép: chuỗi ghép sẵn không có trong bảng dịch.
+func _chest_title() -> String:
+    return Loc.t("Rương thưởng · ") + Loc.t(title)
+
 func mark_chest(claimed: bool, animate: bool = false) -> void:
-    _chest_label.text = "Rương đã mở" if claimed else "Rương " + title.trim_prefix("Hầm ")
+    _chest_label.text = "Rương đã mở" if claimed else _chest_title()
     _chest_label.modulate = Color("#B5ABA6") if claimed else OPEN_COLOR
     chest.set_open(claimed, animate)
 

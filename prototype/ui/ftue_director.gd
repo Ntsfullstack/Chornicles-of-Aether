@@ -3,13 +3,15 @@ extends Node
 ## "FTUE Đợt A" cuối prototype_main.gd).
 ##  • A2 Cảnh mở màn Hố Sao Băng: Chơi mới đứng ở rìa nam Hố Sao Băng (khe đường mòn về Cổng Bắc),
 ##    2 Sói Lam Vụ 40 HP lao tới → nhặt Mảnh Aether phát sáng → Eira (đứng đón ở Cổng Bắc) dẫn vào làng.
-##  • A2 Progressive HUD: Control trong group "tutorial_hud_<n>" chỉ hiện khi tutorial_stage >= n.
+##  • A2 HUD: nút chính hiện đủ NGAY từ đầu (giấu dần làm người chơi tưởng game lỗi). Chỉ nút phụ (Ấn Lửa, Cưỡi)
+##    và thanh gợi ý còn theo bậc: Control trong group "tutorial_hud_<n>" chỉ hiện khi tutorial_stage >= n.
 ##  • A3 Thẻ "Mặc ngay", quà Eira cuối ch1_return (3 điểm kỹ năng + 1 điểm sao, một lần) + chấm sáng chỉ đường.
 ##  • A7 Chấm đỏ có số trên nút Túi đồ + thanh "Hành Trình Trưởng Thành" dưới Quest Tracker.
 
 const SmartBadges := preload("res://prototype/ui/smart_badges.gd")
 const QuickEquipBannerScript := preload("res://prototype/ui/quick_equip_banner.gd")
 const GrowthHintBarScript := preload("res://prototype/ui/growth_hint_bar.gd")
+const QuestGuideScript := preload("res://prototype/ui/quest_guide.gd")
 const R1Layout := preload("res://prototype/world/regions/r1_layout.gd")
 
 const OPENING_QUEST := "ch0_awakening"
@@ -31,6 +33,7 @@ const BADGE_FORCE_INTERVAL: float = 5.0
 
 var game: Node
 var stats: CharacterStats
+var guide: Node3D  # mũi tên chỉ đường + gợi ý bấm nút
 var fresh_opening: bool = false
 var opening_hits: int = 0
 var opening_enemies: Array[PrototypeEnemy] = []
@@ -77,11 +80,10 @@ func setup(main: Node, opening: bool) -> void:
 func build_hud() -> void:
     var hud: Control = game.hud_root
     var buttons: Dictionary = game.action_buttons
-    _tag(0, [hud.get_node_or_null("PlayerStatusBg"), hud.get_node_or_null("PlayerStatus"), game.joystick, buttons.get("attack")])
-    _tag(1, [buttons.get("skill_one"), buttons.get("dodge"), game.minimap])
-    _tag(2, [buttons.get("potion_health"), buttons.get("potion_mana"), hud.get_node_or_null("Bag"),
-        hud.get_node_or_null("Map"), hud.get_node_or_null("Quest"), hud.get_node_or_null("Gear"), game.quest_panel])
-    _tag(3, [buttons.get("skill_two"), buttons.get("ultimate")])
+    _tag(0, [hud.get_node_or_null("PlayerStatusBg"), hud.get_node_or_null("PlayerStatus"), game.joystick, buttons.get("attack"),
+        buttons.get("skill_one"), buttons.get("dodge"), game.minimap, buttons.get("potion_health"), buttons.get("potion_mana"),
+        hud.get_node_or_null("Bag"), hud.get_node_or_null("Map"), hud.get_node_or_null("Quest"), hud.get_node_or_null("Gear"),
+        game.quest_panel, buttons.get("skill_two"), buttons.get("ultimate")])
     # Nút phụ: tự ẩn/hiện theo mở khoá mỗi khung hình trong prototype_main._process (AND với bậc HUD).
     for key: String in ["fire_seal", "mount"]:
         var button: Control = buttons.get(key)
@@ -135,6 +137,10 @@ func start() -> void:
     _restore_opening_world()
     apply_hud()
     mark_badges_dirty()
+    if not bool(game.training_mode):
+        guide = QuestGuideScript.new()
+        game.add_child(guide)
+        guide.setup(game, self)
 
 
 # ---------------------------------------------------------------- Hố Sao Băng
@@ -390,10 +396,7 @@ func set_stage(value: int) -> void:
     apply_hud()
     if previous < 1 and next >= 1 and next < DONE_STAGE:
         _pulse([game.action_buttons.get("skill_one"), game.action_buttons.get("dodge")], 6.0)
-    if next == 2:
-        _show_toast("Đã mở Túi đồ, Bản đồ và Bình HP/Mana", 3.0)
-    elif next == 3:
-        _show_toast("Đã mở KN2 và Chiêu cuối!", 3.0)
+    if next == 3:
         _pulse([game.action_buttons.get("skill_two"), game.action_buttons.get("ultimate")], 6.0)
     game._queue_save()
 

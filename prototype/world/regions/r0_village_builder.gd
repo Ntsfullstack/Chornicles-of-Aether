@@ -1,5 +1,6 @@
 extends "res://prototype/world/regions/region_builder.gd"
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const VillageResident := preload("res://prototype/world/village_resident.gd")
 const CoastLayout := preload("res://prototype/world/regions/r2_layout.gd")
 const VillageAmbientAudio := preload("res://prototype/world/village_ambient_audio.gd")
@@ -1135,16 +1136,7 @@ func _set_route(npc: VillageResident, points: Array[Vector3], speed: float,
     npc.motion_clip = clip
 
 func _register_resident(npc: VillageResident, title: String, prompt: String, action: Callable) -> void:
-    var label := Label3D.new()
-    label.text = "%s\n%s" % [npc.name, title]
-    label.position.y = 2.75
-    label.modulate = CozyTheme.CREAM
-    label.outline_modulate = CozyTheme.OUTLINE
-    label.outline_size = 8
-    label.font_size = 26
-    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    npc.add_child(label)
-    npc.speech_offset = 3.55
+    NameTag.attach(npc, npc.name, title, 2.75)
     var marker := Label3D.new()
     marker.name = "QuestMarker"
     marker.text = "!"
@@ -1240,9 +1232,7 @@ func _add_lighthouse_lantern(host: Node3D) -> void:
     aura.add_child(lamp)
     var label := Label3D.new()
     label.text = "Đèn Hải Đăng"
-    label.font_size = 40
-    label.outline_size = 9
-    label.pixel_size = 0.008
+    NameTag.style(label, 25, CozyTheme.CREAM)
     # Trên đỉnh cột (cột post_lantern ×1,45 cao ~4,6 m) + không bị cột/thanh gỗ che (như dấu nhiệm vụ NPC).
     label.position = Vector3(0.0, 5.3, 0.0)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1547,9 +1537,7 @@ func _build_shared_stash_visuals(chest: Node3D) -> void:
     (chest as TreasureChest).build(Color("#C9E4FF"))
     var label := Label3D.new()
     label.text = "Rương Chung"
-    label.font_size = 40
-    label.outline_size = 9
-    label.pixel_size = 0.008
+    NameTag.style(label, 25, CozyTheme.CREAM)
     label.position = Vector3(0.0, 1.6, 0.0)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     label.no_depth_test = true
@@ -1715,9 +1703,7 @@ func _add_village_meta_spots(host: Node3D) -> void:
 func _village_label(parent: Node3D, text: String, height: float) -> void:
     var label := Label3D.new()
     label.text = text
-    label.font_size = 40
-    label.outline_size = 9
-    label.pixel_size = 0.008
+    NameTag.style(label, 25, CozyTheme.CREAM)
     label.position = Vector3(0.0, height, 0.0)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     label.no_depth_test = true

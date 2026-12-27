@@ -3,6 +3,7 @@ extends "res://prototype/world/regions/region_builder.gd"
 ## Làng Bỏ Hoang Băng Giá (bà lão Sigrid), Pháo Đài Băng (tinh anh), Hang Vua Người Tuyết (boss),
 ## vịnh băng đông nam với Cảng Gió Bấc (lái tàu Hanne, tàu ra Quần Đảo). Tuyết rơi theo người chơi.
 
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const Layout := preload("res://prototype/world/regions/r9_layout.gd")
 const Chunk := preload("res://prototype/world/terrain_chunk_resource.gd")
 const Ground := preload("res://world/shared/snow_ground.gdshader")
@@ -606,8 +607,7 @@ func _build_npcs(host: Node3D, capture: bool) -> void:
         npc.configure(str(spec[3]), "", "")
         npc.scale = Vector3.ONE * float(spec[4])
         npc.setup_speech()
-        _label(npc, "%s\n%s" % [npc_name, spec[1]], 2.75, 24).visibility_range_end = 25.0
-        npc.speech_offset = 3.55
+        NameTag.attach(npc, npc_name, str(spec[1]), 2.75 * maxf(1.0, float(spec[4])))
         if not capture and host.has_method("_talk_snow_npc"):
             var action: Callable = Callable(host, "_talk_snow_npc").bind(id, message)
             var prompt: String = "Nói với " + npc_name

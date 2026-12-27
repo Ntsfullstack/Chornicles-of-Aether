@@ -9,6 +9,7 @@ extends RefCounted
 const LYRA_MODEL := "res://assets/kaykit/adventurers/characters/Mage.glb"
 const LYRA_STAFF := "res://assets/kaykit/weapons/models/staff_A.gltf"
 const NYX_MODEL := "res://assets/kaykit/adventurers/characters/Rogue_Hooded.glb"
+const NameTag := preload("res://prototype/world/name_tag.gd")
 const GHOST_SHADER := preload("res://assets/skill_fx/shaders/fx_ghost.gdshader")
 const SkillVFXScript := preload("res://prototype/vfx/skill_vfx.gd")
 const LYRA_COLOR := Color("#6FE3FF")
@@ -53,15 +54,7 @@ static func spawn_lyra(builder: Node3D, host: Node, region_id: String, anchor_na
 	lyra.set_meta("story_region", region_id)
 	lyra.set_meta("story_anchor", anchor_name)
 	lyra.visible = false
-	var label := Label3D.new()
-	label.text = "Lyra\nPháp sư Tinh Quang"
-	label.position.y = 3.15  # Fix B: cao hơn chóp mũ pháp sư (Mage.glb)
-	label.font_size = 26
-	label.modulate = CozyTheme.CREAM
-	label.outline_size = 8
-	label.outline_modulate = CozyTheme.OUTLINE
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lyra.add_child(label)
+	NameTag.attach(lyra, "Lyra", "Pháp sư Tinh Quang", 3.15)  # Fix B: cao hơn chóp mũ pháp sư (Mage.glb)
 	# Dấu "!" xanh sao (khác dấu vàng của nhiệm vụ): có chuyện mới để nói với Lyra.
 	var marker := Label3D.new()
 	marker.name = "StoryMarker"
