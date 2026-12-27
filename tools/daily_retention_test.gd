@@ -23,6 +23,7 @@ func _run() -> void:
     SaveSystem.path = OS.get_temp_dir().path_join("daily-retention-%d.json" % OS.get_process_id())
     _test_login_days()
     _test_seven_day_rewards()
+    _test_month_calendar()
     _test_lantern()
     _test_contracts_and_dungeon_logic()
     _test_save_dict()
@@ -57,6 +58,36 @@ func _test_login_days() -> void:
 
 
 # ---------- 7 ngày ----------
+
+## Lịch 30 Ngày: nối sau 7 ngày, mỗi ngày đăng nhập một ô, ô 30 phải chọn món, hết vòng thì lặp lại.
+func _test_month_calendar() -> void:
+    var stats := CharacterStats.new()
+    stats.character_id = "knight"
+    var d: RefCounted = DailySystems.new()
+    _expect(DailySystems.month_defs().size() == 30, "month_rewards.json has 30 days")
+    for day: int in range(1, 31):
+        var reward: Dictionary = d.month_reward(day, stats)
+        var known: bool = (reward["items"] as Array).all(func(p: Array) -> bool: return ItemDB.get_item(p[0]) != null and int(p[1]) > 0)
+        _expect(known and int(DailySystems.month_defs()[day - 1]["day"]) == day and not SevenDayPopup.describe(reward).is_empty(), "month day %d is valid" % day)
+    d.login_days_count = 9
+    _expect(d.month_pending_count() == 0 and d.claim_month(stats).is_empty(), "calendar closed until all 7 gifts are claimed")
+    d.seven_day_claimed.assign([1, 2, 3, 4, 5, 6, 7])
+    _expect(d.month_pending_count() == 2 and d.login_gift_pending() == 2, "login days 8 and 9 open two boxes")
+    var gold: int = stats.gold
+    var first: Dictionary = d.claim_month(stats)
+    _expect(int(first.get("gold", 0)) > 0 and stats.gold == gold + int(first["gold"]) and d.month_done() == 1, "day 1 pays gold")
+    _expect(not d.claim_month(stats).is_empty() and d.claim_month(stats).is_empty(), "no third box on login day 9")
+    d.month_claimed = 29
+    d.login_days_count = 7 + 30
+    _expect(d.claim_month(stats).is_empty() and d.month_claimed == 29, "day 30 needs a pick")
+    _expect(not d.claim_month(stats, ["long_sword_ssr"]).is_empty() and stats.count_of("long_sword_ssr") == 1, "day 30 gives the chosen SSR")
+    _expect(d.month_round() == 0 and d.month_done() == 30, "finished round stays on screen that day")
+    d.login_days_count += 1
+    _expect(d.month_round() == 1 and d.month_done() == 0 and d.month_pending_count() == 1, "next login starts round 2")
+    var back: RefCounted = DailySystems.new()
+    back.from_dict(d.to_dict())
+    _expect(back.month_claimed == 30 and back.month_pending_count() == 1, "calendar progress is saved")
+
 
 func _test_seven_day_rewards() -> void:
     var defs: Array = DailySystems.reward_defs()
@@ -245,6 +276,24 @@ func _test_game_integration() -> void:
     await process_frame
     _expect(d.seven_day_claimed == [1] and game.char_stats.gold == gold + 200, "pressing claim grants day 1")
     _expect(not game.daily_seven_badge.visible and game.daily_seven_button.visible, "red dot clears, button stays until all 7")
+    _expect(popup.find_child("Day1", true, false).find_child("Claim", true, false).disabled, "popup refreshes in place after claiming")
+    _close_popups(game)
+    # Đủ 7 ngày → nút đổi thành Lịch 30 Ngày; bấm nhận ô đầu. Trả lại trạng thái cũ cho phần sau.
+    d.seven_day_claimed.assign([1, 2, 3, 4, 5, 6, 7])
+    d.login_days_count = 8
+    game._daily_refresh()
+    _expect(game.daily_seven_button.visible and game.daily_seven_badge.visible and (game.daily_seven_button.get_child(1) as Label).text == "30 Ngày", "HUD button becomes the 30-day calendar")
+    game._daily_open_seven_day()
+    await process_frame
+    var month: Node = game.popup_layer.get_node_or_null("SevenDayPopup")
+    _expect(month != null and month.find_child("MonthDay30", true, false) != null, "30-day calendar opens")
+    (month.find_child("ClaimMonth", true, false) as Button).pressed.emit()
+    await process_frame
+    _expect(d.month_claimed == 1 and (month.find_child("ClaimMonth", true, false) as Button).disabled, "claiming fills one box, next one waits for tomorrow")
+    d.seven_day_claimed.assign([1])
+    d.login_days_count = 1
+    d.month_claimed = 0
+    game._daily_refresh()
     _close_popups(game)
     # Bảng Ủy Thác: 3/3 trong ngày → x2 danh vọng + 1 điểm sao, một lần.
     var boards: Node = game.bounty_boards

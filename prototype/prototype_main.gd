@@ -4996,8 +4996,8 @@ func _claim_snow_chest(id: String) -> void:
 # ---------- Daily / 7 ngày / Đèn Hải Đăng ----------
 ## Đợt A4–A6: logic ở prototype/rpg/daily_systems.gd (lưu khóa "daily"), popup 7 ngày ở
 ## prototype/ui/seven_day_popup.gd, cột Đèn Hải Đăng ở r0_village_builder.gd. Nút HUD nằm trong khung
-## thuộc group "tutorial_hud_2" (Progressive HUD ẩn/hiện khung), còn điều kiện riêng (đã nhận hết 7 ngày,
-## Đèn chưa đủ 1 giờ) ẩn/hiện chính nút bên trong → hai điều kiện kết hợp AND.
+## thuộc group "tutorial_hud_2" (Progressive HUD ẩn/hiện khung), còn điều kiện riêng
+## (Đèn chưa đủ 1 giờ) ẩn/hiện chính nút bên trong → hai điều kiện kết hợp AND.
 const DailySystemsScript := preload("res://prototype/rpg/daily_systems.gd")
 const SevenDayPopupScript := "res://prototype/ui/seven_day_popup.gd"  # Đợt D (ram): nạp khi mở (load), không preload lúc boot
 const DAILY_TICK_SECONDS := 15.0
@@ -5036,8 +5036,8 @@ func _daily_boot() -> void:
         add_child(_daily_timer)
         _daily_timer.start()
     _daily_refresh()
-    if new_day and SaveSystem.enabled and d.seven_day_pending_count() > 0:
-        _show_combat_text("Quà Hành Trình 7 Ngày đã sẵn sàng")
+    if new_day and SaveSystem.enabled and d.login_gift_pending() > 0:
+        _show_combat_text("Quà Lịch 30 Ngày đã sẵn sàng" if d.seven_day_finished() else "Quà Hành Trình 7 Ngày đã sẵn sàng")
 
 func _daily_tick() -> void:
     if char_stats == null:
@@ -5046,8 +5046,8 @@ func _daily_tick() -> void:
     d.lantern_guard_clock()
     if d.register_login():
         _queue_save()
-        if d.seven_day_pending_count() > 0:
-            _show_combat_text("Ngày mới · quà Hành Trình 7 Ngày đã sẵn sàng")
+        if d.login_gift_pending() > 0:
+            _show_combat_text("Quà Lịch 30 Ngày đã sẵn sàng" if d.seven_day_finished() else "Ngày mới · quà Hành Trình 7 Ngày đã sẵn sàng")
     _daily_refresh()
 
 ## Đợt D (ram): icon HUD (vẽ 24–42 px) thu về cạnh dài 128 px — game-icons nhập 512² không nén (~1 MB RAM mỗi
@@ -5142,8 +5142,8 @@ func _daily_build_hud() -> void:
 func _daily_refresh() -> void:
     var d: RefCounted = _daily()
     if is_instance_valid(daily_seven_button):
-        daily_seven_button.visible = not d.seven_day_finished()
-        daily_seven_badge.visible = d.seven_day_pending_count() > 0
+        (daily_seven_button.get_child(1) as Label).text = "30 Ngày" if d.seven_day_finished() else "7 Ngày"
+        daily_seven_badge.visible = d.login_gift_pending() > 0
     var glowing: bool = d.lantern_glowing()
     if is_instance_valid(daily_lantern_button):
         daily_lantern_button.visible = glowing

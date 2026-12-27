@@ -114,7 +114,7 @@ static func _merge_daily(local: Dictionary, cloud: Dictionary) -> Dictionary:
 		return cloud if local.is_empty() else local
 	var local_newer: bool = str(local.get("last_daily_reset_date", "")) > str(cloud.get("last_daily_reset_date", ""))
 	var out: Dictionary = (local if local_newer else cloud).duplicate(true)
-	for key: String in ["login_days_count", "lantern_last_claim_unix", "lantern_cap_bonus_hours"]:
+	for key: String in ["login_days_count", "month_claimed", "lantern_last_claim_unix", "lantern_cap_bonus_hours"]:
 		if local.has(key) or cloud.has(key):
 			out[key] = maxf(float(local.get(key, 0)), float(cloud.get(key, 0)))
 	out["seven_day_claimed"] = _union(cloud.get("seven_day_claimed"), local.get("seven_day_claimed"))

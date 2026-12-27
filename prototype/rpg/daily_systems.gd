@@ -12,6 +12,9 @@ extends RefCounted
 
 const REWARDS_PATH := "res://data/progression/seven_day_rewards.json"
 const SEVEN_DAYS := 7
+## Lịch Quà 30 Ngày: nối tiếp sau khi nhận đủ 7 ngày, hết vòng thì lặp lại.
+const MONTH_PATH := "res://data/progression/month_rewards.json"
+const MONTH_DAYS := 30
 ## Đèn Hải Đăng: quay lại sau ≥30 phút mới có thưởng; ≥1 giờ thì đèn ở làng phát sáng + icon HUD.
 const LANTERN_MIN_SECONDS := 30 * 60
 const LANTERN_GLOW_SECONDS := 60 * 60
@@ -35,6 +38,8 @@ var first_play_date: String = ""
 var login_days_count: int = 0
 var last_login_date: String = ""
 var seven_day_claimed: Array[int] = []
+## Tổng số ô Lịch 30 Ngày đã nhận, cộng dồn qua các vòng (nhận lần lượt nên chỉ cần một số đếm).
+var month_claimed: int = 0
 ## Ấn Ký mở sớm bằng quà Ngày 5 (áp lại vào CharacterStats.gifted_inner_arts khi tải).
 var gifted_inner_arts: Array[String] = []
 # --- Đèn Hải Đăng ---
@@ -50,6 +55,7 @@ var daily_contract_bonus_claimed: bool = false
 var daily_dungeon_bonus_used: bool = false
 
 static var _rewards_cache: Array = []
+static var _month_cache: Array = []
 
 
 # ---------- Thời gian ----------
@@ -199,6 +205,23 @@ func claim_seven_day(day: int, stats: CharacterStats, picks: Array = []) -> Dict
     var reward: Dictionary = seven_day_reward(day, stats.character_id, stats)
     if reward.is_empty():
         return {}
+    var granted_items: Variant = _resolve_items(reward, picks)
+    if granted_items == null:
+        return {}
+    seven_day_claimed.append(day)
+    seven_day_claimed.sort()
+    _grant(reward, granted_items, stats)
+    var art: String = str(reward["inner_art"])
+    if not art.is_empty() and art not in gifted_inner_arts:
+        gifted_inner_arts.append(art)
+        apply_to_stats(stats)
+    reward["granted_items"] = granted_items
+    stats.changed.emit()
+    return reward
+
+
+## Danh sách món thật sự được cộng (kèm món đã chọn); null nếu chọn sai số lượng hoặc dữ liệu thiếu vật phẩm.
+func _resolve_items(reward: Dictionary, picks: Array) -> Variant:
     var granted_items: Array = (reward["items"] as Array).duplicate(true)
     var need: int = int(reward["choose"])
     if need > 0:
@@ -208,26 +231,87 @@ func claim_seven_day(day: int, stats: CharacterStats, picks: Array = []) -> Dict
             if id in reward["choices"] and id not in unique:
                 unique.append(id)
         if unique.size() != need:
-            return {}
+            return null
         for id: String in unique:
             granted_items.append([id, 1])
     for pair: Variant in granted_items:
         if ItemDB.get_item(str(pair[0])) == null:
-            push_warning("[daily] Quà 7 ngày thiếu vật phẩm: %s" % str(pair[0]))
-            return {}
-    seven_day_claimed.append(day)
-    seven_day_claimed.sort()
+            push_warning("[daily] Quà đăng nhập thiếu vật phẩm: %s" % str(pair[0]))
+            return null
+    return granted_items
+
+
+func _grant(reward: Dictionary, granted_items: Array, stats: CharacterStats) -> void:
     stats.gold += int(reward["gold"])
     stats.star_points += int(reward["star_points"])
     for pair: Variant in granted_items:
         stats.add_item(ItemDB.get_item(str(pair[0])), int(pair[1]))
-    var art: String = str(reward["inner_art"])
-    if not art.is_empty() and art not in gifted_inner_arts:
-        gifted_inner_arts.append(art)
-        apply_to_stats(stats)
+
+
+# ---------- Lịch Quà 30 Ngày (sau 7 ngày đầu) ----------
+
+static func month_defs() -> Array:
+    if _month_cache.is_empty():
+        var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MONTH_PATH)) if FileAccess.file_exists(MONTH_PATH) else null
+        if parsed is Dictionary:
+            _month_cache = (parsed as Dictionary).get("days", [])
+    return _month_cache
+
+
+## Số ô đang chờ nhận: mỗi ngày đăng nhập sau ngày thứ 7 mở một ô; chỉ tính khi đã nhận đủ 7 ngày đầu.
+func month_pending_count() -> int:
+    return maxi(0, login_days_count - SEVEN_DAYS - month_claimed) if seven_day_finished() else 0
+
+
+## Vòng đang hiện (từ 0). Vừa nhận ô 30 mà chưa sang ngày mới thì vẫn hiện vòng cũ đã đủ.
+func month_round() -> int:
+    if month_claimed > 0 and month_claimed % MONTH_DAYS == 0 and month_pending_count() == 0:
+        return month_claimed / MONTH_DAYS - 1
+    return month_claimed / MONTH_DAYS
+
+
+## Số ô đã nhận trong vòng đang hiện (0–30).
+func month_done() -> int:
+    return month_claimed - month_round() * MONTH_DAYS
+
+
+## Quà ô `day` (1–30), cùng dạng với seven_day_reward().
+func month_reward(day: int, stats: CharacterStats) -> Dictionary:
+    if day < 1 or day > month_defs().size() or stats == null:
+        return {}
+    var def: Dictionary = month_defs()[day - 1]
+    var realm: int = clampi(stats.realm_index, 0, LANTERN_ORES.size() - 1)
+    var out: Dictionary = {"day": day, "title": "", "gold": int(def.get("gold_hours", 0)) * _gold_per_hour(stats.level, realm),
+        "items": [], "star_points": 0, "inner_art": "", "choose": int(def.get("choose", 0)), "choices": []}
+    if int(def.get("ore", 0)) > 0:
+        out["items"].append([LANTERN_ORES[realm], int(def["ore"])])
+    for pair: Variant in def.get("items", []):
+        out["items"].append([str(pair[0]), int(pair[1])])
+    if int(out["choose"]) > 0:
+        out["choices"] = seven_day_reward(SEVEN_DAYS, stats.character_id, stats)["choices"]
+    return out
+
+
+## Nhận ô kế tiếp. Trả về quà đã cộng ({} nếu chưa tới ngày hoặc chưa chọn đủ món).
+func claim_month(stats: CharacterStats, picks: Array = []) -> Dictionary:
+    if stats == null or month_pending_count() <= 0:
+        return {}
+    var reward: Dictionary = month_reward(month_claimed % MONTH_DAYS + 1, stats)
+    if reward.is_empty():
+        return {}
+    var granted_items: Variant = _resolve_items(reward, picks)
+    if granted_items == null:
+        return {}
+    month_claimed += 1
+    _grant(reward, granted_items, stats)
     reward["granted_items"] = granted_items
     stats.changed.emit()
     return reward
+
+
+## Quà đăng nhập đang chờ (7 ngày đầu hoặc lịch 30 ngày), dùng cho chấm đỏ trên HUD.
+func login_gift_pending() -> int:
+    return seven_day_pending_count() + month_pending_count()
 
 
 ## Đẩy phần thưởng "mở khóa" (Ấn Ký Ngày 5) sang CharacterStats.
@@ -277,7 +361,7 @@ func lantern_yield(seconds: int, level: int, realm_index: int) -> Dictionary:
     var hours: float = float(capped) / 3600.0
     var realm: int = clampi(realm_index, 0, LANTERN_ORES.size() - 1)
     var lv: int = maxi(1, level)
-    var gold: int = int(floor(hours * float(20 + lv * 6 + realm * 25)))
+    var gold: int = int(floor(hours * float(_gold_per_hour(lv, realm))))
     var items: Dictionary = {}
     var ore_count: int = int(floor(hours / 2.0)) + (1 if hours >= 1.0 else 0)
     if ore_count > 0:
@@ -293,6 +377,10 @@ func lantern_yield(seconds: int, level: int, realm_index: int) -> Dictionary:
         if pages > 0:
             items["martial_tome_fragment"] = pages
     return {"seconds": capped, "gold": gold, "items": items}
+
+
+func _gold_per_hour(level: int, realm: int) -> int:
+    return 20 + maxi(1, level) * 6 + realm * 25
 
 
 func lantern_preview(level: int, realm_index: int, now: int = -1) -> Dictionary:
@@ -360,6 +448,7 @@ func to_dict() -> Dictionary:
     return {
         "first_play_date": first_play_date, "login_days_count": login_days_count,
         "last_login_date": last_login_date, "seven_day_claimed": seven_day_claimed.duplicate(),
+        "month_claimed": month_claimed,
         "gifted_inner_arts": gifted_inner_arts.duplicate(),
         "lantern_last_claim_unix": lantern_last_claim_unix, "lantern_cap_bonus_hours": lantern_cap_bonus_hours,
         "last_daily_reset_date": last_daily_reset_date, "daily_contracts_done": daily_contracts_done,
@@ -373,6 +462,7 @@ func from_dict(data: Variant) -> void:
     first_play_date = str(d.get("first_play_date", ""))
     login_days_count = maxi(0, int(d.get("login_days_count", 0)))
     last_login_date = str(d.get("last_login_date", ""))
+    month_claimed = maxi(0, int(d.get("month_claimed", 0)))
     seven_day_claimed.clear()
     var claimed: Variant = d.get("seven_day_claimed", [])
     if claimed is Array:
