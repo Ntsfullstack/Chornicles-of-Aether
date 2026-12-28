@@ -2077,27 +2077,30 @@ func _show_combat_text(text: String) -> void:
     tween.tween_callback(func(): combat_label.text = "")
 
 func _show_ultimate_banner(caption: String) -> void:
-    if hud_root == null:
+    if hud_root == null or not hud_root.visible:
         return
     var shade := ColorRect.new()
     shade.color = Color(0.08, 0.03, 0.18, 0.0)
     shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    hud_root.add_child(shade)
+    # Phủ cả màn hình kể cả hai bên tai thỏ, nằm dưới HUD.
+    hud_layer.add_child(shade)
+    hud_layer.move_child(shade, 0)
     var title := Label.new()
     title.text = caption.to_upper()
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    title.position = Vector2(-340.0, -50.0)
-    title.size = Vector2(680.0, 100.0)
+    title.name = "UltimateTitle"
+    title.size = Vector2(900.0, 100.0)
+    var center_x: float = (hud_root.size.x - title.size.x) * 0.5
+    title.position = Vector2(center_x - 160.0, hud_root.size.y * 0.22)
     CozyTheme.label_style(title, 48, Color("#E7D6FF"), true, 12)
     title.modulate.a = 0.0
     hud_root.add_child(title)
     var tw := create_tween().set_parallel()
     tw.tween_property(shade, "color:a", 0.32, 0.12)
     tw.tween_property(title, "modulate:a", 1.0, 0.16)
-    tw.tween_property(title, "position:x", -20.0, 0.42).from(Vector2(-340.0, -50.0).x)
+    tw.tween_property(title, "position:x", center_x, 0.42).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
     tw.chain().tween_interval(0.55)
     tw.chain().tween_property(shade, "color:a", 0.0, 0.25)
     tw.parallel().tween_property(title, "modulate:a", 0.0, 0.25)
