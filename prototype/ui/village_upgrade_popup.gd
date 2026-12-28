@@ -14,6 +14,7 @@ const ICON_ITEMS := {"forge": "ore_gold", "garden": "herb_silverleaf", "lighthou
 static func open(game: Node, village: RefCounted, on_change: Callable = Callable()) -> ModalPopup:
 	var stats: CharacterStats = game.char_stats
 	var popup := ModalPopup.open(game.popup_layer, "Nâng Cấp Làng", 1640)
+	(popup.panel.get_child(0) as VBoxContainer).add_theme_constant_override("separation", 12)  # bảng cao: chừa chỗ cho vạch dưới đáy iPhone
 	popup.name = "VillageUpgradePopup"
 	popup.panel.add_theme_stylebox_override("panel", CozyTheme.parchment_panel())
 	CozyTheme.label_style(popup.title_label, 42, CozyTheme.INK)

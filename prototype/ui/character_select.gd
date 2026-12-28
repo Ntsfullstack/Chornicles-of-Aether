@@ -86,7 +86,7 @@ func _header() -> Control:
 
 func _card_column() -> Control:
     var panel := PanelContainer.new()
-    panel.custom_minimum_size.x = 430
+    panel.custom_minimum_size.x = 455
     panel.add_theme_stylebox_override("panel", CozyTheme.wood_panel(20))
     var col := VBoxContainer.new()
     col.add_theme_constant_override("separation", 10)
@@ -157,14 +157,14 @@ func _try_skill() -> void:
 
 func _info_panel() -> Control:
     var col := VBoxContainer.new()
-    col.custom_minimum_size.x = 600
+    col.custom_minimum_size.x = 740
     col.add_theme_constant_override("separation", 14)
     var paper := PanelContainer.new()
     paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
     paper.add_theme_stylebox_override("panel", CozyTheme.parchment_panel(26))
     col.add_child(paper)
     var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation", 10)
+    box.add_theme_constant_override("separation", 7)
     paper.add_child(box)
     desc_label = CozyTheme.label_style(Label.new(), 21, CozyTheme.INK, false, 0)
     desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -389,7 +389,7 @@ func _fill_skills(ids: Array) -> void:
         var n := CozyTheme.label_style(Label.new(), 21, CozyTheme.INK, true, 0)
         n.text = str(sd.get("name", sid))
         txt.add_child(n)
-        var dl := CozyTheme.label_style(Label.new(), 16, CozyTheme.INK_SOFT, false, 0)
+        var dl := CozyTheme.label_style(Label.new(), 18, CozyTheme.INK_SOFT, false, 0)
         # Dịch cả câu trước rồi mới bỏ nhãn "Nội tại:"/"Chiêu cuối:" (cắt trước thì không khớp bảng dịch).
         var source := str(sd.get("desc", ""))
         var desc := Loc.t(source)

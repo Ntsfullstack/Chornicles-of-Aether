@@ -24,6 +24,7 @@ func _expect(ok: bool, text: String) -> void:
 func _run() -> void:
 	SaveSystem.configure_root(OS.get_temp_dir().path_join("release-gate-%d" % OS.get_process_id()))
 	DirAccess.make_dir_recursive_absolute(SaveSystem.root_dir)
+	_test_store_package()
 	_test_rules()
 	_test_data_ids()
 	_test_level_cap()
@@ -252,6 +253,23 @@ func _test_game() -> void:
 	game.queue_free()
 	await process_frame
 	paused = false
+
+
+## Những thứ App Store chặn lúc tải lên: biểu tượng có kênh trong suốt, thiếu câu giải thích quyền, logo Godot lúc mở.
+func _test_store_package() -> void:
+	print("[gói App Store]")
+	var preset := ConfigFile.new()
+	_expect(preset.load("res://export_presets.cfg") == OK, "đọc export_presets.cfg")
+	var at := "preset.0.options"
+	var icon: PackedByteArray = FileAccess.get_file_as_bytes(str(preset.get_value(at, "icons/icon_1024x1024", "")))
+	# PNG: byte 16-23 là kích thước, byte 25 là kiểu màu (2 = RGB, không có kênh trong suốt).
+	_expect(icon.size() > 26 and icon[18] == 4 and icon[22] == 4 and icon[25] == 2, "biểu tượng 1024 không có kênh trong suốt")
+	for key: String in ["storyboard/custom_image@2x", "storyboard/custom_image@3x"]:
+		_expect(FileAccess.file_exists(str(preset.get_value(at, key, ""))), key)
+	for key: String in ["camera", "microphone", "photolibrary"]:
+		_expect(not str(preset.get_value(at, "privacy/%s_usage_description" % key, "")).is_empty(), "câu giải thích quyền " + key)
+	for key: String in ["user_id", "gameplay_content", "product_interaction"]:
+		_expect(bool(preset.get_value(at, "privacy/collected_data/%s/collected" % key, false)), "khai báo dữ liệu " + key)
 
 
 func _test_cloud(game: Node) -> void:

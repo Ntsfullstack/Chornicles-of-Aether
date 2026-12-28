@@ -60,8 +60,8 @@ func _build() -> void:
     var side := PanelContainer.new()
     side.add_theme_stylebox_override("panel", CozyTheme.wood_panel(28))
     side.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-    side.offset_left = 84
-    side.offset_right = 744
+    _place_side(side)
+    get_viewport().size_changed.connect(_place_side.bind(side))
     # Đợt B2: thêm nút ĐỔI NHÂN VẬT → khung cao hơn chút, nút thấp hơn chút để bản PC debug (7 nút) không tràn.
     side.offset_top = -415
     side.offset_bottom = 415
@@ -110,6 +110,11 @@ func _build() -> void:
     if not OS.has_feature("mobile"):
         menu_column.add_child(_button("THOÁT", _quit_game, false))
     _refresh_save_state()
+
+## Khung menu bên trái: né tai thỏ / Dynamic Island của điện thoại.
+func _place_side(side: Control) -> void:
+    side.offset_left = maxf(84.0, SafeArea.screen_insets(get_viewport()).x + 12.0)
+    side.offset_right = side.offset_left + 660.0
 
 func _button(caption: String, callback: Callable, primary: bool) -> Button:
     var b := Button.new()

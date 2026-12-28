@@ -93,7 +93,9 @@ func _build(character_name: String, initial: String) -> void:
 
 static func random_name() -> String:
     var first: String = FIRST[randi() % FIRST.size()]
-    return first if randf() < 0.5 else "%s %s" % [first, EPITHET[randi() % EPITHET.size()]]
+    # Biệt hiệu theo ngôn ngữ đang chơi; ghép vào mà dài quá ô tên thì chỉ dùng tên.
+    var full: String = "%s %s" % [first, Loc.t(EPITHET[randi() % EPITHET.size()])]
+    return first if randf() < 0.5 or full.length() > MAX_LENGTH else full
 
 
 static func clean(value: String) -> String:

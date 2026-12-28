@@ -59,7 +59,10 @@ Lỡ chuyển nhầm bản: `git checkout -- data/release.json export_presets.cf
 
 - [ ] Điền `PUBLISHER_NAME` và `PRIVACY_CONTACT` trong `backend/wrangler.toml`, rồi triển khai lại (xem dưới). Trang quyền riêng tư đang để trống hai mục này.
 - [ ] Chơi trên iPhone thật: độ mượt, độ nóng, bộ nhớ.
-- [ ] Điền phần "App Privacy" trên App Store Connect cho khớp trang quyền riêng tư.
+- [ ] Điền phần "App Privacy" trên App Store Connect. Game đã khai sẵn trong gói cài, điền giống vậy:
+  - User ID: dùng cho App Functionality, có gắn với người dùng, không dùng để theo dõi.
+  - Gameplay Content: dùng cho App Functionality, có gắn với người dùng, không dùng để theo dõi.
+  - Product Interaction: dùng cho Analytics, có gắn với người dùng, không dùng để theo dõi (chỉ gửi khi người chơi đồng ý).
 - [ ] Ghi công tác giả biểu tượng game-icons.net (CC BY 3.0) trên trang cửa hàng. Danh sách đầy đủ ở `CREDITS.md`.
 
 ## Máy chủ

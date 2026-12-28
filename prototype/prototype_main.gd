@@ -2598,12 +2598,36 @@ func _open_menu() -> void:
     _liveops_menu_rows(popup)  # LiveOps C2: Tài khoản (mã khôi phục / xoá dữ liệu)
     _cosmetics_menu_row(popup)  # Cosmetics Đợt D: Trang Phục & Hào Quang
     _pets_menu_row(popup)  # Thú đồng hành 2.3
-    popup.add_action("Chơi lại từ đầu", func():
+    popup.add_action("Chơi lại từ đầu", _confirm_restart, false)
+    popup.add_action("Tiếp tục", Callable(), true)
+
+## Nút xoá nhân vật nằm cạnh "Tiếp tục": luôn hỏi lại, nút nổi bật là nút giữ nhân vật.
+func _confirm_restart() -> void:
+    var popup := ModalPopup.open(popup_layer, "Xoá nhân vật này?", 820)
+    popup.name = "RestartConfirmPopup"
+    var message := _make_label(Loc.t("Nhân vật cấp %d cùng toàn bộ trang bị và tiến trình sẽ bị xoá. Bạn không lấy lại được.") % char_stats.level)
+    message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    popup.body.add_child(message)
+    popup.add_action("Xoá và chơi lại", func() -> void:
         SaveSystem.wipe()
         _save_pending = true  # chặn lần lưu đang chờ
         get_tree().paused = false
         get_tree().reload_current_scene(), false)
-    popup.add_action("Tiếp tục", Callable(), true)
+    popup.add_action("Giữ nhân vật", Callable(), true)
+
+## Các nút phụ của Menu tạm dừng (Tài Khoản, Trang Phục, Thú): lưới 2 cột để bảng không cao quá màn hình.
+func _menu_extra_grid(popup: ModalPopup) -> GridContainer:
+    var grid := popup.body.get_node_or_null("ExtraButtons") as GridContainer
+    if grid == null:
+        grid = GridContainer.new()
+        grid.name = "ExtraButtons"
+        grid.columns = 2
+        grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        grid.add_theme_constant_override("h_separation", 20)
+        grid.add_theme_constant_override("v_separation", 16)
+        popup.body.add_child(grid)
+    return grid
 
 ## Đổi mức đồ hoạ ngay khi đang chơi.
 var _graphics_level := ""  # mức đã đổi trong lúc chơi (vùng dựng lười sau đó cũng theo mức này)
@@ -6091,7 +6115,7 @@ func _liveops_menu_rows(popup: ModalPopup) -> void:
     account.pressed.connect(func() -> void:
         popup.close()
         load(AccountPanelScript).open(self, liveops))
-    popup.body.add_child(account)
+    _menu_extra_grid(popup).add_child(account)
 
 
 # ---------- Endgame shops (Đợt D) ----------
@@ -6149,7 +6173,7 @@ func _pets_menu_row(popup: ModalPopup) -> void:
     b.pressed.connect(func() -> void:
         popup.close()
         load(PetsPopupScript).open(self))
-    popup.body.add_child(b)
+    _menu_extra_grid(popup).add_child(b)
 
 
 # ---------- Cosmetics (Đợt D) ----------
@@ -6197,7 +6221,7 @@ func _cosmetics_menu_row(popup: ModalPopup) -> void:
     b.pressed.connect(func() -> void:
         popup.close()
         _cosmetics_open_popup())
-    popup.body.add_child(b)
+    _menu_extra_grid(popup).add_child(b)
 
 ## Đồng bộ khung + hào quang + danh hiệu với món đang trang bị. Rẻ: chỉ dựng lại khi id đổi.
 func _cosmetics_apply_hud() -> void:

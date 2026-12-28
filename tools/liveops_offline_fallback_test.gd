@@ -268,7 +268,10 @@ func _run() -> void:
 	await process_frame
 	var gate_popup: Node = game.popup_layer.get_child(game.popup_layer.get_child_count() - 1)
 	var line: Label = gate_popup.find_child("WeeklyMutators", true, false) as Label
-	_expect(line != null and line.text.contains(Loc.t("Hỏa Bạo x2.5")) and line.text.contains(Loc.t("Thêm Lựa Chọn Chúc Phúc")), "gate popup lists the week's 2 rules (%s)" % [line.text if line else ""])
+	# Luật đổi mỗi thứ Hai: so với tuần đang chạy, không ghi cứng tên.
+	var rules_now: Array = LiveOps.current_mutators()["rules"]
+	_expect(rules_now.size() == 2 and str(rules_now[0]["name"]) != str(rules_now[1]["name"]), "this week has 2 different rules")
+	_expect(line != null and rules_now.all(func(rule: Dictionary) -> bool: return line.text.contains(Loc.t(str(rule["name"])))), "gate popup lists the week's 2 rules (%s)" % [line.text if line else ""])
 	_expect(gate_popup.find_child("WeeklyRunButton", true, false) != null and gate_popup.find_child("LeaderboardButton", true, false) != null, "gate popup has weekly run + leaderboard buttons")
 	(gate_popup as ModalPopup).close()
 	await create_timer(0.3).timeout
