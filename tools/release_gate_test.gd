@@ -182,7 +182,14 @@ func _test_lists() -> void:
 	stats.level = 56
 	_expect(stats.owns_inner_art("inner_art_03") and not stats.owns_inner_art("inner_art_04"), "Ấn Ký vùng chưa ra vẫn khóa")
 	var select := CharacterSelect.open(root, "rogue")
-	_expect(select.cards.get_child_count() == 3, "chọn nhân vật: 3 lớp (%d)" % select.cards.get_child_count())
+	var locked: Array = select.cards.get_children().filter(func(card: Node) -> bool: return card.find_child("Lock", true, false) != null).map(func(card: Node) -> String: return str(card.name))
+	_expect(select.cards.get_child_count() == 5 and locked == ["ranger", "barbarian"], "chọn nhân vật: 5 thẻ, khoá Cung Thủ và Cuồng Chiến (%s)" % [locked])
+	for id: String in CharacterDB.ORDER:
+		select._select(id)
+		_expect(select.confirm_button.disabled == (id in locked), "nút bắt đầu của %s" % id)
+	select.free()
+	select = CharacterSelect.open(root, "ranger")
+	_expect(select.selected_id == "rogue", "không mở sẵn lớp đang khoá")
 	select.free()
 
 

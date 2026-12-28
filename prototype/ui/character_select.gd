@@ -10,6 +10,8 @@ const CLASS_ICONS := {
     "rogue": "skill_jump_slash", "knight": "stat_armor", "mage": "stat_mana",
     "ranger": "skill_attack", "barbarian": "attr_str",
 }
+const LOCK_ICON := "res://assets/icons/game-icons/ui_lock.svg"
+const Release := preload("res://prototype/rpg/release_gate.gd")
 const SLOT_TAGS := ["KỸ NĂNG 1", "KỸ NĂNG 2", "", "", "CHIÊU CUỐI"]
 const ATTR_MAX := 10.0
 
@@ -29,7 +31,7 @@ var try_button: Button
 
 static func open(host: Node, initial_id := "rogue") -> CharacterSelect:
     var menu := CharacterSelect.new()
-    menu.selected_id = initial_id if CharacterDB.exists(initial_id) else "rogue"
+    menu.selected_id = initial_id if CharacterDB.exists(initial_id) and Release.character(initial_id) else "rogue"
     host.add_child(menu)
     return menu
 
@@ -62,9 +64,11 @@ func _build() -> void:
     body.add_child(_card_column())
     body.add_child(_stage())
     body.add_child(_info_panel())
-    for id: String in CharacterDB.ORDER:
-        if preload("res://prototype/rpg/release_gate.gd").character(id):
-            cards.add_child(_card(id))
+    # Lớp của bản sau vẫn hiện (xếp cuối, có ổ khoá): xem và thử chiêu được, chưa chơi được.
+    for locked: bool in [false, true]:
+        for id: String in CharacterDB.ORDER:
+            if Release.character(id) != locked:
+                cards.add_child(_card(id))
 
 func _header() -> Control:
     var center := CenterContainer.new()
@@ -307,9 +311,14 @@ func _card(id: String) -> Button:
     n.name = "Name"
     n.text = str(d.name)
     n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    # Tên dài (Tây Ban Nha, Bồ Đào Nha…): thu chữ cho vừa thẻ thay vì cắt.
+    var room: float = 295.0 if Release.character(id) else 262.0
+    var wide: float = n.get_theme_font("font").get_string_size(Loc.t(n.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+    if wide > room:
+        n.add_theme_font_size_override("font_size", maxi(18, int(25.0 * room / wide)))
     text.add_child(n)
     var r := CozyTheme.label_style(Label.new(), 18, CozyTheme.INK_SOFT, false, 0)
-    r.text = str(d.role)
+    r.text = str(d.role) if Release.character(id) else "Sắp ra mắt"
     text.add_child(r)
     var pips := HBoxContainer.new()
     pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -319,6 +328,11 @@ func _card(id: String) -> Button:
         pip.custom_minimum_size = Vector2(12, 12)
         pips.add_child(pip)
     text.add_child(pips)
+    if not Release.character(id):
+        var lock := _badge(LOCK_ICON, CozyTheme.WOOD_DARK, 34)
+        row.add_theme_constant_override("separation", 8)  # nhường chỗ cho tên dài
+        lock.name = "Lock"
+        row.add_child(lock)
     return card
 
 func _style_card(card: Button, selected: bool) -> void:
@@ -336,12 +350,17 @@ func _style_card(card: Button, selected: bool) -> void:
     card.add_theme_stylebox_override("hover", hover)
     card.add_theme_stylebox_override("pressed", normal)
     card.modulate = Color.WHITE if selected else Color(1, 1, 1, 0.92)
+    if not selected and not Release.character(String(card.name)):
+        card.modulate = Color(0.72, 0.70, 0.74, 0.92)
 
 # ---------------------------------------------------------------- chọn class
 
 func _select(id: String) -> void:
     selected_id = id if CharacterDB.exists(id) else "rogue"
     var d := CharacterDB.get_def(selected_id)
+    var playable: bool = Release.character(selected_id)
+    confirm_button.disabled = not playable
+    confirm_button.text = "BẮT ĐẦU HÀNH TRÌNH" if playable else "Sắp ra mắt"
     title_label.text = str(d.name)
     role_label.text = "%s  ·  %s" % [d.role, Elements.display_name(str(d.element))]
     desc_label.text = "%s\n%s" % [str(d.get("desc", "")), SkillDB.combo_hint(selected_id)]

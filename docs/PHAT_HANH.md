@@ -19,6 +19,8 @@ Tài liệu này giúp chủ dự án tự ra từng bản cập nhật mà khô
 | 2.4 | Chương 11 Vực Thẳm (hồi kết của Nyx), Hầm Ký Ức, đấu với chính cái bóng của mình | 100 |
 | 2.5 | Khế Ước Vực Thẳm: đấu lại mười trùm vùng, tự chọn điều khoản bất lợi để lấy thưởng cao hơn | 100 |
 
+Nhân vật của bản sau vẫn hiện ở màn chọn, có ổ khoá và chữ "Sắp ra mắt". Tới bản mở thì ổ khoá tự mất, không phải sửa gì.
+
 Chi tiết nằm trong `data/release.json`. Chơi thử trước một bản trên máy tính: `godot --path . -- --release=1.2`.
 
 ## Các bước cho mỗi bản
