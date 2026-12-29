@@ -146,6 +146,15 @@ func _test_milestones() -> void:
     _expect(_texts(ItemsItemization.next_milestone(stats).items).contains("Chiến Kỹ Bậc 70"), "mốc 70 thiếu Chiến Kỹ Bậc 70")
     stats.level = 70
     _expect(ItemsItemization.next_milestone(stats).is_empty(), "qua cấp 70 không còn mốc")
+    # Bản 1.0 (trần 35): không hứa mốc vượt trần.
+    var gate: GDScript = load("res://prototype/rpg/release_gate.gd")
+    gate.use("1.0")
+    stats.level = 31
+    var capped: Dictionary = ItemsItemization.next_milestone(stats)
+    _expect(int(capped.get("level", 0)) == 35, "bản 1.0 cấp 31 → mốc 35: " + str(capped))
+    stats.level = 35
+    _expect(ItemsItemization.next_milestone(stats).is_empty(), "bản 1.0 chạm trần không còn mốc")
+    gate.use(gate.FULL)
     # Thẻ trong tab Trang bị.
     stats.level = 12
     var host := Control.new()

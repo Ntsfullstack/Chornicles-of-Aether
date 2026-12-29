@@ -18,7 +18,7 @@ var landing_marker: Node3D
 func build(world: WorldData) -> void:
     name = "RouteSeals"
     var b: Rect2 = R1_BOUNDS
-    _wall("SealForestWest", Vector3(b.position.x - 0.6, 30, b.position.y + b.size.y * 0.5), Vector3(1.5, 90, b.size.y))
+    _wall("SealForestWest", Vector3(b.position.x + 0.4, 30, b.position.y + b.size.y * 0.5), Vector3(3.5, 90, b.size.y))
     _wall("SealForestNorth", Vector3(b.get_center().x, 30, b.position.y - 0.6), Vector3(b.size.x, 90, 1.5))
     # Cửa Đầm Lầy cũ: vách sương độc.
     var swamp_gate: Vector3 = world.poi_position("swamp_gate")
@@ -26,6 +26,8 @@ func build(world: WorldData) -> void:
     _mist(Vector3(seam.x - 1.5, R3Layout.height(seam), seam.y), 18.0)
     _sign(Vector3(seam.x + 4.0, R3Layout.height(seam), seam.y + 4.0),
         "Sương Độc\nĐầm Lầy chỉ tới được bằng đò\ntừ Bến Hải Phong")
+    # Hai mảnh địa hình Rừng/Đầm Lầy không khớp độ cao ở x = -80: vách đá che mép cắt, thấy rõ nhất từ bến đò.
+    _cliffs("CliffSwampEast", Vector3(-79.6, -1.5, -196.0), Vector3(-79.6, -1.5, -4.0), 25, 1.35, Color(0.72, 0.76, 0.72), -PI * 0.5)
     # Đèo Đỉnh núi cũ: đá lở chắn ngang.
     var peak_gate: Vector3 = world.poi_position("peak_gate")
     var pass_at := Vector2(peak_gate.x, -195.0)

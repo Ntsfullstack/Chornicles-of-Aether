@@ -118,8 +118,12 @@ static func validate_presets() -> Array[String]:
 ## Mốc kế tiếp sau cấp hiện tại: {"level": L, "items": [{"level": n, "text": "..."}]}; {} khi đã qua Cấp 70.
 static func next_milestone(stats) -> Dictionary:
     var level: int = int(stats.level)
+    var cap: int = Release.level_cap()  # bản đang phát hành: không hứa mốc vượt trần cấp
+    if level >= cap:
+        return {}
     var previous: int = 0
-    for milestone: int in MILESTONES:
+    for full_milestone: int in MILESTONES:
+        var milestone: int = mini(full_milestone, cap)
         if milestone > level:
             return {"level": milestone, "items": unlocks_between(stats, maxi(previous, level), milestone)}
         previous = milestone

@@ -112,7 +112,7 @@ func map_markers(region: String) -> Array[Dictionary]:
     var data: Dictionary = _regions.get(region, {})
     for item: Dictionary in data.get("pois", []):
         var kind: StringName = KINDS.get(item["type"], &"")
-        if kind == &"":
+        if kind == &"" or not bool(item.get("on_map", true)):
             continue
         markers.append({"kind": kind, "label": item["name"],
             "position": poi_position(str(item["id"]))})

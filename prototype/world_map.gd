@@ -308,7 +308,9 @@ func _draw() -> void:
 func _draw_map_ink() -> void:
     _placed_labels.clear()
     var label_font := CozyTheme.font(false, 850)
-    for landmark in area.landmarks:
+    # Cổng hầm giữ chỗ trước để tên nằm sát cổng, địa danh khác tự dời.
+    var gates: Array = area.landmarks.filter(func(mark: Dictionary) -> bool: return mark.kind == &"gate")
+    for landmark: Dictionary in gates + area.landmarks.filter(func(mark: Dictionary) -> bool: return mark.kind != &"gate"):
         var at: Vector3 = landmark.position
         var kind: StringName = landmark.kind
         if not _marker_visible(at, kind):
@@ -318,7 +320,7 @@ func _draw_map_ink() -> void:
             MapArea.draw_icon(_ink, point, kind, 13.0)
         var nearby := area.local(at).distance_to(area.local(player_position)) < 6.0
         if kind in [&"place", &"gate", &"shrine", &"stables", &"tavern", &"townhall", &"well"] or nearby or point.distance_to(_pointer) < 21.0 or point.distance_to(_touch_marker) < 24.0:
-            if kind in [&"place", &"shrine", &"stables", &"tavern", &"townhall", &"well"]:
+            if kind in [&"place", &"gate", &"shrine", &"stables", &"tavern", &"townhall", &"well"]:
                 _draw_place_label(point, landmark.label)
             else:
                 var offset: Vector2 = landmark.get("offset", Vector2(14, -9))
